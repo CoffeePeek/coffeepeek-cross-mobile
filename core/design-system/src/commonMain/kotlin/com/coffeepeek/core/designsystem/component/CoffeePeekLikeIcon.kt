@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -66,8 +65,8 @@ internal fun CoffeePeekAnimatedLikeIcon(
         }
     }
     val colors = MaterialTheme.colorScheme
-    val light = colors.surface.luminance() >= 0.5f
-    val outline = coffeePeekLikeColor(false, overImage && !light, colors.onSurface)
+    // Over a photo the heart sits on the dark badge plate in both themes, so the outline is white there too.
+    val outline = coffeePeekLikeColor(false, overImage, colors.onSurface)
     val gold = coffeePeekLikeColor(true, overImage, outline)
     Box(modifier.size(size).semantics {
         if (contentDescription != null) this.contentDescription = contentDescription
