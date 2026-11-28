@@ -2,7 +2,6 @@ package com.coffeepeek.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -30,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,8 +78,11 @@ fun CoffeePeekShopCard(
     brewMethods: (@Composable () -> Unit)? = null,
     favorite: (@Composable () -> Unit)? = null,
 ) {
+    // The click goes through the Card overload so the press feedback is clipped to the card shape.
     Card(
-        modifier = modifier.fillMaxWidth().clickable(enabled = onClick != null, role = Role.Button, onClick = { onClick?.invoke() }),
+        onClick = { onClick?.invoke() },
+        enabled = onClick != null,
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(CoffeePeekDimens.radiusXl),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
