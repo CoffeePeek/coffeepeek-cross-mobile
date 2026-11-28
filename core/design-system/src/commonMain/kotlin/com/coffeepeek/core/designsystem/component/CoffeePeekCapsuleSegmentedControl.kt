@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.CompositionLocalProvider
@@ -105,8 +106,9 @@ private fun <T> CoffeePeekScrollableSegments(options: List<T>, selected: T, labe
 internal fun CoffeePeekCapsuleSegment(text: String, isSelected: Boolean, enabled: Boolean, onClick: () -> Unit,
     modifier: Modifier, minHeight: Dp, labelPadding: Dp = 0.dp) {
     val shape = RoundedCornerShape(percent = 50)
+    // The outgoing fill snaps off so the old segment does not linger while the new one fades in.
     val fill by animateColorAsState(if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent,
-        tween(reducedMotionDuration(160)), label = "segment-fill")
+        animationSpec = if (isSelected) tween(reducedMotionDuration(160)) else snap(), label = "segment-fill")
     // The default ripple fills the rectangular touch target, so the press layer is drawn inside the capsule clip instead.
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
