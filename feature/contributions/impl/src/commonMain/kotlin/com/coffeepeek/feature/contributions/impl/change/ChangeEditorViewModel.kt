@@ -75,7 +75,10 @@ internal class ChangeEditorViewModel(
             is ChangeEditorAction.RemoveNewMenuPhoto -> updateState { copy(newMenuPhotos = newMenuPhotos.filterIndexed { i, _ -> i != action.index }) }
             ChangeEditorAction.RemoveUploadedMenuPhotos -> updateState { copy(uploadedMenuPhotos = emptyList()) }
             is ChangeEditorAction.SetAvailability -> updateRow(action.slug) { copy(availability = action.availability) }
-            is ChangeEditorAction.SetPrice -> updateRow(action.slug) { copy(priceText = action.text) }
+            // A price implies the drink is served; clearing the field keeps the last availability.
+            is ChangeEditorAction.SetPrice -> updateRow(action.slug) {
+                copy(priceText = action.text, availability = if (action.text.isNotBlank()) Availability.Present else availability)
+            }
             ChangeEditorAction.Reload -> load()
             ChangeEditorAction.Submit -> submit()
             ChangeEditorAction.DismissFailure -> updateState { copy(submit = EditorSubmit.Idle) }

@@ -3,6 +3,8 @@ package com.coffeepeek.core.designsystem.component
 import com.coffeepeek.core.designsystem.theme.reducedMotionDuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.sizeIn
@@ -105,12 +107,17 @@ internal fun CoffeePeekCapsuleSegment(text: String, isSelected: Boolean, enabled
     val shape = RoundedCornerShape(percent = 50)
     val fill by animateColorAsState(if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent,
         tween(reducedMotionDuration(160)), label = "segment-fill")
+    // The default ripple fills the rectangular touch target, so the press layer is drawn inside the capsule clip instead.
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
     Box(modifier.sizeIn(minWidth = CoffeePeekDimens.minimumTouchTarget,
         minHeight = maxOf(minHeight, CoffeePeekDimens.minimumTouchTarget))
-        .selectable(selected = isSelected, role = Role.Tab, enabled = enabled, onClick = onClick),
+        .selectable(selected = isSelected, interactionSource = interactions, indication = null,
+            role = Role.Tab, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center) {
         Box(Modifier.matchParentSize().padding(vertical = CoffeePeekDimens.spacing1)
             .clip(shape).background(fill)
+            .then(if (pressed) Modifier.background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape) else Modifier)
             .then(if (isSelected) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else Modifier))
         Text(text, Modifier.padding(horizontal = labelPadding, vertical = CoffeePeekDimens.spacing2),
             style = MaterialTheme.typography.labelMedium,

@@ -107,6 +107,18 @@ class ChangeEditorViewModelTest {
         assertEquals(17L, draft.expectedInputRevision)
     }
 
+    @Test fun enteringAPriceMarksTheDrinkAvailable() = runTest(dispatcher) {
+        val vm = model(ChangeSection.Menu)
+        vm.send(ChangeEditorAction.SetPrice("latte", "4,5"), scope = this)
+        assertEquals(Availability.Present, vm.state.value.menuRows.first { it.slug == "latte" }.availability)
+    }
+
+    @Test fun clearingThePriceKeepsTheAvailability() = runTest(dispatcher) {
+        val vm = model(ChangeSection.Menu)
+        vm.send(ChangeEditorAction.SetPrice("latte", "4,5"), ChangeEditorAction.SetPrice("latte", ""), scope = this)
+        assertEquals(Availability.Present, vm.state.value.menuRows.first { it.slug == "latte" }.availability)
+    }
+
     @Test fun descriptionAndContactsAreSentTrimmedAsTheirOwnDrafts() = runTest(dispatcher) {
         val contacts = model(ChangeSection.Contacts)
         contacts.send(ChangeEditorAction.Email(" a@b.by "), ChangeEditorAction.Website(""), ChangeEditorAction.Submit, scope = this)
