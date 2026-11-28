@@ -79,6 +79,10 @@ internal class ChangeEditorViewModel(
             is ChangeEditorAction.SetPrice -> updateRow(action.slug) {
                 copy(priceText = action.text, availability = if (action.text.isNotBlank()) Availability.Present else availability)
             }
+            // Once the emptied field loses focus the drink no longer implies being served; an explicit absence stays.
+            is ChangeEditorAction.PriceFocusLost -> updateRow(action.slug) {
+                if (priceText.isBlank() && availability == Availability.Present) copy(availability = Availability.Unknown) else this
+            }
             ChangeEditorAction.Reload -> load()
             ChangeEditorAction.Submit -> submit()
             ChangeEditorAction.DismissFailure -> updateState { copy(submit = EditorSubmit.Idle) }

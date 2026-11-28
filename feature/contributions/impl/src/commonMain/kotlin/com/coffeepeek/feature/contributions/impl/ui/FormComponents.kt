@@ -41,9 +41,14 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekScaffold as Scaffold
 import com.coffeepeek.core.designsystem.component.coffeePeekScreenBottomPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -85,13 +90,21 @@ internal fun OutlinedField(
     maxLines: Int = 1,
     keyboardType: KeyboardType = KeyboardType.Text,
     leadingIcon: ImageVector? = null,
+    onFocusLost: () -> Unit = {},
 ) {
     val singleLine = maxLines <= 1
+    var hadFocus by remember { mutableStateOf(false) }
     Column(modifier) {
         CoffeePeekCompactOutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().then(if (singleLine) Modifier.heightIn(min = CoffeePeekDimens.buttonHeight) else Modifier),
+            modifier = Modifier.fillMaxWidth().onFocusChanged { state ->
+                if (state.isFocused) hadFocus = true
+                else if (hadFocus) {
+                    hadFocus = false
+                    onFocusLost()
+                }
+            }.then(if (singleLine) Modifier.heightIn(min = CoffeePeekDimens.buttonHeight) else Modifier),
             shape = if (singleLine) RoundedCornerShape(percent = 50) else RoundedCornerShape(CoffeePeekDimens.buttonRadius),
             placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             textStyle = MaterialTheme.typography.bodyLarge,

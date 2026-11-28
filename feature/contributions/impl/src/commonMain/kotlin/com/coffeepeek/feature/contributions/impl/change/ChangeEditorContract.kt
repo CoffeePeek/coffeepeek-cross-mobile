@@ -103,6 +103,7 @@ internal sealed interface ChangeEditorAction {
     data object RemoveUploadedMenuPhotos : ChangeEditorAction
     data class SetAvailability(val slug: String, val availability: Availability) : ChangeEditorAction
     data class SetPrice(val slug: String, val text: String) : ChangeEditorAction
+    data class PriceFocusLost(val slug: String) : ChangeEditorAction
 
     data object Reload : ChangeEditorAction
     data object Submit : ChangeEditorAction

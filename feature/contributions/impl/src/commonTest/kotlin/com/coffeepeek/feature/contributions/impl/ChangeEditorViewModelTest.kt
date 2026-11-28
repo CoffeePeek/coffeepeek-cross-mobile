@@ -119,6 +119,18 @@ class ChangeEditorViewModelTest {
         assertEquals(Availability.Present, vm.state.value.menuRows.first { it.slug == "latte" }.availability)
     }
 
+    @Test fun losingThePriceFocusWithAnEmptyFieldMarksTheDrinkUnspecified() = runTest(dispatcher) {
+        val vm = model(ChangeSection.Menu)
+        vm.send(ChangeEditorAction.SetPrice("latte", "4,5"), ChangeEditorAction.SetPrice("latte", ""), ChangeEditorAction.PriceFocusLost("latte"), scope = this)
+        assertEquals(Availability.Unknown, vm.state.value.menuRows.first { it.slug == "latte" }.availability)
+    }
+
+    @Test fun losingThePriceFocusKeepsAnExplicitAbsence() = runTest(dispatcher) {
+        val vm = model(ChangeSection.Menu)
+        vm.send(ChangeEditorAction.SetAvailability("latte", Availability.Absent), ChangeEditorAction.PriceFocusLost("latte"), scope = this)
+        assertEquals(Availability.Absent, vm.state.value.menuRows.first { it.slug == "latte" }.availability)
+    }
+
     @Test fun descriptionAndContactsAreSentTrimmedAsTheirOwnDrafts() = runTest(dispatcher) {
         val contacts = model(ChangeSection.Contacts)
         contacts.send(ChangeEditorAction.Email(" a@b.by "), ChangeEditorAction.Website(""), ChangeEditorAction.Submit, scope = this)
