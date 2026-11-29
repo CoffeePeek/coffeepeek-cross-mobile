@@ -37,7 +37,7 @@ class IosShopCheckInEditor internal constructor(
     private var presenter: () -> platform.UIKit.UIViewController? = { null }
     private var release: () -> Unit = {}
     private val presentation = NativeShopCheckInSession(
-        ShopCheckInCreateInput(form.shopSlug, "", ShopRating(4, 4, 4), form.dates.visitInstant(form.dates.nowMillis())),
+        ShopCheckInCreateInput(form.shopSlug, "", ShopRating(4, 4, 4), form.dates.nowVisitInstant()),
         form.repository, form.drafts, AppShopCheckInAnalytics(form.isCurrent), form.publication,
     )
     private val preparing = MutableStateFlow(false)

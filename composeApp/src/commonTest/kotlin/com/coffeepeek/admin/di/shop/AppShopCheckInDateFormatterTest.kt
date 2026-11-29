@@ -29,4 +29,15 @@ class AppShopCheckInDateFormatterTest {
         val futureDay = requireNotNull(dates.pickerMillis("2050-10-01T12:00:00Z"))
         assertEquals(now, Instant.parse(dates.visitInstant(futureDay, reference)).toEpochMilliseconds())
     }
+
+    @Test fun aNewCheckInStartsAtTheCurrentInstant() {
+        assertEquals(now, Instant.parse(dates.nowVisitInstant()).toEpochMilliseconds())
+    }
+
+    @Test fun aNewCheckInStaysOnTodaysPickerDayAndKeepsItsInstantWhenTheDayIsRetained() {
+        val start = dates.nowVisitInstant()
+        val today = requireNotNull(dates.pickerMillis(start))
+        assertEquals(dates.nowMillis(), today)
+        assertEquals(start, dates.visitInstant(today, start))
+    }
 }

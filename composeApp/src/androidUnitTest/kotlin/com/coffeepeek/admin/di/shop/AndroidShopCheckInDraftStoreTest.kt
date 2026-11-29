@@ -138,4 +138,17 @@ class AppShopCheckInDraftStoreTest {
         val day = Instant.parse("2026-10-25T00:00:00Z").toEpochMilli()
         assertEquals(reference, formatter.visitInstant(day, reference))
     }
+
+    @Test fun aNewCheckInStartsAtTheCurrentInstantOnTodaysPickerDayInAnyZone() {
+        val justAfterLocalMidnight = Instant.parse("2026-10-15T21:30:00Z").toEpochMilli()
+        val justBeforeLocalMidnight = Instant.parse("2026-10-16T03:30:00Z").toEpochMilli()
+        for (zone in listOf("Europe/Minsk", "America/New_York", "Pacific/Kiritimati", "Pacific/Pago_Pago")) {
+            for (clock in listOf(now, justAfterLocalMidnight, justBeforeLocalMidnight)) {
+                val formatter = AndroidShopCheckInDateFormatter({ ZoneId.of(zone) }, { clock })
+                val start = formatter.nowVisitInstant()
+                assertEquals(clock, Instant.parse(start).toEpochMilli(), zone)
+                assertEquals(formatter.nowMillis(), formatter.pickerMillis(start), zone)
+            }
+        }
+    }
 }

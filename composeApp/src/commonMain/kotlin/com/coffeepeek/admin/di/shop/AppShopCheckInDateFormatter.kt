@@ -28,4 +28,6 @@ internal class AppShopCheckInDateFormatter(
         ).coerceAtMost(now())).toString()
 
     override fun nowMillis(): Long = instantToDatePickerMillis(now())
+
+    override fun nowVisitInstant(): String = Instant.fromEpochMilliseconds(now()).toString()
 }
