@@ -58,6 +58,7 @@
     <string name="auth_social_apple_generic">Не ўдалося ўвайсці праз Apple. Паспрабуйце яшчэ раз.</string>
     <string name="auth_social_apple_email_not_verified">Apple не перадаў пацверджаны email. Паспрабуйце яшчэ раз.</string>
     <string name="auth_username_title">Выберыце нік</string>
+    <string name="auth_profile_check_failed_title">Не ўдалося загрузіць профіль</string>
     <string name="auth_username_description">Пад гэтым нікам вас убачаць у чэкінах, водгуках і профілі</string>
     <string name="auth_username_label">Нік</string>
     <string name="auth_username_rules">Ад 3 да 30 сімвалаў. Пачніце з літары; выкарыстоўвайце літары, лічбы, кропку ці падкрэсліванне</string>
