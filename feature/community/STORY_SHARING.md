@@ -1,13 +1,13 @@
 # Check-in story sharing
 
-Implementation checkpoint: 2026-11-29, branch `codex/migration-checkin-story-sharing`,
-parent `codex/migration-ios-meta-test` (remote `fe28122`). This slice adds sharing UI;
+Implementation checkpoint: 2026-11-29, integrated into develop via PR #464, with
+the single-card refinement delivered directly at the owner's request. This slice adds sharing UI;
 it does not change check-in publication, persistence, backend endpoints or moderation.
 
 ## Ownership and behavior
 
 Community API exposes display-only story values, localized labels, source liveness
-and measured pagination. Community impl maps the existing post, retains public-link
+and measured single-card fitting. Community impl maps the existing post, retains public-link
 eligibility and the existing share intent analytics, and owns Android presentation.
 Native iOS UI lives in `iosXtool`; application composition registers its controller
 and adapts the existing protected media/session services. No new Gradle module or
@@ -16,12 +16,16 @@ feature-to-feature implementation dependency is introduced.
 The existing Share menu opens a four-design carousel: light, light with brew-method
 artwork, dark, dark with the same artwork. Both platforms reuse their onboarding
 page indicators and 24-point preview corner radius. Photos stay inside the card;
-notes paginate without silently cutting text and all photos preserve their order
-in pairs. PNGs use 1080×1920. Each displayed page can be saved/shared with the same
-renderer as the preview. The card shows a larger author/venue heading, one yellow
+each design contains one card. Up to the first two photos retain their source
+order; additional photos are omitted. The photo row stays between 360 and 544px
+high and is omitted if it cannot fit alongside readable text. Notes use the
+remaining measured space at the existing 40px font and end with an ellipsis when
+truncated. PNGs use 1080×1920, with a card height capped at 1600px. Save/share uses
+the same renderer as the preview. The card shows a larger author/venue heading, one yellow
 star with a localized author-rating label and numeric value beside the drink,
-then portrait photos, note and wordmark. Long drink labels move below the rating
-without truncation. Feed statistics, navigation and moderation internals are not
+then photos, note and wordmark. Long drink labels move below the rating within
+two lines; author/title lines are bounded to preserve content space. Feed statistics,
+navigation and moderation internals are not
 drawn into the export.
 
 Android saves directly to MediaStore Images under Pictures/CoffeePeek, without a
@@ -42,7 +46,7 @@ analytics SDK, public URL uploader or server-side favorite/history writer is add
 
 Preserve: public-only share actions, post identity/content, source revocation,
 one existing analytics intent per share tap, cancellation and protected-photo access.
-Common unit contracts cover measured pagination, all photos, gallery publication
+Common unit contracts cover measured fitting/truncation, photo limits, gallery publication
 failure/cancellation, finite/looping indicators, display mapping and liveness; existing share and native owner suites remain relevant.
 Android Debug assembly must include the packaged DEX checks. Xcode must compile the
 registered Swift sources and both launchers must register the same factory.
@@ -212,3 +216,26 @@ defaults off and is not enabled for this story review. Rollback before upload:
 cancel the dispatched iOS TestFlight run. After upload, testers can select the
 previous valid TestFlight build; no App Store release is requested. Monitor the
 workflow archive/upload and Apple processing separately from device acceptance.
+
+Single-card refinement, 2026-11-29 (Europe/Minsk): local executable source
+84d7db2b4, remote 5e8e52bd2, tree 0b29bffb. The owner replaced the earlier
+pagination requirement: each design now exports one card, omits excess photos
+and ellipsizes the note within the measured remaining height. Photo rows shrink
+only to 360px before being omitted; title/author/drink line limits keep header
+space bounded. Page counters and continuation controls were removed on both
+platforms. Full original post content and caption/link remain unchanged.
+
+104 community unit/contract tests passed with zero failures/errors/skips,
+including seven single-card contracts for exact fits, photo omission/shrinking,
+long notes, whitespace and joined emoji/flags/combining marks. Direct Sandbox
+assembly passed in 6m45s, including packaged DEX runtime classes, isolation and
+function limits (123 recorded, zero new). Eight native registration/presentation
+contracts and Windows Swift syntax parsing passed. Existing coroutine opt-in and
+Gradle deprecation warnings remain; no automated UI tests were created or run.
+
+This refinement has no new device review or UIKit compilation result yet; the
+earlier Pixel/#855 observations certify the preceding composition only. Native
+compilation/export, large text/window, accessibility, failure/retry/revocation and
+external Instagram handoff remain separate gates. The owner requested direct
+develop publication without a PR; a new TestFlight dispatch is required to
+include this refinement instead of the earlier #112 source.
