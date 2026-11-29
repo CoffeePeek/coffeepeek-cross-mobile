@@ -54,6 +54,26 @@
 	<string>$(POSTHOG_ENABLE_DEV)</string>
 	<key>PostHogProjectToken</key>
 	<string>$(POSTHOG_PROJECT_TOKEN)</string>
+	<key>CoffeePeekMetaAppEventsTestEnabled</key>
+	<string>$(META_APP_EVENTS_TEST_ENABLED)</string>
+	<key>FacebookAppID</key>
+	<string>$(META_APP_ID)</string>
+	<key>FacebookClientToken</key>
+	<string>$(META_CLIENT_TOKEN)</string>
+	<key>FacebookDisplayName</key>
+	<string>CoffeePeek</string>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<false/>
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<false/>
+	<key>FBSDKAutoLogMetaDataEnabled</key>
+	<false/>
+	<key>FBSDKAutoLogProductImprovementEnabled</key>
+	<false/>
+	<key>FacebookSKAdNetworkReportEnabled</key>
+	<false/>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>В тестовой сборке Meta получает события установки и запуска, чтобы проверить эффективность рекламы CoffeePeek.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
