@@ -16,7 +16,12 @@ feature-to-feature implementation dependency is introduced.
 The existing Share menu opens a four-design carousel: light, light with brew-method
 artwork, dark, dark with the same artwork. Both platforms reuse their onboarding
 page indicators and 24-point preview corner radius. Photos stay inside the card;
-each design contains one card. Up to the first two photos retain their source
+the share heading is centred and the 44-point yellow actions align with the
+preview's side edges. Save results appear in a transient notification overlay,
+outside the measured layout, so the preview and actions do not move. Loading and
+retry feedback also stays outside that layout. Native iOS reuses its shared
+message component; Android uses a feature-owned Material snackbar host.
+Each design contains one card. Up to the first two photos retain their source
 order; additional photos are omitted. The photo row stays between 360 and 544px
 high and is omitted if it cannot fit alongside readable text. Notes use the
 remaining measured space at the existing 40px font and end with an ellipsis when
@@ -27,6 +32,14 @@ then photos, note and wordmark. Long drink labels move below the rating within
 two lines; author/title lines are bounded to preserve content space. Feed statistics,
 navigation and moderation internals are not
 drawn into the export.
+
+Home check-ins retain the original shown shelf-bag snapshot beside the coffee
+name and optional roaster, aligned with the author/avatar columns. The bag image
+fits its 136x168px slot without cropping and reserves heading space before the
+single-card note/photo fit. Only the post's explicit shelfBagCardUrl is used;
+hidden bags are not reconstructed from a shelf or catalogue identifier. The
+snapshot loads through the existing protected-media service and blocks export
+until ready, with the same timeout/retry/revocation behavior as other images.
 
 Android saves directly to MediaStore Images under Pictures/CoffeePeek, without a
 file picker or broad photo-library permission (the app minimum is API 31). Pending
@@ -239,3 +252,33 @@ compilation/export, large text/window, accessibility, failure/retry/revocation a
 external Instagram handoff remain separate gates. The owner requested direct
 develop publication without a PR; a new TestFlight dispatch is required to
 include this refinement instead of the earlier #112 source.
+
+Home-bag and share-panel refinement, 2026-11-29 (Europe/Minsk): local executable
+source 9eea0ae14, remote 2800ffb47, tree 82a6fe39. Home cards now retain the
+original shown bag snapshot, coffee name and optional roaster. Five additional
+contracts cover shown/hidden/blank/unnamed bags, cafe isolation and revocation
+when the author changes the shown bag. The single-card fitting rule is retained.
+
+The share panel now uses 44-point yellow actions with 22-point icons. Its side
+actions track the actual preview edges; the heading is centred. Save results
+are transient overlays rather than rows in the content layout. Loading/retry
+feedback also remains outside that layout. Native success feedback reuses
+CoffeePeekNativeMessage, announces accessibly and auto-dismisses; saving again
+resets it. Paired home-card and saved-notification preview fixtures were added.
+
+109 community unit/contract tests passed with zero failures/errors/skips. All
+eight native registration/presentation contracts and Windows Swift syntax passed.
+Function limits passed (123 recorded, zero new). The first panel compilation
+reported an implicit-receiver width access; capturing the width before the nested
+Column fixed it. The next run passed compilation/tests but failed APK packaging
+without an underlying cause in its log. A targeted assembly retry with stacktrace
+passed in 1m54s, including packaged DEX and Sandbox isolation, without another
+source change. Original failure and retry logs remain local, outside tracked files.
+Built directSandbox com.coffeepeek.sandbox 2.0.1-sandbox / 3503; APK SHA-256:
+c28d2ece031833fa1b826276088bab82ece590d47812ffc0184ca918024dcdcf.
+
+Pixel was not connected, so no new manual device result or rendered-preview
+result is claimed. Native UIKit compilation/export, real snapshot appearance,
+edge alignment at large text/window sizes, notification stability, accessibility
+and external handoff remain device/release gates. Delivery follows the owner's
+direct-develop/no-PR instruction and starts a fresh TestFlight build for this head.
