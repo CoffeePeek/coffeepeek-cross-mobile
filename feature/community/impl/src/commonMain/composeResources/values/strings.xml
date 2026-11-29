@@ -98,9 +98,11 @@
     <string name="community_story_save">Сохранить</string>
     <string name="community_story_more">Ещё</string>
     <string name="community_story_loading">Загружаем фотографии</string>
-    <string name="community_story_failed">Не удалось подготовить изображение. Попробуйте снова или выберите карточку без фото</string>
+    <string name="community_story_failed">Не удалось подготовить или сохранить изображение. Попробуйте снова</string>
     <string name="community_story_saved">Изображение сохранено</string>
     <string name="community_story_previous">Предыдущая страница</string>
     <string name="community_story_next">Следующая страница</string>
     <string name="community_story_collage">Фото внутри</string>
+    <string name="community_story_light_pattern">Светлая с узором</string>
+    <string name="community_story_dark_pattern">Тёмная с узором</string>
 </resources>

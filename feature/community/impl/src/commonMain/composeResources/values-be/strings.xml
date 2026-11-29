@@ -91,9 +91,11 @@
     <string name="community_story_save">Захаваць</string>
     <string name="community_story_more">Яшчэ</string>
     <string name="community_story_loading">Загружаем фатаграфіі</string>
-    <string name="community_story_failed">Не ўдалося падрыхтаваць выяву. Паспрабуйце зноў або выберыце картку без фота</string>
+    <string name="community_story_failed">Не ўдалося падрыхтаваць або захаваць выяву. Паспрабуйце зноў</string>
     <string name="community_story_saved">Выява захавана</string>
     <string name="community_story_previous">Папярэдняя старонка</string>
     <string name="community_story_next">Наступная старонка</string>
     <string name="community_story_collage">Фота ўнутры</string>
+    <string name="community_story_light_pattern">Светлая з узорам</string>
+    <string name="community_story_dark_pattern">Цёмная з узорам</string>
 </resources>

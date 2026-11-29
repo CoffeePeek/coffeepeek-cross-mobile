@@ -16,6 +16,7 @@ internal fun communityStoryLabels() = CommunityStoryLabels(
     stringResource(Res.string.community_retry), stringResource(Res.string.community_story_previous),
     stringResource(Res.string.community_story_next),
     stringResource(Res.string.community_story_collage),
+    stringResource(Res.string.community_story_light_pattern), stringResource(Res.string.community_story_dark_pattern),
 )
 
 internal suspend fun NativeCommunityResources.storyLabels() = CommunityStoryLabels(
@@ -27,4 +28,5 @@ internal suspend fun NativeCommunityResources.storyLabels() = CommunityStoryLabe
     text(Res.string.community_story_failed), text(Res.string.community_story_saved),
     text(Res.string.community_retry), text(Res.string.community_story_previous), text(Res.string.community_story_next),
     text(Res.string.community_story_collage),
+    text(Res.string.community_story_light_pattern), text(Res.string.community_story_dark_pattern),
 )

@@ -1,7 +1,9 @@
 package com.coffeepeek.feature.community.impl.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -11,10 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.*
@@ -26,57 +25,56 @@ import io.github.alexzhirkevich.qrose.ImageFormat
 import io.github.alexzhirkevich.qrose.toByteArray
 import kotlinx.coroutines.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import kotlin.math.abs
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 internal fun CommunityStoryShareSheet(story: CommunityStory, host: CommunityHost, sender: CommunityStorySender,
     initialDark: Boolean, valid: () -> Boolean, dismiss: () -> Unit) {
-    var dark by remember(story.key) { mutableStateOf(initialDark) }
-    var format by remember(story.key) { mutableIntStateOf(if (story.photos.isEmpty()) 0 else 1) }
+    val pager = rememberPagerState(initialPage = if (initialDark) 2 else 0) { CommunityStoryStyle.entries.size }
     val busy = remember(story.key) { mutableStateOf(false) }
     var attempt by remember(story.key) { mutableIntStateOf(0) }
-    var page by remember(story.key, format) { mutableIntStateOf(0) }
+    var page by remember(story.key) { mutableIntStateOf(0) }
     val type = CommunityStoryType(rememberTextMeasurer(cacheSize = 0), MaterialTheme.typography.bodyLarge)
-    val pages = communityStoryPages(story, format != 0, if (format == 2) 1 else 2) { type.measure(it).size.height.toDouble() }
+    val pages = communityStoryPages(story, true) { type.measure(it).size.height.toDouble() }
     val selected = pages[page.coerceIn(pages.indices)]
-    val painters = key(story.key, page, format, attempt) { storyPainters(story, selected, host, format != 0) }
-    val painter = CommunityStoryPainter(story, selected, type, painters, coffeePeekIconPainter(CoffeePeekIcons.StarFilled),
-        coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop), dark, format == 2,
-        if (pages.size == 1) "" else "${page + 1} / ${pages.size}")
+    val photos = key(story.key, page, attempt) { storyPainters(story, selected, host) }
+    val star = coffeePeekIconPainter(CoffeePeekIcons.StarFilled)
+    val cup = coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop)
+    val heart = coffeePeekIconPainter(CoffeePeekIcons.FavoriteFilled)
+    val brews = communityStoryBrewArtwork().map { painterResource(it) }
+    val painters = CommunityStoryStyle.entries.map { style -> CommunityStoryPainter(story, selected, type, photos,
+        star, cup, heart, brews, style, if (pages.size == 1) "" else "${page + 1} / ${pages.size}") }
     CoffeePeekSwipeDismissModalBottomSheet(dismiss, story.labels.close, expandToMaxHeight = true) {
-        CommunityStorySheetContent(story, painter, format, page, pages.size, dark, busy.value,
-            { if (!busy.value) format = it }, { if (!busy.value) page = it }, { dark = !dark }) {
-            key(story.key, page, format, attempt) {
-                StoryDeliveryControls(story, painter, selected.photos.all(painters::containsKey), sender, valid, busy) { attempt++ }
+        CommunityStorySheetContent(story, painters, pager, page, pages.size, busy.value,
+            { if (!busy.value) page = it }) {
+            key(story.key, page, pager.currentPage, attempt) {
+                StoryDeliveryControls(story, painters[pager.currentPage], selected.photos.all(photos::containsKey),
+                    sender, valid, busy, !pager.isScrollInProgress) { attempt++ }
             }
         }
     }
 }
 
 @Composable
-private fun storyPainters(story: CommunityStory, page: CommunityStoryPage, host: CommunityHost,
-    includePhotos: Boolean): Map<String, Painter> = buildMap {
+private fun storyPainters(story: CommunityStory, page: CommunityStoryPage, host: CommunityHost): Map<String, Painter> = buildMap {
     story.avatar?.let { url -> host.storyImage(url)?.let { put(url, it) } }
-    if (includePhotos) page.photos.forEach { url -> host.storyImage(url)?.let { put(url, it) } }
+    page.photos.forEach { url -> host.storyImage(url)?.let { put(url, it) } }
 }
 
 @Composable
-private fun CommunityStorySheetContent(story: CommunityStory, painter: Painter, format: Int, page: Int,
-    pageCount: Int, dark: Boolean, busy: Boolean, onFormat: (Int) -> Unit, onPage: (Int) -> Unit,
-    onTheme: () -> Unit, delivery: @Composable () -> Unit) {
-    val formats = if (story.photos.isEmpty()) listOf(0) else listOf(1, 0, 2)
+private fun CommunityStorySheetContent(story: CommunityStory, painters: List<Painter>, pager: PagerState, page: Int,
+    pageCount: Int, busy: Boolean, onPage: (Int) -> Unit, delivery: @Composable () -> Unit) {
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val labels = listOf(story.labels.light, story.labels.lightPattern, story.labels.dark, story.labels.darkPattern)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = maxOf(maxHeight, 620.dp * fontScale)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Column(Modifier.fillMaxWidth().height(height).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
-                StoryShareHeading(story.labels, dark, !busy, onTheme)
-                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    val width = minOf(maxWidth * .88f, maxHeight * 9f / 16f)
-                    CommunityStoryPoster(painter, listOfNotNull(story.author, story.title, story.date, story.note, story.drink).joinToString(", "), Modifier.width(width)
-                        .storyFormatSwipe(formats, format, !busy, onFormat))
-                }
-                StoryFormatDots(formats, format, story.labels, !busy, onFormat)
+            Column(Modifier.fillMaxWidth().height(height).padding(horizontal = 20.dp).padding(bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(story.labels.title, Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp),
+                    style = MaterialTheme.typography.titleLarge)
+                StoryPreviewCarousel(story, painters, pager, !busy, Modifier.weight(1f))
+                CoffeePeekPagerIndicator(pager, labels, enabled = !busy)
                 if (pageCount > 1) StoryPageControls(page, pageCount, story.labels, !busy, onPage)
                 Spacer(Modifier.height(12.dp))
                 delivery()
@@ -86,46 +84,17 @@ private fun CommunityStorySheetContent(story: CommunityStory, painter: Painter, 
 }
 
 @Composable
-private fun StoryShareHeading(labels: CommunityStoryLabels, dark: Boolean, enabled: Boolean, onTheme: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(labels.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-        CoffeePeekIconButton(onTheme, enabled = enabled, glass = false,
-            contentDescription = if (dark) labels.light else labels.dark) {
-            Icon(if (dark) CoffeePeekIcons.ThemeLight else CoffeePeekIcons.ThemeDark, null, Modifier.size(22.dp))
-        }
-    }
-}
-
-private fun Modifier.storyFormatSwipe(formats: List<Int>, format: Int, enabled: Boolean, change: (Int) -> Unit): Modifier =
-    pointerInput(formats, format, enabled) {
-        var distance = 0f
-        detectHorizontalDragGestures(onDragStart = { distance = 0f }, onHorizontalDrag = { _, delta -> distance += delta },
-            onDragEnd = {
-                if (enabled && abs(distance) > size.width * .12f) {
-                    val index = formats.indexOf(format) + if (distance < 0) 1 else -1
-                    change(formats[index.coerceIn(formats.indices)])
-                }
-            })
-    }
-
-@Composable
-private fun StoryFormatDots(formats: List<Int>, selectedFormat: Int, labels: CommunityStoryLabels,
-    enabled: Boolean, change: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        formats.forEach { format ->
-            CoffeePeekIconButton({ change(format) }, Modifier.semantics { selected = format == selectedFormat },
-                enabled = enabled, glass = false, contentDescription = storyFormatLabel(format, labels)) {
-                Box(Modifier.size(8.dp).background(if (format == selectedFormat) CoffeePeekColors.Primary
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = .18f), CircleShape))
+private fun StoryPreviewCarousel(story: CommunityStory, painters: List<Painter>, pager: PagerState,
+    enabled: Boolean, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val width = minOf(maxWidth * .88f, maxHeight * 9f / 16f)
+        HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = enabled) { index ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CommunityStoryPoster(painters[index], listOfNotNull(story.author, story.title, story.date,
+                    story.note, story.drink).joinToString(", "), Modifier.width(width))
             }
         }
     }
-}
-
-private fun storyFormatLabel(format: Int, labels: CommunityStoryLabels): String = when (format) {
-    0 -> labels.card
-    1 -> labels.collage
-    else -> labels.photo
 }
 
 @Composable
@@ -143,7 +112,7 @@ private fun StoryPageControls(page: Int, count: Int, labels: CommunityStoryLabel
 
 @Composable
 private fun StoryDeliveryControls(story: CommunityStory, painter: Painter, ready: Boolean,
-    sender: CommunityStorySender, valid: () -> Boolean, busy: MutableState<Boolean>, retry: () -> Unit) {
+    sender: CommunityStorySender, valid: () -> Boolean, busy: MutableState<Boolean>, settled: Boolean, retry: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     var timedOut by remember { mutableStateOf(false) }
     LaunchedEffect(ready) {
@@ -153,11 +122,11 @@ private fun StoryDeliveryControls(story: CommunityStory, painter: Painter, ready
             timedOut = true
         }
     }
-    val deliver = rememberStoryDelivery(story, painter, ready, sender, valid, busy) { message = it }
+    val deliver = rememberStoryDelivery(story, painter, ready && settled, sender, valid, busy) { message = it }
     if (!ready) Text(if (timedOut) story.labels.failed else story.labels.loading, style = MaterialTheme.typography.bodySmall)
     if (timedOut && !ready) TextButton(retry) { Text(story.labels.retry) }
     message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-    StoryDeliveryButtons(story.labels, ready && !busy.value, deliver)
+    StoryDeliveryButtons(story.labels, ready && settled && !busy.value, deliver)
 }
 
 @Composable
@@ -216,10 +185,14 @@ private fun StoryShareSheetPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = 
     val story = CommunityStory("preview", "Матвей", null, "28 ноября 2026", "LoveCoffee", "Рекомендую однозначно.",
         4.7, "V60 / воронка", listOf("preview-photo"), "", communityStoryLabels())
     val type = CommunityStoryType(rememberTextMeasurer(), MaterialTheme.typography.bodyLarge)
-    val painter = CommunityStoryPainter(story, CommunityStoryPage(story.note, emptyList()), type, emptyMap(),
-        coffeePeekIconPainter(CoffeePeekIcons.StarFilled), coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop), dark, false, "")
+    val pager = rememberPagerState(initialPage = if (dark) 2 else 0) { 4 }
+    val painters = CommunityStoryStyle.entries.map { style ->
+        CommunityStoryPainter(story, CommunityStoryPage(story.note, emptyList()), type, emptyMap(),
+            coffeePeekIconPainter(CoffeePeekIcons.StarFilled), coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop),
+            coffeePeekIconPainter(CoffeePeekIcons.FavoriteFilled), communityStoryBrewArtwork().map { painterResource(it) }, style, "")
+    }
     Surface(Modifier.size(390.dp, 760.dp)) {
-        CommunityStorySheetContent(story, painter, 1, 0, 1, dark, false, {}, {}, {}) {
+        CommunityStorySheetContent(story, painters, pager, 0, 1, false, {}) {
             StoryDeliveryButtons(story.labels, true) {}
         }
     }

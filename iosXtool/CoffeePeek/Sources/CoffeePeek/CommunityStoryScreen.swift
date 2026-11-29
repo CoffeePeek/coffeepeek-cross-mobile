@@ -29,8 +29,8 @@ struct CommunityStoryScreen: View {
     init(source: IosCommunityStory) { _model = StateObject(wrappedValue: CommunityStoryModel(source: source)) }
 
     var body: some View {
-        CommunityStorySheetContent(state: state, poster: model.canvas, label: model.label,
-            onTheme: { model.dark.toggle() }, onFormat: model.selectFormat, onPage: model.selectPage,
+        CommunityStorySheetContent(state: state, posters: (0..<4).map { model.canvas(style: $0) }, label: model.label,
+            onFormat: model.selectFormat, onPage: model.selectPage,
             retry: model.retry, send: { await model.send($0) })
             .background(CoffeePeekNativeStyle.background)
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
@@ -42,8 +42,8 @@ struct CommunityStoryScreen: View {
     }
 
     private var state: CommunityStorySheetState {
-        CommunityStorySheetState(dark: model.dark, busy: model.busy, ready: model.ready,
-            formats: model.source.photos.isEmpty ? [0] : [1, 0, 2], format: model.format, page: model.page,
+        CommunityStorySheetState(busy: model.busy, ready: model.ready,
+            formats: [0, 1, 2, 3], format: model.format, page: model.page,
             pageCount: model.pages.count, message: model.message,
             description: [model.source.author, model.source.title, model.source.date,
                 model.pages.indices.contains(model.page) ? model.pages[model.page].note : "",
@@ -52,7 +52,6 @@ struct CommunityStoryScreen: View {
 }
 
 private struct CommunityStorySheetState {
-    let dark: Bool
     let busy: Bool
     let ready: Bool
     let formats: [Int]
@@ -66,9 +65,8 @@ private struct CommunityStorySheetState {
 private struct CommunityStorySheetContent: View {
     @ScaledMetric(relativeTo: .body) private var minimumHeight: CGFloat = 620
     let state: CommunityStorySheetState
-    let poster: CommunityStoryCanvas
+    let posters: [CommunityStoryCanvas]
     let label: (String) -> String
-    let onTheme: () -> Void
     let onFormat: (Int) -> Void
     let onPage: (Int) -> Void
     let retry: () -> Void
@@ -94,46 +92,30 @@ private struct CommunityStorySheetContent: View {
     }
 
     private var header: some View {
-        HStack {
-            Text(label("title")).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button(action: onTheme) {
-                Image(systemName: state.dark ? "sun.max" : "moon").font(.system(size: 22)).frame(width: 44, height: 44)
-            }.buttonStyle(.plain).disabled(state.busy).accessibilityLabel(label(state.dark ? "light" : "dark"))
-        }.padding(.top, 20).padding(.bottom, 16)
+        Text(label("title")).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 20).padding(.bottom, 16)
     }
 
     private var preview: some View {
         GeometryReader { geometry in
             let width = min(geometry.size.width * 0.88, geometry.size.height * 9 / 16)
-            poster.scaleEffect(width / 1080, anchor: .topLeading)
-                .frame(width: width, height: width * 16 / 9, alignment: .topLeading).clipped()
-                .gesture(DragGesture(minimumDistance: 24).onEnded { value in
-                    guard abs(value.translation.width) > width * 0.12 else { return }
-                    stepFormat(value.translation.width < 0 ? 1 : -1)
-                })
-                .accessibilityElement(children: .ignore).accessibilityLabel(state.description)
-                .accessibilityAdjustableAction { direction in
-                    switch direction {
-                    case .increment: stepFormat(1)
-                    case .decrement: stepFormat(-1)
-                    @unknown default: break
-                    }
+            TabView(selection: Binding(get: { state.format }, set: { if !state.busy { onFormat($0) } })) {
+                ForEach(state.formats, id: \.self) { index in
+                    posters[index].scaleEffect(width / 1080, anchor: .topLeading)
+                        .frame(width: width, height: width * 16 / 9, alignment: .topLeading)
+                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                        .accessibilityElement(children: .ignore).accessibilityLabel(state.description)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity).tag(index)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }.tabViewStyle(.page(indexDisplayMode: .never)).allowsHitTesting(!state.busy)
         }
     }
 
     private var formatDots: some View {
-        HStack(spacing: 0) {
-            ForEach(state.formats, id: \.self) { format in
-                Button { onFormat(format) } label: {
-                    Circle().fill(format == state.format ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary.opacity(0.25))
-                        .frame(width: 8, height: 8).frame(width: 44, height: 44)
-                }.buttonStyle(.plain).disabled(state.busy).accessibilityLabel(formatLabel(format))
-                    .accessibilityAddTraits(format == state.format ? .isSelected : [])
-            }
-        }
+        CoffeePeekPageControl(count: state.formats.count,
+            selected: Binding(get: { state.format }, set: { if !state.busy { onFormat($0) } }),
+            label: formatLabel(state.format), enabled: !state.busy)
+            .frame(height: 44).fixedSize(horizontal: true, vertical: false)
     }
 
     private var pageControls: some View {
@@ -173,11 +155,8 @@ private struct CommunityStorySheetContent: View {
         }.buttonStyle(.plain).accessibilityLabel(label(key))
     }
 
-    private func formatLabel(_ format: Int) -> String { label(format == 0 ? "card" : format == 1 ? "collage" : "photo") }
-
-    private func stepFormat(_ direction: Int) {
-        guard !state.busy, let index = state.formats.firstIndex(of: state.format) else { return }
-        onFormat(state.formats[min(max(index + direction, 0), state.formats.count - 1)])
+    private func formatLabel(_ format: Int) -> String {
+        label(["light", "lightPattern", "dark", "darkPattern"][format])
     }
 }
 
@@ -193,15 +172,17 @@ private struct CommunityStoryInstagramMark: View {
 
 private func storyPreviewLabel(_ key: String) -> String {
     ["title": "Поделиться чекином", "light": "Светлая", "dark": "Тёмная", "instagram": "В сторис",
-     "save": "Сохранить", "more": "Ещё", "card": "Без фото", "collage": "Фото внутри", "photo": "Фото фоном"][key] ?? key
+     "save": "Сохранить", "more": "Ещё", "lightPattern": "Светлая с узором", "darkPattern": "Тёмная с узором"][key] ?? key
 }
 
 @MainActor private func storySheetPreview(_ dark: Bool) -> some View {
-    let poster = CommunityStoryCanvas(data: .init(author: "Матвей", title: "LoveCoffee", rating: 4.7, drink: "V60 / воронка"),
-        note: "Рекомендую однозначно.", photoUrls: [], images: [:], dark: dark, photoBackground: false, pageLabel: "")
-    let state = CommunityStorySheetState(dark: dark, busy: false, ready: true, formats: [1, 0, 2],
-        format: 1, page: 0, pageCount: 1, message: nil, description: "LoveCoffee")
-    return CommunityStorySheetContent(state: state, poster: poster, label: storyPreviewLabel, onTheme: {},
+    let posters = (0..<4).map { style in
+        CommunityStoryCanvas(data: .init(author: "Матвей", title: "LoveCoffee", rating: 4.7, drink: "V60 / воронка"),
+            note: "Рекомендую однозначно.", photoUrls: [], images: [:], dark: style >= 2, patterned: style % 2 == 1, pageLabel: "")
+    }
+    let state = CommunityStorySheetState(busy: false, ready: true, formats: [0, 1, 2, 3],
+        format: dark ? 2 : 0, page: 0, pageCount: 1, message: nil, description: "LoveCoffee")
+    return CommunityStorySheetContent(state: state, posters: posters, label: storyPreviewLabel,
         onFormat: { _ in }, onPage: { _ in }, retry: {}, send: { _ in })
         .background(CoffeePeekNativeStyle.background).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .preferredColorScheme(dark ? .dark : .light)

@@ -21,10 +21,11 @@ internal class CommunityStoryType(val measurer: TextMeasurer, val style: TextSty
 /** One measured composition is used for both the live preview and the 1080×1920 PNG. */
 internal class CommunityStoryPainter(private val story: CommunityStory, private val page: CommunityStoryPage,
     private val type: CommunityStoryType, private val photos: Map<String, Painter>, private val star: Painter,
-    private val cup: Painter,
-    private val dark: Boolean, private val photoBackground: Boolean, private val number: String,
+    private val cup: Painter, private val heart: Painter, private val brews: List<Painter>,
+    private val style: CommunityStoryStyle, private val number: String,
 ) : Painter() {
     override val intrinsicSize = Size(1080f, 1920f)
+    private val dark = style.dark
     private val ink = if (dark) CoffeePeekColors.DarkTextPrimary else CoffeePeekColors.LightTextPrimary
     private val muted = if (dark) CoffeePeekColors.DarkTextSecondary else CoffeePeekColors.LightTextSecondary
     private val surface = if (dark) CoffeePeekColors.DarkSurface else CoffeePeekColors.LightSurface
@@ -32,17 +33,17 @@ internal class CommunityStoryPainter(private val story: CommunityStory, private 
     private val note = type.measure(page.note)
     private val titleHeight = title.size.height.toFloat()
     private val noteHeight = if (page.note.isBlank()) 0f else note.size.height + 18f
-    private val pictureHeight = if (page.photos.isEmpty() || photoBackground) 0f else 582f
+    private val pictureHeight = if (page.photos.isEmpty()) 0f else 582f
     private val ratingHeight = if (story.rating == null) 0f else 64f
     private val drink = story.drink?.takeIf(String::isNotBlank)?.let { type.measure(it, 32, 720) }
-    private val drinkHeight = drink?.let { maxOf(44f, it.size.height.toFloat()) + 18f } ?: 0f
+    private val drinkHeight = maxOf(44f, drink?.size?.height?.toFloat() ?: 0f) + 18f
     private val height = 280f + titleHeight + ratingHeight + noteHeight + pictureHeight + drinkHeight
 
     override fun DrawScope.onDraw() {
         withTransform({ scale(size.width / 1080, size.height / 1920, Offset.Zero) }) {
             drawRect(if (dark) CoffeePeekColors.DarkBackground else Color(0xFFF8F1DD), size = intrinsicSize)
-            if (photoBackground) page.photos.firstOrNull()?.let { backgroundPhoto(it) }
-            val y = if (photoBackground) 1920f - height - 180f else (1920f - height) / 2
+            if (style.patterned) brewPattern()
+            val y = (1920f - height) / 2
             panel(y)
             content(y)
         }
@@ -99,9 +100,20 @@ internal class CommunityStoryPainter(private val story: CommunityStory, private 
         }
     }
 
-    private fun DrawScope.backgroundPhoto(url: String) {
-        photos[url]?.let { paintPhoto(it, Rect(Offset.Zero, intrinsicSize)) }
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .5f))), size = intrinsicSize)
+    private fun DrawScope.brewPattern() {
+        if (brews.isEmpty()) return
+        repeat(12) { row -> repeat(7) { column ->
+            val x = column * 180f - if (row % 2 == 0) 40f else 130f
+            val y = row * 180f - 40f
+            withTransform({
+                translate(x, y)
+                rotate(if ((row + column) % 2 == 0) -16f else 16f, Offset(48f, 48f))
+            }) {
+                with(brews[(row * 3 + column) % brews.size]) {
+                    draw(Size(96f, 96f), colorFilter = ColorFilter.tint(muted.copy(alpha = if (dark) .18f else .14f)))
+                }
+            }
+        } }
     }
 
     private fun DrawScope.paintPhoto(painter: Painter, rect: Rect) {
@@ -124,6 +136,7 @@ internal class CommunityStoryPainter(private val story: CommunityStory, private 
     }
 
     private fun DrawScope.drink(y: Float) {
+        translate(132f, y) { with(heart) { draw(Size(48f, 48f), colorFilter = ColorFilter.tint(CoffeePeekColors.Primary)) } }
         val label = drink ?: return
         val x = 948f - label.size.width
         translate(x - 56f, y + 4f) { with(cup) { draw(Size(40f, 40f), colorFilter = ColorFilter.tint(muted)) } }

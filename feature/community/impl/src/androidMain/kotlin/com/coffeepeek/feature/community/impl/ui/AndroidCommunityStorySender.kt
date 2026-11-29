@@ -4,8 +4,6 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
@@ -16,51 +14,10 @@ import java.util.UUID
 @Composable
 internal actual fun rememberCommunityStorySender(): CommunityStorySender? {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val pending = remember { StoryFileSave(context) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        scope.launch { pending.complete(uri) }
-    }
-    DisposableEffect(pending) { onDispose { pending.cancel() } }
-    return remember(context, launcher) { CommunityStorySender { png, caption, target ->
-        if (target == CommunityStoryDestination.Save) pending.save(png) { launcher.launch("CoffeePeek-checkin.png") }
+    return remember(context) { CommunityStorySender { png, caption, target ->
+        if (target == CommunityStoryDestination.Save) saveCommunityStoryToGallery(context, png)
         else shareStoryImage(context, png, caption, target)
     } }
-}
-
-private class StoryFileSave(private val context: Context) {
-    private var bytes: ByteArray? = null
-    private var result: CompletableDeferred<CommunityStoryDelivery>? = null
-
-    suspend fun save(png: ByteArray, launch: () -> Unit): CommunityStoryDelivery {
-        check(result == null)
-        val completion = CompletableDeferred<CommunityStoryDelivery>(currentCoroutineContext()[Job])
-        bytes = png
-        result = completion
-        try {
-            launch()
-            return completion.await()
-        } finally { cancel() }
-    }
-
-    suspend fun complete(uri: Uri?) {
-        val content = bytes ?: return
-        val completion = result ?: return
-        if (uri == null) { completion.complete(CommunityStoryDelivery.Cancelled); return }
-        try {
-            withContext(Dispatchers.IO) {
-                checkNotNull(context.contentResolver.openOutputStream(uri)).use { it.write(content) }
-            }
-            completion.complete(CommunityStoryDelivery.Success)
-        } catch (cancelled: CancellationException) { throw cancelled
-        } catch (_: Exception) { completion.complete(CommunityStoryDelivery.Failure) }
-    }
-
-    fun cancel() {
-        result?.cancel()
-        result = null
-        bytes = null
-    }
 }
 
 private suspend fun shareStoryImage(context: Context, png: ByteArray, caption: String,
