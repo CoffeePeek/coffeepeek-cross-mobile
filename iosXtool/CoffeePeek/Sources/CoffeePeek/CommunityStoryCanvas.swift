@@ -9,6 +9,7 @@ struct CommunityStoryCardData {
     var title: String
     var rating: Double?
     var drink: String?
+    var authorRating: String
     init(source: IosCommunityStory) {
         author = source.author
         avatar = source.avatar
@@ -16,10 +17,12 @@ struct CommunityStoryCardData {
         title = source.title
         rating = source.rating?.doubleValue
         drink = source.drink
+        authorRating = source.label(key: "authorRating")
     }
-    init(author: String, title: String, rating: Double?, drink: String?) {
+    init(author: String, title: String, rating: Double?, drink: String?, authorRating: String = "Оценка автора") {
         self.author = author; avatar = nil; date = "28 нояб. 2026"
         self.title = title; self.rating = rating; self.drink = drink
+        self.authorRating = authorRating
     }
 }
 
@@ -44,26 +47,19 @@ struct CommunityStoryCanvas: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
-            author.padding(.bottom, 20)
-            Text(data.title).font(Font(CoffeePeekNativeStyle.fixedFont(50, weight: "Bold")))
+            author.padding(.bottom, 28)
+            Text(data.title).font(Font(CoffeePeekNativeStyle.fixedFont(76, weight: "Bold")))
                 .fixedSize(horizontal: false, vertical: true)
-            if let rating = data.rating { stars(rating).padding(.top, 10) }
-            if !note.isEmpty {
-                Text(note).font(Font(CoffeePeekNativeStyle.fixedFont(36)))
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
+            if data.rating != nil || !(data.drink ?? "").isEmpty {
+                CommunityStoryMetadata(data: data).padding(.top, 16)
             }
-            if !photoUrls.isEmpty { photos.padding(.top, 22) }
-            HStack(alignment: .top) {
-                Image(systemName: "heart.fill").font(.system(size: 44)).frame(width: 48, height: 48)
-                    .foregroundStyle(CoffeePeekNativeStyle.accent)
-                Spacer(minLength: 16)
-                if let drink = data.drink, !drink.isEmpty {
-                    Label(drink, systemImage: "cup.and.saucer").font(Font(CoffeePeekNativeStyle.fixedFont(32)))
-                        .foregroundStyle(CoffeePeekNativeStyle.secondary)
-                }
-            }.padding(.top, 18)
-            footer.padding(.top, 24)
-        }.padding(.horizontal, 60).padding(.vertical, 36).frame(maxWidth: .infinity, alignment: .leading)
+            if !photoUrls.isEmpty { photos.padding(.horizontal, -8).padding(.top, 24) }
+            if !note.isEmpty {
+                Text(note).font(Font(CoffeePeekNativeStyle.fixedFont(40)))
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 28)
+            }
+            footer.padding(.top, 32)
+        }.padding(.horizontal, 44).padding(.vertical, 44).frame(maxWidth: .infinity, alignment: .leading)
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
             .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 48))
             .overlay { RoundedRectangle(cornerRadius: 48).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1.5) }
@@ -76,28 +72,15 @@ struct CommunityStoryCanvas: View {
                 if let url = data.avatar, let image = images[url] { Image(uiImage: image).resizable().scaledToFill() }
                 else {
                     CoffeePeekNativeStyle.color(0xF8F1DD).overlay {
-                        Text(String(data.author.prefix(1)).uppercased()).font(Font(CoffeePeekNativeStyle.fixedFont(38, weight: "Bold")))
+                        Text(String(data.author.prefix(1)).uppercased()).font(Font(CoffeePeekNativeStyle.fixedFont(54, weight: "Bold")))
                             .foregroundStyle(CoffeePeekNativeStyle.color(0x1A1412))
                     }
                 }
-            }.frame(width: 96, height: 96).clipShape(Circle())
-            VStack(alignment: .leading, spacing: 6) {
-                Text(data.author).font(Font(CoffeePeekNativeStyle.fixedFont(36, weight: "Bold")))
-                Text(data.date).font(Font(CoffeePeekNativeStyle.fixedFont(28))).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            }.frame(width: 136, height: 136).clipShape(Circle())
+            VStack(alignment: .leading, spacing: 8) {
+                Text(data.author).font(Font(CoffeePeekNativeStyle.fixedFont(44, weight: "Bold")))
+                Text(data.date).font(Font(CoffeePeekNativeStyle.fixedFont(36))).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
-        }
-    }
-
-    private func stars(_ value: Double) -> some View {
-        HStack(spacing: 10) {
-            ForEach(0..<5) { index in
-                Image(systemName: "star.fill").foregroundStyle(CoffeePeekNativeStyle.border)
-                    .overlay(alignment: .leading) {
-                        Image(systemName: "star.fill").foregroundStyle(CoffeePeekNativeStyle.accent)
-                            .mask(alignment: .leading) { Rectangle().frame(width: 48 * min(1, max(0, value - Double(index)))) }
-                    }.font(.system(size: 42)).frame(width: 48, height: 48)
-            }
-            Text(String(format: "%.1f", value)).font(Font(CoffeePeekNativeStyle.fixedFont(36))).padding(.leading, 12)
         }
     }
 
@@ -107,7 +90,7 @@ struct CommunityStoryCanvas: View {
                 Group {
                     if let image = images[url] { Image(uiImage: image).resizable().scaledToFill() }
                     else { CoffeePeekNativeStyle.surfaceVariant }
-                }.frame(width: photoUrls.count == 1 ? 816 : 396, height: 560).clipped()
+                }.frame(width: photoUrls.count == 1 ? 864 : 420, height: 544).clipped()
                     .clipShape(RoundedRectangle(cornerRadius: 28))
             }
         }
@@ -128,23 +111,62 @@ struct CommunityStoryCanvas: View {
     }
 }
 
+private struct CommunityStoryMetadata: View {
+    let data: CommunityStoryCardData
+    private var drink: String? { data.drink.flatMap { $0.isEmpty ? nil : $0 } }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 32) {
+                rating
+                if data.rating != nil && drink != nil {
+                    Rectangle().fill(CoffeePeekNativeStyle.border).frame(width: 1.5, height: 52)
+                }
+                brew.fixedSize(horizontal: true, vertical: true)
+            }.fixedSize(horizontal: true, vertical: true)
+            VStack(alignment: .leading, spacing: 12) { rating; brew }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var rating: some View {
+        if let value = data.rating {
+            HStack(spacing: 16) {
+                Text(data.authorRating).font(Font(CoffeePeekNativeStyle.fixedFont(35)))
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Image(systemName: "star.fill").font(.system(size: 42)).frame(width: 44, height: 44)
+                    .foregroundStyle(CoffeePeekNativeStyle.accent)
+                Text(String(format: "%.1f", value)).font(Font(CoffeePeekNativeStyle.fixedFont(42, weight: "Bold")))
+            }.fixedSize(horizontal: true, vertical: true)
+        }
+    }
+
+    @ViewBuilder private var brew: some View {
+        if let drink {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "cup.and.saucer").font(.system(size: 40)).frame(width: 44, height: 44)
+                Text(drink).font(Font(CoffeePeekNativeStyle.fixedFont(36))).fixedSize(horizontal: false, vertical: true)
+            }.foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }
+    }
+}
+
 private struct CommunityStoryBrewPattern: View {
     let images: [UIImage]
     let dark: Bool
+    private let marks: [(CGFloat, CGFloat, Double)] = [(110, 140, -16), (380, 228, 6), (650, 128, 12),
+        (962, 226, -18), (732, 332, -16), (132, 1724, 18), (374, 1812, -15), (664, 1716, 7), (964, 1798, -12)]
 
     var body: some View {
         Canvas { context, _ in
             guard !images.isEmpty else { return }
-            for row in 0..<12 {
-                for column in 0..<7 {
-                    var icon = context.resolve(Image(uiImage: images[(row * 3 + column) % images.count]).renderingMode(.template))
-                    icon.shading = .color(CoffeePeekNativeStyle.secondary)
-                    var tile = context
-                    tile.opacity = dark ? 0.18 : 0.14
-                    tile.translateBy(x: CGFloat(column * 180 - (row % 2 == 0 ? 40 : 130) + 48), y: CGFloat(row * 180 + 8))
-                    tile.rotate(by: .degrees((row + column) % 2 == 0 ? -16 : 16))
-                    tile.draw(icon, in: CGRect(x: -48, y: -48, width: 96, height: 96))
-                }
+            for (index, mark) in marks.enumerated() {
+                var icon = context.resolve(Image(uiImage: images[index % images.count]).renderingMode(.template))
+                icon.shading = .color(CoffeePeekNativeStyle.secondary)
+                var tile = context
+                tile.opacity = dark ? 0.14 : 0.10
+                tile.translateBy(x: mark.0, y: mark.1)
+                tile.rotate(by: .degrees(mark.2))
+                tile.draw(icon, in: CGRect(x: -56, y: -56, width: 112, height: 112))
             }
         }.accessibilityHidden(true)
     }

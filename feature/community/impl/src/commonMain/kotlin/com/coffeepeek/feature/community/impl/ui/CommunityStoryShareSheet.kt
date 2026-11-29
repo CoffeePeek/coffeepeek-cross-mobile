@@ -40,10 +40,9 @@ internal fun CommunityStoryShareSheet(story: CommunityStory, host: CommunityHost
     val photos = key(story.key, page, attempt) { storyPainters(story, selected, host) }
     val star = coffeePeekIconPainter(CoffeePeekIcons.StarFilled)
     val cup = coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop)
-    val heart = coffeePeekIconPainter(CoffeePeekIcons.FavoriteFilled)
     val brews = communityStoryBrewArtwork().map { painterResource(it) }
     val painters = CommunityStoryStyle.entries.map { style -> CommunityStoryPainter(story, selected, type, photos,
-        star, cup, heart, brews, style, if (pages.size == 1) "" else "${page + 1} / ${pages.size}") }
+        star, cup, brews, style, if (pages.size == 1) "" else "${page + 1} / ${pages.size}") }
     CoffeePeekSwipeDismissModalBottomSheet(dismiss, story.labels.close, expandToMaxHeight = true) {
         CommunityStorySheetContent(story, painters, pager, page, pages.size, busy.value,
             { if (!busy.value) page = it }) {
@@ -189,7 +188,7 @@ private fun StoryShareSheetPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = 
     val painters = CommunityStoryStyle.entries.map { style ->
         CommunityStoryPainter(story, CommunityStoryPage(story.note, emptyList()), type, emptyMap(),
             coffeePeekIconPainter(CoffeePeekIcons.StarFilled), coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop),
-            coffeePeekIconPainter(CoffeePeekIcons.FavoriteFilled), communityStoryBrewArtwork().map { painterResource(it) }, style, "")
+            communityStoryBrewArtwork().map { painterResource(it) }, style, "")
     }
     Surface(Modifier.size(390.dp, 760.dp)) {
         CommunityStorySheetContent(story, painters, pager, 0, 1, false, {}) {
