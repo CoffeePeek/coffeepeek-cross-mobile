@@ -66,7 +66,6 @@ private struct CommunityStorySheetState {
 
 private struct CommunityStorySheetContent: View {
     @ScaledMetric(relativeTo: .body) private var minimumHeight: CGFloat = 620
-    @State private var previewWidth: CGFloat = 0
     let state: CommunityStorySheetState
     let posters: [CommunityStoryCanvas]
     let label: (String) -> String
@@ -109,9 +108,7 @@ private struct CommunityStorySheetContent: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity).tag(index)
                 }
             }.tabViewStyle(.page(indexDisplayMode: .never)).allowsHitTesting(!state.busy)
-        }.onGeometryChange(for: CGFloat.self) { geometry in
-            min(geometry.size.width * 0.88, geometry.size.height * 9 / 16)
-        } action: { previewWidth = $0 }
+        }
     }
 
     private var formatDots: some View {
@@ -122,11 +119,11 @@ private struct CommunityStorySheetContent: View {
     }
 
     private var delivery: some View {
-        HStack(alignment: .top, spacing: 12) {
-            deliveryButton("instagram", symbol: "camera", alignment: .leading) { await send(.instagram) }
-            deliveryButton("save", symbol: "photo", alignment: .center) { await send(.save) }
-            deliveryButton("more", symbol: "ellipsis", alignment: .trailing) { await send(.more) }
-        }.frame(width: previewWidth > 0 ? previewWidth : nil).disabled(!state.ready || state.busy)
+        HStack(alignment: .top, spacing: 28) {
+            deliveryButton("instagram", symbol: "camera") { await send(.instagram) }
+            deliveryButton("save", symbol: "photo") { await send(.save) }
+            deliveryButton("more", symbol: "ellipsis") { await send(.more) }
+        }.frame(maxWidth: .infinity, alignment: .center).disabled(!state.ready || state.busy)
     }
 
     @ViewBuilder private var feedback: some View {
@@ -144,18 +141,19 @@ private struct CommunityStorySheetContent: View {
         }
     }
 
-    private func deliveryButton(_ key: String, symbol: String, alignment: HorizontalAlignment,
+    private func deliveryButton(_ key: String, symbol: String,
                                 action: @escaping @MainActor () async -> Void) -> some View {
         Button { Task { await action() } } label: {
-            VStack(alignment: alignment, spacing: 8) {
+            VStack(alignment: .center, spacing: 8) {
                 ZStack {
                     Circle().fill(CoffeePeekNativeStyle.accent)
-                    if key == "instagram" { CommunityStoryInstagramMark() }
-                    else { Image(systemName: symbol).font(.system(size: 22)).accessibilityHidden(true) }
-                }.frame(width: 44, height: 44).foregroundStyle(CoffeePeekNativeStyle.onAccent)
+                    if key == "instagram" { CommunityStoryInstagramMark().scaleEffect(27.0 / 22.0) }
+                    else { Image(systemName: symbol).font(.system(size: 27)).accessibilityHidden(true) }
+                }.frame(width: 66, height: 66).foregroundStyle(CoffeePeekNativeStyle.onAccent)
                     .opacity(state.ready && !state.busy ? 1 : 0.4)
                 Text(label(key)).font(CoffeePeekNativeStyle.font(14, weight: "Medium", relativeTo: .caption))
-            }.frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
+                    .lineLimit(1).fixedSize(horizontal: true, vertical: false).multilineTextAlignment(.center)
+            }.frame(width: 66, alignment: .center)
         }.buttonStyle(.plain).accessibilityLabel(label(key))
     }
 
@@ -197,3 +195,5 @@ private func storyPreviewLabel(_ key: String) -> String {
 #Preview("Share sheet dark") { storySheetPreview(true) }
 #Preview("Saved notification light") { storySheetPreview(false, feedback: true) }
 #Preview("Saved notification dark") { storySheetPreview(true, feedback: true) }
+#Preview("Share sheet narrow large text light") { storySheetPreview(false).frame(width: 320).dynamicTypeSize(.xxxLarge) }
+#Preview("Share sheet narrow large text dark") { storySheetPreview(true).frame(width: 320).dynamicTypeSize(.xxxLarge) }

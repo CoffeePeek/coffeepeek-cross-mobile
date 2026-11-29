@@ -16,8 +16,9 @@ feature-to-feature implementation dependency is introduced.
 The existing Share menu opens a four-design carousel: light, light with brew-method
 artwork, dark, dark with the same artwork. Both platforms reuse their onboarding
 page indicators and 24-point preview corner radius. Photos stay inside the card;
-the share heading is centred and the 44-point yellow actions align with the
-preview's side edges. Save results appear in a transient notification overlay,
+the share heading is centred. Both platforms centre three 66dp/pt yellow actions
+with 27dp/pt icons, 28dp/pt gaps and naturally measured, centred single-line
+labels. Save results appear in a transient notification overlay,
 outside the measured layout, so the preview and actions do not move. Loading and
 retry feedback also stays outside that layout. Native iOS reuses its shared
 message component; Android uses a feature-owned Material snackbar host.
@@ -282,3 +283,95 @@ result is claimed. Native UIKit compilation/export, real snapshot appearance,
 edge alignment at large text/window sizes, notification stability, accessibility
 and external handoff remain device/release gates. Delivery follows the owner's
 direct-develop/no-PR instruction and starts a fresh TestFlight build for this head.
+
+Android action alignment, 2026-11-29 (Europe/Minsk), based on develop `f13281329`:
+the owner requested centred labels and a centred group of three 66dp delivery
+buttons with 24dp gaps. The action row now uses the sheet's available width rather
+than the narrower poster width, so its 246dp group fits a 320dp window with the
+existing horizontal padding. Wrapped labels stay centred beneath their buttons.
+Preview fitting rules, source/session guards, analytics and delivery callbacks remain
+unchanged; native iOS presentation is outside this Android refinement.
+
+Verification plan: existing Community unit/contract tests, Direct Sandbox APK
+assembly with packaged DEX/isolation checks, and function-body limits. Existing
+colocated light/dark previews exercise the updated actions. The owner will run
+Android manually after the local change; no push, installation or launch is part
+of this checkpoint. Manual gates include light/dark, 320dp width, larger font
+sizes, centred multiline labels and all three delivery actions.
+
+Local verification: develop base `f13281329` plus the local UI diff on
+`codex/migration-community-share-alignment`. Community: 109 unit/contract tests
+passed, zero failures/errors/skips. Direct Sandbox assembly passed in 3m41s,
+including packaged runtime DEX classes and Sandbox isolation. Function limits:
+123 recorded, zero new. The initial online attempt was cancelled while waiting
+in Gradle HTTP resolution; the offline retry failed because
+`kotlin-stdlib-jdk8:1.9.0` was missing from cache. A subsequent online retry with
+bounded HTTP timeouts passed; original diagnostics remain local and untracked.
+
+Built `com.coffeepeek.sandbox`, `2.0.1-sandbox` / `3512`; APK SHA-256:
+`6af438f4c4d8b05a4149e96056122d5c07c4b9dcc9f7833379ac2ef5b6bd5671`.
+Existing AGP/KMP deprecation warnings remain. Studio MCP was unavailable, so the
+colocated previews were not rendered. No device was selected, installed or
+launched; manual visual/accessibility and delivery checks remain for the owner.
+
+Owner size refinement, 2026-11-29: increase Android delivery icons from 22dp to
+27dp and gaps from 24dp to 28dp. Buttons remain 66dp; the centred group is now
+254dp wide and still fits the 280dp content area of a 320dp window. Preserve the
+centred labels, callbacks and source/session guards. Verification: incremental
+Direct Sandbox assembly with packaged DEX/isolation and function-body checks;
+the preceding 109-test record applies to the earlier icon/gap sizes. Manual
+appearance remains for the owner's Android run; no push or device launch.
+
+The size refinement passed incremental Direct Sandbox assembly in 13s, including
+packaged DEX/isolation and function limits (123 recorded, zero new). Same local
+branch/base and Sandbox version as above; APK SHA-256:
+`fad2d9bfdf055b5d05be1b236603fe36cdbdb1c96b6ba325a562778c8cd5c8f4`.
+No unit rerun or device review was performed for this dimension-only adjustment.
+
+Owner screenshot regression, 2026-11-29: the Android Save label wrapped inside
+the fixed 66dp action column ("Сохрани" / "ть"). Labels now measure their natural
+width and remain centred over the fixed-size buttons without soft wrapping.
+The 66dp buttons, 27dp icons, 28dp gaps and delivery behavior are unchanged.
+Paired light/dark label previews cover a 320dp window at 1.3 font scale. Local
+Manrope font metrics put "Сохранить" at about 77.6dp at the normal 15sp size,
+which explains why the previous 66dp text constraint failed; this is a font
+measurement, not a rendered-device acceptance result. Verification: incremental
+Direct Sandbox assembly, packaged DEX/isolation, function limits and diff checks.
+The owner will review the updated appearance on Android. Extreme font scales,
+where adjacent natural-width labels may overlap, remain a manual review gate.
+
+The label fix passed incremental Direct Sandbox assembly in 11s, including
+packaged DEX/isolation and function limits (123 recorded, zero new). Same local
+branch/base and Sandbox version as above; APK SHA-256:
+`f3c85a45e5c18a9f9e3dc09f9e8fd4810559658043ba65295b19ee4ca1ec1e6c`.
+Previews are present but were not rendered; the supplied screenshot records the
+original failure, not acceptance of this fix. No unit rerun, push, installation
+or device launch was performed.
+
+iOS parity follow-up, 2026-11-29: apply the same action geometry to the active
+SwiftUI story screen: 66pt buttons, 27pt icons and 28pt gaps in a centred 254pt
+group independent of preview width. Labels use their natural single-line width
+and stay centred above the unchanged delivery callbacks; the Instagram drawing
+scales uniformly to retain its proportions. Existing light/dark previews remain,
+with additional 320pt large-text variants. Source/session guards, image rendering,
+readiness/busy handling, messages and destination behavior are unchanged.
+
+Verification plan: Swift syntax parsing and existing non-UI native-controller
+registration/presentation contracts. No Xcode/iOS SDK is available on this Linux
+host, so native type checking, rendered previews and device review remain gates.
+The Android APK results above do not certify this new SwiftUI change. No push,
+TestFlight dispatch or app/device launch is part of this follow-up.
+
+Local result: Swift 6.4 syntax parsing passed for `CommunityStoryScreen.swift`;
+four native-controller registration and four presentation-config contracts passed
+(eight total, zero failures). Independent layout review confirmed the fixed
+254pt group, natural-width centred labels, preserved callbacks and function-body
+limits. These checks do not execute or type-check UIKit/SwiftUI. No native binary
+was built and no rendered iOS preview/device result is claimed.
+
+Release publication instruction, 2026-11-29: the owner authorized publishing this
+refinement to develop and then main without waiting for CI/CD. The common
+`MARKETING_VERSION` is already `2.0.1` in develop; promoting it updates main from
+`2.0.0` to `2.0.1`. Build numbers continue to derive from Git history. Five version
+contracts and 18 draft-release contracts passed. The native Xcode/device gates
+above remain unverified locally; publication does not certify those gates.

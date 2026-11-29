@@ -16,12 +16,11 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.*
 import com.coffeepeek.core.designsystem.icons.*
 import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
-import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.community.api.*
 import io.github.alexzhirkevich.qrose.ImageFormat
@@ -69,19 +68,17 @@ private fun CommunityStorySheetContent(story: CommunityStory, painters: List<Pai
     busy: Boolean, feedback: SnackbarHostState, delivery: @Composable () -> Unit) {
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     val labels = listOf(story.labels.light, story.labels.lightPattern, story.labels.dark, story.labels.darkPattern)
-    var previewWidth by remember { mutableStateOf(0.dp) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val height = maxOf(maxHeight, 620.dp * fontScale)
-        val actionWidth = previewWidth.takeIf { it > 0.dp } ?: maxWidth * .88f
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Column(Modifier.fillMaxWidth().height(height).padding(horizontal = 20.dp).padding(bottom = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(story.labels.title, Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp),
                     style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-                StoryPreviewCarousel(story, painters, pager, !busy, Modifier.weight(1f)) { previewWidth = it }
+                StoryPreviewCarousel(story, painters, pager, !busy, Modifier.weight(1f))
                 CoffeePeekPagerIndicator(pager, labels, enabled = !busy)
                 Spacer(Modifier.height(12.dp))
-                Box(Modifier.width(actionWidth)) { delivery() }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { delivery() }
             }
         }
         SnackbarHost(feedback, Modifier.align(Alignment.BottomCenter).padding(horizontal = 20.dp, vertical = 100.dp))
@@ -90,10 +87,9 @@ private fun CommunityStorySheetContent(story: CommunityStory, painters: List<Pai
 
 @Composable
 private fun StoryPreviewCarousel(story: CommunityStory, painters: List<Painter>, pager: PagerState,
-    enabled: Boolean, modifier: Modifier = Modifier, widthChanged: (Dp) -> Unit) {
+    enabled: Boolean, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val width = minOf(maxWidth * .88f, maxHeight * 9f / 16f)
-        SideEffect { widthChanged(width) }
         HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = enabled) { index ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CommunityStoryPoster(painters[index], listOfNotNull(story.author, story.title, story.date,
@@ -156,14 +152,14 @@ private fun rememberStoryDelivery(story: CommunityStory, painter: Painter, ready
 
 @Composable
 private fun StoryDeliveryButtons(labels: CommunityStoryLabels, enabled: Boolean, send: (CommunityStoryDestination) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StoryDeliveryButton(labels.instagram, CoffeePeekIcons.Instagram, enabled, Modifier.weight(1f), Alignment.Start) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally)) {
+        StoryDeliveryButton(labels.instagram, CoffeePeekIcons.Instagram, enabled) {
             send(CommunityStoryDestination.Instagram)
         }
-        StoryDeliveryButton(labels.save, CoffeePeekIcons.Photo, enabled, Modifier.weight(1f), Alignment.CenterHorizontally) {
+        StoryDeliveryButton(labels.save, CoffeePeekIcons.Photo, enabled) {
             send(CommunityStoryDestination.Save)
         }
-        StoryDeliveryButton(labels.more, CoffeePeekIcons.MoreHorizontal, enabled, Modifier.weight(1f), Alignment.End) {
+        StoryDeliveryButton(labels.more, CoffeePeekIcons.MoreHorizontal, enabled) {
             send(CommunityStoryDestination.More)
         }
     }
@@ -171,15 +167,17 @@ private fun StoryDeliveryButtons(labels: CommunityStoryLabels, enabled: Boolean,
 
 @Composable
 private fun StoryDeliveryButton(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
-    enabled: Boolean, modifier: Modifier, alignment: Alignment.Horizontal, click: () -> Unit) {
-    Column(modifier, horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CoffeePeekIconButton(click, Modifier.size(CoffeePeekDimens.controlHeight).background(
+    enabled: Boolean, click: () -> Unit) {
+    Column(Modifier.width(66.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CoffeePeekIconButton(click, Modifier.size(66.dp).background(
             CoffeePeekColors.Primary.copy(alpha = if (enabled) 1f else .4f), CircleShape), enabled = enabled,
             glass = false, contentDescription = label,
             colors = IconButtonDefaults.iconButtonColors(contentColor = CoffeePeekColors.LightTextPrimary)) {
-            Icon(icon, null, Modifier.size(22.dp))
+            Icon(icon, null, Modifier.size(27.dp))
         }
-        Text(label, style = MaterialTheme.typography.bodyMedium)
+        Text(label, Modifier.wrapContentWidth(unbounded = true), style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center, softWrap = false)
     }
 }
 
@@ -209,3 +207,18 @@ private fun StoryShareSheetPreview(dark: Boolean, showFeedback: Boolean = false)
 @Preview @Composable private fun StoryShareSheetDarkPreview() = StoryShareSheetPreview(true)
 @Preview @Composable private fun StoryShareSheetSavedLightPreview() = StoryShareSheetPreview(false, showFeedback = true)
 @Preview @Composable private fun StoryShareSheetSavedDarkPreview() = StoryShareSheetPreview(true, showFeedback = true)
+
+@Composable
+private fun StoryDeliveryLabelsPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.3f)) {
+        Surface {
+            Box(Modifier.width(320.dp).padding(20.dp)) {
+                StoryDeliveryButtons(communityStoryLabels(), true) {}
+            }
+        }
+    }
+}
+
+@Preview @Composable private fun StoryDeliveryLabelsLightPreview() = StoryDeliveryLabelsPreview(false)
+@Preview @Composable private fun StoryDeliveryLabelsDarkPreview() = StoryDeliveryLabelsPreview(true)
