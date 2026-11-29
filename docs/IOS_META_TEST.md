@@ -1,36 +1,23 @@
-# Meta App Events — тест TestFlight
+# Meta App Events — эксперимент закрыт
 
-Владелец подтвердил 29.11.2026: проверяем установки и события приложения, не Facebook Login. Meta App ID: `2209276016686139`. Client Token передаётся через GitHub secret `META_CLIENT_TOKEN`; в исходниках, документации и логах его значения нет.
+30.11.2026 владелец запросил полное удаление Facebook SDK. Эксперимент TestFlight закрыт: удалены FacebookCore, SwiftPM-зависимость, native session/policy, KMP consent bridge, запрос ATT и настройки автоматического сбора SDK. Приложение больше не инициализирует SDK и не отправляет `coffeepeek_testflight_launch`.
 
-## Включение
+Из workflow iOS TestFlight удалены входной параметр эксперимента, передача Meta Client Token и отдельное разрешение тестовой ветки. Прежние инструкции включения эксперимента больше не применяются. Обычная доставка из main и ручная доставка из develop/codex/ios-native сохранены.
 
-В `iOS TestFlight` вручную выберите ветку `codex/migration-ios-meta-test` и `meta_app_events_test=true`. Для этой конкретной ветки доставка разрешена только с этим входным параметром. Обычные push-сборки оставляют эксперимент выключенным. Переменная `META_APP_ID` может переопределить публичный App ID, но не обязательна. `configure_meta_test.py` валидирует значения до записи и дописывает их в игнорируемый `Local.xcconfig`; signing/OAuth конфигурация сохраняется.
+Публичный `FacebookAppID` остаётся в обоих iOS Info.plist только для `source_application` при публикации в Instagram Stories через URL scheme. Это не зависимость от SDK. PostHog, Firebase, Google Sign-In и feature attribution не меняются.
 
-Runtime дополнительно требует Release-конфигурацию, подтверждённое StoreKit sandbox-окружение (`AppTransaction.shared`, только `.verified`), восстановленное согласие текущего аккаунта на аналитику и разрешённый ATT. SDK не инициализируется для гостя, при отказе, неизвестном согласии, Debug, production-окружении или неподтверждённой транзакции. После разрешения вызываются стандартные install/activate события SDK и `coffeepeek_testflight_launch` один раз за активную сессию приложения. Приложение не передаёт Meta идентификатор аккаунта, OAuth-токены, заметки, фото или поисковые запросы.
+## Проверка удаления
 
-Используется только `FacebookCore` 19.0.1 из официального `meta/facebook-ios-sdk`, точная ревизия закреплена в SwiftPM. Автоматические app events, metadata/screen-title/AppLink сбор, product-improvement и SKAdNetwork-report отключены до инициализации через Info.plist и настройки SDK. IDFA разрешается только после ATT и согласия. Flush выполняется явно при разрешённом запуске; фоновый таймер flush выключен. При отзыве согласия дальнейшие вызовы activate/log/flush прекращаются и IDFA выключается. У Meta Core нет используемого здесь публичного полного teardown: уже отправленные запросы и внутренняя работа инициализированного SDK не отменяются; это отдельный gate проверки на устройстве.
+База: `1d96f60aba3f9062294b55717f2b2f660eb1e594`, ветка `codex/migration-remove-facebook-sdk`. Marketing version остаётся `2.0.1`; номер новой сборки вычисляется из истории коммитов.
 
-## Проверка
+План проверки: non-UI iOS configuration/startup/registration contracts и release tests; синтаксис изменённого Swift; Android `directSandbox` assembly с packaged DEX/runtime и Sandbox isolation checks; root function-body limits. Сравнение структуры Xcode-проекта должно подтвердить сохранение остальных зависимостей и исходников. На Linux недоступна нативная Xcode-компиляция/подпись; устройство и приложение не запускаются, события в реальные аналитические сервисы не отправляются.
 
-TestFlight #109 (29.11.2026, commit `b6550f2`) успешно собрал и проверил подписанный Release-архив с Meta SDK. App Store Connect отклонил загрузку: версия `2.0.0` уже одобрена, её pre-release train закрыт. Общая marketing version поднята до `2.0.1`; build number продолжает вычисляться из истории коммитов. Это исправляет версию следующей отправки, но не подтверждает её приём Apple или работу событий на устройстве.
+Проверки 30.11.2026 на Linux, исходники из указанной базы с удалением SDK:
 
-1. Установить именно тестовую сборку TestFlight, войти и оставить аналитику включённой.
-2. Разрешить ATT в системном диалоге. Проверить install/activation и `coffeepeek_testflight_launch` в Meta Events Manager для указанного приложения.
-3. Проверить отказ ATT и выключенную аналитику: запуск не должен вызывать новые тестовые события.
-4. Сверить background/foreground, отзыв согласия во время ATT, смену аккаунта и повторный запуск. Не считать наличие SDK в архиве подтверждением доставки событий.
+- `assembleDirectSandbox verifyFunctionBodyLimits --max-workers=6 --offline`: PASS, 52 с; DEX/runtime и Sandbox isolation PASS, 123 прежних нарушения function-body limits, 0 новых. APK `com.coffeepeek.sandbox`, `2.0.1-sandbox` (3513), SHA-256 `f8486b863d7e61085b9bcaa4fa61121ce56caa7078101aaa9ae8011127bbd4e0`; среди 36 DEX нет классов `com.facebook`.
+- Все 54 iOS tooling/portable Swift contract-теста PASS без пропусков. Первая попытка дала 6 ошибок из-за недоступного для записи системного Swift/Clang cache; повторный запуск с `CLANG_MODULE_CACHE_PATH` в `/tmp` прошёл без изменений исходников. Это не нативная сборка iOS.
+- Все 59 release-тестов PASS без пропусков; изменённый `CoffeePeekApp.swift` прошёл `swiftc -frontend -parse`; `git diff --check` PASS.
 
-Откат: отключить параметр следующей сборки; production-окружение StoreKit блокирует эксперимент независимо от флага. Для полного удаления убрать SDK/адаптер отдельным изменением. App Store privacy metadata и фактическая работа Meta Events Manager не подтверждаются локальными fake-тестами.
+Номер APK относится к локальной проверке до нового коммита; CI вычисляет новый build number по своей исходной ревизии. Xcode/macOS compile, подпись и ручные проверки на устройстве локально не выполнялись.
 
-TestFlight #110 загрузил 2.0.1 (3485), Apple processing завершился `VALID`. Пользователь подтвердил включённую аналитику и разрешённые tracking-запросы, но CoffeePeek отсутствует в системном списке. Найдена ошибочная runtime-предпосылка: отсутствие legacy receipt в iOS TestFlight допустимо, а прежняя проверка навсегда выключала эксперимент при `nil`. Проверка заменена на верифицированный `AppTransaction.environment`, без покупок и принудительного `refresh()`/входа в App Store. Production, неизвестное окружение и unverified остаются запрещены. Это подтверждённый дефект кода, а не доказательство значения receipt на конкретном телефоне.
-
-ATT запрашивается один раз за активный период; если iOS вернула `notDetermined`, следующий foreground разрешает повторный запрос, без бесконечного цикла немедленных запросов. Локальный системный лог категории `MetaAppEventsTest` содержит только окружение, статус ATT и факт вызова flush, без токенов, account ID или содержимого события. Вызов flush не подтверждает получение события Meta.
-
-После исправления повторно прошли все 7 Meta tooling/Swift policy-тестов (29.11.2026, Swift 6.4.2). Первая sandbox-попытка не смогла запустить swiftc (Windows access denied); разрешённый запуск того же набора прошёл без изменений кода. Политика проверяет запрещённые production/unknown/Debug/default-off, оба согласия, отзыв во время ATT и отсутствие повторного запроса до нового foreground. Фактический ATT и приём Meta проверяются на следующей TestFlight-сборке; результат 3485 на неё не переносится.
-
-## Разделение проверки и окружения
-
-База изменения — `9b02518497ada10879188d231c943acdc07155e8`. Код SDK находится в `iosApp`, чтение существующего согласия — в iOS composition bridge, CI-конфигурация — в `tools/ios`. Android и feature-domain правила не меняются. Тесты политики исполняют production Swift с fake permission/build state, без UI, SDK-запросов и устройств; configuration-тесты проверяют отсутствие утечек и сохранение прежней конфигурации.
-
-Штатный Swift setup из навыка `firebase:xcode-project-setup` проверен с установленным Swift 6.4.2, но его PathKit требует Darwin и не компилируется на Windows. Использован разрешённый навыком Node fallback: структурный OpenStep parser/writer `xcode`, без текстовых подстановок в pbxproj. Diff проекта ограничен пакетом, framework link и двумя исходниками. Полная iOS Simulator/Release компиляция и подпись выполняются на macOS CI; локальные проверки не заменяют эти gates.
-
-Проверки 29.11.2026 на Windows/Swift 6.4.2: все 53 iOS tooling/portable Swift contract-теста и 59 release-тестов прошли. После уточнения дедупликации запуска повторно прошли 7 Meta-тестов. Первоначальный release-guard тест остановился на старом списке разрешённых веток; он обновлён для единственной ручной тестовой ветки, дополнительный тест сохраняет default-off и обязательность manual dispatch. Actionlint прошёл с исключением существующего custom runner label `xcode-27`. Устройство не выбиралось, UI не запускался и события в Meta локально не отправлялись.
+Xcode-проект изменён структурно через Swift/XcodeProj. Проверка OpenStep-дерева: удалены только 7 объектов Meta и их ссылки из 5 массивов; остальные значения и порядок элементов сохранены, включая local KMP package и Firebase resource reference. Сериализатор пересортировал определения объектов и нормализовал часть комментариев/кавычек, поэтому текстовый diff больше функционального. После финальной сериализации повторно прошли 7 Meta removal contracts и 4 native-controller registration contracts.

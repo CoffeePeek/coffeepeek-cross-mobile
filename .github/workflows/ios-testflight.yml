@@ -25,13 +25,7 @@ on:
       - '!**/src/android*/**'
       - '!**/proguard-rules.pro'
       - '!**/*.md'
-  workflow_dispatch:
-    inputs:
-      meta_app_events_test:
-        description: Enable Meta App Events only for the TestFlight experiment
-        type: boolean
-        default: false
-        required: false
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -46,8 +40,7 @@ jobs:
       github.ref == 'refs/heads/main' ||
       (github.event_name == 'workflow_dispatch' &&
        (github.ref == 'refs/heads/develop' ||
-        github.ref == 'refs/heads/codex/ios-native' ||
-        (github.ref == 'refs/heads/codex/migration-ios-meta-test' && inputs.meta_app_events_test)))
+        github.ref == 'refs/heads/codex/ios-native'))
     runs-on: xcode-27
     timeout-minutes: 90
     environment: testflight
@@ -195,14 +188,6 @@ jobs:
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
               output.write('IOS_API_BASE_URL=' + url + '\n')
           PY
-
-      - name: Configure explicit Meta TestFlight experiment
-        shell: bash
-        env:
-          META_APP_EVENTS_TEST_ENABLED: ${{ github.event_name == 'workflow_dispatch' && inputs.meta_app_events_test }}
-          META_APP_ID: ${{ vars.META_APP_ID }}
-          META_CLIENT_TOKEN: ${{ secrets.META_CLIENT_TOKEN }}
-        run: python3 tools/ios/configure_meta_test.py
 
       - name: Install Apple signing assets
         shell: bash
