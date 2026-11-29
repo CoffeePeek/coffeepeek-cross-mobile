@@ -1,0 +1,66 @@
+# Check-in story sharing
+
+Implementation checkpoint: 2026-11-29, branch `codex/migration-checkin-story-sharing`,
+parent `codex/migration-ios-meta-test` (remote `fe28122`). This slice adds sharing UI;
+it does not change check-in publication, persistence, backend endpoints or moderation.
+
+## Ownership and behavior
+
+Community API exposes display-only story values, localized labels, source liveness
+and measured pagination. Community impl maps the existing post, retains public-link
+eligibility and the existing share intent analytics, and owns Android presentation.
+Native iOS UI lives in `iosXtool`; application composition registers its controller
+and adapts the existing protected media/session services. No new Gradle module or
+feature-to-feature implementation dependency is introduced.
+
+The existing Share menu opens a preview. Light/dark themes, photos inside the card,
+a photo background and explicit text-only output are available. PNGs use 1080×1920.
+Notes paginate without silently cutting text; additional photos preserve their order
+in pairs, or one per background page. Each displayed page can be saved/shared.
+The preview and exported page use the same renderer on each platform. Feed controls,
+likes, navigation and moderation internals are not drawn into the export.
+
+Android saves through the system document picker; cancellation is silent. iOS asks
+only for Photos add access when Save is pressed. Instagram receives a local image
+via the platform's supported Stories contract and the public app ID, with ordinary
+system image sharing as the fallback. More includes the original check-in caption
+and link. Android retains the existing attribution-link adapter. A user still
+chooses whether to publish in the destination app.
+
+Source/session replacement, content edits, withdrawal, author removal or owner
+disposal revoke the preview. Protected pictures use existing grant-aware loaders;
+missing images block export, with retry/text-only choices. No new HTTP image loader,
+analytics SDK, public URL uploader or server-side favorite/history writer is added.
+
+## Verification plan and record
+
+Preserve: public-only share actions, post identity/content, source revocation,
+one existing analytics intent per share tap, cancellation and protected-photo access.
+Common unit contracts cover measured pagination, all photos, text-only output,
+display mapping and liveness; existing share and native owner suites remain relevant.
+Android Debug assembly must include the packaged DEX checks. Xcode must compile the
+registered Swift sources and both launchers must register the same factory.
+
+Local Windows record, 2026-11-29:
+
+- Function-body verification passed after staging the initial implementation:
+  123 recorded violations, zero new violations; no baseline expansion.
+- Native controller registration: 3 tests passed. Presentation config: 4 passed.
+- XML/plist parsing passed for Russian/Belarusian resources and usage descriptions.
+- First Android attempt stopped on the source-set Gradle DSL; corrected before retry.
+  The subsequent online run waited in Gradle HTTP artifact resolution (thread dump
+  retained outside tracked sources). Only that agent-started daemon was stopped.
+  Offline retry failed because required AndroidX/qrose AARs were absent from cache.
+  This is not a passing compilation or unit-test execution record.
+- Android compilation/affected unit suites and native iOS type checking remain CI
+  gates. Colocated light/dark previews are present; no automated UI/screenshot suite
+  was created or run. Studio MCP tools were not available in this session.
+
+Manual gates remain: both themes, large text, VoiceOver/TalkBack, small windows,
+long names/notes, zero/one/five photos, image failure/retry, back/swipe/dismiss,
+account replacement under a preview, cancelled document/Photos access, saved PNG
+size/readability, Instagram installed/absent, and successful handoff with a tester.
+No device was selected or launched and no production analytics/events were emitted
+as a test. Preview exports and external-app publication are not certified by unit
+contracts alone. Actual source/build identity and results must be added here after
+the remaining checks.

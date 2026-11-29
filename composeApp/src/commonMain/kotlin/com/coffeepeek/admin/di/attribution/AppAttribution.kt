@@ -53,6 +53,15 @@ internal object AppAttribution {
         val url = Regex("https://coffeepeek\\.by(/[^\\s?#]*)?(?=[\\s?#]|$)").find(text) ?: return ShareHelper.shareText(text)
         dispatchShare(url.groupValues[1].ifEmpty { "/" }, placement) { text.replaceRange(url.range, it) }
     }
+
+    suspend fun shareCaption(text: String, placement: String): String? {
+        val generation = sessions?.accountGeneration()
+        val match = Regex("https://coffeepeek\\.by(/[^\\s?#]*)?(?=[\\s?#]|$)").find(text) ?: return text
+        val path = match.groupValues[1].ifEmpty { "/" }
+        val url = withTimeoutOrNull(3_000) { feature?.share(path, placement)?.getOrNull() } ?: match.value
+        if (sessions?.accountGeneration() != generation) return null
+        return text.replaceRange(match.range, url)
+    }
 }
 
 @Composable

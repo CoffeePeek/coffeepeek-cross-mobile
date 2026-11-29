@@ -37,6 +37,12 @@ enum CoffeePeekNativeStyle {
         return Font(CTFontCreateWithGraphicsFont(graphicsFont, scaledSize, nil, nil))
     }
 
+    /// Export layouts use physical pixels and must not inherit the device's accessibility scale.
+    static func fixedFont(_ size: CGFloat, weight: String = "Regular") -> CTFont {
+        if let font = graphicsFonts[weight.lowercased()] { return CTFontCreateWithGraphicsFont(font, size, nil, nil) }
+        return CTFontCreateWithName(UIFont.systemFont(ofSize: size, weight: fallbackWeight(weight)).fontName as CFString, size, nil)
+    }
+
     private static func loadGraphicsFont(_ weight: String) -> CGFont? {
         let resource = "com.coffeepeek.core.designsystem.resources/font"
         for directory in ["compose-resources/composeResources/\(resource)", "compose-resources/\(resource)"] {

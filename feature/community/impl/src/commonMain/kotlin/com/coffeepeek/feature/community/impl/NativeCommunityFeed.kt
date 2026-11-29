@@ -63,7 +63,7 @@ class NativeCommunityFeed(repository: CommunityRepository, account: CommunityAcc
         val activeOverlay = input.overlay.takeIf { it.generation == state.sessionGeneration }
         val interactive = input.runtime.started && state.editing == null && state.reportingId == null &&
             activeOverlay?.photo == null && activeOverlay?.homeEditor != true
-        val sharer = input.resources.sharer(host.share)
+        val sharer = storySharer(input.resources)
         val texts = input.resources.postTexts()
         val posts = if (state.isLoggedIn == false) state.items.take(2) else state.items
         val cards = posts.mapIndexed { index, post -> card(input, post, state.isLoggedIn == false && index > 0, texts, sharer) }
@@ -87,6 +87,11 @@ class NativeCommunityFeed(repository: CommunityRepository, account: CommunityAcc
             post.createdAt.takeIf(String::isNotBlank)?.let(host.displayDate).orEmpty(), input.resources.language, host.brewMethodLabel, 16.0)
         return card to guardCard(state, nativePostActions(callbacks, !state.isMutating && !teaser, state.changingVisibilityId == post.id))
     }
+
+    private suspend fun storySharer(resources: NativeCommunityResources) =
+        resources.storySharer(host, owner.model.state.map { it.items }, active) { source ->
+            active.value && owner.model.state.value.items.any { it.matchesStory(source) }
+        }
 
     private suspend fun sheet(state: CommunityState, resources: NativeCommunityResources): NativeCommunitySheet? {
         state.editing?.let { edit ->
@@ -158,7 +163,8 @@ class NativeCommunityFeed(repository: CommunityRepository, account: CommunityAcc
     }
 }
 
-internal suspend fun NativeCommunityResources.sharer(share: (String) -> Unit) = PostSharer(
+internal suspend fun NativeCommunityResources.sharer(share: (String) -> Unit,
+    story: ((CommunityPost, String) -> Unit)? = null) = PostSharer(
     text(Res.string.community_share_shop), text(Res.string.community_share_home),
-    text(Res.string.community_user), text(Res.string.community_shop_default), share,
+    text(Res.string.community_user), text(Res.string.community_shop_default), share, story,
 )

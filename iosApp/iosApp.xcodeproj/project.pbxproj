@@ -171,6 +171,10 @@
 		ED8DDD4012BF4559C6183832 /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = E3DE9D0FE045FB9EC220B79C /* FacebookCore */; };
 		DCC19755ADB56C0657593689 /* MetaAppEventsTestPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF2255472A0BC03D9C8E6444 /* MetaAppEventsTestPolicy.swift */; };
 		709271B5DA44F498AA923EE0 /* MetaAppEventsTestSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B8BD7007D6D4B3900E3E555 /* MetaAppEventsTestSession.swift */; };
+		017C94CD3DE7276D6098F499 /* CommunityStoryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F8D182CAE0D8EDB0CEBBDFC /* CommunityStoryScreen.swift */; };
+		640A998A43BDE08CC271D50A /* CommunityStoryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C71B939A6BFD206E398C3AA /* CommunityStoryModel.swift */; };
+		77406B14C204BC122069CCF7 /* CommunityStoryCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A893B2138F6485A76FDC06 /* CommunityStoryCanvas.swift */; };
+		E28CC85C5B5BAE1CDA5348E1 /* CommunityStoryDelivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3699FAEDB075042D4AD98061 /* CommunityStoryDelivery.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -367,6 +371,10 @@
 		A7042FB2928046658CCFC580 /* NativeRootModalPresenter.swift */ = {isa = PBXFileReference; name = "NativeRootModalPresenter.swift"; path = "../../iosXtool/CoffeePeek/Sources/CoffeePeek/NativeRootModalPresenter.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		AF2255472A0BC03D9C8E6444 /* MetaAppEventsTestPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetaAppEventsTestPolicy.swift; sourceTree = "<group>"; };
 		0B8BD7007D6D4B3900E3E555 /* MetaAppEventsTestSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetaAppEventsTestSession.swift; sourceTree = "<group>"; };
+		9F8D182CAE0D8EDB0CEBBDFC /* CommunityStoryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityStoryScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityStoryScreen.swift; sourceTree = "<group>"; };
+		6C71B939A6BFD206E398C3AA /* CommunityStoryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityStoryModel.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityStoryModel.swift; sourceTree = "<group>"; };
+		E3A893B2138F6485A76FDC06 /* CommunityStoryCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityStoryCanvas.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityStoryCanvas.swift; sourceTree = "<group>"; };
+		3699FAEDB075042D4AD98061 /* CommunityStoryDelivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityStoryDelivery.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityStoryDelivery.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -558,6 +566,10 @@
 				A7042FB2928046658CCFC580 /* NativeRootModalPresenter.swift */,
 				AF2255472A0BC03D9C8E6444 /* MetaAppEventsTestPolicy.swift */,
 				0B8BD7007D6D4B3900E3E555 /* MetaAppEventsTestSession.swift */,
+				9F8D182CAE0D8EDB0CEBBDFC /* CommunityStoryScreen.swift */,
+				6C71B939A6BFD206E398C3AA /* CommunityStoryModel.swift */,
+				E3A893B2138F6485A76FDC06 /* CommunityStoryCanvas.swift */,
+				3699FAEDB075042D4AD98061 /* CommunityStoryDelivery.swift */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -894,6 +906,10 @@
 				41CD23D084804E1C98CC9E2F /* NativeRootModalPresenter.swift in Sources */,
 				DCC19755ADB56C0657593689 /* MetaAppEventsTestPolicy.swift in Sources */,
 				709271B5DA44F498AA923EE0 /* MetaAppEventsTestSession.swift in Sources */,
+				017C94CD3DE7276D6098F499 /* CommunityStoryScreen.swift in Sources */,
+				640A998A43BDE08CC271D50A /* CommunityStoryModel.swift in Sources */,
+				77406B14C204BC122069CCF7 /* CommunityStoryCanvas.swift in Sources */,
+				E28CC85C5B5BAE1CDA5348E1 /* CommunityStoryDelivery.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

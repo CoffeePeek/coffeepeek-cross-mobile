@@ -46,6 +46,8 @@ date ticker, refresh и exposures. Prefetch ограничен двумя зап
 
 ## Публикация и интеграция
 
+Шаринг чекина в сторис: [владение, поведение и проверка](STORY_SHARING.md).
+
 Создание home-чекина принадлежит [Home check-in](../home-check-in/README.md),
 shop-форма — [Shop](../shop/README.md); Community владеет их отображением,
 редактированием и модерационным состоянием в ленте. Возврат из внешнего home editor

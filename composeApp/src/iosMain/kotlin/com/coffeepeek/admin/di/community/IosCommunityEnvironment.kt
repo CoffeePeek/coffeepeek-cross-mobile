@@ -40,7 +40,7 @@ internal class IosCommunityEnvironment(private val scope: CoroutineScope, privat
         selection.languageTag
     }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
     val host = CommunityNativeHost(languages, { formatReviewDisplayDate(it, requireNotNull(dateLabels)) },
-        { it.methodLabel(it) }, ShareHelper::shareText, overlays::message)
+        { it.methodLabel(it) }, ShareHelper::shareText, overlays::message, { presentCommunityStory(it, fetcher, accounts) })
 
     fun observeAccount(revoke: () -> Unit) {
         scope.launch { accounts.observeSession().catch {

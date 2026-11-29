@@ -8,5 +8,7 @@
     <string>Геапазіцыя патрэбная, каб знаходзіць кавярні побач з вамі.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>Доступ да фота патрэбны, каб далучаць выявы кавярняў і водгукаў і дадаваць пачкі кавы на паліцу.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Захоўвайце карткі вашых чэкінаў у Фота</string>
 </dict>
 </plist>

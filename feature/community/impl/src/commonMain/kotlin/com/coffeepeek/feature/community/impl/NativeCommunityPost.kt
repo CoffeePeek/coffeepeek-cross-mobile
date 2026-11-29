@@ -55,7 +55,7 @@ class NativeCommunityPost(id: String, repository: CommunityRepository, account: 
         val resources = input.resources
         val callbacks = state.post?.let {
             postActions(it, state, owner::perform, navigation, blocks, resources.text(Res.string.community_user),
-                resources.sharer(host.share), ::openPhoto)
+                storySharer(resources), ::openPhoto)
         }
         val card = callbacks?.let { card(input, it) }
         val actions = callbacks?.let { nativePostActions(it, !state.isMutating, false) }
@@ -71,6 +71,11 @@ class NativeCommunityPost(id: String, repository: CommunityRepository, account: 
     }
 
     private fun currentPost(state: PostState) = state.post != null && owner.model.state.value.post == state.post && interactive()
+
+    private suspend fun storySharer(resources: NativeCommunityResources) =
+        resources.storySharer(host, owner.model.state.map { listOfNotNull(it.post) }, active) { source ->
+            active.value && owner.model.state.value.post?.matchesStory(source) == true
+        }
 
     private suspend fun card(input: PostInput, actions: PostCardActions): CommunityCardPresentation {
         val state = input.state
