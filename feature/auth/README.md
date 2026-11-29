@@ -75,6 +75,12 @@ body limits прошли. Swift syntax parse и четыре presentation-config
 прошли; это не полная iOS сборка. Парные previews добавлены, но ручной UI/OAuth
 на устройстве и production-миграция остаются отдельными непроверенными gates.
 
+Финальный `directDebug` на `a260a0a1d` (`2.0.1-debug`, code 3493) собран с
+проверкой packaged DEX. [iOS #852](https://github.com/CoffeePeek/coffeepeek-cross-mobile/actions/runs/46247323227)
+на коде `eae254548` прошёл Simulator app build, binary compatibility и все
+Kotlin/Native suites, включая авторизацию. Последующие записи результатов меняют
+только документацию. Реальный вход и ручной UI этим CI не подтверждаются.
+
 `PUT /api/Users/me/username-selection` отправляет `{username}`. Первая явная
 установка не расходует лимит обычного переименования; подтверждение того же имени
 идемпотентно. Ошибки `USERNAME_TAKEN` и конфликт подтверждения обрабатываются
