@@ -7,7 +7,11 @@ data class CommunityStory(
     val key: String, val author: String, val avatar: String?, val date: String,
     val title: String, val note: String, val rating: Double?, val drink: String?,
     val photos: List<String>, val caption: String, val labels: CommunityStoryLabels,
+    val coffeeBag: CommunityStoryCoffeeBag? = null,
 )
+
+/** Only the bag snapshot explicitly shown in the original public home check-in. */
+data class CommunityStoryCoffeeBag(val imageUrl: String, val roaster: String?)
 
 data class CommunityStoryLabels(
     val title: String, val card: String, val photo: String, val light: String, val dark: String,

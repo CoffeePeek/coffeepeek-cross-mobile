@@ -13,6 +13,7 @@ extension CommunityStoryModel {
     func send(_ destination: CommunityStoryDestination) async {
         guard ready, !busy else { return }
         busy = true
+        message = nil
         defer { busy = false }
         let renderer = ImageRenderer(content: canvas)
         renderer.scale = 1

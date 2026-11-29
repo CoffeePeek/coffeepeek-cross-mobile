@@ -31,11 +31,16 @@ struct CommunityStoryScreen: View {
     var body: some View {
         CommunityStorySheetContent(state: state, posters: (0..<4).map { model.canvas(style: $0) }, label: model.label,
             onFormat: model.selectFormat,
-            retry: model.retry, send: { await model.send($0) })
+            retry: model.retry, dismissMessage: { model.message = nil }, send: { await model.send($0) })
             .background(CoffeePeekNativeStyle.background)
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
             .tint(CoffeePeekNativeStyle.accent)
             .task { model.observe() }
+            .task(id: model.message) {
+                guard let message = model.message, model.ready else { return }
+                try? await Task.sleep(for: .seconds(UIAccessibility.isVoiceOverRunning ? 8 : 4))
+                if !Task.isCancelled, model.message == message { model.message = nil }
+            }
             .onChange(of: model.active) { _, active in if !active { dismiss() } }
             .accessibilityAction(.escape) { model.close(); dismiss() }
             .sheet(item: $model.activity) { CommunityStoryActivity(items: $0.items) }
@@ -46,7 +51,7 @@ struct CommunityStoryScreen: View {
             formats: [0, 1, 2, 3], format: model.format, message: model.message,
             description: [model.source.author, model.source.title, model.source.date,
                 model.page?.note ?? "",
-                model.source.drink ?? ""].joined(separator: ", "))
+                model.source.drink ?? "", model.source.roaster ?? ""].joined(separator: ", "))
     }
 }
 
@@ -61,11 +66,13 @@ private struct CommunityStorySheetState {
 
 private struct CommunityStorySheetContent: View {
     @ScaledMetric(relativeTo: .body) private var minimumHeight: CGFloat = 620
+    @State private var previewWidth: CGFloat = 0
     let state: CommunityStorySheetState
     let posters: [CommunityStoryCanvas]
     let label: (String) -> String
     let onFormat: (Int) -> Void
     let retry: () -> Void
+    let dismissMessage: () -> Void
     let send: @MainActor (CommunityStoryDestination) async -> Void
 
     var body: some View {
@@ -75,20 +82,19 @@ private struct CommunityStorySheetContent: View {
                     header
                     preview
                     formatDots
-                    if let message = state.message {
-                        Text(message).font(.footnote).accessibilityAddTraits(.isStaticText)
-                        if !state.ready { Button(label("retry"), action: retry) }
-                    }
                     delivery.padding(.top, 12)
                 }.padding(.horizontal, 20).padding(.bottom, 16)
                     .frame(height: max(geometry.size.height, minimumHeight))
             }
+        }.overlay(alignment: .bottom) {
+            feedback.padding(.horizontal, 20).padding(.bottom, 100)
         }
     }
 
     private var header: some View {
         Text(label("title")).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 20).padding(.bottom, 16)
+            .multilineTextAlignment(.center).frame(maxWidth: .infinity, alignment: .center)
+            .padding(.top, 20).padding(.bottom, 16)
     }
 
     private var preview: some View {
@@ -103,7 +109,9 @@ private struct CommunityStorySheetContent: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity).tag(index)
                 }
             }.tabViewStyle(.page(indexDisplayMode: .never)).allowsHitTesting(!state.busy)
-        }
+        }.onGeometryChange(for: CGFloat.self) { geometry in
+            min(geometry.size.width * 0.88, geometry.size.height * 9 / 16)
+        } action: { previewWidth = $0 }
     }
 
     private var formatDots: some View {
@@ -114,29 +122,40 @@ private struct CommunityStorySheetContent: View {
     }
 
     private var delivery: some View {
-        VStack(spacing: 8) {
-            if !state.ready && state.message == nil { Text(label("loading")).font(.footnote) }
-            HStack {
-                deliveryButton("instagram", symbol: "camera") { await send(.instagram) }
-                Spacer()
-                deliveryButton("save", symbol: "photo") { await send(.save) }
-                Spacer()
-                deliveryButton("more", symbol: "ellipsis") { await send(.more) }
-            }.disabled(!state.ready || state.busy)
+        HStack(alignment: .top, spacing: 12) {
+            deliveryButton("instagram", symbol: "camera", alignment: .leading) { await send(.instagram) }
+            deliveryButton("save", symbol: "photo", alignment: .center) { await send(.save) }
+            deliveryButton("more", symbol: "ellipsis", alignment: .trailing) { await send(.more) }
+        }.frame(width: previewWidth > 0 ? previewWidth : nil).disabled(!state.ready || state.busy)
+    }
+
+    @ViewBuilder private var feedback: some View {
+        if !state.ready {
+            VStack(spacing: 8) {
+                if let message = state.message {
+                    Text(message).font(CoffeePeekNativeStyle.font(14))
+                    Button(label("retry"), action: retry).frame(minHeight: 44)
+                } else { CoffeePeekNativeLoader(label: label("loading"), size: 24, showsLabel: true) }
+            }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+        } else if let message = state.message {
+            CoffeePeekNativeMessage(text: message, actionLabel: nil, dismissLabel: label("close"),
+                dismiss: dismissMessage, performAction: {})
+                .id(message).onAppear { UIAccessibility.post(notification: .announcement, argument: message) }
         }
     }
 
-    private func deliveryButton(_ key: String, symbol: String, action: @escaping @MainActor () async -> Void) -> some View {
+    private func deliveryButton(_ key: String, symbol: String, alignment: HorizontalAlignment,
+                                action: @escaping @MainActor () async -> Void) -> some View {
         Button { Task { await action() } } label: {
-            VStack(spacing: 8) {
+            VStack(alignment: alignment, spacing: 8) {
                 ZStack {
                     Circle().fill(CoffeePeekNativeStyle.accent)
                     if key == "instagram" { CommunityStoryInstagramMark() }
-                    else { Image(systemName: symbol).font(.system(size: 27)).accessibilityHidden(true) }
-                }.frame(width: 60, height: 60).foregroundStyle(CoffeePeekNativeStyle.onAccent)
+                    else { Image(systemName: symbol).font(.system(size: 22)).accessibilityHidden(true) }
+                }.frame(width: 44, height: 44).foregroundStyle(CoffeePeekNativeStyle.onAccent)
                     .opacity(state.ready && !state.busy ? 1 : 0.4)
                 Text(label(key)).font(CoffeePeekNativeStyle.font(14, weight: "Medium", relativeTo: .caption))
-            }
+            }.frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
         }.buttonStyle(.plain).accessibilityLabel(label(key))
     }
 
@@ -148,30 +167,33 @@ private struct CommunityStorySheetContent: View {
 private struct CommunityStoryInstagramMark: View {
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 7).stroke(lineWidth: 2.2)
-            Circle().stroke(lineWidth: 2.2).frame(width: 12, height: 12)
-            Circle().frame(width: 3.5, height: 3.5).offset(x: 8, y: -8)
-        }.frame(width: 27, height: 27).accessibilityHidden(true)
+            RoundedRectangle(cornerRadius: 5).stroke(lineWidth: 2)
+            Circle().stroke(lineWidth: 2).frame(width: 10, height: 10)
+            Circle().frame(width: 3, height: 3).offset(x: 6, y: -6)
+        }.frame(width: 22, height: 22).accessibilityHidden(true)
     }
 }
 
 private func storyPreviewLabel(_ key: String) -> String {
     ["title": "Поделиться чекином", "light": "Светлая", "dark": "Тёмная", "instagram": "В сторис",
-     "save": "Сохранить", "more": "Ещё", "lightPattern": "Светлая с узором", "darkPattern": "Тёмная с узором"][key] ?? key
+     "save": "Сохранить", "more": "Ещё", "lightPattern": "Светлая с узором", "darkPattern": "Тёмная с узором",
+     "saved": "Изображение сохранено", "close": "Закрыть"][key] ?? key
 }
 
-@MainActor private func storySheetPreview(_ dark: Bool) -> some View {
+@MainActor private func storySheetPreview(_ dark: Bool, feedback: Bool = false) -> some View {
     let posters = (0..<4).map { style in
         CommunityStoryCanvas(data: .init(author: "Матвей", title: "LoveCoffee", rating: 4.7, drink: "V60 / воронка"),
             note: "Рекомендую однозначно.", photoUrls: [], images: [:], dark: style >= 2, patterned: style % 2 == 1)
     }
     let state = CommunityStorySheetState(busy: false, ready: true, formats: [0, 1, 2, 3],
-        format: dark ? 2 : 0, message: nil, description: "LoveCoffee")
+        format: dark ? 2 : 0, message: feedback ? storyPreviewLabel("saved") : nil, description: "LoveCoffee")
     return CommunityStorySheetContent(state: state, posters: posters, label: storyPreviewLabel,
-        onFormat: { _ in }, retry: {}, send: { _ in })
+        onFormat: { _ in }, retry: {}, dismissMessage: {}, send: { _ in })
         .background(CoffeePeekNativeStyle.background).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .preferredColorScheme(dark ? .dark : .light)
 }
 
 #Preview("Share sheet light") { storySheetPreview(false) }
 #Preview("Share sheet dark") { storySheetPreview(true) }
+#Preview("Saved notification light") { storySheetPreview(false, feedback: true) }
+#Preview("Saved notification dark") { storySheetPreview(true, feedback: true) }

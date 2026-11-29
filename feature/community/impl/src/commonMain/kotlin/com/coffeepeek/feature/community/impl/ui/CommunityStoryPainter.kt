@@ -42,7 +42,7 @@ internal class CommunityStoryPainter(private val story: CommunityStory, private 
     private val metadataHeight = header.metadataHeight
     private val noteHeight = if (page.note.isBlank()) 0f else note.size.height + 28f
     private val pictureHeight = if (page.photos.isEmpty()) 0f else page.photoHeight + 24f
-    private val height = titleTop + title.size.height + metadataHeight + pictureHeight + noteHeight + 156f
+    private val height = header.bodyTop + pictureHeight + noteHeight + 156f
     private val marks = listOf(Triple(110f, 140f, -16f), Triple(380f, 228f, 6f), Triple(650f, 128f, 12f),
         Triple(962f, 226f, -18f), Triple(732f, 332f, -16f), Triple(132f, 1724f, 18f),
         Triple(374f, 1812f, -15f), Triple(664f, 1716f, 7f), Triple(964f, 1798f, -12f))
@@ -66,8 +66,8 @@ internal class CommunityStoryPainter(private val story: CommunityStory, private 
 
     private fun DrawScope.content(y: Float) {
         author(y + 44)
-        drawText(title, ink, Offset(116f, y + titleTop))
-        var next = y + titleTop + title.size.height
+        heading(y + titleTop)
+        var next = y + titleTop + header.headingHeight
         if (metadataHeight > 0) {
             translate(116f, next + 16f) { with(metadata) { draw(intrinsicSize) } }
             next += metadataHeight
@@ -75,6 +75,21 @@ internal class CommunityStoryPainter(private val story: CommunityStory, private 
         if (pictureHeight > 0) { photoRow(next + 24f); next += pictureHeight }
         if (page.note.isNotBlank()) drawText(note, ink, Offset(116f, next + 28f))
         brand(y + height - 105f)
+    }
+
+    private fun DrawScope.heading(y: Float) {
+        val bag = story.coffeeBag
+        if (bag == null) {
+            drawText(title, ink, Offset(116f, y))
+            return
+        }
+        val rect = Rect(116f, y + (header.headingHeight - 168f) / 2, 252f, y + (header.headingHeight + 168f) / 2)
+        clipPath(Path().apply { addRoundRect(RoundRect(rect, CornerRadius(12f))) }) {
+            photos[bag.imageUrl]?.let { paintPhoto(it, rect, crop = false) }
+        }
+        val textY = y + (header.headingHeight - header.headingTextHeight) / 2
+        drawText(title, ink, Offset(272f, textY))
+        header.roaster?.let { drawText(it, muted, Offset(272f, textY + title.size.height + 8f)) }
     }
 
     private fun DrawScope.author(y: Float) {
@@ -115,9 +130,10 @@ internal class CommunityStoryPainter(private val story: CommunityStory, private 
         }
     }
 
-    private fun DrawScope.paintPhoto(painter: Painter, rect: Rect) {
+    private fun DrawScope.paintPhoto(painter: Painter, rect: Rect, crop: Boolean = true) {
         val original = painter.intrinsicSize.takeIf { it.width > 0 && it.height > 0 } ?: rect.size
-        val scale = maxOf(rect.width / original.width, rect.height / original.height)
+        val scale = if (crop) maxOf(rect.width / original.width, rect.height / original.height)
+            else minOf(rect.width / original.width, rect.height / original.height)
         val fitted = original * scale
         translate(rect.left + (rect.width - fitted.width) / 2, rect.top + (rect.height - fitted.height) / 2) {
             with(painter) { draw(fitted) }

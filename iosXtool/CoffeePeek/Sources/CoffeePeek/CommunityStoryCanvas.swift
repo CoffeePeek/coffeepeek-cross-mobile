@@ -8,6 +8,8 @@ struct CommunityStoryCardData {
     var avatar: String?
     var date: String
     var title: String
+    var bagUrl: String?
+    var roaster: String?
     var rating: Double?
     var drink: String?
     var authorRating: String
@@ -16,23 +18,34 @@ struct CommunityStoryCardData {
         avatar = source.avatar
         date = source.date
         title = source.title
+        bagUrl = source.bagUrl
+        roaster = source.roaster
         rating = source.rating?.doubleValue
         drink = source.drink
         authorRating = source.label(key: "authorRating")
     }
-    init(author: String, title: String, rating: Double?, drink: String?, authorRating: String = "Оценка автора") {
+    init(author: String, title: String, rating: Double?, drink: String?, authorRating: String = "Оценка автора",
+         bagUrl: String? = nil, roaster: String? = nil) {
         self.author = author; avatar = nil; date = "28 нояб. 2026"
         self.title = title; self.rating = rating; self.drink = drink
         self.authorRating = authorRating
+        self.bagUrl = bagUrl; self.roaster = roaster
     }
 
     @MainActor var availableHeight: Double {
         let name = textBounds(author, size: 44, width: 692, bold: true, lines: 2).height
         let dateHeight = textBounds(date, size: 36, width: 692, lines: 1).height
         let authorHeight = max(136, name + dateHeight + 8)
-        let titleHeight = textBounds(title, size: 76, bold: true, lines: 3).height
+        let titleHeight = headingHeight
         let metadata = metadataHeight
         return Double(max(0, 1600 - 44 - authorHeight - 28 - titleHeight - (metadata > 0 ? metadata + 16 : 0) - 156))
+    }
+
+    @MainActor private var headingHeight: CGFloat {
+        guard bagUrl != nil else { return textBounds(title, size: 76, bold: true, lines: 3).height }
+        let name = textBounds(title, size: 52, width: 692, bold: true, lines: 2).height
+        let origin = roaster.map { textBounds($0, size: 36, width: 692, lines: 1).height + 8 } ?? 0
+        return max(168, name + origin)
     }
 
     @MainActor private var metadataHeight: CGFloat {
@@ -78,8 +91,7 @@ struct CommunityStoryCanvas: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
             author.padding(.bottom, 28)
-            Text(data.title).font(Font(CoffeePeekNativeStyle.fixedFont(76, weight: "Bold")))
-                .lineLimit(3).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
+            heading
             if data.rating != nil || !(data.drink ?? "").isEmpty {
                 CommunityStoryMetadata(data: data).padding(.top, 16)
             }
@@ -94,6 +106,28 @@ struct CommunityStoryCanvas: View {
             .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 48))
             .overlay { RoundedRectangle(cornerRadius: 48).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1.5) }
             .shadow(color: .black.opacity(dark ? 0.12 : 0.10), radius: 24, y: 16)
+    }
+
+    @ViewBuilder private var heading: some View {
+        if let url = data.bagUrl {
+            HStack(spacing: 20) {
+                Group {
+                    if let image = images[url] { Image(uiImage: image).resizable().scaledToFit() }
+                    else { Color.clear }
+                }.frame(width: 136, height: 168).clipShape(RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(data.title).font(Font(CoffeePeekNativeStyle.fixedFont(52, weight: "Bold")))
+                        .lineLimit(2).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
+                    if let roaster = data.roaster {
+                        Text(roaster).font(Font(CoffeePeekNativeStyle.fixedFont(36)))
+                            .foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            Text(data.title).font(Font(CoffeePeekNativeStyle.fixedFont(76, weight: "Bold")))
+                .lineLimit(3).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var author: some View {
@@ -212,5 +246,18 @@ private struct CommunityStoryBrewPattern: View {
 #Preview("Story dark") {
     CommunityStoryCanvas(data: .init(author: "CoffeePeek", title: "River", rating: 5, drink: "V60 / воронка"),
         note: "", photoUrls: [], images: [:], dark: true)
+        .scaleEffect(0.3, anchor: .topLeading).frame(width: 324, height: 576)
+}
+
+#Preview("Home story light") {
+    CommunityStoryCanvas(data: .init(author: "Матвей", title: "Эфиопия Иргачеффе", rating: nil, drink: "V60 / воронка",
+        bagUrl: "preview-bag", roaster: "Sibaristica"), note: "Яркая воронка с нотами ягод", photoUrls: [],
+        images: UIImage(systemName: "bag.fill").map { ["preview-bag": $0] } ?? [:], dark: false)
+        .scaleEffect(0.3, anchor: .topLeading).frame(width: 324, height: 576)
+}
+#Preview("Home story dark") {
+    CommunityStoryCanvas(data: .init(author: "Матвей", title: "Эфиопия Иргачеффе", rating: nil, drink: "V60 / воронка",
+        bagUrl: "preview-bag", roaster: "Sibaristica"), note: "Яркая воронка с нотами ягод", photoUrls: [],
+        images: UIImage(systemName: "bag.fill").map { ["preview-bag": $0] } ?? [:], dark: true)
         .scaleEffect(0.3, anchor: .topLeading).frame(width: 324, height: 576)
 }

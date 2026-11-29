@@ -12,10 +12,11 @@ internal suspend fun NativeCommunityResources.storySharer(host: CommunityNativeH
     val labels = storyLabels()
     val user = text(Res.string.community_user)
     val shop = text(Res.string.community_shop_default)
+    val bag = text(Res.string.community_shelf_bag)
     return sharer(host.share) { post, caption ->
         val validity = storySourceActive(post, posts, active)
         send(CommunityStorySource(communityStory(post, caption, host.displayDate(post.createdAt), language,
-            labels, user, shop, host.brewMethodLabel), validity) { current(post) })
+            labels, user, shop, host.brewMethodLabel, bag), validity) { current(post) })
     }
 }
 

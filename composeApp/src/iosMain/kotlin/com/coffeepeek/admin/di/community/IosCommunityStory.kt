@@ -46,6 +46,8 @@ class IosCommunityStory internal constructor(source: CommunityStorySource, priva
     val avatar get() = data?.avatar
     val date get() = data?.date.orEmpty()
     val title get() = data?.title.orEmpty()
+    val bagUrl get() = data?.coffeeBag?.imageUrl
+    val roaster get() = data?.coffeeBag?.roaster
     val rating get() = data?.rating
     val drink get() = data?.drink
     val caption get() = data?.caption.orEmpty()

@@ -26,12 +26,14 @@ internal fun CommunityStoryPoster(painter: Painter, description: String, modifie
 }
 
 @Composable
-private fun CommunityStoryPosterPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+private fun CommunityStoryPosterPreview(dark: Boolean, home: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     val labels = CommunityStoryLabels("", "", "", "", "", "", "", "", "", "", "", "", "", "", "")
-    val story = CommunityStory("preview", "CoffeePeek", null, "28 ноября", "Кофейня у дома",
-        "Яркая воронка с нотами ягод\nМесто, в которое хочется вернуться", 4.7, "V60 / воронка", emptyList(), "", labels)
+    val story = CommunityStory("preview", "CoffeePeek", null, "28 ноября", if (home) "Эфиопия Иргачеффе" else "Кофейня у дома",
+        "Яркая воронка с нотами ягод", 4.7, "V60 / воронка", emptyList(), "", labels,
+        coffeeBag = if (home) CommunityStoryCoffeeBag("preview-bag", "Sibaristica") else null)
     val type = CommunityStoryType(rememberTextMeasurer(), MaterialTheme.typography.bodyLarge)
-    val painter = CommunityStoryPainter(story, CommunityStoryPage(story.note, emptyList()), type, emptyMap(),
+    val images = if (home) mapOf("preview-bag" to coffeePeekIconPainter(CoffeePeekIcons.ShoppingBag)) else emptyMap()
+    val painter = CommunityStoryPainter(story, CommunityStoryPage(story.note, emptyList()), type, images,
         coffeePeekIconPainter(CoffeePeekIcons.StarFilled), coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop),
         communityStoryBrewArtwork().map { painterResource(it) },
         if (dark) CommunityStoryStyle.Dark else CommunityStoryStyle.Light)
@@ -40,3 +42,5 @@ private fun CommunityStoryPosterPreview(dark: Boolean) = CoffeePeekTheme(darkThe
 
 @Preview @Composable private fun CommunityStoryPosterLightPreview() = CommunityStoryPosterPreview(false)
 @Preview @Composable private fun CommunityStoryPosterDarkPreview() = CommunityStoryPosterPreview(true)
+@Preview @Composable private fun CommunityStoryHomePosterLightPreview() = CommunityStoryPosterPreview(false, home = true)
+@Preview @Composable private fun CommunityStoryHomePosterDarkPreview() = CommunityStoryPosterPreview(true, home = true)

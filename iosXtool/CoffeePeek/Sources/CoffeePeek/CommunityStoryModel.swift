@@ -45,7 +45,7 @@ final class CommunityStoryModel: ObservableObject {
     func selectFormat(_ value: Int) {
         guard !busy, (0..<4).contains(value) else { return }
         format = value
-        message = nil
+        if ready || message != label("failed") { message = nil }
     }
     private func rebuild() {
         page = source.page(availableHeight: CommunityStoryCardData(source: source).availableHeight) { text in
@@ -67,7 +67,7 @@ final class CommunityStoryModel: ObservableObject {
         clearImages()
         guard let page, source.current().active else { return }
         let token = generation
-        let urls = Array(Set(page.photos + [source.avatar].compactMap { $0 }))
+        let urls = Array(Set(page.photos + [source.avatar, source.bagUrl].compactMap { $0 }))
         requests = urls.map { url in
             source.loadImage(url: url) { [weak self] image in
                 guard let self, generation == token, source.current().active else { return }
@@ -91,7 +91,7 @@ final class CommunityStoryModel: ObservableObject {
     func retry() { message = nil; loadImages(); if brewImages.isEmpty { loadArtwork() } }
     var ready: Bool {
         source.current().active && (format % 2 == 0 || !brewImages.isEmpty) &&
-            page != nil && (page?.photos ?? []).allSatisfy { images[$0] != nil }
+            page != nil && ((page?.photos ?? []) + [source.bagUrl].compactMap { $0 }).allSatisfy { images[$0] != nil }
     }
     var canvas: CommunityStoryCanvas { canvas(style: format) }
     func canvas(style: Int) -> CommunityStoryCanvas {

@@ -36,7 +36,7 @@ private fun StoryShareRequest(request: Pair<CommunityPost, String>, host: Commun
     sender: CommunityStorySender, valid: () -> Boolean, dismiss: () -> Unit) {
     val story = communityStory(request.first, request.second, host.displayDate(request.first.createdAt),
         Locale.current.language, communityStoryLabels(), stringResource(Res.string.community_user),
-        stringResource(Res.string.community_shop_default), host.brewMethodLabel)
+        stringResource(Res.string.community_shop_default), host.brewMethodLabel, stringResource(Res.string.community_shelf_bag))
     val attributed = CommunityStorySender { png, caption, destination ->
         val text = if (destination == CommunityStoryDestination.More) host.prepareStoryCaption(caption) else caption
         if (text == null || !valid()) CommunityStoryDelivery.Cancelled else sender.send(png, text, destination)
