@@ -105,4 +105,5 @@
     <string name="community_story_collage">Фото внутри</string>
     <string name="community_story_light_pattern">Светлая с узором</string>
     <string name="community_story_dark_pattern">Тёмная с узором</string>
+    <string name="community_story_author_rating">Оценка автора</string>
 </resources>

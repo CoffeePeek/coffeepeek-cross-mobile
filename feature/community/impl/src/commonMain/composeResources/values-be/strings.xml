@@ -98,4 +98,5 @@
     <string name="community_story_collage">Фота ўнутры</string>
     <string name="community_story_light_pattern">Светлая з узорам</string>
     <string name="community_story_dark_pattern">Цёмная з узорам</string>
+    <string name="community_story_author_rating">Адзнака аўтара</string>
 </resources>

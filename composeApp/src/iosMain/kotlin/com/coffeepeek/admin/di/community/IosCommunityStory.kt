@@ -75,6 +75,7 @@ class IosCommunityStory internal constructor(source: CommunityStorySource, priva
             "next" -> labels.next
             "lightPattern" -> labels.lightPattern
             "darkPattern" -> labels.darkPattern
+            "authorRating" -> labels.authorRating
             else -> ""
         }
     }.orEmpty()

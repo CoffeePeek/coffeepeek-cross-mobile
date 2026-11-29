@@ -44,6 +44,14 @@ def compiled_swift_names():
 
 
 class NativeControllerRegistrationTest(unittest.TestCase):
+    def test_shared_carousel_control_is_compiled_by_xcode(self):
+        sources = ROOT / "iosXtool/CoffeePeek/Sources/CoffeePeek"
+        definitions = [path for path in sources.glob("*.swift")
+                       if re.search(r"^struct CoffeePeekPageControl\s*:", path.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(1, len(definitions), "The shared carousel needs exactly one visible definition")
+        self.assertIn(definitions[0].name, compiled_swift_names(),
+                      "The shared carousel source must belong to Xcode Compile Sources")
+
     def test_registered_factory_implementations_are_compiled_by_xcode(self):
         names = set()
         for source in (*APPS, *SHARED_CONFIGURATION.values()):

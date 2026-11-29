@@ -18,8 +18,11 @@ artwork, dark, dark with the same artwork. Both platforms reuse their onboarding
 page indicators and 24-point preview corner radius. Photos stay inside the card;
 notes paginate without silently cutting text and all photos preserve their order
 in pairs. PNGs use 1080×1920. Each displayed page can be saved/shared with the same
-renderer as the preview. A decorative yellow heart has no counter or feed action;
-feed statistics, navigation and moderation internals are not drawn into the export.
+renderer as the preview. The card shows a larger author/venue heading, one yellow
+star with a localized author-rating label and numeric value beside the drink,
+then portrait photos, note and wordmark. Long drink labels move below the rating
+without truncation. Feed statistics, navigation and moderation internals are not
+drawn into the export.
 
 Android saves directly to MediaStore Images under Pictures/CoffeePeek, without a
 file picker or broad photo-library permission (the app minimum is API 31). Pending
@@ -165,3 +168,20 @@ Native verification #854 runs on ff6bedda:
 https://github.com/CoffeePeek/coffeepeek-cross-mobile/actions/runs/46258216254.
 The earlier reference-only head passed all #853 checks; #854 is required for the
 four-design revision and is not yet recorded as a native compile/test pass.
+
+Final owner reference, 2026-11-29: enlarge the avatar and venue title, replace the
+five-star/heart treatment with a single author-rating star/value and inline drink,
+place photos above the note, and use nine faint, widely spaced brew motifs around
+the card. Keep four designs, onboarding carousel/corners and gallery saving.
+Both renderers now use the same 76px title, 136px avatar, 40px note, portrait photo
+geometry and sparse motif positions. Note pagination reserves 280px for the larger
+export font when photos are present; complete text/photos remain preserved.
+
+The #854 native build failed because CoffeePeekPageControl.swift was not part of
+the explicit Xcode Compile Sources list. The original full log is retained locally.
+The shared control is now in the already-compiled onboarding source, visible to
+both callers; its separate unregistered file is removed. A non-UI registration
+contract checks that the control definition belongs to the Xcode target. Windows
+Swift syntax and all eight native-registration/presentation checks passed. Native
+compilation and the new Android visual/export review require the next exact-source
+checks; earlier gallery screenshots do not certify this new card arrangement.

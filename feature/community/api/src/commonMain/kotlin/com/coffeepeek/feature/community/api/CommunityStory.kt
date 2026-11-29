@@ -16,6 +16,7 @@ data class CommunityStoryLabels(
     val previous: String, val next: String,
     val collage: String = photo,
     val lightPattern: String = light, val darkPattern: String = dark,
+    val authorRating: String = "",
 )
 
 /** The feature revokes the source on session replacement, withdrawal, content edit or disposal. */
