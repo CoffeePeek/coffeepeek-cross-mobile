@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,6 +37,8 @@ internal fun ShopOverviewInfoCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     showChevron: Boolean = false,
+    /** Replaces the title for screen readers when the visible one is only a sign, such as an em dash. */
+    titleDescription: String? = null,
 ) {
     Surface(modifier, shape = RoundedCornerShape(CoffeePeekDimens.radiusLg),
         color = MaterialTheme.colorScheme.surface,
@@ -48,8 +52,9 @@ internal fun ShopOverviewInfoCard(
             // Product decision: all three information-card icons keep the brand accent.
             CoffeePeekIcon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.labelMedium, maxLines = 2,
-                    overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = if (titleDescription != null) Modifier.clearAndSetSemantics { contentDescription = titleDescription }
+                        else Modifier)
                 Text(subtitle, style = MaterialTheme.typography.labelSmall, maxLines = 2,
                     overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
