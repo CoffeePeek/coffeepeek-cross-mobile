@@ -49,54 +49,13 @@ internal class ChangeEditorViewModel(
     override suspend fun handleActionInternal(action: ChangeEditorAction) {
         if (currentState.signedIn != true) return
         if (currentState.busy && action != ChangeEditorAction.DismissFailure) return
-        // Every user edit arms the discard confirmation; Submit/Reload refresh the form, and PriceFocusLost
-        // rarely changes anything (only a Present drink with an emptied price), so it is not worth a prompt.
-        if (action != ChangeEditorAction.Submit && action != ChangeEditorAction.Reload &&
-            action != ChangeEditorAction.DismissFailure && action !is ChangeEditorAction.PriceFocusLost) {
-            updateState { copy(dirty = true) }
-        }
         when (action) {
-            is ChangeEditorAction.Description -> updateState { copy(description = action.value.take(ContributionLimits.DESCRIPTION)) }
-            is ChangeEditorAction.Phone -> updateState { copy(phone = action.value) }
-            is ChangeEditorAction.Email -> updateState { copy(email = action.value) }
-            is ChangeEditorAction.Website -> updateState { copy(website = action.value) }
-            is ChangeEditorAction.Instagram -> updateState { copy(instagram = action.value) }
-            is ChangeEditorAction.Toggle -> updateState {
-                when (section) {
-                    ChangeSection.Tags -> copy(tagIds = tagIds.toggle(action.id))
-                    ChangeSection.Roasters -> copy(roasterIds = roasterIds.toggle(action.id))
-                    ChangeSection.Equipment -> copy(equipmentIds = equipmentIds.toggle(action.id))
-                    ChangeSection.BrewMethods -> copy(brewMethodIds = brewMethodIds.toggle(action.id))
-                    else -> this
-                }
-            }
-            is ChangeEditorAction.AddPhotos -> updateState { copy(newPhotos = newPhotos + action.photos.take((ContributionLimits.SHOP_PHOTOS - photoCount).coerceAtLeast(0))) }
-            is ChangeEditorAction.RemoveRetainedPhoto -> updateState { copy(retainedPhotos = retainedPhotos.filterNot { it.id == action.id }) }
-            is ChangeEditorAction.RemoveNewPhoto -> updateState { copy(newPhotos = newPhotos.filterIndexed { i, _ -> i != action.index }) }
-            ChangeEditorAction.RemoveUploadedPhotos -> updateState { copy(uploadedPhotos = emptyList()) }
-            is ChangeEditorAction.AddMenuPhotos -> updateState {
-                copy(newMenuPhotos = newMenuPhotos + action.photos.take((ContributionLimits.MENU_PHOTOS - menuPhotoCount).coerceAtLeast(0)))
-            }
-            is ChangeEditorAction.RemoveRetainedMenuPhoto -> updateState { copy(retainedMenuPhotos = retainedMenuPhotos.filterNot { it.id == action.id }) }
-            is ChangeEditorAction.RemoveNewMenuPhoto -> updateState { copy(newMenuPhotos = newMenuPhotos.filterIndexed { i, _ -> i != action.index }) }
-            ChangeEditorAction.RemoveUploadedMenuPhotos -> updateState { copy(uploadedMenuPhotos = emptyList()) }
-            is ChangeEditorAction.SetAvailability -> updateRow(action.slug) { copy(availability = action.availability) }
-            // A price implies the drink is served; clearing the field keeps the last availability.
-            is ChangeEditorAction.SetPrice -> updateRow(action.slug) {
-                copy(priceText = action.text, availability = if (action.text.isNotBlank()) Availability.Present else availability)
-            }
-            // Once the emptied field loses focus the drink no longer implies being served; an explicit absence stays.
-            is ChangeEditorAction.PriceFocusLost -> updateRow(action.slug) {
-                if (priceText.isBlank() && availability == Availability.Present) copy(availability = Availability.Unknown) else this
-            }
             ChangeEditorAction.Reload -> load()
             ChangeEditorAction.Submit -> submit()
             ChangeEditorAction.DismissFailure -> updateState { copy(submit = EditorSubmit.Idle) }
+            else -> updateState { edited(action) }
         }
     }
-
-    private fun updateRow(slug: String, transform: MenuRowState.() -> MenuRowState) =
-        updateState { copy(menuRows = menuRows.map { if (it.slug == slug) it.transform() else it }) }
 
     private fun load() {
         generation++
@@ -211,5 +170,3 @@ private fun menuRows(drinks: List<DrinkOption>, entries: List<MenuEntry>): List<
 }
 
 private fun priceText(value: Double): String = if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
-
-private fun Set<String>.toggle(id: String) = if (id in this) this - id else this + id

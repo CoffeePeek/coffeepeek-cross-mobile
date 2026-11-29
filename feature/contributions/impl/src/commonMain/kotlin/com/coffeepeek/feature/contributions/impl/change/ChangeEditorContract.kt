@@ -85,6 +85,62 @@ internal data class ChangeEditorState(
 
 private fun String.trimmed(): String? = trim().takeIf(String::isNotEmpty)
 
+/**
+ * One user edit over the form. Every edit arms the discard guard; a released price focus only tidies an emptied price,
+ * so it is not worth a prompt of its own.
+ */
+internal fun ChangeEditorState.edited(action: ChangeEditorAction): ChangeEditorState {
+    val next = when (action) {
+        is ChangeEditorAction.Description -> copy(description = action.value.take(ContributionLimits.DESCRIPTION))
+        is ChangeEditorAction.Phone -> copy(phone = action.value)
+        is ChangeEditorAction.Email -> copy(email = action.value)
+        is ChangeEditorAction.Website -> copy(website = action.value)
+        is ChangeEditorAction.Instagram -> copy(instagram = action.value)
+        is ChangeEditorAction.Toggle -> withToggled(action.id)
+        is ChangeEditorAction.AddPhotos -> copy(newPhotos = newPhotos + action.photos.take((ContributionLimits.SHOP_PHOTOS - photoCount).coerceAtLeast(0)))
+        is ChangeEditorAction.RemoveRetainedPhoto -> copy(retainedPhotos = retainedPhotos.filterNot { it.id == action.id })
+        is ChangeEditorAction.RemoveNewPhoto -> copy(newPhotos = newPhotos.filterIndexed { i, _ -> i != action.index })
+        ChangeEditorAction.RemoveUploadedPhotos -> copy(uploadedPhotos = emptyList())
+        else -> editedMenu(action)
+    }
+    return if (action is ChangeEditorAction.PriceFocusLost) next else next.copy(dirty = true)
+}
+
+/** The edits of the menu: its photos and the drinks. */
+private fun ChangeEditorState.editedMenu(action: ChangeEditorAction): ChangeEditorState = when (action) {
+    is ChangeEditorAction.AddMenuPhotos -> copy(
+        newMenuPhotos = newMenuPhotos + action.photos.take((ContributionLimits.MENU_PHOTOS - menuPhotoCount).coerceAtLeast(0)),
+    )
+    is ChangeEditorAction.RemoveRetainedMenuPhoto -> copy(retainedMenuPhotos = retainedMenuPhotos.filterNot { it.id == action.id })
+    is ChangeEditorAction.RemoveNewMenuPhoto -> copy(newMenuPhotos = newMenuPhotos.filterIndexed { i, _ -> i != action.index })
+    ChangeEditorAction.RemoveUploadedMenuPhotos -> copy(uploadedMenuPhotos = emptyList())
+    is ChangeEditorAction.SetAvailability -> withRow(action.slug) { copy(availability = action.availability) }
+    is ChangeEditorAction.SetPrice -> withRow(action.slug) { withPrice(action.text) }
+    is ChangeEditorAction.PriceFocusLost -> withRow(action.slug) { priceFocusReleased() }
+    else -> this
+}
+
+private fun ChangeEditorState.withRow(slug: String, transform: MenuRowState.() -> MenuRowState) =
+    copy(menuRows = menuRows.map { if (it.slug == slug) it.transform() else it })
+
+private fun ChangeEditorState.withToggled(id: String): ChangeEditorState = when (section) {
+    ChangeSection.Tags -> copy(tagIds = tagIds.toggle(id))
+    ChangeSection.Roasters -> copy(roasterIds = roasterIds.toggle(id))
+    ChangeSection.Equipment -> copy(equipmentIds = equipmentIds.toggle(id))
+    ChangeSection.BrewMethods -> copy(brewMethodIds = brewMethodIds.toggle(id))
+    else -> this
+}
+
+/** A price implies the drink is served; clearing the field keeps the last availability. */
+private fun MenuRowState.withPrice(text: String): MenuRowState =
+    copy(priceText = text, availability = if (text.isNotBlank()) Availability.Present else availability)
+
+/** Once the emptied field loses focus the drink no longer implies being served; an explicit absence stays. */
+private fun MenuRowState.priceFocusReleased(): MenuRowState =
+    if (priceText.isBlank() && availability == Availability.Present) copy(availability = Availability.Unknown) else this
+
+private fun Set<String>.toggle(id: String) = if (id in this) this - id else this + id
+
 internal sealed interface ChangeEditorAction {
     data class Description(val value: String) : ChangeEditorAction
     data class Phone(val value: String) : ChangeEditorAction
