@@ -88,3 +88,11 @@ manager confirmed code 3490 and the Sandbox entry Activity. Cold launch returned
 OK, with the Sandbox process alive and Activity resumed. This is an installation
 and startup smoke check, not verification of PNG saving, Instagram handoff or
 the manual visual/accessibility gates above. No real-account actions were used.
+
+iOS verification #850 (`80b67eeb`, 2026-11-29) passed Kotlin/Native suites but
+failed Swift compilation at `CoffeePeekNativeStyle.fixedFont`: its UIKit fallback
+received `Font.Weight` instead of `UIFont.Weight`. The export fallback now uses
+an explicitly typed UIKit weight with the same regular/medium/semibold/bold
+mapping. This does not alter the story palette or bundled-font selection. The
+full original build log is retained locally; a new macOS build must confirm the
+fix, because Windows Swift syntax parsing cannot type-check UIKit.
