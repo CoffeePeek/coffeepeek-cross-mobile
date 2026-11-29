@@ -13,15 +13,18 @@ Native iOS UI lives in `iosXtool`; application composition registers its control
 and adapts the existing protected media/session services. No new Gradle module or
 feature-to-feature implementation dependency is introduced.
 
-The existing Share menu opens a preview. Light/dark themes, photos inside the card,
-a photo background and explicit text-only output are available. PNGs use 1080×1920.
-Notes paginate without silently cutting text; additional photos preserve their order
-in pairs, or one per background page. Each displayed page can be saved/shared.
-The preview and exported page use the same renderer on each platform. Feed controls,
-likes, navigation and moderation internals are not drawn into the export.
+The existing Share menu opens a four-design carousel: light, light with brew-method
+artwork, dark, dark with the same artwork. Both platforms reuse their onboarding
+page indicators and 24-point preview corner radius. Photos stay inside the card;
+notes paginate without silently cutting text and all photos preserve their order
+in pairs. PNGs use 1080×1920. Each displayed page can be saved/shared with the same
+renderer as the preview. A decorative yellow heart has no counter or feed action;
+feed statistics, navigation and moderation internals are not drawn into the export.
 
-Android saves through the system document picker; cancellation is silent. iOS asks
-only for Photos add access when Save is pressed. Instagram receives a local image
+Android saves directly to MediaStore Images under Pictures/CoffeePeek, without a
+file picker or broad photo-library permission (the app minimum is API 31). Pending
+images stay hidden until fully written; failures/cancellation remove the pending
+entry. iOS asks only for Photos add access when Save is pressed. Instagram receives a local image
 via the platform's supported Stories contract and the public app ID, with ordinary
 system image sharing as the fallback. More includes the original check-in caption
 and link. Android retains the existing attribution-link adapter. A user still
@@ -29,15 +32,15 @@ chooses whether to publish in the destination app.
 
 Source/session replacement, content edits, withdrawal, author removal or owner
 disposal revoke the preview. Protected pictures use existing grant-aware loaders;
-missing images block export, with retry/text-only choices. No new HTTP image loader,
+missing images block export with a retry choice. No new HTTP image loader,
 analytics SDK, public URL uploader or server-side favorite/history writer is added.
 
 ## Verification plan and record
 
 Preserve: public-only share actions, post identity/content, source revocation,
 one existing analytics intent per share tap, cancellation and protected-photo access.
-Common unit contracts cover measured pagination, all photos, text-only output,
-display mapping and liveness; existing share and native owner suites remain relevant.
+Common unit contracts cover measured pagination, all photos, gallery publication
+failure/cancellation, finite/looping indicators, display mapping and liveness; existing share and native owner suites remain relevant.
 Android Debug assembly must include the packaged DEX checks. Xcode must compile the
 registered Swift sources and both launchers must register the same factory.
 
@@ -102,3 +105,33 @@ on 2026-11-29: Simulator app compilation, binary compatibility and all Kotlin/Na
 unit/contract suites, including community. This verifies the UIKit fallback fix
 together with the child auth change in PR #465; it is not a manual export or
 device-review record. The visual, save/Instagram and real-account gates above remain.
+
+Reference refinement, 2026-11-29: match the owner's supplied share-sheet example
+with a large, centred 9:16 preview, portrait photo pair, right-aligned drink row
+and CoffeePeek wordmark, three format indicators and equally prominent yellow
+delivery actions. Keep Manrope, the existing cream/espresso palette and theme
+choice. Scope: community presentation on Compose and native SwiftUI; preserve
+pagination, source revocation, image readiness, cancellation and existing delivery.
+Verification plan: affected community unit/contract suites, Direct Sandbox assembly
+and DEX/isolation checks, function limits, native compilation, then manual Sandbox
+light/dark and small-window review. Live accounts and production analytics are not
+part of the visual checks.
+
+Owner refinement, 2026-11-29: replace the previous three format choices with the
+four-design order above, match onboarding indicators/corners, save directly to the
+gallery and add the unnumbered heart opposite the drink. Both platforms use the
+existing design-system V60, Aeropress, cup, Cold Brew, Turkish and espresso-machine
+artwork for the pattern; no new illustration assets or image service are added.
+The earlier reference-only head 6d88e58 passed native Simulator compilation in iOS
+verification #853; its remaining Native suites are separate from this revision.
+The preceding APK (code 3493) was installed as an in-place signed Sandbox update;
+light/dark card composition was manually inspected on Pixel 9. That earlier APK
+still used the document picker and does not verify this revision's gallery flow.
+
+Local carousel/gallery checkpoint: community 97 tests and design-system 84 tests
+passed; Direct Sandbox assembly, packaged DEX and isolation checks passed in 4m03s.
+The initial attempt stopped at one function-size violation in the native label
+adapter; removing obsolete template labels resolved it without baseline growth
+(123 recorded, zero new). Swift syntax and presentation-config checks passed.
+The final carousel also blocks delivery while a swipe animation is settling;
+the final combined child build and device gallery review are pending below.

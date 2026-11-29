@@ -6,8 +6,9 @@ import UIKit
 final class CommunityStoryModel: ObservableObject {
     let source: IosCommunityStory
     @Published var active = true
-    @Published var dark = false
-    @Published private(set) var format = 1
+    @Published private(set) var format = 0
+    @Published private(set) var brewImages: [UIImage] = []
+    private var artworkRequest: IosCommunityCardObservation?
     @Published private(set) var page = 0
     @Published private(set) var pages: [IosCommunityStoryPage] = []
     @Published private(set) var images: [String: UIImage] = [:]
@@ -21,11 +22,11 @@ final class CommunityStoryModel: ObservableObject {
 
     init(source: IosCommunityStory) {
         self.source = source
-        dark = UITraitCollection.current.userInterfaceStyle == .dark
-        if source.photos.isEmpty { format = 0 }
+        format = UITraitCollection.current.userInterfaceStyle == .dark ? 2 : 0
         rebuild()
     }
     isolated deinit {
+        artworkRequest?.cancel()
         observation?.cancel()
         requests.forEach { $0.cancel() }
         timeout?.cancel()
@@ -33,6 +34,7 @@ final class CommunityStoryModel: ObservableObject {
     func label(_ key: String) -> String { source.label(key: key) }
     func observe() {
         guard observation == nil else { return }
+        loadArtwork()
         active = source.current().active
         observation = source.observe { [weak self] state in
             guard let self else { return }
@@ -42,10 +44,9 @@ final class CommunityStoryModel: ObservableObject {
     }
     func close() { clearImages(); source.close(); active = false }
     func selectFormat(_ value: Int) {
-        guard !busy else { return }
+        guard !busy, (0..<4).contains(value) else { return }
         format = value
-        page = 0
-        rebuild()
+        message = nil
     }
     func selectPage(_ value: Int) {
         guard !busy, pages.indices.contains(value) else { return }
@@ -53,7 +54,7 @@ final class CommunityStoryModel: ObservableObject {
         loadImages()
     }
     private func rebuild() {
-        pages = source.pages(withPhotos: format != 0, background: format == 2) { text in
+        pages = source.pages(withPhotos: true, background: false) { text in
             let height = (text as NSString).boundingRect(with: CGSize(width: 816, height: CGFloat.greatestFiniteMagnitude),
                 options: [.usesLineFragmentOrigin, .usesFontLeading],
                 attributes: [.font: CoffeePeekNativeStyle.fixedFont(36)], context: nil).height
@@ -85,14 +86,24 @@ final class CommunityStoryModel: ObservableObject {
             message = label("failed")
         }
     }
-    func retry() { message = nil; loadImages() }
-    var ready: Bool {
-        source.current().active && pages.indices.contains(page) && pages[page].photos.allSatisfy { images[$0] != nil }
+    private func loadArtwork() {
+        artworkRequest?.cancel()
+        artworkRequest = source.loadBrewImages { [weak self] images in
+            guard let self else { return }
+            brewImages = images
+            if images.isEmpty { message = label("failed") }
+        }
     }
-    var canvas: CommunityStoryCanvas {
+    func retry() { message = nil; loadImages(); if brewImages.isEmpty { loadArtwork() } }
+    var ready: Bool {
+        source.current().active && (format % 2 == 0 || !brewImages.isEmpty) &&
+            pages.indices.contains(page) && pages[page].photos.allSatisfy { images[$0] != nil }
+    }
+    var canvas: CommunityStoryCanvas { canvas(style: format) }
+    func canvas(style: Int) -> CommunityStoryCanvas {
         let selected = pages.indices.contains(page) ? pages[page] : nil
         return CommunityStoryCanvas(data: CommunityStoryCardData(source: source), note: selected?.note ?? "",
-            photoUrls: selected?.photos ?? [], images: images, dark: dark, photoBackground: format == 2,
+            photoUrls: selected?.photos ?? [], images: images, dark: style >= 2, patterned: style % 2 == 1, brewImages: brewImages,
             pageLabel: pages.count > 1 ? "\(page + 1) / \(pages.count)" : "")
     }
 }

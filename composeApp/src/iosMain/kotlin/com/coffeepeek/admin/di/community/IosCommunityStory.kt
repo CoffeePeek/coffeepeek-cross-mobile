@@ -7,6 +7,7 @@ import com.coffeepeek.admin.locator.Constants
 import com.coffeepeek.core.media.ImageUrlFetcher
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.community.api.*
+import com.coffeepeek.feature.community.impl.ui.nativeCommunityStoryBrewImages
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import platform.UIKit.*
@@ -60,8 +61,6 @@ class IosCommunityStory internal constructor(source: CommunityStorySource, priva
     fun label(key: String): String = data?.labels?.let { labels ->
         when (key) {
             "title" -> labels.title
-            "card" -> labels.card
-            "photo" -> labels.photo
             "light" -> labels.light
             "dark" -> labels.dark
             "instagram" -> labels.instagram
@@ -74,10 +73,19 @@ class IosCommunityStory internal constructor(source: CommunityStorySource, priva
             "retry" -> labels.retry
             "previous" -> labels.previous
             "next" -> labels.next
-            "collage" -> labels.collage
+            "lightPattern" -> labels.lightPattern
+            "darkPattern" -> labels.darkPattern
             else -> ""
         }
     }.orEmpty()
+
+    fun loadBrewImages(onImages: (List<UIImage>) -> Unit) = IosCommunityCardObservation(scope.launch {
+        try {
+            val images = nativeCommunityStoryBrewImages()
+            if (current().active) onImages(images)
+        } catch (cancelled: CancellationException) { throw cancelled
+        } catch (_: Exception) { if (current().active) onImages(emptyList()) }
+    })
 
     fun loadImage(url: String, onImage: (UIImage?) -> Unit) = IosCommunityCardObservation(scope.launch {
         try { media.observeImage(url) { current().active }.collect { onImage(it.takeIf { current().active }) }
