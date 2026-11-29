@@ -73,3 +73,18 @@ No device was selected or launched and no production analytics/events were emitt
 as a test. Preview exports and external-app publication are not certified by unit
 contracts alone. Actual source/build identity and results must be added here after
 the remaining checks.
+
+Device installation checkpoint, 2026-11-29 (Europe/Minsk): local source
+`28bec8d34665a4452685bac372bb445969ec01c9`, `directSandbox`, package
+`com.coffeepeek.sandbox`, version `2.0.1-sandbox` / code `3490`, Pixel 9 / API 37.
+The first local assembly stalled while preparing the configuration-cache graph
+and was cancelled. The retry with `--no-configuration-cache --max-workers=6`
+passed in 5m33s, including runtime DEX-class and Sandbox-isolation checks.
+APK SHA-256: `fe36e22039092a5f52ecf9628ebc0b68f6264d87a1940afa96e2c6457346b7f9`.
+
+The installed Sandbox had a different certificate; after explicit owner approval
+only that package was removed and the new APK installed successfully. Package
+manager confirmed code 3490 and the Sandbox entry Activity. Cold launch returned
+OK, with the Sandbox process alive and Activity resumed. This is an installation
+and startup smoke check, not verification of PNG saving, Instagram handoff or
+the manual visual/accessibility gates above. No real-account actions were used.
