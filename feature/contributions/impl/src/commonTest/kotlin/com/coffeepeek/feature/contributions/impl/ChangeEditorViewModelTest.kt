@@ -131,6 +131,15 @@ class ChangeEditorViewModelTest {
         assertEquals(Availability.Absent, vm.state.value.menuRows.first { it.slug == "latte" }.availability)
     }
 
+    @Test fun editsArmTheDiscardGuardUntilAReload() = runTest(dispatcher) {
+        val vm = model(ChangeSection.Menu)
+        assertFalse(vm.state.value.dirty)
+        vm.send(ChangeEditorAction.SetPrice("latte", "4,5"), scope = this)
+        assertTrue(vm.state.value.dirty)
+        vm.send(ChangeEditorAction.Reload, scope = this)
+        assertFalse(vm.state.value.dirty)
+    }
+
     @Test fun descriptionAndContactsAreSentTrimmedAsTheirOwnDrafts() = runTest(dispatcher) {
         val contacts = model(ChangeSection.Contacts)
         contacts.send(ChangeEditorAction.Email(" a@b.by "), ChangeEditorAction.Website(""), ChangeEditorAction.Submit, scope = this)

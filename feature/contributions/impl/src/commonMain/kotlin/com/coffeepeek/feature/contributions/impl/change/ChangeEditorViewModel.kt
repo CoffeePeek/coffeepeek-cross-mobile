@@ -49,6 +49,12 @@ internal class ChangeEditorViewModel(
     override suspend fun handleActionInternal(action: ChangeEditorAction) {
         if (currentState.signedIn != true) return
         if (currentState.busy && action != ChangeEditorAction.DismissFailure) return
+        // Every user edit arms the discard confirmation; Submit/Reload refresh the form, and PriceFocusLost
+        // rarely changes anything (only a Present drink with an emptied price), so it is not worth a prompt.
+        if (action != ChangeEditorAction.Submit && action != ChangeEditorAction.Reload &&
+            action != ChangeEditorAction.DismissFailure && action !is ChangeEditorAction.PriceFocusLost) {
+            updateState { copy(dirty = true) }
+        }
         when (action) {
             is ChangeEditorAction.Description -> updateState { copy(description = action.value.take(ContributionLimits.DESCRIPTION)) }
             is ChangeEditorAction.Phone -> updateState { copy(phone = action.value) }

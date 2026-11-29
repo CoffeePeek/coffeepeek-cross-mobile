@@ -56,6 +56,8 @@ internal data class ChangeEditorState(
     val newMenuPhotos: List<PendingPhoto> = emptyList(),
     val uploadedMenuPhotos: List<UploadedPhoto> = emptyList(),
     val submit: EditorSubmit = EditorSubmit.Idle,
+    /** Any user edit since the last load; a back press asks for a discard confirmation while it is set. */
+    val dirty: Boolean = false,
 ) {
     val contacts: Contacts get() = Contacts(phone.trimmed(), email.trimmed(), website.trimmed(), instagram.trimmed())
     val contactIssues: Set<ContactIssue> get() = validateContacts(contacts)

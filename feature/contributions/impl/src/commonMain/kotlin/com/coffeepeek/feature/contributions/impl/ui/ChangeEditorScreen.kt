@@ -7,6 +7,10 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.contributions.impl.resources.Res
 import com.coffeepeek.feature.contributions.impl.resources.contributions_mascot_happy
 import com.coffeepeek.feature.contributions.impl.resources.contributions_back
+import com.coffeepeek.feature.contributions.impl.resources.contributions_discard_cancel
+import com.coffeepeek.feature.contributions.impl.resources.contributions_discard_confirm
+import com.coffeepeek.feature.contributions.impl.resources.contributions_discard_message
+import com.coffeepeek.feature.contributions.impl.resources.contributions_discard_title
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_failed_default
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_failed_title
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_not_found
@@ -55,6 +59,9 @@ import com.coffeepeek.core.designsystem.component.coffeePeekScreenBottomPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -65,6 +72,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coffeepeek.core.designsystem.component.CoffeePeekButton
+import com.coffeepeek.core.designsystem.component.CoffeePeekDestructiveConfirmationSheet
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import com.coffeepeek.core.designsystem.component.CoffeePeekTopBar
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
@@ -135,9 +143,21 @@ private fun ChangeEditorForm(
     onAction: (ChangeEditorAction) -> Unit, modifier: Modifier,
 ) {
     val title = state.section.title()
+    // Unsent edits must not disappear on a stray back press; the guard mirrors the check-in draft flow.
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    EditorBackHandler(enabled = state.dirty) { confirmDiscard = true }
+    val onEditorBack: () -> Unit = { if (state.dirty) confirmDiscard = true else callbacks.onBack() }
+    if (confirmDiscard) CoffeePeekDestructiveConfirmationSheet(
+        title = stringResource(Res.string.contributions_discard_title),
+        message = stringResource(Res.string.contributions_discard_message),
+        confirmLabel = stringResource(Res.string.contributions_discard_confirm),
+        cancelLabel = stringResource(Res.string.contributions_discard_cancel),
+        onConfirm = { confirmDiscard = false; callbacks.onBack() },
+        onDismiss = { confirmDiscard = false },
+    )
     Scaffold(
         modifier = modifier,
-        topBar = { CoffeePeekTopBar(title, stringResource(Res.string.contributions_back), onBack = callbacks.onBack) },
+        topBar = { CoffeePeekTopBar(title, stringResource(Res.string.contributions_back), onBack = onEditorBack) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         when {
