@@ -13,9 +13,11 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.*
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.community.api.*
 import com.coffeepeek.feature.community.impl.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import io.github.alexzhirkevich.qrose.ImageFormat
 import io.github.alexzhirkevich.qrose.toByteArray
 import kotlinx.coroutines.*
@@ -71,13 +73,14 @@ private fun StoryPageControls(page: Int, count: Int, labels: CommunityStoryLabel
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StoryAppearance(story: CommunityStory, dark: Boolean, photos: Boolean, background: Boolean,
     onDark: (Boolean) -> Unit, onPhotos: (Boolean) -> Unit, onBackground: (Boolean) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         CoffeePeekCapsuleSegmentedControl(listOf(false, true), dark,
             { if (it) story.labels.dark else story.labels.light }, onDark)
-        if (story.photos.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (story.photos.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CoffeePeekFilterChip(story.labels.card, !photos, { onPhotos(false); onBackground(false) })
             CoffeePeekFilterChip(story.labels.collage, photos && !background,
                 { onPhotos(true); onBackground(false) }, leadingIcon = CoffeePeekIcons.Photo)
@@ -137,3 +140,18 @@ private fun StoryDeliveryButton(label: String, icon: androidx.compose.ui.graphic
         Text(label, style = MaterialTheme.typography.labelMedium)
     }
 }
+
+@Composable
+private fun StoryControlsPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+    val story = CommunityStory("preview", "CoffeePeek", null, "", "LoveCoffee", "", 4.7, null,
+        listOf("preview-photo"), "", communityStoryLabels())
+    Surface {
+        Column(Modifier.width(300.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            StoryAppearance(story, dark, true, false, {}, {}, {})
+            StoryDeliveryButtons(story.labels, true) {}
+        }
+    }
+}
+
+@Preview @Composable private fun StoryControlsLightPreview() = StoryControlsPreview(false)
+@Preview @Composable private fun StoryControlsDarkPreview() = StoryControlsPreview(true)
