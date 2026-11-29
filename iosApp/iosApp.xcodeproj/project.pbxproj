@@ -168,6 +168,9 @@
 		B0510A300000000000000001 /* NativeOwnership.strings in Resources */ = {isa = PBXBuildFile; fileRef = B0510A300000000000000004 /* NativeOwnership.strings */; };
 		CC3EB4067BD44B5EAF5746D4 /* NativeRootController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70CA391DA525463FA268045B /* NativeRootController.swift */; };
 		41CD23D084804E1C98CC9E2F /* NativeRootModalPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7042FB2928046658CCFC580 /* NativeRootModalPresenter.swift */; };
+		ED8DDD4012BF4559C6183832 /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = E3DE9D0FE045FB9EC220B79C /* FacebookCore */; };
+		DCC19755ADB56C0657593689 /* MetaAppEventsTestPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF2255472A0BC03D9C8E6444 /* MetaAppEventsTestPolicy.swift */; };
+		709271B5DA44F498AA923EE0 /* MetaAppEventsTestSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B8BD7007D6D4B3900E3E555 /* MetaAppEventsTestSession.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -362,6 +365,8 @@
 		B0510A300000000000000003 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/NativeOwnership.strings; sourceTree = "<group>"; };
 		70CA391DA525463FA268045B /* NativeRootController.swift */ = {isa = PBXFileReference; name = "NativeRootController.swift"; path = "../../iosXtool/CoffeePeek/Sources/CoffeePeek/NativeRootController.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		A7042FB2928046658CCFC580 /* NativeRootModalPresenter.swift */ = {isa = PBXFileReference; name = "NativeRootModalPresenter.swift"; path = "../../iosXtool/CoffeePeek/Sources/CoffeePeek/NativeRootModalPresenter.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		AF2255472A0BC03D9C8E6444 /* MetaAppEventsTestPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetaAppEventsTestPolicy.swift; sourceTree = "<group>"; };
+		0B8BD7007D6D4B3900E3E555 /* MetaAppEventsTestSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetaAppEventsTestSession.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -374,6 +379,7 @@
 				A10000000000000000000008 /* KotlinMultiplatformLinkedPackage in Frameworks */,
 				A10000000000000000000010 /* FirebaseCore in Frameworks */,
 				A10000000000000000000011 /* FirebaseMessaging in Frameworks */,
+				ED8DDD4012BF4559C6183832 /* FacebookCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -550,6 +556,8 @@
 				EA778DBEF66FD480C275D198 /* NativeAppUpdate.strings */,
 				70CA391DA525463FA268045B /* NativeRootController.swift */,
 				A7042FB2928046658CCFC580 /* NativeRootModalPresenter.swift */,
+				AF2255472A0BC03D9C8E6444 /* MetaAppEventsTestPolicy.swift */,
+				0B8BD7007D6D4B3900E3E555 /* MetaAppEventsTestSession.swift */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -598,6 +606,7 @@
 				A90000000000000000000005 /* KotlinMultiplatformLinkedPackage */,
 				A90000000000000000000008 /* FirebaseCore */,
 				A90000000000000000000009 /* FirebaseMessaging */,
+				E3DE9D0FE045FB9EC220B79C /* FacebookCore */,
 			);
 			productName = CoffeePeek;
 			productReference = A20000000000000000000004 /* CoffeePeek.app */;
@@ -642,6 +651,7 @@
 				A90000000000000000000004 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */,
 				A90000000000000000000007 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				A90000000000000000000006 /* XCLocalSwiftPackageReference "KotlinMultiplatformLinkedPackage" */,
+				74590B8F60BBC28790CD2A6A /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */,
 			);
 			productRefGroup = A40000000000000000000004 /* Products */;
 			projectDirPath = "";
@@ -882,6 +892,8 @@
 				A10000000000000000000004 /* ../../iosXtool/CoffeePeek/Sources/CoffeePeek/MapLibreMapProvider.swift in Sources */,
 				CC3EB4067BD44B5EAF5746D4 /* NativeRootController.swift in Sources */,
 				41CD23D084804E1C98CC9E2F /* NativeRootModalPresenter.swift in Sources */,
+				DCC19755ADB56C0657593689 /* MetaAppEventsTestPolicy.swift in Sources */,
+				709271B5DA44F498AA923EE0 /* MetaAppEventsTestSession.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1286,6 +1298,14 @@
 				version = 12.19.2;
 			};
 		};
+		74590B8F60BBC28790CD2A6A /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/meta/facebook-ios-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 19.0.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1313,6 +1333,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A90000000000000000000007 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseMessaging;
+		};
+		E3DE9D0FE045FB9EC220B79C /* FacebookCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 74590B8F60BBC28790CD2A6A /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
+			productName = FacebookCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

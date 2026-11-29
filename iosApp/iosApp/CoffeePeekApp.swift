@@ -6,6 +6,8 @@ import ComposeApp
 struct CoffeePeekApp: App {
     @State private var isReady = false
     @StateObject private var readiness = NativeLaunchReadiness()
+    @StateObject private var metaEvents = MetaAppEventsTestSession()
+    @Environment(\.scenePhase) private var scenePhase
     #if canImport(FirebaseCore) && canImport(FirebaseMessaging)
     @UIApplicationDelegateAdaptor(PushAppDelegate.self) private var pushDelegate
     #endif
@@ -28,7 +30,9 @@ struct CoffeePeekApp: App {
                 .task {
                     await readiness.wait()
                     if !Task.isCancelled { isReady = true }
+                    await metaEvents.run()
                 }
+                .onChange(of: scenePhase) { _, phase in metaEvents.setActive(phase == .active) }
                 #if canImport(FirebaseCore) && canImport(FirebaseMessaging)
                 .task { await pushDelegate.run() }
                 #endif

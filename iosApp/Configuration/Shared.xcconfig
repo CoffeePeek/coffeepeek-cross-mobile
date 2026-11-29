@@ -22,6 +22,11 @@ SHELF_INPAINTER_URL = https:/$()/huggingface.co/andraniksargsyan/migan/resolve/m
 POSTHOG_ENABLE_DEV = NO
 POSTHOG_PROJECT_TOKEN =
 
+// Explicit TestFlight experiment; production receipts keep Meta inert even if enabled.
+META_APP_EVENTS_TEST_ENABLED = NO
+META_APP_ID = 2209276016686139
+META_CLIENT_TOKEN =
+
 // A build setting lets both Xcode and the KMP IDE resolve the argument before Gradle starts.
 GRADLE_MAX_WORKERS = 6
 
