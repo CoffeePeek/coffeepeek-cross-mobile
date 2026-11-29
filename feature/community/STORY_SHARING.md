@@ -135,3 +135,33 @@ adapter; removing obsolete template labels resolved it without baseline growth
 (123 recorded, zero new). Swift syntax and presentation-config checks passed.
 The final carousel also blocks delivery while a swipe animation is settling;
 the final combined child build and device gallery review are pending below.
+
+Final combined Android checkpoint, 2026-11-29 (Europe/Minsk): local ecdf1ff21,
+remote ff6bedda, source tree 86c463c3. Community 97, design-system 84, auth impl 49
+and auth data 42 unit/contract tests passed with zero failures/errors/skips. Final
+Direct Sandbox assembly passed in 4m11s, including DEX, isolation and function
+limits. Swift syntax parse and four presentation-config tests passed. No automated
+UI/instrumentation/screenshot tests were created or run; Studio tools were absent.
+
+Pixel 9 / API 37, explicitly selected and unlocked: installed directSandbox,
+com.coffeepeek.sandbox, 2.0.1-sandbox / 3497, as an in-place update from 3493 with the
+same signing certificate. APK SHA-256:
+c454fba70c8b38d7eae51c09b3ea1bc1c99417554d010309ba5f5471eb850c5c.
+No uninstall, data clearing, production account or network write was used. The
+package-update overlay delayed the first launch; retry resumed the Sandbox.
+
+Manual inspection confirmed the light patterned card, actual onboarding capsule
+indicator, 24-point preview corners, unnumbered yellow heart, right drink/wordmark,
+and three yellow actions. Save stayed in the Sandbox sheet and showed success,
+without a file/folder picker. The created file exists in Pictures/CoffeePeek; its
+pulled PNG was inspected at 1080x1920 RGBA and matched the displayed composition.
+This was fake public post data with one photo. During a later attempt to review
+the dark carousel page the owner switched apps; that observation was discarded.
+The new dark-pattern/portrait-pair, large-text/window, accessibility, source-revocation,
+failure/retry and external Instagram handoff device gates remain unverified.
+The previous 3493 plain light/dark review does not certify the new patterned themes.
+
+Native verification #854 runs on ff6bedda:
+https://github.com/CoffeePeek/coffeepeek-cross-mobile/actions/runs/46258216254.
+The earlier reference-only head passed all #853 checks; #854 is required for the
+four-design revision and is not yet recorded as a native compile/test pass.
