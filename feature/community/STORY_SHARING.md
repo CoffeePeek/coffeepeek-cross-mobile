@@ -96,3 +96,9 @@ an explicitly typed UIKit weight with the same regular/medium/semibold/bold
 mapping. This does not alter the story palette or bundled-font selection. The
 full original build log is retained locally; a new macOS build must confirm the
 fix, because Windows Swift syntax parsing cannot type-check UIKit.
+
+The complete combined stack `eae254548` passed [iOS verification #852](https://github.com/CoffeePeek/coffeepeek-cross-mobile/actions/runs/46247323227)
+on 2026-11-29: Simulator app compilation, binary compatibility and all Kotlin/Native
+unit/contract suites, including community. This verifies the UIKit fallback fix
+together with the child auth change in PR #465; it is not a manual export or
+device-review record. The visual, save/Instagram and real-account gates above remain.
