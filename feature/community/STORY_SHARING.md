@@ -185,3 +185,30 @@ contract checks that the control definition belongs to the Xcode target. Windows
 Swift syntax and all eight native-registration/presentation checks passed. Native
 compilation and the new Android visual/export review require the next exact-source
 checks; earlier gallery screenshots do not certify this new card arrangement.
+
+Latest reference verification, 2026-11-29 (Europe/Minsk): local 140ba4fd5,
+remote 01fe8a222, source tree 62ac0ae3. Community: 97 unit/contract tests passed;
+Direct Sandbox assembly, packaged DEX, isolation and function limits passed.
+Swift syntax and eight native registration/presentation contracts passed. Native
+iOS verification #855 (run 46261729062) passed the Simulator app compilation and
+binary-compatibility job; the separate Kotlin/Native suites were still running
+when the owner explicitly requested merging without waiting for CI completion.
+
+Pixel 9 / API 37: directSandbox, com.coffeepeek.sandbox, 2.0.1-sandbox / 3499,
+updated in place with the same signing certificate. APK SHA-256:
+51dc9899c862e42e0f10b22773466e716937e4a9ad93cd2df6dc8c422f4c78a6.
+Manual fake-data review covered the latest light-patterned and dark-patterned
+cards, author-rating/drink row, photo-before-note layout, sparse motifs and
+onboarding indicators/corners. Save stayed in the sheet and wrote a new
+1080x1920 RGBA PNG to Pictures/CoffeePeek without a destination picker. The
+fixture had one photo; portrait pairs, long-drink fallback, large text/window,
+accessibility, failure/retry/revocation and Instagram handoff remain device gates.
+No automated UI tests, real-account writes, uninstall or data clearing were used.
+
+Delivery: the owner authorized merging the stack into develop and starting a
+TestFlight build without waiting for PR checks. Manual TestFlight dispatch now
+allows develop; automatic publication remains main-only. The Meta experiment
+defaults off and is not enabled for this story review. Rollback before upload:
+cancel the dispatched iOS TestFlight run. After upload, testers can select the
+previous valid TestFlight build; no App Store release is requested. Monitor the
+workflow archive/upload and Apple processing separately from device acceptance.
