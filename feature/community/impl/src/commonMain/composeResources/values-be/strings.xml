@@ -82,4 +82,21 @@
     <string name="community_saved_title">Чэкін дададзены</string>
     <string name="community_saved_body">Запіс захаваны. Абнавіце стужку, каб загрузіць яго картку.</string>
     <string name="community_saved_open">Адкрыць чэкін</string>
+    <string name="community_story_title">Падзяліцца чэкінам</string>
+    <string name="community_story_card">Без фота</string>
+    <string name="community_story_photo">Фота фонам</string>
+    <string name="community_story_light">Светлая</string>
+    <string name="community_story_dark">Цёмная</string>
+    <string name="community_story_instagram">У сторыс</string>
+    <string name="community_story_save">Захаваць</string>
+    <string name="community_story_more">Яшчэ</string>
+    <string name="community_story_loading">Загружаем фатаграфіі</string>
+    <string name="community_story_failed">Не ўдалося падрыхтаваць або захаваць выяву. Паспрабуйце зноў</string>
+    <string name="community_story_saved">Выява захавана</string>
+    <string name="community_story_previous">Папярэдняя старонка</string>
+    <string name="community_story_next">Наступная старонка</string>
+    <string name="community_story_collage">Фота ўнутры</string>
+    <string name="community_story_light_pattern">Светлая з узорам</string>
+    <string name="community_story_dark_pattern">Цёмная з узорам</string>
+    <string name="community_story_author_rating">Адзнака аўтара</string>
 </resources>

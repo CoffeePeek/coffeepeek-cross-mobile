@@ -232,11 +232,16 @@ internal class PostSharer(
     private val userFallback: String,
     private val shopFallback: String,
     private val share: (String) -> Unit,
+    private val story: ((CommunityPost, String) -> Unit)? = null,
 ) {
     /** Null for a post that has no public link; [before] runs first, for analytics. */
     fun action(post: CommunityPost, before: () -> Unit = {}): (() -> Unit)? {
         val link = post.shareLink() ?: return null
-        return { before(); share(text(post, link)) }
+        return {
+            before()
+            val caption = text(post, link)
+            story?.invoke(post, caption) ?: share(caption)
+        }
     }
 
     private fun text(post: CommunityPost, link: String): String {
@@ -249,12 +254,6 @@ internal class PostSharer(
 
 /** Fills the `%1$s`-style placeholders of a share template, as String.format does for these. */
 private fun String.fill(vararg args: String): String = args.foldIndexed(this) { index, text, arg -> text.replace("%${index + 1}\$s", arg) }
-
-@Composable
-internal fun postSharer(host: CommunityHost) = PostSharer(
-    stringResource(Res.string.community_share_shop), stringResource(Res.string.community_share_home),
-    stringResource(Res.string.community_user), stringResource(Res.string.community_shop_default), host.share,
-)
 
 @Composable
 private fun PostHeading(shopName: String, rating: PostRating?, onShop: (() -> Unit)?, modifier: Modifier) {

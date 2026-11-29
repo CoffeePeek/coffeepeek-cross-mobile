@@ -2,6 +2,7 @@ package com.coffeepeek.admin.di.community
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import com.coffeepeek.admin.analytics.TrackFeedViewed
 import com.coffeepeek.admin.analytics.analyticsExposure
@@ -74,7 +75,19 @@ internal fun communityHost() = CommunityHost(
     share = { com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(it, "check_in") },
     postReady = { com.coffeepeek.admin.di.attribution.AttributionLoaded(it, it != null) },
     nativeCard = nativeCommunityCardRenderer(),
+    storyImage = { url ->
+        (com.coffeepeek.core.media.image.rememberImageResource(url) as? io.kamel.core.Resource.Success)?.value
+    },
+    storyScope = { communityStoryScope() },
+    prepareStoryCaption = { com.coffeepeek.admin.di.attribution.AppAttribution.shareCaption(it, "check_in") },
 )
+
+@Composable
+private fun communityStoryScope(): String {
+    val accounts = org.koin.compose.koinInject<com.coffeepeek.core.session.SessionReader>()
+    val session = accounts.observeSession().collectAsState(accounts.peekSession()).value
+    return "${accounts.accountGeneration()}:${session?.userId}"
+}
 
 internal fun featureCommunityScreenRenderer(
     repository: CommunityRepository, account: CommunityAccount, analytics: CommunityAnalytics, drinks: ConsumedDrinks,

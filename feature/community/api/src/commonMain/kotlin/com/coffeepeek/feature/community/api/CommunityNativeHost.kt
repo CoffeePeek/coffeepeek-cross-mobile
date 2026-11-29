@@ -9,6 +9,7 @@ class CommunityNativeHost(
     val brewMethodLabel: (String) -> String?,
     val share: (String) -> Unit,
     val message: suspend (String) -> Unit,
+    val shareStory: ((CommunityStorySource) -> Unit)? = null,
 )
 
 class CommunityNavigation(

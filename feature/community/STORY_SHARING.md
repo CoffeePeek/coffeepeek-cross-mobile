@@ -1,0 +1,187 @@
+# Check-in story sharing
+
+Implementation checkpoint: 2026-11-29, branch `codex/migration-checkin-story-sharing`,
+parent `codex/migration-ios-meta-test` (remote `fe28122`). This slice adds sharing UI;
+it does not change check-in publication, persistence, backend endpoints or moderation.
+
+## Ownership and behavior
+
+Community API exposes display-only story values, localized labels, source liveness
+and measured pagination. Community impl maps the existing post, retains public-link
+eligibility and the existing share intent analytics, and owns Android presentation.
+Native iOS UI lives in `iosXtool`; application composition registers its controller
+and adapts the existing protected media/session services. No new Gradle module or
+feature-to-feature implementation dependency is introduced.
+
+The existing Share menu opens a four-design carousel: light, light with brew-method
+artwork, dark, dark with the same artwork. Both platforms reuse their onboarding
+page indicators and 24-point preview corner radius. Photos stay inside the card;
+notes paginate without silently cutting text and all photos preserve their order
+in pairs. PNGs use 1080×1920. Each displayed page can be saved/shared with the same
+renderer as the preview. The card shows a larger author/venue heading, one yellow
+star with a localized author-rating label and numeric value beside the drink,
+then portrait photos, note and wordmark. Long drink labels move below the rating
+without truncation. Feed statistics, navigation and moderation internals are not
+drawn into the export.
+
+Android saves directly to MediaStore Images under Pictures/CoffeePeek, without a
+file picker or broad photo-library permission (the app minimum is API 31). Pending
+images stay hidden until fully written; failures/cancellation remove the pending
+entry. iOS asks only for Photos add access when Save is pressed. Instagram receives a local image
+via the platform's supported Stories contract and the public app ID, with ordinary
+system image sharing as the fallback. More includes the original check-in caption
+and link. Android retains the existing attribution-link adapter. A user still
+chooses whether to publish in the destination app.
+
+Source/session replacement, content edits, withdrawal, author removal or owner
+disposal revoke the preview. Protected pictures use existing grant-aware loaders;
+missing images block export with a retry choice. No new HTTP image loader,
+analytics SDK, public URL uploader or server-side favorite/history writer is added.
+
+## Verification plan and record
+
+Preserve: public-only share actions, post identity/content, source revocation,
+one existing analytics intent per share tap, cancellation and protected-photo access.
+Common unit contracts cover measured pagination, all photos, gallery publication
+failure/cancellation, finite/looping indicators, display mapping and liveness; existing share and native owner suites remain relevant.
+Android Debug assembly must include the packaged DEX checks. Xcode must compile the
+registered Swift sources and both launchers must register the same factory.
+
+Local Windows record, 2026-11-29:
+
+- Function-body verification passed after staging the initial implementation:
+  123 recorded violations, zero new violations; no baseline expansion.
+- Native controller registration: 3 tests passed. Presentation config: 4 passed.
+- XML/plist parsing passed for Russian/Belarusian resources and usage descriptions.
+- First Android attempt stopped on the source-set Gradle DSL; corrected before retry.
+  The subsequent online run waited in Gradle HTTP artifact resolution (thread dump
+  retained outside tracked sources). Only that agent-started daemon was stopped.
+  Offline retry failed because required AndroidX/qrose AARs were absent from cache.
+  This is not a passing compilation or unit-test execution record.
+- Android compilation/affected unit suites and native iOS type checking remain CI
+  gates. Colocated light/dark previews are present; no automated UI/screenshot suite
+  was created or run. Studio MCP tools were not available in this session.
+
+Remote record, 2026-11-29, source `499f5f7` (tree `b94ce991`): Android CI #819
+passed Direct Debug and Play Debug assembly, packaged runtime checks, Android unit
+tests, lint and function limits. iOS verification #847 reached native Swift and
+failed at `CommunityStoryModel.swift:57` on ambiguous `greatestFiniteMagnitude`;
+the explicit `CGFloat` type fixes this compile error. The original failure log
+is retained locally. Kotlin/Native suites continue separately; this compile fix
+requires a new exact-head verification. Android delivery now sets its busy flag
+before launching work, preventing two taps from starting simultaneous exports.
+
+Manual gates remain: both themes, large text, VoiceOver/TalkBack, small windows,
+long names/notes, zero/one/five photos, image failure/retry, back/swipe/dismiss,
+account replacement under a preview, cancelled document/Photos access, saved PNG
+size/readability, Instagram installed/absent, and successful handoff with a tester.
+No device was selected or launched and no production analytics/events were emitted
+as a test. Preview exports and external-app publication are not certified by unit
+contracts alone. Actual source/build identity and results must be added here after
+the remaining checks.
+
+Device installation checkpoint, 2026-11-29 (Europe/Minsk): local source
+`28bec8d34665a4452685bac372bb445969ec01c9`, `directSandbox`, package
+`com.coffeepeek.sandbox`, version `2.0.1-sandbox` / code `3490`, Pixel 9 / API 37.
+The first local assembly stalled while preparing the configuration-cache graph
+and was cancelled. The retry with `--no-configuration-cache --max-workers=6`
+passed in 5m33s, including runtime DEX-class and Sandbox-isolation checks.
+APK SHA-256: `fe36e22039092a5f52ecf9628ebc0b68f6264d87a1940afa96e2c6457346b7f9`.
+
+The installed Sandbox had a different certificate; after explicit owner approval
+only that package was removed and the new APK installed successfully. Package
+manager confirmed code 3490 and the Sandbox entry Activity. Cold launch returned
+OK, with the Sandbox process alive and Activity resumed. This is an installation
+and startup smoke check, not verification of PNG saving, Instagram handoff or
+the manual visual/accessibility gates above. No real-account actions were used.
+
+iOS verification #850 (`80b67eeb`, 2026-11-29) passed Kotlin/Native suites but
+failed Swift compilation at `CoffeePeekNativeStyle.fixedFont`: its UIKit fallback
+received `Font.Weight` instead of `UIFont.Weight`. The export fallback now uses
+an explicitly typed UIKit weight with the same regular/medium/semibold/bold
+mapping. This does not alter the story palette or bundled-font selection. The
+full original build log is retained locally; a new macOS build must confirm the
+fix, because Windows Swift syntax parsing cannot type-check UIKit.
+
+The complete combined stack `eae254548` passed [iOS verification #852](https://github.com/CoffeePeek/coffeepeek-cross-mobile/actions/runs/46247323227)
+on 2026-11-29: Simulator app compilation, binary compatibility and all Kotlin/Native
+unit/contract suites, including community. This verifies the UIKit fallback fix
+together with the child auth change in PR #465; it is not a manual export or
+device-review record. The visual, save/Instagram and real-account gates above remain.
+
+Reference refinement, 2026-11-29: match the owner's supplied share-sheet example
+with a large, centred 9:16 preview, portrait photo pair, right-aligned drink row
+and CoffeePeek wordmark, three format indicators and equally prominent yellow
+delivery actions. Keep Manrope, the existing cream/espresso palette and theme
+choice. Scope: community presentation on Compose and native SwiftUI; preserve
+pagination, source revocation, image readiness, cancellation and existing delivery.
+Verification plan: affected community unit/contract suites, Direct Sandbox assembly
+and DEX/isolation checks, function limits, native compilation, then manual Sandbox
+light/dark and small-window review. Live accounts and production analytics are not
+part of the visual checks.
+
+Owner refinement, 2026-11-29: replace the previous three format choices with the
+four-design order above, match onboarding indicators/corners, save directly to the
+gallery and add the unnumbered heart opposite the drink. Both platforms use the
+existing design-system V60, Aeropress, cup, Cold Brew, Turkish and espresso-machine
+artwork for the pattern; no new illustration assets or image service are added.
+The earlier reference-only head 6d88e58 passed native Simulator compilation in iOS
+verification #853; its remaining Native suites are separate from this revision.
+The preceding APK (code 3493) was installed as an in-place signed Sandbox update;
+light/dark card composition was manually inspected on Pixel 9. That earlier APK
+still used the document picker and does not verify this revision's gallery flow.
+
+Local carousel/gallery checkpoint: community 97 tests and design-system 84 tests
+passed; Direct Sandbox assembly, packaged DEX and isolation checks passed in 4m03s.
+The initial attempt stopped at one function-size violation in the native label
+adapter; removing obsolete template labels resolved it without baseline growth
+(123 recorded, zero new). Swift syntax and presentation-config checks passed.
+The final carousel also blocks delivery while a swipe animation is settling;
+the final combined child build and device gallery review are pending below.
+
+Final combined Android checkpoint, 2026-11-29 (Europe/Minsk): local ecdf1ff21,
+remote ff6bedda, source tree 86c463c3. Community 97, design-system 84, auth impl 49
+and auth data 42 unit/contract tests passed with zero failures/errors/skips. Final
+Direct Sandbox assembly passed in 4m11s, including DEX, isolation and function
+limits. Swift syntax parse and four presentation-config tests passed. No automated
+UI/instrumentation/screenshot tests were created or run; Studio tools were absent.
+
+Pixel 9 / API 37, explicitly selected and unlocked: installed directSandbox,
+com.coffeepeek.sandbox, 2.0.1-sandbox / 3497, as an in-place update from 3493 with the
+same signing certificate. APK SHA-256:
+c454fba70c8b38d7eae51c09b3ea1bc1c99417554d010309ba5f5471eb850c5c.
+No uninstall, data clearing, production account or network write was used. The
+package-update overlay delayed the first launch; retry resumed the Sandbox.
+
+Manual inspection confirmed the light patterned card, actual onboarding capsule
+indicator, 24-point preview corners, unnumbered yellow heart, right drink/wordmark,
+and three yellow actions. Save stayed in the Sandbox sheet and showed success,
+without a file/folder picker. The created file exists in Pictures/CoffeePeek; its
+pulled PNG was inspected at 1080x1920 RGBA and matched the displayed composition.
+This was fake public post data with one photo. During a later attempt to review
+the dark carousel page the owner switched apps; that observation was discarded.
+The new dark-pattern/portrait-pair, large-text/window, accessibility, source-revocation,
+failure/retry and external Instagram handoff device gates remain unverified.
+The previous 3493 plain light/dark review does not certify the new patterned themes.
+
+Native verification #854 runs on ff6bedda:
+https://github.com/CoffeePeek/coffeepeek-cross-mobile/actions/runs/46258216254.
+The earlier reference-only head passed all #853 checks; #854 is required for the
+four-design revision and is not yet recorded as a native compile/test pass.
+
+Final owner reference, 2026-11-29: enlarge the avatar and venue title, replace the
+five-star/heart treatment with a single author-rating star/value and inline drink,
+place photos above the note, and use nine faint, widely spaced brew motifs around
+the card. Keep four designs, onboarding carousel/corners and gallery saving.
+Both renderers now use the same 76px title, 136px avatar, 40px note, portrait photo
+geometry and sparse motif positions. Note pagination reserves 280px for the larger
+export font when photos are present; complete text/photos remain preserved.
+
+The #854 native build failed because CoffeePeekPageControl.swift was not part of
+the explicit Xcode Compile Sources list. The original full log is retained locally.
+The shared control is now in the already-compiled onboarding source, visible to
+both callers; its separate unregistered file is removed. A non-UI registration
+contract checks that the control definition belongs to the Xcode target. Windows
+Swift syntax and all eight native-registration/presentation checks passed. Native
+compilation and the new Android visual/export review require the next exact-source
+checks; earlier gallery screenshots do not certify this new card arrangement.

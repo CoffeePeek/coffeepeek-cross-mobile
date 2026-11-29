@@ -103,7 +103,7 @@ internal fun PostScreenContent(
     state.editing?.let { PostEditorSheet(it, state.drinks, state.drinksFailed, state.isSaving, postEditorCallbacks(onAction)) }
     if (state.isReportOpen) ReportSheet(state.reportForm(), postReportCallbacks(onAction))
     val authorFallback = stringResource(Res.string.community_user)
-    val sharer = postSharer(host)
+    val sharer = postSharer(host, listOfNotNull(state.post), state.isLoggedIn)
     CoffeePeekScaffold(
         modifier = modifier,
         topBar = { CoffeePeekTopBar(stringResource(Res.string.community_post_title), stringResource(Res.string.community_back), onBack = callbacks.onBack) },

@@ -8,5 +8,7 @@
     <string>Геопозиция нужна, чтобы находить кофейни рядом с вами.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>Доступ к фото нужен, чтобы прикреплять изображения кофеен и отзывов и добавлять пачки кофе на полку.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Сохраняйте карточки ваших чекинов в Фото</string>
 </dict>
 </plist>
