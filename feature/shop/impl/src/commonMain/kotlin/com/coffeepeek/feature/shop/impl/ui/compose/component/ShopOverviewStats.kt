@@ -17,7 +17,7 @@ import com.coffeepeek.feature.shop.impl.resources.Res
 import com.coffeepeek.feature.shop.impl.resources.shop_overview_reviews
 import com.coffeepeek.feature.shop.impl.resources.shop_overview_reviews_one
 import com.coffeepeek.feature.shop.impl.resources.shop_overview_reviews_few
-import com.coffeepeek.feature.shop.impl.resources.shop_overview_no_rating
+import com.coffeepeek.feature.shop.impl.resources.shop_overview_no_rating_value
 import com.coffeepeek.feature.shop.impl.resources.shop_overview_distance
 import com.coffeepeek.feature.shop.impl.resources.shop_price_title
 import com.coffeepeek.feature.shop.impl.resources.shop_price_average_value
@@ -42,7 +42,8 @@ internal fun ShopOverviewStats(
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
             ShopOverviewInfoCard(
-                title = overview.rating?.let(::formatRating) ?: stringResource(Res.string.shop_overview_no_rating),
+                // A long "no ratings" label wraps into three lines in the narrow card; the dash keeps it to one.
+                title = overview.rating?.let(::formatRating) ?: stringResource(Res.string.shop_overview_no_rating_value),
                 subtitle = stringResource(when {
                     overview.reviewCount % 100 in 11..14 -> Res.string.shop_overview_reviews
                     overview.reviewCount % 10 == 1 -> Res.string.shop_overview_reviews_one
