@@ -54,7 +54,7 @@ final class CommunityStoryModel: ObservableObject {
     }
     private func rebuild() {
         pages = source.pages(withPhotos: format != 0, background: format == 2) { text in
-            let height = (text as NSString).boundingRect(with: CGSize(width: 816, height: .greatestFiniteMagnitude),
+            let height = (text as NSString).boundingRect(with: CGSize(width: 816, height: CGFloat.greatestFiniteMagnitude),
                 options: [.usesLineFragmentOrigin, .usesFontLeading],
                 attributes: [.font: CoffeePeekNativeStyle.fixedFont(36)], context: nil).height
             return KotlinDouble(double: Double(ceil(height)))

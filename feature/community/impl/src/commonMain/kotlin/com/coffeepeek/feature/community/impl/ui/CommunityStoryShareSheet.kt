@@ -98,18 +98,20 @@ private fun StoryDeliveryControls(story: CommunityStory, painter: Painter, ready
     }
     val scope = rememberCoroutineScope()
     val deliver: (CommunityStoryDestination) -> Unit = { target ->
-        if (!busy && ready && valid()) scope.launch {
+        if (!busy && ready && valid()) {
             busy = true
-            try {
-                val bytes = painter.toByteArray(1080, 1920, ImageFormat.PNG)
-                if (valid()) message = when (sender.send(bytes, story.caption, target)) {
-                    CommunityStoryDelivery.Success -> story.labels.saved.takeIf { target == CommunityStoryDestination.Save }
-                    CommunityStoryDelivery.Cancelled -> null
-                    CommunityStoryDelivery.Failure -> story.labels.failed
-                }
-            } catch (cancelled: CancellationException) { throw cancelled
-            } catch (_: Exception) { message = story.labels.failed
-            } finally { busy = false }
+            scope.launch {
+                try {
+                    val bytes = painter.toByteArray(1080, 1920, ImageFormat.PNG)
+                    if (valid()) message = when (sender.send(bytes, story.caption, target)) {
+                        CommunityStoryDelivery.Success -> story.labels.saved.takeIf { target == CommunityStoryDestination.Save }
+                        CommunityStoryDelivery.Cancelled -> null
+                        CommunityStoryDelivery.Failure -> story.labels.failed
+                    }
+                } catch (cancelled: CancellationException) { throw cancelled
+                } catch (_: Exception) { message = story.labels.failed
+                } finally { busy = false }
+            }
         }
     }
     if (!ready) Text(if (timedOut) story.labels.failed else story.labels.loading, style = MaterialTheme.typography.bodySmall)

@@ -56,6 +56,15 @@ Local Windows record, 2026-11-29:
   gates. Colocated light/dark previews are present; no automated UI/screenshot suite
   was created or run. Studio MCP tools were not available in this session.
 
+Remote record, 2026-11-29, source `499f5f7` (tree `b94ce991`): Android CI #819
+passed Direct Debug and Play Debug assembly, packaged runtime checks, Android unit
+tests, lint and function limits. iOS verification #847 reached native Swift and
+failed at `CommunityStoryModel.swift:57` on ambiguous `greatestFiniteMagnitude`;
+the explicit `CGFloat` type fixes this compile error. The original failure log
+is retained locally. Kotlin/Native suites continue separately; this compile fix
+requires a new exact-head verification. Android delivery now sets its busy flag
+before launching work, preventing two taps from starting simultaneous exports.
+
 Manual gates remain: both themes, large text, VoiceOver/TalkBack, small windows,
 long names/notes, zero/one/five photos, image failure/retry, back/swipe/dismiss,
 account replacement under a preview, cancelled document/Photos access, saved PNG
