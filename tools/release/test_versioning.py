@@ -30,7 +30,8 @@ class ReleaseVersioningTest(unittest.TestCase):
             "  upload:\n    if: >-\n"
             "      github.ref == 'refs/heads/main' ||\n"
             "      (github.event_name == 'workflow_dispatch' &&\n"
-            "       (github.ref == 'refs/heads/codex/ios-native' ||\n"
+            "       (github.ref == 'refs/heads/develop' ||\n"
+            "        github.ref == 'refs/heads/codex/ios-native' ||\n"
             "        (github.ref == 'refs/heads/codex/migration-ios-meta-test' && inputs.meta_app_events_test)))\n"
             "    runs-on:",
             ios,

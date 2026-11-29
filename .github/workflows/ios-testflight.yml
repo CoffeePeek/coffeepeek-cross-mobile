@@ -45,7 +45,8 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' ||
       (github.event_name == 'workflow_dispatch' &&
-       (github.ref == 'refs/heads/codex/ios-native' ||
+       (github.ref == 'refs/heads/develop' ||
+        github.ref == 'refs/heads/codex/ios-native' ||
         (github.ref == 'refs/heads/codex/migration-ios-meta-test' && inputs.meta_app_events_test)))
     runs-on: xcode-27
     timeout-minutes: 90
