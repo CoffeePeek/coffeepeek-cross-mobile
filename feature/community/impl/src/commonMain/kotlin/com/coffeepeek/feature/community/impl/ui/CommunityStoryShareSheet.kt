@@ -33,20 +33,18 @@ internal fun CommunityStoryShareSheet(story: CommunityStory, host: CommunityHost
     val pager = rememberPagerState(initialPage = if (initialDark) 2 else 0) { CommunityStoryStyle.entries.size }
     val busy = remember(story.key) { mutableStateOf(false) }
     var attempt by remember(story.key) { mutableIntStateOf(0) }
-    var page by remember(story.key) { mutableIntStateOf(0) }
     val type = CommunityStoryType(rememberTextMeasurer(cacheSize = 0), MaterialTheme.typography.bodyLarge)
-    val pages = communityStoryPages(story, true) { type.measure(it).size.height.toDouble() }
-    val selected = pages[page.coerceIn(pages.indices)]
-    val photos = key(story.key, page, attempt) { storyPainters(story, selected, host) }
     val star = coffeePeekIconPainter(CoffeePeekIcons.StarFilled)
     val cup = coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop)
+    val header = CommunityStoryHeader(story, type, star, cup, initialDark)
+    val selected = communityStoryPage(story, true, header.availableHeight) { type.measure(it).size.height.toDouble() }
+    val photos = key(story.key, attempt) { storyPainters(story, selected, host) }
     val brews = communityStoryBrewArtwork().map { painterResource(it) }
     val painters = CommunityStoryStyle.entries.map { style -> CommunityStoryPainter(story, selected, type, photos,
-        star, cup, brews, style, if (pages.size == 1) "" else "${page + 1} / ${pages.size}") }
+        star, cup, brews, style) }
     CoffeePeekSwipeDismissModalBottomSheet(dismiss, story.labels.close, expandToMaxHeight = true) {
-        CommunityStorySheetContent(story, painters, pager, page, pages.size, busy.value,
-            { if (!busy.value) page = it }) {
-            key(story.key, page, pager.currentPage, attempt) {
+        CommunityStorySheetContent(story, painters, pager, busy.value) {
+            key(story.key, pager.currentPage, attempt) {
                 StoryDeliveryControls(story, painters[pager.currentPage], selected.photos.all(photos::containsKey),
                     sender, valid, busy, !pager.isScrollInProgress) { attempt++ }
             }
@@ -61,8 +59,8 @@ private fun storyPainters(story: CommunityStory, page: CommunityStoryPage, host:
 }
 
 @Composable
-private fun CommunityStorySheetContent(story: CommunityStory, painters: List<Painter>, pager: PagerState, page: Int,
-    pageCount: Int, busy: Boolean, onPage: (Int) -> Unit, delivery: @Composable () -> Unit) {
+private fun CommunityStorySheetContent(story: CommunityStory, painters: List<Painter>, pager: PagerState,
+    busy: Boolean, delivery: @Composable () -> Unit) {
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     val labels = listOf(story.labels.light, story.labels.lightPattern, story.labels.dark, story.labels.darkPattern)
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -74,7 +72,6 @@ private fun CommunityStorySheetContent(story: CommunityStory, painters: List<Pai
                     style = MaterialTheme.typography.titleLarge)
                 StoryPreviewCarousel(story, painters, pager, !busy, Modifier.weight(1f))
                 CoffeePeekPagerIndicator(pager, labels, enabled = !busy)
-                if (pageCount > 1) StoryPageControls(page, pageCount, story.labels, !busy, onPage)
                 Spacer(Modifier.height(12.dp))
                 delivery()
             }
@@ -92,19 +89,6 @@ private fun StoryPreviewCarousel(story: CommunityStory, painters: List<Painter>,
                 CommunityStoryPoster(painters[index], listOfNotNull(story.author, story.title, story.date,
                     story.note, story.drink).joinToString(", "), Modifier.width(width))
             }
-        }
-    }
-}
-
-@Composable
-private fun StoryPageControls(page: Int, count: Int, labels: CommunityStoryLabels, enabled: Boolean, change: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        CoffeePeekIconButton({ change(page - 1) }, enabled = enabled && page > 0, glass = false, contentDescription = labels.previous) {
-            Icon(CoffeePeekIcons.ChevronLeft, null)
-        }
-        Text("${page + 1} / $count", style = MaterialTheme.typography.bodySmall)
-        CoffeePeekIconButton({ change(page + 1) }, enabled = enabled && page + 1 < count, glass = false, contentDescription = labels.next) {
-            Icon(CoffeePeekIcons.ChevronRight, null)
         }
     }
 }
@@ -188,10 +172,10 @@ private fun StoryShareSheetPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = 
     val painters = CommunityStoryStyle.entries.map { style ->
         CommunityStoryPainter(story, CommunityStoryPage(story.note, emptyList()), type, emptyMap(),
             coffeePeekIconPainter(CoffeePeekIcons.StarFilled), coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop),
-            communityStoryBrewArtwork().map { painterResource(it) }, style, "")
+            communityStoryBrewArtwork().map { painterResource(it) }, style)
     }
     Surface(Modifier.size(390.dp, 760.dp)) {
-        CommunityStorySheetContent(story, painters, pager, 0, 1, false, {}) {
+        CommunityStorySheetContent(story, painters, pager, false) {
             StoryDeliveryButtons(story.labels, true) {}
         }
     }

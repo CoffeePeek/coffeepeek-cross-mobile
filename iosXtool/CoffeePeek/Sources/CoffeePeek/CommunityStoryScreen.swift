@@ -30,7 +30,7 @@ struct CommunityStoryScreen: View {
 
     var body: some View {
         CommunityStorySheetContent(state: state, posters: (0..<4).map { model.canvas(style: $0) }, label: model.label,
-            onFormat: model.selectFormat, onPage: model.selectPage,
+            onFormat: model.selectFormat,
             retry: model.retry, send: { await model.send($0) })
             .background(CoffeePeekNativeStyle.background)
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
@@ -43,10 +43,9 @@ struct CommunityStoryScreen: View {
 
     private var state: CommunityStorySheetState {
         CommunityStorySheetState(busy: model.busy, ready: model.ready,
-            formats: [0, 1, 2, 3], format: model.format, page: model.page,
-            pageCount: model.pages.count, message: model.message,
+            formats: [0, 1, 2, 3], format: model.format, message: model.message,
             description: [model.source.author, model.source.title, model.source.date,
-                model.pages.indices.contains(model.page) ? model.pages[model.page].note : "",
+                model.page?.note ?? "",
                 model.source.drink ?? ""].joined(separator: ", "))
     }
 }
@@ -56,8 +55,6 @@ private struct CommunityStorySheetState {
     let ready: Bool
     let formats: [Int]
     let format: Int
-    let page: Int
-    let pageCount: Int
     let message: String?
     let description: String
 }
@@ -68,7 +65,6 @@ private struct CommunityStorySheetContent: View {
     let posters: [CommunityStoryCanvas]
     let label: (String) -> String
     let onFormat: (Int) -> Void
-    let onPage: (Int) -> Void
     let retry: () -> Void
     let send: @MainActor (CommunityStoryDestination) async -> Void
 
@@ -79,7 +75,6 @@ private struct CommunityStorySheetContent: View {
                     header
                     preview
                     formatDots
-                    if state.pageCount > 1 { pageControls }
                     if let message = state.message {
                         Text(message).font(.footnote).accessibilityAddTraits(.isStaticText)
                         if !state.ready { Button(label("retry"), action: retry) }
@@ -116,16 +111,6 @@ private struct CommunityStorySheetContent: View {
             selected: Binding(get: { state.format }, set: { if !state.busy { onFormat($0) } }),
             label: formatLabel(state.format), enabled: !state.busy)
             .frame(height: 44).fixedSize(horizontal: true, vertical: false)
-    }
-
-    private var pageControls: some View {
-        HStack(spacing: 12) {
-            Button { onPage(state.page - 1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
-                .disabled(state.page == 0).accessibilityLabel(label("previous"))
-            Text("\(state.page + 1) / \(state.pageCount)").font(CoffeePeekNativeStyle.font(13)).monospacedDigit()
-            Button { onPage(state.page + 1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44) }
-                .disabled(state.page + 1 == state.pageCount).accessibilityLabel(label("next"))
-        }.disabled(state.busy)
     }
 
     private var delivery: some View {
@@ -178,12 +163,12 @@ private func storyPreviewLabel(_ key: String) -> String {
 @MainActor private func storySheetPreview(_ dark: Bool) -> some View {
     let posters = (0..<4).map { style in
         CommunityStoryCanvas(data: .init(author: "Матвей", title: "LoveCoffee", rating: 4.7, drink: "V60 / воронка"),
-            note: "Рекомендую однозначно.", photoUrls: [], images: [:], dark: style >= 2, patterned: style % 2 == 1, pageLabel: "")
+            note: "Рекомендую однозначно.", photoUrls: [], images: [:], dark: style >= 2, patterned: style % 2 == 1)
     }
     let state = CommunityStorySheetState(busy: false, ready: true, formats: [0, 1, 2, 3],
-        format: dark ? 2 : 0, page: 0, pageCount: 1, message: nil, description: "LoveCoffee")
+        format: dark ? 2 : 0, message: nil, description: "LoveCoffee")
     return CommunityStorySheetContent(state: state, posters: posters, label: storyPreviewLabel,
-        onFormat: { _ in }, onPage: { _ in }, retry: {}, send: { _ in })
+        onFormat: { _ in }, retry: {}, send: { _ in })
         .background(CoffeePeekNativeStyle.background).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .preferredColorScheme(dark ? .dark : .light)
 }

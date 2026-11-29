@@ -6,38 +6,42 @@ import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
 import com.coffeepeek.feature.community.api.*
 
 internal class CommunityStoryType(val measurer: TextMeasurer, val style: TextStyle) {
-    fun measure(text: String, size: Int = 40, width: Int = 848, bold: Boolean = false): TextLayoutResult =
+    fun measure(text: String, size: Int = 40, width: Int = 848, bold: Boolean = false,
+        maxLines: Int = Int.MAX_VALUE): TextLayoutResult =
         measurer.measure(text, style.copy(fontSize = size.sp, lineHeight = (size * 1.38f).sp,
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal),
-            constraints = Constraints(maxWidth = width), density = Density(1f))
+            constraints = Constraints(maxWidth = width), density = Density(1f),
+            maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
 /** One measured composition is used for both the live preview and the 1080×1920 PNG. */
 internal class CommunityStoryPainter(private val story: CommunityStory, private val page: CommunityStoryPage,
     private val type: CommunityStoryType, private val photos: Map<String, Painter>, private val star: Painter,
     cup: Painter, private val brews: List<Painter>,
-    private val style: CommunityStoryStyle, private val number: String,
+    private val style: CommunityStoryStyle,
 ) : Painter() {
     override val intrinsicSize = Size(1080f, 1920f)
     private val dark = style.dark
     private val ink = if (dark) CoffeePeekColors.DarkTextPrimary else CoffeePeekColors.LightTextPrimary
     private val muted = if (dark) CoffeePeekColors.DarkTextSecondary else CoffeePeekColors.LightTextSecondary
     private val surface = if (dark) CoffeePeekColors.DarkSurface else CoffeePeekColors.LightSurface
-    private val title = type.measure(story.title, 76, bold = true)
+    private val header = CommunityStoryHeader(story, type, star, cup, dark)
+    private val title = header.title
     private val note = type.measure(page.note)
-    private val name = type.measure(story.author, 44, 692, true)
-    private val date = type.measure(story.date, 36, 692)
-    private val authorHeight = maxOf(136f, name.size.height + date.size.height + 8f)
-    private val titleTop = 44f + authorHeight + 28f
-    private val metadata = CommunityStoryMetadata(story, type, star, cup, dark)
-    private val metadataHeight = if (metadata.height > 0) metadata.height + 16f else 0f
+    private val name = header.name
+    private val date = header.date
+    private val authorHeight = header.authorHeight
+    private val titleTop = header.titleTop
+    private val metadata = header.metadata
+    private val metadataHeight = header.metadataHeight
     private val noteHeight = if (page.note.isBlank()) 0f else note.size.height + 28f
-    private val pictureHeight = if (page.photos.isEmpty()) 0f else 568f
+    private val pictureHeight = if (page.photos.isEmpty()) 0f else page.photoHeight + 24f
     private val height = titleTop + title.size.height + metadataHeight + pictureHeight + noteHeight + 156f
     private val marks = listOf(Triple(110f, 140f, -16f), Triple(380f, 228f, 6f), Triple(650f, 128f, 12f),
         Triple(962f, 226f, -18f), Triple(732f, 332f, -16f), Triple(132f, 1724f, 18f),
@@ -90,7 +94,7 @@ internal class CommunityStoryPainter(private val story: CommunityStory, private 
     private fun DrawScope.photoRow(y: Float) {
         val width = if (page.photos.size == 1) 864f else 420f
         page.photos.forEachIndexed { index, url ->
-            val rect = Rect(Offset(108f + index * 444f, y), Size(width, 544f))
+            val rect = Rect(Offset(108f + index * 444f, y), Size(width, page.photoHeight.toFloat()))
             clipPath(Path().apply { addRoundRect(RoundRect(rect, CornerRadius(28f))) }) {
                 photos[url]?.let { paintPhoto(it, rect) }
             }
@@ -127,7 +131,6 @@ internal class CommunityStoryPainter(private val story: CommunityStory, private 
         val x = 964f - coffee.size.width - peek.size.width
         drawText(coffee, ink, Offset(x, y))
         drawText(peek, CoffeePeekColors.Primary, Offset(x + coffee.size.width, y))
-        if (number.isNotEmpty()) drawText(type.measure(number, 26, 170), muted, Offset(116f, y + 12))
     }
 
 }

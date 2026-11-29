@@ -28,6 +28,7 @@ class IosCommunityStoryState internal constructor(val active: Boolean)
 class IosCommunityStoryPage internal constructor(page: CommunityStoryPage) {
     val note = page.note
     val photos = page.photos
+    val photoHeight = page.photoHeight
 }
 
 /** Platform adapter only: feature values and liveness, existing protected image service, no second store. */
@@ -55,8 +56,8 @@ class IosCommunityStory internal constructor(source: CommunityStorySource, priva
         onState(current())
         return IosCommunityCardObservation(scope.launch { state.collect(onState) })
     }
-    fun pages(withPhotos: Boolean, background: Boolean, measure: (String) -> Double): List<IosCommunityStoryPage> =
-        data?.let { communityStoryPages(it, withPhotos, if (background) 1 else 2, measure).map(::IosCommunityStoryPage) }.orEmpty()
+    fun page(availableHeight: Double, measure: (String) -> Double): IosCommunityStoryPage? =
+        data?.let { IosCommunityStoryPage(communityStoryPage(it, true, availableHeight, measure)) }
 
     fun label(key: String): String = data?.labels?.let { labels ->
         when (key) {

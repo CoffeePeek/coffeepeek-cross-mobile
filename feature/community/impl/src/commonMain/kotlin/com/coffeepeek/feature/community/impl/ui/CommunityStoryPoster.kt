@@ -34,7 +34,7 @@ private fun CommunityStoryPosterPreview(dark: Boolean) = CoffeePeekTheme(darkThe
     val painter = CommunityStoryPainter(story, CommunityStoryPage(story.note, emptyList()), type, emptyMap(),
         coffeePeekIconPainter(CoffeePeekIcons.StarFilled), coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop),
         communityStoryBrewArtwork().map { painterResource(it) },
-        if (dark) CommunityStoryStyle.Dark else CommunityStoryStyle.Light, "")
+        if (dark) CommunityStoryStyle.Dark else CommunityStoryStyle.Light)
     CommunityStoryPoster(painter, story.title, Modifier.width(324.dp))
 }
 

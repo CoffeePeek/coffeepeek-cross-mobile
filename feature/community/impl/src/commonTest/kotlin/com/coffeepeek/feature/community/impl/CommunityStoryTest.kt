@@ -11,23 +11,24 @@ import kotlin.test.*
 class CommunityStoryTest {
     @Test fun ratingOnlyDoesNotInventPhotosNoteOrDrink() {
         val story = story(post())
-        assertEquals(listOf(CommunityStoryPage("", emptyList())), communityStoryPages(story, true) { 0.0 })
+        assertEquals(CommunityStoryPage("", emptyList(), 0), communityStoryPage(story, true, 1000.0) { 0.0 })
         assertNull(story.drink)
     }
 
-    @Test fun fullNoteAndEveryPhotoSurvivePaginationInOrder() {
+    @Test fun longNoteAndExtraPhotosStayOnOneBoundedCard() {
         val note = ("Длинный отзыв ☕\n".repeat(100)) + "конец"
         val source = post(note = note).copy(photos = photos(5))
-        val pages = communityStoryPages(story(source), true) { it.length * 12.0 }
-        assertEquals(note, pages.joinToString("") { it.note })
-        assertEquals(source.photos.details, pages.flatMap { it.photos })
-        assertTrue(pages.all { it.photos.size <= 2 })
+        val card = communityStoryPage(story(source), true, 1000.0) { it.length * 2.0 }
+        assertTrue(card.note.endsWith("…"))
+        assertTrue(note.startsWith(card.note.dropLast(1)))
+        assertEquals(source.photos.details.take(2), card.photos)
+        assertTrue(card.note.length * 2.0 + card.photoHeight + 24 + 28 <= 1000.0)
     }
 
-    @Test fun backgroundKeepsOnePhotoPerPageAndTextOnlyIsExplicit() {
+    @Test fun textOnlyIsExplicitAndKeepsTheWholeShortNote() {
         val story = story(post().copy(photos = photos(5)))
-        assertEquals(5, communityStoryPages(story, true, 1) { 0.0 }.size)
-        assertTrue(communityStoryPages(story, false) { 0.0 }.all { it.photos.isEmpty() })
+        assertEquals(2, communityStoryPage(story, true, 1000.0) { 0.0 }.photos.size)
+        assertTrue(communityStoryPage(story, false, 1000.0) { 0.0 }.photos.isEmpty())
     }
 
     @Test fun mappingRetainsCustomDrinkAndDoesNotExportFeedStatistics() {

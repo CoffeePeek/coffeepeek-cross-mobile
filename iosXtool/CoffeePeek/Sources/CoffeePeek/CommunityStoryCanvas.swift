@@ -1,6 +1,7 @@
 import ComposeApp
 import SwiftUI
 import UIKit
+import CoreText
 
 struct CommunityStoryCardData {
     var author: String
@@ -24,6 +25,35 @@ struct CommunityStoryCardData {
         self.title = title; self.rating = rating; self.drink = drink
         self.authorRating = authorRating
     }
+
+    @MainActor var availableHeight: Double {
+        let name = textBounds(author, size: 44, width: 692, bold: true, lines: 2).height
+        let dateHeight = textBounds(date, size: 36, width: 692, lines: 1).height
+        let authorHeight = max(136, name + dateHeight + 8)
+        let titleHeight = textBounds(title, size: 76, bold: true, lines: 3).height
+        let metadata = metadataHeight
+        return Double(max(0, 1600 - 44 - authorHeight - 28 - titleHeight - (metadata > 0 ? metadata + 16 : 0) - 156))
+    }
+
+    @MainActor private var metadataHeight: CGFloat {
+        let label = textBounds(authorRating, size: 35)
+        let value = rating.map { textBounds(String(format: "%.1f", $0), size: 42, bold: true) }
+        let ratingWidth = value.map { label.width + 16 + 56 + $0.width } ?? 0
+        let ratingHeight = value.map { max(60, max(label.height, $0.height)) } ?? 0
+        let brew = drink.flatMap { $0.isEmpty ? nil : textBounds($0, size: 36, width: 792, lines: 2) }
+        let brewHeight = brew.map { max(52, $0.height) } ?? 0
+        if let brew, value != nil, ratingWidth + 120 + brew.width <= 848 { return max(ratingHeight, brewHeight) }
+        return ratingHeight + brewHeight + (value != nil && brew != nil ? 12 : 0)
+    }
+
+    @MainActor private func textBounds(_ text: String, size: CGFloat, width: CGFloat = 848,
+                                      bold: Bool = false, lines: CGFloat = .greatestFiniteMagnitude) -> CGSize {
+        let font = CoffeePeekNativeStyle.fixedFont(size, weight: bold ? "Bold" : "Regular")
+        let bounds = (text as NSString).boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil)
+        let lineHeight = CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font)
+        return CGSize(width: ceil(bounds.width), height: min(ceil(bounds.height), ceil(lineHeight * lines)))
+    }
 }
 
 struct CommunityStoryCanvas: View {
@@ -34,7 +64,7 @@ struct CommunityStoryCanvas: View {
     let dark: Bool
     var patterned: Bool = false
     var brewImages: [UIImage] = []
-    let pageLabel: String
+    var photoHeight: CGFloat = 544
 
     var body: some View {
         ZStack {
@@ -49,7 +79,7 @@ struct CommunityStoryCanvas: View {
         VStack(alignment: .leading, spacing: 0) {
             author.padding(.bottom, 28)
             Text(data.title).font(Font(CoffeePeekNativeStyle.fixedFont(76, weight: "Bold")))
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(3).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
             if data.rating != nil || !(data.drink ?? "").isEmpty {
                 CommunityStoryMetadata(data: data).padding(.top, 16)
             }
@@ -79,7 +109,9 @@ struct CommunityStoryCanvas: View {
             }.frame(width: 136, height: 136).clipShape(Circle())
             VStack(alignment: .leading, spacing: 8) {
                 Text(data.author).font(Font(CoffeePeekNativeStyle.fixedFont(44, weight: "Bold")))
+                    .lineLimit(2).truncationMode(.tail)
                 Text(data.date).font(Font(CoffeePeekNativeStyle.fixedFont(36))).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    .lineLimit(1)
             }
         }
     }
@@ -90,7 +122,7 @@ struct CommunityStoryCanvas: View {
                 Group {
                     if let image = images[url] { Image(uiImage: image).resizable().scaledToFill() }
                     else { CoffeePeekNativeStyle.surfaceVariant }
-                }.frame(width: photoUrls.count == 1 ? 864 : 420, height: 544).clipped()
+                }.frame(width: photoUrls.count == 1 ? 864 : 420, height: photoHeight).clipped()
                     .clipShape(RoundedRectangle(cornerRadius: 28))
             }
         }
@@ -100,7 +132,6 @@ struct CommunityStoryCanvas: View {
         VStack(spacing: 18) {
             Rectangle().fill(CoffeePeekNativeStyle.border).frame(height: 1.5)
             HStack {
-                Text(pageLabel).font(Font(CoffeePeekNativeStyle.fixedFont(26))).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 Spacer()
                 HStack(spacing: 0) {
                     Text("Coffee")
@@ -144,7 +175,8 @@ private struct CommunityStoryMetadata: View {
         if let drink {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "cup.and.saucer").font(.system(size: 40)).frame(width: 44, height: 44)
-                Text(drink).font(Font(CoffeePeekNativeStyle.fixedFont(36))).fixedSize(horizontal: false, vertical: true)
+                Text(drink).font(Font(CoffeePeekNativeStyle.fixedFont(36)))
+                    .lineLimit(2).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
             }.foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
     }
@@ -174,11 +206,11 @@ private struct CommunityStoryBrewPattern: View {
 
 #Preview("Story light") {
     CommunityStoryCanvas(data: .init(author: "Матвей", title: "LoveCoffee", rating: 4.7, drink: "V60 / воронка"),
-        note: "Яркая воронка с нотами ягод", photoUrls: [], images: [:], dark: false, pageLabel: "")
+        note: "Яркая воронка с нотами ягод", photoUrls: [], images: [:], dark: false)
         .scaleEffect(0.3, anchor: .topLeading).frame(width: 324, height: 576)
 }
 #Preview("Story dark") {
     CommunityStoryCanvas(data: .init(author: "CoffeePeek", title: "River", rating: 5, drink: "V60 / воронка"),
-        note: "", photoUrls: [], images: [:], dark: true, pageLabel: "")
+        note: "", photoUrls: [], images: [:], dark: true)
         .scaleEffect(0.3, anchor: .topLeading).frame(width: 324, height: 576)
 }

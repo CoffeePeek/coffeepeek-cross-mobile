@@ -11,7 +11,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
 import com.coffeepeek.feature.community.api.CommunityStory
 import kotlin.math.roundToInt
 
-/** Measured rating/drink row; a long drink moves below the rating without truncation. */
+/** Measured rating/drink row; long drinks wrap below the rating within two lines. */
 internal class CommunityStoryMetadata(story: CommunityStory, type: CommunityStoryType,
     private val star: Painter, private val cup: Painter, dark: Boolean) : Painter() {
     private val ink = if (dark) CoffeePeekColors.DarkTextPrimary else CoffeePeekColors.LightTextPrimary
@@ -21,7 +21,7 @@ internal class CommunityStoryMetadata(story: CommunityStory, type: CommunityStor
     private val labelWidth = if (story.labels.authorRating.isBlank()) 0f else label.size.width + 16f
     private val ratingWidth = value?.let { labelWidth + 56f + it.size.width } ?: 0f
     private val ratingHeight = value?.let { maxOf(60f, it.size.height.toFloat(), label.size.height.toFloat()) } ?: 0f
-    private val drink = story.drink?.takeIf(String::isNotBlank)?.let { type.measure(it, 36, 792) }
+    private val drink = story.drink?.takeIf(String::isNotBlank)?.let { type.measure(it, 36, 792, maxLines = 2) }
     private val inline = value != null && drink != null && ratingWidth + 120f + drink.size.width <= 848f
     private val drinkHeight = drink?.let { maxOf(52f, it.size.height.toFloat()) } ?: 0f
     val height = if (inline) maxOf(ratingHeight, drinkHeight)

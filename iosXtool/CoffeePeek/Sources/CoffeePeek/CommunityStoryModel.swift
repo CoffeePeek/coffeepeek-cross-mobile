@@ -9,8 +9,7 @@ final class CommunityStoryModel: ObservableObject {
     @Published private(set) var format = 0
     @Published private(set) var brewImages: [UIImage] = []
     private var artworkRequest: IosCommunityCardObservation?
-    @Published private(set) var page = 0
-    @Published private(set) var pages: [IosCommunityStoryPage] = []
+    @Published private(set) var page: IosCommunityStoryPage?
     @Published private(set) var images: [String: UIImage] = [:]
     @Published var busy = false
     @Published var message: String?
@@ -48,13 +47,8 @@ final class CommunityStoryModel: ObservableObject {
         format = value
         message = nil
     }
-    func selectPage(_ value: Int) {
-        guard !busy, pages.indices.contains(value) else { return }
-        page = value
-        loadImages()
-    }
     private func rebuild() {
-        pages = source.pages(withPhotos: true, background: false) { text in
+        page = source.page(availableHeight: CommunityStoryCardData(source: source).availableHeight) { text in
             let height = (text as NSString).boundingRect(with: CGSize(width: 848, height: CGFloat.greatestFiniteMagnitude),
                 options: [.usesLineFragmentOrigin, .usesFontLeading],
                 attributes: [.font: CoffeePeekNativeStyle.fixedFont(40)], context: nil).height
@@ -71,9 +65,9 @@ final class CommunityStoryModel: ObservableObject {
     }
     private func loadImages() {
         clearImages()
-        guard pages.indices.contains(page), source.current().active else { return }
+        guard let page, source.current().active else { return }
         let token = generation
-        let urls = Array(Set(pages[page].photos + [source.avatar].compactMap { $0 }))
+        let urls = Array(Set(page.photos + [source.avatar].compactMap { $0 }))
         requests = urls.map { url in
             source.loadImage(url: url) { [weak self] image in
                 guard let self, generation == token, source.current().active else { return }
@@ -97,13 +91,12 @@ final class CommunityStoryModel: ObservableObject {
     func retry() { message = nil; loadImages(); if brewImages.isEmpty { loadArtwork() } }
     var ready: Bool {
         source.current().active && (format % 2 == 0 || !brewImages.isEmpty) &&
-            pages.indices.contains(page) && pages[page].photos.allSatisfy { images[$0] != nil }
+            page != nil && (page?.photos ?? []).allSatisfy { images[$0] != nil }
     }
     var canvas: CommunityStoryCanvas { canvas(style: format) }
     func canvas(style: Int) -> CommunityStoryCanvas {
-        let selected = pages.indices.contains(page) ? pages[page] : nil
-        return CommunityStoryCanvas(data: CommunityStoryCardData(source: source), note: selected?.note ?? "",
-            photoUrls: selected?.photos ?? [], images: images, dark: style >= 2, patterned: style % 2 == 1, brewImages: brewImages,
-            pageLabel: pages.count > 1 ? "\(page + 1) / \(pages.count)" : "")
+        CommunityStoryCanvas(data: CommunityStoryCardData(source: source), note: page?.note ?? "",
+            photoUrls: page?.photos ?? [], images: images, dark: style >= 2, patterned: style % 2 == 1, brewImages: brewImages,
+            photoHeight: CGFloat(page?.photoHeight ?? 544))
     }
 }
