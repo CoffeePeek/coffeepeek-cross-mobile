@@ -1,20 +1,38 @@
 import AppTrackingTransparency
 import ComposeApp
 import FBSDKCoreKit
+import OSLog
+import StoreKit
 import SwiftUI
 
 @MainActor
 final class MetaAppEventsTestSession: ObservableObject {
-    private var policy = MetaAppEventsTestPolicy(
-        configuration: .read(Bundle.main.infoDictionary ?? [:]),
-        receiptName: Bundle.main.appStoreReceiptURL?.lastPathComponent)
+    private let configuration = MetaAppEventsTestConfiguration.read(Bundle.main.infoDictionary ?? [:])
+    private var policy: MetaAppEventsTestPolicy?
+    private let logger = Logger(subsystem: "com.coffeepeek", category: "MetaAppEventsTest")
     private var consent: IosMetaAppEventsConsent?
     private var authorization: Task<Void, Never>?
     private var initialized = false
     private var active = false
 
     func run() async {
-        guard policy.enabled else { return }
+        guard configuration.isValid else { return }
+        let distribution = await distribution()
+        guard !Task.isCancelled else { return }
+        policy = MetaAppEventsTestPolicy(configuration: configuration, distribution: distribution)
+        logger.notice("Meta test distribution: \(String(describing: distribution), privacy: .public)")
+        guard policy?.enabled == true else { return }
+        await observeConsent()
+    }
+
+    private func distribution() async -> MetaAppEventsDistribution {
+        do {
+            guard case .verified(let transaction) = try await AppTransaction.shared else { return .unknown }
+            return transaction.environment == .sandbox ? .sandbox : .production
+        } catch { return .unknown }
+    }
+
+    private func observeConsent() async {
         let consent = IosMetaAppEventsConsent()
         self.consent = consent
         let channel = AsyncStream<Bool>.makeStream(bufferingPolicy: .bufferingNewest(1))
@@ -39,13 +57,13 @@ final class MetaAppEventsTestSession: ObservableObject {
 
     private func refresh() {
         let allowed = consent?.current.allowed == true && !Task.isCancelled
-        let action = policy.update(consent: allowed,
+        let action = policy?.update(consent: allowed,
             active: active && UIApplication.shared.applicationState == .active, tracking: trackingPermission)
         if !allowed || !active || trackingPermission != .authorized { pause() }
         switch action {
-        case .none: break
-        case .requestPermission: requestPermission()
-        case .activate: activate()
+        case .some(.requestPermission): requestPermission()
+        case .some(.activate): activate()
+        default: break
         }
     }
 
@@ -59,9 +77,11 @@ final class MetaAppEventsTestSession: ObservableObject {
 
     private func requestPermission() {
         guard authorization == nil else { return }
+        logger.notice("Requesting ATT authorization")
         authorization = Task { [weak self] in
-            _ = await ATTrackingManager.requestTrackingAuthorization()
+            let status = await ATTrackingManager.requestTrackingAuthorization()
             guard !Task.isCancelled else { return }
+            self?.logger.notice("ATT authorization result: \(status.rawValue, privacy: .public)")
             self?.authorization = nil
             self?.refresh()
         }
@@ -69,20 +89,24 @@ final class MetaAppEventsTestSession: ObservableObject {
 
     private func activate() {
         guard consent?.current.allowed == true, trackingPermission == .authorized else { return }
-        if !initialized {
-            Settings.shared.isAutoLogAppEventsEnabled = false
-            Settings.shared.isAdvertiserIDCollectionEnabled = false
-            Settings.shared.isMetaDataCollectionEnabled = false
-            Settings.shared.isAutoLogProductImprovementEnabled = false
-            Settings.shared.isSKAdNetworkReportEnabled = false
-            _ = ApplicationDelegate.shared.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
-            AppEvents.shared.flushBehavior = .explicitOnly
-            initialized = true
-        }
+        initializeSDK()
         Settings.shared.isAdvertiserIDCollectionEnabled = true
         AppEvents.shared.activateApp()
         AppEvents.shared.logEvent(AppEvents.Name("coffeepeek_testflight_launch"))
         AppEvents.shared.flush()
+        logger.notice("Meta test launch queued and flush requested")
+    }
+
+    private func initializeSDK() {
+        guard !initialized else { return }
+        Settings.shared.isAutoLogAppEventsEnabled = false
+        Settings.shared.isAdvertiserIDCollectionEnabled = false
+        Settings.shared.isMetaDataCollectionEnabled = false
+        Settings.shared.isAutoLogProductImprovementEnabled = false
+        Settings.shared.isSKAdNetworkReportEnabled = false
+        _ = ApplicationDelegate.shared.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
+        AppEvents.shared.flushBehavior = .explicitOnly
+        initialized = true
     }
 
     private func pause() {

@@ -22,7 +22,7 @@ SHELF_INPAINTER_URL = https:/$()/huggingface.co/andraniksargsyan/migan/resolve/m
 POSTHOG_ENABLE_DEV = NO
 POSTHOG_PROJECT_TOKEN =
 
-// Explicit TestFlight experiment; production receipts keep Meta inert even if enabled.
+// Explicit TestFlight experiment; verified production distribution keeps Meta inert.
 META_APP_EVENTS_TEST_ENABLED = NO
 META_APP_ID = 2209276016686139
 META_CLIENT_TOKEN =
