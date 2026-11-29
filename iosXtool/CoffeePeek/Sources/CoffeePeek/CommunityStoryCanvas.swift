@@ -45,19 +45,25 @@ struct CommunityStoryCanvas: View {
     }
 
     private var card: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            author
+        VStack(alignment: .leading, spacing: 0) {
+            author.padding(.bottom, 20)
             Text(data.title).font(Font(CoffeePeekNativeStyle.fixedFont(50, weight: "Bold")))
                 .fixedSize(horizontal: false, vertical: true)
-            if let rating = data.rating { stars(rating) }
-            if !note.isEmpty { Text(note).font(Font(CoffeePeekNativeStyle.fixedFont(36))).fixedSize(horizontal: false, vertical: true) }
-            if !photoBackground && !photoUrls.isEmpty { photos }
-            if let drink = data.drink, !drink.isEmpty {
-                Label(drink, systemImage: "cup.and.saucer").font(Font(CoffeePeekNativeStyle.fixedFont(30)))
-                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
+            if let rating = data.rating { stars(rating).padding(.top, 10) }
+            if !note.isEmpty {
+                Text(note).font(Font(CoffeePeekNativeStyle.fixedFont(36)))
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
             }
-            footer
-        }.padding(56).frame(maxWidth: .infinity, alignment: .leading)
+            if !photoBackground && !photoUrls.isEmpty { photos.padding(.top, 22) }
+            if let drink = data.drink, !drink.isEmpty {
+                HStack {
+                    Spacer(minLength: 0)
+                    Label(drink, systemImage: "cup.and.saucer").font(Font(CoffeePeekNativeStyle.fixedFont(32)))
+                        .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                }.padding(.top, 18)
+            }
+            footer.padding(.top, 24)
+        }.padding(.horizontal, 60).padding(.vertical, 36).frame(maxWidth: .infinity, alignment: .leading)
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
             .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 48))
             .overlay { RoundedRectangle(cornerRadius: 48).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1.5) }
@@ -65,7 +71,7 @@ struct CommunityStoryCanvas: View {
     }
 
     private var author: some View {
-        HStack(spacing: 24) {
+        HStack(spacing: 20) {
             Group {
                 if let url = data.avatar, let image = images[url] { Image(uiImage: image).resizable().scaledToFill() }
                 else {
@@ -74,10 +80,10 @@ struct CommunityStoryCanvas: View {
                             .foregroundStyle(CoffeePeekNativeStyle.color(0x1A1412))
                     }
                 }
-            }.frame(width: 84, height: 84).clipShape(Circle())
+            }.frame(width: 96, height: 96).clipShape(Circle())
             VStack(alignment: .leading, spacing: 6) {
-                Text(data.author).font(Font(CoffeePeekNativeStyle.fixedFont(34, weight: "Bold")))
-                Text(data.date).font(Font(CoffeePeekNativeStyle.fixedFont(26))).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Text(data.author).font(Font(CoffeePeekNativeStyle.fixedFont(36, weight: "Bold")))
+                Text(data.date).font(Font(CoffeePeekNativeStyle.fixedFont(28))).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
         }
     }
@@ -101,20 +107,22 @@ struct CommunityStoryCanvas: View {
                 Group {
                     if let image = images[url] { Image(uiImage: image).resizable().scaledToFill() }
                     else { CoffeePeekNativeStyle.surfaceVariant }
-                }.frame(width: photoUrls.count == 1 ? 816 : 396, height: 400).clipped()
+                }.frame(width: photoUrls.count == 1 ? 816 : 396, height: 560).clipped()
                     .clipShape(RoundedRectangle(cornerRadius: 28))
             }
         }
     }
 
     private var footer: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 18) {
             Rectangle().fill(CoffeePeekNativeStyle.border).frame(height: 1.5)
-            HStack(spacing: 12) {
-                Text("CoffeePeek").font(Font(CoffeePeekNativeStyle.fixedFont(34, weight: "Bold")))
-                Image("LaunchLogo").resizable().scaledToFit().frame(width: 52, height: 52)
-                Spacer()
+            HStack {
                 Text(pageLabel).font(Font(CoffeePeekNativeStyle.fixedFont(26))).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Spacer()
+                HStack(spacing: 0) {
+                    Text("Coffee")
+                    Text("Peek").foregroundStyle(CoffeePeekNativeStyle.accent)
+                }.font(Font(CoffeePeekNativeStyle.fixedFont(44, weight: "Bold")))
             }
         }
     }

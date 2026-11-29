@@ -7,7 +7,7 @@ fun communityStoryPages(story: CommunityStory, withPhotos: Boolean, photosPerPag
     measureNoteHeight: (String) -> Double): List<CommunityStoryPage> {
     require(photosPerPage in 1..2)
     val photos = if (withPhotos) story.photos.chunked(photosPerPage) else emptyList()
-    val notes = splitStoryNote(story.note, if (photos.isEmpty()) 800.0 else 400.0, measureNoteHeight)
+    val notes = splitStoryNote(story.note, if (photos.isEmpty()) 800.0 else 320.0, measureNoteHeight)
     return List(maxOf(1, notes.size, photos.size)) { index ->
         CommunityStoryPage(notes.getOrElse(index) { "" }, photos.getOrElse(index) { emptyList() })
     }

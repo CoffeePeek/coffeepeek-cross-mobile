@@ -10,13 +10,15 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.coffeePeekIconPainter
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.icons.CoffeePeekMapIcon
+import com.coffeepeek.core.designsystem.icons.coffeePeekMapIconPainter
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.community.api.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 internal fun CommunityStoryPoster(painter: Painter, description: String, modifier: Modifier = Modifier) {
-    Image(painter, description, modifier.widthIn(max = 300.dp).fillMaxWidth().aspectRatio(9f / 16f))
+    Image(painter, description, modifier.fillMaxWidth().aspectRatio(9f / 16f))
 }
 
 @Composable
@@ -26,8 +28,8 @@ private fun CommunityStoryPosterPreview(dark: Boolean) = CoffeePeekTheme(darkThe
         "Яркая воронка с нотами ягод\nМесто, в которое хочется вернуться", 4.7, "V60 / воронка", emptyList(), "", labels)
     val type = CommunityStoryType(rememberTextMeasurer(), MaterialTheme.typography.bodyLarge)
     val painter = CommunityStoryPainter(story, CommunityStoryPage(story.note, emptyList()), type, emptyMap(),
-        coffeePeekIconPainter(CoffeePeekIcons.StarFilled), dark, false, "")
-    CommunityStoryPoster(painter, story.title)
+        coffeePeekIconPainter(CoffeePeekIcons.StarFilled), coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop), dark, false, "")
+    CommunityStoryPoster(painter, story.title, Modifier.width(324.dp))
 }
 
 @Preview @Composable private fun CommunityStoryPosterLightPreview() = CommunityStoryPosterPreview(false)

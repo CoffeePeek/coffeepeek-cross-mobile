@@ -102,3 +102,14 @@ on 2026-11-29: Simulator app compilation, binary compatibility and all Kotlin/Na
 unit/contract suites, including community. This verifies the UIKit fallback fix
 together with the child auth change in PR #465; it is not a manual export or
 device-review record. The visual, save/Instagram and real-account gates above remain.
+
+Reference refinement, 2026-11-29: match the owner's supplied share-sheet example
+with a large, centred 9:16 preview, portrait photo pair, right-aligned drink row
+and CoffeePeek wordmark, three format indicators and equally prominent yellow
+delivery actions. Keep Manrope, the existing cream/espresso palette and theme
+choice. Scope: community presentation on Compose and native SwiftUI; preserve
+pagination, source revocation, image readiness, cancellation and existing delivery.
+Verification plan: affected community unit/contract suites, Direct Sandbox assembly
+and DEX/isolation checks, function limits, native compilation, then manual Sandbox
+light/dark and small-window review. Live accounts and production analytics are not
+part of the visual checks.
