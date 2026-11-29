@@ -61,6 +61,7 @@
 "auth_check_failed" = "Паспрабуйце пазней!";
 
 "auth_username_title" = "Выберыце нік";
+"auth_profile_check_failed_title" = "Не ўдалося загрузіць профіль";
 "auth_username_description" = "Пад гэтым нікам вас убачаць у чэкінах, водгуках і профілі";
 "auth_username_label" = "Нік";
 "auth_username_rules" = "Ад 3 да 30 сімвалаў. Пачніце з літары; выкарыстоўвайце літары, лічбы, кропку ці падкрэсліванне";

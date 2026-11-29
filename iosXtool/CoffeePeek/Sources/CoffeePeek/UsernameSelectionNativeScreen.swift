@@ -51,12 +51,20 @@ private struct UsernameSelectionNativeContent: View {
     let signOut: () -> Void
 
     var body: some View {
+        if !state.editing && !state.failed {
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(CoffeePeekNativeStyle.background).interactiveDismissDisabled()
+        } else { form }
+    }
+
+    private var form: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text(strings.text("auth_username_title"))
+                Text(strings.text(state.editing ? "auth_username_title" : "auth_profile_check_failed_title"))
                     .font(CoffeePeekNativeStyle.font(28, weight: "Bold")).accessibilityAddTraits(.isHeader)
-                Text(strings.text("auth_username_description"))
-                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                if state.editing {
+                    Text(strings.text("auth_username_description")).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                }
                 if state.editing { editor }
                 else if state.failed {
                     NativeAuthError(text: strings.text("auth_username_unavailable"))
@@ -98,5 +106,17 @@ private struct UsernameSelectionNativeContent: View {
 #Preview("Username selection dark") {
     UsernameSelectionNativeContent(state: IosUsernameSelectionState(username: "coffee_lover", editing: true,
         busy: false, failed: false, canSubmit: true, errorKey: "auth_username_taken"), strings: NativeAuthStrings(languageTag: "be"),
+        edit: { _ in }, submit: {}, retry: {}, signOut: {}).preferredColorScheme(.dark)
+}
+
+#Preview("Profile checking light") {
+    UsernameSelectionNativeContent(state: IosUsernameSelectionState(username: "", editing: false,
+        busy: true, failed: false, canSubmit: false, errorKey: nil), strings: NativeAuthStrings(languageTag: "ru"),
+        edit: { _ in }, submit: {}, retry: {}, signOut: {}).preferredColorScheme(.light)
+}
+
+#Preview("Profile checking dark") {
+    UsernameSelectionNativeContent(state: IosUsernameSelectionState(username: "", editing: false,
+        busy: true, failed: false, canSubmit: false, errorKey: nil), strings: NativeAuthStrings(languageTag: "be"),
         edit: { _ in }, submit: {}, retry: {}, signOut: {}).preferredColorScheme(.dark)
 }

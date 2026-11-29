@@ -28,13 +28,15 @@ internal fun UsernameSelectionScreenContent(state: UsernameSelectionState,
     onAction: (UsernameSelectionAction) -> Unit, modifier: Modifier = Modifier,
 ) {
     CoffeePeekBackHandler(enabled = state.blocksApp) { }
+    if (state.phase == UsernameSelectionPhase.Checking) {
+        UsernameSelectionWaiting(modifier)
+        return
+    }
     CoffeePeekScrollableColumn(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
         .windowInsetsPadding(WindowInsets.safeDrawing).imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 460.dp).fillMaxWidth().padding(CoffeePeekDimens.spacing6),
             verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
-            Text(stringResource(Res.string.auth_username_title), Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium)
-            Text(stringResource(Res.string.auth_username_description), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            UsernameSelectionHeading(state)
             when (state.phase) {
                 UsernameSelectionPhase.Required, UsernameSelectionPhase.Submitting -> UsernameSelectionEditor(state, onAction)
                 UsernameSelectionPhase.Failed -> {
@@ -48,6 +50,21 @@ internal fun UsernameSelectionScreenContent(state: UsernameSelectionState,
             }
         }
     }
+}
+
+@Composable
+private fun UsernameSelectionWaiting(modifier: Modifier) {
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
+        CoffeePeekLoader()
+    }
+}
+
+@Composable
+private fun UsernameSelectionHeading(state: UsernameSelectionState) {
+    val selecting = state.phase == UsernameSelectionPhase.Required || state.phase == UsernameSelectionPhase.Submitting
+    Text(stringResource(if (selecting) Res.string.auth_username_title else Res.string.auth_profile_check_failed_title),
+        Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+    if (selecting) Text(stringResource(Res.string.auth_username_description), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -91,4 +108,12 @@ private fun UsernameSelectionLightPreview() = CoffeePeekTheme(darkTheme = false)
 private fun UsernameSelectionDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     UsernameSelectionScreenContent(UsernameSelectionState(UsernameSelectionPhase.Required, username = "coffee_lover",
         error = UsernameSelectionError.Taken), {})
+}
+
+@Preview @Composable private fun UsernameSelectionCheckingLightPreview() = CoffeePeekTheme(darkTheme = false) {
+    UsernameSelectionScreenContent(UsernameSelectionState(UsernameSelectionPhase.Checking), {})
+}
+
+@Preview @Composable private fun UsernameSelectionCheckingDarkPreview() = CoffeePeekTheme(darkTheme = true) {
+    UsernameSelectionScreenContent(UsernameSelectionState(UsernameSelectionPhase.Checking), {})
 }
