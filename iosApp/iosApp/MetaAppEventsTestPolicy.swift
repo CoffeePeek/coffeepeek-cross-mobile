@@ -23,21 +23,28 @@ struct MetaAppEventsTestConfiguration {
 
 enum MetaAppEventsTrackingPermission { case unknown, authorized, denied }
 enum MetaAppEventsTestAction: Equatable { case none, requestPermission, activate }
+enum MetaAppEventsDistribution { case sandbox, production, unknown }
 
 struct MetaAppEventsTestPolicy {
     let enabled: Bool
     private var activated = false
+    private var permissionRequested = false
 
-    init(configuration: MetaAppEventsTestConfiguration, receiptName: String?) {
-        enabled = configuration.isValid && receiptName == "sandboxReceipt"
+    init(configuration: MetaAppEventsTestConfiguration, distribution: MetaAppEventsDistribution) {
+        enabled = configuration.isValid && distribution == .sandbox
     }
 
     mutating func update(consent: Bool, active: Bool,
                          tracking: MetaAppEventsTrackingPermission) -> MetaAppEventsTestAction {
-        if !active { activated = false }
+        if !active {
+            activated = false
+            permissionRequested = false
+        }
         guard enabled, consent, active else { return .none }
         guard tracking == .authorized else {
-            return tracking == .unknown ? .requestPermission : .none
+            guard tracking == .unknown, !permissionRequested else { return .none }
+            permissionRequested = true
+            return .requestPermission
         }
         guard !activated else { return .none }
         activated = true

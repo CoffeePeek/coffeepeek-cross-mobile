@@ -14,6 +14,7 @@ CONTRACTS = r'''
         validatesBuildConfiguration()
         rejectsProductionAndDebug()
         requiresBothPermissions()
+        deferredPermissionWaitsForForeground()
         rechecksRevocationAfterPrompt()
         activatesOncePerForeground()
         print("Meta policy contracts passed")
@@ -30,27 +31,39 @@ CONTRACTS = r'''
             clientToken: "fixtureclienttoken123", release: true).isValid)
     }
     static func rejectsProductionAndDebug() {
-        for receipt in ["receipt", "", nil] {
-            var policy = MetaAppEventsTestPolicy(configuration: configuration(), receiptName: receipt)
+        for distribution in [MetaAppEventsDistribution.production, .unknown] {
+            var policy = MetaAppEventsTestPolicy(configuration: configuration(), distribution: distribution)
             precondition(policy.update(consent: true, active: true, tracking: .authorized) == .none)
         }
-        var debug = MetaAppEventsTestPolicy(configuration: configuration(release: false), receiptName: "sandboxReceipt")
+        var debug = MetaAppEventsTestPolicy(configuration: configuration(release: false), distribution: .sandbox)
         precondition(debug.update(consent: true, active: true, tracking: .authorized) == .none)
+        var disabled = MetaAppEventsTestPolicy(configuration: configuration(enabled: false), distribution: .sandbox)
+        precondition(disabled.update(consent: true, active: true, tracking: .unknown) == .none)
     }
     static func requiresBothPermissions() {
-        var policy = MetaAppEventsTestPolicy(configuration: configuration(), receiptName: "sandboxReceipt")
+        var policy = MetaAppEventsTestPolicy(configuration: configuration(), distribution: .sandbox)
         precondition(policy.update(consent: false, active: true, tracking: .authorized) == .none)
         precondition(policy.update(consent: true, active: false, tracking: .unknown) == .none)
         precondition(policy.update(consent: true, active: true, tracking: .denied) == .none)
         precondition(policy.update(consent: true, active: true, tracking: .unknown) == .requestPermission)
     }
+    static func deferredPermissionWaitsForForeground() {
+        var policy = MetaAppEventsTestPolicy(configuration: configuration(), distribution: .sandbox)
+        precondition(policy.update(consent: true, active: true, tracking: .unknown) == .requestPermission)
+        for _ in 0..<20 {
+            precondition(policy.update(consent: true, active: true, tracking: .unknown) == .none)
+        }
+        precondition(policy.update(consent: true, active: false, tracking: .unknown) == .none)
+        precondition(policy.update(consent: true, active: true, tracking: .unknown) == .requestPermission)
+        precondition(policy.update(consent: true, active: true, tracking: .denied) == .none)
+    }
     static func rechecksRevocationAfterPrompt() {
-        var policy = MetaAppEventsTestPolicy(configuration: configuration(), receiptName: "sandboxReceipt")
+        var policy = MetaAppEventsTestPolicy(configuration: configuration(), distribution: .sandbox)
         precondition(policy.update(consent: true, active: true, tracking: .unknown) == .requestPermission)
         precondition(policy.update(consent: false, active: true, tracking: .authorized) == .none)
     }
     static func activatesOncePerForeground() {
-        var policy = MetaAppEventsTestPolicy(configuration: configuration(), receiptName: "sandboxReceipt")
+        var policy = MetaAppEventsTestPolicy(configuration: configuration(), distribution: .sandbox)
         precondition(policy.update(consent: true, active: true, tracking: .authorized) == .activate)
         precondition(policy.update(consent: true, active: true, tracking: .authorized) == .none)
         precondition(policy.update(consent: false, active: true, tracking: .authorized) == .none)
