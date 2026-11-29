@@ -1,6 +1,10 @@
 <resources>
     <string name="contributions_back">Назад</string>
     <string name="contributions_close">Закрыць</string>
+    <string name="contributions_discard_title">Пакінуць рэдактар?</string>
+    <string name="contributions_discard_message">Правкі не адпраўлены і будуць страчаны.</string>
+    <string name="contributions_discard_confirm">Пакінуць</string>
+    <string name="contributions_discard_cancel">Застацца</string>
     <string name="contributions_loading">Загрузка</string>
     <string name="contributions_load_failed">Памылка загрузкі</string>
     <string name="contributions_retry">Паспрабаваць зноў</string>
