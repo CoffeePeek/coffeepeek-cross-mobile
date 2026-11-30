@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -105,7 +103,6 @@ internal fun GuestCheckInOnboardingContent(
         Modifier.fillMaxSize().background(colors.background),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.fillMaxWidth().background(colors.surfaceVariant).windowInsetsTopHeight(insets))
         Column(
             Modifier.weight(1f).windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal))
                 .widthIn(max = 480.dp).fillMaxWidth(),
@@ -115,7 +112,8 @@ internal fun GuestCheckInOnboardingContent(
                 GuestCheckInOnboardingPager(pager, onHold = { held = it })
                 CoffeePeekIconButton(
                     onClick = onContinueAsGuest,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(CoffeePeekDimens.spacing2),
+                    modifier = Modifier.align(Alignment.TopEnd)
+                        .windowInsetsPadding(insets.only(WindowInsetsSides.Top)).padding(CoffeePeekDimens.spacing2),
                     tint = colors.surfaceVariant,
                     contentDescription = stringResource(Res.string.home_check_in_onboarding_guest),
                 ) {

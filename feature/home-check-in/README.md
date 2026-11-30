@@ -74,3 +74,28 @@ large text, accessibility, date/time, keyboard/footer, ordered photos, picker
 cancel/retake, guest onboarding, modal/back-swipe cancellation, failure recovery
 and account replacement during pending work. Real CRUD/upload/analytics acceptance
 requires an authorized test setup. This docs review ran no app or device tests.
+
+## Onboarding top inset — 2026-11-30
+
+The shared Android onboarding no longer reserves a separate top safe-area strip
+above the pager. The poster can draw behind the status bar; only the close-button
+overlay applies the top inset. Horizontal/bottom insets, button targets, existing
+paired light/dark previews and onboarding callbacks remain in place.
+
+Verification: base `d5e30ab94`, working change on
+`codex/migration-onboarding-top-inset`; `assembleDirectSandbox` and
+`verifyFunctionBodyLimits --max-workers=6 --offline` PASS in 40 seconds,
+including packaged DEX/runtime and Sandbox isolation. Function limits:
+123 recorded, 0 new. `git diff --check` PASS. No unit/contract behavior changed;
+no UI/instrumentation tests were added or run. The APK was not installed or
+launched; manual light/dark, cutout/status-icon contrast, large-font and modal/back
+review remains unverified. Existing unrelated preview deprecation warnings remain.
+
+The native iOS onboarding now also ignores the top container safe area for its
+content. An outer safe-area-aware GeometryReader supplies the close button's
+original top clearance; bottom/home-indicator protection remains unchanged.
+The existing native light/dark, compact and large-text previews render the same
+updated screen. Swift frontend syntax and 4 native-controller registration plus
+2 portable app-lifetime contracts PASS (2026-11-30). Native Xcode compilation,
+preview rendering, notch/status-icon contrast and device acceptance were not run
+on this Linux host. The Android verification above remains applicable.

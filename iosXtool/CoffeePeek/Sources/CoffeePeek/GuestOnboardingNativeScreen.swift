@@ -61,6 +61,18 @@ struct GuestOnboardingNativeScreen: View {
     private let pages = ["cover", "discovery", "atmosphere", "check_ins", "favorites"]
 
     var body: some View {
+        GeometryReader { viewport in
+            content(topInset: viewport.safeAreaInsets.top)
+                .ignoresSafeArea(.container, edges: .top)
+        }
+        .font(CoffeePeekNativeStyle.font(16))
+        .foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
+        .accessibilityAction(.escape, guest)
+        .task(id: "\(selected)-\(held)-\(scenePhase == .active)-\(voiceOver)") { await advance() }
+    }
+
+    private func content(topInset: CGFloat) -> some View {
         VStack(spacing: 16) {
             TabView(selection: $selected) {
                 ForEach(pages.indices, id: \.self) { index in slide(index).tag(index) }
@@ -68,7 +80,7 @@ struct GuestOnboardingNativeScreen: View {
             .frame(maxWidth: 480)
             .tabViewStyle(.page(indexDisplayMode: .never))
             .simultaneousGesture(DragGesture(minimumDistance: 0).updating($held) { _, state, _ in state = true })
-            .overlay(alignment: .topTrailing) { close.padding(.top, 16).padding(.trailing, 24) }
+            .overlay(alignment: .topTrailing) { close.padding(.top, topInset + 16).padding(.trailing, 24) }
             indicators
             VStack(spacing: 12) {
                 CoffeePeekNativeActionButton(title: strings["home_check_in_onboarding_register"], action: register)
@@ -76,11 +88,6 @@ struct GuestOnboardingNativeScreen: View {
             }.padding(.horizontal, 24).padding(.bottom, 16).frame(maxWidth: 480)
         }
         .frame(maxWidth: .infinity)
-        .font(CoffeePeekNativeStyle.font(16))
-        .foregroundStyle(CoffeePeekNativeStyle.foreground)
-        .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
-        .accessibilityAction(.escape, guest)
-        .task(id: "\(selected)-\(held)-\(scenePhase == .active)-\(voiceOver)") { await advance() }
     }
 
     private var close: some View {
