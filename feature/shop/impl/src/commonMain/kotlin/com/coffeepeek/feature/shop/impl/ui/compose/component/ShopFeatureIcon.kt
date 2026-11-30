@@ -28,6 +28,7 @@ internal fun shopFeaturePainter(feature: ShopFeature): Painter = if (feature.isB
 internal fun shopBrewArtwork(value: String): org.jetbrains.compose.resources.DrawableResource {
     val name = value.lowercase()
     return when {
+        "batch" in name || "батч" in name -> CoffeePeekBrewIcons.Batch
         "аэропресс" in name || "aeropress" in name -> CoffeePeekBrewIcons.Aeropress
         "v60" in name || "воронк" in name || "пуровер" in name || "pour" in name -> CoffeePeekBrewIcons.V60
         "колд" in name || "cold" in name -> CoffeePeekBrewIcons.ColdBrew

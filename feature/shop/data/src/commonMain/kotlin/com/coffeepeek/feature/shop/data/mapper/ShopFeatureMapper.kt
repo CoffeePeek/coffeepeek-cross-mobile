@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.shop.data.mapper
 
+import com.coffeepeek.feature.discovery.api.brewMethodDisplayOrder
+
 import com.coffeepeek.feature.shop.data.backend.ShopDetailsDto
 import com.coffeepeek.feature.shop.domain.model.ShopFeature
 import kotlinx.serialization.json.JsonArray
@@ -9,7 +11,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 internal fun ShopDetailsDto.toFeatures(): List<ShopFeature> {
-    val methods = brewMethods.mapNotNull { item ->
+    val methods = brewMethods.sortedBy { brewMethodDisplayOrder(it.slug.ifBlank { it.name.orEmpty() }) }.mapNotNull { item ->
         val name = item.name?.trim()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
         ShopFeature(name, item.slug.ifBlank { null }, isBrewMethod = true)
     }

@@ -78,3 +78,31 @@ large text/accessibility и safe-account submission outcomes. Эти прове�
 не выполнялись при документировании; исторические build logs и исправления
 находятся в Git history. Не запускать и не восстанавливать UI/instrumented tests
 ради удаления старого migration checklist.
+
+## Add-shop schedule presets removed — 2026-12-01
+
+Owner request: remove the Typical hours section from the add-shop schedule step.
+Android now shows manual opening/closing controls and working days, or the
+existing per-day mode. Default hours, step sizes, closed-day mapping, validation,
+submission shape and analytics retain their contracts. Native iOS already had no
+preset selector. The unused action, native preset dispatch/hour formatter and
+ru/be source/native strings were removed with the last UI consumer. Colocated
+light/dark schedule previews use default fake state and no production services.
+
+Verification plan: existing contributions impl unit/contracts, updating the two
+schedule cases to use the remaining manual time actions, plus Sandbox assembly/
+packaged DEX/isolation and body limits. Native tooling/resource contracts and
+static reference checks cover removal of the unused native path/resources. No
+automated UI tests or app/device run; manual mode, per-day transitions, large
+text/scrolling and native Xcode/device rendering remain device gates.
+
+Verification result (base310406793 plus local changes): contributions impl
+82 tests/9 suites PASS with zero failures/errors/skips; Android directSandbox
+assembly/packaged DEX/isolation PASS in 18 s, function limits 123 recorded/0 new.
+The two existing schedule tests still assert serialized manual/unified and
+per-day values using the remaining time actions. iOS tooling/portable contracts
+54/54 PASS in 2.283 s, no skips. Static references and whitespace PASS; the
+native schedule entry already renders no presets. No UI/instrumentation tests,
+device/app run, live writes or native Xcode compile/archive ran. Verification
+preceded publication; native/device gates remain pending. Sandbox APK SHA-256:
+`54d076016971453156c7d622fcff3246462f3b3b34d659ab861c4f4d81b0e980`.

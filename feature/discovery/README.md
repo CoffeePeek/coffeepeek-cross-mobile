@@ -86,3 +86,62 @@ permission/settings/real GPS, marker/cluster/zone/heatmap/carousel gestures,
 ru/be/themes, large text и screen readers. Sandbox не заверяет live geography,
 OAuth или backend filtering. Документационная сверка не выполняла эти gates
 заново; прошлые rollout/failure records доступны в Git history.
+
+## Brew-method display order and artwork — 2026-12-01
+
+Owner order: Espresso, Batch, V60, Cold Brew, Chemex, Aeropress, Moka, Cezve.
+The intentionally shared `discovery/api` catalog contract exposes the rank for
+the public/home catalog, discovery filters, contribution forms and shop detail/
+public cards. Contributions/shop data depend only on that feature API; their
+domains stay independent. No module, DTO, endpoint, stored method ID, selection
+or analytics contract changes. Unknown methods remain at the end in their
+original relative order; legacy method codes keep their values and ranks.
+
+Five supplied SVGs from `CoffeePeek(6).zip` replace shared artwork: Group.svg
+is espresso/coffee machine; batch.svg is Batch; cold brew.svg is Cold Brew;
+Group-1.svg is Cezve; v60.svg is V60. Original black fill paths are retained in
+24 dp vector resources, centered in square viewports without stretching.
+Aeropress and the generic fallback artwork are unchanged. Batch has an explicit
+shared resource/mapping. The last application resource consumer now uses the
+design-system assets and its five duplicate vectors are removed. Native shop/
+discovery renderers use these same resources through the existing vector-to-
+UIImage bridge; no native source registration is necessary.
+
+Verification plan: shuffled server-catalog/legacy-ID/unknown-ID ordering contracts
+for all catalog owners and both shop mappers; affected data/design-system unit
+suites, Android directSandbox build with packaged DEX/isolation and body limits.
+Static vector conversion checks compare source path geometry, viewport/aspect and
+supported XML attributes; colocated light/dark artwork previews use fake data.
+No device/app run or automated UI tests. Device visual density, light/dark tint,
+selector continuity and native Xcode rendering remain manual gates.
+
+## Card rating placement — 2026-12-01
+
+The owner requested the rating at the left of the photo. The shared card now
+places it at the cover's top start, with favorite at top end. The New badge moves
+to bottom start so the labels do not overlap. The existing native large card
+already uses these positions. Colocated paired card previews include rated/new
+and large-font states. The owner explicitly cancelled roaster-logo enrichment
+if it requires extra requests: no new branding loader, endpoint/DTO extension,
+ViewModel work or logo-visibility change was added. Existing logo slots keep
+their behavior. Validation adds final Sandbox assembly/body limits; no UI tests
+or real account/backend actions.
+
+Verification result (base310406793 plus local changes): initial Android build
+and affected non-UI suites PASS in 39 s: discovery data 38/38 (3 suites),
+contributions data 36/36 (2), shop data 44/44 (11), design-system 84/84 (23),
+202 total, no failures/errors/skips. After the rating-only layout change, final
+directSandbox assembly/packaged DEX/isolation PASS in 29 s; body limits PASS
+(123 recorded, 0 new). Static conversion checks PASS for all five exact SVG path
+sets and centered square viewports. Standalone light/dark vector-asset previews
+were inspected; they are not app/device screenshots. Whitespace PASS.
+
+iOS tooling/portable checks 54/54 PASS in 3.358 s (no skips). No Swift source or
+native project configuration changed; the existing shared-resource bridge loads
+the replacement XML artwork. IDE previews and native Xcode build/device rendering
+were not run. No app/device installation/run, live requests/account actions or
+automated UI tests occurred. The backend source contract was inspected read-only;
+no extra application requests or enrichment were implemented. Verification ran
+before publication; the recorded native/device gates remain pending.
+APK: `com.coffeepeek.sandbox`, `2.0.1-sandbox` (3516), SHA-256
+`f6d0a0f1e673105bda283dbc34fd41be3531651183b9e7a3ae0725aaa9b051dc`.

@@ -13,6 +13,7 @@ android.namespace = "com.coffeepeek.feature.contributions.data"
 dependencies {
     api(project(module.feature.contributions.domain))
     api(libs.ktor.client.core)
+    implementation(project(module.feature.discovery.api))
     implementation(project(module.core.network))
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)

@@ -338,6 +338,14 @@ class DiscoveryRepositoryTest {
 
     // ---- the catalogs ----
 
+    @Test fun filterCatalogMethodsFollowTheSameDisplayOrder() = runBlocking {
+        val supplied = listOf("future-b", "v60", "batch_drip", "future-a", "espresso", "cezve", "moka_pot", "chemex", "aeropress", "cold-brew")
+        val methods = supplied.joinToString(prefix = "[", postfix = "]") { """{"slug":"$it","name":"$it"}""" }
+        reply = { request -> if (request.url.encodedPath.endsWith("brew-methods")) ok(methods) else catalogReply(request) }
+        val rows = repository().catalogs().getOrThrow().brewMethods
+        assertEquals(listOf("espresso", "batch_drip", "v60", "cold-brew", "chemex", "aeropress", "moka_pot", "cezve", "future-b", "future-a"), rows.map { it.id })
+    }
+
     private fun catalogReply(request: HttpRequestData): Pair<HttpStatusCode, String> = when (request.url.encodedPath) {
         "/api/Catalogs/cities" -> ok("""[{"address":{"slug":"minsk"},"name":"Минск"},{"address":{"slug":"brest"},"name":"Брест"}]""")
         "/api/Catalogs/beans" -> ok("""[{"name":"Арабика","address":{"slug":"arabica"}}]""")

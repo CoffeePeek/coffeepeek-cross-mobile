@@ -122,7 +122,6 @@ class NativeContributionFormSession(
             "close" -> model.onAction(AddShopAction.AdjustClose(value))
             "dayOpening" -> model.onAction(AddShopAction.AdjustDayOpen(day, value))
             "dayClosing" -> model.onAction(AddShopAction.AdjustDayClose(day, value))
-            "preset" -> model.onAction(AddShopAction.Preset(nativeHourText(value), nativeHourText(day)))
         }
     }
 
@@ -287,6 +286,3 @@ class NativeContributionFormSession(
             else ChangeEditorAction.RemoveRetainedPhoto(photo.key.substringAfter("retained:${photo.menu}:")))
     }
 }
-
-private fun nativeHourText(hour: Int): String = hour.coerceIn(0, 23).toString().padStart(2, '0') + ":00"
-

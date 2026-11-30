@@ -142,8 +142,6 @@
     <string name="contributions_shop_hours">Часы работы</string>
     <string name="contributions_shop_opening">Открытие</string>
     <string name="contributions_shop_closing">Закрытие</string>
-    <string name="contributions_shop_presets">Типовые часы</string>
-    <string name="contributions_shop_preset_label">%1$s – %2$s</string>
     <string name="contributions_shop_work_days">Дни работы</string>
     <string name="contributions_shop_work_days_count">%1$d из 7</string>
     <string name="contributions_shop_work_days_footer">Снимите отметку с дней, когда кофейня закрыта.</string>

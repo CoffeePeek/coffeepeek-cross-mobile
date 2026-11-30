@@ -3,6 +3,7 @@ package com.coffeepeek.feature.discovery.data.repository
 import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.discovery.api.PublicCatalogOption
 import com.coffeepeek.feature.discovery.api.PublicDiscoveryCatalogs
+import com.coffeepeek.feature.discovery.api.brewMethodDisplayOrder
 import com.coffeepeek.feature.discovery.data.backend.DiscoveryBackend
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.sync.Mutex
@@ -23,7 +24,8 @@ fun createPublicDiscoveryCatalogs(client: HttpClient): PublicDiscoveryCatalogs =
 
     override suspend fun brewMethods() = lock.withLock {
         brewMethods?.let { return@withLock Result.success(it) }
-        requestResult { backend.brewMethods().getOrThrow().map { PublicCatalogOption(it.key, it.name.orEmpty()) } }
+        requestResult { backend.brewMethods().getOrThrow().map { PublicCatalogOption(it.key, it.name.orEmpty()) }
+            .sortedBy { brewMethodDisplayOrder(it.id) } }
             .also { result -> result.getOrNull()?.let { brewMethods = it } }
     }
 }

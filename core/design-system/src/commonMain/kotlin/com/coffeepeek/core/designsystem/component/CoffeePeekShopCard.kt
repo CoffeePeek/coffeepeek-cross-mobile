@@ -41,7 +41,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.coffeePeekSecondaryAccent
 import com.coffeepeek.core.designsystem.theme.coffeePeekStatusForeground
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 private const val MAX_LOGOS = 3
 private val LogoSize = 36.dp
@@ -51,11 +51,11 @@ private val LogoStep = 22.dp
  * The coffee shop card of the catalogue, the discovery row and the search results. It knows no feature models and loads no images: the cover, the roaster logos,
  * the brew method chips and the favorite control are slots, the texts come from the caller (so they are localized there).
  *
- * @param rating a badge over the cover with the value and, when [ratingCount] is above zero, the count; none without a rating.
+ * @param rating a badge at the top start of the cover with the value and, when [ratingCount] is above zero, the count; none without a rating.
  * @param statusLabel the open/closed pill beside the title (null hides it), green when [isOpen], red otherwise.
  * @param kindLabel the kind of the place, followed by the price marks ([priceLevel]) and the first [tag] when there are any.
  * @param roasterLogoCount at most three overlapping logos at the bottom end of the cover; [roasterLogo] draws the one of an index.
- * @param favorite placed at the top end of the cover, next to the rating.
+ * @param favorite placed at the top end of the cover, opposite the rating.
  * A null [onClick] makes a read-only card.
  */
 @Composable
@@ -106,9 +106,11 @@ private fun ShopCardCover(
             .background(MaterialTheme.colorScheme.surfaceVariant),
         photo = cover,
         overlay = {
-            if (isNew) NewBadge(newLabel, Modifier.align(Alignment.TopStart).padding(CoffeePeekDimens.spacing3))
-            Row(Modifier.align(Alignment.TopEnd).padding(CoffeePeekDimens.spacing1), verticalAlignment = Alignment.CenterVertically) {
-                if (rating != null && rating > 0) RatingBadge(ratingText, ratingCount)
+            if (rating != null && rating > 0) {
+                RatingBadge(ratingText, ratingCount, Modifier.align(Alignment.TopStart).padding(CoffeePeekDimens.spacing3))
+            }
+            if (isNew) NewBadge(newLabel, Modifier.align(Alignment.BottomStart).padding(CoffeePeekDimens.spacing3))
+            Box(Modifier.align(Alignment.TopEnd).padding(CoffeePeekDimens.spacing1)) {
                 favorite?.invoke()
             }
             ShopCardLogos(roasterLogoCount, roasterLogo)
@@ -222,9 +224,9 @@ private fun NewBadge(label: String, modifier: Modifier) {
 }
 
 @Composable
-private fun RatingBadge(text: String, count: Int) {
+private fun RatingBadge(text: String, count: Int, modifier: Modifier = Modifier) {
     Row(
-        Modifier.clip(RoundedCornerShape(CoffeePeekDimens.radiusLg)).background(CoffeePeekColors.PhotoBadgeOverlay).padding(horizontal = CoffeePeekDimens.spacing2, vertical = 6.dp),
+        modifier.clip(RoundedCornerShape(CoffeePeekDimens.radiusLg)).background(CoffeePeekColors.PhotoBadgeOverlay).padding(horizontal = CoffeePeekDimens.spacing2, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -280,6 +282,7 @@ private fun ShopCardLargePreview(dark: Boolean) = CoffeePeekTheme(darkTheme = da
         CoffeePeekShopCard(
             title = "Кофейня с собственной обжаркой на длинной улице", kindLabel = "Кофейня",
             statusLabel = "ОТКРЫТО", isOpen = true, modifier = Modifier.width(280.dp),
+            rating = 4.8, ratingText = "4.8", ratingCount = 128, isNew = true, newLabel = "Новое",
             locationSummary = "Проспект Независимости, 123, вход со стороны внутреннего двора",
             cover = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) },
         )
