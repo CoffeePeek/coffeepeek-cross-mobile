@@ -219,6 +219,8 @@ private fun RootNavHost(
         @Serializable data object CollectionsComposer : Screen
         @Serializable data class PublicCollection(val id: String) : Screen
         @Serializable data object CollectionsLibrary : Screen
+        @Serializable data class EditorialCollections(val citySlug: String? = null) : Screen
+        @Serializable data class EditorialCollection(val slug: String) : Screen
         @Serializable data class CollectionEditor(val id: String? = null) : Screen
         @Serializable data class SavedPublicCollection(val id: String) : Screen
         // Keep this type and its name for Android tasks saved before history moved into the profile.
@@ -380,7 +382,7 @@ private fun RootNavHost(
         is Screen.LanguageSettings,
         is Screen.BlockedAuthors,
         is Screen.UsagePolicy -> true
-        else -> isCheckInRootRoute()
+        else -> isCheckInRootRoute() || isEditorialCollectionsRoute()
     }
 
     private fun Screen.isCheckInRootRoute(): Boolean =
@@ -681,11 +683,8 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
                     }
                     composable<Screen.EditProfile> { koinInject<AccountScreenRenderer>().EditProfile() }
                     composable<Screen.DeleteAccountPending> { koinInject<AccountScreenRenderer>().DeletionPending() }
-                    composable<Screen.CollectionsComposer> { CollectionsComposerDestination() }
-                    composable<Screen.PublicCollection> { backStack -> PublicCollectionDestination(backStack.toRoute<Screen.PublicCollection>().id) }
-                    composable<Screen.CollectionsLibrary> { CollectionsLibraryDestination() }
-                    composable<Screen.CollectionEditor> { backStack -> CollectionEditorDestination(backStack.toRoute<Screen.CollectionEditor>().id) }
-                    composable<Screen.SavedPublicCollection> { backStack -> SavedPublicCollectionDestination(backStack.toRoute<Screen.SavedPublicCollection>().id) }
+                    collectionRoutes()
+                    editorialCollectionsRoutes()
                     homeCheckInRoutes(nav)
                     composable<Screen.ShelfArchive> { koinInject<ShelfScreenRenderer>().Archive() }
                     composable<Screen.ShelfAddBag> { koinInject<ShelfScreenRenderer>().AddBag() }
@@ -700,6 +699,14 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
                     composable<Screen.UsagePolicy> { koinInject<SettingsScreenRenderer>().UsagePolicy() }
             }
         }
+    }
+
+    private fun androidx.navigation.NavGraphBuilder.collectionRoutes() {
+        composable<Screen.CollectionsComposer> { CollectionsComposerDestination() }
+        composable<Screen.PublicCollection> { PublicCollectionDestination(it.toRoute<Screen.PublicCollection>().id) }
+        composable<Screen.CollectionsLibrary> { CollectionsLibraryDestination() }
+        composable<Screen.CollectionEditor> { CollectionEditorDestination(it.toRoute<Screen.CollectionEditor>().id) }
+        composable<Screen.SavedPublicCollection> { SavedPublicCollectionDestination(it.toRoute<Screen.SavedPublicCollection>().id) }
     }
 
     private fun androidx.navigation.NavGraphBuilder.checkInEditorRoutes() {
@@ -771,7 +778,7 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
             Screen.LanguageSettings -> koinInject<SettingsScreenRenderer>().Language()
             Screen.BlockedAuthors -> com.coffeepeek.admin.di.authorblocking.AuthorBlockingScreenRoute()
             Screen.UsagePolicy -> koinInject<SettingsScreenRenderer>().UsagePolicy()
-            else -> error("Tab route must be handled by MainScreen: $screen")
+            else -> if (screen.isEditorialCollectionsRoute()) EditorialRootDestination(screen) else error("Tab route must be handled by MainScreen: $screen")
         }
     }
 

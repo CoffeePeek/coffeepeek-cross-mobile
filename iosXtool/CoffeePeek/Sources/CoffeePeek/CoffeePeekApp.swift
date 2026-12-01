@@ -82,6 +82,7 @@ private struct NativeRootView: UIViewControllerRepresentable {
         IosCommunityMessageControllers.shared.configure(factory: makeCommunityMessageController)
         MainViewControllerKt.configureNativeGlobalDialogs(factory: makeGlobalDialogController)
         MainViewControllerKt.configureNativeDiscovery(factory: makeDiscoveryController)
+        IosEditorialCollectionsControllers.shared.configure(factory: makeEditorialCollectionsController)
         IosCheckInShopPickerControllers.shared.configure(factory: makeCheckInShopPickerController)
         MainViewControllerKt.configureNativeRootModals(factory: makeRootModalController)
         MainViewControllerKt.configureNativeCommunityCards(factory: makeCommunityCardController)

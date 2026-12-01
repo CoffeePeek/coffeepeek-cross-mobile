@@ -23,6 +23,7 @@ import com.coffeepeek.feature.discovery.api.DiscoveryRoasterContext
 import com.coffeepeek.feature.discovery.api.MapFocus
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import com.coffeepeek.feature.discovery.impl.ui.*
+import com.coffeepeek.feature.discovery.impl.editorial.*
 import com.coffeepeek.feature.roaster.api.RoasterFavoritesPort
 import com.coffeepeek.feature.roaster.domain.repository.RoasterRepository
 import com.coffeepeek.feature.roaster.impl.NativeRoasterDiscoveryHost
@@ -38,8 +39,11 @@ import platform.UIKit.UIViewController
 internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, private val accounts: SessionReader,
     private val language: LanguagePort, private val media: IosCatalogueMedia, drafts: AppShopCheckInDraftStore,
     roasters: RoasterRepository, roasterFavorites: RoasterFavoritesPort, reselections: Flow<Unit>,
-    private val mapExpanded: (Boolean) -> Unit) {
+    private val mapExpanded: (Boolean) -> Unit, editorialFactory: NativeEditorialCollectionsSessionFactory,
+    private val city: PreferenceDiscoveryCity) {
     private val core = factory.createNativeSession()
+    private val editorial = editorialFactory.create(EditorialPlacement.Feed, null)
+    private val editorialBinding = NativeEditorialCollectionsIosSession(editorial, language.observe().map { it.languageTag })
     private val binding = NativeDiscoveryIosSession(core, language.observe().map { it.languageTag })
     private val roasterSession = createNativeRoasterListSession(roasters, roasterFavorites, RoasterAnalyticsAdapter.list())
     private val searchPermission = IosLocationPermission()
@@ -50,7 +54,7 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
     private var roasterSource: IosRoasterDiscovery? = null
     private var closed = false
     val source = IosDiscovery(binding.presentations.value, media, accounts, initiallyReady = false,
-        minimumBottomClearance = NavMetrics.iosTabBarClearanceFloor.value, onVisibility = ::visibility, onClearance = ::clearance)
+        minimumBottomClearance = NavMetrics.iosTabBarClearanceFloor.value, onVisibility = ::visibility, onClearance = ::clearance, onEditorial = ::editorialAction)
     private val lifetime = SupervisorJob(source.scope.coroutineContext[Job])
     private val scope = CoroutineScope(source.scope.coroutineContext + lifetime)
     private val review = createIosAppReviewPrompt(scope, source::presentationHost)
@@ -64,6 +68,7 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
         observePresentation()
         observeRuntime()
         observeRoasters()
+        observeEditorial()
         scope.launch { core.events.collect(::event) }
         scope.launch { reselections.collect { core.reselect() } }
         scope.launch { Navigator.pendingMapFocus.collect { focus ->
@@ -77,15 +82,29 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
     }
 
     private fun observePresentation() {
-        scope.launch { combine(binding.presentations, binding.ready) { data, ready -> data to ready }
-            .collect { (data, ready) ->
+        scope.launch { combine(binding.presentations, binding.ready, editorialBinding.presentations) { data, ready, picks -> Triple(data, ready, picks) }
+            .collect { (data, ready, picks) ->
                 updateRoasterSource(data.state, core.currentRuntime().roasters)
-                source.update(data, ready, roasterSource)
+                source.update(data, ready, roasterSource, picks.toNative())
             } }
         scope.launch { binding.filters.collect(source::updateFilters) }
         scope.launch { combine(core.runtime, binding.ready, source.screenVisible) { state, ready, visible ->
             AppConfig.storeReviewsEnabled && state.reviewEligible && ready && visible
         }.distinctUntilChanged().collect(review::presentation) }
+    }
+    private fun observeEditorial() {
+        scope.launch { combine(city.selected.map { it?.id }, language.observe(), binding.presentations, source.screenVisible) { city, locale, data, visible ->
+            Triple(city, locale.languageTag, visible && data.state.active && data.state.landing &&
+                !data.state.picker && !data.state.mapExpanded && !data.state.roastersExpanded)
+        }.distinctUntilChanged().collect { (city, locale, active) -> editorial.context(city, locale, active) } }
+        scope.launch { editorial.events.collect(::routeEditorialEvent) }
+    }
+    private fun editorialAction(name: String, id: String) {
+        when (name) {
+            "editorial-open" -> editorial.openCollection(id)
+            "editorial-all" -> editorial.openCatalog()
+            "editorial-refresh" -> editorial.refresh()
+        }
     }
     private fun observeRuntime() {
         scope.launch { core.runtime.collect { state ->
@@ -156,6 +175,7 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
         core::query, { core.perform("cancel-roasters", "") }, { platformHaptic(HapticEvent.Selection) }, Modifier, state.bottomClearance)
 
     private fun trackExposures() {
+        trackEditorialExposures()
         val tracker = NativeScreenAnalytics(scope, null, source.screenVisible)
         listOf("search" to "search", "filters" to "filters", "shops" to "shop_catalog", "favorite" to "favorites").forEach { (key, feature) ->
             tracker.feature(feature, if (key == "shops") "discovery" else if (key == "favorite") "catalog_card" else "shops",
@@ -165,6 +185,13 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
             combine(source.visibleElements, binding.presentations) { elements, data ->
                 "map" in elements && data.state.active && !data.state.roastersExpanded && data.state.mapExpanded == expanded
             }) }
+    }
+    private fun trackEditorialExposures() {
+        NativeScreenAnalytics(scope, "discovery", source.screenVisible).feature("editorial_collections", "discovery",
+            combine(source.visibleElements, editorialBinding.presentations, binding.presentations) { elements, picks, data ->
+                "editorial" in elements && picks.active && picks.collections.isNotEmpty() && data.state.active &&
+                    data.state.landing && !data.state.picker && !data.state.mapExpanded && !data.state.roastersExpanded
+            })
     }
     private fun trackRoasterExposures(child: IosRoasterDiscovery) {
         val tracker = NativeScreenAnalytics(child.scope, null, combine(child.screenVisible, source.screenVisible) { child, parent -> child && parent })
@@ -183,6 +210,7 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
         roasterSource = null
         roasterSession.close()
         binding.close()
+        editorialBinding.close()
         mapExpanded(false)
     }
 }
@@ -196,8 +224,10 @@ internal fun iosDiscoveryContent(mapExpanded: (Boolean) -> Unit, reselections: F
     val drafts = koinInject<AppShopCheckInDraftStore>()
     val roasters = koinInject<RoasterRepository>()
     val favorites = koinInject<RoasterFavoritesPort>()
-    return remember(factory, accounts, language, fetcher, drafts, roasters, favorites, mapExpanded, reselections) {
+    val editorial = koinInject<NativeEditorialCollectionsSessionFactory>()
+    val city = koinInject<PreferenceDiscoveryCity>()
+    return remember(factory, accounts, language, fetcher, drafts, roasters, favorites, mapExpanded, reselections, editorial, city) {
         { discoveryControllerFactory(IosNativeDiscoveryOwner(factory, accounts, language, IosCatalogueMedia(fetcher, Constants.BASE_URL),
-            drafts, roasters, favorites, reselections, mapExpanded).source) }
+            drafts, roasters, favorites, reselections, mapExpanded, editorial, city).source) }
     }
 }

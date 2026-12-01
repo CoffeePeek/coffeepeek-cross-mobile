@@ -23,8 +23,8 @@ internal class AppDiscoverySessions(private val repository: DiscoveryRepository,
     private val details: DiscoveryShopDetails) {
     fun nativeSession(picker: Boolean = false, recentShops: DiscoveryRecentShops? = null) =
         createNativeDiscoverySession(repository, favorites, city, location, account, details, AppDiscoveryAnalytics(), picker, recentShops)
-    fun entry(host: DiscoveryHost, roasters: DiscoveryRoasterSlots): DiscoveryTabEntry = createDiscoveryTabEntry(
-        repository, favorites, city, location, account, details, AppDiscoveryAnalytics(), host, roasters)
+    fun entry(host: DiscoveryHost, roasters: DiscoveryRoasterSlots, editorial: EditorialCollectionsEntry): DiscoveryTabEntry = createDiscoveryTabEntry(
+        repository, favorites, city, location, account, details, AppDiscoveryAnalytics(), host, roasters, editorial)
     fun pickerEntry(host: DiscoveryHost, recentShops: DiscoveryRecentShops) = createCheckInShopPickerEntry(
         repository, favorites, city, location, account, details, AppDiscoveryAnalytics(), host, recentShops)
 }

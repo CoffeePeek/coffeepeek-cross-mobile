@@ -10,6 +10,7 @@ struct DiscoveryShopCard: View {
     let actions: DiscoveryNativeActions
     var action = "open"
     var catalogDetails = true
+    var showsOpenStatus = true
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -113,12 +114,12 @@ struct DiscoveryShopCard: View {
         Text(shop.title).font(CoffeePeekNativeStyle.font(18, weight: "Bold", relativeTo: .headline)).lineLimit(2)
     }
 
-    private var status: some View {
-        Text(labels[shop.open ? "open" : "closed"] ?? "")
+    @ViewBuilder private var status: some View {
+        if showsOpenStatus { Text(labels[shop.open ? "open" : "closed"] ?? "")
             .font(CoffeePeekNativeStyle.font(10, weight: "SemiBold"))
             .foregroundStyle(shop.open ? CoffeePeekNativeStyle.color(colorScheme == .dark ? 0x22C55E : 0x166534) : CoffeePeekNativeStyle.color(colorScheme == .dark ? 0xFCA5A5 : 0xB91C1C))
             .padding(.horizontal, 8).padding(.vertical, 4)
-            .background((shop.open ? Color.green : Color.red).opacity(0.12), in: Capsule())
+            .background((shop.open ? Color.green : Color.red).opacity(0.12), in: Capsule()) }
     }
 
     private var brewMethods: some View {

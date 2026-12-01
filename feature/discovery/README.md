@@ -145,3 +145,19 @@ no extra application requests or enrichment were implemented. Verification ran
 before publication; the recorded native/device gates remain pending.
 APK: `com.coffeepeek.sandbox`, `2.0.1-sandbox` (3516), SHA-256
 `f6d0a0f1e673105bda283dbc34fd41be3531651183b9e7a3ae0725aaa9b051dc`.
+
+## Подборки CoffeePeek
+
+Публичные редакционные подборки принадлежат Discovery и используют отдельный
+`EditorialCollectionsRepository`: список с городскими и общими карточками,
+каталог, деталь с ручным порядком и непрозрачными курсорами. Данные состава
+приходят готовыми карточками, без дополнительных запросов по каждой кофейне.
+Shared MVI/session обслуживает Android Compose и native SwiftUI. Personal
+Collections остаётся владельцем выбора коллекций при нажатии сердца.
+
+Секция появляется после карты только в обычном Discovery. Ошибка/пустой ответ
+не блокируют остальную выдачу. Данные обновляются при foreground/refresh;
+404 очищает скрытую подборку, INVALID_CURSOR перечитывает текущую ревизию.
+Общие подборки доступны без города и без входа. Прямые ссылки — `/picks/{slug}`.
+Проверки и оставшиеся platform gates описаны в
+[mobile implementation](../../docs/EDITORIAL_COLLECTIONS_MOBILE_IMPLEMENTATION.md).

@@ -66,5 +66,7 @@ interface DiscoveryTabEntry {
         /** Transient taps on the already selected Search tab; ordinary tab changes must not emit. */
         reselections: kotlinx.coroutines.flow.Flow<Unit>,
         onContinueCheckIn: (() -> Unit)? = null,
+        onOpenEditorialCatalog: (String?) -> Unit = {},
+        onOpenEditorialCollection: (String) -> Unit = {},
     )
 }

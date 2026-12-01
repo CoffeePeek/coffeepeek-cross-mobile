@@ -45,6 +45,7 @@ data class IosDiscoveryState(
     val pickerResultQuery: String?,
     val pickerResultNearby: Boolean,
     val allResultsEmpty: Boolean,
+    val editorial: IosEditorialCollectionsState? = null,
 )
 
 data class IosDiscoveryShop(

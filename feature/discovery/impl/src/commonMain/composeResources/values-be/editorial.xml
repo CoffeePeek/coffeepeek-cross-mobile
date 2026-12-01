@@ -1,0 +1,22 @@
+<resources>
+    <string name="discovery_editorial_title">Падборкі CoffeePeek</string>
+    <string name="discovery_editorial_all">Усе</string>
+    <string name="discovery_editorial_global">Усе гарады</string>
+    <string name="discovery_editorial_only_global">Толькі агульныя</string>
+    <string name="discovery_editorial_from">Ад CoffeePeek</string>
+    <string name="discovery_editorial_share">Падзяліцца падборкай</string>
+    <string name="discovery_editorial_back">Назад</string>
+    <string name="discovery_editorial_loading">Загрузка падборак</string>
+    <string name="discovery_editorial_retry">Паўтарыць</string>
+    <string name="discovery_editorial_error">Не атрымалася загрузіць падборку</string>
+    <string name="discovery_editorial_unavailable">Падборка недаступная</string>
+    <string name="discovery_editorial_unavailable_message">Магчыма, яе схавалі. Вярніцеся да спіса падборак.</string>
+    <string name="discovery_editorial_empty">Падборак пакуль няма</string>
+    <string name="discovery_editorial_empty_places">Пакуль няма даступных кавярняў</string>
+    <string name="discovery_editorial_count">Кавярняў: %1$d</string>
+    <string name="discovery_editorial_load_more">Паказаць яшчэ</string>
+    <string name="discovery_editorial_city">Горад</string>
+    <string name="discovery_editorial_refresh">Абнавіць падборкі</string>
+    <string name="discovery_editorial_favorite_error">Не атрымалася змяніць абранае</string>
+    <string name="discovery_editorial_card_description">%1$s. Кавярняў: %2$d. %3$s</string>
+</resources>

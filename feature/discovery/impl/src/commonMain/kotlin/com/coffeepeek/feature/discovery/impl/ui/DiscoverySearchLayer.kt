@@ -21,6 +21,7 @@ internal fun DiscoverySearchLayer(
     state: SearchState, ui: DiscoveryTabState, motion: DiscoveryTabMotion, host: DiscoveryHost,
     roasters: DiscoveryRoasterSlots, context: DiscoveryRoasterContext, bottomClearance: Dp,
     onAddShop: () -> Unit, onAction: (SearchAction) -> Unit,
+    editorial: @Composable (Boolean, Boolean, Long) -> Unit = { _, _, _ -> },
 ) {
     host.retained(motion.searchOpacity.value > 0f) {
         Box(Modifier.fillMaxSize().graphicsLayer {
@@ -34,7 +35,7 @@ internal fun DiscoverySearchLayer(
                         showAllRoasters = { ui.showRoasters = true }, onAction = onAction,
                         onMapSlot = { slot, ready ->
                             ui.recordMapSlot(slot, ready, motion.discoveryProgress.value, motion.expansion.value)
-                        })
+                        }, editorial = editorial)
                 },
                 textResults = { roasters.preview(context) }, onAction = onAction,
                 hasRoasterResults = if (state.query.isNotBlank()) roasters.hasResults(context) else null,

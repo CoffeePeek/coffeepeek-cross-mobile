@@ -285,3 +285,66 @@ struct DiscoveryNativeActions {
 
     func call(_ action: String, _ id: String = "") { perform(action, id) }
 }
+
+@MainActor
+func makeEditorialCollectionsController(editorial: IosEditorialCollections) -> UIViewController {
+    EditorialCollectionsHostingController(editorial)
+}
+
+@MainActor
+private final class EditorialCollectionsHostingController: UIHostingController<EditorialCollectionsHost> {
+    private let source: IosEditorialCollections
+    private let visibility: CoffeePeekNativeControllerVisibility
+    init(_ source: IosEditorialCollections) {
+        self.source = source
+        let visibility = CoffeePeekNativeControllerVisibility { source.setVisible(visible: $0) }
+        self.visibility = visibility
+        super.init(rootView: EditorialCollectionsHost(model: EditorialCollectionsNativeModel(source), visibility: visibility))
+        view.backgroundColor = CoffeePeekNativeStyle.nativeBackground
+    }
+    @MainActor required dynamic init?(coder: NSCoder) { return nil }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        visibility.setShowing(true)
+    }
+    override func viewWillDisappear(_ animated: Bool) {
+        visibility.setShowing(false)
+        super.viewWillDisappear(animated)
+    }
+    isolated deinit { source.close() }
+}
+
+@MainActor
+private struct EditorialCollectionsHost: View {
+    @StateObject var model: EditorialCollectionsNativeModel
+    let visibility: CoffeePeekNativeControllerVisibility
+    @Environment(\.scenePhase) private var scenePhase
+    var body: some View {
+        EditorialCollectionsNativeScreen(state: model.state, actions: model.actions)
+            .onAppear {
+                model.observe()
+                visibility.setForeground(scenePhase == .active)
+            }
+            .onChange(of: scenePhase) { _, next in visibility.setForeground(next == .active) }
+    }
+}
+
+@MainActor
+private final class EditorialCollectionsNativeModel: ObservableObject {
+    let source: IosEditorialCollections
+    @Published private(set) var state: IosEditorialCollectionsState
+    private var observation: IosDiscoveryObservation?
+    init(_ source: IosEditorialCollections) { self.source = source; state = source.current() }
+    isolated deinit { observation?.cancel(); source.close() }
+    func observe() {
+        guard observation == nil else { return }
+        observation = source.observe { [weak self] in self?.state = $0 }
+    }
+    var actions: DiscoveryNativeActions {
+        DiscoveryNativeActions(perform: { [source] in source.perform(name: $0, id: $1) },
+            visible: { [source] in source.visible(name: $0, shown: $1) }, image: { [source] url, completion in
+            let request = source.loadImage(url: url, onImage: completion)
+            return CoffeePeekCardImageRequest { request.cancel() }
+        })
+    }
+}

@@ -25,6 +25,8 @@ internal class TabCallbacks(
     val onContinueCheckIn: (() -> Unit)? = null,
     val onClose: () -> Unit = {},
     val onBack: () -> Unit = {},
+    val onOpenEditorialCatalog: (String?) -> Unit = {},
+    val onOpenEditorialCollection: (String) -> Unit = {},
 )
 
 /** Lifecycle adapter; layout and transient overlays belong to the stateless content. */
@@ -39,6 +41,7 @@ internal fun DiscoveryTab(
     bottomClearance: Dp,
     focus: MapFocus?,
     modifier: Modifier = Modifier,
+    editorial: EditorialCollectionsEntry? = null,
 ) {
     val state by searchViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(searchViewModel, mapViewModel) {
@@ -50,7 +53,7 @@ internal fun DiscoveryTab(
         { searchViewModel.onAction(SearchAction.LocationDenied) },
         { searchViewModel.onAction(SearchAction.LocationPermanentlyDenied) })
     DiscoveryTabContent(state, host, roasters, analytics, callbacks, bottomClearance, focus,
-        searchViewModel::onAction, modifier, onSearchPresentation = { listActive, mapActive ->
+        searchViewModel::onAction, modifier, editorial = editorial, onSearchPresentation = { listActive, mapActive ->
             searchViewModel.onAction(SearchAction.PresentationChanged(listActive))
             mapViewModel.onAction(MapAction.PresentationChanged(mapActive))
         }) { presentation, onToggleExpand, mapModifier ->

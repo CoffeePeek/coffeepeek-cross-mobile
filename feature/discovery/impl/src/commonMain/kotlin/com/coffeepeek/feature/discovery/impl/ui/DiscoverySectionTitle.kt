@@ -24,25 +24,26 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.coffeePeekSecondaryAccent
 
 @Composable
-internal fun DiscoverySectionTitle(title: String, onShowAll: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DiscoverySectionTitle(title: String, onShowAll: () -> Unit, modifier: Modifier = Modifier,
+    actionLabel: String = stringResource(Res.string.discovery_show_all)) {
     if (LocalDensity.current.fontScale > 1.2f) {
         Column(modifier.fillMaxWidth()) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-            ShowAllAction(onShowAll, Modifier.align(Alignment.End))
+            ShowAllAction(onShowAll, actionLabel, Modifier.align(Alignment.End))
         }
         return
     }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-        ShowAllAction(onShowAll)
+        ShowAllAction(onShowAll, actionLabel)
     }
 }
 
 @Composable
-private fun ShowAllAction(onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ShowAllAction(onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
     val colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.coffeePeekSecondaryAccent)
     TextButton(onClick, modifier, colors = colors) {
-        Text(stringResource(Res.string.discovery_show_all))
+        Text(label)
         CoffeePeekIcon(CoffeePeekIcons.ChevronRight, null, Modifier.padding(start = CoffeePeekDimens.spacing1).size(16.dp))
     }
 }

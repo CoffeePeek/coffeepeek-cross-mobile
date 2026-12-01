@@ -1,0 +1,22 @@
+<resources>
+    <string name="discovery_editorial_title">Подборки CoffeePeek</string>
+    <string name="discovery_editorial_all">Все</string>
+    <string name="discovery_editorial_global">Все города</string>
+    <string name="discovery_editorial_only_global">Только общие</string>
+    <string name="discovery_editorial_from">От CoffeePeek</string>
+    <string name="discovery_editorial_share">Поделиться подборкой</string>
+    <string name="discovery_editorial_back">Назад</string>
+    <string name="discovery_editorial_loading">Загрузка подборок</string>
+    <string name="discovery_editorial_retry">Повторить</string>
+    <string name="discovery_editorial_error">Не удалось загрузить подборку</string>
+    <string name="discovery_editorial_unavailable">Подборка недоступна</string>
+    <string name="discovery_editorial_unavailable_message">Возможно, она была скрыта. Вернитесь к списку подборок.</string>
+    <string name="discovery_editorial_empty">Подборок пока нет</string>
+    <string name="discovery_editorial_empty_places">Пока нет доступных кофеен</string>
+    <string name="discovery_editorial_count">Кофеен: %1$d</string>
+    <string name="discovery_editorial_load_more">Показать ещё</string>
+    <string name="discovery_editorial_city">Город</string>
+    <string name="discovery_editorial_refresh">Обновить подборки</string>
+    <string name="discovery_editorial_favorite_error">Не удалось изменить избранное</string>
+    <string name="discovery_editorial_card_description">%1$s. Кофеен: %2$d. %3$s</string>
+</resources>

@@ -10,7 +10,7 @@ class AnalyticsSchemaTest {
     }
 
     @Test fun exactWireNamesAndNoArbitraryProperties() {
-        assertEquals(37, AnalyticsEvent.entries.size)
+        assertEquals(41, AnalyticsEvent.entries.size)
         assertEquals("catalog_search_failed", AnalyticsEvent.CATALOG_SEARCH_FAILED.wire)
         assertNull(AnalyticsSchema.validate(AnalyticsEvent.FAVORITE_CHANGED, mapOf("entity_type" to "coffee_shop", "is_favorite" to true, "shop_id" to "private")))
         assertNull(AnalyticsSchema.validate(AnalyticsEvent.FAVORITE_ATTEMPTED, mapOf("entity_type" to "coffee")))

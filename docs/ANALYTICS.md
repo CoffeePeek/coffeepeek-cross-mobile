@@ -218,3 +218,18 @@ iOS linkage подключается существующим KotlinMultiplatfor
 После изменения SDK сверяйте сгенерированное package, SwiftPM resolution и
 privacy resources через [iOS setup](IOS_SETUP.md); второй SDK в Swift не создаётся.
 Для релиза — [сведения для сторов](ANALYTICS_STORE_RELEASE.md).
+
+## Редакционные подборки
+
+Подборки используют существующие consent/session guards и один AnalyticsService.
+`editorial_collection_opened`, `editorial_catalog_opened`,
+`editorial_collection_shop_opened`, `editorial_collection_shared` принимают только
+явно разрешённые публичные slugs подборки/кофейни/города, GUID опубликованной
+ревизии, placement `feed|catalog|detail` и позицию от 1. Названия, заметки,
+поисковый текст, полные URL, персональные collection IDs и произвольные свойства
+отклоняются. Эти поля не расширяют контракты прежних событий.
+
+Exposure секции использует существующий geometry/foreground/overlay ledger
+(`editorial_collections`), а не факт Compose composition или запрос контекста.
+Новые page types — `editorial_collections` и `editorial_collection`, без аргументов
+маршрута. Гости по существующему продуктовому правилу не отправляют аналитику.

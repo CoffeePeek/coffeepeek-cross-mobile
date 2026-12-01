@@ -24,6 +24,7 @@ import com.coffeepeek.admin.ui.component.NativeReviewDateFormatter
 import com.coffeepeek.admin.ui.screen.checkins.CheckInShopPickerRenderer
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.feature.settings.api.LanguagePort
+import com.coffeepeek.feature.discovery.impl.editorial.EditorialPlacement
 import com.coffeepeek.feature.shop.api.ShopCheckInCreateEntry
 import com.coffeepeek.feature.shop.data.repository.createShopMenuGalleryRepository
 import kotlinx.coroutines.CoroutineScope
@@ -78,6 +79,8 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
     }
     private fun catalog(screen: Navigator.Screen): (() -> UIViewController)? = when (screen) {
         Navigator.Screen.FeedTab -> { { discovery() } }
+        is Navigator.Screen.EditorialCollections -> { { editorial(screen.citySlug, null) } }
+        is Navigator.Screen.EditorialCollection -> { { editorial(null, screen.slug) } }
         is Navigator.Screen.ShopDetail -> { { shop.controller(screen.shopId, screen.openCheckIn) } }
         is Navigator.Screen.RoasterDetail -> { { roasterController(roaster.detail(screen.roasterId)) } }
         is Navigator.Screen.CoffeeDetail -> { { iosCoffeeDetailContent(ui.makeCoffeeDetailController, ::languageTag, dependencies.get(), media)(screen.slug) } }
@@ -123,8 +126,13 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
     }
     private fun discovery(): UIViewController = IosDiscoveryRouteControllers.controller(IosDiscoveryRoute(language, { expanded ->
         IosNativeDiscoveryOwner(dependencies.get(), dependencies.get(), language, media, dependencies.get(),
-            dependencies.get(), dependencies.get(), reselections, expanded).source
+            dependencies.get(), dependencies.get(), reselections, expanded, dependencies.get(), dependencies.get()).source
     }, mapExpanded))
+    private fun editorial(citySlug: String?, slug: String?): UIViewController =
+        IosEditorialCollectionsControllers.controller(IosEditorialCollections(
+            dependencies.get<NativeEditorialCollectionsSessionFactory>().create(
+                if (slug == null) EditorialPlacement.Catalog else EditorialPlacement.Detail, slug),
+            language, dependencies.get(), media, citySlug, ::routeEditorialEvent, Navigator::popBack))
     private fun community() = IosNativeCommunityFactory(dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(),
         dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(), language, dependencies.get(), dependencies.get(), dependencies.get())
     private fun shop() = IosNativeShopDetailFactory(dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(),

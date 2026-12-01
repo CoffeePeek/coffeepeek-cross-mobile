@@ -35,6 +35,7 @@ internal fun analyticsPage(route: String?): String = when (route?.substringBefor
     "CreateCheckIn", "ShopCheckInEditor", "ShopCheckInEditorFromPicker" -> "check_in_create"
     "EditHomeCheckIn" -> "check_in_edit"
     "HomeCheckInDetail" -> "my_check_ins"
+    "EditorialCollections", "EditorialCollection" -> editorialAnalyticsPage(route)
     "EditProfile", "DeleteAccountPending", "Favorites" -> "profile"
     "MyContributions", "ShopChangeRequestDetail" -> "contributions"
     "MyBusiness" -> "business_ownership"
@@ -158,3 +159,6 @@ internal fun AnalyticsOcclusion() {
         onDispose { Analytics.service?.overlay(id, false) }
     }
 }
+
+private fun editorialAnalyticsPage(route: String?): String =
+    if (route?.substringBefore('?')?.substringBefore('/')?.substringAfterLast('.') == "EditorialCollection") "editorial_collection" else "editorial_collections"
