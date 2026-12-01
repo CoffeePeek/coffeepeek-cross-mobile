@@ -260,3 +260,16 @@ error and passes after this correction; the actual source parses. Log:
 `/tmp/coffeepeek-shelf-animation-color-probe.log`. This remains a compiler probe,
 not an SDK/UI test. Fresh public Actions reads are used for subsequent status
 checks after polling returned state older than the failure's logged timestamp.
+
+TestFlight 122 (`46695404176`, build 3525) successfully archived the complete
+SwiftUI/Kotlin app and passed archive configuration/signature checks. Apple then
+rejected upload because approved version 2.0.1 is closed to new submissions.
+Advance the shared marketing version to 2.0.2; Android and iOS continue to read
+the same source of truth, without changing server version policy or main.
+Verification: all 5 release-versioning contracts pass; Direct Debug assembly and
+packaged DEX checks pass, and merged manifest reports `2.0.2-debug`. Log:
+`/tmp/coffeepeek-editorial-release-202-version-build.log`. The local dirty-source
+verification used commit 0239d65e + the version edit (build code 3525); the next
+committed TestFlight upload gets its own incremented build number. Manual device
+review remains unperformed. Missing third-party MapLibre/ONNX dSYMs were upload
+warnings, separate from Apple's blocking version-train rejection.
