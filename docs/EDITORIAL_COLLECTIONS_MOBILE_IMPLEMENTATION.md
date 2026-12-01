@@ -113,3 +113,40 @@ Earlier failure logs stay outside tracked sources under `/tmp/coffeepeek-editori
 
 Backend main `f7fde7f7` CI/CD and admin main `9166bcf3` validation both finished
 successfully. Mobile remains local; it has not been pushed.
+
+## Collection card and hero revision — 2026-12-01
+
+The shared design-system `CoffeePeekCollectionCard` now renders personal-profile,
+library, editorial feed/catalog cards and the editorial detail hero. Feature
+wrappers supply localized text and image slots. The registered native Swift
+collection component is reused by the same native surfaces; no Xcode project
+registration or new dependency is required.
+
+Title, city/global scope and count sit on the image over a contrast gradient.
+The editorial detail body retains its description; the repeated title, geography,
+byline and count have been removed from below the cover. The photo reaches the
+top edge, has rounded bottom corners, and owns status/cutout-safe back/share
+controls. Loading, error and unavailable states retain an accessible back action;
+refresh disables sharing. Catalog insets and personal collection actions retain
+their existing contracts. Root navigation includes only editorial detail among
+routes whose photos render below the status bar.
+
+Verification in the primary Android Studio checkout:
+- `:core:design-system:testDebugUnitTest`: 84 tests / 23 suites, zero failures/skips.
+- `:feature:collections:impl:testDebugUnitTest`: 110 / 7, zero failures/skips.
+- `:feature:discovery:impl:testDebugUnitTest`: 226 / 26, zero failures/skips.
+- Total: 420 existing non-UI tests; no new UI/instrumentation/screenshot tests.
+- `:composeApp:assembleDirectSandbox`, packaged runtime DEX and isolation checks,
+  and `verifyFunctionBodyLimits`: pass, no baseline extension.
+- Changed Swift sources: `swiftc -frontend -parse` passes; native registration
+  and lifetime contracts: 6/6 pass with Swift/Clang cache under `/tmp`.
+- Paired light/dark and large-font previews are provided; they were compiled,
+  not visually rendered. Android Studio MCP is unavailable. No app installation,
+  Build Variant change, account mutation or live request was made for this revision.
+- Full Xcode/UIKit typecheck/link and manual device review of image contrast,
+  status/cutout placement, large text, light/dark, scrolling/back and sharing
+  remain gates; the Linux Swift parse does not certify those behaviors.
+
+Logs: `/tmp/coffeepeek-editorial-card-ui-build.log` and
+`/tmp/coffeepeek-editorial-card-ios-contracts.log`. The earlier verification
+record remains intact above. Mobile changes remain local until a requested push.

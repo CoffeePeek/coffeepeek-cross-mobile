@@ -536,7 +536,7 @@ private struct CollectionsWorkspaceHost: View {
     }
 
     private func collectionCard(_ item: IosCollectionsWorkspaceList) -> some View {
-        CollectionSummaryCard(title: item.title, countText: strings.count(item.count)) {
+        CoffeePeekCollectionCard(title: item.title, subtitle: strings.count(item.count)) {
             WorkspaceCover(workspace: model.workspace, id: item.id, version: state.accountVersion).id(item.imageKey)
         }
     }
@@ -546,7 +546,7 @@ private struct CollectionsWorkspaceHost: View {
             Text(state.title).font(.title2)
             LazyVGrid(columns: collectionColumns, spacing: 16) {
                 Button { model.workspace.openCollection(id: id) } label: {
-                    CollectionSummaryCard(title: state.title, countText: strings.count(Int32(state.places.count))) {
+                    CoffeePeekCollectionCard(title: state.title, subtitle: strings.count(Int32(state.places.count))) {
                         WorkspaceCover(workspace: model.workspace, id: id, version: state.accountVersion).id(state.coverKey)
                     }
                 }.buttonStyle(.plain)

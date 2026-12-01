@@ -565,7 +565,7 @@ private fun RootNavHost(
         }
 
         val shopPhotoUnderStatusBar = currentEntry?.destination?.let {
-            it.hasRoute<Screen.ShopDetail>() || it.hasRoute<Screen.RoasterDetail>()
+            it.isPhotoHeaderDestination()
         } == true
         val authUnderSystemBars = currentEntry?.destination?.let {
             it.hasRoute<Screen.Auth>() || it.hasRoute<Screen.Register>() || it.hasRoute<Screen.ShopCheckInSignIn>()
@@ -700,6 +700,9 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
             }
         }
     }
+
+    private fun androidx.navigation.NavDestination.isPhotoHeaderDestination(): Boolean =
+        hasRoute<Screen.ShopDetail>() || hasRoute<Screen.RoasterDetail>() || hasRoute<Screen.EditorialCollection>()
 
     private fun androidx.navigation.NavGraphBuilder.collectionRoutes() {
         composable<Screen.CollectionsComposer> { CollectionsComposerDestination() }

@@ -320,7 +320,10 @@ private struct EditorialCollectionsHost: View {
     let visibility: CoffeePeekNativeControllerVisibility
     @Environment(\.scenePhase) private var scenePhase
     var body: some View {
-        EditorialCollectionsNativeScreen(state: model.state, actions: model.actions)
+        GeometryReader { geometry in
+            EditorialCollectionsNativeScreen(state: model.state, actions: model.actions, topInset: geometry.safeAreaInsets.top)
+                .ignoresSafeArea(.container, edges: model.state.detailMode ? .top : [])
+        }
             .onAppear {
                 model.observe()
                 visibility.setForeground(scenePhase == .active)

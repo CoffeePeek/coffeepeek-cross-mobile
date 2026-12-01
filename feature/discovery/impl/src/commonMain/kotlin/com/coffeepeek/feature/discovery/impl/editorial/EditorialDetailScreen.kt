@@ -28,38 +28,30 @@ internal fun EditorialDetailScreenContent(
     onAction: (EditorialAction) -> Unit, modifier: Modifier = Modifier,
 ) {
     val list = rememberLazyListState()
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        CoffeePeekTopBar(stringResource(Res.string.discovery_editorial_title),
-            stringResource(Res.string.discovery_editorial_back), onBack = onBack,
-            actions = { EditorialShareAction(state.detail != null && !state.isRefreshing, onAction) })
-        Box(Modifier.weight(1f)) {
-            CoffeePeekPullToRefresh(list, state.isRefreshing, { onAction(EditorialAction.Refresh) },
-                stringResource(Res.string.discovery_editorial_refresh), stringResource(Res.string.discovery_editorial_loading)) { scroll ->
-                EditorialDetailList(state, host, onAction, list, scroll)
-            }
-            FavoriteFailureFeedback(state.favoriteFailure?.hashCode()?.toLong(),
-                { onAction(EditorialAction.DismissFavoriteFailure) }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        CoffeePeekPullToRefresh(list, state.isRefreshing, { onAction(EditorialAction.Refresh) },
+            stringResource(Res.string.discovery_editorial_refresh), stringResource(Res.string.discovery_editorial_loading)) { scroll ->
+            EditorialDetailList(state, host, onBack, onAction, list, scroll)
         }
-    }
-}
-
-@Composable
-private fun EditorialShareAction(enabled: Boolean, onAction: (EditorialAction) -> Unit) {
-    CoffeePeekIconButton({ onAction(EditorialAction.Share) }, enabled = enabled,
-        contentDescription = stringResource(Res.string.discovery_editorial_share)) {
-        CoffeePeekIcon(CoffeePeekIcons.Share, null, Modifier.size(24.dp))
+        if (state.detail == null) EditorialDetailTopActions(onBack, {}, false, showShare = false)
+        FavoriteFailureFeedback(state.favoriteFailure?.hashCode()?.toLong(),
+            { onAction(EditorialAction.DismissFavoriteFailure) }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
 }
 
 @Composable
 private fun EditorialDetailList(
-    state: EditorialState, host: DiscoveryHost, onAction: (EditorialAction) -> Unit,
+    state: EditorialState, host: DiscoveryHost, onBack: () -> Unit, onAction: (EditorialAction) -> Unit,
     list: LazyListState, modifier: Modifier,
 ) {
     LazyColumn(state = list, modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
-        item("status") { EditorialDetailStatus(state, onAction) }
-        state.detail?.let { detail -> item("header") { EditorialDetailHeader(detail.summary) } }
+        if (state.detail == null) item("status") {
+            Box(Modifier.statusBarsPadding().padding(top = 72.dp)) { EditorialDetailStatus(state, onAction) }
+        }
+        state.detail?.let { detail -> item("header") {
+            EditorialDetailHeader(detail.summary, onBack, { onAction(EditorialAction.Share) }, !state.isRefreshing)
+        } }
         items(state.places, key = { it.shop.id }) { place ->
             EditorialPlaceCard(place, state, host, onAction, Modifier.padding(horizontal = CoffeePeekDimens.spacing4))
         }

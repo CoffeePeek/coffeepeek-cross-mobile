@@ -19,4 +19,5 @@
     <string name="discovery_editorial_refresh">Абнавіць падборкі</string>
     <string name="discovery_editorial_favorite_error">Не атрымалася змяніць абранае</string>
     <string name="discovery_editorial_card_description">%1$s. Кавярняў: %2$d. %3$s</string>
+    <string name="discovery_editorial_location_count">%1$s · %2$s</string>
 </resources>

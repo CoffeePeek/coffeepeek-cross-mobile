@@ -30,28 +30,43 @@ struct CollectionEditorContent<Cover: View>: View {
     }
 }
 
-struct CollectionSummaryCard<Cover: View>: View {
+/// The same cover/caption treatment for personal and editorial collections, including their hero.
+struct CoffeePeekCollectionCard<Cover: View>: View {
     let title: String
-    let countText: String
+    let subtitle: String
+    var aspectRatio: CGFloat = 1
+    var prominent = false
+    var bottomCornersOnly = false
     @ViewBuilder let cover: () -> Cover
+    @ScaledMetric(relativeTo: .body) private var minimumHeight: CGFloat = 128
+    @ScaledMetric(relativeTo: .body) private var heroMinimumHeight: CGFloat = 280
 
     var body: some View {
-        Color.clear.aspectRatio(1, contentMode: .fit)
+        Color.clear.aspectRatio(aspectRatio, contentMode: .fit)
+            .frame(minHeight: prominent ? heroMinimumHeight : minimumHeight)
             .overlay {
                 GeometryReader { geometry in
                     ZStack(alignment: .bottomLeading) {
-                        cover().frame(width: geometry.size.width, height: geometry.size.height).clipped()
-                        LinearGradient(stops: [.init(color: .clear, location: 0.3),
-                            .init(color: .black.opacity(0.85), location: 1)], startPoint: .top, endPoint: .bottom)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(title).font(.headline).lineLimit(2)
-                            Text(countText).font(.caption)
-                        }.foregroundStyle(.white).padding(12)
+                        cover().frame(width: geometry.size.width, height: geometry.size.height).clipped().accessibilityHidden(true)
+                        LinearGradient(stops: [.init(color: .black.opacity(0.16), location: 0),
+                            .init(color: .clear, location: 0.3), .init(color: .black.opacity(0.88), location: 1)],
+                            startPoint: .top, endPoint: .bottom).allowsHitTesting(false)
+                        caption
                     }
                 }
             }
-            .clipped().clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: bottomCornersOnly ? 0 : 16,
+                bottomLeadingRadius: prominent ? 24 : 16, bottomTrailingRadius: prominent ? 24 : 16,
+                topTrailingRadius: bottomCornersOnly ? 0 : 16))
             .accessibilityElement(children: .combine)
+    }
+
+    private var caption: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(CoffeePeekNativeStyle.font(prominent ? 28 : 16, weight: "SemiBold", relativeTo: prominent ? .title : .headline))
+                .lineLimit(prominent ? 3 : 2).accessibilityAddTraits(prominent ? .isHeader : [])
+            Text(subtitle).font(CoffeePeekNativeStyle.font(prominent ? 16 : 13)).lineLimit(2).foregroundStyle(.white.opacity(0.9))
+        }.foregroundStyle(.white).padding(prominent ? 20 : 12).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -66,8 +81,8 @@ private func collectionContentSample() -> some View {
                 }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 16), count: 2), spacing: 16) {
                 ForEach(0..<5) { index in
-                    CollectionSummaryCard(title: index == 0 ? "Кофейные выходные с друзьями" : "Коллекция \(index + 1)",
-                        countText: CollectionsWorkspaceStrings(languageTag: "ru").count(7)) { CoffeePeekPhotoPlaceholder() }
+                    CoffeePeekCollectionCard(title: index == 0 ? "Кофейные выходные с друзьями" : "Коллекция \(index + 1)",
+                        subtitle: CollectionsWorkspaceStrings(languageTag: "ru").count(7)) { CoffeePeekPhotoPlaceholder() }
                 }
             }
         }.padding(16)

@@ -930,18 +930,9 @@ private struct EditorialCollectionCard: View {
     var action = "collection"
     var body: some View {
         Button { actions.call(action, item.slug) } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            CoffeePeekCollectionCard(title: item.title, subtitle: "\(item.geography) · \(item.count)") {
                 CoffeePeekCardImage(url: item.coverUrl, symbol: nil, loadImage: actions.image)
-                    .aspectRatio(1.5, contentMode: .fit).clipped().accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.title).font(CoffeePeekNativeStyle.font(16, weight: "SemiBold", relativeTo: .headline))
-                        .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                    Text(item.count).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
-                    Text(item.geography).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
-                }.padding(12)
-            }.background(CoffeePeekNativeStyle.surface).clipShape(RoundedRectangle(cornerRadius: 20))
-                .overlay { RoundedRectangle(cornerRadius: 20).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
-                .contentShape(RoundedRectangle(cornerRadius: 20))
+            }
         }.buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel(item.accessibility)
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
     }
@@ -984,11 +975,12 @@ private struct EditorialCardsLayout: Layout {
 struct EditorialCollectionsNativeScreen: View {
     let state: IosEditorialCollectionsState
     let actions: DiscoveryNativeActions
+    var topInset: CGFloat = 0
     @State private var viewport: CGRect = .zero
     @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 154
     var body: some View {
         VStack(spacing: 0) {
-            header
+            if !state.detailMode { header }
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if state.unavailable { unavailable }
@@ -997,10 +989,13 @@ struct EditorialCollectionsNativeScreen: View {
                     else { catalog }
                     if state.failed { failure }
                     if state.canLoadMore || state.loadMoreFailed { pagination }
-                }.padding(16).frame(maxWidth: 760).frame(maxWidth: .infinity)
+                }.padding(.horizontal, state.detailMode ? 0 : 16)
+                    .padding(.top, state.detailMode ? 0 : 16).padding(.bottom, 16)
+                    .frame(maxWidth: state.detailMode ? .infinity : 760).frame(maxWidth: .infinity)
             }.coffeePeekRefreshable(isRefreshing: state.refreshing, label: text("refresh")) { actions.call("refresh") }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { viewport = $0 }
         }
+        .overlay(alignment: .top) { if state.detailMode && state.detail == nil { photoToolbar } }
         .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
         .accessibilityAction(.escape) { actions.call("back") }
@@ -1053,16 +1048,14 @@ struct EditorialCollectionsNativeScreen: View {
     }
     @ViewBuilder private var detail: some View {
         if let item = state.detail {
-            CoffeePeekCardImage(url: item.coverUrl, symbol: nil, loadImage: actions.image)
-                .aspectRatio(1.5, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 24)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 10) {
-                Text(item.title).font(CoffeePeekNativeStyle.font(28, weight: "Bold", relativeTo: .title))
-                Text(text("from")).font(CoffeePeekNativeStyle.font(14, weight: "SemiBold")).foregroundStyle(CoffeePeekNativeStyle.accent)
-                Text(item.geography).foregroundStyle(CoffeePeekNativeStyle.secondary)
-                if let description = item.descriptionText, !description.isEmpty { Text(description).fixedSize(horizontal: false, vertical: true) }
-                Text(item.count).foregroundStyle(CoffeePeekNativeStyle.secondary)
-                if state.refreshing { ProgressView().accessibilityLabel(text("refresh")) }
+            CoffeePeekCollectionCard(title: item.title, subtitle: "\(item.geography) · \(item.count)",
+                aspectRatio: 1.5, prominent: true, bottomCornersOnly: true) {
+                CoffeePeekCardImage(url: item.coverUrl, symbol: nil, loadImage: actions.image)
+            }.overlay(alignment: .top) { photoToolbar }
+            if let description = item.descriptionText, !description.isEmpty {
+                Text(description).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 16)
             }
+            if state.refreshing { ProgressView().accessibilityLabel(text("refresh")) }
             if state.places.isEmpty && !state.failed { message(text("empty-places"), symbol: "cup.and.saucer") }
             LazyVStack(spacing: 16) {
                 ForEach(state.places, id: \.shop.id) { place in
@@ -1073,8 +1066,22 @@ struct EditorialCollectionsNativeScreen: View {
                         if let note = place.note, !note.isEmpty { Text(note).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
                     }
                 }
-            }.disabled(state.refreshing)
+            }.padding(.horizontal, 16).disabled(state.refreshing)
         }
+    }
+    private var photoToolbar: some View {
+        HStack {
+            photoAction("chevron.left", label: text("back"), action: "back")
+            Spacer(minLength: 0)
+            if state.detail != nil && !state.unavailable {
+                photoAction("square.and.arrow.up", label: text("share"), action: "share").disabled(state.refreshing)
+            }
+        }.padding(.horizontal, 12).padding(.top, topInset + 8)
+    }
+    private func photoAction(_ symbol: String, label: String, action: String) -> some View {
+        Button { actions.call(action) } label: {
+            Image(systemName: symbol).font(.system(size: 20)).frame(width: 48, height: 48).contentShape(Circle())
+        }.buttonStyle(.plain).shopDetailGlassCircle().accessibilityLabel(label)
     }
     private var unavailable: some View {
         VStack(spacing: 16) {
@@ -1145,4 +1152,13 @@ private struct EditorialCatalogExposure: ViewModifier {
         let shown = area > 0 && !intersection.isNull && intersection.width * intersection.height / area >= 0.1
         actions.visible("editorial-catalog", shown)
     }
+}
+
+#Preview("Editorial hero narrow large light") {
+    EditorialCollectionsNativeScreen(state: editorialPreviewState(detail: true), actions: DiscoveryNativeActions(), topInset: 44)
+        .frame(width: 320).environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.light)
+}
+#Preview("Editorial hero narrow large dark") {
+    EditorialCollectionsNativeScreen(state: editorialPreviewState(detail: true), actions: DiscoveryNativeActions(), topInset: 44)
+        .frame(width: 320).environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.dark)
 }
