@@ -65,7 +65,8 @@ interface DiscoveryTabEntry {
         onFocusConsumed: () -> Unit,
         /** Transient taps on the already selected Search tab; ordinary tab changes must not emit. */
         reselections: kotlinx.coroutines.flow.Flow<Unit>,
-        onContinueCheckIn: (() -> Unit)? = null,
-        onOpenEditorialCollection: (String) -> Unit = {},
+        // Keep callbacks explicit: abstract composable defaults trigger Native linkage bug KT-82808.
+        onContinueCheckIn: (() -> Unit)?,
+        onOpenEditorialCollection: (String) -> Unit,
     )
 }

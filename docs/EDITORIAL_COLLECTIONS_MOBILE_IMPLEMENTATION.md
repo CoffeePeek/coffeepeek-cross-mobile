@@ -219,3 +219,17 @@ The broader `composeApp:compileCommonMainKotlinMetadata` attempt first failed in
 generated Room constructor expect/actual metadata (`core:database`), before these
 feature tasks; that unrelated aggregate-task limitation remains unmodified.
 Original failed log: `/tmp/coffeepeek-editorial-release-common-preview-fix.log`.
+
+TestFlight 119 (`46670923419`, build 3522) compiled the sources but stopped at
+`linkReleaseFrameworkIosArm64`: `DiscoveryTabEntryImpl` was reported as missing
+its abstract `Content` implementation. Both source signatures match. This matches
+the Compose compiler default-argument linkage defect documented by JetBrains in
+[KT-82808](https://youtrack.jetbrains.com/issue/KT-82808) and the iOS report
+[CMP-9841](https://youtrack.jetbrains.com/issue/CMP-9841).
+Applied the documented workaround only to this failing entry: remove the two
+abstract callback defaults. Its production caller already supplies both values.
+No cache suppression, compiler upgrade, UI change or partial-linkage guard change.
+Local verification: Discovery API common metadata, Discovery presentation tests,
+root Discovery DI tests, Direct Debug assembly/runtime DEX and function limits pass.
+Log: `/tmp/coffeepeek-editorial-release-linkage-fix.log`. Native release linkage
+and upload still require the next TestFlight CI attempt; no device/UI tests ran.
