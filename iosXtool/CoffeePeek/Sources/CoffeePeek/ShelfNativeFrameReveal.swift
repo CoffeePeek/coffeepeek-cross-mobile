@@ -23,12 +23,12 @@ private nonisolated struct ShelfNativeFrameContour: View, Animatable {
         set { progress = newValue }
     }
 
-    var body: some View {
-        Canvas { context, size in
+    @MainActor var body: some View {
+        let color = CoffeePeekNativeStyle.accent
+        return Canvas { context, size in
             guard frame.count == 4, frame.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) else { return }
             let point = { (x: CGFloat, y: CGFloat) in mappedPoint(x, y, size: size) }
             let outline = ShelfNativePackOutline().path(mappedBy: point)
-            let color = CoffeePeekNativeStyle.accent
             var outside = Path(CGRect(origin: .zero, size: size))
             outside.addPath(outline)
             context.fill(outside, with: .color(.black.opacity(0.45 * Double(progress))), style: FillStyle(eoFill: true))

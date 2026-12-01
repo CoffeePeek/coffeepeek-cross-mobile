@@ -248,3 +248,15 @@ type under strict concurrency/warnings-as-errors; the changed source parses.
 This is not a SwiftUI/UIKit typecheck or UI test. Probe log:
 `/tmp/coffeepeek-shelf-animation-isolation-probe.log`. Full archive/upload/Apple
 processing remain the next CI gates; no Android code changed in this correction.
+
+TestFlight 121 (`46685175367`, build 3524) passed the conformance correction but
+found an actor-isolated theme color read inside Canvas's nonisolated renderer.
+The first Swift correction was incomplete: mark the view body explicitly
+MainActor and capture the immutable accent value before constructing Canvas.
+The geometry/interpolation value remains nonisolated, with no unchecked
+conformance or suppressed concurrency checks. A stricter portable Swift 6 probe
+with an actor-isolated style and Sendable renderer reproduces the original color
+error and passes after this correction; the actual source parses. Log:
+`/tmp/coffeepeek-shelf-animation-color-probe.log`. This remains a compiler probe,
+not an SDK/UI test. Fresh public Actions reads are used for subsequent status
+checks after polling returned state older than the failure's logged timestamp.
