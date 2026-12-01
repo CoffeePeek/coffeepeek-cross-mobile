@@ -41,7 +41,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.coffeePeekSecondaryAccent
 import com.coffeepeek.core.designsystem.theme.coffeePeekStatusForeground
-import androidx.compose.ui.tooling.preview.Preview
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 private const val MAX_LOGOS = 3
 private val LogoSize = 36.dp

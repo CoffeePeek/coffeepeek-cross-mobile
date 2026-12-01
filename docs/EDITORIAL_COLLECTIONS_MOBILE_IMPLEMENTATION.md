@@ -191,3 +191,20 @@ Logs: `/tmp/coffeepeek-editorial-inline-build.log`,
 The ordinary shop Discovery refresh behavior is preserved; editorial surfaces no
 longer forward or expose that gesture. Foreground/retry/revision invalidation
 remain shared session behavior. No push was made.
+
+## Develop / TestFlight publication — 2026-12-01
+
+Published the three mobile commits to develop through the connected GitHub
+provider after local HTTPS authentication failed. Published head `0f2d58a7`
+has exactly the same tree (`c37089cd8baffae86fff48b752a0abdeae5a3e6a`) as
+the verified local `00a2a5b41`; both active checkouts now follow published history.
+Unrelated staged deletions and local documentation edits were preserved.
+
+Android CI run `46667972980` initially failed in design-system common metadata:
+ShopCard and BrewIcons used an Android-only Preview import. The scoped correction
+uses the multiplatform Preview annotation already supplied by this module.
+Verification on 2026-12-01: design-system common metadata compilation, Direct Debug
+assembly and packaged DEX runtime checks pass; function limits report 122 recorded,
+0 new violations. No installation, app launch, automated UI test or device check.
+Log: `/tmp/coffeepeek-editorial-release-preview-fix.log`. The earlier failed CI
+result is retained above; iOS archive/upload/Apple processing are separate CI gates.
