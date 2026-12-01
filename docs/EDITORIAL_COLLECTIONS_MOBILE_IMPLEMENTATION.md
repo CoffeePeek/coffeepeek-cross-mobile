@@ -208,3 +208,14 @@ assembly and packaged DEX runtime checks pass; function limits report 122 record
 0 new violations. No installation, app launch, automated UI test or device check.
 Log: `/tmp/coffeepeek-editorial-release-preview-fix.log`. The earlier failed CI
 result is retained above; iOS archive/upload/Apple processing are separate CI gates.
+
+TestFlight run `46668476891` also failed on those same design-system imports.
+A subsequent source audit found the same unsupported import in four existing
+Shelf/Contributions common UI files; these are corrected without changing UI bodies.
+Their individual common metadata tasks, Direct Debug assembly, packaged DEX checks
+and function limits all pass (0 new violations), recorded in
+`/tmp/coffeepeek-editorial-release-feature-preview-fix.log`.
+The broader `composeApp:compileCommonMainKotlinMetadata` attempt first failed in
+generated Room constructor expect/actual metadata (`core:database`), before these
+feature tasks; that unrelated aggregate-task limitation remains unmodified.
+Original failed log: `/tmp/coffeepeek-editorial-release-common-preview-fix.log`.
