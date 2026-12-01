@@ -14,7 +14,8 @@ struct ShelfNativeFrameReveal: View {
     }
 }
 
-private struct ShelfNativeFrameContour: View, Animatable {
+// Interpolation mutates only this value's geometry; View.body keeps its MainActor requirement.
+private nonisolated struct ShelfNativeFrameContour: View, Animatable {
     var frame: [CGPoint]
     var progress: CGFloat
     var animatableData: CGFloat {

@@ -233,3 +233,18 @@ Local verification: Discovery API common metadata, Discovery presentation tests,
 root Discovery DI tests, Direct Debug assembly/runtime DEX and function limits pass.
 Log: `/tmp/coffeepeek-editorial-release-linkage-fix.log`. Native release linkage
 and upload still require the next TestFlight CI attempt; no device/UI tests ran.
+
+TestFlight 120 (`46678532108`, build 3523) passed Kotlin/Native release linkage,
+then Swift rejected the existing `ShelfNativeFrameContour: View, Animatable`
+conformance because View-inferred MainActor isolation crossed Animatable's
+nonisolated interpolation requirement. Make this geometry-only value type
+explicitly `nonisolated`; its View.body requirement remains MainActor-isolated.
+No animation/drawing/state logic or Xcode registration is changed, and concurrency
+checks remain enabled. This follows the nonisolated conformance option in the
+[Swift isolation diagnostics](https://docs.swift.org/latest/documentation/diagnostics/conformance-isolation/).
+Verification on 2026-12-01: an external portable Swift 6 protocol/isolation probe
+reproduces the original conformance error and passes with the corrected value
+type under strict concurrency/warnings-as-errors; the changed source parses.
+This is not a SwiftUI/UIKit typecheck or UI test. Probe log:
+`/tmp/coffeepeek-shelf-animation-isolation-probe.log`. Full archive/upload/Apple
+processing remain the next CI gates; no Android code changed in this correction.
