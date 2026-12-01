@@ -27,9 +27,9 @@ class EditorialViewModelTest {
     }
 
     private fun TestScope.start(placement: EditorialPlacement = EditorialPlacement.Detail, analytics: EditorialCollectionsAnalytics? = null,
-        personal: DiscoveryFavorites = favorites) {
-        model = if (analytics == null) EditorialViewModel(repository, personal, account, placement, "filter")
-        else EditorialViewModel(repository, personal, account, placement, "filter", analytics)
+        personal: DiscoveryFavorites = favorites, cities: List<CityEntry> = emptyList()) {
+        model = if (analytics == null) EditorialViewModel(repository, personal, account, placement, "filter", cities = { Result.success(cities) })
+        else EditorialViewModel(repository, personal, account, placement, "filter", analytics, cities = { Result.success(cities) })
         store.put("editorial", model)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.events.collect { events += it } }
         act(EditorialAction.Context("minsk", "ru", true))
@@ -49,6 +49,13 @@ class EditorialViewModelTest {
         assertTrue(repository.detailRequests.isEmpty())
     }
 
+    @Test fun unchangedLandingPresentationDoesNotRefreshEditorialData() = runTest(dispatcher) {
+        start(EditorialPlacement.Feed)
+        act(EditorialAction.Context("minsk", "ru", true))
+        act(EditorialAction.Context("minsk", "ru", true))
+        assertEquals(1, repository.listRequests.size)
+    }
+
     @Test fun latePreviousCityCannotReplaceTheCurrentCity() = runTest(dispatcher) {
         val reply = CompletableDeferred<Result<EditorialPage<EditorialCollectionSummary>>>()
         repository.list = { request ->
@@ -63,13 +70,32 @@ class EditorialViewModelTest {
         assertEquals("be", repository.listRequests.last().locale)
     }
 
-    @Test fun globalToggleRequestsOnlyGlobalAndDiscardsOldCursor() = runTest(dispatcher) {
+    @Test fun citySelectionReloadsFirstPageAndDiscardsPreviousCursor() = runTest(dispatcher) {
         repository.list = { Result.success(EditorialPage(listOf(summary()), "cursor")) }
-        start(EditorialPlacement.Catalog)
-        act(EditorialAction.GlobalOnly(true))
-        assertNull(repository.listRequests.last().city)
+        start(EditorialPlacement.Catalog, cities = listOf(CityEntry("minsk", "Минск"), CityEntry("brest", "Брест")))
+        act(EditorialAction.SelectCity("brest"))
+        assertEquals("brest", repository.listRequests.last().city)
         assertNull(repository.listRequests.last().cursor)
         assertEquals(20, repository.listRequests.last().limit)
+    }
+
+    @Test fun noCityRequestsThePublicGlobalCatalogWithoutAnExtraScopeToggle() = runTest(dispatcher) {
+        start(EditorialPlacement.Catalog)
+        act(EditorialAction.SelectCity(null))
+        assertNull(repository.listRequests.last().city)
+        assertNull(model.state.value.citySlug)
+    }
+
+    @Test fun inactiveCatalogDoesNotLoadUntilItBecomesVisibleAgain() = runTest(dispatcher) {
+        start(EditorialPlacement.Catalog)
+        act(EditorialAction.Context("minsk", "ru", false))
+        val count = repository.listRequests.size
+        act(EditorialAction.Refresh)
+        act(EditorialAction.LoadMore)
+        assertEquals(count, repository.listRequests.size)
+        act(EditorialAction.Context("minsk", "ru", true))
+        assertEquals(count + 1, repository.listRequests.size)
+        assertNull(repository.listRequests.last().cursor)
     }
 
     @Test fun hiddenSessionRejectsLateResponsesAndOpenActions() = runTest(dispatcher) {

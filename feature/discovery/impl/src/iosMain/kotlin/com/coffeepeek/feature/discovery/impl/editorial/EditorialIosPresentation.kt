@@ -5,7 +5,7 @@ import com.coffeepeek.feature.discovery.impl.ui.DiscoveryIosShop
 /** Localized rendering values. The shared session remains the sole owner of editorial state. */
 data class EditorialIosPresentation(
     val detailMode: Boolean = false, val active: Boolean = false, val citySlug: String? = null,
-    val onlyGlobal: Boolean = false, val collections: List<EditorialIosCollection> = emptyList(),
+    val collections: List<EditorialIosCollection> = emptyList(),
     val detail: EditorialIosCollection? = null, val places: List<EditorialIosPlace> = emptyList(),
     val cities: List<EditorialIosCity> = emptyList(), val loading: Boolean = true,
     val refreshing: Boolean = false, val loadingMore: Boolean = false, val canLoadMore: Boolean = false,

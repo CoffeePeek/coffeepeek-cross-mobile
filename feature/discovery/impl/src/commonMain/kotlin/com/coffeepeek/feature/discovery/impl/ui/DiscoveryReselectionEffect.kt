@@ -29,6 +29,7 @@ internal fun DiscoveryReselectionEffect(
                 focus.clearFocus(force = true)
                 keyboard?.hide()
                 ui.showRoasters = false
+                ui.closeEditorial()
                 ui.mapExpanded = false
                 action(SearchAction.CloseFilters)
                 action(SearchAction.DismissLocationFailure)

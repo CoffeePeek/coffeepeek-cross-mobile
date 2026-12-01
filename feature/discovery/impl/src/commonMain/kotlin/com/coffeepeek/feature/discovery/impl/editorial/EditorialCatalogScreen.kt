@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.*
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
@@ -22,7 +23,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun EditorialCatalogScreenContent(
     state: EditorialState, host: EditorialCollectionsHost, onBack: () -> Unit,
-    onAction: (EditorialAction) -> Unit, modifier: Modifier = Modifier,
+    onAction: (EditorialAction) -> Unit, modifier: Modifier = Modifier, bottomClearance: Dp = 0.dp,
 ) {
     val list = rememberLazyListState()
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -30,10 +31,7 @@ internal fun EditorialCatalogScreenContent(
             stringResource(Res.string.discovery_editorial_back), onBack = onBack)
         BoxWithConstraints(Modifier.weight(1f)) {
             val columns = editorialColumnCount(maxWidth - 32.dp, LocalDensity.current.fontScale)
-            CoffeePeekPullToRefresh(list, state.isRefreshing, { onAction(EditorialAction.Refresh) },
-                stringResource(Res.string.discovery_editorial_refresh), stringResource(Res.string.discovery_editorial_loading)) { scroll ->
-                EditorialCatalogList(state, host, onAction, list, columns, scroll)
-            }
+            EditorialCatalogList(state, host, onAction, list, columns, Modifier, bottomClearance)
         }
     }
 }
@@ -41,9 +39,9 @@ internal fun EditorialCatalogScreenContent(
 @Composable
 private fun EditorialCatalogList(
     state: EditorialState, host: EditorialCollectionsHost, onAction: (EditorialAction) -> Unit,
-    list: LazyListState, columns: Int, modifier: Modifier,
+    list: LazyListState, columns: Int, modifier: Modifier, bottomClearance: Dp,
 ) {
-    LazyColumn(state = list, modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
+    LazyColumn(state = list, modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomClearance + 24.dp),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
         item("filters") { EditorialCatalogFilters(state, onAction) }
         item("status") { EditorialCatalogStatus(state, onAction) }

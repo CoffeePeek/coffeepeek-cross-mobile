@@ -42,20 +42,15 @@ internal fun DiscoveryContent(
     listState: LazyListState, shopsState: LazyListState, mapExpanded: Boolean, expansion: Float,
     bottomClearance: Dp, onAddShop: () -> Unit, showAllRoasters: () -> Unit,
     onAction: (SearchAction) -> Unit, onMapSlot: (Frame, Boolean) -> Unit,
-    editorial: @Composable (Boolean, Boolean, Long) -> Unit = { _, _, _ -> },
+    editorial: @Composable (Boolean) -> Unit = {},
 ) {
-    var refreshRevision by remember { mutableLongStateOf(0) }
-    val intent: (SearchAction) -> Unit = {
-        if (it == SearchAction.Refresh) refreshRevision++
-        onAction(it)
-    }
     val photos = state.visibleShops.take(PREVIEW_SHOP_COUNT).map { it.id to listOfNotNull(it.photoUrl) }
     PrefetchListPhotos(shopsState, photos.takeIf { !mapExpanded }.orEmpty())
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val miniMapHeight = (maxHeight * 0.3f).coerceIn(180.dp, 200.dp)
         CoffeePeekPullToRefresh(
             listState = listState, isRefreshing = state.isRefreshing,
-            onRefresh = { intent(SearchAction.Refresh) },
+            onRefresh = { onAction(SearchAction.Refresh) },
             refreshDescription = stringResource(Res.string.discovery_refresh),
             loadingDescription = stringResource(Res.string.discovery_refreshing),
             indicatorTopOffset = CoffeePeekDimens.spacing4 + miniMapHeight,
@@ -67,7 +62,7 @@ internal fun DiscoveryContent(
                 },
         ) { scrollModifier ->
             DiscoveryLandingList(state, host, roasters, context, listState, shopsState, mapExpanded,
-                bottomClearance, onAddShop, showAllRoasters, intent, onMapSlot, miniMapHeight, scrollModifier, refreshRevision, editorial)
+                bottomClearance, onAddShop, showAllRoasters, onAction, onMapSlot, miniMapHeight, scrollModifier, editorial)
         }
     }
 }
@@ -78,7 +73,7 @@ private fun DiscoveryLandingList(
     listState: LazyListState, shopsState: LazyListState, mapExpanded: Boolean, bottomClearance: Dp,
     onAddShop: () -> Unit, showAllRoasters: () -> Unit, onAction: (SearchAction) -> Unit,
     onMapSlot: (Frame, Boolean) -> Unit, miniMapHeight: Dp, modifier: Modifier,
-    refreshRevision: Long, editorial: @Composable (Boolean, Boolean, Long) -> Unit,
+    editorial: @Composable (Boolean) -> Unit,
 ) {
     LazyColumn(
         state = listState, userScrollEnabled = !mapExpanded, modifier = modifier.fillMaxSize(),
@@ -86,7 +81,7 @@ private fun DiscoveryLandingList(
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4),
     ) {
         item(key = MAP_ITEM_KEY) { DiscoveryMapSlot(miniMapHeight, onMapSlot) }
-        item(key = "editorial-collections") { editorial(!mapExpanded, state.isRefreshing, refreshRevision) }
+        item(key = "editorial-collections") { editorial(!mapExpanded) }
         item(key = "shops-heading") {
             Box(host.exposure(Modifier, DiscoveryExposure.ShopCatalog)) {
                 DiscoverySectionTitle(stringResource(Res.string.discovery_section_shops),

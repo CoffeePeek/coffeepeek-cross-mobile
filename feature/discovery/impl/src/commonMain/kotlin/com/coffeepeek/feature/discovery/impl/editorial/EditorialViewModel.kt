@@ -33,7 +33,6 @@ internal class EditorialViewModel(
             is EditorialAction.Context -> context(action)
             EditorialAction.Refresh -> if (currentState.active) loadFirst()
             EditorialAction.LoadMore -> loadMore()
-            is EditorialAction.GlobalOnly -> changeGlobal(action.enabled)
             is EditorialAction.SelectCity -> selectCity(action.slug)
             is EditorialAction.OpenCollection -> openCollection(action.slug)
             EditorialAction.OpenCatalog -> openCatalog()
@@ -86,7 +85,7 @@ internal class EditorialViewModel(
     }
 
     private suspend fun loadCollections(ticket: Long, before: EditorialState) {
-        val result = repository.collections(before.citySlug.takeUnless { before.onlyGlobal }, before.locale,
+        val result = repository.collections(before.citySlug, before.locale,
             limit = if (before.placement == EditorialPlacement.Feed) 2 else 20)
         if (!accept(ticket)) return
         result.fold(onSuccess = { page ->
@@ -115,7 +114,7 @@ internal class EditorialViewModel(
     }
 
     private suspend fun moreCollections(ticket: Long, before: EditorialState, cursor: String) {
-        val result = repository.collections(before.citySlug.takeUnless { before.onlyGlobal }, before.locale, cursor, 20)
+        val result = repository.collections(before.citySlug, before.locale, cursor, 20)
         if (!accept(ticket)) return
         result.fold(onSuccess = { page ->
             updateState { copy(collections = (collections + page.items).distinctBy { it.slug }, nextCursor = page.nextCursor, loadingMore = false) }
@@ -144,12 +143,6 @@ internal class EditorialViewModel(
             unavailable = unavailable, detail = if (unavailable || !pagination) null else detail,
             collections = if (pagination && !unavailable) collections else emptyList(),
             nextCursor = if (unavailable) null else nextCursor) }
-    }
-
-    private fun changeGlobal(enabled: Boolean) {
-        if (currentState.onlyGlobal == enabled) return
-        updateState { copy(onlyGlobal = enabled, collections = emptyList(), nextCursor = null) }
-        if (currentState.active) loadFirst()
     }
 
     private fun selectCity(citySlug: String?) {

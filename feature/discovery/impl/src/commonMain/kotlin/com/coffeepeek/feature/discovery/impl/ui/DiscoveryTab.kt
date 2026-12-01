@@ -25,7 +25,6 @@ internal class TabCallbacks(
     val onContinueCheckIn: (() -> Unit)? = null,
     val onClose: () -> Unit = {},
     val onBack: () -> Unit = {},
-    val onOpenEditorialCatalog: (String?) -> Unit = {},
     val onOpenEditorialCollection: (String) -> Unit = {},
 )
 

@@ -29,10 +29,7 @@ internal fun EditorialDetailScreenContent(
 ) {
     val list = rememberLazyListState()
     Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        CoffeePeekPullToRefresh(list, state.isRefreshing, { onAction(EditorialAction.Refresh) },
-            stringResource(Res.string.discovery_editorial_refresh), stringResource(Res.string.discovery_editorial_loading)) { scroll ->
-            EditorialDetailList(state, host, onBack, onAction, list, scroll)
-        }
+        EditorialDetailList(state, host, onBack, onAction, list, Modifier)
         if (state.detail == null) EditorialDetailTopActions(onBack, {}, false, showShare = false)
         FavoriteFailureFeedback(state.favoriteFailure?.hashCode()?.toLong(),
             { onAction(EditorialAction.DismissFavoriteFailure) }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())

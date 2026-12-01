@@ -9,7 +9,6 @@ data class EditorialState(
     val citySlug: String? = null,
     val locale: String = "ru",
     val active: Boolean = false,
-    val onlyGlobal: Boolean = false,
     val collections: List<EditorialCollectionSummary> = emptyList(),
     val detail: EditorialCollectionDetail? = null,
     val nextCursor: String? = null,

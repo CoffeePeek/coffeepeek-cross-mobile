@@ -32,6 +32,16 @@ class DiscoveryBackTargetTest {
             discoveryBackTarget(showRoasters = false, mapExpanded = true, showDiscovery = true))
     }
 
+    @Test fun editorialCatalogConsumesBackBeforeUnderlyingSearchOrMap() {
+        assertEquals(DiscoveryBackTarget.Editorial,
+            discoveryBackTarget(showRoasters = true, mapExpanded = true, showDiscovery = false, showEditorial = true))
+    }
+
+    @Test fun closingEditorialReturnsBackHandlingToThePreservedSearch() {
+        assertEquals(DiscoveryBackTarget.Search,
+            discoveryBackTarget(showRoasters = false, mapExpanded = false, showDiscovery = false, showEditorial = false))
+    }
+
     @Test fun homeWithoutAnOverlayLeavesBackToTheRootNavigation() {
         assertNull(discoveryBackTarget(showRoasters = false, mapExpanded = false, showDiscovery = true))
     }

@@ -2,6 +2,7 @@ package com.coffeepeek.feature.discovery.impl.editorial
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.coffeepeek.feature.discovery.api.*
@@ -29,13 +30,12 @@ private class EditorialCollectionsEntryImpl(
 ) : EditorialCollectionsEntry {
     @Composable
     override fun DiscoverySection(
-        citySlug: String?, active: Boolean, refreshing: Boolean,
-        onOpenCatalog: (String?) -> Unit, onOpenCollection: (String) -> Unit, modifier: Modifier, refreshRevision: Long,
+        citySlug: String?, active: Boolean,
+        onOpenCatalog: (String?) -> Unit, onOpenCollection: (String) -> Unit, modifier: Modifier,
     ) {
         val model = model(EditorialPlacement.Feed)
         val state by model.state.collectAsStateWithLifecycle()
         EditorialLifecycleEffect(model, citySlug, active)
-        EditorialRefreshEffect(model, active, refreshing, refreshRevision)
         EditorialNavigationEffect(model) { event ->
             when (event) {
                 is EditorialEvent.OpenCatalog -> onOpenCatalog(event.citySlug)
@@ -47,12 +47,13 @@ private class EditorialCollectionsEntryImpl(
     }
 
     @Composable
-    override fun Catalog(citySlug: String?, onBack: () -> Unit, onOpenCollection: (String) -> Unit, modifier: Modifier) {
+    override fun Catalog(citySlug: String?, onBack: () -> Unit, onOpenCollection: (String) -> Unit, modifier: Modifier,
+        active: Boolean, bottomClearance: Dp) {
         val model = model(EditorialPlacement.Catalog, initialCity = citySlug)
         val state by model.state.collectAsStateWithLifecycle()
-        EditorialLifecycleEffect(model, citySlug, true, preserveSelectedCity = true)
+        EditorialLifecycleEffect(model, citySlug, active, preserveSelectedCity = true)
         EditorialNavigationEffect(model) { event -> if (event is EditorialEvent.OpenCollection) onOpenCollection(event.slug) }
-        EditorialCatalogScreenContent(state, host, onBack, model::onAction, modifier)
+        EditorialCatalogScreenContent(state, host, onBack, model::onAction, modifier, bottomClearance)
     }
 
     @Composable
@@ -84,13 +85,4 @@ private class EditorialCollectionsEntryImpl(
 private fun EditorialNavigationEffect(model: EditorialViewModel, onEvent: (EditorialEvent) -> Unit) {
     val callback by rememberUpdatedState(onEvent)
     LaunchedEffect(model) { model.events.collect { callback(it) } }
-}
-
-@Composable
-private fun EditorialRefreshEffect(model: EditorialViewModel, active: Boolean, refreshing: Boolean, revision: Long) {
-    var observed by remember(model) { mutableLongStateOf(revision) }
-    LaunchedEffect(model, refreshing, revision) {
-        if (active && (refreshing || revision != observed)) model.onAction(EditorialAction.Refresh)
-        observed = revision
-    }
 }

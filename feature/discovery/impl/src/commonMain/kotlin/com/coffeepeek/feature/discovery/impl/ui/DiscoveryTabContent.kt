@@ -44,25 +44,26 @@ internal fun DiscoveryTabContent(
     map: @Composable (DiscoveryMapPresentation, () -> Unit, Modifier) -> Unit,
 ) {
     val ui = rememberDiscoveryTabState()
-    host.contentReady("/", host.isVisible() && state.showsDiscovery && !state.isLoading && state.error == null && !ui.mapExpanded && !ui.showRoasters)
+    host.contentReady("/", host.isVisible() && state.showsDiscovery && !state.isLoading && state.error == null && !ui.mapExpanded && !ui.showRoasters && !ui.showEditorial)
     val reduceMotion = host.reduceMotion()
     val motion = discoveryTabMotion(ui, state.showsDiscovery || ui.mapExpanded, reduceMotion)
     val toggleMap = discoveryMapToggle(ui, analytics)
     DiscoverySearchPresentation(ui, motion, host.isVisible(), onSearchPresentation)
     val context = DiscoveryRoasterContext(state.query, state.filters.roasterIds, state.filters.favoritesOnly)
-    DiscoveryTabEffects(ui, state.showsDiscovery, analytics, callbacks, focus, onAction)
+    DiscoveryTabEffects(ui, state.showsDiscovery, analytics, callbacks, focus, onAction, visible = host.isVisible())
     DiscoveryReselectionEffect(ui, state.showsDiscovery, callbacks.reselections, onAction)
     if (host.isVisible() && focus == null && isIdleDiscovery(state, ui, motion)) host.onIdle()
     BoxWithConstraints(modifier.fillMaxSize().onGloballyPositioned { ui.rootOrigin = it.positionInRoot() }) {
         val canvasSize = DpSize(maxWidth, maxHeight)
         DiscoverySearchLayer(state, ui, motion, host, roasters, context, bottomClearance,
-            callbacks.onAddShop, onAction, editorial = { active, refreshing, revision ->
-                DiscoveryEditorialSection(state, ui, motion, host, editorial, callbacks, active, refreshing, revision)
+            callbacks.onAddShop, onAction, editorial = { active ->
+                DiscoveryEditorialSection(state, ui, motion, host, editorial, callbacks, active)
             })
         DiscoveryRoasterOverlay(ui, roasters, context, reduceMotion, onAction)
         if (state.showFilters) FilterSheet(state, onAction)
         if (ui.mapAnchor.width > 0f || ui.mapExpanded) DiscoveryMapLayer(ui, motion, host, canvasSize, toggleMap, map)
-        DiscoveryTabFeedback(state, ui, motion, host, callbacks, bottomClearance, onAction)
+        if (!ui.showEditorial) DiscoveryTabFeedback(state, ui, motion, host, callbacks, bottomClearance, onAction)
+        DiscoveryEditorialOverlay(ui, editorial, host.isVisible(), reduceMotion, bottomClearance, callbacks.onOpenEditorialCollection)
     }
 }
 
@@ -93,16 +94,15 @@ private fun BoxScope.DiscoveryTabFeedback(
 @Composable
 private fun DiscoveryEditorialSection(
     state: SearchState, ui: DiscoveryTabState, motion: DiscoveryTabMotion, host: DiscoveryHost,
-    entry: EditorialCollectionsEntry?, callbacks: TabCallbacks, active: Boolean, refreshing: Boolean, revision: Long,
+    entry: EditorialCollectionsEntry?, callbacks: TabCallbacks, active: Boolean,
 ) {
-    val visible = active && host.isVisible() && state.showsDiscovery && !ui.showRoasters &&
+    val visible = active && host.isVisible() && state.showsDiscovery && !ui.showRoasters && !ui.showEditorial &&
         !ui.mapExpanded && motion.expansion.value == 0f
-    entry?.DiscoverySection(state.filters.cityId, visible, refreshing,
-        callbacks.onOpenEditorialCatalog, callbacks.onOpenEditorialCollection, refreshRevision = revision)
+    entry?.DiscoverySection(state.filters.cityId, visible, discoveryEditorialOpen(ui), callbacks.onOpenEditorialCollection)
 }
 
 private fun isIdleDiscovery(state: SearchState, ui: DiscoveryTabState, motion: DiscoveryTabMotion): Boolean =
-    state.isIdleDiscoveryContent() && !ui.showRoasters && !ui.mapExpanded && motion.expansion.value == 0f &&
+    state.isIdleDiscoveryContent() && !ui.showRoasters && !ui.showEditorial && !ui.mapExpanded && motion.expansion.value == 0f &&
         !ui.list.isScrollInProgress && !ui.shops.isScrollInProgress
 
 @Composable
@@ -118,8 +118,8 @@ private fun DiscoverySearchPresentation(
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val callback by rememberUpdatedState(onChange)
-    val listActive = visible && !ui.showRoasters && !ui.mapExpanded && motion.expansion.value == 0f
-    val mapActive = visible && !ui.showRoasters && ui.mapExpanded && motion.expansion.value == 1f
+    val listActive = visible && !ui.showRoasters && !ui.showEditorial && !ui.mapExpanded && motion.expansion.value == 0f
+    val mapActive = visible && !ui.showRoasters && !ui.showEditorial && ui.mapExpanded && motion.expansion.value == 1f
     DisposableEffect(lifecycle, listActive, mapActive) {
         fun report() {
             val resumed = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)

@@ -89,7 +89,7 @@ private struct DiscoveryNativeHost: View {
             if model.ready {
                 DiscoveryNativeScreen(state: model.state, actions: model.actions,
                     map: AnyView(DiscoveryMapCanvas(discovery: model.discovery)),
-                    roasters: { expanded in model.roasters(expanded) }, roasterSource: model.roasterSource)
+                    roasters: { expanded in model.roasters(expanded) }, roasterSource: model.roasterSource, editorialCatalog: model.presentation.editorialCatalog)
             } else { DiscoveryNativeLoadingView() }
         }
         .onAppear {
@@ -337,8 +337,14 @@ private final class EditorialCollectionsNativeModel: ObservableObject {
     let source: IosEditorialCollections
     @Published private(set) var state: IosEditorialCollectionsState
     private var observation: IosDiscoveryObservation?
-    init(_ source: IosEditorialCollections) { self.source = source; state = source.current() }
-    isolated deinit { observation?.cancel(); source.close() }
+    private let ownsSource: Bool
+    init(_ source: IosEditorialCollections, ownsSource: Bool = true) {
+        self.source = source
+        self.ownsSource = ownsSource
+        state = source.current()
+    }
+    isolated deinit { observation?.cancel(); if ownsSource { source.close() } }
+    func stopObserving() { observation?.cancel(); observation = nil }
     func observe() {
         guard observation == nil else { return }
         observation = source.observe { [weak self] in self?.state = $0 }
@@ -349,5 +355,19 @@ private final class EditorialCollectionsNativeModel: ObservableObject {
             let request = source.loadImage(url: url, onImage: completion)
             return CoffeePeekCardImageRequest { request.cancel() }
         })
+    }
+}
+
+/// Discovery owns this source; dismissing the disclosure leaves its shared session available.
+@MainActor
+struct EditorialCollectionsInlineHost: View {
+    @StateObject private var model: EditorialCollectionsNativeModel
+    init(source: IosEditorialCollections) {
+        _model = StateObject(wrappedValue: EditorialCollectionsNativeModel(source, ownsSource: false))
+    }
+    var body: some View {
+        EditorialCollectionsNativeScreen(state: model.state, actions: model.actions)
+            .onAppear(perform: model.observe)
+            .onDisappear(perform: model.stopObserving)
     }
 }

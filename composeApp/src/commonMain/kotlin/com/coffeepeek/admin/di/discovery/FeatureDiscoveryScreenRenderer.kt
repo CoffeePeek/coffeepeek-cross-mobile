@@ -54,7 +54,6 @@ internal class FeatureDiscoveryScreenRenderer(private val entry: DiscoveryTabEnt
             onFocusConsumed = Navigator::consumeMapFocus,
             reselections = reselections,
             onContinueCheckIn = resumeCheckIn,
-            onOpenEditorialCatalog = { Navigator.navigate(Navigator.Screen.EditorialCollections(it)) },
             onOpenEditorialCollection = { Navigator.navigate(Navigator.Screen.EditorialCollection(it)) },
         )
     }

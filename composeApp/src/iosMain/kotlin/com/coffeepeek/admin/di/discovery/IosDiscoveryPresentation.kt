@@ -7,4 +7,5 @@ data class IosDiscoveryPresentation(
     val state: IosDiscoveryState,
     val roasters: IosRoasterDiscovery?,
     val ready: Boolean,
+    val editorialCatalog: IosEditorialCollections? = null,
 )

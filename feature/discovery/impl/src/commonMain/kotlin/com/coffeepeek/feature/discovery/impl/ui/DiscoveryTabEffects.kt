@@ -15,12 +15,13 @@ import com.coffeepeek.feature.discovery.impl.tab.discoveryBackTarget
 @Composable
 internal fun DiscoveryTabEffects(
     ui: DiscoveryTabState, showDiscovery: Boolean, analytics: DiscoveryAnalytics,
-    callbacks: TabCallbacks, focus: MapFocus?, onAction: (SearchAction) -> Unit,
+    callbacks: TabCallbacks, focus: MapFocus?, onAction: (SearchAction) -> Unit, visible: Boolean = true,
 ) {
     DiscoveryOverlayAnalytics(ui, analytics)
     LaunchedEffect(focus, ui.mapAnchor.width > 0f) {
         if (focus != null) {
             ui.showRoasters = false
+            ui.closeEditorial()
             ui.mapExpanded = true
         }
     }
@@ -29,11 +30,12 @@ internal fun DiscoveryTabEffects(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsStateWithLifecycle()
-    val backTarget = discoveryBackTarget(ui.showRoasters, ui.mapExpanded, showDiscovery)
-    CoffeePeekBackHandler(enabled = lifecycle.isAtLeast(Lifecycle.State.STARTED) && backTarget != null) {
+    val backTarget = discoveryBackTarget(ui.showRoasters, ui.mapExpanded, showDiscovery, ui.showEditorial)
+    CoffeePeekBackHandler(enabled = visible && lifecycle.isAtLeast(Lifecycle.State.STARTED) && backTarget != null) {
         focusManager.clearFocus(force = true)
         keyboard?.hide()
         when (backTarget) {
+            DiscoveryBackTarget.Editorial -> ui.closeEditorial()
             DiscoveryBackTarget.Roasters -> ui.closeRoasters(onAction)
             DiscoveryBackTarget.Map -> ui.mapExpanded = false
             DiscoveryBackTarget.Search -> onAction(SearchAction.CancelSearch)

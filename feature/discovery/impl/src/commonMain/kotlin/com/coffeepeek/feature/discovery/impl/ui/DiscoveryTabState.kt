@@ -23,8 +23,12 @@ internal class DiscoveryTabState(
     val shops: LazyListState,
     val results: LazyListState,
     roasterVisibility: MutableState<Boolean>,
+    editorialVisibility: MutableState<Boolean> = mutableStateOf(false),
+    editorialCity: MutableState<String?> = mutableStateOf(null),
 ) {
     var showRoasters by roasterVisibility
+    var showEditorial by editorialVisibility
+    var editorialCitySlug by editorialCity
     var mapExpanded by mutableStateOf(false)
     var mapAnchor by mutableStateOf(Frame.Zero)
     var rootOrigin by mutableStateOf(Offset.Zero)
@@ -35,6 +39,15 @@ internal class DiscoveryTabState(
         previewFrame(mapAnchor, viewportTop, layout.visibleItemsInfo.firstOrNull { it.key == MAP_ITEM_KEY }?.offset,
             layout.beforeContentPadding)
     }
+
+    fun openEditorial(citySlug: String?) {
+        editorialCitySlug = citySlug
+        showRoasters = false
+        mapExpanded = false
+        showEditorial = true
+    }
+
+    fun closeEditorial() { showEditorial = false }
 
     fun closeRoasters(onAction: (SearchAction) -> Unit) {
         onAction(SearchAction.CancelSearch)
@@ -56,10 +69,14 @@ internal class DiscoveryTabState(
 @Composable
 internal fun rememberDiscoveryTabState(): DiscoveryTabState {
     val roasters = rememberSaveable { mutableStateOf(false) }
+    val editorial = rememberSaveable { mutableStateOf(false) }
+    val editorialCity = rememberSaveable { mutableStateOf<String?>(null) }
     val list = rememberLazyListState()
     val shops = rememberLazyListState()
     val results = rememberLazyListState()
-    return remember(list, shops, results, roasters) { DiscoveryTabState(list, shops, results, roasters) }
+    return remember(list, shops, results, roasters, editorial, editorialCity) {
+        DiscoveryTabState(list, shops, results, roasters, editorial, editorialCity)
+    }
 }
 
 @Stable
@@ -71,9 +88,9 @@ internal class DiscoveryTabMotion(
 
 @Composable
 internal fun discoveryTabMotion(ui: DiscoveryTabState, showDiscovery: Boolean, reduceMotion: Boolean): DiscoveryTabMotion {
-    val search = animateFloatAsState(if (ui.showRoasters) 0f else 1f,
+    val search = animateFloatAsState(if (ui.showRoasters || ui.showEditorial) 0f else 1f,
         tween(if (reduceMotion) 0 else 360), label = "discovery-roaster-list")
-    val progress = animateFloatAsState(if (showDiscovery && !ui.showRoasters) 1f else 0f,
+    val progress = animateFloatAsState(if (showDiscovery && !ui.showRoasters && !ui.showEditorial) 1f else 0f,
         tween(if (reduceMotion) 0 else 360), label = "discovery-map-slide")
     val expansion = animateFloatAsState(if (ui.mapExpanded) 1f else 0f,
         tween(if (reduceMotion) 0 else 420, easing = FastOutSlowInEasing), label = "discovery-map-expansion")

@@ -65,11 +65,12 @@ class IosDiscovery internal constructor(
         IosDiscoveryObservation(scope.launch { display.collect(onState) })
 
     internal fun update(data: DiscoveryIosPresentation, ready: Boolean = true, roasters: IosRoasterDiscovery? = null,
-        editorial: IosEditorialCollectionsState? = null) {
+        editorial: IosEditorialCollectionsState? = null, editorialExpanded: Boolean = false,
+        editorialCatalog: IosEditorialCollections? = null) {
         if (!isCurrent()) return
         presentation.value = data
         state = data.state
-        display.value = IosDiscoveryPresentation(state.toNative().copy(editorial = editorial), roasters, ready)
+        display.value = IosDiscoveryPresentation(state.toNative().copy(editorial = editorial, editorialExpanded = editorialExpanded), roasters, ready, editorialCatalog)
         map.update()
     }
 
@@ -88,7 +89,6 @@ class IosDiscovery internal constructor(
 
     fun perform(name: String, id: String) {
         if (!isInteractive()) return
-        if (name == "refresh") onEditorial("editorial-refresh", "")
         if (name.startsWith("editorial-")) {
             onEditorial(name, id)
             return

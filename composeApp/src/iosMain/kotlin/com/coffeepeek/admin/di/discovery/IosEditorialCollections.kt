@@ -16,6 +16,7 @@ class IosEditorialCollections internal constructor(
     private val session: NativeEditorialCollectionsSession, private val language: LanguagePort,
     private val accounts: SessionReader, private val media: IosCatalogueMedia, citySlug: String?,
     private val navigate: (EditorialEvent) -> Unit, private val onBack: () -> Unit,
+    private val analyticsPage: String = "editorial_collections",
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val account = accounts.discoveryAccount()
@@ -24,6 +25,7 @@ class IosEditorialCollections internal constructor(
     private var closed = false
     private val screenVisible = MutableStateFlow(false)
     private val measured = MutableStateFlow(false)
+    private val pickerVisible = MutableStateFlow(false)
     init {
         session.context(citySlug, language.current().languageTag, false)
         observe()
@@ -60,7 +62,6 @@ class IosEditorialCollections internal constructor(
             "all" -> session.openCatalog()
             "refresh" -> session.refresh()
             "more" -> session.loadMore()
-            "global" -> session.globalOnly(id == "true")
             "city" -> session.selectCity(id.takeIf(String::isNotBlank))
             "share" -> session.share()
             "dismiss" -> session.dismissFavoriteFailure()
@@ -68,11 +69,16 @@ class IosEditorialCollections internal constructor(
         }
     }
     fun visible(name: String, shown: Boolean) {
-        if (isCurrent() && name == "editorial-catalog") measured.value = shown
+        if (!isCurrent()) return
+        when (name) {
+            "editorial-catalog" -> measured.value = shown
+            "editorial-city-picker" -> pickerVisible.value = shown
+        }
     }
     private fun trackExposure() {
-        NativeScreenAnalytics(scope, "editorial_collections", screenVisible).feature("editorial_collections", "editorial_collections",
-            combine(measured, output) { shown, state -> shown && state.active && !state.detailMode && state.collections.isNotEmpty() })
+        NativeScreenAnalytics(scope, analyticsPage, screenVisible).feature("editorial_collections", "editorial_collections",
+            combine(measured, output, pickerVisible) { shown, state, covered ->
+                shown && !covered && state.active && !state.detailMode && state.collections.isNotEmpty() })
     }
     private fun trackLoadedLink() {
         scope.launch {
@@ -105,6 +111,7 @@ class IosEditorialCollections internal constructor(
         closed = true
         screenVisible.value = false
         measured.value = false
+        pickerVisible.value = false
         output.value = EditorialIosPresentation(loading = false).toNative()
         binding.close()
         scope.cancel()

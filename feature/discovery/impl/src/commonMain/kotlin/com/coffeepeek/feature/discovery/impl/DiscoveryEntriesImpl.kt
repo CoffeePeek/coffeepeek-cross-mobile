@@ -64,7 +64,6 @@ private class DiscoveryTabEntryImpl(
         onFocusConsumed: () -> Unit,
         reselections: kotlinx.coroutines.flow.Flow<Unit>,
         onContinueCheckIn: (() -> Unit)?,
-        onOpenEditorialCatalog: (String?) -> Unit,
         onOpenEditorialCollection: (String) -> Unit,
     ) {
         DiscoveryTab(
@@ -72,7 +71,7 @@ private class DiscoveryTabEntryImpl(
             viewModel(key = "discovery-map") { MapViewModel(repository, location, shopDetails, analytics, account, favorites) },
             host, roasters, analytics,
             TabCallbacks(onOpenShop, onSignIn, onAddShop, onMapExpandedChange, onFocusConsumed, reselections,
-                onContinueCheckIn, onOpenEditorialCatalog = onOpenEditorialCatalog,
+                onContinueCheckIn,
                 onOpenEditorialCollection = onOpenEditorialCollection),
             bottomClearance, focus, modifier, editorial,
         )

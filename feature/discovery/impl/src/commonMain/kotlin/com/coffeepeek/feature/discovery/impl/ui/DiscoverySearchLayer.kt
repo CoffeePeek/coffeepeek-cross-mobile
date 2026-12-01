@@ -21,7 +21,7 @@ internal fun DiscoverySearchLayer(
     state: SearchState, ui: DiscoveryTabState, motion: DiscoveryTabMotion, host: DiscoveryHost,
     roasters: DiscoveryRoasterSlots, context: DiscoveryRoasterContext, bottomClearance: Dp,
     onAddShop: () -> Unit, onAction: (SearchAction) -> Unit,
-    editorial: @Composable (Boolean, Boolean, Long) -> Unit = { _, _, _ -> },
+    editorial: @Composable (Boolean) -> Unit = {},
 ) {
     host.retained(motion.searchOpacity.value > 0f) {
         Box(Modifier.fillMaxSize().graphicsLayer {

@@ -27,7 +27,6 @@ class NativeEditorialCollectionsSession internal constructor(
     fun context(citySlug: String?, locale: String, active: Boolean) = act(EditorialAction.Context(citySlug, locale, active))
     fun refresh() = act(EditorialAction.Refresh)
     fun loadMore() = act(EditorialAction.LoadMore)
-    fun globalOnly(enabled: Boolean) = act(EditorialAction.GlobalOnly(enabled))
     fun selectCity(slug: String?) = act(EditorialAction.SelectCity(slug))
     fun openCollection(slug: String) = act(EditorialAction.OpenCollection(slug))
     fun openCatalog() = act(EditorialAction.OpenCatalog)

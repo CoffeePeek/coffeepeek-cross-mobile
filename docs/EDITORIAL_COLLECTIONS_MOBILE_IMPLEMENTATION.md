@@ -23,8 +23,8 @@ application composition is needed.
 The home section follows the map and precedes coffee shops. It is absent from
 text search, check-in picking and expanded map/roaster content. Empty results hide
 the whole section. Editorial failures must not block existing discovery content.
-The catalog retains city context, includes global picks and supports a global-only
-view; details retain manual place order and never enrich each place with another
+The catalog retains city context and includes global picks; its only filter is
+city (no selected city means global picks); details retain manual place order and never enrich each place with another
 shop request.
 
 ## Verification plan
@@ -150,3 +150,44 @@ Verification in the primary Android Studio checkout:
 Logs: `/tmp/coffeepeek-editorial-card-ui-build.log` and
 `/tmp/coffeepeek-editorial-card-ios-contracts.log`. The earlier verification
 record remains intact above. Mobile changes remain local until a requested push.
+
+## In-place catalog and city filter revision — 2026-12-01
+
+User-directed behavior: All expands collections inside the existing Discovery
+surface, following the shop/roaster interaction, and Back restores the previous
+Discovery context. The catalog offers only city using existing CoffeePeek
+sheet/choice components; the separate only-global mode is removed. City requests
+still include global picks, while no selected city naturally reads global picks.
+Editorial catalog/detail and their feed do not initiate refresh from a pull
+gesture. Foreground revalidation, explicit error retry and invalid-cursor reload
+remain independent consistency mechanisms.
+
+Verification plan: shared catalog city/page lifecycle, back/reselection/focus
+priority and preserved Discovery context; embedded/standalone measured exposure
+ownership; JVM unit/contract suites and serial directSandbox assembly with
+runtime DEX/isolation/body limits; changed Swift syntax and native registration/
+lifetime contracts. No UI/instrumentation/screenshot tests, live-account writes
+or Build Variant changes. Manual device and full Xcode review remain separate.
+Verification passed in the primary checkout on 2026-12-01:
+- Discovery data: 54 tests / 4 suites; Discovery impl: 234 / 27;
+  selected root contracts: 128 / 30. Total 416, zero failures/errors/skips.
+- Added/updated coverage: repeated landing context without gesture refresh,
+  selected/null city requests, hidden catalog lifecycle, local disclosure preserving
+  three list scroll positions, Back priority and inline analytics visit ownership.
+- `assembleDirectSandbox`, packaged runtime DEX and isolation checks pass.
+- `verifyFunctionBodyLimits` passes with 0 new violations; baseline unchanged.
+- Changed Swift sources parse; 6 native registration/lifetime contracts pass.
+- New inline native catalog session/source is created lazily on first All, remains
+  parent-owned across view teardown, and deactivates while hidden/backgrounded.
+  The existing Discovery view stays mounted while its editorial feed is inactive.
+- Android/Swift source checks are not a manual UI review. Full Xcode/UIKit export,
+  typecheck/link and native device review remain unverified, as above.
+- No installation, app launch, selected Build Variant change or live-account writes.
+  Existing Compose preview and AGP/KMP/coroutine opt-in warnings remain out of scope.
+
+Logs: `/tmp/coffeepeek-editorial-inline-build.log`,
+`/tmp/coffeepeek-editorial-inline-body-limits.log`, and
+`/tmp/coffeepeek-editorial-ios-revision-{contracts,swift-parse}.log`.
+The ordinary shop Discovery refresh behavior is preserved; editorial surfaces no
+longer forward or expose that gesture. Foreground/retry/revision invalidation
+remain shared session behavior. No push was made.

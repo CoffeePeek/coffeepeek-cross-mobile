@@ -43,6 +43,8 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
     private val city: PreferenceDiscoveryCity) {
     private val core = factory.createNativeSession()
     private val editorial = editorialFactory.create(EditorialPlacement.Feed, null)
+    private val editorialDisclosure = NativeEditorialCollectionsIosDisclosure { editorialFactory.create(EditorialPlacement.Catalog, null) }
+    private var catalogSource: IosEditorialCollections? = null
     private val editorialBinding = NativeEditorialCollectionsIosSession(editorial, language.observe().map { it.languageTag })
     private val binding = NativeDiscoveryIosSession(core, language.observe().map { it.languageTag })
     private val roasterSession = createNativeRoasterListSession(roasters, roasterFavorites, RoasterAnalyticsAdapter.list())
@@ -69,6 +71,7 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
         observeRuntime()
         observeRoasters()
         observeEditorial()
+        observeEditorialDisclosure()
         scope.launch { core.events.collect(::event) }
         scope.launch { reselections.collect { core.reselect() } }
         scope.launch { Navigator.pendingMapFocus.collect { focus ->
@@ -82,28 +85,45 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
     }
 
     private fun observePresentation() {
-        scope.launch { combine(binding.presentations, binding.ready, editorialBinding.presentations) { data, ready, picks -> Triple(data, ready, picks) }
-            .collect { (data, ready, picks) ->
+        scope.launch { combine(binding.presentations, binding.ready, editorialBinding.presentations, editorialDisclosure.expanded) { data, ready, picks, expanded ->
+            Triple(data, ready, picks to expanded)
+        }.collect { (data, ready, content) ->
+                val (picks, expanded) = content
                 updateRoasterSource(data.state, core.currentRuntime().roasters)
-                source.update(data, ready, roasterSource, picks.toNative())
+                source.update(data, ready, roasterSource, picks.toNative(), expanded, catalogSource.takeIf { expanded })
             } }
         scope.launch { binding.filters.collect(source::updateFilters) }
-        scope.launch { combine(core.runtime, binding.ready, source.screenVisible) { state, ready, visible ->
-            AppConfig.storeReviewsEnabled && state.reviewEligible && ready && visible
+        scope.launch { combine(core.runtime, binding.ready, source.screenVisible, editorialDisclosure.expanded) { state, ready, visible, expanded ->
+            AppConfig.storeReviewsEnabled && state.reviewEligible && ready && visible && !expanded
         }.distinctUntilChanged().collect(review::presentation) }
     }
     private fun observeEditorial() {
-        scope.launch { combine(city.selected.map { it?.id }, language.observe(), binding.presentations, source.screenVisible) { city, locale, data, visible ->
-            Triple(city, locale.languageTag, visible && data.state.active && data.state.landing &&
+        scope.launch { combine(city.selected.map { it?.id }, language.observe(), binding.presentations, source.screenVisible, editorialDisclosure.expanded) { city, locale, data, visible, expanded ->
+            Triple(city, locale.languageTag, visible && !expanded && data.state.active && data.state.landing &&
                 !data.state.picker && !data.state.mapExpanded && !data.state.roastersExpanded)
         }.distinctUntilChanged().collect { (city, locale, active) -> editorial.context(city, locale, active) } }
-        scope.launch { editorial.events.collect(::routeEditorialEvent) }
+        scope.launch { editorial.events.collect(::editorialEvent) }
     }
     private fun editorialAction(name: String, id: String) {
         when (name) {
             "editorial-open" -> editorial.openCollection(id)
             "editorial-all" -> editorial.openCatalog()
-            "editorial-refresh" -> editorial.refresh()
+            "editorial-back" -> editorialDisclosure.collapse()
+        }
+    }
+    private fun editorialEvent(event: EditorialEvent) {
+        if (event is EditorialEvent.OpenCatalog) {
+            editorialDisclosure.open(event.citySlug, language.current().languageTag) { session ->
+                if (catalogSource == null) catalogSource = IosEditorialCollections(session, language, accounts, media, event.citySlug,
+                    ::routeEditorialEvent, editorialDisclosure::collapse, analyticsPage = "discovery")
+            }
+        } else routeEditorialEvent(event)
+    }
+    private fun observeEditorialDisclosure() {
+        scope.launch {
+            combine(editorialDisclosure.expanded, source.screenVisible, binding.presentations) { expanded, visible, data ->
+                expanded && visible && data.state.active && !data.state.picker
+            }.distinctUntilChanged().collect { catalogSource?.setVisible(it) }
         }
     }
     private fun observeRuntime() {
@@ -155,7 +175,7 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
         }.distinctUntilChanged().collect(core::roasterResults) }
     }
     private fun updateRoasterSource(state: DiscoveryIosState, context: DiscoveryRoasterContext) {
-        val shown = state.roastersExpanded || (!state.mapExpanded && (state.landing || state.showRoasterResults))
+        val shown = !editorialDisclosure.expanded.value && (state.roastersExpanded || (!state.mapExpanded && (state.landing || state.showRoasterResults)))
         if (!shown) {
             roasterSource?.close()
             roasterSource = null
@@ -179,17 +199,18 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
         val tracker = NativeScreenAnalytics(scope, null, source.screenVisible)
         listOf("search" to "search", "filters" to "filters", "shops" to "shop_catalog", "favorite" to "favorites").forEach { (key, feature) ->
             tracker.feature(feature, if (key == "shops") "discovery" else if (key == "favorite") "catalog_card" else "shops",
-                combine(source.visibleElements, binding.presentations) { elements, data -> key in elements && data.state.active && !data.state.roastersExpanded })
+                combine(source.visibleElements, binding.presentations, editorialDisclosure.expanded) { elements, data, expanded ->
+                    key in elements && !expanded && data.state.active && !data.state.roastersExpanded })
         }
         listOf(false, true).forEach { expanded -> tracker.feature("map", if (expanded) "discovery" else "home",
-            combine(source.visibleElements, binding.presentations) { elements, data ->
-                "map" in elements && data.state.active && !data.state.roastersExpanded && data.state.mapExpanded == expanded
+            combine(source.visibleElements, binding.presentations, editorialDisclosure.expanded) { elements, data, editorialExpanded ->
+                !editorialExpanded && "map" in elements && data.state.active && !data.state.roastersExpanded && data.state.mapExpanded == expanded
             }) }
     }
     private fun trackEditorialExposures() {
         NativeScreenAnalytics(scope, "discovery", source.screenVisible).feature("editorial_collections", "discovery",
-            combine(source.visibleElements, editorialBinding.presentations, binding.presentations) { elements, picks, data ->
-                "editorial" in elements && picks.active && picks.collections.isNotEmpty() && data.state.active &&
+            combine(source.visibleElements, editorialBinding.presentations, binding.presentations, editorialDisclosure.expanded) { elements, picks, data, expanded ->
+                !expanded && "editorial" in elements && picks.active && picks.collections.isNotEmpty() && data.state.active &&
                     data.state.landing && !data.state.picker && !data.state.mapExpanded && !data.state.roastersExpanded
             })
     }
@@ -211,6 +232,9 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
         roasterSession.close()
         binding.close()
         editorialBinding.close()
+        editorialDisclosure.collapse()
+        catalogSource?.close()
+        catalogSource = null
         mapExpanded(false)
     }
 }

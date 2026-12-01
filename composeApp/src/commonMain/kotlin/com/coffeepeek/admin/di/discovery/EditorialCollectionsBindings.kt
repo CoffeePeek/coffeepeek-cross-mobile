@@ -1,5 +1,9 @@
 package com.coffeepeek.admin.di.discovery
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import com.coffeepeek.admin.analytics.Analytics
 import com.coffeepeek.admin.locator.Constants
 import com.coffeepeek.admin.analytics.analyticsExposure
 import com.coffeepeek.core.network.ApiClients
@@ -35,9 +39,16 @@ private fun Scope.editorialCities(): suspend () -> Result<List<CityEntry>> {
 }
 
 private fun editorialCollectionsHost() = EditorialCollectionsHost(
-    exposure = { modifier, exposure ->
-        val page = if (exposure.placement == "feed") "discovery" else "editorial_collections"
-        modifier.analyticsExposure("editorial_collections", page, page)
-    },
+    exposure = ::editorialExposure,
     contentReady = { path, loaded -> com.coffeepeek.admin.di.attribution.AttributionLoaded(path, loaded) },
 )
+
+private fun editorialExposure(modifier: Modifier, exposure: EditorialExposure): Modifier = modifier.composed {
+    val page = Analytics.service?.state?.collectAsState()?.value?.page
+    val placement = if (exposure.placement == "feed") "discovery" else "editorial_collections"
+    analyticsExposure("editorial_collections", placement, editorialExposurePage(page, exposure.placement))
+}
+
+internal fun editorialExposurePage(currentPage: String?, placement: String): String =
+    currentPage?.takeIf { it in setOf("discovery", "editorial_collections") }
+        ?: if (placement == "feed") "discovery" else "editorial_collections"

@@ -4,7 +4,6 @@ sealed interface EditorialAction {
     data class Context(val citySlug: String?, val locale: String, val active: Boolean) : EditorialAction
     data object Refresh : EditorialAction
     data object LoadMore : EditorialAction
-    data class GlobalOnly(val enabled: Boolean) : EditorialAction
     data class SelectCity(val slug: String?) : EditorialAction
     data class OpenCollection(val slug: String) : EditorialAction
     data object OpenCatalog : EditorialAction

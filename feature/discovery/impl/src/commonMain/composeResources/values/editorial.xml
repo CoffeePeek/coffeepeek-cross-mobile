@@ -20,4 +20,5 @@
     <string name="discovery_editorial_favorite_error">Не удалось изменить избранное</string>
     <string name="discovery_editorial_card_description">%1$s. Кофеен: %2$d. %3$s</string>
     <string name="discovery_editorial_location_count">%1$s · %2$s</string>
+    <string name="discovery_editorial_city_close">Закрыть выбор города</string>
 </resources>
