@@ -50,6 +50,9 @@ fun configureNativeCommunityFeed(factory: (com.coffeepeek.admin.di.community.Ios
 fun configureNativeCommunityCards(factory: (com.coffeepeek.admin.di.community.IosCommunityCard) -> UIViewController) =
     com.coffeepeek.admin.di.community.configureNativeCommunityCards(factory)
 
+fun configureNativeCommunityStories(factory: (com.coffeepeek.admin.di.community.IosCommunityStory) -> UIViewController) =
+    com.coffeepeek.admin.di.community.configureNativeCommunityStories(factory)
+
 fun configureNativeCheckInEditors(
     home: (com.coffeepeek.admin.di.homecheckin.IosHomeCheckInEditor) -> UIViewController,
     shop: (com.coffeepeek.admin.di.shop.IosShopCheckInEditor) -> UIViewController,
@@ -85,9 +88,7 @@ fun configureNativeLoader(factory: (UIColor, Double) -> UIViewController) {
 }
 
 fun handleAppLink(link: String): Boolean {
-    val screen = appLinkScreen(link) ?: return false
-    Navigator.openAppLink(screen)
-    return true
+    return com.coffeepeek.admin.di.attribution.AppAttribution.open(link)
 }
 
 fun MainViewController(

@@ -29,8 +29,9 @@ class ReleaseVersioningTest(unittest.TestCase):
         self.assertIn(
             "  upload:\n    if: >-\n"
             "      github.ref == 'refs/heads/main' ||\n"
-            "      (github.event_name == 'workflow_dispatch' && "
-            "github.ref == 'refs/heads/codex/ios-native')\n"
+            "      (github.event_name == 'workflow_dispatch' &&\n"
+            "       (github.ref == 'refs/heads/develop' ||\n"
+            "        github.ref == 'refs/heads/codex/ios-native'))\n"
             "    runs-on:",
             ios,
         )
@@ -40,6 +41,15 @@ class ReleaseVersioningTest(unittest.TestCase):
             self.assertNotIn('publish_android_release.py --publish', workflow)
         self.assertIn('Publish to Play internal testing', android)
         self.assertIn('--request POST', android)  # APK registration remains a draft.
+
+    def test_retired_meta_experiment_cannot_be_enabled_by_release_workflow(self):
+        workflow = (ROOT / '.github/workflows/ios-testflight.yml').read_text(encoding='utf-8')
+        for retired in ('meta_app_events_test', 'META_CLIENT_TOKEN', 'META_APP_ID',
+                        'META_APP_EVENTS_TEST_ENABLED', 'configure_meta_test.py',
+                        'refs/heads/codex/migration-ios-meta-test'):
+            self.assertNotIn(retired, workflow)
+        self.assertIn('workflow_dispatch:', workflow)
+        self.assertNotIn("startsWith(github.ref, 'refs/heads/codex/')", workflow)
 
     def test_ios_build_is_an_integer_commit_count_and_archive_checks_both_versions(self):
         config = (ROOT / 'iosApp/Configuration/Shared.xcconfig').read_text(encoding='utf-8')

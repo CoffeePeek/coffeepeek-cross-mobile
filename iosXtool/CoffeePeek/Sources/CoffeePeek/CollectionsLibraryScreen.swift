@@ -180,7 +180,7 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
     }
 
     private func card(_ item: IosCollectionsLibraryItem) -> some View {
-        CollectionSummaryCard(title: item.title, countText: strings.count(item.count)) { cover(item) }
+        CoffeePeekCollectionCard(title: item.title, subtitle: strings.count(item.count)) { cover(item) }
     }
 }
 

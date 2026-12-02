@@ -38,7 +38,11 @@ internal enum class AnalyticsEvent(val required: String, val optional: String = 
     FEED_ACTION_CLICKED("action trigger"),
     FEED_ITEM_INTERACTED("action check_in_kind"),
     API_REQUEST_COMPLETED("category method outcome duration_ms auth_retried", "status_code error_category"),
-    APP_DOWNLOAD_CLICKED("channel");
+    APP_DOWNLOAD_CLICKED("channel"),
+    EDITORIAL_COLLECTION_OPENED("collection_slug published_revision placement position"),
+    EDITORIAL_CATALOG_OPENED("", "city_slug"),
+    EDITORIAL_COLLECTION_SHOP_OPENED("collection_slug published_revision shop_slug position"),
+    EDITORIAL_COLLECTION_SHARED("collection_slug published_revision");
 
     val wire: String get() = name.lowercase()
 }
@@ -54,12 +58,12 @@ internal enum class CheckInSource(val wire: String) { Global("global_create"), S
 internal enum class CheckInStep(val wire: String) { Type("type_picker"), Shop("shop_picker"), Editor("editor"), Bean("bean_picker") }
 internal enum class CheckInStage(val wire: String) { ShopSearch("shop_search"), ShopDetail("shop_detail"), Load("load"), Photo("photo_upload"), Save("save"), Bean("bean_search") }
 
-internal val pageTypes = setOf("landing", "discovery", "shops", "map", "coffees", "roasters", "feed", "my_check_ins", "profile", "login", "register", "settings", "privacy", "terms", "error", "check_in_create", "check_in_edit", "shop_edit", "shop_detail", "roaster_detail", "coffee_detail", "user_profile", "contributions", "other")
+internal val pageTypes = setOf("landing", "discovery", "shops", "map", "coffees", "roasters", "feed", "my_check_ins", "profile", "login", "register", "settings", "privacy", "terms", "error", "check_in_create", "check_in_edit", "shop_edit", "shop_detail", "roaster_detail", "coffee_detail", "user_profile", "contributions", "editorial_collections", "editorial_collection", "other")
 internal val filterKeys = setOf("city", "tags", "excludeTags", "roasters", "isOpen", "minRating", "isNew", "equipments", "beans", "brewMethods", "priceRange", "type", "visitedOnly", "favoritesOnly", "nearby", "radiusKm", "countries", "productKind", "productForm", "brew", "caffeine", "roast", "acidity", "processing", "fermentation", "taste", "composition", "weightGrams", "currency", "minPrice", "maxPrice", "availabilityScope", "availableOnly", "menu.brew", "menu.currency", "menu.minPrice", "menu.maxPrice", "menu.volumeMl", "budget.currency", "budget.minDrinkPrice", "budget.maxDrinkPrice", "budget.drinkVolumeMl", "budget.minCoffeePrice", "budget.maxCoffeePrice", "budget.coffeeWeightGrams")
 internal val checkInFields = setOf("note", "rating_coffee", "rating_service", "rating_place", "rating", "date", "shop", "drink", "visibility", "photos", "brew_method", "bean", "dose", "brew_duration", "rating_taste", "form")
 internal val errorCategories = setOf("validation", "authentication", "permission", "not_found", "rate_limited", "server", "network", "cancelled", "unknown")
 
-/** Fails closed, including unknown keys and enums. Values of text/IDs never cross this boundary. */
+/** Fails closed, including unknown keys and enums. Private text/IDs never cross this boundary; editorial public references have a dedicated validator. */
 internal object AnalyticsSchema {
     private val commonEnums = mapOf(
         "catalog" to Catalog.entries.map { it.wire }.toSet(),
@@ -77,14 +81,12 @@ internal object AnalyticsSchema {
         "field" to checkInFields, "reason" to setOf("close", "back", "map"),
         "favorite_storage" to setOf("local", "server"),
     )
-    private val features = setOf("search", "filters", "shop_catalog", "roaster_catalog", "coffee_catalog", "map", "favorites", "favorites_filter", "visited_filter", "check_in", "home_check_in", "directions", "share", "shop_roasters", "shop_hours", "shop_contacts", "shop_photos", "shop_menu", "coffee_offers", "similar_coffees", "coffee_photos", "coffee_roaster", "roaster_assortment", "roaster_shops", "roaster_photos", "roaster_contacts", "feed", "feed_shop_check_in", "feed_home_check_in", "edit_shop", "unspecified", "feed_like", "report_issue")
+    private val features = setOf("search", "filters", "shop_catalog", "roaster_catalog", "coffee_catalog", "map", "favorites", "favorites_filter", "visited_filter", "check_in", "home_check_in", "directions", "share", "shop_roasters", "shop_hours", "shop_contacts", "shop_photos", "shop_menu", "coffee_offers", "similar_coffees", "coffee_photos", "coffee_roaster", "roaster_assortment", "roaster_shops", "roaster_photos", "roaster_contacts", "feed", "feed_shop_check_in", "feed_home_check_in", "edit_shop", "unspecified", "feed_like", "report_issue", "editorial_collections")
     private val placements = pageTypes + setOf("catalog", "home", "coffee_shop_card", "roaster_card", "catalog_card", "global_create", "check_in_type_picker")
 
     fun validate(event: AnalyticsEvent, properties: Map<String, Any>): Map<String, Any>? {
-        val required = event.required.split(' ').toSet()
-        val optional = event.optional.split(' ').filter(String::isNotEmpty).toSet() +
-            if (event in searchEvents) setOf("city_slug") else emptySet()
-        if (!properties.keys.containsAll(required) || (properties.keys - required - optional).isNotEmpty()) return null
+        if (event in editorialAnalyticsEvents) return validateEditorialAnalytics(event, properties)
+        if (!validPropertyKeys(event, properties.keys)) return null
         val clean = properties.mapValues { (key, value) ->
             when (key) {
                 "filter_keys", "changed_filter_keys", "fields" -> {
@@ -115,6 +117,13 @@ internal object AnalyticsSchema {
         if (clean["has_query"] != null && clean["has_query"] != ((clean["query_length"] as Number).toInt() > 0)) return null
         if (clean["is_empty"] != null && clean["is_empty"] != ((clean["result_count"] as Number).toInt() == 0)) return null
         return clean
+    }
+
+    private fun validPropertyKeys(event: AnalyticsEvent, keys: Set<String>): Boolean {
+        val required = event.required.split(' ').toSet()
+        val optional = event.optional.split(' ').filter(String::isNotEmpty).toSet() +
+            if (event in searchEvents) setOf("city_slug") else emptySet()
+        return keys.containsAll(required) && (keys - required - optional).isEmpty()
     }
 
     private fun enums(event: AnalyticsEvent, key: String): Set<String>? = when (key) {

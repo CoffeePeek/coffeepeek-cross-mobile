@@ -53,7 +53,7 @@ private fun NativeDiscoverySnapshot.iosState(picker: Boolean, resolved: Resolved
         pickerResults.query, pickerResults.nearby, !picker && search.hasNoSearchMatches(overlay.hasRoasters),
     )
 
-private suspend fun DiscoveryIosResources.iosShop(shop: ShopSummary, state: SearchState): DiscoveryIosShop {
+internal suspend fun DiscoveryIosResources.iosShop(shop: ShopSummary, state: SearchState): DiscoveryIosShop {
     val distance = shop.distanceMeters ?: state.userLocation?.let { user -> shop.coordinates?.let { distanceMeters(user, it) } }
     return DiscoveryIosShop(shop.id, shop.title, shop.photoUrl, shop.address,
         shop.rating?.takeIf { it > 0 }?.let(::oneDecimal),

@@ -12,6 +12,7 @@ enum class DiscoveryExposure { Search, Filters, ShopCatalog, Favorite, MapPrevie
  * Defaults keep previews and tests free of application services.
  */
 class DiscoveryHost(
+    val contentReady: @Composable (canonicalPath: String?, loaded: Boolean) -> Unit = { _, _ -> },
     val exposure: (Modifier, DiscoveryExposure) -> Modifier = { modifier, _ -> modifier },
     val haptic: () -> Unit = {},
     /** The application's map: it draws [MapCanvasState] and reports through [MapCanvasCallbacks]. */
@@ -64,6 +65,8 @@ interface DiscoveryTabEntry {
         onFocusConsumed: () -> Unit,
         /** Transient taps on the already selected Search tab; ordinary tab changes must not emit. */
         reselections: kotlinx.coroutines.flow.Flow<Unit>,
-        onContinueCheckIn: (() -> Unit)? = null,
+        // Keep callbacks explicit: abstract composable defaults trigger Native linkage bug KT-82808.
+        onContinueCheckIn: (() -> Unit)?,
+        onOpenEditorialCollection: (String) -> Unit,
     )
 }

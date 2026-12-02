@@ -50,6 +50,15 @@ class ContributionCatalogSourceTest {
         assertEquals(0L, source().shop("cafe").getOrThrow().menuInputRevision)
     }
 
+    @Test fun shopFormsKeepMethodIdsWhileFollowingTheSharedCatalogOrder() = runBlocking {
+        defaults()
+        val supplied = listOf("cezve-turkish-coffee", "moka-pot", "aeropress", "chemex", "future-b", "cold-brew", "hario-v60", "future-a", "batch-brew", "espresso")
+        val methods = supplied.joinToString(prefix = "[", postfix = "]") { """{"slug":"$it","name":"$it"}""" }
+        replies["/api/Catalogs/brew-methods"] = { ok(methods) }
+        val rows = source().catalogs().getOrThrow().brewMethods
+        assertEquals(listOf("espresso", "batch-brew", "hario-v60", "cold-brew", "chemex", "aeropress", "moka-pot", "cezve-turkish-coffee", "future-b", "future-a"), rows.map { it.id })
+    }
+
     private fun ok(data: String) = HttpStatusCode.OK to """{"isSuccess":true,"data":$data}"""
 
     private fun defaults() {

@@ -23,6 +23,23 @@ class UsernameSelectionViewModelTest {
         Result.success(Unit)
     }.also { store.put("setup", it) }
 
+    @Test fun existingAccountBecomesReadyWithoutEditingOrSubmittingAUsername() = runTest(dispatcher) {
+        backend.profile = Result.success(UsernameSelectionProfile("existing_name", false))
+        backend.loadGate = CompletableDeferred()
+        val model = model()
+        runCurrent()
+        assertEquals(UsernameSelectionPhase.Checking, model.state.value.phase)
+        model.onAction(UsernameSelectionAction.Edit("replacement"))
+        model.onAction(UsernameSelectionAction.Submit)
+        runCurrent()
+        assertEquals(0, backend.saves)
+        backend.loadGate!!.complete(Unit)
+        runCurrent()
+        assertTrue(model.state.value.readyFor("A", 1))
+        assertEquals("existing_name", model.state.value.username)
+        assertEquals(0, backend.saves)
+    }
+
     @Test fun unchangedNameCanBeConfirmedAndDuplicateSubmissionIsGuarded() = runTest(dispatcher) {
         val model = model()
         runCurrent()
@@ -153,8 +170,12 @@ class UsernameSelectionViewModelTest {
         var profile = Result.success(UsernameSelectionProfile("generated", true))
         var saveResult = Result.success(UsernameSelectionProfile("chosen", false))
         var saveGate: CompletableDeferred<Unit>? = null
+        var loadGate: CompletableDeferred<Unit>? = null
         var saves = 0
-        override suspend fun load(owner: UsernameSelectionOwner) = profile
+        override suspend fun load(owner: UsernameSelectionOwner): Result<UsernameSelectionProfile> {
+            loadGate?.await()
+            return profile
+        }
         override suspend fun complete(owner: UsernameSelectionOwner, username: String): Result<UsernameSelectionProfile> {
             saves++
             saveGate?.await()

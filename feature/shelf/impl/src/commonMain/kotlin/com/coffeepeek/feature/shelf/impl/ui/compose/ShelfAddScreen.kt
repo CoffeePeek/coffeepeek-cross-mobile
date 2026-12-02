@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.coffeepeek.core.designsystem.component.CoffeePeekActionDialog
 import com.coffeepeek.core.designsystem.component.CoffeePeekDialogAction
+import com.coffeepeek.core.designsystem.component.CoffeePeekFullScreenDialog
 import com.coffeepeek.core.designsystem.component.CoffeePeekScaffold
 import com.coffeepeek.core.designsystem.component.CoffeePeekTopBar
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
@@ -65,7 +66,10 @@ internal fun ShelfAddScreen(
     AnimatedContent(state.step, modifier, transitionSpec = { fadeIn(tween(stepDuration)) togetherWith fadeOut(tween(stepDuration)) },
         contentKey = { it.screen }, label = "shelf-add") { step ->
         when (step) {
-            ShelfAddStep.Camera -> ShelfCameraStep(camera, openGallery, viewModel::onAction, Modifier)
+            ShelfAddStep.Camera -> CoffeePeekFullScreenDialog(
+                onDismiss = { viewModel.onAction(ShelfAddAction.CloseCamera) },
+                darkSystemBarIcons = false,
+            ) { ShelfCameraStep(camera, openGallery, viewModel::onAction, Modifier) }
             else -> ShelfAddScreenContent(state, viewModel::onAction, openGallery, step = step)
         }
     }

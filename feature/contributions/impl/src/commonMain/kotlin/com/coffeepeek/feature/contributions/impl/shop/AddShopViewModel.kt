@@ -73,7 +73,6 @@ internal class AddShopViewModel(
             is AddShopAction.ToggleBrewMethod -> updateState { copy(brewMethodIds = brewMethodIds.toggle(action.id)) }
             is AddShopAction.PerDay -> setPerDay(action.enabled)
             is AddShopAction.ToggleClosedDay -> updateState { copy(closedDays = closedDays.toggleDay(action.day)) }
-            is AddShopAction.Preset -> updateState { copy(open = action.open, close = action.close) }
             is AddShopAction.AdjustOpen -> updateState { copy(open = shiftClock(open, action.minutes)) }
             is AddShopAction.AdjustClose -> updateState { copy(close = shiftClock(close, action.minutes)) }
             is AddShopAction.SetDayOpen -> updateDay(action.day) { copy(closed = !action.open) }

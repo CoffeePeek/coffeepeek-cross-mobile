@@ -61,6 +61,18 @@ struct GuestOnboardingNativeScreen: View {
     private let pages = ["cover", "discovery", "atmosphere", "check_ins", "favorites"]
 
     var body: some View {
+        GeometryReader { viewport in
+            content(topInset: viewport.safeAreaInsets.top)
+                .ignoresSafeArea(.container, edges: .top)
+        }
+        .font(CoffeePeekNativeStyle.font(16))
+        .foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
+        .accessibilityAction(.escape, guest)
+        .task(id: "\(selected)-\(held)-\(scenePhase == .active)-\(voiceOver)") { await advance() }
+    }
+
+    private func content(topInset: CGFloat) -> some View {
         VStack(spacing: 16) {
             TabView(selection: $selected) {
                 ForEach(pages.indices, id: \.self) { index in slide(index).tag(index) }
@@ -68,7 +80,7 @@ struct GuestOnboardingNativeScreen: View {
             .frame(maxWidth: 480)
             .tabViewStyle(.page(indexDisplayMode: .never))
             .simultaneousGesture(DragGesture(minimumDistance: 0).updating($held) { _, state, _ in state = true })
-            .overlay(alignment: .topTrailing) { close.padding(.top, 16).padding(.trailing, 24) }
+            .overlay(alignment: .topTrailing) { close.padding(.top, topInset + 16).padding(.trailing, 24) }
             indicators
             VStack(spacing: 12) {
                 CoffeePeekNativeActionButton(title: strings["home_check_in_onboarding_register"], action: register)
@@ -76,11 +88,6 @@ struct GuestOnboardingNativeScreen: View {
             }.padding(.horizontal, 24).padding(.bottom, 16).frame(maxWidth: 480)
         }
         .frame(maxWidth: .infinity)
-        .font(CoffeePeekNativeStyle.font(16))
-        .foregroundStyle(CoffeePeekNativeStyle.foreground)
-        .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
-        .accessibilityAction(.escape, guest)
-        .task(id: "\(selected)-\(held)-\(scenePhase == .active)-\(voiceOver)") { await advance() }
     }
 
     private var close: some View {
@@ -90,7 +97,7 @@ struct GuestOnboardingNativeScreen: View {
     }
 
     private var indicators: some View {
-        GuestOnboardingPageControl(count: pages.count,
+        CoffeePeekPageControl(count: pages.count,
             selected: Binding(get: { selected }, set: { selectPage($0) }),
             label: String(format: strings["home_check_in_onboarding_step"], selected + 1, pages.count))
             .frame(height: 44).fixedSize(horizontal: true, vertical: false)
@@ -111,40 +118,6 @@ struct GuestOnboardingNativeScreen: View {
         do { try await Task.sleep(for: .seconds(3)) } catch { return }
         guard !Task.isCancelled else { return }
         selectPage((selected + 1) % pages.count)
-    }
-}
-
-private struct GuestOnboardingPageControl: UIViewRepresentable {
-    let count: Int
-    @Binding var selected: Int
-    let label: String
-
-    func makeUIView(context: Context) -> UIPageControl {
-        let control = UIPageControl()
-        control.currentPageIndicatorTintColor = UIColor(CoffeePeekNativeStyle.accent)
-        control.pageIndicatorTintColor = UIColor(CoffeePeekNativeStyle.secondary.opacity(0.25))
-        control.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
-        return control
-    }
-
-    func updateUIView(_ control: UIPageControl, context: Context) {
-        context.coordinator.selection = $selected
-        control.numberOfPages = count
-        control.currentPage = selected
-        control.accessibilityLabel = label
-    }
-
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIPageControl, context: Context) -> CGSize? {
-        CGSize(width: uiView.size(forNumberOfPages: count).width, height: 44)
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator(selection: $selected) }
-
-    @MainActor
-    final class Coordinator: NSObject {
-        var selection: Binding<Int>
-        init(selection: Binding<Int>) { self.selection = selection }
-        @objc func changed(_ control: UIPageControl) { selection.wrappedValue = control.currentPage }
     }
 }
 
@@ -235,3 +208,49 @@ private func guestSlidePreview() -> some View {
 #Preview("Onboarding caption light") { guestSlidePreview().preferredColorScheme(.light) }
 #Preview("Onboarding caption dark") { guestSlidePreview().preferredColorScheme(.dark) }
 #Preview("Onboarding caption large text") { guestSlidePreview().dynamicTypeSize(.accessibility2).preferredColorScheme(.dark) }
+
+// Shared with story sharing; this file belongs to both the Xcode and SwiftPM targets.
+struct CoffeePeekPageControl: UIViewRepresentable {
+    let count: Int
+    @Binding var selected: Int
+    let label: String
+    var enabled: Bool = true
+
+    func makeUIView(context: Context) -> UIPageControl {
+        let control = UIPageControl()
+        control.currentPageIndicatorTintColor = UIColor(CoffeePeekNativeStyle.accent)
+        control.pageIndicatorTintColor = UIColor(CoffeePeekNativeStyle.secondary.opacity(0.25))
+        control.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+        return control
+    }
+
+    func updateUIView(_ control: UIPageControl, context: Context) {
+        context.coordinator.selection = $selected
+        control.isUserInteractionEnabled = enabled
+        control.numberOfPages = count
+        control.currentPage = selected
+        control.accessibilityLabel = label
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIPageControl, context: Context) -> CGSize? {
+        CGSize(width: uiView.size(forNumberOfPages: count).width, height: 44)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(selection: $selected) }
+
+    @MainActor
+    final class Coordinator: NSObject {
+        var selection: Binding<Int>
+        init(selection: Binding<Int>) { self.selection = selection }
+        @objc func changed(_ control: UIPageControl) { selection.wrappedValue = control.currentPage }
+    }
+}
+
+#Preview("Carousel indicator light") {
+    CoffeePeekPageControl(count: 4, selected: .constant(1), label: "Светлая с узором")
+        .frame(height: 44).preferredColorScheme(.light)
+}
+#Preview("Carousel indicator dark") {
+    CoffeePeekPageControl(count: 4, selected: .constant(3), label: "Цёмная з узорам")
+        .frame(height: 44).preferredColorScheme(.dark)
+}

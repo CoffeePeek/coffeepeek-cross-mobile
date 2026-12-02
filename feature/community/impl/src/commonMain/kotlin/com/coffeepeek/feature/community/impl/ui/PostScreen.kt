@@ -96,13 +96,14 @@ internal fun PostScreenContent(
     snackbar: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
+    host.postReady(state.post?.takeIf { state.isPublished && state.error == null }?.let { "/check-ins/${it.id}" })
     var preview by remember { mutableStateOf<PostPhotoPreview?>(null) }
     preview?.takeIf { state.post != null && state.error == null }
         ?.let { host.photoViewer(it.thumbnails, it.originals, it.index) { preview = null } }
     state.editing?.let { PostEditorSheet(it, state.drinks, state.drinksFailed, state.isSaving, postEditorCallbacks(onAction)) }
     if (state.isReportOpen) ReportSheet(state.reportForm(), postReportCallbacks(onAction))
     val authorFallback = stringResource(Res.string.community_user)
-    val sharer = postSharer(host)
+    val sharer = postSharer(host, listOfNotNull(state.post), state.isLoggedIn)
     CoffeePeekScaffold(
         modifier = modifier,
         topBar = { CoffeePeekTopBar(stringResource(Res.string.community_post_title), stringResource(Res.string.community_back), onBack = callbacks.onBack) },

@@ -134,8 +134,6 @@
 "contributions_shop_hours" = "Часы работы";
 "contributions_shop_opening" = "Открытие";
 "contributions_shop_closing" = "Закрытие";
-"contributions_shop_presets" = "Типовые часы";
-"contributions_shop_preset_label" = "%1$@ – %2$@";
 "contributions_shop_work_days" = "Дни работы";
 "contributions_shop_work_days_count" = "%1$d из 7";
 "contributions_shop_work_days_footer" = "Снимите отметку с дней, когда кофейня закрыта.";

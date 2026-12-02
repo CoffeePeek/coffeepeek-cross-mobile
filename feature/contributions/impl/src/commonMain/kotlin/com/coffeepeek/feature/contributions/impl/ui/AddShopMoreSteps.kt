@@ -30,8 +30,6 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_op
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_per_day
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_photos_hint
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_photos_title
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_preset_label
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_presets
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_roasters
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_roasters_footer
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_schedule_intro
@@ -45,9 +43,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
@@ -59,6 +59,7 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekStepperRow
 import com.coffeepeek.core.designsystem.component.CoffeePeekSwitchRow
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
+import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.contributions.api.AddShopHost
 import com.coffeepeek.feature.contributions.domain.model.CatalogOption
 import com.coffeepeek.feature.contributions.domain.rules.ContributionLimits
@@ -127,8 +128,6 @@ internal fun CheckmarkSection(
     }
 }
 
-private val Presets = listOf("08:00" to "20:00", "09:00" to "21:00", "10:00" to "22:00")
-
 @Composable
 internal fun StepSchedule(state: AddShopState, onAction: (AddShopAction) -> Unit) {
     OptionalLegend()
@@ -150,12 +149,6 @@ private fun UnifiedSchedule(state: AddShopState, onAction: (AddShopAction) -> Un
         TimeRow(Res.string.contributions_shop_opening, state.open) { onAction(AddShopAction.AdjustOpen(it)) }
         CoffeePeekRowSeparator()
         TimeRow(Res.string.contributions_shop_closing, state.close) { onAction(AddShopAction.AdjustClose(it)) }
-    }
-    CoffeePeekGroupSection(stringResource(Res.string.contributions_shop_presets)) {
-        Presets.forEachIndexed { index, (open, close) ->
-            if (index > 0) CoffeePeekRowSeparator()
-            CoffeePeekCheckmarkRow(stringResource(Res.string.contributions_shop_preset_label, open, close), state.open == open && state.close == close, onToggle = { onAction(AddShopAction.Preset(open, close)) })
-        }
     }
     CoffeePeekGroupSection(
         stringResource(Res.string.contributions_shop_work_days), trailing = stringResource(Res.string.contributions_shop_work_days_count, 7 - state.closedDays.size),
@@ -203,3 +196,15 @@ private fun dayName(day: Int) = stringResource(
         else -> Res.string.contributions_shop_day_0
     },
 )
+
+@Composable
+private fun AddShopSchedulePreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+    Surface {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            StepSchedule(AddShopState(), {})
+        }
+    }
+}
+
+@Preview @Composable private fun AddShopScheduleLightPreview() = AddShopSchedulePreview(false)
+@Preview @Composable private fun AddShopScheduleDarkPreview() = AddShopSchedulePreview(true)

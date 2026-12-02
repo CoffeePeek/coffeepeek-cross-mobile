@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.discovery.data.repository
 
+import com.coffeepeek.feature.discovery.api.brewMethodDisplayOrder
+
 import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.discovery.data.backend.DiscoveryBackend
 import com.coffeepeek.feature.discovery.data.backend.MapBoundsDto
@@ -130,7 +132,9 @@ private class RemoteDiscoveryRepository(
             val roasters = async { roasters().getOrThrow() }
             DiscoveryCatalogs(
                 cities = cities.await().map { it.toDomain() }, beans = beans.await().map { it.toCatalogEntry() }, equipment = equipment.await().map { it.toCatalogEntry() },
-                roasters = roasters.await(), brewMethods = brewMethods.await().map { it.toCatalogEntry() }, tags = tags.await().map { it.toCatalogEntry() },
+                roasters = roasters.await(),
+                brewMethods = brewMethods.await().map { it.toCatalogEntry() }.sortedBy { brewMethodDisplayOrder(it.id) },
+                tags = tags.await().map { it.toCatalogEntry() },
             )
         }
     }

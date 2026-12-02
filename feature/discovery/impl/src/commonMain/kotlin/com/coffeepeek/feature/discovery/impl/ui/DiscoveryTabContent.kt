@@ -3,6 +3,7 @@ package com.coffeepeek.feature.discovery.impl.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -39,45 +40,69 @@ internal fun DiscoveryTabContent(
     analytics: DiscoveryAnalytics, callbacks: TabCallbacks, bottomClearance: Dp,
     focus: MapFocus?, onAction: (SearchAction) -> Unit, modifier: Modifier = Modifier,
     onSearchPresentation: (listActive: Boolean, mapActive: Boolean) -> Unit,
+    editorial: EditorialCollectionsEntry? = null,
     map: @Composable (DiscoveryMapPresentation, () -> Unit, Modifier) -> Unit,
 ) {
     val ui = rememberDiscoveryTabState()
+    host.contentReady("/", host.isVisible() && state.showsDiscovery && !state.isLoading && state.error == null && !ui.mapExpanded && !ui.showRoasters && !ui.showEditorial)
     val reduceMotion = host.reduceMotion()
     val motion = discoveryTabMotion(ui, state.showsDiscovery || ui.mapExpanded, reduceMotion)
     val toggleMap = discoveryMapToggle(ui, analytics)
     DiscoverySearchPresentation(ui, motion, host.isVisible(), onSearchPresentation)
     val context = DiscoveryRoasterContext(state.query, state.filters.roasterIds, state.filters.favoritesOnly)
-    DiscoveryTabEffects(ui, state.showsDiscovery, analytics, callbacks, focus, onAction)
+    DiscoveryTabEffects(ui, state.showsDiscovery, analytics, callbacks, focus, onAction, visible = host.isVisible())
     DiscoveryReselectionEffect(ui, state.showsDiscovery, callbacks.reselections, onAction)
     if (host.isVisible() && focus == null && isIdleDiscovery(state, ui, motion)) host.onIdle()
     BoxWithConstraints(modifier.fillMaxSize().onGloballyPositioned { ui.rootOrigin = it.positionInRoot() }) {
         val canvasSize = DpSize(maxWidth, maxHeight)
         DiscoverySearchLayer(state, ui, motion, host, roasters, context, bottomClearance,
-            callbacks.onAddShop, onAction)
+            callbacks.onAddShop, onAction, editorial = { active ->
+                DiscoveryEditorialSection(state, ui, motion, host, editorial, callbacks, active)
+            })
         DiscoveryRoasterOverlay(ui, roasters, context, reduceMotion, onAction)
         if (state.showFilters) FilterSheet(state, onAction)
         if (ui.mapAnchor.width > 0f || ui.mapExpanded) DiscoveryMapLayer(ui, motion, host, canvasSize, toggleMap, map)
-        if (callbacks.onContinueCheckIn != null && host.isVisible() && !state.showFilters &&
-            !ui.showRoasters && !ui.mapExpanded && motion.expansion.value == 0f) {
-            DiscoveryContinueCheckIn(callbacks.onContinueCheckIn,
-                Modifier.align(Alignment.BottomEnd).padding(horizontal = 16.dp).padding(bottom = bottomClearance + 12.dp))
-        }
-        if (host.isVisible() && !state.showFilters && !ui.showRoasters &&
-            (state.nearbyRequested || state.locationUnavailable || state.locationSettingsNeeded)) {
-            DiscoveryLocationNotice(state.nearbyRequested, { onAction(SearchAction.DismissLocationFailure) },
-                onOpenSettings = if (state.locationSettingsNeeded) host.openLocationSettings else null,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = if (ui.mapExpanded) 24.dp else bottomClearance + 80.dp))
-        }
-        if (host.isVisible() && !state.showFilters && !ui.showRoasters && !ui.mapExpanded &&
-            !state.nearbyRequested && !state.locationUnavailable && !state.locationSettingsNeeded) {
-            FavoriteFailureFeedback(state.favoriteFailureId, { onAction(SearchAction.DismissFavoriteFailure(it)) },
-                Modifier.align(Alignment.BottomCenter).padding(bottom = bottomClearance + 80.dp))
-        }
+        if (!ui.showEditorial) DiscoveryTabFeedback(state, ui, motion, host, callbacks, bottomClearance, onAction)
+        DiscoveryEditorialOverlay(ui, editorial, host.isVisible(), reduceMotion, bottomClearance, callbacks.onOpenEditorialCollection)
     }
 }
 
+@Composable
+private fun BoxScope.DiscoveryTabFeedback(
+    state: SearchState, ui: DiscoveryTabState, motion: DiscoveryTabMotion, host: DiscoveryHost,
+    callbacks: TabCallbacks, bottomClearance: Dp, onAction: (SearchAction) -> Unit,
+) {
+    if (callbacks.onContinueCheckIn != null && host.isVisible() && !state.showFilters &&
+        !ui.showRoasters && !ui.mapExpanded && motion.expansion.value == 0f) {
+        DiscoveryContinueCheckIn(callbacks.onContinueCheckIn,
+            Modifier.align(Alignment.BottomEnd).padding(horizontal = 16.dp).padding(bottom = bottomClearance + 12.dp))
+    }
+    if (host.isVisible() && !state.showFilters && !ui.showRoasters &&
+        (state.nearbyRequested || state.locationUnavailable || state.locationSettingsNeeded)) {
+        DiscoveryLocationNotice(state.nearbyRequested, { onAction(SearchAction.DismissLocationFailure) },
+            onOpenSettings = if (state.locationSettingsNeeded) host.openLocationSettings else null,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = if (ui.mapExpanded) 24.dp else bottomClearance + 80.dp))
+    }
+    if (host.isVisible() && !state.showFilters && !ui.showRoasters && !ui.mapExpanded &&
+        !state.nearbyRequested && !state.locationUnavailable && !state.locationSettingsNeeded) {
+        FavoriteFailureFeedback(state.favoriteFailureId, { onAction(SearchAction.DismissFavoriteFailure(it)) },
+            Modifier.align(Alignment.BottomCenter).padding(bottom = bottomClearance + 80.dp))
+    }
+
+}
+
+@Composable
+private fun DiscoveryEditorialSection(
+    state: SearchState, ui: DiscoveryTabState, motion: DiscoveryTabMotion, host: DiscoveryHost,
+    entry: EditorialCollectionsEntry?, callbacks: TabCallbacks, active: Boolean,
+) {
+    val visible = active && host.isVisible() && state.showsDiscovery && !ui.showRoasters && !ui.showEditorial &&
+        !ui.mapExpanded && motion.expansion.value == 0f
+    entry?.DiscoverySection(state.filters.cityId, visible, discoveryEditorialOpen(ui), callbacks.onOpenEditorialCollection)
+}
+
 private fun isIdleDiscovery(state: SearchState, ui: DiscoveryTabState, motion: DiscoveryTabMotion): Boolean =
-    state.isIdleDiscoveryContent() && !ui.showRoasters && !ui.mapExpanded && motion.expansion.value == 0f &&
+    state.isIdleDiscoveryContent() && !ui.showRoasters && !ui.showEditorial && !ui.mapExpanded && motion.expansion.value == 0f &&
         !ui.list.isScrollInProgress && !ui.shops.isScrollInProgress
 
 @Composable
@@ -93,8 +118,8 @@ private fun DiscoverySearchPresentation(
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val callback by rememberUpdatedState(onChange)
-    val listActive = visible && !ui.showRoasters && !ui.mapExpanded && motion.expansion.value == 0f
-    val mapActive = visible && !ui.showRoasters && ui.mapExpanded && motion.expansion.value == 1f
+    val listActive = visible && !ui.showRoasters && !ui.showEditorial && !ui.mapExpanded && motion.expansion.value == 0f
+    val mapActive = visible && !ui.showRoasters && !ui.showEditorial && ui.mapExpanded && motion.expansion.value == 1f
     DisposableEffect(lifecycle, listActive, mapActive) {
         fun report() {
             val resumed = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
@@ -126,3 +151,5 @@ private fun DiscoveryTabContentPreview(refreshError: Boolean = false, darkTheme:
 @Preview @Composable private fun DiscoveryHomePreview() = DiscoveryTabContentPreview()
 @Preview @Composable private fun DiscoveryHomeDarkPreview() = DiscoveryTabContentPreview(darkTheme = true)
 @Preview @Composable private fun DiscoveryRefreshErrorPreview() = DiscoveryTabContentPreview(refreshError = true)
+
+@Preview @Composable private fun DiscoveryRefreshErrorDarkPreview() = DiscoveryTabContentPreview(refreshError = true, darkTheme = true)

@@ -18,6 +18,7 @@ import com.coffeepeek.feature.shop.api.PublicShopPreviews
 import com.coffeepeek.feature.roaster.api.PublicRoasterCatalog
 import com.coffeepeek.feature.discovery.api.DiscoveryRoasterContext
 import com.coffeepeek.feature.discovery.api.DiscoveryRoasterSlots
+import com.coffeepeek.feature.discovery.api.EditorialCollectionsEntry
 import com.coffeepeek.feature.discovery.api.DiscoveryTabEntry
 import com.coffeepeek.feature.discovery.api.MapFocus
 import com.coffeepeek.feature.discovery.data.repository.createDiscoveryRepository
@@ -53,6 +54,7 @@ internal class FeatureDiscoveryScreenRenderer(private val entry: DiscoveryTabEnt
             onFocusConsumed = Navigator::consumeMapFocus,
             reselections = reselections,
             onContinueCheckIn = resumeCheckIn,
+            onOpenEditorialCollection = { Navigator.navigate(Navigator.Screen.EditorialCollection(it)) },
         )
     }
 }
@@ -79,11 +81,12 @@ internal fun featureDiscoveryScreenRenderer(
     roasters: RoasterScreenRenderer,
     location: AppDiscoveryLocation,
     favoriteCollections: FavoriteCollectionsPrompt?,
+    editorial: EditorialCollectionsEntry,
 ): DiscoveryScreenRenderer {
     val favoriteAdapter = AppDiscoveryFavorites(favorites, favoriteCollections)
     val repository = createDiscoveryRepository(client, favoriteAdapter::favoriteIds, roasterEntries(catalog))
     val assembly = AppDiscoverySessions(repository, favoriteAdapter, city, location, SessionDiscoveryAccount(sessions), ShopDiscoveryDetails(shops))
-    return FeatureDiscoveryScreenRenderer(assembly.entry(discoveryHost(), discoveryRoasterSlots(roasters)), assembly)
+    return FeatureDiscoveryScreenRenderer(assembly.entry(discoveryHost(), discoveryRoasterSlots(roasters), editorial), assembly)
 }
 
 private fun discoveryRoasterSlots(roasters: RoasterScreenRenderer) = DiscoveryRoasterSlots(

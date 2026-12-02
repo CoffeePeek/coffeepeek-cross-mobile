@@ -140,8 +140,6 @@
     <string name="contributions_shop_hours">Гадзіны працы</string>
     <string name="contributions_shop_opening">Адкрыццё</string>
     <string name="contributions_shop_closing">Закрыццё</string>
-    <string name="contributions_shop_presets">Тыповыя гадзіны</string>
-    <string name="contributions_shop_preset_label">%1$s – %2$s</string>
     <string name="contributions_shop_work_days">Дні працы</string>
     <string name="contributions_shop_work_days_count">%1$d з 7</string>
     <string name="contributions_shop_work_days_footer">Здыміце адзнаку з дзён, калі кавярня закрытая.</string>

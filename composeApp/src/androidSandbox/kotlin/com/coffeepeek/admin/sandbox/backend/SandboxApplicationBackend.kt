@@ -43,6 +43,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private val ownershipStore = SandboxOwnershipBackend(today)
     private val notificationStore = SandboxNotificationsBackend(today)
     private val discoveryStore = SandboxDiscoveryBackend({ populated }, { favorites }, ::photo, ::address, ::catalog)
+    private val editorialStore = SandboxEditorialCollectionsBackend(today, { populated }, ::photo, ::address)
     private val favorites = linkedSetOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
     private val collectionStore = SandboxCollectionsBackend(today, ::collectionFavorites)
     private val savedCollections = SandboxSavedCollectionsBackend(today, ::collectionAvailable, uploadedCover,
@@ -66,6 +67,9 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     var discovery: SandboxDiscovery
         get() = discoveryStore.mode
         set(value) { discoveryStore.mode = value }
+    var editorial: SandboxEditorialCollections
+        get() = editorialStore.mode
+        set(value) { editorialStore.mode = value }
     var contributions: SandboxContributions
         get() = contributionStore.mode
         set(value) = contributionStore.select(value, populated)
@@ -88,9 +92,14 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         usernameConfirmed = false
         about = "Локальный тестовый профиль. Все действия остаются в Sandbox."
         favorites.clear()
+        resetCollections()
+        if (populated) favorites += listOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
+    }
+
+    private fun resetCollections() {
         collectionStore.reset()
         savedCollections.reset()
-        if (populated) favorites += listOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
+        editorialStore.reset()
     }
 
     fun registerOwnershipEvidence(id: String) = ownershipStore.registerEvidence(id)
@@ -129,8 +138,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         val input = body as? JsonObject ?: buildJsonObject {}
         if (path == "/api/v1/profiles/$FRIEND_SLUG/collection" && FRIEND_ID in blocked)
             return HttpStatusCode.NotFound to envelope(JsonNull, false)
-        savedCollections.handle(request, input)?.let { return it }
-        collectionStore.handle(path, method, input)?.let { return it }
+        collectionsResponse(request, path, method, input)?.let { return it }
         notificationStore.handle(path, method, input)?.let { return it }
         if (path == "/api/v1/leaderboard" && method == HttpMethod.Get) {
             return sandboxLeaderboard(request, today, populated, username, FRIEND_ID !in blocked)
@@ -301,6 +309,9 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         }
         return null // An unimplemented contract is an error, never a fabricated successful write.
     }
+
+    private fun collectionsResponse(request: HttpRequestData, path: String, method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? =
+        editorialStore.handle(request) ?: savedCollections.handle(request, input) ?: collectionStore.handle(path, method, input)
 
     /** Photo availability for protected check-in image URLs: a blocked author's media is not served. */
     fun protectedPhotoAvailable(checkInId: String): Boolean =

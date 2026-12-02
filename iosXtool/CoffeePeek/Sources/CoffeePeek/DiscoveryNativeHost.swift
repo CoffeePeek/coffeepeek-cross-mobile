@@ -89,7 +89,8 @@ private struct DiscoveryNativeHost: View {
             if model.ready {
                 DiscoveryNativeScreen(state: model.state, actions: model.actions,
                     map: AnyView(DiscoveryMapCanvas(discovery: model.discovery)),
-                    roasters: { expanded in model.roasters(expanded) }, roasterSource: model.roasterSource)
+                    roasters: { expanded in model.roasters(expanded) }, roasterSource: model.roasterSource, editorialCatalog: model.presentation.editorialCatalog)
+                    .ignoresSafeArea(.container, edges: .bottom)
             } else { DiscoveryNativeLoadingView() }
         }
         .onAppear {
@@ -284,4 +285,92 @@ struct DiscoveryNativeActions {
     var image: CoffeePeekCardImageLoader = { _, _ in nil }
 
     func call(_ action: String, _ id: String = "") { perform(action, id) }
+}
+
+@MainActor
+func makeEditorialCollectionsController(editorial: IosEditorialCollections) -> UIViewController {
+    EditorialCollectionsHostingController(editorial)
+}
+
+@MainActor
+private final class EditorialCollectionsHostingController: UIHostingController<EditorialCollectionsHost> {
+    private let source: IosEditorialCollections
+    private let visibility: CoffeePeekNativeControllerVisibility
+    init(_ source: IosEditorialCollections) {
+        self.source = source
+        let visibility = CoffeePeekNativeControllerVisibility { source.setVisible(visible: $0) }
+        self.visibility = visibility
+        super.init(rootView: EditorialCollectionsHost(model: EditorialCollectionsNativeModel(source), visibility: visibility))
+        view.backgroundColor = CoffeePeekNativeStyle.nativeBackground
+    }
+    @MainActor required dynamic init?(coder: NSCoder) { return nil }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        visibility.setShowing(true)
+    }
+    override func viewWillDisappear(_ animated: Bool) {
+        visibility.setShowing(false)
+        super.viewWillDisappear(animated)
+    }
+    isolated deinit { source.close() }
+}
+
+@MainActor
+private struct EditorialCollectionsHost: View {
+    @StateObject var model: EditorialCollectionsNativeModel
+    let visibility: CoffeePeekNativeControllerVisibility
+    @Environment(\.scenePhase) private var scenePhase
+    var body: some View {
+        GeometryReader { geometry in
+            EditorialCollectionsNativeScreen(state: model.state, actions: model.actions, topInset: geometry.safeAreaInsets.top)
+                .ignoresSafeArea(.container, edges: model.state.detailMode ? .top : [])
+        }
+            .onAppear {
+                model.observe()
+                visibility.setForeground(scenePhase == .active)
+            }
+            .onChange(of: scenePhase) { _, next in visibility.setForeground(next == .active) }
+    }
+}
+
+@MainActor
+private final class EditorialCollectionsNativeModel: ObservableObject {
+    let source: IosEditorialCollections
+    @Published private(set) var state: IosEditorialCollectionsState
+    private var observation: IosDiscoveryObservation?
+    private let ownsSource: Bool
+    init(_ source: IosEditorialCollections, ownsSource: Bool = true) {
+        self.source = source
+        self.ownsSource = ownsSource
+        state = source.current()
+    }
+    isolated deinit { observation?.cancel(); if ownsSource { source.close() } }
+    func stopObserving() { observation?.cancel(); observation = nil }
+    func observe() {
+        guard observation == nil else { return }
+        observation = source.observe { [weak self] in self?.state = $0 }
+    }
+    var actions: DiscoveryNativeActions {
+        DiscoveryNativeActions(perform: { [source] in source.perform(name: $0, id: $1) },
+            visible: { [source] in source.visible(name: $0, shown: $1) }, image: { [source] url, completion in
+            let request = source.loadImage(url: url, onImage: completion)
+            return CoffeePeekCardImageRequest { request.cancel() }
+        })
+    }
+}
+
+/// Discovery owns this source; dismissing the disclosure leaves its shared session available.
+@MainActor
+struct EditorialCollectionsInlineHost: View {
+    @StateObject private var model: EditorialCollectionsNativeModel
+    let bottomClearance: CGFloat
+    init(source: IosEditorialCollections, bottomClearance: CGFloat) {
+        _model = StateObject(wrappedValue: EditorialCollectionsNativeModel(source, ownsSource: false))
+        self.bottomClearance = bottomClearance
+    }
+    var body: some View {
+        EditorialCollectionsNativeScreen(state: model.state, actions: model.actions, bottomClearance: bottomClearance)
+            .onAppear(perform: model.observe)
+            .onDisappear(perform: model.stopObserving)
+    }
 }

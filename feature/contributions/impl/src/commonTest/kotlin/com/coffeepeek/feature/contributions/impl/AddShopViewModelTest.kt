@@ -156,7 +156,8 @@ class AddShopViewModelTest {
         val sent = mutableListOf<NewShop>()
         repository.shopSubmit = { sent += it; Result.success(Unit) }
         val vm = model()
-        vm.send(AddShopAction.ToggleClosedDay(0), AddShopAction.ToggleClosedDay(3), AddShopAction.Preset("08:00", "20:00"), AddShopAction.AdjustClose(30), scope = this)
+        vm.send(AddShopAction.ToggleClosedDay(0), AddShopAction.ToggleClosedDay(3),
+            AddShopAction.AdjustOpen(-60), AddShopAction.AdjustClose(-30), scope = this)
         toSchedule(vm)
         vm.send(AddShopAction.Next, scope = this)
         val week = sent.single().week
@@ -171,7 +172,8 @@ class AddShopViewModelTest {
         val sent = mutableListOf<NewShop>()
         repository.shopSubmit = { sent += it; Result.success(Unit) }
         val vm = model()
-        vm.send(AddShopAction.ToggleClosedDay(2), AddShopAction.Preset("10:00", "22:00"), AddShopAction.PerDay(true), scope = this)
+        vm.send(AddShopAction.ToggleClosedDay(2), AddShopAction.AdjustOpen(60),
+            AddShopAction.AdjustClose(60), AddShopAction.PerDay(true), scope = this)
         assertTrue(vm.state.value.days.single { it.day == 2 }.closed)
         assertTrue(vm.state.value.days.filter { it.day != 2 }.all { it.open == "10:00" && it.close == "22:00" })
         vm.send(AddShopAction.AdjustDayOpen(5, -60), AddShopAction.AdjustDayClose(5, 120), AddShopAction.SetDayOpen(2, true), AddShopAction.SetDayOpen(4, false), scope = this)

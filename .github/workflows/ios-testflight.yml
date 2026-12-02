@@ -25,7 +25,7 @@ on:
       - '!**/src/android*/**'
       - '!**/proguard-rules.pro'
       - '!**/*.md'
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -38,7 +38,9 @@ jobs:
   upload:
     if: >-
       github.ref == 'refs/heads/main' ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/ios-native')
+      (github.event_name == 'workflow_dispatch' &&
+       (github.ref == 'refs/heads/develop' ||
+        github.ref == 'refs/heads/codex/ios-native'))
     runs-on: xcode-27
     timeout-minutes: 90
     environment: testflight

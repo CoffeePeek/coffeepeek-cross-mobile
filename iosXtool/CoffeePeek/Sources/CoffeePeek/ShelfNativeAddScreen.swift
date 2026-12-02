@@ -42,8 +42,8 @@ struct ShelfNativeAddScreen: View {
 
     private func intro(_ add: IosShelfAddState) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            Image(systemName: "camera.viewfinder").font(.system(size: 72)).frame(maxWidth: .infinity).padding(24).accessibilityHidden(true)
             Text(strings["shelf_scan_intro_title"]).font(.title2.weight(.semibold))
+            ShelfNativeScanExample(strings: strings)
             Text(strings["shelf_scan_intro_body"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
             tips
             if add.scanner == "Disabled" { Text(strings["shelf_scanner_disabled"]) }
@@ -91,7 +91,7 @@ struct ShelfNativeAddScreen: View {
 
     private func progress(_ add: IosShelfAddState) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            photo(add)
+            photo(add, reveal: true)
             ForEach(add.stages, id: \.name) { stage in
                 HStack {
                     Image(systemName: stage.status == "Done" ? "checkmark.circle.fill" : "circle")
@@ -102,7 +102,7 @@ struct ShelfNativeAddScreen: View {
         }
         .task(id: add.step) {
             if add.step == "Revealing" {
-                try? await Task.sleep(for: .milliseconds(350))
+                try? await Task.sleep(for: .milliseconds(700))
                 guard !Task.isCancelled else { return }
                 model.action("revealed")
             }
@@ -129,16 +129,22 @@ struct ShelfNativeAddScreen: View {
         let keys = ["Segmentation": "found", "Front": "front", "Repair": "repair", "Soften": "soften"]
         return strings["shelf_scan_stage_\(keys[name] ?? "found")"]
     }
-    @ViewBuilder private func photo(_ add: IosShelfAddState) -> some View {
+    @ViewBuilder private func photo(_ add: IosShelfAddState, reveal: Bool = false) -> some View {
         if let image = model.screen.photo(card: false) {
             Image(uiImage: image).resizable().scaledToFit().overlay {
-                GeometryReader { geometry in
-                    Path { path in
-                        guard let first = add.frame.first else { return }
-                        path.move(to: CGPoint(x: Double(first.x) * geometry.size.width, y: Double(first.y) * geometry.size.height))
-                        for point in add.frame.dropFirst() { path.addLine(to: CGPoint(x: Double(point.x) * geometry.size.width, y: Double(point.y) * geometry.size.height)) }
-                        path.closeSubpath()
-                    }.stroke(CoffeePeekNativeStyle.accent, lineWidth: 2)
+                if reveal && add.frame.count == 4 {
+                    ShelfNativeFrameReveal(frame: add.frame.map { CGPoint(x: Double($0.x), y: Double($0.y)) })
+                        .id(add.frame.flatMap { [$0.x, $0.y] })
+                }
+                else {
+                    GeometryReader { geometry in
+                        Path { path in
+                            guard let first = add.frame.first else { return }
+                            path.move(to: CGPoint(x: Double(first.x) * geometry.size.width, y: Double(first.y) * geometry.size.height))
+                            for point in add.frame.dropFirst() { path.addLine(to: CGPoint(x: Double(point.x) * geometry.size.width, y: Double(point.y) * geometry.size.height)) }
+                            path.closeSubpath()
+                        }.stroke(CoffeePeekNativeStyle.accent, lineWidth: 2)
+                    }
                 }
             }.frame(maxHeight: 400).clipShape(RoundedRectangle(cornerRadius: 12)).accessibilityHidden(true)
         }

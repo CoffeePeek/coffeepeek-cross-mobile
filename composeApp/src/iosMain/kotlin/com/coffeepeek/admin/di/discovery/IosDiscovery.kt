@@ -22,6 +22,7 @@ class IosDiscovery internal constructor(
     private val onVisibility: (Boolean) -> Unit = {},
     private val onClearance: (Float) -> Unit = {},
     onClose: () -> Unit = {},
+    private val onEditorial: (String, String) -> Unit = { _, _ -> },
 ) {
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val account = accounts.discoveryAccount()
@@ -63,11 +64,13 @@ class IosDiscovery internal constructor(
     fun observePresentation(onState: (IosDiscoveryPresentation) -> Unit) =
         IosDiscoveryObservation(scope.launch { display.collect(onState) })
 
-    internal fun update(data: DiscoveryIosPresentation, ready: Boolean = true, roasters: IosRoasterDiscovery? = null) {
+    internal fun update(data: DiscoveryIosPresentation, ready: Boolean = true, roasters: IosRoasterDiscovery? = null,
+        editorial: IosEditorialCollectionsState? = null, editorialExpanded: Boolean = false,
+        editorialCatalog: IosEditorialCollections? = null) {
         if (!isCurrent()) return
         presentation.value = data
         state = data.state
-        display.value = IosDiscoveryPresentation(state.toNative(), roasters, ready)
+        display.value = IosDiscoveryPresentation(state.toNative().copy(editorial = editorial, editorialExpanded = editorialExpanded), roasters, ready, editorialCatalog)
         map.update()
     }
 
@@ -86,6 +89,10 @@ class IosDiscovery internal constructor(
 
     fun perform(name: String, id: String) {
         if (!isInteractive()) return
+        if (name.startsWith("editorial-")) {
+            onEditorial(name, id)
+            return
+        }
         if (name in setOf("suggestion", "map-select", "map-open", "carousel")) map.dismissInput()
         presentation.value?.onAction?.invoke(name, id)
     }

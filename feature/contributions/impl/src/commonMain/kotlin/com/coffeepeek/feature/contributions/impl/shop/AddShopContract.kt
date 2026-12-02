@@ -98,7 +98,6 @@ internal sealed interface AddShopAction {
 
     data class PerDay(val enabled: Boolean) : AddShopAction
     data class ToggleClosedDay(val day: Int) : AddShopAction
-    data class Preset(val open: String, val close: String) : AddShopAction
     data class AdjustOpen(val minutes: Int) : AddShopAction
     data class AdjustClose(val minutes: Int) : AddShopAction
     data class SetDayOpen(val day: Int, val open: Boolean) : AddShopAction

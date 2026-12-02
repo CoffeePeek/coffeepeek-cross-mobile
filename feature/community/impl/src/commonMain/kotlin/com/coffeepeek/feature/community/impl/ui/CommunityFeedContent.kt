@@ -120,7 +120,7 @@ private fun ComposeCommunityFeed(state: CommunityState, posts: List<CommunityPos
     onAction: (CommunityAction) -> Unit, host: CommunityHost, blockActions: AuthorBlockActions,
     callbacks: CommunityCallbacks, cardCallbacks: CommunityFeedCardCallbacks, snackbar: SnackbarHostState,
     bottomClearance: Dp, onRefreshed: () -> Unit, guest: Boolean) {
-    val sharer = postSharer(host)
+    val sharer = postSharer(host, posts, "${state.accountEpoch}:${state.sessionGeneration}")
     CommunityFeedList(state, posts, listState, onAction, host, snackbar, bottomClearance, onRefreshed,
         guest, callbacks.onSignIn, callbacks.onOpenPost) { index, post ->
         if (guest && index > 0) Box(Modifier.padding(horizontal = CoffeePeekDimens.spacing4)) {

@@ -193,6 +193,7 @@ class NativeDiscoverySession internal constructor(internal val search: SearchVie
         if (!interactive()) return
         if (picker) return emit(NativeDiscoveryEvent.Back)
         when (discoveryBackTarget(overlay.value.roastersExpanded, overlay.value.mapExpanded, search.state.value.showsDiscovery)) {
+            DiscoveryBackTarget.Editorial -> Unit
             DiscoveryBackTarget.Roasters -> closeRoasters()
             DiscoveryBackTarget.Map -> changeOverlay(overlay.value.copy(mapExpanded = false))
             DiscoveryBackTarget.Search -> search.onAction(SearchAction.CancelSearch)

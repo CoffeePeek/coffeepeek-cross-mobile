@@ -3,18 +3,12 @@ package com.coffeepeek.feature.shelf.impl.ui.compose.component
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,14 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.PathMeasure
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -46,46 +33,6 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
-
-/** A soft yellow band running down the photo while the scanner looks for the bag. */
-@Composable
-internal fun ShelfScanSweep(modifier: Modifier = Modifier) {
-    val color = MaterialTheme.colorScheme.primary
-    val position by rememberInfiniteTransition().animateFloat(-0.2f, 1.2f,
-        infiniteRepeatable(tween(1_600, easing = LinearEasing), RepeatMode.Restart))
-    Canvas(modifier.fillMaxSize()) {
-        val band = size.height * 0.22f
-        val center = position * size.height
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, color.copy(alpha = 0.32f), Color.Transparent),
-            startY = center - band, endY = center + band))
-        drawLine(color.copy(alpha = 0.8f), Offset(0f, center), Offset(size.width, center), strokeWidth = 2.dp.toPx())
-    }
-}
-
-/** The found front: the photo around it dims while its outline is drawn corner to corner. */
-@Composable
-internal fun ShelfFrameReveal(frame: BagScanFrame, modifier: Modifier = Modifier, dim: Float = 0.45f) {
-    val color = MaterialTheme.colorScheme.primary
-    val progress = remember(frame) { Animatable(0f) }
-    LaunchedEffect(frame) { progress.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
-    Canvas(modifier.fillMaxSize()) {
-        val quad = frame.path(size)
-        val outside = Path().apply {
-            fillType = PathFillType.EvenOdd
-            addRect(Rect(Offset.Zero, size))
-            addPath(quad)
-        }
-        drawPath(outside, Color.Black.copy(alpha = dim * progress.value))
-        // A partial outline is an open polyline that starts and ends in the first corner: round its ends while it grows,
-        // and draw the closed quad once complete, so that corner is joined like the other three.
-        val stroke = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        if (progress.value >= 1f) drawPath(quad, color, style = stroke)
-        else {
-            val measure = PathMeasure().apply { setPath(quad, true) }
-            drawPath(Path().also { measure.getSegment(0f, measure.length * progress.value, it, true) }, color, style = stroke)
-        }
-    }
-}
 
 /**
  * The cut card lifts off the front where the bag lies in the [photo] (its bounds in this overlay), straightens, comes to

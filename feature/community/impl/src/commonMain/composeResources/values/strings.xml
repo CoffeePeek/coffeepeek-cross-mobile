@@ -89,4 +89,21 @@
     <string name="community_saved_title">Чекин добавлен</string>
     <string name="community_saved_body">Запись сохранена. Обновите ленту, чтобы загрузить её карточку.</string>
     <string name="community_saved_open">Открыть чекин</string>
+    <string name="community_story_title">Поделиться чекином</string>
+    <string name="community_story_card">Без фото</string>
+    <string name="community_story_photo">Фото фоном</string>
+    <string name="community_story_light">Светлая</string>
+    <string name="community_story_dark">Тёмная</string>
+    <string name="community_story_instagram">В сторис</string>
+    <string name="community_story_save">Сохранить</string>
+    <string name="community_story_more">Ещё</string>
+    <string name="community_story_loading">Загружаем фотографии</string>
+    <string name="community_story_failed">Не удалось подготовить или сохранить изображение. Попробуйте снова</string>
+    <string name="community_story_saved">Изображение сохранено</string>
+    <string name="community_story_previous">Предыдущая страница</string>
+    <string name="community_story_next">Следующая страница</string>
+    <string name="community_story_collage">Фото внутри</string>
+    <string name="community_story_light_pattern">Светлая с узором</string>
+    <string name="community_story_dark_pattern">Тёмная с узором</string>
+    <string name="community_story_author_rating">Оценка автора</string>
 </resources>

@@ -17,6 +17,7 @@ import kotlin.test.assertTrue
 class PublicDiscoveryCatalogsTest {
     private val paths = mutableListOf<String>()
     private var failing = false
+    private var brewBody = """[{"slug":"v60","name":"V60"},{"slug":"x","address":{"slug":"public-x"},"name":"Икс"},{"slug":"aero"}]"""
     private val json = headersOf(HttpHeaders.ContentType, "application/json")
 
     private fun catalogs(): PublicDiscoveryCatalogs = createPublicDiscoveryCatalogs(HttpClientFactory(MockEngine { request ->
@@ -24,7 +25,7 @@ class PublicDiscoveryCatalogsTest {
         if (failing) return@MockEngine respond("{}", HttpStatusCode.InternalServerError, json)
         val data = when (request.url.encodedPath) {
             "/api/Catalogs/cities" -> """[{"address":{"slug":"minsk"},"name":"Минск"},{"address":{"slug":"brest"},"name":"Брест"}]"""
-            "/api/Catalogs/brew-methods" -> """[{"slug":"v60","name":"V60"},{"slug":"x","address":{"slug":"public-x"},"name":"Икс"},{"slug":"aero"}]"""
+            "/api/Catalogs/brew-methods" -> brewBody
             else -> "[]"
         }
         respond("""{"isSuccess":true,"data":$data}""", HttpStatusCode.OK, json)
@@ -50,5 +51,17 @@ class PublicDiscoveryCatalogsTest {
         failing = false
         assertEquals(2, source.cities().getOrThrow().size)
         assertEquals(2, paths.count { it == "/api/Catalogs/cities" })
+    }
+
+    @Test fun brewMethodsUseTheDisplayOrderAndKeepUnknownMethodsAndNames() = runBlocking {
+        val expected = listOf("espresso", "batch-brew", "hario-v60", "cold-brew", "chemex", "aeropress", "moka-pot", "cezve-turkish-coffee")
+        val supplied = listOf("future-b", "chemex", "cold-brew", "aeropress", "future-a", "cezve-turkish-coffee", "moka-pot", "hario-v60", "batch-brew", "espresso")
+        brewBody = supplied.joinToString(prefix = "[", postfix = "]") { """{"slug":"$it","name":"label-$it"}""" }
+        val source = catalogs()
+        val rows = source.brewMethods().getOrThrow()
+        assertEquals(expected + listOf("future-b", "future-a"), rows.map { it.id })
+        assertEquals(rows.map { "label-${it.id}" }, rows.map { it.name })
+        assertEquals(rows, source.brewMethods().getOrThrow())
+        assertEquals(1, paths.count { it == "/api/Catalogs/brew-methods" })
     }
 }

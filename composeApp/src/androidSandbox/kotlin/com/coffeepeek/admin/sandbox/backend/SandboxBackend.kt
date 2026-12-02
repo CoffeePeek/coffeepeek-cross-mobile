@@ -55,6 +55,9 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
     var discovery: SandboxDiscovery
         get() = application.discovery
         set(value) { application.discovery = value }
+    var editorial: SandboxEditorialCollections
+        get() = application.editorial
+        set(value) { application.editorial = value }
     var contributions: SandboxContributions
         get() = application.contributions
         set(value) { application.contributions = value }
@@ -118,6 +121,7 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         val after = application.collectionMembershipState(request)
         val headers = HeadersBuilder().apply {
             append(HttpHeaders.ContentType, "application/json")
+            if (request.url.encodedPath.startsWith(SandboxEditorialCollectionsBackend.ROOT)) append(HttpHeaders.CacheControl, "no-store")
             if (status.isSuccess() && before != null && after != null) {
                 append("X-CoffeePeek-Is-Favorite", after.isFavorite.toString())
                 append("X-CoffeePeek-Membership-Changed", (before.collectionIds != after.collectionIds).toString())
