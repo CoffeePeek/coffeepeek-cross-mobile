@@ -273,3 +273,116 @@ verification used commit 0239d65e + the version edit (build code 3525); the next
 committed TestFlight upload gets its own incremented build number. Manual device
 review remains unperformed. Missing third-party MapLibre/ONNX dSYMs were upload
 warnings, separate from Apple's blocking version-train rejection.
+
+## iOS review corrections — 2026-12-02
+
+TestFlight run `46702120148`, attempt 2, completed successfully for source
+`329c6111af2bd69e360f1dcb9a834e74f7b010e3`, version 2.0.2 (3526).
+The first attempt was not acquired by a hosted runner; retrying that job succeeded.
+The user's subsequent iPhone screenshots are the input for these corrections.
+
+Verification plan: preserve native tab/navigation ownership, collection exposure,
+city selection and favorite actions; change presentation only. Compile shared
+design-system/Discovery metadata, execute their unit suites, assemble Direct Debug
+with packaged DEX checks, run function limits and existing native registration/
+lifetime contracts. Device rendering, scroll behavior and full SwiftUI SDK
+typechecking remain separate gates.
+
+- Discovery now extends underneath the native floating tab bar. Inline collection
+  bottom clearance is inside scroll content, rather than a reserved opaque strip
+  below the entire screen. The native tab bar itself is unchanged.
+- The iOS city selector reuses Discovery's glass filter capsule with a location
+  symbol and disclosure indicator; its existing city sheet/actions remain intact.
+- Remove the standalone city after each iOS shop. The editorial shop note is
+  rendered inside the existing native/shared shop card, through an optional text
+  parameter; other consumers keep their existing appearance. No data calls added.
+- The detail photo and back/share controls form one explicit scroll item. Only
+  the initial loading/unavailable state retains an independent back control.
+- Colocated light/dark previews cover notes and narrow/large-text city controls.
+
+Verified in the Android Studio checkout on base `329c6111a` + these changes:
+84 design-system and 234 Discovery tests passed (318 total; no failures/skips);
+both common metadata tasks and Direct Debug APK assembly/runtime DEX checks passed.
+Function limits: 122 recorded, 0 new. Build log:
+`/tmp/coffeepeek-editorial-ios-polish-2026-12-02-build.log`.
+All three changed Swift files parse; 6 native registration/lifetime contracts pass
+(`/tmp/coffeepeek-editorial-ios-polish-2026-12-02-native.log`). An initial lifetime
+test invocation failed because its Swift compiler cache used a read-only default
+directory; rerunning with the writable module-cache environment passed.
+No device installation, app UI tests, live-account writes or IDE rendering ran.
+Full Xcode build and manual iPhone light/dark/scroll review remain unperformed for
+this correction; the earlier successful TestFlight predates it.
+
+### Shop metadata on the cover — 2026-12-02
+
+Owner review requested the shop name/address/kind/open status on the photograph
+with darkening, and the chevron at the card's bottom right. The existing shared
+`CoffeePeekShopCard` and native `DiscoveryShopCard` now expose a presentation-only
+`detailsOnPhoto` option used by editorial places. The description stays in the
+card below the photo; its row aligns the chevron at the bottom right. Rating and
+favorite remain at the top. Existing brew methods/roaster logos are retained in
+the lower content, using the same supplied data and actions. Other call sites
+retain their current layout through the default option.
+
+The caption uses white text and a black gradient; open/closed text remains
+explicit, with a colored indicator. The photo's height grows with its contents
+instead of letting large captions collide with favorite/rating controls. Native
+favorite remains a separate button, outside the shop-opening button. Analytics,
+image loading, routing and favorite writes keep their existing ownership.
+Updated paired light/dark and narrow large-text previews remain beside the cards.
+
+Verification on source `329c6111a` + the local corrections: common metadata tasks,
+Direct Debug assembly and packaged DEX checks pass; 84 design-system + 234
+Discovery tests pass with no failures/skips. Function limits: 122 recorded, 0 new.
+Log: `/tmp/coffeepeek-editorial-photo-card-2026-12-02-build.log`. Both changed Swift
+files parse; 6 native registration/lifetime contracts pass (log with the same
+prefix and `-native.log`). Full Xcode SDK typechecking and manual light/dark,
+large-text, favorite/open/cancel and empty-description review remain device gates.
+No device app run, live writes, new UI tests, IDE rendering or TestFlight upload
+was performed. Corrections stay uncommitted in the main Android Studio checkout
+so the owner can inspect them in Changes before rebuilding.
+
+### Card alignment and empty lower content — 2026-12-02
+
+Owner follow-up: place kind at the right, above open/closed status; remove the
+empty lower surface when there is no description; slightly increase photo height.
+Shared and native editorial cards now use that trailing kind/status column. At
+large font sizes the column stays trailing below the main name/address content,
+so it cannot squeeze or overlap those labels. Price/tag data remains visible.
+
+The lower block is emitted only for actual note/brew-method/roaster content. A
+card without any lower content ends at its rounded photograph; its chevron moves
+onto the photo at the bottom right. The base photo aspect ratio changes from 2
+to 1.7 (about 18% taller at equal width), retaining intrinsic growth for large
+captions. Paired light/dark no-description previews were added to both card files.
+Favorite, open-shop actions, data loading and other card layouts are unchanged.
+
+Verification on `329c6111a` + all local corrections: common metadata, Direct Debug
+APK/runtime DEX and function limits pass (122 recorded, 0 new). 84 design-system
+and 234 Discovery tests pass with no failures/skips. Log:
+`/tmp/coffeepeek-editorial-card-refinement-2026-12-02-build.log`. Native Swift source
+parses; 6 existing registration/lifetime contracts pass (matching `-native.log`).
+No device/IDE visual review, app UI tests, live writes, full Xcode SDK build or
+TestFlight upload ran. The owner's Android screenshots document the pre-fix
+alignment/empty-block issue; new rendering still requires their manual rebuild.
+All corrections remain unstaged in the main Android Studio checkout.
+
+Latest owner review (2026-12-02) removes kind and chevron from editorial shop
+cards on both platforms, superseding their placement above. Open/closed status
+remains trailing; note text now uses the full lower width. No empty lower block
+is restored, and photo height/open/favorite actions are preserved. Existing
+colocated light/dark, large-text and no-description previews use the updated UI.
+Shared metadata, Direct Debug APK/DEX, 318 unit tests and function limits pass
+(122 recorded, 0 new); Swift parses and 6 native contracts pass. Logs:
+`/tmp/coffeepeek-editorial-card-simplification-2026-12-02-{build,native}.log`.
+No device/IDE rendering or full Xcode SDK verification ran; edits stay in Changes.
+
+Subsequent owner review limits darkening to the bottom caption. Shared/native
+cards now draw the scrim behind measured name/address/status content, with a
+24-point fade above it; the rest of the photo has no full-cover overlay. Caption
+size, photo height and actions remain unchanged. Existing paired previews cover
+both themes, large text and no description. Shared metadata, Android APK/DEX,
+318 unit tests and function limits pass (122 recorded, 0 new); Swift parses and
+6 native contracts pass. Logs:
+`/tmp/coffeepeek-editorial-caption-shade-2026-12-02-{build,native}.log`.
+Visual/device and full Xcode SDK checks remain unperformed. Changes stay local.

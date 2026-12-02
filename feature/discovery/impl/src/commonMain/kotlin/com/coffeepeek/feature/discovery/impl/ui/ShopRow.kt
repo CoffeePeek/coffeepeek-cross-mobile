@@ -50,6 +50,8 @@ internal fun ShopRow(
     /** The roaster logos, the brew methods and the tag belong to the list card; the row of the discovery turns them off. */
     showCatalogDetails: Boolean = true,
     statusKnown: Boolean = true,
+    supportingText: String? = null,
+    detailsOnPhoto: Boolean = false,
 ) {
     // The server's distance first, else measured from where the user is.
     val distance = (shop.distanceMeters ?: userLocation?.let { user -> shop.coordinates?.let { distanceMeters(user, it) } })?.let { stringResource(Res.string.discovery_distance_from_you, distanceLabel(it)) }
@@ -66,12 +68,11 @@ internal fun ShopRow(
         isOpen = shop.isOpen,
         locationSummary = listOfNotNull(shop.address?.takeIf { it.isNotBlank() }, distance).joinToString(" • ").ifEmpty { null },
         priceLevel = shop.priceLevel?.level,
+        supportingText = supportingText,
+        detailsOnPhoto = detailsOnPhoto,
         tag = shop.tags.takeIf { showCatalogDetails }.orEmpty().firstOrNull { it !in shop.brewMethods },
         onClick = onOpen,
-        cover = {
-            if (shop.photoUrl != null) CoffeePeekBrandedImage(shop.photoUrl!!, Modifier.fillMaxSize(), shop.title)
-            else CoffeePeekImagePlaceholder(Modifier.fillMaxSize(), contentDescription = shop.title)
-        },
+        cover = { ShopCover(shop) },
         roasterLogoCount = if (showCatalogDetails) shop.roasterLogos.size else 0,
         roasterLogo = { index -> DiscoveryShopRoasterLogo(shop.title, shop.roasterLogos[index]) },
         brewMethods = shop.brewMethods.takeIf { showCatalogDetails && it.isNotEmpty() }?.let { methods ->
@@ -83,6 +84,13 @@ internal fun ShopRow(
             ShopFavorite(shop.isFavorite, !favoritePending, host, onFavorite)
         },
     )
+}
+
+@Composable
+private fun ShopCover(shop: ShopSummary) {
+    val url = shop.photoUrl
+    if (url != null) CoffeePeekBrandedImage(url, Modifier.fillMaxSize(), shop.title)
+    else CoffeePeekImagePlaceholder(Modifier.fillMaxSize(), contentDescription = shop.title)
 }
 
 @Composable

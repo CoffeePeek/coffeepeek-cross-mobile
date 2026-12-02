@@ -26,8 +26,8 @@ struct DiscoveryNativeScreen: View {
                 screen(in: geometry.size).opacity(state.editorialExpanded ? 0 : 1)
                     .allowsHitTesting(!state.editorialExpanded).accessibilityHidden(state.editorialExpanded)
                 if state.editorialExpanded, let source = editorialCatalog {
-                    EditorialCollectionsInlineHost(source: source).id(ObjectIdentifier(source))
-                        .padding(.bottom, CGFloat(state.bottomClearance)).transition(catalogueTransition)
+                    EditorialCollectionsInlineHost(source: source, bottomClearance: CGFloat(state.bottomClearance))
+                        .id(ObjectIdentifier(source)).transition(catalogueTransition)
                 }
             }.animation(modeAnimation, value: state.editorialExpanded)
         }
@@ -654,6 +654,8 @@ private struct DiscoveryQuickFilterChip: View {
     let title: String
     let id: String
     let selected: Bool
+    var symbol: String? = nil
+    var showsDisclosure = false
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -668,15 +670,22 @@ private struct DiscoveryQuickFilterChip: View {
 
     private var caption: some View {
         HStack(spacing: 6) {
-            DiscoveryChipArtwork(id: id)
+            artwork
                 .foregroundStyle(selected ? CoffeePeekNativeStyle.onAccent : CoffeePeekNativeStyle.secondaryAccent)
             Text(title)
                 .font(CoffeePeekNativeStyle.font(15, weight: "Medium", relativeTo: .callout))
                 .foregroundStyle(selected ? CoffeePeekNativeStyle.onAccent : CoffeePeekNativeStyle.foreground)
+                .lineLimit(showsDisclosure ? 2 : nil)
+            if showsDisclosure { Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true) }
         }
-        .fixedSize(horizontal: true, vertical: false)
+        .fixedSize(horizontal: !showsDisclosure, vertical: false)
         .padding(.horizontal, 12).padding(.vertical, 10)
         .frame(minHeight: 44)
+    }
+
+    @ViewBuilder private var artwork: some View {
+        if let symbol { Image(systemName: symbol).frame(width: 18, height: 18).accessibilityHidden(true) }
+        else { DiscoveryChipArtwork(id: id) }
     }
 
     @ViewBuilder private var styledCaption: some View {
@@ -986,6 +995,7 @@ struct EditorialCollectionsNativeScreen: View {
     let state: IosEditorialCollectionsState
     let actions: DiscoveryNativeActions
     var topInset: CGFloat = 0
+    var bottomClearance: CGFloat = 0
     @State private var viewport: CGRect = .zero
     @State private var cityPickerShown = false
     @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 154
@@ -1001,7 +1011,7 @@ struct EditorialCollectionsNativeScreen: View {
                     if state.failed { failure }
                     if state.canLoadMore || state.loadMoreFailed { pagination }
                 }.padding(.horizontal, state.detailMode ? 0 : 16)
-                    .padding(.top, state.detailMode ? 0 : 16).padding(.bottom, 16)
+                    .padding(.top, state.detailMode ? 0 : 16).padding(.bottom, bottomClearance + 16)
                     .frame(maxWidth: state.detailMode ? .infinity : 760).frame(maxWidth: .infinity)
             }.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { viewport = $0 }
         }
@@ -1040,14 +1050,8 @@ struct EditorialCollectionsNativeScreen: View {
         }
     }
     private var cityPicker: some View {
-        CoffeePeekNativeChoiceRow(title: selectedCity, selected: false, action: { cityPickerShown = true }) {
-            Image(systemName: "mappin.and.ellipse").frame(width: 28, height: 28)
-        }.padding(.trailing, 32).padding(.horizontal, 14)
-            .overlay(alignment: .trailing) {
-                Image(systemName: "chevron.down").foregroundStyle(CoffeePeekNativeStyle.secondary)
-                    .padding(.trailing, 16).allowsHitTesting(false).accessibilityHidden(true)
-            }
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+        DiscoveryQuickFilterChip(title: selectedCity, id: "city", selected: state.citySlug != nil,
+            symbol: "mappin", showsDisclosure: true) { cityPickerShown = true }
             .accessibilityLabel(text("city")).accessibilityValue(selectedCity)
     }
     private var selectedCity: String {
@@ -1055,10 +1059,7 @@ struct EditorialCollectionsNativeScreen: View {
     }
     @ViewBuilder private var detail: some View {
         if let item = state.detail {
-            CoffeePeekCollectionCard(title: item.title, subtitle: "\(item.geography) · \(item.count)",
-                aspectRatio: 1.5, prominent: true, bottomCornersOnly: true) {
-                CoffeePeekCardImage(url: item.coverUrl, symbol: nil, loadImage: actions.image)
-            }.overlay(alignment: .top) { photoToolbar }
+            detailHero(item)
             if let description = item.descriptionText, !description.isEmpty {
                 Text(description).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 16)
             }
@@ -1066,14 +1067,20 @@ struct EditorialCollectionsNativeScreen: View {
             if state.places.isEmpty && !state.failed { message(text("empty-places"), symbol: "cup.and.saucer") }
             LazyVStack(spacing: 16) {
                 ForEach(state.places, id: \.shop.id) { place in
-                    VStack(alignment: .leading, spacing: 10) {
-                        DiscoveryShopCard(shop: place.shop, picker: false, compact: false, labels: state.labels,
-                            actions: actions, showsOpenStatus: place.openKnown)
-                        if let city = place.cityName, !city.isEmpty { Text(city).foregroundStyle(CoffeePeekNativeStyle.secondary).padding(.horizontal, 4) }
-                        if let note = place.note, !note.isEmpty { Text(note).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
-                    }
+                    DiscoveryShopCard(shop: place.shop, picker: false, compact: false, labels: state.labels,
+                        actions: actions, showsOpenStatus: place.openKnown, supportingText: place.note, detailsOnPhoto: true)
                 }
             }.padding(.horizontal, 16).disabled(state.refreshing)
+        }
+    }
+    private func detailHero(_ item: IosEditorialCollection) -> some View {
+        // The cover and its controls form one scroll item; only the loading fallback has a fixed toolbar.
+        ZStack(alignment: .top) {
+            CoffeePeekCollectionCard(title: item.title, subtitle: "\(item.geography) · \(item.count)",
+                aspectRatio: 1.5, prominent: true, bottomCornersOnly: true) {
+                CoffeePeekCardImage(url: item.coverUrl, symbol: nil, loadImage: actions.image)
+            }
+            photoToolbar
         }
     }
     private var photoToolbar: some View {
@@ -1136,6 +1143,14 @@ private func editorialPreviewState(detail: Bool = false) -> IosEditorialCollecti
 #Preview("Editorial feed dark") { EditorialCollectionsFeed(state: editorialPreviewState(), actions: DiscoveryNativeActions()).padding().background(CoffeePeekNativeStyle.background).preferredColorScheme(.dark) }
 #Preview("Editorial catalog light") { EditorialCollectionsNativeScreen(state: editorialPreviewState(), actions: DiscoveryNativeActions()).preferredColorScheme(.light) }
 #Preview("Editorial catalog dark") { EditorialCollectionsNativeScreen(state: editorialPreviewState(), actions: DiscoveryNativeActions()).preferredColorScheme(.dark) }
+#Preview("Editorial catalog narrow large light") {
+    EditorialCollectionsNativeScreen(state: editorialPreviewState(), actions: DiscoveryNativeActions(), bottomClearance: 84)
+        .frame(width: 320).environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.light)
+}
+#Preview("Editorial catalog narrow large dark") {
+    EditorialCollectionsNativeScreen(state: editorialPreviewState(), actions: DiscoveryNativeActions(), bottomClearance: 84)
+        .frame(width: 320).environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.dark)
+}
 #Preview("Editorial detail light") { EditorialCollectionsNativeScreen(state: editorialPreviewState(detail: true), actions: DiscoveryNativeActions()).preferredColorScheme(.light) }
 #Preview("Editorial detail dark") { EditorialCollectionsNativeScreen(state: editorialPreviewState(detail: true), actions: DiscoveryNativeActions()).preferredColorScheme(.dark) }
 
@@ -1191,7 +1206,7 @@ private struct EditorialCityPickerSheet: View {
     }
     private func choice(_ title: String, slug: String, selected: Bool) -> some View {
         CoffeePeekNativeChoiceRow(title: title, selected: selected, action: { select(slug) }) {
-            Image(systemName: "mappin.and.ellipse").frame(width: 28, height: 28)
+            Image(systemName: "mappin").foregroundStyle(CoffeePeekNativeStyle.secondaryAccent).frame(width: 28, height: 28)
         }
     }
 }

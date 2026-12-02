@@ -90,6 +90,7 @@ private struct DiscoveryNativeHost: View {
                 DiscoveryNativeScreen(state: model.state, actions: model.actions,
                     map: AnyView(DiscoveryMapCanvas(discovery: model.discovery)),
                     roasters: { expanded in model.roasters(expanded) }, roasterSource: model.roasterSource, editorialCatalog: model.presentation.editorialCatalog)
+                    .ignoresSafeArea(.container, edges: .bottom)
             } else { DiscoveryNativeLoadingView() }
         }
         .onAppear {
@@ -362,11 +363,13 @@ private final class EditorialCollectionsNativeModel: ObservableObject {
 @MainActor
 struct EditorialCollectionsInlineHost: View {
     @StateObject private var model: EditorialCollectionsNativeModel
-    init(source: IosEditorialCollections) {
+    let bottomClearance: CGFloat
+    init(source: IosEditorialCollections, bottomClearance: CGFloat) {
         _model = StateObject(wrappedValue: EditorialCollectionsNativeModel(source, ownsSource: false))
+        self.bottomClearance = bottomClearance
     }
     var body: some View {
-        EditorialCollectionsNativeScreen(state: model.state, actions: model.actions)
+        EditorialCollectionsNativeScreen(state: model.state, actions: model.actions, bottomClearance: bottomClearance)
             .onAppear(perform: model.observe)
             .onDisappear(perform: model.stopObserving)
     }
