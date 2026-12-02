@@ -16,7 +16,8 @@ private struct HomeCheckInRouteHost: View {
             if let detail = model.state.detail {
                 VStack(spacing: 0) {
                     CoffeePeekNativeNavigationHeader(title: model.state.navigationTitle, backLabel: model.state.detailBack,
-                        back: { model.route.back() }).disabled(!model.state.dismissAllowed)
+                        back: { model.route.back() }, trailing: AnyView(CheckInDetailToolbarMenu(detail: detail)))
+                        .disabled(!model.state.dismissAllowed)
                     HomeCheckInRouteDetail(detail: detail).id(ObjectIdentifier(detail))
                 }
             } else {

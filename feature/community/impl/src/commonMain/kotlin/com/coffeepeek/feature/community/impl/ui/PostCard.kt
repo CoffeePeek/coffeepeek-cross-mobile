@@ -39,7 +39,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.coffeepeek.core.designsystem.component.CoffeePeekTextButton as TextButton
-import com.coffeepeek.core.designsystem.component.CoffeePeekPlainIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,12 +50,9 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.coffeepeek.core.designsystem.component.CoffeePeekActionMenu
 import com.coffeepeek.core.designsystem.component.CoffeePeekTimelineContent
 import com.coffeepeek.core.designsystem.component.CoffeePeekTimelineHeader
 import com.coffeepeek.core.designsystem.component.CoffeePeekTimelineFooter
-import com.coffeepeek.core.designsystem.component.CoffeePeekMenuAction
-import com.coffeepeek.core.designsystem.component.CoffeePeekMenuIcon
 import com.coffeepeek.core.designsystem.component.CoffeePeekRating
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
@@ -109,11 +105,12 @@ internal fun PostCard(
     modifier: Modifier = Modifier,
     changingVisibility: Boolean = false,
     horizontalInset: Dp = 0.dp,
+    showMenu: Boolean = true,
 ) {
     host.nativeCard?.let { renderer ->
         val native = nativePostPresentation(post, isOwn, publicTimeline, showHelpfulCount, enabled, changingVisibility,
             actions, host, horizontalInset.value.toDouble())
-        renderer(native, nativePostActions(actions, enabled, changingVisibility), modifier)
+        renderer(if (showMenu) native else native.copy(menu = emptyList()), nativePostActions(actions, enabled, changingVisibility), modifier)
         return
     }
     val openLabel = stringResource(Res.string.community_open_post)
@@ -124,7 +121,7 @@ internal fun PostCard(
         note = post.note,
         modifier = modifier.padding(horizontal = horizontalInset - photoScrollInset).fillMaxWidth().clip(RoundedCornerShape(CoffeePeekDimens.radiusMd))
             .then(actions.onOpen?.let { Modifier.clickable(role = Role.Button, onClickLabel = openLabel, onClick = it) } ?: Modifier),
-        header = { PostHeader(post, isOwn, actions, enabled, changingVisibility, host, textInset) },
+        header = { PostHeader(post, isOwn, actions, enabled, changingVisibility, host, textInset, showMenu) },
         heading = { PostIntroduction(post, actions, host, textInset) },
         photos = { PostPhotoStrip(post.photos, actions.onPhoto, host, horizontalInset = photoScrollInset) },
         supporting = { PostPublication(post, isOwn, publicTimeline, actions, enabled, textInset) },
@@ -182,37 +179,17 @@ private fun PostIntroduction(post: CommunityPost, actions: PostCardActions, host
 
 @Composable
 private fun PostHeader(post: CommunityPost, isOwn: Boolean, actions: PostCardActions, enabled: Boolean, hiding: Boolean,
-    host: CommunityHost, modifier: Modifier) {
+    host: CommunityHost, modifier: Modifier, showMenu: Boolean) {
     val name = post.author.name.ifBlank { stringResource(if (isOwn) Res.string.community_you else Res.string.community_user) }
     val openLabel = stringResource(Res.string.community_open_profile, name)
     CoffeePeekTimelineHeader(
         name, post.createdAt.takeIf(String::isNotBlank)?.let { host.displayDate(it) }.orEmpty(), modifier,
         avatar = { avatar -> post.author.avatarUrl?.let { host.image(it, null, avatar, ContentScale.Crop, null) } },
-        actions = { PostMenu(actions, enabled, hiding) },
+        actions = { if (showMenu) PostMenu(actions, enabled, hiding) },
         identityModifier = Modifier.clip(RoundedCornerShape(CoffeePeekDimens.radiusMd)).then(
             actions.onAuthor?.let { Modifier.clickable(role = Role.Button, onClickLabel = openLabel, onClick = it) } ?: Modifier,
         ),
     )
-}
-
-/** The overflow menu: share, edit, hide, report, block (last, in red) вЂ” only what this viewer may do with this post. */
-@Composable
-private fun PostMenu(actions: PostCardActions, enabled: Boolean, hiding: Boolean) {
-    if (actions.onShare == null && actions.onBlock == null && actions.onEdit == null && actions.onHide == null && actions.onReport == null) return
-    val label = stringResource(Res.string.community_actions)
-    val items = buildList {
-        actions.onShare?.let { add(CoffeePeekMenuAction(stringResource(Res.string.community_share), CoffeePeekIcons.Share, nativeIcon = CoffeePeekMenuIcon.Share, onClick = it)) }
-        actions.onEdit?.let { add(CoffeePeekMenuAction(stringResource(Res.string.community_edit), CoffeePeekIcons.Edit, nativeIcon = CoffeePeekMenuIcon.Edit, onClick = it)) }
-        actions.onHide?.let {
-            // The menu has no disabled rows: while the hide request is running the row only says so and does nothing.
-            add(CoffeePeekMenuAction(stringResource(if (hiding) Res.string.community_saving else Res.string.community_hide), CoffeePeekIcons.VisibilityOff, nativeIcon = CoffeePeekMenuIcon.Hide, onClick = if (hiding) ({}) else it))
-        }
-        actions.onReport?.let { add(CoffeePeekMenuAction(stringResource(Res.string.community_report), CoffeePeekIcons.Error, nativeIcon = CoffeePeekMenuIcon.Report, onClick = it)) }
-        actions.onBlock?.let { add(CoffeePeekMenuAction(stringResource(Res.string.community_block_author), CoffeePeekIcons.VisibilityOff, destructive = true, nativeIcon = CoffeePeekMenuIcon.Block, onClick = it)) }
-    }
-    CoffeePeekActionMenu(items, enabled = enabled) { open ->
-        CoffeePeekPlainIconButton(onClick = open, enabled = enabled) { CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, label, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
 }
 
 @Composable

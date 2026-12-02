@@ -70,15 +70,14 @@ internal class CombinedHistoryViewModel private constructor(
 
     init { require(initialContentGeneration >= 0); loadVisible() }
 
-    private suspend fun openSelectedShop() {
-        val slug = currentState.selectedShop?.entry?.shop?.slug?.takeIf(String::isNotBlank) ?: return
-        updateState { copy(selectedShopKey = null) }
-        emit(CheckInHistoryEvent.OpenShop(slug))
-    }
-
-    private suspend fun openSelectedCheckIn() {
-        val id = currentState.selectedShop?.entry?.id?.takeIf(String::isNotBlank) ?: return
-        updateState { copy(selectedShopKey = null) }
+    private suspend fun openEntry(key: String) {
+        if (!currentState.isLoggedIn) return
+        val id = when (val item = currentState.timeline.firstOrNull { it.key == key }) {
+            is HistoryTimelineItem.Shop -> item.entry.id
+            is HistoryTimelineItem.Home -> item.entry.id
+            null -> return
+        }.takeIf(String::isNotBlank) ?: return
+        updateState { copy(showCreate = false) }
         emit(CheckInHistoryEvent.OpenCheckIn(id))
     }
 
@@ -86,30 +85,11 @@ internal class CombinedHistoryViewModel private constructor(
         when (action) {
             CombinedHistoryAction.Back -> emit(CheckInHistoryEvent.Back)
             CombinedHistoryAction.SignIn -> if (!currentState.isLoggedIn) emit(CheckInHistoryEvent.SignIn)
-            is CombinedHistoryAction.OpenEntry -> when (val item = currentState.timeline.firstOrNull { it.key == action.key }) {
-                is HistoryTimelineItem.Shop -> updateState { copy(selectedShopKey = item.key, showCreate = false) }
-                is HistoryTimelineItem.Home -> if (item.entry.id.isNotBlank()) emit(CheckInHistoryEvent.OpenHome(item.entry.id))
-                null -> Unit
-            }
-            CombinedHistoryAction.DismissShop -> updateState { copy(selectedShopKey = null) }
-            CombinedHistoryAction.OpenSelectedCheckIn -> openSelectedCheckIn()
-            CombinedHistoryAction.OpenSelectedShop -> openSelectedShop()
+            is CombinedHistoryAction.OpenEntry -> openEntry(action.key)
             is CombinedHistoryAction.OpenEntryPhoto -> openEntryPhoto(action.key, action.index)
-            is CombinedHistoryAction.OpenPhoto -> currentState.selectedShop?.entry?.let { entry ->
-                val originals = entry.photoUrls
-                val details = entry.photoDetailUrls ?: originals
-                if (action.index in originals.indices && originals.all(String::isNotBlank) &&
-                    details.size == originals.size) {
-                    // As in production, the viewer opens on the thumbnail already on screen, then upgrades.
-                    val previews = originals.indices.map { i ->
-                        entry.photoThumbnailUrls?.getOrNull(i)?.takeIf(String::isNotBlank) ?: details[i]
-                    }
-                    emit(CheckInHistoryEvent.OpenPhoto(previews, action.index, originals.toList()))
-                }
-            }
             CombinedHistoryAction.ShowCreate -> if (currentState.isLoggedIn) {
                 if (!currentState.showCreate) {
-                    updateState { copy(showCreate = true, selectedShopKey = null) }
+                    updateState { copy(showCreate = true) }
                     emit(CheckInHistoryEvent.CreatePickerOpened)
                 }
             } else emit(CheckInHistoryEvent.SignIn)
@@ -122,7 +102,7 @@ internal class CombinedHistoryViewModel private constructor(
                 emit(CheckInHistoryEvent.Create(action.source))
             }
             is CombinedHistoryAction.SelectFilter -> if (action.filter != currentState.filter) {
-                updateState { copy(filter = action.filter, selectedShopKey = null, showCreate = false) }
+                updateState { copy(filter = action.filter, showCreate = false) }
                 suspendInvisibleReads()
                 loadVisible()
             }
@@ -198,7 +178,7 @@ internal class CombinedHistoryViewModel private constructor(
             homePage.cancel()
             updateState { copy(homes = CombinedHistoryPageState()) }
         }
-        updateState { copy(month = month, selectedDate = date, selectedShopKey = null, showCreate = false) }
+        updateState { copy(month = month, selectedDate = date, showCreate = false) }
         suspendInvisibleReads()
         loadVisible()
     }
@@ -242,7 +222,6 @@ internal class CombinedHistoryViewModel private constructor(
             val clearDate = zoneChanged || clamped
             updateState { copy(today = next.today, isCalendarUnavailable = false,
                 month = if (clamped) latest else month, selectedDate = if (clearDate) null else selectedDate,
-                selectedShopKey = if (clearDate) null else selectedShopKey,
                 shopCalendar = if (zoneChanged || clamped) CombinedHistoryLoadState(emptyMap()) else shopCalendar,
                 homeCalendar = if (clamped) CombinedHistoryLoadState(emptyMap()) else homeCalendar,
                 homeCalendarPhotos = if (clamped) emptyMap() else homeCalendarPhotos,
@@ -419,10 +398,6 @@ internal class CombinedHistoryViewModel private constructor(
                 if (slot.job === job && revision == slot.revision && generation == currentState.sessionGeneration) {
                     slot.stale = false
                     success(result)
-                    // A disappeared record must not reopen its old modal on a later refresh.
-                    if (currentState.selectedShopKey != null && currentState.selectedShop == null) {
-                        updateState { copy(selectedShopKey = null) }
-                    }
                 }
             } catch (cancellation: CancellationException) {
                 cancelled = true

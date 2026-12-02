@@ -104,9 +104,10 @@ internal fun PostScreenContent(
     if (state.isReportOpen) ReportSheet(state.reportForm(), postReportCallbacks(onAction))
     val authorFallback = stringResource(Res.string.community_user)
     val sharer = postSharer(host, listOfNotNull(state.post), state.isLoggedIn)
+    val actions = state.post?.let { postActions(it, state, onAction, callbacks, blockActions, authorFallback, sharer) { preview = it } }
     CoffeePeekScaffold(
         modifier = modifier,
-        topBar = { CoffeePeekTopBar(stringResource(Res.string.community_post_title), stringResource(Res.string.community_back), onBack = callbacks.onBack) },
+        topBar = { PostTopBar(state, actions, callbacks.onBack) },
         snackbarHost = { host.snackbar(snackbar, 0.dp) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
@@ -118,7 +119,7 @@ internal fun PostScreenContent(
                 else -> 3
             }, animationSpec = tween(220), label = "post-status") { status ->
                 when (status) {
-                    0 -> PostBody(state.post!!, state, host, postActions(state.post!!, state, onAction, callbacks, blockActions, authorFallback, sharer) { preview = it })
+                    0 -> PostBody(state.post!!, state, host, actions!!)
                     1 -> PostUnavailable()
                     2 -> ErrorBlock(onRetry = { onAction(PostAction.Retry) }, retryLabel = stringResource(Res.string.community_retry))
                     else -> CenteredLoader()
@@ -126,6 +127,14 @@ internal fun PostScreenContent(
             }
         }
     }
+}
+
+@Composable
+private fun PostTopBar(state: PostState, actions: PostCardActions?, onBack: () -> Unit) {
+    CoffeePeekTopBar(
+        stringResource(Res.string.community_post_title), stringResource(Res.string.community_back), onBack = onBack,
+        actions = { actions?.let { PostMenu(it, enabled = !state.isMutating, hiding = false) } },
+    )
 }
 
 /** A lazy list, so that sections under the post (comments) can be paged items of the same scroll. */
@@ -142,6 +151,7 @@ private fun PostBody(post: CommunityPost, state: PostState, host: CommunityHost,
                 enabled = !state.isMutating,
                 actions = actions,
                 host = host,
+                showMenu = false,
             )
         }
     }

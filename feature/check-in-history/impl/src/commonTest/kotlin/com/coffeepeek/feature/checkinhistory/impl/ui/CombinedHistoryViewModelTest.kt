@@ -755,7 +755,7 @@ class CombinedHistoryViewModelTest {
         runCurrent()
         assertEquals(listOf(CheckInHistoryEvent.OpenPhoto(listOf(""), 0, listOf("shop-original")),
             CheckInHistoryEvent.OpenPhoto(listOf("home-preview"), 0, listOf("home-original"))), events.map { it.event })
-        assertNull(model.state.value.selectedShop)
+        assertNull(model.state.value.selectedDate)
         assertTrue(events.none { it.isDeliverableTo(1, true) || it.isDeliverableTo(0, false) })
     }
 
@@ -785,46 +785,57 @@ class CombinedHistoryViewModelTest {
         val events = mutableListOf<CheckInHistoryEventEnvelope>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.toList(events) }
         runCurrent()
-        vm.onAction(CombinedHistoryAction.OpenEntry("shop:entry")); runCurrent()
-        vm.onAction(CombinedHistoryAction.OpenPhoto(1)); runCurrent()
+        vm.onAction(CombinedHistoryAction.OpenEntryPhoto("shop:entry", 1)); runCurrent()
         assertEquals(CheckInHistoryEvent.OpenPhoto(
-            listOf("https://fixture.test/thumb-1", "https://fixture.test/detail-2"), 1, entry.photoUrls), events.single().event)
+            listOf("https://fixture.test/thumb-1", ""), 1, entry.photoUrls), events.single().event)
     }
 
-    @Test fun visibleShopOpensDetailsBeforeCanonicalShopAndPhotosKeepAlbumIndex() = runTest(dispatcher) {
+    @Test fun visibleShopOpensCommonCheckInAndInlinePhotosKeepAlbumIndex() = runTest(dispatcher) {
         val entry = shop("entry").copy(photoUrls = listOf("https://fixture.test/1", "https://fixture.test/2"),
             photoDetailUrls = listOf("https://fixture.test/detail-1", ""))
         val shops = Shops().apply { pageResult = { Result.success(CheckInHistoryPage(listOf(entry), 1, it, 20)) } }
-        val vm = vm(shops)
+        val model = vm(shops)
         val events = mutableListOf<CheckInHistoryEventEnvelope>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.toList(events) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.events.toList(events) }
         runCurrent()
-        vm.onAction(CombinedHistoryAction.OpenEntry("shop:entry")); runCurrent()
-        assertEquals("entry", vm.state.value.selectedShop?.entry?.id)
-        assertTrue(events.isEmpty())
-        vm.onAction(CombinedHistoryAction.OpenPhoto(-1))
-        vm.onAction(CombinedHistoryAction.OpenPhoto(2))
-        vm.onAction(CombinedHistoryAction.OpenPhoto(1)); runCurrent()
-        assertEquals(CheckInHistoryEvent.OpenPhoto(entry.photoDetailUrls!!, 1, entry.photoUrls), events.single().event)
-        vm.onAction(CombinedHistoryAction.OpenSelectedShop); runCurrent()
-        assertEquals(CheckInHistoryEvent.OpenShop("shop"), events.last().event)
-        assertNull(vm.state.value.selectedShop)
+        model.onAction(CombinedHistoryAction.OpenEntry("shop:entry"))
+        model.onAction(CombinedHistoryAction.OpenEntryPhoto("shop:entry", -1))
+        model.onAction(CombinedHistoryAction.OpenEntryPhoto("shop:entry", 2))
+        model.onAction(CombinedHistoryAction.OpenEntryPhoto("shop:entry", 1))
+        runCurrent()
+        assertEquals(listOf(CheckInHistoryEvent.OpenCheckIn("entry"),
+            CheckInHistoryEvent.OpenPhoto(entry.photoUrls, 1, entry.photoUrls)), events.map { it.event })
     }
 
-    @Test fun removedShopStillOpensDetailButHasNoFalseRouteAndFilterDismissesIt() = runTest(dispatcher) {
+    @Test fun removedShopStillOpensItsCheckInAndFilteredOutRowsDoNotNavigate() = runTest(dispatcher) {
         val shops = Shops().apply { pageResult = { Result.success(CheckInHistoryPage(listOf(shop("removed").copy(shop = null)), 1, it, 20)) } }
-        val vm = vm(shops)
+        val model = vm(shops)
         val events = mutableListOf<CheckInHistoryEventEnvelope>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.toList(events) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.events.toList(events) }
         runCurrent()
-        vm.onAction(CombinedHistoryAction.OpenEntry("shop:removed")); runCurrent()
-        vm.onAction(CombinedHistoryAction.OpenSelectedShop); runCurrent()
-        assertEquals("removed", vm.state.value.selectedShop?.entry?.id)
-        assertTrue(events.isEmpty())
-        vm.onAction(CombinedHistoryAction.SelectFilter(HistoryKindFilter.Home)); runCurrent()
-        assertNull(vm.state.value.selectedShop)
-        vm.onAction(CombinedHistoryAction.OpenEntry("shop:removed")); runCurrent()
-        assertNull(vm.state.value.selectedShop)
+        model.onAction(CombinedHistoryAction.OpenEntry("shop:removed"))
+        runCurrent()
+        assertEquals(CheckInHistoryEvent.OpenCheckIn("removed"), events.single().event)
+        model.onAction(CombinedHistoryAction.SelectFilter(HistoryKindFilter.Home))
+        runCurrent()
+        model.onAction(CombinedHistoryAction.OpenEntry("shop:removed"))
+        runCurrent()
+        assertEquals(1, events.size)
+    }
+
+    @Test fun homeAndShopRowsOpenTheSameFullCheckInContractWithoutASelectionSheet() = runTest(dispatcher) {
+        val shops = Shops().apply { pageResult = { Result.success(CheckInHistoryPage(listOf(shop("same")), 1, it, 20)) } }
+        val homes = Homes().apply { pageResult = { page, _ -> Result.success(homePage(page, home("same"))) } }
+        val model = vm(shops, homes)
+        val events = mutableListOf<CheckInHistoryEventEnvelope>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.events.toList(events) }
+        runCurrent()
+        model.onAction(CombinedHistoryAction.OpenEntry("shop:same"))
+        model.onAction(CombinedHistoryAction.OpenEntry("home:same"))
+        model.onAction(CombinedHistoryAction.OpenEntry("home:missing"))
+        runCurrent()
+        assertEquals(List(2) { CheckInHistoryEvent.OpenCheckIn("same") }, events.map { it.event })
+        assertTrue(events.all { it.isDeliverableTo(0, true) && !it.isDeliverableTo(1, true) })
     }
 
     @Test fun homeAndCreateEffectsAreValidatedAndDeliveredOnlyToTheirAccount() = runTest(dispatcher) {
@@ -836,7 +847,7 @@ class CombinedHistoryViewModelTest {
         vm.onAction(CombinedHistoryAction.Create(HistorySource.Home)); runCurrent()
         assertTrue(events.isEmpty())
         vm.onAction(CombinedHistoryAction.OpenEntry("home:home-1")); runCurrent()
-        assertEquals(CheckInHistoryEvent.OpenHome("home-1"), events.single().event)
+        assertEquals(CheckInHistoryEvent.OpenCheckIn("home-1"), events.single().event)
         vm.onAction(CombinedHistoryAction.ShowCreate); runCurrent()
         assertTrue(vm.state.value.showCreate)
         vm.onAction(CombinedHistoryAction.Create(HistorySource.Home)); runCurrent()
@@ -870,35 +881,44 @@ class CombinedHistoryViewModelTest {
         assertEquals(1, events.count { it.event == CheckInHistoryEvent.CreatePickerCancelled })
     }
 
-    @Test fun dateChangeAndLogoutClearDetailsAndRejectFutureSelection() = runTest(dispatcher) {
-        val vm = vm()
+    @Test fun dateChangeRejectsFutureSelectionAndLogoutRejectsOpeningStaleRows() = runTest(dispatcher) {
+        val model = vm()
+        val events = mutableListOf<CheckInHistoryEventEnvelope>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.events.toList(events) }
         runCurrent()
-        vm.onAction(CombinedHistoryAction.OpenEntry("shop:shop-1")); runCurrent()
-        assertNull(vm.state.value.visibleTo(1, false).selectedShop)
-        vm.onAction(CombinedHistoryAction.SelectDate("2026-10-17")); runCurrent()
-        assertNull(vm.state.value.selectedDate)
-        assertEquals("shop-1", vm.state.value.selectedShop?.entry?.id)
-        vm.onAction(CombinedHistoryAction.SelectDate("2026-10-15")); runCurrent()
-        assertNull(vm.state.value.selectedShop)
-        vm.onAction(CombinedHistoryAction.SessionChanged(1, false)); runCurrent()
-        vm.onAction(CombinedHistoryAction.OpenEntry("shop:shop-1")); runCurrent()
-        assertNull(vm.state.value.selectedShop)
-        assertTrue(vm.state.value.timeline.isEmpty())
+        model.onAction(CombinedHistoryAction.OpenEntry("shop:shop-1"))
+        runCurrent()
+        assertTrue(model.state.value.visibleTo(1, false).timeline.isEmpty())
+        model.onAction(CombinedHistoryAction.SelectDate("2026-10-17"))
+        runCurrent()
+        assertNull(model.state.value.selectedDate)
+        model.onAction(CombinedHistoryAction.SelectDate("2026-10-15"))
+        model.onAction(CombinedHistoryAction.SessionChanged(1, false))
+        runCurrent()
+        model.onAction(CombinedHistoryAction.OpenEntry("shop:shop-1"))
+        runCurrent()
+        assertEquals(CheckInHistoryEvent.OpenCheckIn("shop-1"), events.single().event)
+        assertFalse(events.single().isDeliverableTo(1, false))
+        assertTrue(model.state.value.timeline.isEmpty())
     }
 
-    @Test fun refreshedAwayShopDismissesDetailAndDoesNotReopenWhenRecordReturns() = runTest(dispatcher) {
+    @Test fun refreshDoesNotReopenTheDetailWhenARecordDisappearsAndReturns() = runTest(dispatcher) {
         val shops = Shops()
-        val vm = vm(shops)
+        val model = vm(shops)
+        val events = mutableListOf<CheckInHistoryEventEnvelope>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.events.toList(events) }
         runCurrent()
-        vm.onAction(CombinedHistoryAction.OpenEntry("shop:shop-1")); runCurrent()
-        assertEquals("shop-1", vm.state.value.selectedShop?.entry?.id)
+        model.onAction(CombinedHistoryAction.OpenEntry("shop:shop-1"))
+        runCurrent()
         shops.pageResult = { Result.success(CheckInHistoryPage(emptyList(), 0, it, 20)) }
-        vm.onAction(CombinedHistoryAction.Refresh); runCurrent()
-        assertNull(vm.state.value.selectedShopKey)
+        model.onAction(CombinedHistoryAction.Refresh)
+        runCurrent()
+        assertTrue(model.state.value.timeline.none { it.key == "shop:shop-1" })
         shops.pageResult = { Result.success(shopPage(it, "shop-1")) }
-        vm.onAction(CombinedHistoryAction.Refresh); runCurrent()
-        assertNull(vm.state.value.selectedShop)
-        assertEquals("shop-1", vm.state.value.shops.items.single().entry.id)
+        model.onAction(CombinedHistoryAction.Refresh)
+        runCurrent()
+        assertEquals(CheckInHistoryEvent.OpenCheckIn("shop-1"), events.single().event)
+        assertEquals("shop-1", model.state.value.shops.items.single().entry.id)
     }
 
     @Test fun collapsedWeekCanSelectThePreviousMonthsDay() = runTest(dispatcher) {

@@ -17,22 +17,44 @@ private final class CheckInDetailHostingController: UIHostingController<CheckInD
         let visibility = CoffeePeekNativeControllerVisibility { detail.setVisible(visible: $0) }
         self.visibility = visibility
         super.init(rootView: CheckInDetailNativeHost(detail: detail, visibility: visibility))
-        navigationObservation = detail.observe { [weak self] state in self?.updateTitle(state.title) }
+        navigationObservation = detail.observe { [weak self] state in self?.updateNavigation(state) }
         view.backgroundColor = .clear
     }
     @MainActor required dynamic init?(coder: NSCoder) { return nil }
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        updateNavigation(detail.current())
+    }
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        updateTitle(detail.current().title)
         visibility.setShowing(true)
     }
     override func viewWillDisappear(_ animated: Bool) {
         visibility.setShowing(false)
         super.viewWillDisappear(animated)
     }
-    private func updateTitle(_ title: String) {
-        self.title = title
-        if let parent { parent.navigationItem.title = title }
+    private func updateNavigation(_ state: IosCheckInDetailState) {
+        title = state.title
+        let item = parent?.navigationItem ?? navigationItem
+        item.title = state.title
+        item.rightBarButtonItem = menuButton(state)
+    }
+    private func menuButton(_ state: IosCheckInDetailState) -> UIBarButtonItem? {
+        guard state.active, let card = state.card, card.active else { return nil }
+        let data = CoffeePeekCheckInCardData(state: card)
+        guard !data.menu.isEmpty else { return nil }
+        let items = data.menu.map { menuAction($0) }
+        let button = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), style: .plain, target: nil, action: nil)
+        button.accessibilityLabel = data.menuLabel
+        button.menu = UIMenu(children: items)
+        return button
+    }
+    private func menuAction(_ item: CoffeePeekCheckInMenuItem) -> UIAction {
+        var attributes: UIMenuElement.Attributes = []
+        if item.destructive { attributes.insert(.destructive) }
+        if !item.enabled { attributes.insert(.disabled) }
+        return UIAction(title: item.label, image: UIImage(systemName: coffeePeekCheckInMenuSymbol(item.id)),
+            attributes: attributes) { [weak self] _ in self?.detail.perform(action: item.id) }
     }
     isolated deinit {
         navigationObservation?.cancel()
@@ -100,5 +122,22 @@ private final class CheckInDetailNativeModel: ObservableObject {
                 confirmLabel: confirmation.confirmLabel, cancelLabel: confirmation.cancelLabel)
         }
         return result
+    }
+}
+
+/// The Home route has its own SwiftUI navigation header instead of a UIKit bar.
+@MainActor
+struct CheckInDetailToolbarMenu: View {
+    @StateObject private var model: CheckInDetailNativeModel
+    init(detail: IosCheckInDetail) {
+        _model = StateObject(wrappedValue: CheckInDetailNativeModel(detail: detail))
+    }
+    var body: some View {
+        Group {
+            if let card = model.presentation.card, !card.menu.isEmpty {
+                CoffeePeekCheckInMenu(items: card.menu, label: card.menuLabel,
+                    perform: { model.detail.perform(action: $0) }).shopDetailGlassCircle()
+            } else { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }
+        }.onAppear(perform: model.observe)
     }
 }

@@ -3,7 +3,6 @@ package com.coffeepeek.admin.di.checkinhistory
 import androidx.compose.runtime.*
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.coffeepeek.admin.analytics.AnalyticsOverlay
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.ui.component.rememberCheckInDateLabel
 import com.coffeepeek.core.designsystem.component.CoffeePeekImage
@@ -39,7 +38,7 @@ internal class FeatureProfileActivityRenderer(
     private fun createEntry(session: HistoryHostSession, formatDate: (String) -> String): ProfileHistoryEntry =
         createProfileHistoryEntry(session.lease.bind(shops), session.lease.bind(homes), calendar::snapshot,
             imageContent = { url, modifier, scale -> CoffeePeekImage(data = url, modifier = modifier, contentScale = scale) },
-            formatDate = formatDate, modalContent = { AnalyticsOverlay(it) },
+            formatDate = formatDate,
             highQualityImage = { url, highQualityUrl, modifier, scale ->
                 CoffeePeekImage(data = url, highQualityData = highQualityUrl, modifier = modifier, contentScale = scale)
             })
@@ -50,8 +49,6 @@ internal class FeatureProfileActivityRenderer(
         val requested by Navigator.pendingProfileCheckIns.collectAsState()
         entry.Content(sessionGeneration = session.generation, contentGeneration = generation,
             showAllRequested = requested, onShowAllConsumed = Navigator::consumeProfileCheckIns,
-            onOpenHome = { session.navigate(Navigator.Screen.HomeCheckInDetail(it)) },
-            onOpenShop = { session.navigate(Navigator.Screen.ShopDetail(it)) },
             onOpenCheckIn = { session.navigate(Navigator.Screen.CheckInDetail(it)) },
             onOpenPhoto = session::openPhoto) { calendar, list, revision ->
             content(OwnProfileHistory(calendar, list, revision))

@@ -1,5 +1,10 @@
 package com.coffeepeek.feature.checkinhistory.impl.ui.compose.component
 
+import com.coffeepeek.feature.checkinhistory.domain.model.HistoryModeration
+import com.coffeepeek.feature.checkinhistory.domain.model.HistoryVisibility
+import com.coffeepeek.feature.checkinhistory.domain.model.HistoryDrink
+import com.coffeepeek.feature.checkinhistory.domain.model.HistoryRating
+import com.coffeepeek.feature.checkinhistory.domain.model.HistoryAddress
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -56,3 +61,12 @@ private fun HistoryTimelineShopHeading(entry: PersonalCheckIn, onClick: () -> Un
 }
 @Preview @Composable private fun ShopTimelineLightPreview() = ShopTimelinePreview(false)
 @Preview @Composable private fun ShopTimelineDarkPreview() = ShopTimelinePreview(true)
+
+internal fun previewHistoryCheckIn() = PersonalCheckIn(
+    id = "preview", shop = HistoryAddress("coffee", "/coffee-shop/coffee"), shopName = "Кофейня",
+    author = null, username = "Анна", note = "Уютное место и отличный кофе.",
+    createdAt = "2026-10-14T10:00:00Z", visitedAt = "2026-10-14T10:00:00Z", rating = HistoryRating(4, 4, 5),
+    photoUrls = emptyList(), drink = HistoryDrink("cappuccino", null, "Капучино", "Cappuccino"),
+    visibility = HistoryVisibility.Private, moderation = HistoryModeration.NotSubmitted, contentRevision = 0,
+    rejectionReason = null, helpfulCount = 0, isHelpfulByCurrentUser = false,
+)

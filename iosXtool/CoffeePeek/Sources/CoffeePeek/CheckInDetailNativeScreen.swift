@@ -33,7 +33,7 @@ struct CheckInDetailNativeContent: View {
                         status.padding(.horizontal, 16)
                         if let notice = state.notice, !notice.isEmpty { noticeView(notice) }
                         if let card = state.card {
-                            CoffeePeekCheckInCard(data: card, loadImage: loadImage, perform: perform, openPhoto: openPhoto)
+                            CoffeePeekCheckInCard(data: card, showsMenu: false, loadImage: loadImage, perform: perform, openPhoto: openPhoto)
                         }
                     }
                     .padding(.top, 16).padding(.bottom, 32)

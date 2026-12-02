@@ -129,6 +129,7 @@ struct CoffeePeekNativeNavigationHeader: View {
     let title: String
     let backLabel: String
     let back: (() -> Void)?
+    var trailing: AnyView? = nil
 
     var body: some View {
         HStack(spacing: 8) {
@@ -141,7 +142,8 @@ struct CoffeePeekNativeNavigationHeader: View {
             Text(title).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity).accessibilityAddTraits(.isHeader)
-            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+            if let trailing { trailing }
+            else { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }
         }.padding(.horizontal, 12).padding(.vertical, 8)
             .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
     }

@@ -19,9 +19,12 @@ feature's writer or the application's root navigation.
   it returns to Main and opens Profile check-ins; fresh navigation does not use
   it. Do not restore the old standalone UI from retired plans. Public profile
   calendars must not receive private readers.
-- Home detail/editor overlays delegate to [Home check-ins](../home-check-in/README.md).
-  iOS route adapters supply native detail/edit presentation over those existing
-  shared contracts; they do not create a second Home store or writer.
+- Selecting either Shop or Home history opens the same full CheckInDetail route
+  as the Community feed. The intermediate Shop preview sheet and profile-only
+  Home-detail callback are retired. Community owns that shared post presentation;
+  Home editing still delegates to [Home check-ins](../home-check-in/README.md).
+  Existing independent Home detail/editor routes retain their feature ownership;
+  no second Home store or writer was introduced.
 
 ## Date, paging and privacy contracts
 

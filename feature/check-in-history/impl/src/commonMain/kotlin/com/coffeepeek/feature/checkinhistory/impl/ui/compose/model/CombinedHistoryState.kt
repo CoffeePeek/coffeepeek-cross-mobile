@@ -16,13 +16,9 @@ internal data class CombinedHistoryState(
     val homes: CombinedHistoryPageState<HistoryTimelineItem.Home> = CombinedHistoryPageState(),
     val isCalendarUnavailable: Boolean = false,
     val isRefreshing: Boolean = false,
-    val selectedShopKey: String? = null,
     val showCreate: Boolean = false,
     val homeCalendarPhotos: Map<String, List<HistoryCalendarPhoto>> = emptyMap(),
 ) {
-    val selectedShop: HistoryTimelineItem.Shop? get() = selectedShopKey?.let { key ->
-        timeline.firstOrNull { it.key == key } as? HistoryTimelineItem.Shop
-    }
     val canGoNextMonth: Boolean get() = month.date(1).take(7) < today.take(7)
 
     val timeline: List<HistoryTimelineItem> get() {
@@ -56,7 +52,7 @@ internal data class CombinedHistoryState(
             homeCalendar = CombinedHistoryLoadState(emptyMap(), isLoading = loggedIn),
             shops = CombinedHistoryPageState(isLoading = loggedIn),
             homes = CombinedHistoryPageState(isLoading = loggedIn),
-            selectedShopKey = null, showCreate = false, isRefreshing = false,
+            showCreate = false, isRefreshing = false,
             homeCalendarPhotos = emptyMap(),
         )
 }

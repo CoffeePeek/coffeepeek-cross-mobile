@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CoffeePeekCheckInCard: View {
     let data: CoffeePeekCheckInCardData
+    var showsMenu = true
     let loadImage: CoffeePeekCardImageLoader
     let perform: (String) -> Void
     let openPhoto: (Int) -> Void
@@ -43,7 +44,7 @@ struct CoffeePeekCheckInCard: View {
                 }
             }
             Spacer(minLength: 0)
-            if !data.menu.isEmpty { menu }
+            if showsMenu && !data.menu.isEmpty { menu }
         }
     }
 
@@ -60,17 +61,7 @@ struct CoffeePeekCheckInCard: View {
     }
 
     private var menu: some View {
-        Menu {
-            ForEach(data.menu) { item in
-                Button(role: item.destructive ? .destructive : nil) { perform(item.id) } label: {
-                    Label(item.label, systemImage: menuSymbol(item.id))
-                }.disabled(!item.enabled)
-            }
-        } label: {
-            Image(systemName: "ellipsis").frame(width: 44, height: 44)
-                .foregroundStyle(CoffeePeekNativeStyle.secondary)
-        }
-        .accessibilityLabel(data.menuLabel)
+        CoffeePeekCheckInMenu(items: data.menu, label: data.menuLabel, perform: perform)
     }
 
     @ViewBuilder private var heading: some View {
@@ -168,17 +159,7 @@ struct CoffeePeekCheckInCard: View {
         } else { content() }
     }
 
-    private func menuSymbol(_ action: String) -> String {
-        switch action {
-        case "share": "square.and.arrow.up"
-        case "edit": "square.and.pencil"
-        case "delete": "trash"
-        case "hide": "eye.slash"
-        case "report": "flag"
-        case "block": "nosign"
-        default: "ellipsis"
-        }
-    }
+
 }
 
 private struct CoffeePeekCheckInOpenAction: ViewModifier {
@@ -231,3 +212,44 @@ private func coffeePeekRejectedCardPreview() -> CoffeePeekCheckInCardData {
     CoffeePeekCheckInCard(data: coffeePeekRejectedCardPreview(), loadImage: { _, _ in nil }, perform: { _ in }, openPhoto: { _ in })
         .preferredColorScheme(.dark)
 }
+
+struct CoffeePeekCheckInMenu: View {
+    let items: [CoffeePeekCheckInMenuItem]
+    let label: String
+    let perform: (String) -> Void
+    var body: some View {
+        Menu {
+            ForEach(items) { item in
+                Button(role: item.destructive ? .destructive : nil) { perform(item.id) } label: {
+                    Label(item.label, systemImage: coffeePeekCheckInMenuSymbol(item.id))
+                }.disabled(!item.enabled)
+            }
+        } label: {
+            Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                .foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }
+        .accessibilityLabel(label)
+    }
+
+}
+
+func coffeePeekCheckInMenuSymbol(_ action: String) -> String {
+    switch action {
+    case "share": "square.and.arrow.up"
+    case "edit": "square.and.pencil"
+    case "delete": "trash"
+    case "hide": "eye.slash"
+    case "report": "flag"
+    case "block": "nosign"
+    default: "ellipsis"
+    }
+}
+
+private func coffeePeekCheckInToolbarPreview() -> some View {
+    CoffeePeekNativeNavigationHeader(title: "Чекин", backLabel: "Назад", back: {},
+        trailing: AnyView(CoffeePeekCheckInMenu(items: [
+            .init(id: "share", label: "Поделиться"), .init(id: "edit", label: "Редактировать")
+        ], label: "Действия", perform: { _ in }).shopDetailGlassCircle()))
+}
+#Preview("Check-in toolbar menu light") { coffeePeekCheckInToolbarPreview().preferredColorScheme(.light) }
+#Preview("Check-in toolbar menu dark") { coffeePeekCheckInToolbarPreview().preferredColorScheme(.dark) }

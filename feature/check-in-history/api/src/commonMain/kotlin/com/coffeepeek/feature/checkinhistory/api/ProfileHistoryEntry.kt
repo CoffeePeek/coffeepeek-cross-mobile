@@ -13,8 +13,6 @@ interface ProfileHistoryEntry {
         contentGeneration: Int,
         showAllRequested: Boolean,
         onShowAllConsumed: () -> Unit,
-        onOpenHome: (id: String) -> Unit,
-        onOpenShop: (slug: String) -> Unit,
         onOpenCheckIn: (id: String) -> Unit,
         onOpenPhoto: (urls: List<String>, originals: List<String>, index: Int) -> Unit,
         content: @Composable (

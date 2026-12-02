@@ -24,13 +24,12 @@ fun createProfileHistoryEntry(
     calendarSnapshot: () -> CheckInHistoryCalendarSnapshot,
     imageContent: @Composable (String, Modifier, ContentScale) -> Unit,
     formatDate: (String) -> String,
-    modalContent: @Composable (@Composable () -> Unit) -> Unit = { it() },
     highQualityImage: (@Composable (String, String, Modifier, ContentScale) -> Unit)? = null,
     shopTimelineContent: (@Composable (PersonalCheckIn, () -> Unit) -> Unit)? = null,
     homeTimelineContent: (@Composable (HomeHistoryEntry, () -> Unit) -> Unit)? = null,
 ): ProfileHistoryEntry {
     return DefaultProfileHistoryEntry(repository, homeReader, calendarSnapshot,
-        imageContent, formatDate, modalContent, highQualityImage, shopTimelineContent, homeTimelineContent)
+        imageContent, formatDate, highQualityImage, shopTimelineContent, homeTimelineContent)
 }
 
 private class DefaultProfileHistoryEntry(
@@ -39,7 +38,6 @@ private class DefaultProfileHistoryEntry(
     private val calendarSnapshot: () -> CheckInHistoryCalendarSnapshot,
     private val image: HistoryImageContent,
     private val formatDate: (String) -> String,
-    private val modal: @Composable (@Composable () -> Unit) -> Unit,
     private val highQuality: HistoryHighQualityImage?,
     private val shopCard: (@Composable (PersonalCheckIn, () -> Unit) -> Unit)?,
     private val homeCard: (@Composable (HomeHistoryEntry, () -> Unit) -> Unit)?,
@@ -47,7 +45,7 @@ private class DefaultProfileHistoryEntry(
     @Composable
     override fun Content(sessionGeneration: Int, contentGeneration: Int,
         showAllRequested: Boolean, onShowAllConsumed: () -> Unit,
-        onOpenHome: (String) -> Unit, onOpenShop: (String) -> Unit, onOpenCheckIn: (String) -> Unit,
+        onOpenCheckIn: (String) -> Unit,
         onOpenPhoto: (List<String>, List<String>, Int) -> Unit,
         content: @Composable (@Composable () -> Unit, @Composable (@Composable () -> Unit) -> Unit, Int) -> Unit) {
         val model = viewModel(key = "profile-combined-history") {
@@ -56,8 +54,6 @@ private class DefaultProfileHistoryEntry(
         }
         ObserveProfileHistory(model, sessionGeneration, contentGeneration) { event ->
             when (event) {
-                is CheckInHistoryEvent.OpenHome -> onOpenHome(event.id)
-                is CheckInHistoryEvent.OpenShop -> onOpenShop(event.slug)
                 is CheckInHistoryEvent.OpenCheckIn -> onOpenCheckIn(event.id)
                 is CheckInHistoryEvent.OpenPhoto -> onOpenPhoto(event.urls, event.originalUrls, event.index)
                 else -> Unit
@@ -66,7 +62,7 @@ private class DefaultProfileHistoryEntry(
         val state by model.state.collectAsStateWithLifecycle()
         CompositionLocalProvider(LocalHistoryHighQualityImage provides highQuality,
             LocalHistoryShopTimelineContent provides shopCard, LocalHistoryHomeTimelineContent provides homeCard) {
-            ProfileHistoryScope(state.visibleTo(sessionGeneration, true), model::onAction, image, formatDate, modal,
+            ProfileHistoryScope(state.visibleTo(sessionGeneration, true), model::onAction, image, formatDate,
                 showAllRequested, onShowAllConsumed, content)
         }
     }
@@ -89,7 +85,7 @@ private fun ObserveProfileHistory(model: CombinedHistoryViewModel, generation: I
 
 @Composable
 private fun ProfileHistoryScope(state: CombinedHistoryState, onAction: (CombinedHistoryAction) -> Unit,
-    image: HistoryImageContent, formatDate: (String) -> String, modal: @Composable (@Composable () -> Unit) -> Unit,
+    image: HistoryImageContent, formatDate: (String) -> String,
     showAllRequested: Boolean, onShowAllConsumed: () -> Unit,
     content: @Composable (@Composable () -> Unit, @Composable (@Composable () -> Unit) -> Unit, Int) -> Unit) {
     var expanded by rememberSaveable(state.sessionGeneration) { mutableStateOf(false) }
@@ -104,13 +100,6 @@ private fun ProfileHistoryScope(state: CombinedHistoryState, onAction: (Combined
         if (showAllRequested) {
             dispatch(CombinedHistoryAction.SelectDate(null))
             onShowAllConsumed()
-        }
-    }
-    state.selectedShop?.entry?.let { entry ->
-        modal {
-            HistoryShopDetailSheet(entry, formatDate(entry.createdAt),
-                { dispatch(CombinedHistoryAction.DismissShop) }, { dispatch(CombinedHistoryAction.OpenSelectedShop) },
-                { dispatch(CombinedHistoryAction.OpenSelectedCheckIn) }, { dispatch(CombinedHistoryAction.OpenPhoto(it)) }, image)
         }
     }
     content({ ProfileHistoryCalendarCard(state, expanded, { expanded = !expanded }, dispatch, image) },
