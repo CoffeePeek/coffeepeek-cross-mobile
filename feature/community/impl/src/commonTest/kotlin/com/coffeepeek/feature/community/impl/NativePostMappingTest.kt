@@ -6,7 +6,7 @@ import kotlin.test.*
 
 class NativePostMappingTest {
     private val texts = NativePostTexts("You", "User", "Shop", "Bag", "Other", " · ", "Coffee", "Saving", "Publish",
-        "Private", "Public", "Rejected", "Unknown", "Fix it", "Edit rejection", "Share", "Edit", "Hide", "Report", "Block", "Open", "Actions")
+        "Private", "Public", "Rejected", "Unknown", "Fix it", "Edit rejection", "Share", "Edit", "Hide", "Report", "Block", "Open", "Actions", "Delete")
     private val formatted = NativePostFormattedTexts("Open profile", "Rating", listOf("First", "Second"), "Likes", "18 g", "120 s", "5/5")
     private fun card(post: CommunityPost, own: Boolean = false, public: Boolean = true,
         enabled: Boolean = true, changing: Boolean = false, actions: PostCardActions = PostCardActions(null, null, null, null, {})) =
@@ -61,5 +61,18 @@ class NativePostMappingTest {
         assertNotEquals(nativeHelpfulResource(post, false), nativeHelpfulResource(post, true))
         assertNotEquals(nativeHelpfulResource(post, true), nativeHelpfulResource(post.copy(isHelpfulByCurrentUser = true), true))
         assertEquals(nativeHelpfulResource(post, false), nativeHelpfulResource(post.copy(isHelpfulByCurrentUser = true), false))
+    }
+
+    @Test fun authorDeleteIsDestructiveAndIndependentOfHideForBothKinds() {
+        val actions = PostCardActions(null, null, null, null, {}, onHide = {}, onDelete = {})
+        listOf(false, true).forEach { home ->
+            val menu = card(post(home = home), own = true, actions = actions).menu
+            assertEquals(listOf("hide", "delete"), menu.map { it.id })
+            assertFalse(menu.first().destructive)
+            assertEquals("Delete", menu.last().label)
+            assertTrue(menu.last().destructive)
+            assertTrue(card(post(home = home), enabled = false, actions = actions).menu.none { it.enabled })
+        }
+        assertTrue(card(post()).menu.none { it.id == "delete" })
     }
 }

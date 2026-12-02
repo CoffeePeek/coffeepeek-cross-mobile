@@ -110,14 +110,16 @@ internal fun messageTexts() = MessageTexts(
     visibility = stringResource(Res.string.community_visibility_failed),
     reported = stringResource(Res.string.community_report_sent),
     saved = stringResource(Res.string.community_edit_saved),
+    delete = stringResource(Res.string.community_delete_failed),
 )
 
-internal class MessageTexts(val vote: String, val visibility: String, val reported: String, val saved: String) {
+internal class MessageTexts(val vote: String, val visibility: String, val reported: String, val saved: String, val delete: String) {
     fun text(message: ActionMessage): String = when (message.kind) {
         MessageKind.VoteFailed -> message.serverMessage ?: vote
         MessageKind.VisibilityFailed -> message.serverMessage ?: visibility
         MessageKind.ReportSent -> reported
         MessageKind.EditSaved -> saved
+        MessageKind.DeleteFailed -> message.serverMessage ?: delete
     }
 }
 

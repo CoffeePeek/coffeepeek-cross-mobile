@@ -13,7 +13,7 @@ internal data class NativePostTexts(
     val saving: String, val publish: String, val privateLabel: String, val publicLabel: String,
     val rejected: String, val unknown: String, val rejectionFallback: String, val rejectionEdit: String,
     val share: String, val edit: String, val hide: String, val report: String, val block: String,
-    val open: String, val actions: String,
+    val open: String, val actions: String, val delete: String,
 )
 
 internal data class NativePostFormattedTexts(
@@ -89,4 +89,5 @@ private fun nativePostMenu(actions: PostCardActions, enabled: Boolean, changing:
     if (actions.onHide != null) add(CommunityCardMenuItem("hide", if (changing) texts.saving else texts.hide, enabled && !changing))
     if (actions.onReport != null) add(CommunityCardMenuItem("report", texts.report, enabled))
     if (actions.onBlock != null) add(CommunityCardMenuItem("block", texts.block, enabled, true))
+    if (actions.onDelete != null) add(CommunityCardMenuItem("delete", texts.delete, enabled, true))
 }

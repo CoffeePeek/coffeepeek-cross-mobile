@@ -41,6 +41,8 @@ internal class FakeRepository : CommunityRepository {
     var update: suspend (String, PostEdit) -> Result<CommunityPost> = { _, _ -> error("Unused") }
     var visibility: suspend (String, PostVisibility) -> Result<CommunityPost> = { _, _ -> error("Unused") }
     var report: suspend (String, String) -> Result<Unit> = { _, _ -> error("Unused") }
+    var delete: suspend (String) -> Result<Unit> = { error("Unused") }
+    val deleteRequests = mutableListOf<String>()
     val feedRequests = mutableListOf<Triple<Int, String?, FeedFilters>>()
     override suspend fun feed(pageSize: Int, cursor: String?, filters: FeedFilters): Result<FeedPage> {
         feedRequests += Triple(pageSize, cursor, filters)
@@ -52,6 +54,10 @@ internal class FakeRepository : CommunityRepository {
     override suspend fun update(id: String, edit: PostEdit) = update.invoke(id, edit)
     override suspend fun setVisibility(id: String, visibility: PostVisibility) = this.visibility(id, visibility)
     override suspend fun report(id: String, text: String) = report.invoke(id, text)
+    override suspend fun delete(id: String): Result<Unit> {
+        deleteRequests += id
+        return delete.invoke(id)
+    }
 }
 
 internal class FakeAccount(initial: String? = null) : CommunityAccount {

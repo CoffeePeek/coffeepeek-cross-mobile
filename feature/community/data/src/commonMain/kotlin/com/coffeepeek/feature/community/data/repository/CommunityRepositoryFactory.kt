@@ -68,6 +68,11 @@ private class RemoteCommunityRepository(private val backend: CommunityBackend, p
         backend.setVisibility(id, visibility.name).getOrThrow().toDomain(apiBaseUrl)
     }
 
+    override suspend fun delete(id: String): Result<Unit> = requestResult {
+        require(id.isNotBlank()) { "Missing check-in id" }
+        backend.delete(id).getOrThrow()
+    }
+
     override suspend fun setHelpful(id: String, helpful: Boolean): Result<HelpfulVote> = requestResult {
         val vote = backend.setHelpful(id, helpful).getOrThrow()
         HelpfulVote(vote.isHelpful, (vote.helpfulCount.intOrNullValue() ?: 0).coerceAtLeast(0))

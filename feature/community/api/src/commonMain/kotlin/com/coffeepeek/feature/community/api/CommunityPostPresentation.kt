@@ -4,4 +4,5 @@ package com.coffeepeek.feature.community.api
 data class CommunityPostPresentation(
     val card: CommunityCardPresentation?, val title: String, val backLabel: String,
     val loadingLabel: String?, val errorTitle: String?, val errorText: String?, val retryLabel: String?,
+    val dismissAllowed: Boolean = true,
 )

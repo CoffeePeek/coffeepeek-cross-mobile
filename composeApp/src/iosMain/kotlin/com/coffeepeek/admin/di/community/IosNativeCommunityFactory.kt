@@ -132,6 +132,7 @@ private class NativeCommunityFeedBinding(private val source: IosCommunityFeed, p
 }
 
 private fun CommunityPostPresentation.nativeDetail() = NativeCheckInDetailPresentation(card, title, backLabel,
+    dismissAllowed = dismissAllowed,
     loadingLabel = loadingLabel, errorText = listOfNotNull(errorTitle, errorText).joinToString("\n").takeIf(String::isNotBlank), retryLabel = retryLabel)
 
 private fun signIn() = Navigator.navigate(Navigator.Screen.Auth)

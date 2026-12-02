@@ -87,6 +87,7 @@ class NativeCommunityPost(id: String, repository: CommunityRepository, account: 
     }
 
     private suspend fun sheet(state: PostState, resources: NativeCommunityResources): NativeCommunitySheet? {
+        deleteSheet(state, resources)?.let { return it }
         state.editing?.let { edit ->
             val data = nativeEditorPresentation(edit, state.drinks, state.drinksFailed, state.isSaving, resources.language,
                 resources.editorTexts(), resources.editorRatings(edit), resources.editError(edit.error))
@@ -100,9 +101,21 @@ class NativeCommunityPost(id: String, repository: CommunityRepository, account: 
             nativeReportActions(postReportCallbacks(send)))
     }
 
+    private suspend fun deleteSheet(state: PostState, resources: NativeCommunityResources): NativeCommunitySheet? {
+        val id = state.post?.id ?: return null
+        val token = state.deleteConfirmationToken ?: return null
+        if (!state.showDeleteConfirmation && !state.isDeleting) return null
+        val actions = nativeDeleteActions({
+            lifetime.isCurrent() && lifetime.runtime.value.started && owner.model.state.value === state &&
+                owner.model.state.value.deleteConfirmationToken == token && state.isOwn && state.showDeleteConfirmation && !state.isDeleting
+        }, { owner.perform(PostAction.ConfirmDelete(token)) }, { owner.perform(PostAction.CancelDelete(token)) })
+        return NativeCommunitySheet.Delete("delete:$id:$token", resources.deletePresentation(state.isDeleting), actions)
+    }
+
     private fun interactive(): Boolean {
         val state = owner.model.state.value
-        return lifetime.isCurrent() && lifetime.runtime.value.started && photo.value == null && state.editing == null && !state.isReportOpen
+        return lifetime.isCurrent() && lifetime.runtime.value.started && photo.value == null && state.editing == null &&
+            !state.isReportOpen && !state.showDeleteConfirmation && !state.isDeleting
     }
 
     private fun openPhoto(preview: PostPhotoPreview) {
@@ -119,6 +132,7 @@ class NativeCommunityPost(id: String, repository: CommunityRepository, account: 
                 if (!lifetime.isCurrent()) return@collect
                 when (event) {
                     PostEvent.SignInRequested -> navigation.onSignIn()
+                    PostEvent.Deleted -> if (owner.model.state.value.isDeleted) navigation.onBack()
                     is PostEvent.Message -> lifetime.resources.filterNotNull().first().messageTexts().let {
                         if (lifetime.isCurrent()) host.message(it.text(event.message))
                     }

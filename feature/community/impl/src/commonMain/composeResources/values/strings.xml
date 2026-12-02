@@ -33,6 +33,11 @@
 
     <string name="community_edit">Редактировать</string>
     <string name="community_hide">Скрыть</string>
+    <string name="community_delete">Удалить</string>
+    <string name="community_delete_question">Удалить чекин?</string>
+    <string name="community_delete_warning">Чекин исчезнет из ленты и личной истории. Восстановить его в приложении нельзя.</string>
+    <string name="community_delete_failed">Не удалось удалить чекин. Попробуйте ещё раз.</string>
+    <string name="community_deleting">Удаляем…</string>
     <string name="community_saving">Сохраняем…</string>
     <string name="community_report">Пожаловаться</string>
     <string name="community_share">Поделиться</string>

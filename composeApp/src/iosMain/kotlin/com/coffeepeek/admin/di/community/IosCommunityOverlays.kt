@@ -49,6 +49,7 @@ class IosCommunityOverlays internal constructor(private val scope: CoroutineScop
         when (next) {
             is NativeCommunitySheet.Editor -> setSheet(next.data.nativeJson(), next.data.busy, next.actions::perform)
             is NativeCommunitySheet.Report -> setSheet(next.data.nativeJson(), next.data.busy, next.actions::perform)
+            is NativeCommunitySheet.Delete -> setSheet(next.data.nativeJson(), next.data.busy, next.actions::perform)
         }
     }
 

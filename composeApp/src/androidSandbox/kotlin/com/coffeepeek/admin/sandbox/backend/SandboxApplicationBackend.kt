@@ -277,6 +277,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         }
         val checkInId = path.removePrefix("/api/v1/check-ins/").takeIf { path.startsWith("/api/v1/check-ins/") && '/' !in it && it !in setOf("home", "mine") }
         if (checkInId != null && method == HttpMethod.Get) return checkIn(checkInId)
+        if (checkInId != null && method == HttpMethod.Delete) return deleteCheckIn(checkInId)
         if (path == "/api/v1/feed") return feedPage(request)
         if (path == "/api/v1/check-ins" && method == HttpMethod.Post) {
             val shopSlug = (input["coffeeShopSlug"] as? JsonPrimitive)?.contentOrNull?.takeIf(shopNames::containsKey)
@@ -287,27 +288,42 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             return ok(row)
         }
         if (path.startsWith("/api/v1/check-ins/") && method in listOf(HttpMethod.Put, HttpMethod.Delete, HttpMethod.Post)) {
-            val id = path.removePrefix("/api/v1/check-ins/").substringBefore('/')
-            val old = visits.firstOrNull { it["id"]?.jsonPrimitive?.content == id }
-                ?: others.firstOrNull { it["id"]?.jsonPrimitive?.content == id && visible(it) && (path.endsWith("/helpful") || path.endsWith("/reports")) }
-                ?: generatedFeed.firstOrNull { it["id"]?.jsonPrimitive?.content == id && visible(it) && (path.endsWith("/helpful") || path.endsWith("/reports")) }
-                ?: return null
-            if (path.endsWith("/helpful")) return when (method) {
-                HttpMethod.Put, HttpMethod.Delete -> setHelpful(old, method == HttpMethod.Put)
-                else -> HttpStatusCode.MethodNotAllowed to envelope(JsonNull, false)
-            }
-            if (path.endsWith("/reports")) return contentReports.submit(method, id,
-                old in visits || old["authorId"]?.jsonPrimitive?.content == SELF_ID, input["text"]?.jsonPrimitive?.content.orEmpty())
-            if (method == HttpMethod.Delete) { visits.remove(old); return ok(JsonNull) }
-            val updated = JsonObject(old + input)
-            visits[visits.indexOf(old)] = updated
-            return ok(updated)
+            return mutateCheckIn(path, method, input)
         }
         if (path.endsWith("/mine") && path.startsWith("/api/moderation")) return ok(page(JsonArray(emptyList())))
         if (method == HttpMethod.Post && path == "/api/shopissuereports") {
             return ok(buildJsonObject { put("id", UUID.randomUUID().toString()); put("status", "Pending") })
         }
         return null // An unimplemented contract is an error, never a fabricated successful write.
+    }
+
+    private fun deleteCheckIn(id: String): Pair<HttpStatusCode, JsonObject> {
+        val source = if (visits.any { it["id"]?.jsonPrimitive?.content == id }) visits else generatedFeed
+        val own = source.firstOrNull { it["id"]?.jsonPrimitive?.content == id && it["authorId"]?.jsonPrimitive?.content == SELF_ID }
+            ?: return HttpStatusCode.NotFound to failure("Check-in not found.")
+        source.remove(own)
+        return ok(JsonNull)
+    }
+
+    private fun mutateCheckIn(path: String, method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? {
+        val id = path.removePrefix("/api/v1/check-ins/").substringBefore('/')
+        val old = visits.firstOrNull { it["id"]?.jsonPrimitive?.content == id }
+            ?: others.firstOrNull { it["id"]?.jsonPrimitive?.content == id && visible(it) && (path.endsWith("/helpful") || path.endsWith("/reports")) }
+            ?: generatedFeed.firstOrNull { it["id"]?.jsonPrimitive?.content == id && visible(it) && (path.endsWith("/helpful") || path.endsWith("/reports")) }
+            ?: return null
+        if (path.endsWith("/helpful")) return when (method) {
+            HttpMethod.Put, HttpMethod.Delete -> setHelpful(old, method == HttpMethod.Put)
+            else -> HttpStatusCode.MethodNotAllowed to envelope(JsonNull, false)
+        }
+        if (path.endsWith("/reports")) return contentReports.submit(method, id,
+            old in visits || old["authorId"]?.jsonPrimitive?.content == SELF_ID, input["text"]?.jsonPrimitive?.content.orEmpty())
+        if (method == HttpMethod.Delete) {
+            visits.remove(old)
+            return ok(JsonNull)
+        }
+        val updated = JsonObject(old + input)
+        visits[visits.indexOf(old)] = updated
+        return ok(updated)
     }
 
     private fun collectionsResponse(request: HttpRequestData, path: String, method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? =

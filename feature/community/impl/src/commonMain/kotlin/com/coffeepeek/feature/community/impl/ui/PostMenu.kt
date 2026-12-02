@@ -14,10 +14,10 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.community.impl.resources.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-/** The overflow menu: share, edit, hide, report, block (last, in red) вЂ” only what this viewer may do with this post. */
+/** Only actions available to this viewer; destructive actions remain explicit. */
 @Composable
 internal fun PostMenu(actions: PostCardActions, enabled: Boolean, hiding: Boolean) {
-    if (actions.onShare == null && actions.onBlock == null && actions.onEdit == null && actions.onHide == null && actions.onReport == null) return
+    if (actions.onShare == null && actions.onBlock == null && actions.onEdit == null && actions.onHide == null && actions.onReport == null && actions.onDelete == null) return
     val label = stringResource(Res.string.community_actions)
     val items = buildList {
         actions.onShare?.let { add(CoffeePeekMenuAction(stringResource(Res.string.community_share), CoffeePeekIcons.Share, nativeIcon = CoffeePeekMenuIcon.Share, onClick = it)) }
@@ -27,6 +27,7 @@ internal fun PostMenu(actions: PostCardActions, enabled: Boolean, hiding: Boolea
             add(CoffeePeekMenuAction(stringResource(if (hiding) Res.string.community_saving else Res.string.community_hide), CoffeePeekIcons.VisibilityOff, nativeIcon = CoffeePeekMenuIcon.Hide, onClick = if (hiding) ({}) else it))
         }
         actions.onReport?.let { add(CoffeePeekMenuAction(stringResource(Res.string.community_report), CoffeePeekIcons.Error, nativeIcon = CoffeePeekMenuIcon.Report, onClick = it)) }
+        actions.onDelete?.let { add(CoffeePeekMenuAction(stringResource(Res.string.community_delete), CoffeePeekIcons.Delete, destructive = true, onClick = it)) }
         actions.onBlock?.let { add(CoffeePeekMenuAction(stringResource(Res.string.community_block_author), CoffeePeekIcons.VisibilityOff, destructive = true, nativeIcon = CoffeePeekMenuIcon.Block, onClick = it)) }
     }
     CoffeePeekActionMenu(items, enabled = enabled) { open ->
@@ -37,7 +38,7 @@ internal fun PostMenu(actions: PostCardActions, enabled: Boolean, hiding: Boolea
 @Composable
 private fun PostMenuPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Surface {
-        PostMenu(PostCardActions(null, null, null, null, {}, onShare = {}, onEdit = {}), true, false)
+        PostMenu(PostCardActions(null, null, null, null, {}, onShare = {}, onEdit = {}, onHide = {}, onDelete = {}), true, false)
     }
 }
 @Preview @Composable private fun PostMenuLightPreview() = PostMenuPreview(false)
