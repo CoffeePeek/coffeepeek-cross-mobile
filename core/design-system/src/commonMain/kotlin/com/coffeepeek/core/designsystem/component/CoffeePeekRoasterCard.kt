@@ -2,7 +2,6 @@ package com.coffeepeek.core.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -28,7 +27,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,8 +69,11 @@ fun CoffeePeekRoasterCard(
     val summary = description?.takeIf(String::isNotBlank)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val exactHeight = if (constraints.hasBoundedHeight && constraints.minHeight == constraints.maxHeight) maxHeight else null
+        // The click goes through the Card overload so the press feedback is clipped to the card shape.
         Card(
-            modifier = Modifier.fillMaxWidth().clickable(enabled = onClick != null, role = Role.Button, onClick = { onClick?.invoke() }),
+            onClick = { onClick?.invoke() },
+            enabled = onClick != null,
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(CoffeePeekDimens.radiusXl),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),

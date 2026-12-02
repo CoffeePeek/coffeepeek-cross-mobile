@@ -27,8 +27,10 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 internal fun UsageAnalyticsCard(consent: UsageConsentState, onConsent: (Boolean) -> Unit, iconColors: CoffeePeekIconBadgeColors) {
-    SettingsCard(Modifier.toggleable(value = consent.accepted, role = Role.Switch, onValueChange = onConsent)) {
-        Row(Modifier.padding(CoffeePeekDimens.settingsRowPaddingH), verticalAlignment = Alignment.Top) {
+    // The toggle lives inside the card so the press feedback is clipped to the card shape.
+    SettingsCard {
+        Row(Modifier.fillMaxWidth().toggleable(value = consent.accepted, role = Role.Switch, onValueChange = onConsent)
+            .padding(CoffeePeekDimens.settingsRowPaddingH), verticalAlignment = Alignment.Top) {
             CoffeePeekIconBadge(CoffeePeekIcons.Shield, iconColors)
             Spacer(Modifier.width(CoffeePeekDimens.spacing3))
             Column(Modifier.weight(1f)) {

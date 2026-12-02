@@ -68,7 +68,7 @@ private class DefaultShopCheckInCreateEntry(
     private fun checkInViewModel(owner: ViewModelStoreOwner, shopId: String, shopSlug: String): ShopCheckInCreateViewModel =
         viewModel(viewModelStoreOwner = owner) {
             ShopCheckInCreateViewModel(
-                initial = ShopCheckInCreateInput(shopSlug, "", ShopRating(4, 4, 4), dates.visitInstant(dates.nowMillis())),
+                initial = ShopCheckInCreateInput(shopSlug, "", ShopRating(4, 4, 4), dates.nowVisitInstant()),
                 repository = repository,
                 drafts = draftsForShop(shopId, shopSlug),
                 analytics = analytics(),

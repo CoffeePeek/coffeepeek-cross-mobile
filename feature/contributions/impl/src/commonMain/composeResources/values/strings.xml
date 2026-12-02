@@ -2,6 +2,10 @@
 <resources>
     <string name="contributions_back">Назад</string>
     <string name="contributions_close">Закрыть</string>
+    <string name="contributions_discard_title">Покинуть редактор?</string>
+    <string name="contributions_discard_message">Правки не отправлены и будут потеряны.</string>
+    <string name="contributions_discard_confirm">Покинуть</string>
+    <string name="contributions_discard_cancel">Остаться</string>
     <string name="contributions_loading">Загрузка</string>
     <string name="contributions_load_failed">Ошибка загрузки</string>
     <string name="contributions_retry">Попробовать снова</string>

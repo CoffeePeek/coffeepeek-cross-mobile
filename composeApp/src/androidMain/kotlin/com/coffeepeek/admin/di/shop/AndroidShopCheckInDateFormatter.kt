@@ -27,4 +27,5 @@ internal class AndroidShopCheckInDateFormatter(
     /** Today's local calendar day as the UTC-midnight value the date picker works in, so "today" stays selectable after local midnight in any offset. */
     override fun nowMillis(): Long = Instant.ofEpochMilli(now()).atZone(zone()).toLocalDate()
         .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    override fun nowVisitInstant(): String = Instant.ofEpochMilli(now()).toString()
 }

@@ -7,4 +7,6 @@ interface ShopCheckInDateFormatter {
     fun visitInstant(pickerMillis: Long): String
     fun visitInstant(pickerMillis: Long, referenceIso: String): String = visitInstant(pickerMillis)
     fun nowMillis(): Long
+    /** The instant a new check-in starts from: the current moment itself, so a visit made now is not dated to the start of the day. */
+    fun nowVisitInstant(): String
 }

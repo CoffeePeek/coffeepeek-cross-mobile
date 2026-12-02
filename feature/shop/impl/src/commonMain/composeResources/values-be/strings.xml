@@ -4,6 +4,7 @@
     <string name="shop_type_coffee_bar">Кавярня</string>
     <string name="shop_type_cafe">Кафэ</string>
     <string name="shop_overview_no_rating">Няма адзнак</string>
+    <string name="shop_overview_no_rating_value">—</string>
     <string name="shop_overview_distance">Ад вас</string>
     <string name="shop_price_title">Сярэдні чэк</string>
     <string name="shop_price_low_value">&lt; 8 BYN</string>

@@ -56,10 +56,10 @@ private fun DrawScope.drawShelfFastener(center: Offset, radius: Float, color: Co
     drawLine(color.copy(alpha = .8f), center - slot, center + slot, .75.dp.toPx())
 }
 
-/** Two bare rails for the empty and guest states. */
+/** Two bare rails for the empty and guest states, kept short so the invitation clears the bottom bar. */
 @Composable
 internal fun ShelfEmptyShelves(modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().padding(top = 96.dp), verticalArrangement = Arrangement.spacedBy(112.dp)) {
+    Column(modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(48.dp)) {
         ShelfLedge()
         ShelfLedge()
     }

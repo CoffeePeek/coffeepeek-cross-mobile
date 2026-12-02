@@ -1,7 +1,6 @@
 package com.coffeepeek.feature.roaster.impl.ui.compose.component
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,10 +38,11 @@ import com.coffeepeek.feature.roaster.impl.ui.compose.model.RoasterImage
 
 @Composable
 internal fun RoasterShopCard(shop: RoasterShop, onClick: () -> Unit, image: RoasterImage, modifier: Modifier = Modifier) {
+    // The click goes through the Card overload so the press feedback is clipped to the card shape.
     Card(
+        onClick = onClick,
         modifier = modifier.fillMaxWidth()
-            .padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing1)
-            .clickable(onClick = onClick),
+            .padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing1),
         shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

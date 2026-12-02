@@ -201,7 +201,8 @@ private fun MenuRow(row: MenuRowState, onAction: (ChangeEditorAction) -> Unit) {
             onSelected = { onAction(ChangeEditorAction.SetAvailability(row.slug, it)) },
         )
         Spacer(Modifier.height(CoffeePeekDimens.spacing2))
-        OutlinedField(row.priceText, { onAction(ChangeEditorAction.SetPrice(row.slug, it)) }, stringResource(Res.string.contributions_editor_price_placeholder), keyboardType = KeyboardType.Decimal)
+        OutlinedField(row.priceText, { onAction(ChangeEditorAction.SetPrice(row.slug, it)) }, stringResource(Res.string.contributions_editor_price_placeholder), keyboardType = KeyboardType.Decimal,
+            onFocusLost = { onAction(ChangeEditorAction.PriceFocusLost(row.slug)) })
     }
 }
 

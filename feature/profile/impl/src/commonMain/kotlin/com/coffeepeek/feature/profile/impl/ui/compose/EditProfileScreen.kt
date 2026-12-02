@@ -300,7 +300,8 @@ private fun UsernameError.message(): String = stringResource(when (this) {
 private fun AvatarPicker(state: EditProfileState, slots: EditProfileSlots, loading: Boolean, onClick: () -> Unit) {
     val changePhoto = stringResource(Res.string.profile_edit_change_photo)
     val avatarDescription = stringResource(Res.string.profile_edit_avatar_description)
-    Box(Modifier.size(104.dp).clickable(enabled = !loading && !state.isSaving, onClickLabel = changePhoto, onClick = onClick)) {
+    // Clipped so the press feedback follows the round avatar instead of the square touch target.
+    Box(Modifier.size(104.dp).clip(CircleShape).clickable(enabled = !loading && !state.isSaving, onClickLabel = changePhoto, onClick = onClick)) {
         Box(
             Modifier.align(Alignment.Center).size(96.dp).clip(CircleShape)
                 .background(Brush.linearGradient(listOf(CoffeePeekColors.Primary, CoffeePeekColors.GoldWarm))),
