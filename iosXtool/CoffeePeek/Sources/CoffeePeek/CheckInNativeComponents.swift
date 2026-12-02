@@ -167,6 +167,7 @@ struct CheckInNativePrimaryButton: View {
                 Text(title).font(CoffeePeekNativeStyle.font(17, weight: "SemiBold"))
             }
             .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain).foregroundStyle(Color.black.opacity(enabled ? 0.9 : 0.55))
         .background(CoffeePeekNativeStyle.accent.opacity(enabled ? 1 : 0.45), in: Capsule())
@@ -180,7 +181,8 @@ struct CheckInNativePrimaryButton: View {
             CheckInNativeInput(title: "Напиток", placeholder: "Название", value: .constant(""))
         }
         CheckInNativeRating(title: "Оценка", value: 3, label: { "\($0) / 5" }, select: { _ in })
-        CheckInNativePrimaryButton(title: "Опубликовать", action: {})
+        CheckInNativePrimaryButton(title: "Продолжить", action: {})
+        CheckInNativePrimaryButton(title: "Опубликовать", enabled: false, action: {})
     }.padding().background(CoffeePeekNativeStyle.background).preferredColorScheme(.light)
 }
 
@@ -190,8 +192,18 @@ struct CheckInNativePrimaryButton: View {
             CheckInNativeInput(title: "Напиток", placeholder: "Название", value: .constant(""))
         }
         CheckInNativeRating(title: "Оценка", value: nil, label: { "\($0) / 5" }, select: { _ in })
+        CheckInNativePrimaryButton(title: "Продолжить", action: {})
         CheckInNativePrimaryButton(title: "Опубликовать", enabled: false, action: {})
     }.padding().background(CoffeePeekNativeStyle.background).preferredColorScheme(.dark)
+}
+
+#Preview("Check-in continue narrow large light") {
+    CheckInNativePrimaryButton(title: "Продолжить", action: {}).padding().frame(width: 320)
+        .environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.light)
+}
+#Preview("Check-in continue narrow large dark") {
+    CheckInNativePrimaryButton(title: "Продолжить", action: {}).padding().frame(width: 320)
+        .environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.dark)
 }
 
 struct CoffeePeekNativeRating: View {

@@ -85,3 +85,33 @@ guest/own/blocked authors, form keyboard/date/picker/back/cancel, write outcomes
 and refresh, ownership actions and session replacement during media work.
 Use [Sandbox](../../composeApp/SANDBOX.md) or an explicitly authorized test setup;
 this docs review ran no device, live write, build or analytics check.
+
+## iOS Continue hit area — 2026-12-02
+
+Users reported needing repeated taps on Continue at check-in step 2; the owner
+confirmed iOS. In the shop-selection flow this is the ratings-to-details local
+phase change, not a submit or server request. Code review found that the shared
+`CheckInNativePrimaryButton` expands its plain-style label to the full 48-point
+high capsule but did not define the interaction shape of its empty label space.
+This is a plausible explanation for taps near the sides being missed; the user
+report has not been reproduced on a device in this environment.
+
+Set `contentShape(Capsule())` on the expanded label, inside Button. Apple's
+[content-shape contract](https://developer.apple.com/documentation/swiftui/view/contentshape(_:eofill:))
+defines the region used for hit testing. The same primitive serves shop/home
+check-ins; enabled/busy guards, phase changes, drafts and submit deduplication are
+preserved. Existing opened/field/submit/outcome/cancel analytics ports and their
+session guards are unchanged; no test events or writes were sent.
+
+Verification plan and results: parse the changed Swift source and execute existing
+native registration/lifetime contracts (6 pass), plus Shop presentation/session
+and step-navigation unit tests (126 pass, no failures/skips). Logs are in
+`/tmp/coffeepeek-checkin-continue-ios-2026-12-02-{build,native}.log`.
+Android Direct Debug assembly/runtime DEX checks already passed on parent
+`1b4546296`'s exact Kotlin sources; this child changes native Swift/previews only.
+Paired light/dark previews include enabled/disabled buttons and narrow large text.
+No automated UI tests, device installation or full Xcode SDK build ran. Manual
+iPhone acceptance still needs taps at the center and both sides of Continue,
+after dismissing the note keyboard and after photo preparation, plus disabled/
+busy and back navigation checks. Do not equate the passing non-UI suites with
+verified touch behavior. Source base: `1b4546296` plus this correction.
