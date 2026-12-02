@@ -245,6 +245,7 @@ func coffeePeekCheckInMenuSymbol(_ action: String) -> String {
     }
 }
 
+@MainActor
 private func coffeePeekCheckInToolbarPreview() -> some View {
     CoffeePeekNativeNavigationHeader(title: "Чекин", backLabel: "Назад", back: {},
         trailing: AnyView(CoffeePeekCheckInMenu(items: [
