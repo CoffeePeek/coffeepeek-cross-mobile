@@ -62,14 +62,6 @@ struct CoffeePeekProfileActivityCard: View {
             RoundedRectangle(cornerRadius: 28).strokeBorder(CoffeePeekNativeStyle.border)
                 .allowsHitTesting(false)
         }
-        .overlay(alignment: .bottomTrailing) {
-            if state.loading {
-                CoffeePeekNativeLoader(size: 24).padding(8)
-                    .background(CoffeePeekNativeStyle.surface, in: Circle())
-                    .padding(8).allowsHitTesting(false)
-                    .accessibilityLabel(strings["history_activity_loading"])
-            }
-        }
     }
 
     private var monthHeader: some View {

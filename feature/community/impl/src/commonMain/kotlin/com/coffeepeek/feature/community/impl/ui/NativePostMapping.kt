@@ -62,7 +62,7 @@ private fun nativePostRecipe(post: CommunityPost, texts: NativePostTexts, format
 private fun nativePostPhotos(post: CommunityPost, labels: List<String>): List<CommunityCardPhoto> =
     post.photos.originals.mapIndexed { index, original ->
         CommunityCardPhoto(post.photos.thumbnails.getOrNull(index)?.takeIf(String::isNotBlank) ?: original,
-            post.photos.inlineSource(index), labels[index])
+            post.photos.inlineSource(index), labels[index], post.photos.aspectRatios.getOrNull(index))
     }
 
 private fun nativePostStatus(post: CommunityPost, own: Boolean, publicTimeline: Boolean,

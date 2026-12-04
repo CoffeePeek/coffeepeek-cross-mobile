@@ -305,6 +305,7 @@ jobs:
           chmod +x ./gradlew
           ./gradlew --no-daemon --max-workers=6 \
             :feature:community:impl:iosSimulatorArm64Test \
+            :feature:community:data:iosSimulatorArm64Test \
             > "$RUNNER_TEMP/ios-community-tests.log" 2>&1 || {
               tail -n 150 "$RUNNER_TEMP/ios-community-tests.log"
               exit 1
@@ -334,6 +335,7 @@ jobs:
             --tests 'com.coffeepeek.feature.checkinhistory.impl.ui.CombinedHistoryViewModelTest' \
             --tests 'com.coffeepeek.feature.checkinhistory.impl.ui.ProfileActivityViewModelTest' \
             --tests 'com.coffeepeek.feature.checkinhistory.impl.ui.data.ProfileActivityDatesTest' \
+            --tests 'com.coffeepeek.feature.checkinhistory.impl.ui.data.HistoryTimelinePresentationTest' \
             > "$RUNNER_TEMP/ios-own-profile-tests.log" 2>&1 || {
               tail -n 150 "$RUNNER_TEMP/ios-own-profile-tests.log"
               exit 1

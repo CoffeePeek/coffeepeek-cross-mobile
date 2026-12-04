@@ -74,7 +74,7 @@ private fun OwnProfileSnapshot.iosIdentity(): IosOwnProfileIdentity? {
     val own = identity ?: return null
     val public = publicProfile
     return IosOwnProfileIdentity(displayName.orEmpty(), public?.about ?: own.about,
-        public?.avatarUrl ?: own.avatarUrl, public?.stats?.checkIns ?: own.checkInCount,
+        iosProfileAvatarUrl(public?.avatarUrl, own.avatarUrl), public?.stats?.checkIns ?: own.checkInCount,
         public?.stats?.coffeeShops ?: own.addedShopsCount, public?.stats?.roasters ?: own.addedRoastersCount,
         public?.stats?.followers ?: own.followersCount, public != null, followingCount)
 }
@@ -84,7 +84,7 @@ internal fun OwnProfileCheckInSnapshot.iosCheckIn(
 ): IosOwnProfileCheckIn {
     val row = checkIn
     val name = row.authorName.ifBlank { fallbackName }
-    val avatar = row.authorAvatarUrl ?: fallbackAvatar
+    val avatar = iosProfileAvatarUrl(row.authorAvatarUrl, fallbackAvatar)
     return IosOwnProfileCheckIn(row.id, name, avatar, row.venue, row.coffeeShopSlug, row.isHome, row.note,
         utcIsoToLocalDateTime(row.createdAt), drinkName(language), row.helpfulCount, row.isHelpfulByCurrentUser,
         row.scores?.let { (kotlin.math.round(it.average * 10) / 10).toString() },
@@ -95,6 +95,10 @@ private fun OwnProfileCheckInSnapshot.brew(): IosOwnProfileBrew? = checkIn.prepa
     IosOwnProfileBrew(value.beanName, value.roasterName, value.brewMethodCode, value.doseGrams?.toString(),
         value.brewDurationSeconds ?: -1, value.tasteScore ?: -1, value.shelfBagCardUrl, value.coffeeProductSlug)
 }
+
+/** An empty response field must not mask the current profile's already loaded avatar. */
+internal fun iosProfileAvatarUrl(issued: String?, fallback: String?): String? =
+    issued?.takeIf(String::isNotBlank) ?: fallback?.takeIf(String::isNotBlank)
 
 internal fun ProfileActivitySnapshot.iosActivity(expanded: Boolean) = IosOwnProfileActivity(expanded, year, month, loading,
     failed, selected, canGoNext, canGoPrevious,

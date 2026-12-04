@@ -17,6 +17,12 @@ import com.coffeepeek.feature.community.impl.createCommunityPostEntry
 /** Opens shared post links in the migrated entry, with the feed's images, dates and photo viewer. */
 internal class FeatureCheckInDetailScreenRenderer(private val entry: CommunityPostEntry) : CheckInDetailScreenRenderer {
     @Composable
+    override fun Menu(id: String, onChanged: () -> Unit, initiallyOpen: Boolean) {
+        entry.Menu(id, { Navigator.navigate(Navigator.Screen.EditHomeCheckIn(it)) },
+            { Navigator.navigate(Navigator.Screen.Auth) }, onChanged, initiallyOpen)
+    }
+
+    @Composable
     override fun Content(id: String) {
         entry.Content(
             postId = id,

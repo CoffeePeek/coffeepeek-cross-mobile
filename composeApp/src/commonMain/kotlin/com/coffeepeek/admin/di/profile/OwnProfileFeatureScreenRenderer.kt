@@ -112,7 +112,7 @@ private fun ownProfileSlots(activity: FeatureProfileActivityRenderer) = OwnProfi
             ProfileOwnerCollection()
         }
     },
-    history = { content -> activity.History(content) },
+    history = { author, content -> activity.History(author, content) },
     loadError = { onRetry -> CoffeePeekLoadErrorContent(onRetry = onRetry) },
     shelf = OwnProfileShelf(
         content = { modifier, header -> ProfileOwnShelf(modifier, header) },

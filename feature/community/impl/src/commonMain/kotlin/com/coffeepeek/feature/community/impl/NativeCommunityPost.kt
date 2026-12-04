@@ -14,10 +14,10 @@ private class PostInput(val state: PostState, val resources: NativeCommunityReso
 
 /** The ordinary detail binding preserves the same PostViewModel rules as the Android entry. */
 class NativeCommunityPost(id: String, repository: CommunityRepository, account: CommunityAccount, authors: AuthorVisibility,
-    analytics: CommunityAnalytics, drinks: ConsumedDrinks, private val blocks: AuthorBlockActions,
+    analytics: CommunityAnalytics, drinks: ConsumedDrinks, saved: CommunitySavedPosts, private val blocks: AuthorBlockActions,
     private val host: CommunityNativeHost, private val navigation: CommunityPostNavigation,
 ) {
-    private val owner = NativeCommunityPostSession(id, repository, account, authors, analytics, drinks)
+    private val owner = NativeCommunityPostSession(id, repository, account, authors, analytics, drinks, saved)
     private val lifetime = NativeCommunityLifetime(account, host)
     private val photo = MutableStateFlow<NativeCommunityPhoto?>(null)
     private val mutableState = MutableStateFlow<NativeCommunityPostSnapshot?>(null)

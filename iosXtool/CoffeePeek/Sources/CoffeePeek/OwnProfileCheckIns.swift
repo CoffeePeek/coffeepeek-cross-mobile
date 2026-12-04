@@ -36,7 +36,7 @@ private struct OwnProfileCheckInsContent: View {
             ForEach(state.checkIns, id: \.id) { checkIn in
                 OwnProfileCheckInCard(checkIn: checkIn, strings: strings, profile: profile,
                     openShop: { profile?.openShop(slug: $0) }, openCoffee: { profile?.openCoffee(slug: $0) },
-                    openPhoto: { openPhoto(checkIn.id, $0) }, openEntry: { openEntry(checkIn.id) })
+                    openPhoto: { openPhoto(checkIn.id, $0) }, openEntry: { openEntry(checkIn.id) }, showsOwnerMenu: true)
             }
             pagination.padding(.horizontal, 16)
         }

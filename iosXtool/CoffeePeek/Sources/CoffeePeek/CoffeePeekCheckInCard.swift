@@ -3,6 +3,7 @@ import SwiftUI
 struct CoffeePeekCheckInCard: View {
     let data: CoffeePeekCheckInCardData
     var showsMenu = true
+    var menuContent: AnyView? = nil
     let loadImage: CoffeePeekCardImageLoader
     let perform: (String) -> Void
     let openPhoto: (Int) -> Void
@@ -44,7 +45,10 @@ struct CoffeePeekCheckInCard: View {
                 }
             }
             Spacer(minLength: 0)
-            if showsMenu && !data.menu.isEmpty { menu }
+            if showsMenu {
+                if let menuContent { menuContent }
+                else if !data.menu.isEmpty { menu }
+            }
         }
     }
 

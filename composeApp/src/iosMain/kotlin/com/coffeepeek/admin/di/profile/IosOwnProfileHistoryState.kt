@@ -16,7 +16,7 @@ internal fun OwnProfileSnapshot.iosHistoryState(history: OwnProfileHistorySnapsh
 private fun OwnProfileHistoryRow.iosCheckIn(language: String, identity: IosOwnProfileIdentity?): IosOwnProfileCheckIn {
     val owner = shop?.username?.takeIf(String::isNotBlank) ?: identity?.name.orEmpty()
     val scores = shop?.rating?.let { listOfNotNull(it.coffee, it.service, it.place) }.orEmpty()
-    return IosOwnProfileCheckIn(key, owner, shop?.authorAvatarUrl ?: identity?.avatar,
+    return IosOwnProfileCheckIn(key, owner, iosProfileAvatarUrl(shop?.authorAvatarUrl, identity?.avatar),
         shop?.shopName.orEmpty(), shop?.shop?.slug, home != null, shop?.note ?: home?.note.orEmpty(),
         utcIsoToLocalDateTime(timestamp), drink(language), shop?.helpfulCount ?: 0,
         shop?.isHelpfulByCurrentUser ?: false,
@@ -36,5 +36,5 @@ private fun OwnProfileHistoryRow.brew(): IosOwnProfileBrew? = home?.let { row ->
     val recipe = row.recipe
     IosOwnProfileBrew(recipe.beanName, recipe.roasterName, recipe.brewMethodCode, recipe.doseGrams,
         recipe.brewDurationSeconds ?: -1, recipe.tasteScore ?: -1,
-        row.shelfBagCard?.let { it.thumbnailUrl ?: it.url }, recipe.coffeeProductSlug)
+        shelfBagCardUrl, recipe.coffeeProductSlug)
 }

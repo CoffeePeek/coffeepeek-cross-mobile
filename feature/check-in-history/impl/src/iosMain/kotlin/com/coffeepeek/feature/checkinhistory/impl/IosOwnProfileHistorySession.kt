@@ -11,6 +11,7 @@ import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.CombinedHisto
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.HistorySource
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.HistoryTimelineItem
 import com.coffeepeek.feature.checkinhistory.impl.ui.data.timelinePhotos
+import com.coffeepeek.feature.checkinhistory.impl.ui.data.timelineBagPhoto
 import kotlinx.coroutines.launch
 
 fun createIosOwnProfileHistorySession(shops: CheckInHistoryRepository, homes: HomeHistoryReader,
@@ -73,6 +74,7 @@ class OwnProfileHistoryRow internal constructor(item: HistoryTimelineItem) {
     val timestamp = item.timestamp
     val shop = (item as? HistoryTimelineItem.Shop)?.entry
     val home = (item as? HistoryTimelineItem.Home)?.entry
+    val shelfBagCardUrl = home?.timelineBagPhoto()
     private val sources = when (item) {
         is HistoryTimelineItem.Shop -> item.entry.timelinePhotos()
         is HistoryTimelineItem.Home -> item.entry.timelinePhotos()

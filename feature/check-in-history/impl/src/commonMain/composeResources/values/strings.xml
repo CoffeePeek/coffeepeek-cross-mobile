@@ -73,6 +73,7 @@
     <string name="history_sign_in_prompt">Чтобы увидеть свои чекины, войдите в аккаунт</string>
     <string name="history_sign_in">Войти</string>
     <string name="history_you">Вы</string>
+    <string name="history_shelf_bag">Пачка кофе</string>
     <string name="history_shop">Кофейня</string>
     <string name="history_photo_description">Фотография %1$d из %2$d</string>
     <string name="history_more_photos">+%1$d</string>

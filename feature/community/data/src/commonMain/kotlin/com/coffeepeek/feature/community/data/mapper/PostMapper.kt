@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.community.data.mapper
 
 import com.coffeepeek.feature.community.data.backend.PostDto
+import com.coffeepeek.feature.community.data.backend.PhotoDto
 import com.coffeepeek.feature.community.data.backend.VariantDto
 import com.coffeepeek.feature.community.domain.model.CommunityPost
 import com.coffeepeek.feature.community.domain.model.HomePreparation
@@ -33,11 +34,7 @@ internal fun PostDto.toDomain(apiBaseUrl: String): CommunityPost {
         note = text,
         createdAt = createdAtUtc,
         visitedAt = visitedAt,
-        photos = PostPhotos(
-            originals = usable.map { it.second },
-            thumbnails = usable.map { (photo, original) -> photo.variants.variantUrl("feed", original).resolveUrl(apiBaseUrl).orEmpty() },
-            details = usable.map { (photo, original) -> photo.variants.variantUrl("detail", original).ifBlank { original }.resolveUrl(apiBaseUrl).orEmpty() },
-        ),
+        photos = postPhotos(usable, apiBaseUrl),
         rating = rating?.let { PostRating(it.place.intOrNullValue() ?: 0, it.service.intOrNullValue() ?: 0, it.coffee.intOrNullValue() ?: 0) },
         drink = PostDrink(drinkSlug, customDrinkName, drinkNameRu, drinkNameEn)
             .takeIf { listOf(it.slug, it.customName, it.nameRu, it.nameEn).any { value -> !value.isNullOrBlank() } },
@@ -57,6 +54,16 @@ internal fun PostDto.toDomain(apiBaseUrl: String): CommunityPost {
     )
 }
 
+private fun postPhotos(usable: List<Pair<PhotoDto, String>>, base: String) = PostPhotos(
+    originals = usable.map { it.second },
+    thumbnails = usable.map { (photo, original) -> photo.variants.variantUrl("feed", original).resolveUrl(base).orEmpty() },
+    details = usable.map { (photo, original) -> photo.variants.variantUrl("detail", original).ifBlank { original }.resolveUrl(base).orEmpty() },
+    aspectRatios = usable.map { (photo, _) ->
+        (photo.variants.usableVariant("feed") ?: photo.variants.usableVariant("detail"))
+            ?.let { it.width.toDouble() / it.height }
+    },
+)
+
 /** The small card wants the thumbnail; the original stands in while variants are not ready. */
 private fun PostDto.shelfBagCardUrl(apiBaseUrl: String): String? {
     val original = shelfBagPhotoUrl.resolveUrl(apiBaseUrl) ?: return null
@@ -66,6 +73,10 @@ private fun PostDto.shelfBagCardUrl(apiBaseUrl: String): String? {
 /** The feed variant of a photo. Without variants the original is used; with variants but no usable match the result is empty (as before). */
 private fun List<VariantDto>?.variantUrl(purpose: String, original: String): String {
     if (this == null) return original
-    val usable = filter { it.purpose == purpose && it.width > 0 && it.height > 0 && it.sizeBytes > 0 && it.url.isNotBlank() }
-    return listOf("image/png", "image/jpeg", "image/webp").firstNotNullOfOrNull { type -> usable.firstOrNull { it.contentType == type }?.url }.orEmpty()
+    return usableVariant(purpose)?.url.orEmpty()
+}
+
+private fun List<VariantDto>?.usableVariant(purpose: String): VariantDto? {
+    val usable = orEmpty().filter { it.purpose == purpose && it.width > 0 && it.height > 0 && it.sizeBytes > 0 && it.url.isNotBlank() }
+    return listOf("image/png", "image/jpeg", "image/webp").firstNotNullOfOrNull { type -> usable.firstOrNull { it.contentType == type } }
 }

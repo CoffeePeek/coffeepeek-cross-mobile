@@ -5,6 +5,11 @@ import com.coffeepeek.feature.community.impl.ui.*
 import kotlin.test.*
 
 class NativePostMappingTest {
+    @Test fun nativePhotoGeometryStaysAlignedWhenOnlySomePhotosHaveMetadata() {
+        val source = post().copy(photos = PostPhotos(listOf("a", "b"), listOf("ta", "tb"), listOf("da", "db"), listOf(0.75)))
+        assertEquals(listOf(0.75, null), card(source).body.photos.map { it.aspectRatio })
+    }
+
     private val texts = NativePostTexts("You", "User", "Shop", "Bag", "Other", " · ", "Coffee", "Saving", "Publish",
         "Private", "Public", "Rejected", "Unknown", "Fix it", "Edit rejection", "Share", "Edit", "Hide", "Report", "Block", "Open", "Actions", "Delete")
     private val formatted = NativePostFormattedTexts("Open profile", "Rating", listOf("First", "Second"), "Likes", "18 g", "120 s", "5/5")

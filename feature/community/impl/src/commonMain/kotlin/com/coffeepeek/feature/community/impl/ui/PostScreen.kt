@@ -130,7 +130,7 @@ internal fun PostScreenContent(
 }
 
 @Composable
-private fun PostScreenSheets(state: PostState, onAction: (PostAction) -> Unit) {
+internal fun PostScreenSheets(state: PostState, onAction: (PostAction) -> Unit) {
     com.coffeepeek.core.designsystem.component.CoffeePeekBackHandler(enabled = state.isDeleting) {}
     state.editing?.let { PostEditorSheet(it, state.drinks, state.drinksFailed, state.isSaving, postEditorCallbacks(onAction)) }
     if (state.isReportOpen) ReportSheet(state.reportForm(), postReportCallbacks(onAction))

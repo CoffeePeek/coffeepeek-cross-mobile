@@ -22,6 +22,7 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekTimelineHeader
 import com.coffeepeek.core.designsystem.component.CoffeePeekTimelineFooter
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.checkinhistory.domain.model.PersonalCheckIn
+import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryAuthor
 import com.coffeepeek.feature.checkinhistory.impl.resources.*
 import com.coffeepeek.feature.checkinhistory.impl.ui.data.displayName
 import com.coffeepeek.feature.checkinhistory.impl.ui.data.timelinePhotos
@@ -30,14 +31,15 @@ import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as st
 
 @Composable
 internal fun HistoryShopTimelineCard(entry: PersonalCheckIn, dateLabel: String, onClick: () -> Unit,
-    onPhoto: (Int) -> Unit, image: HistoryImageContent?) {
-    val name = entry.username.ifBlank { stringResource(Res.string.history_you) }
+    onPhoto: (Int) -> Unit, image: HistoryImageContent?, author: ProfileHistoryAuthor? = null, actions: @Composable () -> Unit = {}) {
+    val name = entry.username.ifBlank { author?.name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.history_you) }
     val photos = entry.timelinePhotos()
     CoffeePeekTimelineContent(entry.note, Modifier.clickable(role = Role.Button, onClick = onClick),
         header = {
             CoffeePeekTimelineHeader(name, dateLabel, avatar = { modifier ->
-                entry.authorAvatarUrl?.let { HistoryPhoto(it, modifier, imageContent = image) }
-            })
+                (entry.authorAvatarUrl?.takeIf(String::isNotBlank) ?: author?.avatarUrl)
+                    ?.takeIf(String::isNotBlank)?.let { HistoryPhoto(it, modifier, imageContent = image) }
+            }, actions = actions)
         }, heading = { HistoryTimelineShopHeading(entry, onClick) },
         photos = { HistoryTimelinePhotosContent(photos, onPhoto, image) },
         footer = {
@@ -57,7 +59,8 @@ private fun HistoryTimelineShopHeading(entry: PersonalCheckIn, onClick: () -> Un
 }
 
 @Composable private fun ShopTimelinePreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    HistoryShopTimelineCard(previewHistoryCheckIn(), "14 октября 2026", {}, {}, null)
+    HistoryShopTimelineCard(previewHistoryCheckIn(), "14 октября 2026", {}, {}, null,
+        ProfileHistoryAuthor("Анна", "preview-avatar"), actions = { Text("…", Modifier.padding(12.dp)) })
 }
 @Preview @Composable private fun ShopTimelineLightPreview() = ShopTimelinePreview(false)
 @Preview @Composable private fun ShopTimelineDarkPreview() = ShopTimelinePreview(true)
