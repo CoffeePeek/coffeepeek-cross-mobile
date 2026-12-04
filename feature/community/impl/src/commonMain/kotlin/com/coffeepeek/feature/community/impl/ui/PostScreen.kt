@@ -74,6 +74,7 @@ internal fun PostScreen(vm: PostViewModel, host: CommunityHost, blockActions: Au
             vm.events.collect { event ->
                 when (event) {
                     PostEvent.SignInRequested -> currentCallbacks.onSignIn()
+                    PostEvent.Deleted -> if (vm.state.value.isDeleted) currentCallbacks.onBack()
                     is PostEvent.Message -> snackbar.showSnackbar(currentMessages.text(event.message))
                 }
             }
@@ -100,14 +101,13 @@ internal fun PostScreenContent(
     var preview by remember { mutableStateOf<PostPhotoPreview?>(null) }
     preview?.takeIf { state.post != null && state.error == null }
         ?.let { host.photoViewer(it.thumbnails, it.originals, it.index) { preview = null } }
-    state.editing?.let { PostEditorSheet(it, state.drinks, state.drinksFailed, state.isSaving, postEditorCallbacks(onAction)) }
-    if (state.isReportOpen) ReportSheet(state.reportForm(), postReportCallbacks(onAction))
+    PostScreenSheets(state, onAction)
     val authorFallback = stringResource(Res.string.community_user)
     val sharer = postSharer(host, listOfNotNull(state.post), state.isLoggedIn)
     val actions = state.post?.let { postActions(it, state, onAction, callbacks, blockActions, authorFallback, sharer) { preview = it } }
     CoffeePeekScaffold(
         modifier = modifier,
-        topBar = { PostTopBar(state, actions, callbacks.onBack) },
+        topBar = { PostTopBar(state, actions) { if (!state.isDeleting) callbacks.onBack() } },
         snackbarHost = { host.snackbar(snackbar, 0.dp) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
@@ -130,10 +130,25 @@ internal fun PostScreenContent(
 }
 
 @Composable
+internal fun PostScreenSheets(state: PostState, onAction: (PostAction) -> Unit) {
+    com.coffeepeek.core.designsystem.component.CoffeePeekBackHandler(enabled = state.isDeleting) {}
+    state.editing?.let { PostEditorSheet(it, state.drinks, state.drinksFailed, state.isSaving, postEditorCallbacks(onAction)) }
+    if (state.isReportOpen) ReportSheet(state.reportForm(), postReportCallbacks(onAction))
+    val token = state.deleteConfirmationToken
+    if (state.showDeleteConfirmation && token != null) PostDeleteConfirmation(
+        onConfirm = { onAction(PostAction.ConfirmDelete(token)) },
+        onCancel = { onAction(PostAction.CancelDelete(token)) },
+    )
+}
+
+@Composable
 private fun PostTopBar(state: PostState, actions: PostCardActions?, onBack: () -> Unit) {
     CoffeePeekTopBar(
         stringResource(Res.string.community_post_title), stringResource(Res.string.community_back), onBack = onBack,
-        actions = { actions?.let { PostMenu(it, enabled = !state.isMutating, hiding = false) } },
+        actions = {
+            if (state.isDeleting) PostDeletionProgress()
+            else actions?.let { PostMenu(it, enabled = !state.isMutating, hiding = false) }
+        },
     )
 }
 
@@ -181,6 +196,7 @@ internal fun postActions(
         onShare = sharer.action(post),
         onEdit = { if (post.isHome) callbacks.onEditHome(post.id) else onAction(PostAction.Edit) }.takeIf { state.isOwn },
         onCoffee = post.home?.coffeeProductSlug?.let { slug -> { callbacks.onOpenCoffee(slug) } },
+        onDelete = { onAction(PostAction.RequestDelete) }.takeIf { state.isOwn },
     )
 }
 

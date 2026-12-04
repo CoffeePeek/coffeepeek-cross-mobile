@@ -94,6 +94,11 @@ internal fun CommunityFeedContent(state: CommunityState, onAction: (CommunityAct
 
 @Composable
 private fun CommunityFeedSheets(state: CommunityState, onAction: (CommunityAction) -> Unit) {
+    val token = state.deleteConfirmationToken
+    if (state.deleteConfirmationId != null && token != null) PostDeleteConfirmation(
+        onConfirm = { onAction(CommunityAction.ConfirmDelete(token)) },
+        onCancel = { onAction(CommunityAction.CancelDelete(token)) },
+    )
     if (state.editing != null) key(state.sessionGeneration, state.editing.source.id) { EditSheet(state, onAction) }
     if (state.reportingId != null) key(state.sessionGeneration, state.reportingId) {
         ReportSheet(state.reportForm(), reportCallbacks(onAction))
@@ -232,6 +237,7 @@ private fun CommunityFeedPost(index: Int, post: CommunityPost, state: CommunityS
             changingVisibility = state.changingVisibilityId == post.id,
             showHelpfulCount = state.timeline == CommunityTimeline.Public || post.helpfulCount > 0,
             enabled = !state.isMutating, actions = actions, host = host, horizontalInset = CoffeePeekDimens.spacing4)
+        if (state.deletingId == post.id) PostDeletionProgress(Modifier.padding(horizontal = CoffeePeekDimens.spacing4))
     }
 }
 
@@ -257,9 +263,8 @@ internal fun feedPostActions(post: CommunityPost, state: CommunityState, onActio
 ): PostCardActions {
     val isOwn = state.owns(post)
     val public = state.timeline == CommunityTimeline.Public
-    val author = post.author.slug?.takeIf(String::isNotBlank)
     return PostCardActions(
-        onAuthor = author?.let { slug -> { callbacks.onOpenAuthor(slug, post.author.name, post.author.avatarUrl) } },
+        onAuthor = feedAuthorAction(post, callbacks),
         onShop = feedInteraction(FeedItemAction.Shop, post.id, onAction) { callbacks.onOpenShop(post.shopSlug) }.takeIf { post.shopSlug.isNotBlank() },
         onHelpful = { onAction(CommunityAction.ToggleHelpful(post.id)) }.takeIf { state.canLike && post.moderation == com.coffeepeek.feature.community.domain.model.PostModeration.Approved },
         onBlock = feedBlockAction(post, state, blockActions, authorFallback).takeIf { public && !isOwn },
@@ -271,8 +276,14 @@ internal fun feedPostActions(post: CommunityPost, state: CommunityState, onActio
         onShare = sharer.action(post) { onAction(CommunityAction.ItemInteracted(FeedItemAction.Share, post.id)) },
         onOpen = feedInteraction(FeedItemAction.Open, post.id, onAction) { callbacks.onOpenPost(post.id) }.takeIf { post.id.isNotBlank() },
         onCoffee = feedCoffeeAction(post, onAction, callbacks),
+        onDelete = { onAction(CommunityAction.RequestDelete(post.id)) }.takeIf { isOwn },
     )
 }
+
+private fun feedAuthorAction(post: CommunityPost, callbacks: CommunityCallbacks): (() -> Unit)? =
+    post.author.slug?.takeIf(String::isNotBlank)?.let { slug ->
+        { callbacks.onOpenAuthor(slug, post.author.name, post.author.avatarUrl) }
+    }
 
 private fun feedCoffeeAction(post: CommunityPost, send: (CommunityAction) -> Unit, callbacks: CommunityCallbacks): (() -> Unit)? =
     post.home?.coffeeProductSlug?.let { slug -> feedInteraction(FeedItemAction.Coffee, post.id, send) { callbacks.onOpenCoffee(slug) } }

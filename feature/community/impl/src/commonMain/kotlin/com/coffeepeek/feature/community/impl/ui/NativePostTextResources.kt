@@ -18,6 +18,7 @@ internal fun nativePostTexts() = NativePostTexts(
     stringResource(Res.string.community_edit), stringResource(Res.string.community_hide),
     stringResource(Res.string.community_report), stringResource(Res.string.community_block_author),
     stringResource(Res.string.community_open_post), stringResource(Res.string.community_actions),
+    stringResource(Res.string.community_delete),
 )
 
 @Composable

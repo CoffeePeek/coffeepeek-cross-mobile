@@ -43,7 +43,8 @@ private class DefaultProfileHistoryEntry(
     private val homeCard: (@Composable (HomeHistoryEntry, () -> Unit) -> Unit)?,
 ) : ProfileHistoryEntry {
     @Composable
-    override fun Content(sessionGeneration: Int, contentGeneration: Int,
+    override fun Content(sessionGeneration: Int, contentGeneration: Int, author: ProfileHistoryAuthor,
+        actions: @Composable (String) -> Unit,
         showAllRequested: Boolean, onShowAllConsumed: () -> Unit,
         onOpenCheckIn: (String) -> Unit,
         onOpenPhoto: (List<String>, List<String>, Int) -> Unit,
@@ -62,8 +63,8 @@ private class DefaultProfileHistoryEntry(
         val state by model.state.collectAsStateWithLifecycle()
         CompositionLocalProvider(LocalHistoryHighQualityImage provides highQuality,
             LocalHistoryShopTimelineContent provides shopCard, LocalHistoryHomeTimelineContent provides homeCard) {
-            ProfileHistoryScope(state.visibleTo(sessionGeneration, true), model::onAction, image, formatDate,
-                showAllRequested, onShowAllConsumed, content)
+            ProfileHistoryScope(state.visibleTo(sessionGeneration, true), model::onAction, image, formatDate, author,
+                showAllRequested, onShowAllConsumed, actions, content)
         }
     }
 }
@@ -85,8 +86,9 @@ private fun ObserveProfileHistory(model: CombinedHistoryViewModel, generation: I
 
 @Composable
 private fun ProfileHistoryScope(state: CombinedHistoryState, onAction: (CombinedHistoryAction) -> Unit,
-    image: HistoryImageContent, formatDate: (String) -> String,
+    image: HistoryImageContent, formatDate: (String) -> String, author: ProfileHistoryAuthor,
     showAllRequested: Boolean, onShowAllConsumed: () -> Unit,
+    actions: @Composable (String) -> Unit,
     content: @Composable (@Composable () -> Unit, @Composable (@Composable () -> Unit) -> Unit, Int) -> Unit) {
     var expanded by rememberSaveable(state.sessionGeneration) { mutableStateOf(false) }
     var selectionRevision by rememberSaveable(state.sessionGeneration) { mutableIntStateOf(0) }
@@ -103,5 +105,5 @@ private fun ProfileHistoryScope(state: CombinedHistoryState, onAction: (Combined
         }
     }
     content({ ProfileHistoryCalendarCard(state, expanded, { expanded = !expanded }, dispatch, image) },
-        { header -> ProfileHistoryListContent(state, dispatch, listState, header, image, formatDate) }, selectionRevision)
+        { header -> ProfileHistoryListContent(state, dispatch, listState, header, image, formatDate, author, actions) }, selectionRevision)
 }

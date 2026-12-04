@@ -66,6 +66,8 @@ private struct CommunitySheetHost: View {
                             CommunityEditorContent(state: model.state, editor: editor, perform: model.perform)
                         } else if let report = model.state.report {
                             CommunityReportContent(state: model.state, report: report, perform: model.perform)
+                        } else if model.state.kind == "delete", let warning = model.state.warning {
+                            CommunityDeleteContent(state: model.state, warning: warning, perform: model.perform)
                         }
                     }
                     .padding(16)
@@ -200,6 +202,7 @@ struct CommunitySheetSnapshot: Decodable {
     var submitLabel = ""
     var cancelLabel = ""
     var error: String?
+    var warning: String?
     var editor: CommunityEditorSnapshot?
     var report: CommunityReportSnapshot?
 
@@ -218,13 +221,14 @@ struct CommunitySheetSnapshot: Decodable {
         submitLabel = try values.decode(String.self, forKey: .submitLabel)
         cancelLabel = try values.decode(String.self, forKey: .cancelLabel)
         error = try values.decodeIfPresent(String.self, forKey: .error)
+        warning = try values.decodeIfPresent(String.self, forKey: .warning)
         editor = try values.decodeIfPresent(CommunityEditorSnapshot.self, forKey: .editor)
         report = try values.decodeIfPresent(CommunityReportSnapshot.self, forKey: .report)
     }
 
     init(active: Bool, kind: String = "", title: String = "", busy: Bool = false,
          submitLabel: String = "", cancelLabel: String = "", error: String? = nil,
-         editor: CommunityEditorSnapshot? = nil, report: CommunityReportSnapshot? = nil) {
+         editor: CommunityEditorSnapshot? = nil, report: CommunityReportSnapshot? = nil, warning: String? = nil) {
         self.active = active
         self.kind = kind
         self.title = title
@@ -232,12 +236,13 @@ struct CommunitySheetSnapshot: Decodable {
         self.submitLabel = submitLabel
         self.cancelLabel = cancelLabel
         self.error = error
+        self.warning = warning
         self.editor = editor
         self.report = report
     }
 
     private enum CodingKeys: String, CodingKey {
-        case active, kind, title, busy, submitLabel, cancelLabel, error, editor, report
+        case active, kind, title, busy, submitLabel, cancelLabel, error, editor, report, warning
     }
 }
 
@@ -285,3 +290,42 @@ struct CommunityReportSnapshot: Decodable {
     let placeholder: String
     let limit: Int
 }
+
+@MainActor
+private struct CommunityDeleteContent: View {
+    let state: CommunitySheetSnapshot
+    let warning: String
+    let perform: (String, String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(state.title).font(CoffeePeekNativeStyle.font(22, weight: "Semibold", relativeTo: .title2))
+            Text(warning).fixedSize(horizontal: false, vertical: true)
+            Button(role: .destructive) { perform("submit", "") } label: {
+                HStack(spacing: 8) {
+                    if state.busy { CoffeePeekNativeLoader(color: .white, size: 24) }
+                    Text(state.submitLabel).font(CoffeePeekNativeStyle.font(17, weight: "Semibold"))
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent).tint(.red)
+            CoffeePeekNativeActionButton(title: state.cancelLabel, primary: false, enabled: !state.busy) {
+                perform("dismiss", "")
+            }
+        }
+        .disabled(state.busy)
+    }
+}
+
+@MainActor
+private func communityDeletePreview(busy: Bool = false) -> some View {
+    CommunityDeleteContent(state: CommunitySheetSnapshot(active: true, kind: "delete", title: "Удалить чекин?", busy: busy,
+        submitLabel: busy ? "Удаление…" : "Удалить", cancelLabel: "Отмена"),
+        warning: "Чекин исчезнет из истории и публикаций. Это действие нельзя отменить.", perform: { _, _ in })
+        .padding(16).foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
+}
+
+#Preview("Community delete light") { communityDeletePreview().preferredColorScheme(.light) }
+#Preview("Community delete dark") { communityDeletePreview().preferredColorScheme(.dark) }
+#Preview("Community deleting light") { communityDeletePreview(busy: true).preferredColorScheme(.light) }
+#Preview("Community deleting dark") { communityDeletePreview(busy: true).preferredColorScheme(.dark) }

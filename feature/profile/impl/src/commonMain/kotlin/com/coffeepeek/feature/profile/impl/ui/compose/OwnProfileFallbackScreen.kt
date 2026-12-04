@@ -28,6 +28,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.profile.api.OwnProfile
 import com.coffeepeek.feature.profile.api.OwnProfileHistory
 import com.coffeepeek.feature.profile.api.OwnProfileSlots
+import com.coffeepeek.feature.profile.api.ProfileAuthor
 import com.coffeepeek.feature.profile.api.ProfileContribution
 import com.coffeepeek.feature.profile.api.ProfileSlots
 import com.coffeepeek.feature.profile.domain.PublicProfileStats
@@ -73,7 +74,7 @@ private fun OwnProfileFallbackContent(
     bottomPadding: Dp, onRetry: () -> Unit, onPhoto: (String) -> Unit,
 ) {
     val profile = state.profile ?: return
-    slots.history { history ->
+    slots.history(ProfileAuthor(null, null, profile.userName, profile.avatarUrl)) { history ->
     ProfileContentTabs(
         stateKey = "own:${profile.email}",
         checkIns = {},
@@ -119,7 +120,7 @@ private fun OwnProfileFallbackShelf(onEditProfile: () -> Unit) {
 private fun OwnProfileFallbackPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     val shared = ProfileSlots(image = { _, _, _ -> }, photoViewer = { _, _, _, _ -> }, photoPrefetch = { _, _ -> })
     val slots = OwnProfileSlots(shared, favoritesPreview = { _, _, header -> header() },
-        history = { content -> content(OwnProfileHistory({}, { header -> header() }, 0)) }, loadError = {})
+        history = { _, content -> content(OwnProfileHistory({}, { header -> header() }, 0)) }, loadError = {})
     val callbacks = OwnProfileCallbacks({}, {}, {}, {}, { _, _, _ -> }, {}, {}, {})
     val profile = OwnProfile("CoffeePeek", "preview@example.com", null, null, 0, 0, 0, 0, null)
     OwnProfileFallbackScreen(OwnProfileState(isLoggedIn = true, profile = profile, isLoading = false), slots, callbacks,

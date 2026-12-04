@@ -9,3 +9,8 @@ internal fun PersonalCheckIn.timelinePhotos() = CoffeePeekPhotoStripSources(phot
 internal fun HomeHistoryEntry.timelinePhotos() = CoffeePeekPhotoStripSources(
     photos.map { it.url }, photos.map { it.thumbnailUrl ?: it.url }, photos.map { it.detailUrl ?: it.url },
 )
+
+/** A hidden bag stays hidden; an absent or not-yet-generated thumbnail uses its issued original. */
+internal fun HomeHistoryEntry.timelineBagPhoto(): String? = shelfBagCard?.let {
+    it.thumbnailUrl?.takeIf(String::isNotBlank) ?: it.url.takeIf(String::isNotBlank)
+}

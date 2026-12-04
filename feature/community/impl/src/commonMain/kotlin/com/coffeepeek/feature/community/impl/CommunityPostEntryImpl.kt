@@ -13,6 +13,7 @@ import com.coffeepeek.feature.community.domain.repository.CommunityRepository
 import com.coffeepeek.feature.community.impl.post.PostViewModel
 import com.coffeepeek.feature.community.impl.ui.PostCallbacks
 import com.coffeepeek.feature.community.impl.ui.PostScreen
+import com.coffeepeek.feature.community.impl.ui.PostContextMenu
 
 /** A shared post. The ViewModel lives in the destination's store, one per post. */
 fun createCommunityPostEntry(
@@ -24,7 +25,25 @@ fun createCommunityPostEntry(
     analytics: com.coffeepeek.feature.community.api.CommunityAnalytics,
     drinks: com.coffeepeek.feature.community.api.ConsumedDrinks,
     saved: CommunitySavedPosts,
-): CommunityPostEntry = object : CommunityPostEntry {
+): CommunityPostEntry = DefaultCommunityPostEntry(repository, account, visibility, blockActions, host, analytics, drinks, saved)
+
+private class DefaultCommunityPostEntry(
+    private val repository: CommunityRepository,
+    private val account: CommunityAccount,
+    private val visibility: AuthorVisibility,
+    private val blockActions: AuthorBlockActions,
+    private val host: CommunityHost,
+    private val analytics: com.coffeepeek.feature.community.api.CommunityAnalytics,
+    private val drinks: com.coffeepeek.feature.community.api.ConsumedDrinks,
+    private val saved: CommunitySavedPosts,
+) : CommunityPostEntry {
+    @Composable
+    override fun Menu(postId: String, onEditHome: (String) -> Unit, onSignIn: () -> Unit, onChanged: () -> Unit, initiallyOpen: Boolean) {
+        PostContextMenu(postId, host, blockActions, onEditHome, onSignIn, onChanged, initiallyOpen) {
+            PostViewModel(postId, repository, account, visibility, analytics, drinks, saved)
+        }
+    }
+
     @Composable
     override fun Content(
         postId: String,

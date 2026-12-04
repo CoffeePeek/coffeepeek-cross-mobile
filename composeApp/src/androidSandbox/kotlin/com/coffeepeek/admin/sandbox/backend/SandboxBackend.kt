@@ -246,8 +246,7 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         if (mode == SandboxScenario.SaveError && request.method in listOf(HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete) &&
             !path.endsWith("/search") && path != "/api/v1/coffee-shops/map" && !path.startsWith("/api/Photos/")) return fail(HttpStatusCode.ServiceUnavailable)
         val home = "/api/v1/check-ins/home"
-        if (mode == SandboxScenario.SaveError && (path == home || path.startsWith("$home/")) &&
-            request.method in listOf(HttpMethod.Post, HttpMethod.Put, HttpMethod.Delete)) return fail(HttpStatusCode.ServiceUnavailable)
+        deleteHomePost(request)?.let { return it }
         if (path == "/api/v1/check-ins/mine" && request.method == HttpMethod.Get) {
             val filtered = shopRows.filter { row ->
                 val date = java.time.Instant.parse(row.getValue("visitedAt").jsonPrimitive.content)
@@ -310,6 +309,16 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         shelfProfile.handle(request, input)?.let { return it }
         shelf.handle(path, request.method, request.url.parameters, input)?.let { return it }
         return application.handle(request, body(request)) ?: fail(HttpStatusCode.NotFound) // Never fall back to a live transport.
+    }
+
+    /** The shared post menu deletes Home records through the same ID as their owner history. */
+    private fun deleteHomePost(request: HttpRequestData): Pair<HttpStatusCode, JsonObject>? {
+        val prefix = "/api/v1/check-ins/"
+        val path = request.url.encodedPath
+        if (request.method != HttpMethod.Delete || !path.startsWith(prefix)) return null
+        val id = path.removePrefix(prefix)
+        if ('/' in id || rows.remove(id) == null) return null
+        return ok(JsonNull)
     }
 
     private fun update(id: String, input: JsonObject, existing: JsonObject?): JsonObject? {

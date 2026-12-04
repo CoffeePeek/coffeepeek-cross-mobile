@@ -34,8 +34,8 @@ class OwnProfileSlots(
     val shared: ProfileSlots,
     /** Owns loading/retry states and omits [header] with its content when successfully loaded empty. */
     val favoritesPreview: @Composable (onOpenShop: (String) -> Unit, onOpenRoaster: (String) -> Unit, header: @Composable () -> Unit) -> Unit,
-    /** One account-bound history owns the calendar and paginated list across profile tabs. */
-    val history: @Composable (content: @Composable (OwnProfileHistory) -> Unit) -> Unit,
+    /** One account-bound history uses the already loaded owner identity across profile tabs. */
+    val history: @Composable (author: ProfileAuthor, content: @Composable (OwnProfileHistory) -> Unit) -> Unit,
     /** Mascot error content with a retry action. */
     val loadError: @Composable (onRetry: () -> Unit) -> Unit,
     val shelf: OwnProfileShelf? = null,

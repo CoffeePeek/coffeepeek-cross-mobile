@@ -1,5 +1,6 @@
 import ComposeApp
 import SwiftUI
+import UIKit
 
 // Feature DTOs end here; feed and profile use the same renderer below this adapter.
 struct OwnProfileCheckInCard: View {
@@ -16,9 +17,24 @@ struct OwnProfileCheckInCard: View {
     var ratingDescription: String?
     var onLike: (() -> Void)?
     var likeEnabled = true
+    var showsOwnerMenu = false
+    @State private var menuController: UIViewController?
 
     var body: some View {
-        CoffeePeekCheckInCard(data: presentation, loadImage: loadImage, perform: perform, openPhoto: openPhoto)
+        CoffeePeekCheckInCard(data: presentation, menuContent: ownerMenu,
+            loadImage: loadImage, perform: perform, openPhoto: openPhoto)
+    }
+
+    private var ownerMenu: AnyView? {
+        guard showsOwnerMenu else { return nil }
+        if let menuController {
+            return AnyView(OwnProfileEmbedded(controller: menuController, drawsBackground: false).frame(width: 48, height: 48))
+        }
+        return AnyView(Button {
+            menuController = profile?.makeCheckInMenu(key: checkIn.id)
+        } label: {
+            Image(systemName: "ellipsis").frame(width: 48, height: 48)
+        }.buttonStyle(.plain).accessibilityLabel(strings["profile_check_in_actions"]))
     }
 
     private var loadImage: CoffeePeekCardImageLoader {
@@ -112,3 +128,14 @@ private func profileCardDate(_ value: String, language: String) -> String {
     formatter.dateFormat = "d MMM yyyy"
     return formatter.string(from: date)
 }
+
+@MainActor
+private func profileOwnerMenuPreview() -> some View {
+    let row = IosOwnProfileCheckIn(id: "home:preview", name: "CoffeePeek", avatar: nil, shop: "", shopSlug: nil,
+        home: true, note: "Сбалансированный кофе", date: "04.12.2026 10:00", drink: "V60",
+        helpfulCount: 0, liked: false, score: nil, photos: [], brew: nil)
+    return OwnProfileCheckInCard(checkIn: row, strings: OwnProfileStrings(languageTag: "ru"), profile: nil,
+        openShop: { _ in }, openCoffee: { _ in }, openPhoto: { _ in }, showsOwnerMenu: true)
+}
+#Preview("Owner check-in menu light") { profileOwnerMenuPreview().preferredColorScheme(.light) }
+#Preview("Owner check-in menu dark") { profileOwnerMenuPreview().preferredColorScheme(.dark) }

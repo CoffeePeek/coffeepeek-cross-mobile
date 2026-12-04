@@ -11,6 +11,8 @@ interface ProfileHistoryEntry {
     fun Content(
         sessionGeneration: Int,
         contentGeneration: Int,
+        author: ProfileHistoryAuthor,
+        actions: @Composable (postId: String) -> Unit,
         showAllRequested: Boolean,
         onShowAllConsumed: () -> Unit,
         onOpenCheckIn: (id: String) -> Unit,

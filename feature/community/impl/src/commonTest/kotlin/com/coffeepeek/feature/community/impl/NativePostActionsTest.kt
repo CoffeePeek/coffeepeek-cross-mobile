@@ -33,4 +33,12 @@ class NativePostActionsTest {
         native.onPhoto(3)
         assertEquals(3, index)
     }
+
+    @Test fun deleteDispatchIsOfferedOnlyWhenMutationControlsAreEnabled() {
+        var deletes = 0
+        val actions = PostCardActions(null, null, null, null, {}, onDelete = { deletes++ })
+        assertNull(nativePostActions(actions, enabled = false, changing = false).actions["delete"])
+        nativePostActions(actions, enabled = true, changing = false).actions.getValue("delete")()
+        assertEquals(1, deletes)
+    }
 }

@@ -7,6 +7,7 @@ struct CoffeePeekCheckInPhoto: Identifiable, Equatable {
     let detail: String?
     let label: String
     var canOpen = true
+    var aspectRatio: Double? = nil
 }
 
 struct CoffeePeekCheckInMenuItem: Identifiable {

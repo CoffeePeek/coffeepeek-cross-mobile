@@ -194,6 +194,26 @@ module boundary.
 
 ## Before coding
 
+### CoffeePeek harness
+
+- Start in the intended checkout with `python3 tools/harness/coffeepeek.py doctor`.
+  The shared Git binding must name the user's selected working copy. For a fresh
+  clone, bind only after establishing that path: `doctor --bind --expected-root PATH`.
+  When IDE tooling exposes its live project path, pass it with `--ide-project PATH`;
+  otherwise record IDE identity as unverified. Never infer the IDE path from the binding.
+- Generate the relevant diff plan with `plan --base REVISION`; use `HEAD` for
+  current local edits or an explicit checkpoint SHA for branch changes. Execute
+  `verify --plan .coffeepeek-harness/plan.json`. Regenerate after source/HEAD changes.
+  Pending macOS checks remain pending until matching Xcode/Native evidence exists.
+- For an authorized publication, use `release-plan --targets develop main`, then
+  `publish --plan .coffeepeek-harness/release.json --execute` and `status --plan
+  .coffeepeek-harness/release.json`. A develop-only TestFlight request uses
+  `release-plan --targets develop --testflight develop`. This task's authorization
+  determines targets; implementing tooling is not itself a release request.
+- Retain original run receipts. Distinguish executed/cached checks, publication,
+  compilation, upload, Apple processing and tester availability. The full command
+  contract and environment requirements are in `tools/harness/README.md`.
+
 - Continue the branch stack from the current migration tip, not main. Each new
   PR targets the previous open checkpoint branch and describes only the changes
   since that branch. Work only in migration branches. Once the current business

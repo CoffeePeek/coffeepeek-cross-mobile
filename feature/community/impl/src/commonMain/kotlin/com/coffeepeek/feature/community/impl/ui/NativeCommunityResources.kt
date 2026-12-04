@@ -24,6 +24,7 @@ internal class NativeCommunityResources(val language: String) {
         text(Res.string.community_edit), text(Res.string.community_hide),
         text(Res.string.community_report), text(Res.string.community_block_author),
         text(Res.string.community_open_post), text(Res.string.community_actions),
+        text(Res.string.community_delete),
     )
 
     suspend fun postFormatted(post: CommunityPost, own: Boolean, canLike: Boolean, texts: NativePostTexts) = NativePostFormattedTexts(
@@ -55,5 +56,6 @@ internal class NativeCommunityResources(val language: String) {
         text(Res.string.community_loading), text(Res.string.community_error_title),
         text(Res.string.community_error_body), text(Res.string.community_post_unavailable_title),
         text(Res.string.community_post_unavailable_body), text(Res.string.community_retry),
+        text(Res.string.community_deleting),
     )
 }

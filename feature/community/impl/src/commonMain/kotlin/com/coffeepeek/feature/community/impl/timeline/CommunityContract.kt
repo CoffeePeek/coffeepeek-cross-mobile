@@ -17,7 +17,7 @@ internal enum class CommunityTimeline { Public, Mine }
 
 internal enum class TimelineError { LoadFailed, BlocksFailed }
 
-internal enum class MessageKind { VoteFailed, VisibilityFailed, ReportSent, EditSaved }
+internal enum class MessageKind { VoteFailed, VisibilityFailed, ReportSent, EditSaved, DeleteFailed }
 
 /** A short notice for the snackbar; [serverMessage] is shown instead of the default text when the server sent one. */
 internal data class ActionMessage(val kind: MessageKind, val serverMessage: String? = null)
@@ -67,6 +67,9 @@ internal data class CommunityState(
     val editing: PostEditState? = null,
     val isSaving: Boolean = false,
     val changingVisibilityId: String? = null,
+    val deletingId: String? = null,
+    val deleteConfirmationId: String? = null,
+    val deleteConfirmationToken: Long? = null,
     val drinks: List<DrinkOption> = emptyList(),
     val drinksFailed: Boolean = false,
     val reportingId: String? = null,
@@ -77,18 +80,22 @@ internal data class CommunityState(
     val reportFailed: Boolean = false,
     val isReporting: Boolean = false,
 ) {
-    val isMutating: Boolean get() = isSaving || changingVisibilityId != null || helpfulIds.isNotEmpty() || isReporting
+    val isMutating: Boolean get() = isSaving || changingVisibilityId != null || helpfulIds.isNotEmpty() || isReporting ||
+        deletingId != null || deleteConfirmationId != null
     val isUnfilteredFeed: Boolean get() = timeline == CommunityTimeline.Public &&
         filters.citySlug == null && filters.coffeeShopSlug == null && filters.authorSlug == null
     val visibleConfirmedSaves: List<String> get() = if (isLoggedIn == true && isUnfilteredFeed)
         confirmedSaves.filter { id -> items.none { it.id == id } } else emptyList()
     val canLike: Boolean get() = timeline == CommunityTimeline.Public && !isSaving && changingVisibilityId == null &&
-        !isReporting && editing == null && reportingId == null
+        !isReporting && editing == null && reportingId == null && deletingId == null && deleteConfirmationId == null
     fun owns(post: CommunityPost): Boolean = ownsPost(post, isLoggedIn, timeline == CommunityTimeline.Mine, ownAuthorSlug)
     fun canBlockAuthor(post: CommunityPost): Boolean = canBlockAuthor(isLoggedIn, timeline == CommunityTimeline.Mine, ownAuthorSlug, owns(post))
 }
 
 internal sealed interface CommunityAction {
+    data class RequestDelete(val id: String) : CommunityAction
+    data class CancelDelete(val token: Long) : CommunityAction
+    data class ConfirmDelete(val token: Long) : CommunityAction
     data class Refresh(val trigger: FeedTrigger? = null) : CommunityAction
     data class LoadMore(val track: Boolean = true) : CommunityAction
     data object Retry : CommunityAction

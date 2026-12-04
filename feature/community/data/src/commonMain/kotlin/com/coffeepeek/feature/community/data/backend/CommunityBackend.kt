@@ -81,6 +81,13 @@ internal class CommunityBackend(private val client: HttpClient) {
         response.envelope<PostDto>().also { check(it.id.isNotBlank()) { "Missing check-in" } }
     }
 
+    suspend fun delete(id: String): Result<Unit> = requestResult {
+        val response = client.delete("$CHECK_INS/${id.encodeURLPathPart()}") { expectSuccess = false }
+        response.requireSuccess()
+        val envelope = response.body<ApiEnvelope<kotlinx.serialization.json.JsonElement>>()
+        if (!envelope.isSuccess) throw CommunityFailure(FailureKind.Other, envelope.message?.takeIf(String::isNotBlank))
+    }
+
     suspend fun setHelpful(id: String, helpful: Boolean): Result<HelpfulDto> = requestResult {
         val path = "$CHECK_INS/$id/helpful"
         val response = if (helpful) client.put(path) { expectSuccess = false } else client.delete(path) { expectSuccess = false }
