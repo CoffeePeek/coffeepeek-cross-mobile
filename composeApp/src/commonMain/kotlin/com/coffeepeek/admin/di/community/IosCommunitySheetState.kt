@@ -83,3 +83,20 @@ internal fun CommunityReportActions.perform(action: String, value: String) {
         "dismiss" -> dismiss()
     }
 }
+
+internal fun CommunityDeletePresentation.nativeJson() = buildJsonObject {
+    put("active", true)
+    put("kind", "delete")
+    put("title", title)
+    put("busy", busy)
+    put("submitLabel", submitLabel)
+    put("cancelLabel", cancelLabel)
+    put("warning", warning)
+}.toString()
+
+internal fun CommunityDeleteActions.perform(action: String, value: String) {
+    when (action) {
+        "submit" -> confirm()
+        "dismiss" -> dismiss()
+    }
+}

@@ -62,7 +62,8 @@ class NativeCommunityFeed(repository: CommunityRepository, account: CommunityAcc
         val state = input.state
         val activeOverlay = input.overlay.takeIf { it.generation == state.sessionGeneration }
         val interactive = input.runtime.started && state.editing == null && state.reportingId == null &&
-            activeOverlay?.photo == null && activeOverlay?.homeEditor != true
+            activeOverlay?.photo == null && activeOverlay?.homeEditor != true &&
+            state.deleteConfirmationId == null && state.deletingId == null
         val sharer = storySharer(input.resources)
         val texts = input.resources.postTexts()
         val posts = if (state.isLoggedIn == false) state.items.take(2) else state.items
@@ -94,6 +95,7 @@ class NativeCommunityFeed(repository: CommunityRepository, account: CommunityAcc
         }
 
     private suspend fun sheet(state: CommunityState, resources: NativeCommunityResources): NativeCommunitySheet? {
+        deleteSheet(state, resources)?.let { return it }
         state.editing?.let { edit ->
             val data = nativeEditorPresentation(edit, state.drinks, state.drinksFailed, state.isSaving, resources.language,
                 resources.editorTexts(), resources.editorRatings(edit), resources.editError(edit.error))
@@ -105,6 +107,17 @@ class NativeCommunityFeed(repository: CommunityRepository, account: CommunityAcc
         val send: (CommunityAction) -> Unit = { if (current(state) && owner.model.state.value.reportingId == id) owner.perform(it) }
         return NativeCommunitySheet.Report("${state.accountEpoch}:${state.sessionGeneration}:report:$id",
             nativeReportPresentation(state.reportForm(), resources.reportTexts()), nativeReportActions(reportCallbacks(send)))
+    }
+
+    private suspend fun deleteSheet(state: CommunityState, resources: NativeCommunityResources): NativeCommunitySheet? {
+        val id = state.deleteConfirmationId ?: state.deletingId ?: return null
+        val token = state.deleteConfirmationToken ?: return null
+        val actions = nativeDeleteActions({
+            current(state) && lifetime.runtime.value.started && owner.model.state.value === state &&
+                owner.model.state.value.deleteConfirmationToken == token && state.deleteConfirmationId == id && state.deletingId == null
+        }, { owner.perform(CommunityAction.ConfirmDelete(token)) }, { owner.perform(CommunityAction.CancelDelete(token)) })
+        return NativeCommunitySheet.Delete("${state.accountEpoch}:${state.sessionGeneration}:delete:$id:$token",
+            resources.deletePresentation(state.deletingId != null), actions)
     }
 
     private fun guardCommands(state: CommunityState, commands: Map<String, () -> Unit>) = commands.mapValues { (_, action) ->
@@ -123,7 +136,7 @@ class NativeCommunityFeed(repository: CommunityRepository, account: CommunityAcc
         val latest = owner.model.state.value
         val shown = overlay.value.takeIf { it.generation == latest.sessionGeneration }
         return current(state) && lifetime.runtime.value.started && latest.editing == null && latest.reportingId == null &&
-            shown?.photo == null && shown?.homeEditor != true
+            shown?.photo == null && shown?.homeEditor != true && latest.deleteConfirmationId == null && latest.deletingId == null
     }
 
     private fun homeEditorOpened(state: CommunityState) {

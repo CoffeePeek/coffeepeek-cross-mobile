@@ -22,6 +22,7 @@ internal fun nativePostActions(actions: PostCardActions, enabled: Boolean, chang
         "open" to actions.onOpen, "like" to actions.onHelpful,
         "publish" to actions.onPublish.takeIf { enabled }, "edit" to actions.onEdit.takeIf { enabled },
         "hide" to actions.onHide.takeIf { enabled && !changing }, "share" to actions.onShare.takeIf { enabled },
-        "report" to actions.onReport.takeIf { enabled }, "block" to actions.onBlock.takeIf { enabled })
+        "report" to actions.onReport.takeIf { enabled }, "block" to actions.onBlock.takeIf { enabled },
+        "delete" to actions.onDelete.takeIf { enabled })
     return CommunityCardActions(callbacks.mapNotNull { (key, value) -> value?.let { key to it } }.toMap(), actions.onPhoto)
 }

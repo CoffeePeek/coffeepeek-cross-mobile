@@ -20,6 +20,7 @@ import com.coffeepeek.feature.community.domain.rules.validateReport
 import com.coffeepeek.feature.community.impl.timeline.ActionMessage
 import com.coffeepeek.feature.community.impl.timeline.MessageKind
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -45,6 +46,7 @@ internal class PostViewModel(
     private var mutationJob: Job? = null
     private var profileJob: Job? = null
     private var drinksJob: Job? = null
+    private var deleteConfirmationSequence = 0L
 
     init {
         viewModelScope.launch {
@@ -95,8 +97,11 @@ internal class PostViewModel(
 
     private suspend fun handlePostAction(action: PostAction) {
         when (action) {
+            PostAction.RequestDelete -> requestDelete()
+            is PostAction.CancelDelete -> cancelDelete(action.token)
+            is PostAction.ConfirmDelete -> confirmDelete(action.token)
             PostAction.Reload -> if (!currentState.isMutating && currentState.editing == null) load()
-            PostAction.Retry -> if (currentState.error == PostError.Failed) load()
+            PostAction.Retry -> if (currentState.error == PostError.Failed && !currentState.isMutating) load()
             PostAction.ToggleHelpful -> toggleHelpful()
             PostAction.OpenReport -> openReport()
             is PostAction.ReportText -> if (!currentState.isReporting) {
@@ -110,9 +115,62 @@ internal class PostViewModel(
         }
     }
 
+    private fun requestDelete() {
+        val current = currentState
+        if (!isCurrent(accountKey) || !current.isOwn || current.isMutating || current.editing != null || current.isReportOpen) return
+        loadJob?.cancel()
+        val token = ++deleteConfirmationSequence
+        updateState { copy(showDeleteConfirmation = true, deleteConfirmationToken = token, isLoading = false) }
+    }
+
+    private fun cancelDelete(token: Long) {
+        if (currentState.isDeleting || currentState.deleteConfirmationToken != token) return
+        updateState { copy(showDeleteConfirmation = false, deleteConfirmationToken = null) }
+    }
+
+    private fun confirmDelete(token: Long) {
+        val current = currentState
+        val post = current.post ?: return
+        val key = accountKey ?: return
+        if (!current.showDeleteConfirmation || current.deleteConfirmationToken != token || current.isDeleting ||
+            !current.isOwn || !isCurrent(key)) return
+        val epoch = generation
+        updateState { copy(showDeleteConfirmation = false, isDeleting = true) }
+        val request = viewModelScope.launch(start = CoroutineStart.LAZY) { submitDelete(post.id, key, epoch, token) }
+        mutationJob = request
+        request.start()
+    }
+
+    private suspend fun submitDelete(id: String, key: String, epoch: Long, token: Long) {
+        try {
+            repository.delete(id).getOrThrow()
+            currentCoroutineContext().ensureActive()
+            if (!isCurrentDelete(key, epoch, id, token)) return
+            finishDelete(key, id)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (isCurrentDelete(key, epoch, id, token)) sendEvent(PostEvent.Message(
+                ActionMessage(MessageKind.DeleteFailed, (error as? CommunityFailure)?.serverMessage)))
+        } finally {
+            if (isCurrentDelete(key, epoch, id, token)) updateState { copy(isDeleting = false, deleteConfirmationToken = null) }
+        }
+    }
+
+    private fun isCurrentDelete(key: String, epoch: Long, id: String, token: Long) =
+        isCurrent(key) && generation == epoch && currentState.post?.id == id && currentState.isDeleting &&
+            currentState.deleteConfirmationToken == token
+
+    private suspend fun finishDelete(key: String, id: String) {
+        saved.acknowledge(saved.posts.value.filter { it.accountKey == key && it.id == id })
+        updateState { copy(post = null, isDeleting = false, deleteConfirmationToken = null, isDeleted = true) }
+        saved.updated(key)
+        sendEvent(PostEvent.Deleted)
+    }
+
     private fun load() {
         val key = accountKey
-        if (!isCurrent(key)) return
+        if (!isCurrent(key) || currentState.isDeleted) return
         loadJob?.cancel()
         updateState { copy(isLoading = true, error = null) }
         loadJob = viewModelScope.launch {

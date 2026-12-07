@@ -44,6 +44,15 @@ def compiled_swift_names():
 
 
 class NativeControllerRegistrationTest(unittest.TestCase):
+    def test_delete_sheet_content_is_compiled_by_xcode(self):
+        sources = ROOT / "iosXtool/CoffeePeek/Sources/CoffeePeek"
+        definitions = [path for path in sources.glob("*.swift")
+                       if re.search(r"^(?:private )?struct CommunityDeleteContent\s*:",
+                                    path.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(1, len(definitions), "The delete sheet must have one definition in both launchers")
+        self.assertIn(definitions[0].name, compiled_swift_names(),
+                      "The delete sheet source must belong to Xcode Compile Sources")
+
     def test_shared_carousel_control_is_compiled_by_xcode(self):
         sources = ROOT / "iosXtool/CoffeePeek/Sources/CoffeePeek"
         definitions = [path for path in sources.glob("*.swift")

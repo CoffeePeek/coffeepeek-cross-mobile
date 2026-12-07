@@ -1,0 +1,31 @@
+name: CoffeePeek harness contracts
+
+on:
+  pull_request:
+    paths:
+      - tools/harness/**
+      - .github/workflows/harness.yml
+      - AGENTS.md
+      - docs/VERIFICATION_FLOW.md
+  push:
+    branches: [develop, main]
+    paths:
+      - tools/harness/**
+      - .github/workflows/harness.yml
+      - AGENTS.md
+      - docs/VERIFICATION_FLOW.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify the selected checkout
+        run: python3 tools/harness/coffeepeek.py doctor --expected-root "$GITHUB_WORKSPACE"
+      - name: Test harness contracts without live services
+        run: python3 -m unittest discover -s tools/harness -p 'test_*.py' -v

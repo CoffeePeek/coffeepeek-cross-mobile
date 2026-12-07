@@ -62,6 +62,7 @@
     <string name="history_sign_in_prompt">Каб убачыць свае чэкіны, увайдзіце ва ўліковы запіс</string>
     <string name="history_sign_in">Увайсці</string>
     <string name="history_you">Вы</string>
+    <string name="history_shelf_bag">Пачак кавы</string>
     <string name="history_shop">Кавярня</string>
     <string name="history_photo_description">Фатаграфія %1$d з %2$d</string>
     <string name="history_more_photos">+%1$d</string>

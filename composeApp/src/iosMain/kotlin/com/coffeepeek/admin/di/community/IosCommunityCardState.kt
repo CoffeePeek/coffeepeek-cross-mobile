@@ -41,6 +41,7 @@ class IosCommunityCardPhoto internal constructor(data: CommunityCardPhoto) {
     val previewUrl = data.previewUrl
     val detailUrl = data.detailUrl
     val label = data.label
+    val aspectRatio = data.aspectRatio
 }
 
 class IosCommunityCardFooter internal constructor(data: CommunityCardFooter?) {

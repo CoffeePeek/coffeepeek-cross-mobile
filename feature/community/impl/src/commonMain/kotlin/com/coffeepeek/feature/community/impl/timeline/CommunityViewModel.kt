@@ -54,6 +54,7 @@ internal class CommunityViewModel(
     private val voteJobs = mutableMapOf<String, Job>()
     private var profileJob: Job? = null
     private var drinksJob: Job? = null
+    private var deleteConfirmationSequence = 0L
     /** The snapshot this model's own refresh published; the load continues by itself, so that snapshot must not restart it a second time. */
     private var ownRefreshSnapshot: AuthorVisibilitySnapshot? = null
 
@@ -78,11 +79,7 @@ internal class CommunityViewModel(
                 appliedVisibility = snapshot
                 if (currentState.timeline != CommunityTimeline.Public) return@collect
                 loadJob?.cancel(); mutationJob?.cancel(); cancelVotes()
-                updateState {
-                    copy(items = emptyList(), publishedAt = emptyMap(), nextCursor = null, sessionGeneration = sessionGeneration + 1,
-                        isLoading = false, isLoadingMore = false, helpfulIds = emptySet(), reportingId = null, isReporting = false, changingVisibilityId = null,
-                        hasMore = false, page = 0)
-                }
+                clearAuthorTimeline()
                 if (snapshot.ready) load(reset = true)
             }
         }
@@ -116,11 +113,21 @@ internal class CommunityViewModel(
         return currentState
     }
 
+    private fun clearAuthorTimeline() = updateState {
+        copy(items = emptyList(), publishedAt = emptyMap(), nextCursor = null, sessionGeneration = sessionGeneration + 1,
+            isLoading = false, isLoadingMore = false, helpfulIds = emptySet(), reportingId = null, isReporting = false,
+            changingVisibilityId = null, deletingId = null, deleteConfirmationId = null, deleteConfirmationToken = null,
+            hasMore = false, page = 0)
+    }
+
     private fun isCurrent(key: String?) =
         currentState.isLoggedIn != null && accountKey == key && account.currentAccountKey() == key
 
     override suspend fun handleActionInternal(action: CommunityAction) {
         when (action) {
+            is CommunityAction.RequestDelete -> requestDelete(action.id)
+            is CommunityAction.CancelDelete -> cancelDelete(action.token)
+            is CommunityAction.ConfirmDelete -> confirmDelete(action.token)
             is CommunityAction.Refresh -> refresh(action.trigger)
             is CommunityAction.LoadMore -> loadMore(action.track)
             CommunityAction.Retry -> retry()
@@ -144,6 +151,60 @@ internal class CommunityViewModel(
             CommunityAction.DismissEdit -> dismissEdit()
             else -> handleReportAction(action)
         }
+    }
+
+    private fun requestDelete(id: String) {
+        val current = currentState
+        if (!isCurrent(accountKey) || current.isMutating || current.editing != null || current.reportingId != null) return
+        if (current.items.none { it.id == id && current.owns(it) }) return
+        loadJob?.cancel()
+        val token = ++deleteConfirmationSequence
+        updateState { copy(deleteConfirmationId = id, deleteConfirmationToken = token, isLoading = false, isLoadingMore = false) }
+    }
+
+    private fun cancelDelete(token: Long) {
+        if (currentState.deletingId != null || currentState.deleteConfirmationToken != token) return
+        updateState { copy(deleteConfirmationId = null, deleteConfirmationToken = null) }
+    }
+
+    private fun confirmDelete(token: Long) {
+        val current = currentState
+        val id = current.deleteConfirmationId ?: return
+        val key = accountKey ?: return
+        if (!isCurrent(key) || current.deletingId != null || current.deleteConfirmationToken != token) return
+        if (current.items.none { it.id == id && current.owns(it) }) return
+        val generation = current.sessionGeneration
+        updateState { copy(deleteConfirmationId = null, deletingId = id) }
+        val request = viewModelScope.launch(start = CoroutineStart.LAZY) { submitDelete(id, key, generation, token) }
+        mutationJob = request
+        request.start()
+    }
+
+    private suspend fun submitDelete(id: String, key: String, generation: Long, token: Long) {
+        try {
+            repository.delete(id).getOrThrow()
+            currentCoroutineContext().ensureActive()
+            if (!isCurrentDelete(key, generation, id, token)) return
+            finishDelete(id)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (isCurrentDelete(key, generation, id, token)) sendEvent(CommunityEvent.Message(
+                ActionMessage(MessageKind.DeleteFailed, (error as? CommunityFailure)?.serverMessage)))
+        } finally {
+            if (isCurrentDelete(key, generation, id, token)) updateState { copy(deletingId = null, deleteConfirmationToken = null) }
+        }
+    }
+
+    private fun isCurrentDelete(key: String, generation: Long, id: String, token: Long) =
+        isCurrent(key) && currentState.sessionGeneration == generation && currentState.deletingId == id &&
+            currentState.deleteConfirmationToken == token
+
+    private fun finishDelete(id: String) {
+        discardConfirmation(id)
+        updateState { copy(items = items.filterNot { it.id == id }, publishedAt = publishedAt - id,
+            confirmedSaves = confirmedSaves - id, deletingId = null, deleteConfirmationToken = null) }
+        if (currentState.timeline == CommunityTimeline.Mine) refresh(null)
     }
 
     private suspend fun handleReportAction(action: CommunityAction) {

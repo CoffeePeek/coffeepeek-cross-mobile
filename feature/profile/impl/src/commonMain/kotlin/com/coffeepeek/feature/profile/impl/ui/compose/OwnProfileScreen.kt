@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coffeepeek.core.designsystem.component.CoffeePeekDestructiveConfirmationSheet
 import com.coffeepeek.feature.profile.api.OwnProfileHistory
 import com.coffeepeek.feature.profile.api.OwnProfileSlots
+import com.coffeepeek.feature.profile.api.ProfileAuthor
 import com.coffeepeek.feature.profile.api.ProfileAuthorActions
 import com.coffeepeek.feature.profile.api.ProfileContribution
 import com.coffeepeek.feature.profile.impl.resources.*
@@ -69,7 +70,7 @@ internal fun OwnProfileScreen(
     val profile = state.profile
     if (state.isLoggedIn && slug != null && profile != null) {
         key(slug) {
-            slots.history { history ->
+            slots.history(ProfileAuthor(null, slug, profile.userName, profile.avatarUrl)) { history ->
                 OwnPublicProfileContent(state, publicModel(slug), authorActions, slots, callbacks, actions, bottomPadding, history)
             }
         }

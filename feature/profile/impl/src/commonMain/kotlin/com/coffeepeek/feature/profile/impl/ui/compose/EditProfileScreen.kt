@@ -1,6 +1,5 @@
 package com.coffeepeek.feature.profile.impl.ui.compose
 
-import androidx.compose.foundation.background
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.profile.impl.resources.Res
 import com.coffeepeek.feature.profile.impl.resources.profile_edit_photo_title
@@ -25,8 +24,6 @@ import com.coffeepeek.feature.profile.impl.resources.profile_edit_username_place
 import com.coffeepeek.feature.profile.impl.resources.profile_edit_username_short
 import com.coffeepeek.feature.profile.impl.resources.profile_edit_error_username_invalid
 import com.coffeepeek.feature.profile.impl.resources.profile_loading
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +36,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import com.coffeepeek.core.designsystem.component.CoffeePeekFilledButton as Button
@@ -60,13 +56,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -79,10 +70,8 @@ import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.component.CoffeePeekActionDialog
 import com.coffeepeek.core.designsystem.component.CoffeePeekDialogAction
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
-import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.profile.api.EditProfileSlots
-import com.coffeepeek.feature.profile.api.ProfileAvatarImage
 import com.coffeepeek.feature.profile.impl.resources.*
 import com.coffeepeek.feature.profile.impl.ui.EditProfileViewModel
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileAction
@@ -179,7 +168,7 @@ private fun EditProfileIdentity(
     onAction: (EditProfileAction) -> Unit, onPickAvatar: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4), verticalAlignment = Alignment.CenterVertically) {
-        AvatarPicker(state, slots, photoLoading, onPickAvatar)
+        EditProfileAvatarPicker(state, slots, photoLoading, onPickAvatar)
         Column(Modifier.weight(1f)) { EditProfileUsername(state, onAction) }
     }
 }
@@ -295,38 +284,6 @@ private fun UsernameError.message(): String = stringResource(when (this) {
     UsernameError.TooLong -> Res.string.profile_edit_username_long
     UsernameError.Invalid -> Res.string.profile_edit_error_username_invalid
 })
-
-@Composable
-private fun AvatarPicker(state: EditProfileState, slots: EditProfileSlots, loading: Boolean, onClick: () -> Unit) {
-    val changePhoto = stringResource(Res.string.profile_edit_change_photo)
-    val avatarDescription = stringResource(Res.string.profile_edit_avatar_description)
-    // Clipped so the press feedback follows the round avatar instead of the square touch target.
-    Box(Modifier.size(104.dp).clip(CircleShape).clickable(enabled = !loading && !state.isSaving, onClickLabel = changePhoto, onClick = onClick)) {
-        Box(
-            Modifier.align(Alignment.Center).size(96.dp).clip(CircleShape)
-                .background(Brush.linearGradient(listOf(CoffeePeekColors.Primary, CoffeePeekColors.GoldWarm))),
-            contentAlignment = Alignment.Center,
-        ) {
-            val pending: ProfileAvatarImage? = state.pendingAvatar
-            when {
-                pending != null -> slots.pickedAvatar(pending, Modifier.fillMaxSize().semantics { contentDescription = avatarDescription })
-                !state.avatarUrl.isNullOrBlank() -> slots.image(state.avatarUrl, avatarDescription, Modifier.fillMaxSize())
-                else -> Text(
-                    state.username.take(2).uppercase().ifEmpty { "?" },
-                    style = MaterialTheme.typography.headlineMedium, color = CoffeePeekColors.DarkTextOnPrimary, fontWeight = FontWeight.Bold,
-                )
-            }
-            if (loading) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-                CoffeePeekLoader(stringResource(Res.string.profile_loading), size = 20.dp, strokeWidth = 2.dp)
-            }
-        }
-        if (!loading) Box(
-            Modifier.align(Alignment.BottomEnd).size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) { CoffeePeekIcon(CoffeePeekIcons.Camera, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp)) }
-    }
-}
 
 @Composable
 private fun FieldLabel(text: String) {

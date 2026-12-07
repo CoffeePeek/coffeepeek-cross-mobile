@@ -39,17 +39,23 @@ struct CoffeePeekCheckInPhotoStrip: View {
     }
 
     private func dimensions(_ photo: CoffeePeekCheckInPhoto, single: Bool) -> CGSize {
-        let ratio = max(0.75, ratios[photo.id] ?? (single ? 2 : 0.75))
+        let ratio = max(0.75, photoRatio(photo) ?? 0.75)
         let width = min(contentWidth * (single ? 1 : 0.88), maximumHeight * ratio)
         return CGSize(width: width, height: width / ratio)
+    }
+
+    private func photoRatio(_ photo: CoffeePeekCheckInPhoto) -> CGFloat? {
+        if let decoded = ratios[photo.id] { return decoded }
+        guard let ratio = photo.aspectRatio, ratio.isFinite, ratio > 0 else { return nil }
+        return CGFloat(min(16, ratio))
     }
 
     private func tile(_ photo: CoffeePeekCheckInPhoto, index: Int, single: Bool) -> some View {
         let size = dimensions(photo, single: single)
         return Button { openPhoto(index) } label: {
             CoffeePeekCardImage(url: photo.preview, detail: photo.detail, symbol: nil,
-                fits: (ratios[photo.id] ?? 1) >= 0.75, loadImage: loadImage) { decoded in
-                    guard ratios[photo.id] == nil, decoded.width > 0, decoded.height > 0 else { return }
+                fits: (photoRatio(photo) ?? 1) >= 0.75, loadImage: loadImage) { decoded in
+                    guard photoRatio(photo) == nil, decoded.width > 0, decoded.height > 0 else { return }
                     ratios[photo.id] = min(16, decoded.width / decoded.height)
                 }
                 .frame(width: size.width, height: size.height)
@@ -185,6 +191,19 @@ struct CoffeePeekCardImage: View {
     CoffeePeekCheckInPhotoStrip(photos: [CoffeePeekCheckInPhoto(id: "fixture", preview: nil, detail: nil, label: "Photo")],
         loadImage: { _, _ in nil }, openPhoto: { _ in }).preferredColorScheme(.dark)
 }
+
+@MainActor
+private func photoLoadingGeometryPreview() -> some View {
+    VStack(alignment: .leading, spacing: 12) {
+        ForEach(Array([0.75, 16.0 / 9.0, 0].enumerated()), id: \.offset) { index, ratio in
+            let photo = CoffeePeekCheckInPhoto(id: "loading-\(index)", preview: nil, detail: nil,
+                label: "Photo", aspectRatio: ratio > 0 ? ratio : nil)
+            CoffeePeekCheckInPhotoStrip(photos: [photo], loadImage: { _, _ in nil }, openPhoto: { _ in })
+        }
+    }.frame(maxWidth: 300)
+}
+#Preview("Loading photo shapes light") { photoLoadingGeometryPreview().preferredColorScheme(.light) }
+#Preview("Loading photo shapes dark") { photoLoadingGeometryPreview().preferredColorScheme(.dark) }
 
 @MainActor
 private func cardImageAlignmentPreview() -> some View {

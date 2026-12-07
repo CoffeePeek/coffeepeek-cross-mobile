@@ -23,6 +23,8 @@ interface CommunityRepository {
 
     suspend fun update(id: String, edit: PostEdit): Result<CommunityPost>
     suspend fun setVisibility(id: String, visibility: PostVisibility): Result<CommunityPost>
+    /** Removes the current author's Shop or Home check-in from public and personal reads. */
+    suspend fun delete(id: String): Result<Unit>
     suspend fun setHelpful(id: String, helpful: Boolean): Result<HelpfulVote>
     suspend fun report(id: String, text: String): Result<Unit>
 }

@@ -30,7 +30,8 @@ extension CoffeePeekCheckInCardData {
         coffeeLabel = body.openCoffeeLabel
         photos = body.photos.enumerated().map { index, photo in
             CoffeePeekCheckInPhoto(id: "\(state.key):\(index):\(photo.previewUrl)",
-                                  preview: photo.previewUrl, detail: photo.detailUrl, label: photo.label)
+                                  preview: photo.previewUrl, detail: photo.detailUrl, label: photo.label,
+                                  aspectRatio: photo.aspectRatio?.doubleValue)
         }
     }
 

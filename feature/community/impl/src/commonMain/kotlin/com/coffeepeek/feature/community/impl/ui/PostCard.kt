@@ -91,6 +91,8 @@ internal class PostCardActions(
     val onOpen: (() -> Unit)? = null,
     /** A home post's bag opens its coffee in the catalogue; null without a published catalogue coffee. */
     val onCoffee: (() -> Unit)? = null,
+    /** Only the owner may request deletion; the feature asks for confirmation. */
+    val onDelete: (() -> Unit)? = null,
 )
 
 @Composable

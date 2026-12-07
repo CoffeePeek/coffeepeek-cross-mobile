@@ -28,7 +28,6 @@ import com.coffeepeek.core.designsystem.resources.coffeePeekStringArrayResource 
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.coffeePeekReduceMotion
-import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import com.coffeepeek.feature.checkinhistory.domain.model.HistoryMonth
 import com.coffeepeek.feature.checkinhistory.impl.resources.*
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.*
@@ -49,11 +48,6 @@ internal fun ProfileHistoryCalendarCard(state: CombinedHistoryState, expanded: B
                 HorizontalDivider(Modifier.padding(top = 10.dp, bottom = 6.dp),
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                 ProfileCalendarDates(state, expanded, onAction, image)
-            }
-            if (state.shopCalendar.isLoading || state.homeCalendar.isLoading) {
-                Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)) {
-                    CoffeePeekLoader(stringResource(Res.string.history_activity_loading), size = 20.dp)
-                }
             }
         }
     }

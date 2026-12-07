@@ -37,4 +37,5 @@ internal suspend fun NativeCommunityResources.reportTexts() = NativeReportTexts(
 internal suspend fun NativeCommunityResources.messageTexts() = MessageTexts(
     text(Res.string.community_vote_failed), text(Res.string.community_visibility_failed),
     text(Res.string.community_report_sent), text(Res.string.community_edit_saved),
+    text(Res.string.community_delete_failed),
 )

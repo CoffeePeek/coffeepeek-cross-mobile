@@ -30,6 +30,11 @@
     <string name="community_taste">%1$d/5</string>
     <string name="community_edit">Рэдагаваць</string>
     <string name="community_hide">Схаваць</string>
+    <string name="community_delete">Выдаліць</string>
+    <string name="community_delete_question">Выдаліць чэкін?</string>
+    <string name="community_delete_warning">Чэкін знікне са стужкі і асабістай гісторыі. Аднавіць яго ў праграме нельга.</string>
+    <string name="community_delete_failed">Не ўдалося выдаліць чэкін. Паспрабуйце яшчэ раз.</string>
+    <string name="community_deleting">Выдаляем…</string>
     <string name="community_saving">Захоўваем…</string>
     <string name="community_report">Паскардзіцца</string>
     <string name="community_share">Падзяліцца</string>

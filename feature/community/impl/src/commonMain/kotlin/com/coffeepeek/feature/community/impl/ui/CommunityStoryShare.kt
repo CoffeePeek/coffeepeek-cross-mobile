@@ -18,7 +18,7 @@ internal fun interface CommunityStorySender {
 internal expect fun rememberCommunityStorySender(): CommunityStorySender?
 
 @Composable
-internal fun postSharer(host: CommunityHost, posts: List<CommunityPost>, scope: Any?): PostSharer {
+internal fun postSharer(host: CommunityHost, posts: List<CommunityPost>, scope: Any?, onClosed: () -> Unit = {}): PostSharer {
     var request by remember(scope, host.storyScope()) { mutableStateOf<Pair<CommunityPost, String>?>(null) }
     val latest = rememberUpdatedState(posts)
     val sender = rememberCommunityStorySender()
@@ -26,9 +26,16 @@ internal fun postSharer(host: CommunityHost, posts: List<CommunityPost>, scope: 
     val source = request?.takeIf { (post, _) -> latest.value.any { it.matchesStory(post) } }
     LaunchedEffect(source) { if (source == null) request = null }
     if (source != null && sender != null) StoryShareRequest(source, host, sender,
-        { latest.value.any { it.matchesStory(source.first) } }, { request = null })
+        { latest.value.any { it.matchesStory(source.first) } }, {
+            request = null
+            onClosed()
+        })
     return PostSharer(stringResource(Res.string.community_share_shop), stringResource(Res.string.community_share_home),
-        stringResource(Res.string.community_user), stringResource(Res.string.community_shop_default), host.share, open)
+        stringResource(Res.string.community_user), stringResource(Res.string.community_shop_default),
+        {
+            host.share(it)
+            onClosed()
+        }, open)
 }
 
 @Composable

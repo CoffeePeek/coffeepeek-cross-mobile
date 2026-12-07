@@ -132,7 +132,7 @@ class IosOwnProfile internal constructor(
 
     fun avatarViewer(): IosPhotoViewer? {
         val state = profile.current()
-        val avatar = state.publicProfile?.avatarUrl ?: state.identity?.avatarUrl ?: return null
+        val avatar = iosProfileAvatarUrl(state.publicProfile?.avatarUrl, state.identity?.avatarUrl) ?: return null
         if (!isCurrent() || avatar.isBlank()) return null
         return media.viewer(CoffeePeekPhotoViewerImages(listOf(avatar), listOf(avatar)), 0, ::isCurrent)
     }
@@ -146,6 +146,18 @@ class IosOwnProfile internal constructor(
     fun makeCollections(): UIViewController = collections("Owner", null, null)
 
     fun makeShelf(): UIViewController = shelfController(::isCurrent)
+
+    fun makeCheckInMenu(key: String): UIViewController? {
+        if (!isCurrent()) return null
+        val row = history.current().rows.firstOrNull { it.key == key } ?: return null
+        val id = row.home?.id ?: row.shop?.id ?: return null
+        return profileCheckInMenuController(id, ::isCurrent) {
+            if (isCurrent()) {
+                history.refresh()
+                profile.refresh()
+            }
+        }
+    }
 
     fun close() {
         lease.revoke()

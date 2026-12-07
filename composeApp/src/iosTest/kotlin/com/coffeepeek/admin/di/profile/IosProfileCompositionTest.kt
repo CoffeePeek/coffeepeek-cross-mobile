@@ -18,6 +18,17 @@ import kotlin.test.assertSame
 
 @OptIn(KoinInternalApi::class)
 class IosProfileCompositionTest {
+    @Test fun absentOrEmptyAvatarUsesTheAlreadyLoadedProfilePhoto() {
+        listOf(null, "", " \t").forEach { issued ->
+            assertEquals("https://fixture.invalid/avatar", iosProfileAvatarUrl(issued, "https://fixture.invalid/avatar"))
+        }
+    }
+
+    @Test fun issuedAvatarWinsAndAnEmptyFallbackDoesNotInventAPhoto() {
+        assertEquals("https://fixture.invalid/current", iosProfileAvatarUrl("https://fixture.invalid/current", "old"))
+        listOf(null, "", " ").forEach { fallback -> assertNull(iosProfileAvatarUrl("", fallback)) }
+    }
+
     @Test fun missingProfileModuleReproducesTheReleaseDependencyFailure() {
         val oldModules = iosPlatformModules(BASE_URL).filterNot { candidate ->
             candidate.mappings.values.any { it.beanDefinition.primaryType == ProfileSnapshotStore::class }

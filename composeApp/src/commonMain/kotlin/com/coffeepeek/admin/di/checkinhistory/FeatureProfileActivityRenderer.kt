@@ -10,16 +10,20 @@ import com.coffeepeek.admin.di.media.PlatformPhotoViewer
 import com.coffeepeek.core.designsystem.component.CoffeePeekPhotoViewerImages
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryEntry
+import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryAuthor
 import com.coffeepeek.feature.checkinhistory.domain.repository.*
 import com.coffeepeek.feature.checkinhistory.impl.createProfileHistoryEntry
 import com.coffeepeek.feature.profile.api.OwnProfileHistory
+import com.coffeepeek.feature.profile.api.ProfileAuthor
+import com.coffeepeek.admin.ui.screen.community.CheckInDetailScreenRenderer
+import org.koin.compose.koinInject
 
 /** One revocable account lease supplies both calendar and history to the profile layout. */
 internal class FeatureProfileActivityRenderer(
     private val sessions: SessionReader, private val shops: CheckInHistoryRepository,
     private val homes: HomeHistoryReader, private val calendar: AppCheckInHistoryCalendar,
 ) {
-    @Composable fun History(content: @Composable (OwnProfileHistory) -> Unit) {
+    @Composable fun History(author: ProfileAuthor, content: @Composable (OwnProfileHistory) -> Unit) {
         val dateLabel by rememberUpdatedState(rememberCheckInDateLabel())
         val host = viewModel(key = "profile-history-host") { CheckInHistoryHostViewModel(sessions) }
         val session by host.session.collectAsState()
@@ -27,7 +31,7 @@ internal class FeatureProfileActivityRenderer(
         else if (session.lease.isCurrent() && session.lease.isLoggedIn) key(session.generation) {
             CompositionLocalProvider(LocalViewModelStoreOwner provides session) {
                 val entry = remember(session) { createEntry(session) { dateLabel(it) } }
-                HistoryContent(session, entry, content)
+                HistoryContent(session, entry, author, content)
                 val photo by session.photoPreview.collectAsState()
                 photo?.let { PlatformPhotoViewer(CoffeePeekPhotoViewerImages(it.urls, it.originalUrls),
                     initialIndex = it.initialIndex, onDismiss = session::dismissPhoto) }
@@ -43,11 +47,13 @@ internal class FeatureProfileActivityRenderer(
                 CoffeePeekImage(data = url, highQualityData = highQualityUrl, modifier = modifier, contentScale = scale)
             })
 
-    @Composable private fun HistoryContent(session: HistoryHostSession, entry: ProfileHistoryEntry,
+    @Composable private fun HistoryContent(session: HistoryHostSession, entry: ProfileHistoryEntry, author: ProfileAuthor,
         content: @Composable (OwnProfileHistory) -> Unit) {
         val generation by session.contentGeneration.collectAsState()
         val requested by Navigator.pendingProfileCheckIns.collectAsState()
         entry.Content(sessionGeneration = session.generation, contentGeneration = generation,
+            author = ProfileHistoryAuthor(author.name, author.avatarUrl),
+            actions = { id -> koinInject<CheckInDetailScreenRenderer>().Menu(id, session::invalidateContent, false) },
             showAllRequested = requested, onShowAllConsumed = Navigator::consumeProfileCheckIns,
             onOpenCheckIn = { session.navigate(Navigator.Screen.CheckInDetail(it)) },
             onOpenPhoto = session::openPhoto) { calendar, list, revision ->

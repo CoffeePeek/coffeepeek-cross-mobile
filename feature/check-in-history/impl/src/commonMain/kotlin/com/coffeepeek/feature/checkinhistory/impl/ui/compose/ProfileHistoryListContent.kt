@@ -12,6 +12,7 @@ import com.coffeepeek.core.designsystem.component.*
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.checkinhistory.domain.model.HistoryMonth
+import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryAuthor
 import com.coffeepeek.feature.checkinhistory.impl.resources.*
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.component.*
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.*
@@ -22,7 +23,8 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 internal fun ProfileHistoryListContent(state: CombinedHistoryState, onAction: (CombinedHistoryAction) -> Unit,
-    listState: LazyListState, header: @Composable () -> Unit, image: HistoryImageContent?, formatDate: (String) -> String) {
+    listState: LazyListState, header: @Composable () -> Unit, image: HistoryImageContent?, formatDate: (String) -> String,
+    author: ProfileHistoryAuthor? = null, actions: @Composable (String) -> Unit = {}) {
     ProfileHistoryPagination(state, listState, onAction)
     CoffeePeekPullToRefresh(listState, state.isRefreshing, { onAction(CombinedHistoryAction.Refresh) },
         stringResource(Res.string.history_refresh), stringResource(Res.string.history_loading), Modifier.fillMaxSize()) { scroll ->
@@ -40,7 +42,7 @@ internal fun ProfileHistoryListContent(state: CombinedHistoryState, onAction: (C
                     Modifier.padding(vertical = 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             items(state.timeline, key = { it.key }) { item ->
-                Box(Modifier.padding(horizontal = 16.dp)) { ProfileHistoryRow(item, onAction, image, formatDate) }
+                Box(Modifier.padding(horizontal = 16.dp)) { ProfileHistoryRow(item, onAction, image, formatDate, author, actions) }
             }
             profileHistoryErrors(state, onAction)
             if (profileHistoryCanPage(state) || state.shops.isLoadingMore || state.homes.isLoadingMore) profileHistoryItem("profile-more") {
@@ -64,20 +66,20 @@ private fun ProfileHistorySelectedDate(state: CombinedHistoryState, onAction: (C
 
 @Composable
 private fun ProfileHistoryRow(item: HistoryTimelineItem, onAction: (CombinedHistoryAction) -> Unit,
-    image: HistoryImageContent?, formatDate: (String) -> String) {
+    image: HistoryImageContent?, formatDate: (String) -> String, author: ProfileHistoryAuthor?, actions: @Composable (String) -> Unit) {
     val open = { onAction(CombinedHistoryAction.OpenEntry(item.key)) }
     when (item) {
         is HistoryTimelineItem.Shop -> {
             val card = LocalHistoryShopTimelineContent.current
             if (card != null) card(item.entry, open)
             else HistoryShopTimelineCard(item.entry, formatDate(item.timestamp), open,
-                { onAction(CombinedHistoryAction.OpenEntryPhoto(item.key, it)) }, image)
+                { onAction(CombinedHistoryAction.OpenEntryPhoto(item.key, it)) }, image, author, actions = { actions(item.entry.id) })
         }
         is HistoryTimelineItem.Home -> {
             val card = LocalHistoryHomeTimelineContent.current
             if (card != null) card(item.entry, open)
             else HistoryHomeTimelineCard(item.entry, formatDate(item.timestamp), open,
-                { onAction(CombinedHistoryAction.OpenEntryPhoto(item.key, it)) }, image)
+                { onAction(CombinedHistoryAction.OpenEntryPhoto(item.key, it)) }, image, author, actions = { actions(item.entry.id) })
         }
     }
 }

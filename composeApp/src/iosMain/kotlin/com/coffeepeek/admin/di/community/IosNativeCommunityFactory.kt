@@ -52,7 +52,7 @@ internal class IosNativeCommunityFactory(private val repository: CommunityReposi
         val source = IosCheckInDetail(NativeCheckInDetailPresentation(null, "", ""), CommunityCardActions(emptyMap(), {}),
             IosCatalogueMedia(fetcher, Constants.BASE_URL), sessions)
         val environment = IosCommunityEnvironment(source.scope, sessions, language, fetcher)
-        val core = NativeCommunityPost(id, repository, account, authors, analytics, drinks, blocks, environment.host, postNavigation())
+        val core = NativeCommunityPost(id, repository, account, authors, analytics, drinks, saved, blocks, environment.host, postNavigation())
         var closed = false
         source.bindOwner(environment.overlays, core::visibility) {
             if (!closed) {
@@ -132,6 +132,7 @@ private class NativeCommunityFeedBinding(private val source: IosCommunityFeed, p
 }
 
 private fun CommunityPostPresentation.nativeDetail() = NativeCheckInDetailPresentation(card, title, backLabel,
+    dismissAllowed = dismissAllowed,
     loadingLabel = loadingLabel, errorText = listOfNotNull(errorTitle, errorText).joinToString("\n").takeIf(String::isNotBlank), retryLabel = retryLabel)
 
 private fun signIn() = Navigator.navigate(Navigator.Screen.Auth)

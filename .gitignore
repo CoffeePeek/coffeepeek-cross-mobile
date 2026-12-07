@@ -33,3 +33,6 @@ __pycache__/
 
 # Kotlin build output written next to the module sources
 /core/network/unused/
+
+# Local harness plans, diagnostics and verification receipts.
+/.coffeepeek-harness/

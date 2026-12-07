@@ -47,18 +47,19 @@ private const val MinimumPostPhotoPreviewRatio = 3f / 4f
 @Composable
 fun CoffeePeekTimelinePhotoStrip(
     photoKeys: List<String>, description: (Int) -> String, onPhoto: (Int) -> Unit,
-    horizontalInset: Dp = 0.dp, photoEnabled: (Int) -> Boolean = { true }, image: CoffeePeekTimelinePhotoImage,
+    horizontalInset: Dp = 0.dp, photoEnabled: (Int) -> Boolean = { true }, aspectRatios: List<Float?> = emptyList(), image: CoffeePeekTimelinePhotoImage,
 ) {
     val count = photoKeys.size
     if (count == 0) return
-    val ratios = remember(photoKeys) { List(count) { mutableStateOf<Float?>(null) } }
+    val ratios = remember(photoKeys, aspectRatios) {
+        List(count) { mutableStateOf(coffeePeekTimelinePhotoAspectRatio(aspectRatios.getOrNull(it))) }
+    }
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopStart) {
         val contentWidth = (maxWidth - horizontalInset * 2).coerceAtLeast(0.dp)
         val previewHeight = (contentWidth * 0.72f).coerceAtMost(PostPhotoMaxHeight)
         if (count == 1) {
             TimelinePhotoTile(0, description(0), photoEnabled(0), onPhoto, image, ratios.first(),
-                Modifier.padding(horizontal = horizontalInset).heightIn(max = previewHeight),
-                placeholderRatio = 2f)
+                Modifier.padding(horizontal = horizontalInset).heightIn(max = previewHeight))
         } else TimelinePhotoRow(photoKeys, description, photoEnabled, onPhoto, image, ratios, previewHeight, contentWidth * 0.88f, horizontalInset)
     }
 }
@@ -74,17 +75,17 @@ private fun TimelinePhotoRow(photoKeys: List<String>, description: (Int) -> Stri
     ) {
         items(photoKeys.size, key = { index -> "$index:${photoKeys[index]}" }) { index ->
             TimelinePhotoTile(index, description(index), photoEnabled(index), onPhoto, image, ratios[index], Modifier.widthIn(max = tileWidth),
-                placeholderRatio = MinimumPostPhotoPreviewRatio, matchHeightFirst = true)
+                matchHeightFirst = true)
         }
     }
 }
 
 @Composable
 private fun TimelinePhotoTile(index: Int, description: String, enabled: Boolean, onPhoto: (Int) -> Unit, image: CoffeePeekTimelinePhotoImage,
-    measuredRatio: MutableState<Float?>, modifier: Modifier, placeholderRatio: Float, matchHeightFirst: Boolean = false) {
+    measuredRatio: MutableState<Float?>, modifier: Modifier, matchHeightFirst: Boolean = false) {
     var ratio by measuredRatio
     val cropTallPhoto = ratio?.let { it < MinimumPostPhotoPreviewRatio } == true
-    val frameRatio = ratio?.coerceAtLeast(MinimumPostPhotoPreviewRatio) ?: placeholderRatio
+    val frameRatio = coffeePeekTimelinePhotoFrameRatio(ratio)
     val scale = if (cropTallPhoto) ContentScale.Crop else ContentScale.Fit
     val frame = modifier.aspectRatio(frameRatio, matchHeightConstraintsFirst = matchHeightFirst)
     Box(frame.clip(RoundedCornerShape(CoffeePeekDimens.radiusMd))
@@ -101,8 +102,14 @@ private fun TimelinePhotoTile(index: Int, description: String, enabled: Boolean,
 /** Use the decoded dimensions so rotations and older posts without image metadata follow the same rule. */
 private fun decodedPostPhotoRatio(size: Size): Float? {
     if (!size.isSpecified || size.width <= 0f || size.height <= 0f) return null
-    return (size.width / size.height).takeIf { it.isFinite() && it > 0f }?.coerceAtMost(16f)
+    return coffeePeekTimelinePhotoAspectRatio(size.width / size.height)
 }
+
+internal fun coffeePeekTimelinePhotoAspectRatio(ratio: Float?): Float? =
+    ratio?.takeIf { it.isFinite() && it > 0f }?.coerceAtMost(16f)
+
+internal fun coffeePeekTimelinePhotoFrameRatio(ratio: Float?): Float =
+    coffeePeekTimelinePhotoAspectRatio(ratio)?.coerceAtLeast(MinimumPostPhotoPreviewRatio) ?: MinimumPostPhotoPreviewRatio
 
 @Composable
 private fun PreviewTimelinePhoto(url: String, modifier: Modifier, onDecodedSize: (Size) -> Unit) {
@@ -131,3 +138,15 @@ private fun PostPhotoStripPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = d
 
 @Preview @Composable private fun PostPhotoStripLightPreview() = PostPhotoStripPreview(false)
 @Preview @Composable private fun PostPhotoStripDarkPreview() = PostPhotoStripPreview(true)
+
+@Composable private fun PhotoLoadingGeometryPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+    Column(Modifier.widthIn(max = 300.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf(0.75f, 16f / 9f, null).forEachIndexed { index, ratio ->
+            CoffeePeekTimelinePhotoStrip(listOf("loading-$index"), { "" }, {}, aspectRatios = listOf(ratio)) { _, modifier, _, _ ->
+                CoffeePeekShimmer(modifier)
+            }
+        }
+    }
+}
+@Preview @Composable private fun PhotoLoadingGeometryLightPreview() = PhotoLoadingGeometryPreview(false)
+@Preview @Composable private fun PhotoLoadingGeometryDarkPreview() = PhotoLoadingGeometryPreview(true)

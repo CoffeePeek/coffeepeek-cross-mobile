@@ -23,7 +23,7 @@ data class CommunityCardBody(
     val recipeSeparator: String, val openCoffeeLabel: String,
 )
 
-data class CommunityCardPhoto(val previewUrl: String, val detailUrl: String?, val label: String)
+data class CommunityCardPhoto(val previewUrl: String, val detailUrl: String?, val label: String, val aspectRatio: Double? = null)
 data class CommunityCardFooter(val likes: Int?, val liked: Boolean, val likesLabel: String,
     val drink: String?, val publishLabel: String?)
 data class CommunityCardStatus(val publication: String?, val rejectedTitle: String?, val rejectedReason: String?, val editLabel: String?)

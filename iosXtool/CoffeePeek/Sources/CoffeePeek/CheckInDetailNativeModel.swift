@@ -38,6 +38,7 @@ private final class CheckInDetailHostingController: UIHostingController<CheckInD
         let item = parent?.navigationItem ?? navigationItem
         item.title = state.title
         item.rightBarButtonItem = menuButton(state)
+        item.hidesBackButton = !state.dismissAllowed
     }
     private func menuButton(_ state: IosCheckInDetailState) -> UIBarButtonItem? {
         guard state.active, let card = state.card, card.active else { return nil }
@@ -83,6 +84,7 @@ private struct CheckInDetailNativeHost: View {
             }
             .onChange(of: scenePhase) { _, phase in visibility.setForeground(phase == .active) }
             .coffeePeekCommunityOverlays(model.detail.overlays)
+            .background(CoffeePeekLocalBackProtection(protected: !model.state.dismissAllowed))
     }
 }
 

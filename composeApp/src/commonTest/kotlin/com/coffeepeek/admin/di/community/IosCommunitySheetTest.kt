@@ -110,6 +110,32 @@ class IosCommunitySheetTest {
         report.perform("dismiss", "")
         assertEquals(listOf("report:reason", "report:submit", "report:dismiss"), calls)
     }
+
+    @Test fun deleteTransportKeepsResolvedWarningAndAcceptsOnlyConfirmationCommands() {
+        val presentation = CommunityDeletePresentation("Delete?", "Line\n\"warning\"", "Delete", "Cancel", false)
+        val json = Json.parseToJsonElement(presentation.nativeJson()).jsonObject
+        assertEquals("delete", json.getValue("kind").jsonPrimitive.content)
+        assertEquals("Line\n\"warning\"", json.getValue("warning").jsonPrimitive.content)
+        assertFalse(json.getValue("busy").jsonPrimitive.boolean)
+        val calls = mutableListOf<String>()
+        val actions = CommunityDeleteActions({ calls += "confirm" }, { calls += "dismiss" })
+        actions.perform("delete", "injected-id")
+        actions.perform("text", "ignored")
+        actions.perform("submit", "injected-id")
+        actions.perform("dismiss", "")
+        assertEquals(listOf("confirm", "dismiss"), calls)
+    }
+
+    @Test fun deleteBusyOrAccountReplacementRejectsNativeConfirmation() = runTest(dispatcher) {
+        val calls = mutableListOf<String>()
+        val source = sheet(true, calls)
+        source.perform("submit", "")
+        source.perform("dismiss", "")
+        source.update("{}", false) { action, _ -> calls += action }
+        sessions.replace("two")
+        source.perform("submit", "")
+        assertTrue(calls.isEmpty())
+    }
 }
 
 private class SheetAccounts : SessionReader {
