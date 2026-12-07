@@ -13,7 +13,7 @@ internal data class NativePostTexts(
     val saving: String, val publish: String, val privateLabel: String, val publicLabel: String,
     val rejected: String, val unknown: String, val rejectionFallback: String, val rejectionEdit: String,
     val share: String, val edit: String, val hide: String, val report: String, val block: String,
-    val open: String, val actions: String, val delete: String, val cancel: String = "",
+    val open: String, val actions: String, val delete: String, val cancel: String,
 )
 
 internal data class NativePostFormattedTexts(

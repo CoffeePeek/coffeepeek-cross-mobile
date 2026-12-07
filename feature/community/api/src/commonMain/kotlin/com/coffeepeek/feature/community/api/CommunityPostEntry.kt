@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
  * signature, and Compose makes defaulted parameters of the override nullable, so defaults would break iOS.
  */
 interface CommunityPostEntry {
-    /** Lazy owner actions for a history row; no post is read until its menu is requested. */
+    /** Lazy canonical actions for a history or profile row; no post is read until its menu is requested. */
     @Composable
     fun Menu(postId: String, onEditHome: (String) -> Unit, onSignIn: () -> Unit, onChanged: () -> Unit, initiallyOpen: Boolean)
 

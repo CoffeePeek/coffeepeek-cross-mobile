@@ -18,6 +18,7 @@ struct OwnProfileCheckInCard: View {
     var onLike: (() -> Void)?
     var likeEnabled = true
     var showsOwnerMenu = false
+    var menuControllerFactory: (() -> UIViewController?)?
     @State private var menuController: UIViewController?
 
     var body: some View {
@@ -26,12 +27,12 @@ struct OwnProfileCheckInCard: View {
     }
 
     private var ownerMenu: AnyView? {
-        guard showsOwnerMenu else { return nil }
+        guard showsOwnerMenu || menuControllerFactory != nil else { return nil }
         if let menuController {
             return AnyView(OwnProfileEmbedded(controller: menuController, drawsBackground: false).frame(width: 48, height: 48))
         }
         return AnyView(Button {
-            menuController = profile?.makeCheckInMenu(key: checkIn.id)
+            menuController = menuControllerFactory?() ?? profile?.makeCheckInMenu(key: checkIn.id)
         } label: {
             Image(systemName: "ellipsis").frame(width: 48, height: 48)
         }.buttonStyle(.plain).accessibilityLabel(strings["profile_check_in_actions"]))

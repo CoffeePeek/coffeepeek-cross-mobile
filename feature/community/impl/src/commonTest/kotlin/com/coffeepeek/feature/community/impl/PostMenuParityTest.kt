@@ -35,4 +35,18 @@ class PostMenuParityTest {
         actions.onShare != null, actions.onEdit != null, actions.onHide != null,
         actions.onReport != null, actions.onDelete != null, actions.onBlock != null,
     )
+
+    @Test fun feedAndPublicProfileOfferTheSameActionsForOtherAuthorsAndGuests() {
+        for (signedIn in listOf(false, true)) {
+            val post = post(slug = "other", home = true)
+            val feed = feedPostActions(post, CommunityState(isLoggedIn = signedIn, ownAuthorSlug = "me"), {},
+                CommunityNavigation({}, { _, _, _ -> }, {}, {}, {}, {}), blocks, sharer, {}, { _, _, _ -> }, "Author")
+            val profile = postActions(post, PostState(isLoggedIn = signedIn, ownAuthorSlug = "me", post = post), {},
+                CommunityPostNavigation({}, {}, { _, _, _ -> }, {}, {}, {}), blocks, "Author", sharer) {}
+            assertEquals(capabilities(feed), capabilities(profile))
+            assertTrue(profile.onShare != null)
+            assertTrue(profile.onReport != null)
+            assertTrue(profile.onBlock != null)
+        }
+    }
 }

@@ -11,7 +11,7 @@ class NativePostMappingTest {
     }
 
     private val texts = NativePostTexts("You", "User", "Shop", "Bag", "Other", " · ", "Coffee", "Saving", "Publish",
-        "Private", "Public", "Rejected", "Unknown", "Fix it", "Edit rejection", "Share", "Edit", "Hide", "Report", "Block", "Open", "Actions", "Delete")
+        "Private", "Public", "Rejected", "Unknown", "Fix it", "Edit rejection", "Share", "Edit", "Hide", "Report", "Block", "Open", "Actions", "Delete", "Cancel")
     private val formatted = NativePostFormattedTexts("Open profile", "Rating", listOf("First", "Second"), "Likes", "18 g", "120 s", "5/5")
     private fun card(post: CommunityPost, own: Boolean = false, public: Boolean = true,
         enabled: Boolean = true, changing: Boolean = false, actions: PostCardActions = PostCardActions(null, null, null, null, {})) =
@@ -55,6 +55,7 @@ class NativePostMappingTest {
         val card = card(post, own = true)
         assertEquals("You", card.header.name)
         assertEquals("Date", card.header.dateLabel)
+        assertEquals("Cancel", card.cancelLabel)
         assertEquals("Bag", card.body.beanName)
         assertEquals("Other · 18 g · 120 s", card.body.recipe)
         assertEquals(5.0, card.body.rating)

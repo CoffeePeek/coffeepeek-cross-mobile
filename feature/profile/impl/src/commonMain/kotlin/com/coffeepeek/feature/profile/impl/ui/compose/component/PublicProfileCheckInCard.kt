@@ -28,15 +28,16 @@ import kotlin.math.round
 internal fun PublicProfileCheckInCard(
     row: PublicProfileCheckIn, author: ProfileAuthor, slots: ProfileSlots,
     onShop: (() -> Unit)?, onPhoto: (List<String>, List<String>, Int) -> Unit,
-    onBlock: (() -> Unit)?, onReport: (() -> Unit)?,
-    onLike: () -> Unit, likeEnabled: Boolean = true, likeError: Boolean = false,
+    onLike: () -> Unit, likeEnabled: Boolean = true, likeError: Boolean = false, onChanged: () -> Unit = {},
 ) {
     val name = row.authorName.ifBlank { author.name }
     CoffeePeekTimelineContent(row.note, modifier = Modifier.padding(horizontal = 16.dp),
         header = {
             CoffeePeekTimelineHeader(name, slots.displayDate(row.createdAt), avatar = { modifier ->
                 (row.authorAvatarUrl ?: author.avatarUrl)?.let { slots.image(it, null, modifier) }
-            }, actions = { ProfileCheckInActions(onBlock, onReport) })
+            }, actions = {
+                slots.checkInMenu?.invoke(row.id, onChanged)
+            })
         }, heading = { ProfileCheckInHeading(row, slots, onShop) },
         photos = { ProfileCheckInPhotos(row, slots, onPhoto) },
         footer = { ProfileCheckInFooter(row, onLike, likeEnabled, likeError) })
@@ -85,27 +86,12 @@ private fun ProfileCheckInPhotos(row: PublicProfileCheckIn, slots: ProfileSlots,
     }
 }
 
-@Composable
-private fun ProfileCheckInActions(onBlock: (() -> Unit)?, onReport: (() -> Unit)?) {
-    if (onBlock == null && onReport == null) return
-    val label = stringResource(Res.string.profile_check_in_actions)
-    val actions = buildList {
-        onBlock?.let { add(CoffeePeekMenuAction(stringResource(Res.string.profile_block_author), CoffeePeekIcons.Block,
-            destructive = true, nativeIcon = CoffeePeekMenuIcon.Block, onClick = it)) }
-        onReport?.let { add(CoffeePeekMenuAction(stringResource(Res.string.profile_check_in_report), CoffeePeekIcons.Error,
-            nativeIcon = CoffeePeekMenuIcon.Report, onClick = it)) }
-    }
-    CoffeePeekActionMenu(actions) { open ->
-        IconButton(open) { CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, label, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
-}
-
 @Composable private fun ProfileCheckInPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     val slots = ProfileSlots({ _, _, _ -> }, { _, _, _, _ -> }, { _, _ -> })
     PublicProfileCheckInCard(PublicProfileCheckIn("demo", "coffee", "CoffeePeek", "Кофе", null, 4.5,
         "Сбалансированный кофе с ягодными нотами.", "14 октября 2026", emptyList(),
         helpfulCount = 3, isHelpfulByCurrentUser = true),
-        ProfileAuthor("author", "anna", "Анна"), slots, {}, { _, _, _ -> }, {}, {}, {})
+        ProfileAuthor("author", "anna", "Анна"), slots, {}, { _, _, _ -> }, {})
 }
 @Preview @Composable private fun ProfileCheckInLightPreview() = ProfileCheckInPreview(false)
 @Preview @Composable private fun ProfileCheckInDarkPreview() = ProfileCheckInPreview(true)

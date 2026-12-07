@@ -89,13 +89,10 @@ internal fun PublicProfileCheckInsList(
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (header != null) item(contentType = "profile-header") { header() }
         items(rows, key = { it.id }) { checkIn ->
-            val allowActions = state.isSignedIn && !isOwnProfile
             PublicProfileCheckInCard(checkIn, author, slots,
                 checkIn.coffeeShopSlug?.takeIf(String::isNotBlank)?.let { slug -> { onOpenShop(slug) } }, onPhotoClick,
-                onBlock = if (allowActions) ({ authorActions.requestBlock(author) }) else null,
-                onReport = if (allowActions) ({ slots.reportCheckIn(checkIn.id) }) else null,
                 onLike = { onLike(checkIn.id) }, likeEnabled = checkIn.id !in state.pendingLikeIds,
-                likeError = checkIn.id in state.likeErrorIds)
+                likeError = checkIn.id in state.likeErrorIds, onChanged = onRetry)
         }
         if (state.isLoadingCheckIns || state.isLoadingMoreCheckIns) item { ProfileSectionLoader(88.dp) }
         else if (state.checkInsError != null) item { Box(Modifier.padding(horizontal = 16.dp)) {

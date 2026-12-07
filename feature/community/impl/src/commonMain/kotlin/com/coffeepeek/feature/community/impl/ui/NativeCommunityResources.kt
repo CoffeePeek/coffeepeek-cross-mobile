@@ -24,7 +24,7 @@ internal class NativeCommunityResources(val language: String) {
         text(Res.string.community_edit), text(Res.string.community_hide),
         text(Res.string.community_report), text(Res.string.community_block_author),
         text(Res.string.community_open_post), text(Res.string.community_actions),
-        text(Res.string.community_delete),
+        text(Res.string.community_delete), text(Res.string.community_cancel),
     )
 
     suspend fun postFormatted(post: CommunityPost, own: Boolean, canLike: Boolean, texts: NativePostTexts) = NativePostFormattedTexts(
@@ -37,6 +37,7 @@ internal class NativeCommunityResources(val language: String) {
     )
 
     private suspend fun rating(post: CommunityPost): String {
+        if (post.isHome) return post.home?.tasteScore?.let { text(Res.string.community_taste, it) }.orEmpty()
         val rating = post.rating ?: return ""
         return text(Res.string.community_rating_description, rating.coffee, rating.service, rating.place,
             oneDecimal(requireNotNull(nativePostAverage(post))))

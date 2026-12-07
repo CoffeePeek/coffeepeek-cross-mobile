@@ -18,7 +18,7 @@ import com.coffeepeek.feature.community.impl.resources.*
 import com.coffeepeek.feature.community.impl.timeline.MessageKind
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-/** A history menu borrows the post's existing editor/delete rules only after an explicit tap. */
+/** Profile menus resolve the canonical post permissions only after an explicit tap. */
 @Composable
 internal fun PostContextMenu(id: String, host: CommunityHost, blocks: AuthorBlockActions,
     onEditHome: (String) -> Unit, onSignIn: () -> Unit, onChanged: () -> Unit, initiallyOpen: Boolean, createModel: () -> PostViewModel) {
@@ -48,7 +48,7 @@ private fun PostContextSession(vm: PostViewModel, host: CommunityHost, blocks: A
     var feedback by remember { mutableStateOf<String?>(null) }
     var selecting by remember { mutableStateOf(true) }
     var secondaryOpened by remember { mutableStateOf(false) }
-    val secondary = state.editing != null || state.showDeleteConfirmation || state.isDeleting
+    val secondary = state.editing != null || state.showDeleteConfirmation || state.isDeleting || state.isReportOpen
     LaunchedEffect(secondary) {
         if (secondary) secondaryOpened = true
         else if (secondaryOpened) {
@@ -93,7 +93,7 @@ private fun ObservePostContextEvents(vm: PostViewModel, onMessage: (String) -> U
                 is PostEvent.Message -> if (event.message.kind == MessageKind.EditSaved) {
                     changed()
                     close()
-                } else message(texts.text(event.message))
+                } else if (event.message.kind == MessageKind.ReportSent) close() else message(texts.text(event.message))
             }
         }
     }
@@ -102,14 +102,21 @@ private fun ObservePostContextEvents(vm: PostViewModel, onMessage: (String) -> U
 @Composable
 private fun postContextActions(state: PostState, send: (PostAction) -> Unit, host: CommunityHost,
     blocks: AuthorBlockActions, editHome: (String) -> Unit, dismiss: () -> Unit): PostCardActions? {
-    val post = state.post?.takeIf { state.isOwn } ?: return null
+    if (state.isLoggedIn == true && state.ownAuthorSlug == null) return null
+    val post = state.post ?: return null
     val callbacks = PostCallbacks(dismiss, {}, { _, _, _ -> }, {}, {}, {
         dismiss()
         editHome(it)
     })
     val sharer = postSharer(host, listOf(post), state.isLoggedIn, onClosed = dismiss)
-    val actions = postActions(post, state, send, callbacks, blocks, "", sharer) {}
-    return actions
+    val contextBlocks = object : AuthorBlockActions {
+        override fun requestBlock(author: com.coffeepeek.feature.authorblocking.api.AuthorReference) {
+            dismiss()
+            blocks.requestBlock(author)
+        }
+        override fun requestUnblock(author: com.coffeepeek.feature.authorblocking.api.AuthorReference) = blocks.requestUnblock(author)
+    }
+    return postActions(post, state, send, callbacks, contextBlocks, stringResource(Res.string.community_author), sharer) {}
 }
 
 @Composable
