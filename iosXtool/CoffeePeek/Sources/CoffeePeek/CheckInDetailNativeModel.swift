@@ -137,7 +137,7 @@ struct CheckInDetailToolbarMenu: View {
     var body: some View {
         Group {
             if let card = model.presentation.card, !card.menu.isEmpty {
-                CoffeePeekCheckInMenu(items: card.menu, label: card.menuLabel,
+                CoffeePeekCheckInMenu(items: card.menu, label: card.menuLabel, cancelLabel: card.cancelLabel,
                     perform: { model.detail.perform(action: $0) }).shopDetailGlassCircle()
             } else { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }
         }.onAppear(perform: model.observe)

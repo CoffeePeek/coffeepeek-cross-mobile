@@ -67,7 +67,7 @@ private fun PostContextSession(vm: PostViewModel, host: CommunityHost, blocks: A
     }
     feedback?.let { message ->
         CoffeePeekActionDialog(stringResource(Res.string.community_error_title), message, emptyList(),
-            stringResource(Res.string.community_close)) { feedback = null }
+            stringResource(Res.string.community_close)) { feedback = null; selecting = true }
     }
 }
 
@@ -109,17 +109,16 @@ private fun postContextActions(state: PostState, send: (PostAction) -> Unit, hos
     })
     val sharer = postSharer(host, listOf(post), state.isLoggedIn, onClosed = dismiss)
     val actions = postActions(post, state, send, callbacks, blocks, "", sharer) {}
-    return PostCardActions(null, null, null, null, {}, onEdit = actions.onEdit, onDelete = actions.onDelete,
-        onShare = actions.onShare)
+    return actions
 }
 
 @Composable
 private fun PostContextSelector(state: PostState, actions: PostCardActions?, dismiss: () -> Unit, retry: () -> Unit, select: (() -> Unit) -> Unit = { it() }) {
-    val items = actions?.let { postMenuItems(it, false) }.orEmpty().map {
-        CoffeePeekDialogAction(it.label, { select(it.onClick) }, enabled = !state.isMutating, destructive = it.destructive)
-    }.ifEmpty {
-        listOf(CoffeePeekDialogAction(stringResource(Res.string.community_retry), retry, enabled = !state.isLoading))
+    if (actions != null) {
+        PostMenuSheet(postMenuItems(actions, state.isChangingVisibility), !state.isMutating, dismiss, select = select)
+        return
     }
+    val items = listOf(CoffeePeekDialogAction(stringResource(Res.string.community_retry), retry, enabled = !state.isLoading))
     val message = when {
         state.isLoading || state.isLoggedIn == null -> stringResource(Res.string.community_loading)
         actions == null -> stringResource(Res.string.community_post_unavailable_body)

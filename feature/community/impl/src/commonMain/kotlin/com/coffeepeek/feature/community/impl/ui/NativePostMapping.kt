@@ -13,7 +13,7 @@ internal data class NativePostTexts(
     val saving: String, val publish: String, val privateLabel: String, val publicLabel: String,
     val rejected: String, val unknown: String, val rejectionFallback: String, val rejectionEdit: String,
     val share: String, val edit: String, val hide: String, val report: String, val block: String,
-    val open: String, val actions: String, val delete: String,
+    val open: String, val actions: String, val delete: String, val cancel: String = "",
 )
 
 internal data class NativePostFormattedTexts(
@@ -24,7 +24,9 @@ internal data class NativePostFormattedTexts(
 internal fun nativePostAuthorName(post: CommunityPost, own: Boolean, texts: NativePostTexts): String =
     post.author.name.ifBlank { if (own) texts.you else texts.user }
 
-internal fun nativePostAverage(post: CommunityPost): Double? = post.rating?.let { (it.coffee + it.service + it.place) / 3.0 }
+internal fun nativePostAverage(post: CommunityPost): Double? = if (post.isHome)
+    post.home?.tasteScore?.takeIf { it in 1..5 }?.toDouble()
+else post.rating?.let { (it.coffee + it.service + it.place) / 3.0 }
 
 internal fun nativePostPresentation(post: CommunityPost, own: Boolean, publicTimeline: Boolean,
     showHelpfulCount: Boolean, enabled: Boolean, changing: Boolean, actions: PostCardActions,
@@ -38,7 +40,7 @@ internal fun nativePostPresentation(post: CommunityPost, own: Boolean, publicTim
         formatted.likes, post.drink?.displayName(language), actions.onPublish?.let { if (changing) texts.saving else texts.publish }),
     status = nativePostStatus(post, own, publicTimeline, actions, texts),
     menu = nativePostMenu(actions, enabled, changing, texts), openLabel = texts.open,
-    menuLabel = texts.actions, horizontalInset = horizontalInset,
+    menuLabel = texts.actions, horizontalInset = horizontalInset, cancelLabel = texts.cancel,
 )
 
 private fun nativePostBody(post: CommunityPost, texts: NativePostTexts, formatted: NativePostFormattedTexts,
@@ -55,7 +57,7 @@ private fun nativePostRecipe(post: CommunityPost, texts: NativePostTexts, format
     val code = home.brewMethodCode
     val method = code?.let(methodLabel)
     val generic = code == "other" && (method == null || method == code)
-    return listOfNotNull(if (generic) texts.other else method, formatted.dose, formatted.duration, formatted.taste)
+    return listOfNotNull(if (generic) texts.other else method, formatted.dose, formatted.duration)
         .joinToString(texts.separator)
 }
 
@@ -88,6 +90,6 @@ private fun nativePostMenu(actions: PostCardActions, enabled: Boolean, changing:
     if (actions.onEdit != null) add(CommunityCardMenuItem("edit", texts.edit, enabled))
     if (actions.onHide != null) add(CommunityCardMenuItem("hide", if (changing) texts.saving else texts.hide, enabled && !changing))
     if (actions.onReport != null) add(CommunityCardMenuItem("report", texts.report, enabled))
-    if (actions.onBlock != null) add(CommunityCardMenuItem("block", texts.block, enabled, true))
     if (actions.onDelete != null) add(CommunityCardMenuItem("delete", texts.delete, enabled, true))
+    if (actions.onBlock != null) add(CommunityCardMenuItem("block", texts.block, enabled, true))
 }

@@ -29,7 +29,7 @@ private suspend fun NativeHomeDetailResources.nativeHomeDetailCard(entry: HomePr
     return HomeCheckInDetailCard(entry.id, text(Res.string.home_check_in_home),
         date(entry.preparedOn, entry.preparedAtUtc), entry.text.orEmpty(),
         entry.beanName?.takeIf(String::isNotBlank) ?: text(Res.string.home_check_in_title_fallback),
-        entry.roasterName, entry.shelfBagPhoto?.let { it.thumbnailUrl ?: it.url }, nativeHomeRecipe(entry, method),
+        entry.roasterName, entry.shelfBagPhoto?.let { it.thumbnailUrl?.takeIf(String::isNotBlank) ?: it.url }, nativeHomeRecipe(entry, method),
         entry.customDrinkName?.takeIf(String::isNotBlank) ?: entry.drinkName,
         entry.visibilityLabelResource()?.let { text(it) },
         if (entry.moderation == HomePreparationModeration.Rejected) entry.rejectionReason?.takeIf(String::isNotBlank)
@@ -45,7 +45,7 @@ private suspend fun NativeHomeDetailResources.nativeHomeRecipe(entry: HomePrepar
     val methodLabel = if (entry.brewMethodCode == "other" && (label == null || label == entry.brewMethodCode))
         text(Res.string.home_check_in_method_other) else label ?: text(Res.string.home_check_in_unspecified)
     return listOfNotNull(methodLabel, entry.doseGrams?.let {
-        val number = (if ('.' in it) it.trimEnd('0').trimEnd('.') else it).replace('.', ',')
+        val number = it.toDoubleOrNull()?.toString() ?: it
         text(Res.string.home_check_in_grams, number)
     }, entry.brewDurationSeconds?.let { text(Res.string.home_check_in_seconds, it) }).joinToString(" · ")
 }

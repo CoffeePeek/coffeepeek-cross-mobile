@@ -65,7 +65,7 @@ struct CoffeePeekCheckInCard: View {
     }
 
     private var menu: some View {
-        CoffeePeekCheckInMenu(items: data.menu, label: data.menuLabel, perform: perform)
+        CoffeePeekCheckInMenu(items: data.menu, label: data.menuLabel, cancelLabel: data.cancelLabel, perform: perform)
     }
 
     @ViewBuilder private var heading: some View {
@@ -220,19 +220,23 @@ private func coffeePeekRejectedCardPreview() -> CoffeePeekCheckInCardData {
 struct CoffeePeekCheckInMenu: View {
     let items: [CoffeePeekCheckInMenuItem]
     let label: String
+    var cancelLabel = ""
     let perform: (String) -> Void
+    @State private var open = false
     var body: some View {
-        Menu {
+        Button { open = true } label: {
+            Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                .foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }
+        .accessibilityLabel(label)
+        .confirmationDialog(label, isPresented: $open, titleVisibility: .visible) {
             ForEach(items) { item in
                 Button(role: item.destructive ? .destructive : nil) { perform(item.id) } label: {
                     Label(item.label, systemImage: coffeePeekCheckInMenuSymbol(item.id))
                 }.disabled(!item.enabled)
             }
-        } label: {
-            Image(systemName: "ellipsis").frame(width: 44, height: 44)
-                .foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Button(cancelLabel, role: .cancel) { }
         }
-        .accessibilityLabel(label)
     }
 
 }

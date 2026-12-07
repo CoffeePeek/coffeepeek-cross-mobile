@@ -56,8 +56,8 @@ class NativePostMappingTest {
         assertEquals("You", card.header.name)
         assertEquals("Date", card.header.dateLabel)
         assertEquals("Bag", card.body.beanName)
-        assertEquals("Other · 18 g · 120 s · 5/5", card.body.recipe)
-        assertNull(card.body.rating)
+        assertEquals("Other · 18 g · 120 s", card.body.recipe)
+        assertEquals(5.0, card.body.rating)
         assertEquals("true:post", card.key)
     }
 

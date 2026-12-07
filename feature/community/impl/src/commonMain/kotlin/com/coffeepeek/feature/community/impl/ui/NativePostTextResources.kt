@@ -18,7 +18,7 @@ internal fun nativePostTexts() = NativePostTexts(
     stringResource(Res.string.community_edit), stringResource(Res.string.community_hide),
     stringResource(Res.string.community_report), stringResource(Res.string.community_block_author),
     stringResource(Res.string.community_open_post), stringResource(Res.string.community_actions),
-    stringResource(Res.string.community_delete),
+    stringResource(Res.string.community_delete), stringResource(Res.string.community_cancel),
 )
 
 @Composable
@@ -33,6 +33,7 @@ internal fun nativePostFormattedTexts(post: CommunityPost, own: Boolean, canLike
 
 @Composable
 private fun nativePostRatingText(post: CommunityPost): String {
+    if (post.isHome) return post.home?.tasteScore?.let { stringResource(Res.string.community_taste, it) }.orEmpty()
     val rating = post.rating ?: return ""
     return stringResource(Res.string.community_rating_description, rating.coffee, rating.service, rating.place,
         oneDecimal(requireNotNull(nativePostAverage(post))))

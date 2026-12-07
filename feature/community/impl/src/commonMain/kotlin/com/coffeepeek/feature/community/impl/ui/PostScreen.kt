@@ -197,6 +197,8 @@ internal fun postActions(
         onEdit = { if (post.isHome) callbacks.onEditHome(post.id) else onAction(PostAction.Edit) }.takeIf { state.isOwn },
         onCoffee = post.home?.coffeeProductSlug?.let { slug -> { callbacks.onOpenCoffee(slug) } },
         onDelete = { onAction(PostAction.RequestDelete) }.takeIf { state.isOwn },
+        onHide = { onAction(PostAction.ToggleVisibility) }.takeIf { state.isOwn && post.visibility == com.coffeepeek.feature.community.domain.model.PostVisibility.Public },
+        onPublish = { onAction(PostAction.ToggleVisibility) }.takeIf { state.isOwn && post.visibility == com.coffeepeek.feature.community.domain.model.PostVisibility.Private },
     )
 }
 

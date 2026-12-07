@@ -154,4 +154,5 @@
         <item quantity="other">Праверце запоўненыя палі (%1$d памылкі).</item>
     </plurals>
     <string name="home_check_in_rejection_fallback">Чэкін захаваны ў гісторыі. Выпраўце яго, каб апублікаваць.</string>
+    <string name="home_check_in_recipe_separator"> · </string>
 </resources>

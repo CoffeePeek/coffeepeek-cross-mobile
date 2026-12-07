@@ -18,5 +18,5 @@ private fun HomeCheckInDetailCard.nativeCard(detail: HomeCheckInDetailPresentati
     status = CommunityCardStatus(publication, rejectedTitle, rejection, null),
     menu = listOf(CommunityCardMenuItem("edit", detail.editLabel, "edit" in callbacks.actions),
         CommunityCardMenuItem("delete", detail.deleteLabel, "delete" in callbacks.actions, destructive = true)),
-    openLabel = "", menuLabel = detail.menuLabel, horizontalInset = 16.0,
+    openLabel = "", menuLabel = detail.menuLabel, horizontalInset = 16.0, cancelLabel = detail.backLabel,
 )

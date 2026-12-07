@@ -168,15 +168,7 @@ private fun PostIntroduction(post: CommunityPost, actions: PostCardActions, host
         return
     }
     val recipe = post.home ?: return
-    val details = recipe.details(host.brewMethodLabel)
-    val bag = recipe.shelfBagCardUrl
-    // A shown bag is the title and carries the recipe line itself.
-    if (bag != null) Box(modifier) {
-        PostShelfBag(bag, recipe.beanName, recipe.roasterName, details, actions.onCoffee, host)
-    } else {
-        recipe.beanName?.takeIf(String::isNotBlank)?.let { Text(it, modifier = modifier, style = MaterialTheme.typography.titleMedium) }
-        if (details.isNotBlank()) Text(details, modifier = modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    PostHomeBrew(recipe, actions.onCoffee, host, modifier)
 }
 
 @Composable
@@ -277,7 +269,6 @@ internal fun HomePreparation.details(methodLabel: (String) -> String?): String {
         method,
         doseGrams?.let { stringResource(Res.string.community_dose, it.toString()) },
         brewDurationSeconds?.let { stringResource(Res.string.community_seconds, it) },
-        tasteScore?.let { stringResource(Res.string.community_taste, it) },
     ).joinToString(separator)
 }
 

@@ -96,8 +96,7 @@ internal fun HomeCheckInDetailScreenContent(
                     Text(message, Modifier.fillMaxWidth().padding(CoffeePeekDimens.spacing3), style = MaterialTheme.typography.bodyMedium)
                 }
             } }
-            item(key = "recipe") { HomeCheckInRecipeCard(entry, entry.brewMethodCode?.let(formatBrewMethod)) }
-            entry.tasteScore?.let { score -> item(key = "rating") { HomeCheckInTasteRating(score) } }
+            item(key = "recipe") { HomeCheckInBrewContent(entry, entry.brewMethodCode?.let(formatBrewMethod), imageContent) }
             val urls = entry.photos.map { it.thumbnailUrl ?: it.url }
             if (urls.isNotEmpty()) item(key = "photos") {
                 HomeCheckInPhotos(urls, enabled, imageContent, originalUrls = entry.photos.map { it.url }) {
