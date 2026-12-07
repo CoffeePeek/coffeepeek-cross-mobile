@@ -11,6 +11,6 @@ import org.koin.compose.koinInject
 internal fun profileCheckInMenuController(id: String, allowed: () -> Boolean, changed: () -> Unit) =
     ComposeUIViewController(configure = { opaque = false }) {
         AppContent {
-            if (allowed()) koinInject<CheckInDetailScreenRenderer>().Menu(id, changed, true)
+            if (allowed()) koinInject<CheckInDetailScreenRenderer>().Menu(id, changed, false)
         }
     }

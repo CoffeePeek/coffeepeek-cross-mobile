@@ -6,6 +6,7 @@ extension CoffeePeekCheckInCardData {
         self.init(id: state.key, name: state.header.name, avatar: state.header.avatar, date: state.header.dateLabel)
         authorLabel = state.header.openAuthorLabel
         menuLabel = state.menuLabel
+        cancelLabel = state.cancelLabel
         openLabel = state.openLabel
         horizontalInset = CGFloat(state.horizontalInset)
         actions = Set(state.availableActions)

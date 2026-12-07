@@ -1,16 +1,10 @@
 package com.coffeepeek.feature.profile.impl.ui.compose.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.coffeepeek.core.designsystem.component.CoffeePeekPostShelfBagRow
-import com.coffeepeek.core.designsystem.component.CoffeePeekPostShelfBagTitle
 import com.coffeepeek.core.designsystem.component.coffeePeekPostShelfBagCardImage
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.profile.api.ProfileSlots
@@ -24,14 +18,17 @@ internal fun ProfileCheckInPreparation(preparation: PublicCheckInPreparation?, s
     if (preparation == null) return
     val details = preparationDetails(preparation)
     val bag = preparation.shelfBagCardUrl?.takeIf(String::isNotBlank)
-    if (bag != null) {
-        ProfilePreparationBag(preparation, bag, details, slots)
-        return
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        preparation.beanName?.takeIf(String::isNotBlank)?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        if (details.isNotBlank()) Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    val slug = preparation.coffeeProductSlug?.takeIf(String::isNotBlank)
+    val onCoffee: (() -> Unit)? = slots.onOpenCoffee?.let { open -> slug?.let { { open(it) } } }
+    com.coffeepeek.core.designsystem.component.CoffeePeekPostBrewContent(
+        name = preparation.beanName?.takeIf(String::isNotBlank)
+            ?: stringResource(Res.string.profile_shelf_bag).takeIf { bag != null },
+        roaster = preparation.roasterName, details = details, separator = stringResource(Res.string.profile_check_in_separator),
+        rating = preparation.tasteScore,
+        ratingDescription = preparation.tasteScore?.let { stringResource(Res.string.profile_check_in_taste, it) },
+        onCoffee = onCoffee, openCoffeeLabel = stringResource(Res.string.profile_open_coffee),
+        bag = bag?.let { url -> { slots.logoImage(url, null, Modifier.coffeePeekPostShelfBagCardImage()) } },
+    )
 }
 
 @Composable
@@ -39,30 +36,7 @@ private fun preparationDetails(preparation: PublicCheckInPreparation): String = 
     preparation.brewMethodCode?.let { profileBrewMethodLabel(it) },
     preparation.doseGrams?.let { stringResource(Res.string.profile_check_in_dose, it.toString()) },
     preparation.brewDurationSeconds?.let { stringResource(Res.string.profile_check_in_seconds, it) },
-    preparation.tasteScore?.let { stringResource(Res.string.profile_check_in_taste, it) },
 ).joinToString(stringResource(Res.string.profile_check_in_separator))
-
-@Composable
-private fun ProfilePreparationBag(preparation: PublicCheckInPreparation, bag: String, details: String, slots: ProfileSlots) {
-    val open = slots.onOpenCoffee
-    val slug = preparation.coffeeProductSlug?.takeIf(String::isNotBlank)
-    val onCoffee: (() -> Unit)? = if (open != null && slug != null) ({ open(slug) }) else null
-    CoffeePeekPostShelfBagRow(
-        title = { ProfilePreparationTitle(preparation.beanName, preparation.roasterName) },
-        details = details.takeIf(String::isNotBlank),
-        onClick = onCoffee,
-        onClickLabel = stringResource(Res.string.profile_open_coffee).takeIf { onCoffee != null },
-        showChevron = onCoffee != null,
-        card = { slots.logoImage(bag, null, Modifier.coffeePeekPostShelfBagCardImage()) },
-    )
-}
-
-@Composable
-private fun ProfilePreparationTitle(name: String?, roaster: String?) {
-    val bean = name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.profile_shelf_bag)
-    val separator = stringResource(Res.string.profile_check_in_separator)
-    CoffeePeekPostShelfBagTitle(bean, roaster, separator)
-}
 
 @Composable
 private fun profileBrewMethodLabel(code: String): String = when (code) {

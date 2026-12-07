@@ -31,7 +31,7 @@ internal fun ProfileHistoryListContent(state: CombinedHistoryState, onAction: (C
         LazyColumn(state = listState, modifier = scroll.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = coffeePeekScrollContentPadding(PaddingValues(bottom = 96.dp))) {
             item("profile-header") { header() }
-            if (state.selectedDate != null) profileHistoryItem("profile-date") { ProfileHistorySelectedDate(state, onAction) }
+            if (state.selectedDate != null) profileHistoryItem("profile-date") { ProfileHistorySelectedDate(state) }
             if (state.isTimelineLoading && state.timeline.isEmpty()) profileHistoryItem("profile-loading") {
                 Box(Modifier.fillMaxWidth().height(90.dp), contentAlignment = Alignment.Center) {
                     CoffeePeekLoader(stringResource(Res.string.history_loading))
@@ -53,14 +53,11 @@ internal fun ProfileHistoryListContent(state: CombinedHistoryState, onAction: (C
 }
 
 @Composable
-private fun ProfileHistorySelectedDate(state: CombinedHistoryState, onAction: (CombinedHistoryAction) -> Unit) {
+private fun ProfileHistorySelectedDate(state: CombinedHistoryState) {
     val selected = requireNotNull(state.selectedDate)
     Column {
         Text(historyDateTitle(selected, selected.take(4) != state.today.take(4)),
             style = MaterialTheme.typography.titleMedium)
-        CoffeePeekTextButton({ onAction(CombinedHistoryAction.SelectDate(null)) }) {
-            Text(stringResource(Res.string.history_clear_date))
-        }
     }
 }
 

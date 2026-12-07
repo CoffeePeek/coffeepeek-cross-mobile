@@ -3,6 +3,7 @@ package com.coffeepeek.admin.di.community
 import com.coffeepeek.feature.community.api.*
 
 class IosCommunityCardState internal constructor(data: CommunityCardPresentation?, actions: CommunityCardActions?, val active: Boolean) {
+    val cancelLabel = data?.cancelLabel.orEmpty()
     val key = data?.key.orEmpty()
     val header = IosCommunityCardHeader(data?.header)
     val body = IosCommunityCardBody(data?.body)

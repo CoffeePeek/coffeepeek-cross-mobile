@@ -17,7 +17,10 @@ internal data class PostState(
     val isLoading: Boolean = false,
     val error: PostError? = null,
     val ownAuthorSlug: String? = null,
+    val isLoadingAuthor: Boolean = false,
+    val authorLookupFailed: Boolean = false,
     val isVoting: Boolean = false,
+    val isChangingVisibility: Boolean = false,
     val isReportOpen: Boolean = false,
     val reportText: String = "",
     val reportIssue: ReportIssue? = null,
@@ -35,7 +38,7 @@ internal data class PostState(
     /** Retained until account replacement so a delayed deletion event cannot navigate another account. */
     val isDeleted: Boolean = false,
 ) {
-    val isMutating: Boolean get() = isVoting || isReporting || isSaving || isDeleting || showDeleteConfirmation
+    val isMutating: Boolean get() = isVoting || isReporting || isSaving || isDeleting || showDeleteConfirmation || isChangingVisibility
     val isOwn: Boolean get() = post != null && ownsPost(post, isLoggedIn, personalTimeline = false, ownSlug = ownAuthorSlug)
 
     /** Likes, reports and blocking apply to a post everyone can see; an owner may also open a private or unapproved one. */
@@ -57,6 +60,7 @@ internal sealed interface PostAction {
     data object Reload : PostAction
     data object Retry : PostAction
     data object ToggleHelpful : PostAction
+    data object ToggleVisibility : PostAction
     data object OpenReport : PostAction
     data class ReportText(val text: String) : PostAction
     data object SubmitReport : PostAction

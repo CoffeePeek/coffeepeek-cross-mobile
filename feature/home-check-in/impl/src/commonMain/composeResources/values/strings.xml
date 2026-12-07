@@ -154,4 +154,5 @@
     <string name="home_check_in_error_input">Проверьте введённые данные.</string>
     <string name="home_check_in_method_other">Другое</string>
     <string name="home_check_in_rejection_fallback">Чекин сохранён в истории. Исправьте его, чтобы опубликовать.</string>
+    <string name="home_check_in_recipe_separator"> · </string>
 </resources>

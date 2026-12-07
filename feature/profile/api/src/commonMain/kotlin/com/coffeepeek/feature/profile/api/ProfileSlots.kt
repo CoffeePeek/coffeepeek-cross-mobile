@@ -37,4 +37,6 @@ class ProfileSlots(
     /** Opens only a real catalogue slug supplied by a home check-in's bag. */
     val onOpenCoffee: ((slug: String) -> Unit)? = null,
     val contentReady: @Composable (canonicalPath: String?) -> Unit = {},
+    /** Canonical check-in actions; loaded lazily and shared with feed/detail. */
+    val checkInMenu: (@Composable (id: String, onChanged: () -> Unit) -> Unit)? = null,
 )

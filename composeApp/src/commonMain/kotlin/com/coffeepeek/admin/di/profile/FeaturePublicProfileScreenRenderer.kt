@@ -87,6 +87,9 @@ internal fun profileSlots(): ProfileSlots {
         progressiveImage = { preview, detail, modifier, scale, onSize -> CoffeePeekImage(data = preview, highQualityData = detail,
             modifier = modifier, contentScale = scale, showLoader = true, onDecodedSize = onSize) },
         reportCheckIn = { Navigator.navigate(Navigator.Screen.ReportCheckIn(it)) },
+        checkInMenu = { id, changed ->
+            org.koin.compose.koinInject<com.coffeepeek.admin.ui.screen.community.CheckInDetailScreenRenderer>().Menu(id, changed, false)
+        },
         photoPrefetch = { listState, items -> PrefetchListPhotos(listState, items) },
     )
 }

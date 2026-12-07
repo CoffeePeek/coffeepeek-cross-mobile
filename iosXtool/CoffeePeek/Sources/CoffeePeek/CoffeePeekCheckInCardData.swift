@@ -25,6 +25,7 @@ struct CoffeePeekCheckInCardData {
     var date: String
     var authorLabel = ""
     var menuLabel = ""
+    var cancelLabel = ""
     var openLabel = ""
     var coffeeLabel = ""
     var horizontalInset: CGFloat = 16

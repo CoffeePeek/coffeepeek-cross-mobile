@@ -55,11 +55,10 @@ struct PublicProfileRows: View {
             openCoffee: { model.profile?.openCoffee(slug: $0) },
             openPhoto: { model.openPhoto(id: row.id, index: $0) },
             imageLoader: model.loadImage,
-            openMenu: canModerate ? { model.profile?.blockOrUnblock() } : nil,
-            report: canModerate ? { model.profile?.reportCheckIn(id: row.id) } : nil,
             ratingDescription: ratingDescription(row),
             onLike: { model.profile?.toggleCheckInLike(id: row.id) },
-            likeEnabled: !model.state.checkIns.pendingLikeIds.contains(row.id)).padding(.horizontal, -16)
+            likeEnabled: !model.state.checkIns.pendingLikeIds.contains(row.id),
+            menuControllerFactory: { model.profile?.makeCheckInMenu(id: row.id) }).padding(.horizontal, -16)
     }
 
     private func ratingDescription(_ row: IosOwnProfileCheckIn) -> String? {

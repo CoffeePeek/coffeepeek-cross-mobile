@@ -11,6 +11,7 @@ data class CommunityCardPresentation(
     val openLabel: String,
     val menuLabel: String,
     val horizontalInset: Double,
+    val cancelLabel: String = "",
 )
 
 data class CommunityCardHeader(val name: String, val avatar: String?, val dateLabel: String, val openAuthorLabel: String)

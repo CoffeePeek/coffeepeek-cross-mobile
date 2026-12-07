@@ -7,7 +7,6 @@ struct OwnProfileCheckIns: View {
     var body: some View {
         OwnProfileCheckInsContent(state: model.state, strings: model.strings, profile: model.profile,
             retry: model.profile.retryCheckIns, more: model.profile.moreCheckIns,
-            clearDate: model.clearSelectedDay,
             openPhoto: { model.openPhoto(id: $0, index: $1) }, openEntry: model.profile.openCheckIn)
     }
 }
@@ -18,19 +17,14 @@ private struct OwnProfileCheckInsContent: View {
     var profile: IosOwnProfile? = nil
     var retry: () -> Void = {}
     var more: () -> Void = {}
-    var clearDate: () -> Void = {}
     var openPhoto: (String, Int) -> Void = { _, _ in }
     var openEntry: (String) -> Void = { _ in }
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 16) {
             if let date = state.selectedDate {
-                HStack {
-                    Text(date).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
-                    Spacer()
-                    Button(strings["profile_check_ins_clear_date"], action: clearDate).frame(minHeight: 44)
-                }
-                .padding(.horizontal, 16)
+                Text(date).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                    .padding(.horizontal, 16)
             }
             feedback.padding(.horizontal, 16)
             ForEach(state.checkIns, id: \.id) { checkIn in

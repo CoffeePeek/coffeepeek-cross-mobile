@@ -58,10 +58,14 @@ internal actual fun CoffeePeekNativeMenu(
 
 private fun coffeePeekActionMenu(
     actions: List<CoffeePeekMenuAction>, images: List<UIImage?>, latest: () -> List<CoffeePeekMenuAction>,
-): UIMenu = UIMenu.menuWithTitle("", null, null, 0uL, actions.mapIndexed { index, action ->
+): UIMenu = UIMenu.menuWithTitle("", null, null, 0uL, coffeePeekMenuElements(actions, images, latest))
+
+internal fun coffeePeekMenuElements(
+    actions: List<CoffeePeekMenuAction>, images: List<UIImage?>, latest: () -> List<CoffeePeekMenuAction>,
+): List<platform.UIKit.UIMenuElement> = actions.mapIndexed { index, action ->
     UIAction.actionWithTitle(action.label, images[index], index.toString()) {
         latest().getOrNull(index)?.takeIf { it.label == action.label }?.onClick?.invoke()
     }.apply {
         if (action.destructive) attributes = UIMenuElementAttributesDestructive
     }
-})
+}

@@ -65,7 +65,7 @@ struct CoffeePeekCheckInCard: View {
     }
 
     private var menu: some View {
-        CoffeePeekCheckInMenu(items: data.menu, label: data.menuLabel, perform: perform)
+        CoffeePeekCheckInMenu(items: data.menu, label: data.menuLabel, cancelLabel: data.cancelLabel, perform: perform)
     }
 
     @ViewBuilder private var heading: some View {
@@ -220,6 +220,7 @@ private func coffeePeekRejectedCardPreview() -> CoffeePeekCheckInCardData {
 struct CoffeePeekCheckInMenu: View {
     let items: [CoffeePeekCheckInMenuItem]
     let label: String
+    var cancelLabel = ""
     let perform: (String) -> Void
     var body: some View {
         Menu {

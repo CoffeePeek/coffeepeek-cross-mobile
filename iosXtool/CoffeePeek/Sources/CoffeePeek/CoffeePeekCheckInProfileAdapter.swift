@@ -18,6 +18,7 @@ struct OwnProfileCheckInCard: View {
     var onLike: (() -> Void)?
     var likeEnabled = true
     var showsOwnerMenu = false
+    var menuControllerFactory: (() -> UIViewController?)?
     @State private var menuController: UIViewController?
 
     var body: some View {
@@ -26,15 +27,16 @@ struct OwnProfileCheckInCard: View {
     }
 
     private var ownerMenu: AnyView? {
-        guard showsOwnerMenu else { return nil }
+        guard showsOwnerMenu || menuControllerFactory != nil else { return nil }
         if let menuController {
             return AnyView(OwnProfileEmbedded(controller: menuController, drawsBackground: false).frame(width: 48, height: 48))
         }
         return AnyView(Button {
-            menuController = profile?.makeCheckInMenu(key: checkIn.id)
+            menuController = menuControllerFactory?() ?? profile?.makeCheckInMenu(key: checkIn.id)
         } label: {
             Image(systemName: "ellipsis").frame(width: 48, height: 48)
-        }.buttonStyle(.plain).accessibilityLabel(strings["profile_check_in_actions"]))
+        }.buttonStyle(.plain).accessibilityLabel(strings["profile_check_in_actions"])
+            .onAppear { menuController = menuControllerFactory?() ?? profile?.makeCheckInMenu(key: checkIn.id) })
     }
 
     private var loadImage: CoffeePeekCardImageLoader {
@@ -77,6 +79,11 @@ struct OwnProfileCheckInCard: View {
         data.bag = brew.cover?.trimmingCharacters(in: .whitespacesAndNewlines)
         if data.bag?.isEmpty == true { data.bag = nil }
         if data.bean.isEmpty, data.bag != nil { data.bean = strings["profile_shelf_bag"] }
+        data.title = ""
+        if (1...5).contains(Int(brew.taste)) {
+            data.rating = Double(brew.taste)
+            data.ratingLabel = strings.count("profile_check_in_taste", Int(brew.taste))
+        }
         data.recipe = profileCardRecipe(brew, strings: strings)
         data.separator = strings["profile_check_in_separator"]
     }
@@ -112,9 +119,8 @@ private func profileCardRecipe(_ brew: IosOwnProfileBrew, strings: OwnProfileStr
         let label = strings[key]
         values.append(label == key ? method : label)
     }
-    if let dose = brew.dose { values.append(String(format: strings["profile_check_in_dose"], dose)) }
+    if let dose = brew.dose.flatMap({ Double($0) }) { values.append(String(format: strings["profile_check_in_dose"], String(dose))) }
     if brew.seconds >= 0 { values.append(strings.count("profile_check_in_seconds", Int(brew.seconds))) }
-    if brew.taste >= 0 { values.append(strings.count("profile_check_in_taste", Int(brew.taste))) }
     return values.joined(separator: strings["profile_check_in_separator"])
 }
 

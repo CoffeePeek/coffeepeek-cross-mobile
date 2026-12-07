@@ -91,6 +91,13 @@ class IosPublicProfile internal constructor(
         if (target.isBlockedByViewer) authorActions.requestUnblock(author) else authorActions.requestBlock(author)
     }
 
+    fun makeCheckInMenu(id: String): UIViewController? {
+        val state = visible() ?: return null
+        if (!profile.isCurrent() || state.checkIns.none { it.checkIn.id == id }) return null
+        fun allowed() = profile.isCurrent() && visible()?.visibilityRevision == state.visibilityRevision
+        return profileCheckInMenuController(id, ::allowed) { if (allowed()) profile.retryCheckIns() }
+    }
+
     fun reportCheckIn(id: String) {
         val state = visible() ?: return
         if (state.signedIn && !state.own && state.checkIns.any { it.checkIn.id == id })

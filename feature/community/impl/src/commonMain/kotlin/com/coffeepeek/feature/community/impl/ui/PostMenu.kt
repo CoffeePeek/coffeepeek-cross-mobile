@@ -2,8 +2,7 @@ package com.coffeepeek.feature.community.impl.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
-import com.coffeepeek.core.designsystem.component.CoffeePeekActionMenu
+import androidx.compose.runtime.*
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.component.CoffeePeekMenuAction
 import com.coffeepeek.core.designsystem.component.CoffeePeekMenuIcon
@@ -20,8 +19,10 @@ internal fun PostMenu(actions: PostCardActions, enabled: Boolean, hiding: Boolea
     if (actions.onShare == null && actions.onBlock == null && actions.onEdit == null && actions.onHide == null && actions.onReport == null && actions.onDelete == null) return
     val label = stringResource(Res.string.community_actions)
     val items = postMenuItems(actions, hiding)
-    CoffeePeekActionMenu(items, enabled = enabled) { open ->
-        CoffeePeekPlainIconButton(onClick = open, enabled = enabled) { CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, label, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+    com.coffeepeek.core.designsystem.component.CoffeePeekActionMenu(items, enabled = enabled) { open ->
+        CoffeePeekPlainIconButton(onClick = open, enabled = enabled) {
+            CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, label, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

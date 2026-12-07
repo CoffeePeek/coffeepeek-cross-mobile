@@ -12,6 +12,7 @@ import com.coffeepeek.feature.authorblocking.api.AuthorVisibility
 import com.coffeepeek.feature.community.api.CommunityAccount
 import com.coffeepeek.feature.community.domain.model.CommunityFailure
 import com.coffeepeek.feature.community.domain.model.CommunityPost
+import com.coffeepeek.feature.community.domain.model.PostVisibility
 import com.coffeepeek.feature.community.domain.model.HelpfulVote
 import com.coffeepeek.feature.community.domain.model.FailureKind
 import com.coffeepeek.feature.community.domain.repository.CommunityRepository
@@ -63,11 +64,29 @@ internal class PostViewModel(
         accountKey = key
         updateState { PostState(isLoggedIn = key != null) }
         load()
-        if (key != null) profileJob = viewModelScope.launch {
+        profileJob = null
+        loadOwnAuthor(key)
+    }
+
+    private fun loadOwnAuthor(key: String?) {
+        if (key == null || !isCurrent(key) || profileJob?.isActive == true) return
+        val epoch = generation
+        updateState { copy(isLoadingAuthor = true, authorLookupFailed = false) }
+        val request = viewModelScope.launch(start = CoroutineStart.LAZY) {
             val result = account.ownAuthorSlug()
             currentCoroutineContext().ensureActive()
-            if (isCurrent(key)) result.onSuccess { slug -> updateState { copy(ownAuthorSlug = slug?.takeIf(String::isNotBlank)) } }
+            if (!isCurrent(key) || generation != epoch) return@launch
+            val slug = result.getOrNull()?.takeIf(String::isNotBlank)
+            updateState { copy(ownAuthorSlug = slug, isLoadingAuthor = false, authorLookupFailed = slug == null) }
         }
+        profileJob = request
+        request.start()
+    }
+
+    private fun reloadPost() {
+        if (currentState.isMutating || currentState.editing != null) return
+        load()
+        if (currentState.ownAuthorSlug == null) loadOwnAuthor(accountKey)
     }
 
     private fun isCurrent(key: String?) =
@@ -100,9 +119,10 @@ internal class PostViewModel(
             PostAction.RequestDelete -> requestDelete()
             is PostAction.CancelDelete -> cancelDelete(action.token)
             is PostAction.ConfirmDelete -> confirmDelete(action.token)
-            PostAction.Reload -> if (!currentState.isMutating && currentState.editing == null) load()
-            PostAction.Retry -> if (currentState.error == PostError.Failed && !currentState.isMutating) load()
+            PostAction.Reload -> reloadPost()
+            PostAction.Retry -> if (currentState.error == PostError.Failed || currentState.authorLookupFailed) reloadPost()
             PostAction.ToggleHelpful -> toggleHelpful()
+            PostAction.ToggleVisibility -> toggleVisibility()
             PostAction.OpenReport -> openReport()
             is PostAction.ReportText -> if (!currentState.isReporting) {
                 updateState { copy(reportText = action.text.take(MAX_REPORT_LENGTH), reportIssue = null, reportFailed = false, reportFailure = null) }
@@ -112,6 +132,35 @@ internal class PostViewModel(
                 updateState { copy(isReportOpen = false, reportText = "", reportIssue = null, reportFailed = false, reportFailure = null) }
             }
             else -> Unit
+        }
+    }
+
+    private fun toggleVisibility() {
+        val current = currentState
+        val post = current.post ?: return
+        val key = accountKey ?: return
+        if (!isCurrent(key) || !current.isOwn || current.isMutating || current.editing != null || current.isReportOpen) return
+        val epoch = generation
+        val next = if (post.visibility == PostVisibility.Public)
+            PostVisibility.Private else PostVisibility.Public
+        loadJob?.cancel()
+        updateState { copy(isChangingVisibility = true, isLoading = false) }
+        mutationJob = viewModelScope.launch {
+            val result = repository.setVisibility(post.id, next)
+            currentCoroutineContext().ensureActive()
+            if (isCurrent(key) && generation == epoch && currentState.post?.id == post.id) finishVisibility(result, key)
+        }
+    }
+
+    private suspend fun finishVisibility(result: Result<CommunityPost>, key: String) {
+        result.onSuccess { updated ->
+            saved.acknowledge(saved.posts.value.filter { it.accountKey == key && it.id == updated.id })
+            updateState { copy(post = updated, isChangingVisibility = false) }
+            saved.updated(key)
+            sendEvent(PostEvent.Message(ActionMessage(MessageKind.EditSaved)))
+        }.onFailure { error ->
+            updateState { copy(isChangingVisibility = false) }
+            sendEvent(PostEvent.Message(ActionMessage(MessageKind.VisibilityFailed, (error as? CommunityFailure)?.serverMessage)))
         }
     }
 
