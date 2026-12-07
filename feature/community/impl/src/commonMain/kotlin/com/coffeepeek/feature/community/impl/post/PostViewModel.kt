@@ -64,11 +64,29 @@ internal class PostViewModel(
         accountKey = key
         updateState { PostState(isLoggedIn = key != null) }
         load()
-        if (key != null) profileJob = viewModelScope.launch {
+        profileJob = null
+        loadOwnAuthor(key)
+    }
+
+    private fun loadOwnAuthor(key: String?) {
+        if (key == null || !isCurrent(key) || profileJob?.isActive == true) return
+        val epoch = generation
+        updateState { copy(isLoadingAuthor = true, authorLookupFailed = false) }
+        val request = viewModelScope.launch(start = CoroutineStart.LAZY) {
             val result = account.ownAuthorSlug()
             currentCoroutineContext().ensureActive()
-            if (isCurrent(key)) result.onSuccess { slug -> updateState { copy(ownAuthorSlug = slug?.takeIf(String::isNotBlank)) } }
+            if (!isCurrent(key) || generation != epoch) return@launch
+            val slug = result.getOrNull()?.takeIf(String::isNotBlank)
+            updateState { copy(ownAuthorSlug = slug, isLoadingAuthor = false, authorLookupFailed = slug == null) }
         }
+        profileJob = request
+        request.start()
+    }
+
+    private fun reloadPost() {
+        if (currentState.isMutating || currentState.editing != null) return
+        load()
+        if (currentState.ownAuthorSlug == null) loadOwnAuthor(accountKey)
     }
 
     private fun isCurrent(key: String?) =
@@ -101,8 +119,8 @@ internal class PostViewModel(
             PostAction.RequestDelete -> requestDelete()
             is PostAction.CancelDelete -> cancelDelete(action.token)
             is PostAction.ConfirmDelete -> confirmDelete(action.token)
-            PostAction.Reload -> if (!currentState.isMutating && currentState.editing == null) load()
-            PostAction.Retry -> if (currentState.error == PostError.Failed && !currentState.isMutating) load()
+            PostAction.Reload -> reloadPost()
+            PostAction.Retry -> if (currentState.error == PostError.Failed || currentState.authorLookupFailed) reloadPost()
             PostAction.ToggleHelpful -> toggleHelpful()
             PostAction.ToggleVisibility -> toggleVisibility()
             PostAction.OpenReport -> openReport()

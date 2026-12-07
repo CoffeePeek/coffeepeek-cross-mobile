@@ -19,22 +19,11 @@ internal fun PostMenu(actions: PostCardActions, enabled: Boolean, hiding: Boolea
     if (actions.onShare == null && actions.onBlock == null && actions.onEdit == null && actions.onHide == null && actions.onReport == null && actions.onDelete == null) return
     val label = stringResource(Res.string.community_actions)
     val items = postMenuItems(actions, hiding)
-    var open by remember { mutableStateOf(false) }
-    CoffeePeekPlainIconButton(onClick = { open = true }, enabled = enabled) {
-        CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, label, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    com.coffeepeek.core.designsystem.component.CoffeePeekActionMenu(items, enabled = enabled) { open ->
+        CoffeePeekPlainIconButton(onClick = open, enabled = enabled) {
+            CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, label, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
-    if (open) PostMenuSheet(items, enabled, { open = false }, select = { action -> open = false; action() })
-}
-
-@Composable
-internal fun PostMenuSheet(items: List<CoffeePeekMenuAction>, enabled: Boolean, dismiss: () -> Unit,
-    message: String = "", select: (() -> Unit) -> Unit = { it() }) {
-    com.coffeepeek.core.designsystem.component.CoffeePeekActionSheet(
-        stringResource(Res.string.community_actions), message,
-        items.map { item -> com.coffeepeek.core.designsystem.component.CoffeePeekDialogAction(
-            item.label, { select(item.onClick) }, enabled = enabled, destructive = item.destructive) },
-        dismiss, stringResource(Res.string.community_cancel),
-    )
 }
 
 @Composable

@@ -35,7 +35,8 @@ struct OwnProfileCheckInCard: View {
             menuController = menuControllerFactory?() ?? profile?.makeCheckInMenu(key: checkIn.id)
         } label: {
             Image(systemName: "ellipsis").frame(width: 48, height: 48)
-        }.buttonStyle(.plain).accessibilityLabel(strings["profile_check_in_actions"]))
+        }.buttonStyle(.plain).accessibilityLabel(strings["profile_check_in_actions"])
+            .onAppear { menuController = menuControllerFactory?() ?? profile?.makeCheckInMenu(key: checkIn.id) })
     }
 
     private var loadImage: CoffeePeekCardImageLoader {

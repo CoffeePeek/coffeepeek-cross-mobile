@@ -222,21 +222,18 @@ struct CoffeePeekCheckInMenu: View {
     let label: String
     var cancelLabel = ""
     let perform: (String) -> Void
-    @State private var open = false
     var body: some View {
-        Button { open = true } label: {
-            Image(systemName: "ellipsis").frame(width: 44, height: 44)
-                .foregroundStyle(CoffeePeekNativeStyle.secondary)
-        }
-        .accessibilityLabel(label)
-        .confirmationDialog(label, isPresented: $open, titleVisibility: .visible) {
+        Menu {
             ForEach(items) { item in
                 Button(role: item.destructive ? .destructive : nil) { perform(item.id) } label: {
                     Label(item.label, systemImage: coffeePeekCheckInMenuSymbol(item.id))
                 }.disabled(!item.enabled)
             }
-            Button(cancelLabel, role: .cancel) { }
+        } label: {
+            Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                .foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
+        .accessibilityLabel(label)
     }
 
 }

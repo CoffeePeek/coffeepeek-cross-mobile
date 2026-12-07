@@ -17,6 +17,8 @@ internal data class PostState(
     val isLoading: Boolean = false,
     val error: PostError? = null,
     val ownAuthorSlug: String? = null,
+    val isLoadingAuthor: Boolean = false,
+    val authorLookupFailed: Boolean = false,
     val isVoting: Boolean = false,
     val isChangingVisibility: Boolean = false,
     val isReportOpen: Boolean = false,

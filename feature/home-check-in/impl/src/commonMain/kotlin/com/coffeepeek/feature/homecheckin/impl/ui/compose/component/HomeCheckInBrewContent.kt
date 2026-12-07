@@ -1,6 +1,11 @@
 package com.coffeepeek.feature.homecheckin.impl.ui.compose.component
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.component.CoffeePeekTimelineFooter
+import com.coffeepeek.feature.homecheckin.impl.ui.data.detailDrinkName
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.coffeepeek.core.designsystem.component.CoffeePeekPostBrewContent
@@ -17,12 +22,15 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun HomeCheckInBrewContent(entry: HomePreparation, methodLabel: String?,
     image: @Composable (String, String, Modifier, Boolean) -> Unit) {
     val bag = entry.shelfBagPhoto?.let { it.thumbnailUrl?.takeIf(String::isNotBlank) ?: it.url.takeIf(String::isNotBlank) }
-    CoffeePeekPostBrewContent(
-        name = entry.beanName?.takeIf(String::isNotBlank) ?: stringResource(Res.string.home_check_in_title_fallback).takeIf { bag != null }, roaster = entry.roasterName,
-        details = homeBrewDetails(entry, methodLabel), separator = stringResource(Res.string.home_check_in_recipe_separator), rating = entry.tasteScore,
-        ratingDescription = entry.tasteScore?.let { stringResource(Res.string.home_check_in_rating_description, it) },
-        bag = bag?.let { url -> { image(url, "", Modifier.coffeePeekPostShelfBagCardImage(), true) } },
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CoffeePeekPostBrewContent(
+            name = entry.beanName?.takeIf(String::isNotBlank) ?: stringResource(Res.string.home_check_in_title_fallback).takeIf { bag != null }, roaster = entry.roasterName,
+            details = homeBrewDetails(entry, methodLabel), separator = stringResource(Res.string.home_check_in_recipe_separator), rating = entry.tasteScore,
+            ratingDescription = entry.tasteScore?.let { stringResource(Res.string.home_check_in_rating_description, it) },
+            bag = bag?.let { url -> { image(url, "", Modifier.coffeePeekPostShelfBagCardImage(), true) } },
+        )
+        CoffeePeekTimelineFooter(null, false, "", entry.detailDrinkName())
+    }
 }
 
 @Composable

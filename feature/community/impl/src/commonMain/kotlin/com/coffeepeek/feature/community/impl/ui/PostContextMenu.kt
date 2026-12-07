@@ -3,10 +3,7 @@ package com.coffeepeek.feature.community.impl.ui
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.coffeepeek.core.designsystem.component.*
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
@@ -18,56 +15,36 @@ import com.coffeepeek.feature.community.impl.resources.*
 import com.coffeepeek.feature.community.impl.timeline.MessageKind
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-/** Profile menus resolve the canonical post permissions only after an explicit tap. */
+/** Keeps the existing anchored menu; the post and viewer permissions load on the first tap. */
 @Composable
 internal fun PostContextMenu(id: String, host: CommunityHost, blocks: AuthorBlockActions,
     onEditHome: (String) -> Unit, onSignIn: () -> Unit, onChanged: () -> Unit, initiallyOpen: Boolean, createModel: () -> PostViewModel) {
-    var open by remember(id) { mutableStateOf(initiallyOpen) }
-    CoffeePeekPlainIconButton({ open = true }) {
-        CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, stringResource(Res.string.community_actions),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    val store = remember(id) { ViewModelStore() }
+    var model by remember(id) { mutableStateOf<PostViewModel?>(null) }
+    DisposableEffect(store) { onDispose { store.clear() } }
+    val request = {
+        val current = model
+        if (current == null) model = createModel().also { store.put("profile-post-menu:$id", it) }
+        else current.onAction(PostAction.Reload)
     }
-    if (open) PostContextOwner(id, createModel) { model ->
-        PostContextSession(model, host, blocks, onEditHome, onSignIn, onChanged) { open = false }
-    }
+    PostContextSession(model, host, blocks, onEditHome, onSignIn, onChanged, request)
 }
 
 @Composable
-private fun PostContextOwner(id: String, createModel: () -> PostViewModel, content: @Composable (PostViewModel) -> Unit) {
-    val owner = remember(id) { object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() } }
-    DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
-    CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-        content(viewModel(key = "history-post-menu:$id", initializer = { createModel() }))
+private fun PostContextSession(vm: PostViewModel?, host: CommunityHost, blocks: AuthorBlockActions,
+    onEditHome: (String) -> Unit, onSignIn: () -> Unit, onChanged: () -> Unit, request: () -> Unit) {
+    val state = vm?.state?.collectAsStateWithLifecycle()?.value ?: PostState(isLoading = true)
+    var feedback by remember(vm) { mutableStateOf<String?>(null) }
+    if (vm != null) {
+        ObservePostContextEvents(vm, { feedback = it }, onSignIn, onChanged) {}
+        PostScreenSheets(state, vm::onAction)
     }
-}
-
-@Composable
-private fun PostContextSession(vm: PostViewModel, host: CommunityHost, blocks: AuthorBlockActions,
-    onEditHome: (String) -> Unit, onSignIn: () -> Unit, onChanged: () -> Unit, dismiss: () -> Unit) {
-    val state by vm.state.collectAsStateWithLifecycle()
-    var feedback by remember { mutableStateOf<String?>(null) }
-    var selecting by remember { mutableStateOf(true) }
-    var secondaryOpened by remember { mutableStateOf(false) }
-    val secondary = state.editing != null || state.showDeleteConfirmation || state.isDeleting || state.isReportOpen
-    LaunchedEffect(secondary) {
-        if (secondary) secondaryOpened = true
-        else if (secondaryOpened) {
-            selecting = true
-            secondaryOpened = false
-        }
-    }
-    ObservePostContextEvents(vm, { feedback = it }, onSignIn, onChanged, dismiss)
-    PostScreenSheets(state, vm::onAction)
-    val actions = postContextActions(state, vm::onAction, host, blocks, onEditHome, dismiss)
-    if (selecting && !secondary && feedback == null) {
-        PostContextSelector(state, actions, dismiss, { vm.onAction(PostAction.Reload) }) { action ->
-            selecting = false
-            action()
-        }
-    }
+    val send: (PostAction) -> Unit = { vm?.onAction(it) }
+    val actions = postContextActions(state, send, host, blocks, onEditHome) {}
+    PostContextControl(state, actions, request) { send(PostAction.Reload) }
     feedback?.let { message ->
         CoffeePeekActionDialog(stringResource(Res.string.community_error_title), message, emptyList(),
-            stringResource(Res.string.community_close)) { feedback = null; selecting = true }
+            stringResource(Res.string.community_close)) { feedback = null }
     }
 }
 
@@ -120,23 +97,22 @@ private fun postContextActions(state: PostState, send: (PostAction) -> Unit, hos
 }
 
 @Composable
-private fun PostContextSelector(state: PostState, actions: PostCardActions?, dismiss: () -> Unit, retry: () -> Unit, select: (() -> Unit) -> Unit = { it() }) {
-    if (actions != null) {
-        PostMenuSheet(postMenuItems(actions, state.isChangingVisibility), !state.isMutating, dismiss, select = select)
-        return
+private fun PostContextControl(state: PostState, actions: PostCardActions?, request: () -> Unit, retry: () -> Unit) {
+    val loading = state.isLoading || state.isLoadingAuthor || state.isLoggedIn == null
+    val items = if (loading) null else actions?.let { postMenuItems(it, state.isChangingVisibility) }
+        ?: listOf(CoffeePeekMenuAction(stringResource(Res.string.community_retry), CoffeePeekIcons.Retry, onClick = retry))
+    val label = stringResource(Res.string.community_actions)
+    CoffeePeekDeferredActionMenu(items,
+        CoffeePeekMenuAction(stringResource(Res.string.community_loading), null, onClick = {}),
+        request, enabled = !state.isMutating) { open ->
+        CoffeePeekPlainIconButton(open, enabled = !state.isMutating) {
+            CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, label, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
-    val items = listOf(CoffeePeekDialogAction(stringResource(Res.string.community_retry), retry, enabled = !state.isLoading))
-    val message = when {
-        state.isLoading || state.isLoggedIn == null -> stringResource(Res.string.community_loading)
-        actions == null -> stringResource(Res.string.community_post_unavailable_body)
-        else -> ""
-    }
-    CoffeePeekActionSheet(stringResource(Res.string.community_actions), message, items,
-        dismiss, stringResource(Res.string.community_cancel))
 }
 
 @Composable private fun PostContextPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    PostContextSelector(PostState(isLoggedIn = true, post = previewPost()),
+    PostContextControl(PostState(isLoggedIn = true, post = previewPost()),
         PostCardActions(null, null, null, null, {}, onEdit = {}, onDelete = {}, onShare = {}), {}, {})
 }
 @Preview @Composable private fun PostContextLightPreview() = PostContextPreview(false)

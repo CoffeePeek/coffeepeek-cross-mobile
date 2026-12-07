@@ -11,7 +11,7 @@ and the Home detail destination. iOS feed/profile already share
 Keep the bag's protected snapshot separate from gallery photos. A pending thumbnail
 must use the snapshot original, while an absent bag stays absent.
 
-Feed and own/public profile menus share canonical post actions and action-sheet presentation.
+Feed and own/public profile menus share canonical post actions and anchored dropdown presentation.
 Hiding retains the existing ownership, account lifetime and concurrent-write guards,
 and invalidates feed/profile reads after success. No production data is used by tests.
 Remove the visible date-clear button in both clients; selecting the same day again
@@ -48,3 +48,32 @@ on Windows because `fcntl` is unavailable; the retained receipt records that fai
 Its POSIX runner and
 macOS checks cannot be treated as passed on Windows; equivalent Windows Gradle
 commands retain their logs separately. The IDE checkout identity remains unverified.
+
+
+## Release 2.3.1 review follow-up
+
+Base: `7e3ecde46d2fcabdd8b4792cd6a9b583d50ddd1a`, branch
+`codex/migration-2-3-1-checkin-review`, verified 2026-12-07.
+
+PR #476 findings addressed:
+
+- A failed own-author lookup is tracked and retried with the post. Loading requests
+  are deduplicated and responses from an earlier account generation are ignored.
+- The Android Home detail retains the saved/custom drink name through the same
+  footer primitive used in the feed and the same display-name rule as native details.
+
+The owner requested restoration of the previous dropdown menu. Android feed uses
+`CoffeePeekActionMenu` again; native cards use SwiftUI `Menu`. Profile menus retain
+canonical permissions and use the same anchored/native dropdown style. Their native
+placeholder uses an uncached deferred menu, so mounting a row does not read a post;
+opening the menu starts the request. Deferred callbacks complete once on replacement
+or disposal. No bottom action sheet is used for check-in action selection.
+
+Android/iOS share marketing version 2.3.1. The built Android metadata reports
+`2.3.1-debug`. Selected JVM suites passed: community 156, Home presentation 108,
+design system 88 (352 cases, zero failures/errors/skips); release version contracts:
+5 passed. Android assembly, packaged DEX checks, affected lint, function body limits
+and design-system iOS ARM64 KLIB compilation passed. The first compile failure
+(an incorrect retry icon name) and the successful corrected run are retained locally.
+Additional Native compilation and final build evidence remain in local harness logs.
+Full Xcode/SwiftUI linking and manual device visuals remain separate unverified gates.

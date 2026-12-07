@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.homecheckin.impl.ui.compose
 
 import com.coffeepeek.feature.homecheckin.impl.ui.NativeHomeDetailResources
+import com.coffeepeek.feature.homecheckin.impl.ui.data.detailDrinkName
 import com.coffeepeek.feature.homecheckin.api.*
 import com.coffeepeek.feature.homecheckin.domain.model.*
 import com.coffeepeek.feature.homecheckin.impl.resources.*
@@ -30,7 +31,7 @@ private suspend fun NativeHomeDetailResources.nativeHomeDetailCard(entry: HomePr
         date(entry.preparedOn, entry.preparedAtUtc), entry.text.orEmpty(),
         entry.beanName?.takeIf(String::isNotBlank) ?: text(Res.string.home_check_in_title_fallback),
         entry.roasterName, entry.shelfBagPhoto?.let { it.thumbnailUrl?.takeIf(String::isNotBlank) ?: it.url }, nativeHomeRecipe(entry, method),
-        entry.customDrinkName?.takeIf(String::isNotBlank) ?: entry.drinkName,
+        entry.detailDrinkName(),
         entry.visibilityLabelResource()?.let { text(it) },
         if (entry.moderation == HomePreparationModeration.Rejected) entry.rejectionReason?.takeIf(String::isNotBlank)
             ?: text(Res.string.home_check_in_rejection_fallback) else null,
