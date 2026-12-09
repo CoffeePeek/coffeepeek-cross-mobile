@@ -80,6 +80,9 @@ class IosShelfModuleTest {
             single { client }
             single<SessionReader> { unreadSessions() }
             single<BrewMethodCatalog> { BrewMethodCatalog { error("Resolving the graph must not read brew methods") } }
+            single<com.coffeepeek.feature.roaster.api.PublicRoasterCatalog> {
+                com.coffeepeek.feature.roaster.api.PublicRoasterCatalog { error("Resolving the graph must not load roasters") }
+            }
         }, coffeeModule(), homeCheckInModule(apiBaseUrl = "https://fixture.invalid"),
             checkInHistoryModule(apiBaseUrl = "https://fixture.invalid"),
             shopCheckInModule(AppShopCheckInDateFormatter()) { error("Shelf must not access shop drafts") },
