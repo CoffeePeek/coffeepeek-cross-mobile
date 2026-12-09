@@ -168,7 +168,7 @@ private struct ShopDetailOverlaysModifier: ViewModifier {
         let photo = model.state.photo
         content
             .onAppear(perform: model.observe)
-            .fullScreenCover(item: model.editorBinding) { item in
+            .fullScreenCover(item: model.editorBinding, onDismiss: model.source.editorDismissed) { item in
                 ShopDetailEditorContent(editor: item.editor).interactiveDismissDisabled(true)
             }
             .coffeePeekPhotoViewer(photo?.viewer, languageTag: photo?.languageTag ?? "ru") {

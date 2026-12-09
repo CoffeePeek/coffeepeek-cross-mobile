@@ -35,7 +35,7 @@ struct DiscoveryMapControls: View {
             selection
         }
         .padding(.top, headerHeight)
-        .padding(.bottom, 4)
+        .padding(.bottom, CGFloat(state.bottomClearance) + 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -127,7 +127,10 @@ private struct DiscoveryMapCarousel: View {
     @State private var page = 0
     @State private var initialized = false
     @State private var recentering = false
+    @State private var cardHeight: CGFloat = 0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var minimumHeight: CGFloat { dynamicTypeSize.isAccessibilitySize ? 200 : 120 }
 
     var body: some View {
         TabView(selection: $page) {
@@ -135,15 +138,24 @@ private struct DiscoveryMapCarousel: View {
                 let shop = shops[index % shops.count]
                 DiscoveryShopCard(shop: shop, picker: false, compact: true, labels: labels, actions: actions,
                     action: shop.id == selectedId ? "map-open" : "map-select")
-                    .padding(.horizontal, 20)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured in
+                        let rounded = ceil(measured)
+                        if rounded > cardHeight { cardHeight = rounded }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 4)
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .tag(index)
             }
         }
-        .tabViewStyle(.page(indexDisplayMode: .never)).frame(height: dynamicTypeSize.isAccessibilitySize ? 240 : 104)
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .frame(height: max(minimumHeight, cardHeight + 8))
+        .onChange(of: dynamicTypeSize) { _, _ in cardHeight = 0 }
         .task(id: shops.map(\.id)) {
             initialized = false
             recentering = false
+            cardHeight = 0
             guard !shops.isEmpty else { return }
             page = (shops.count > 1 ? shops.count : 0) + (shops.firstIndex { $0.id == selectedId } ?? 0)
             await Task.yield()

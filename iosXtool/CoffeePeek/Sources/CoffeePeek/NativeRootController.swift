@@ -161,7 +161,8 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
                 return child
             }
             if navigation.viewControllers != controllers {
-                let animated = stack.index == state.selected && navigation.view.window != nil && !UIAccessibility.isReduceMotionEnabled
+                let modalCovering = presentedViewController != nil || tabs.presentedViewController != nil || navigation.presentedViewController != nil
+                let animated = stack.index == state.selected && navigation.view.window != nil && !modalCovering && !UIAccessibility.isReduceMotionEnabled
                 navigation.setViewControllers(controllers, animated: animated)
             }
         }
@@ -171,12 +172,26 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
         finishWhenShown(navigations[selected], command: command, generation: generation)
     }
     private func finishWhenShown(_ navigation: UINavigationController, command: Int64, generation: Int64) {
-        navigation.view.isUserInteractionEnabled = false
         guard let coordinator = navigation.transitionCoordinator else {
-            if !nativeTransitionInFlight { finish(command: command, generation: generation) }
+            if nativeTransitionNavigation === navigation || nativeTransitionNavigation?.transitionCoordinator == nil {
+                nativeTransitionNavigation = nil
+            }
+            finish(command: command, generation: generation)
             return
         }
-        coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.finish(command: command, generation: generation) }
+        navigation.view.isUserInteractionEnabled = false
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            guard let self else { return }
+            self.finish(command: command, generation: generation)
+            DispatchQueue.main.async { [weak self, weak navigation] in
+                guard let self, let navigation, self.nativeTransitionNavigation === navigation,
+                      navigation.transitionCoordinator == nil else { return }
+                self.nativeTransitionNavigation = nil
+                self.renderNavigation()
+                self.syncTabBar()
+                self.modals.flush()
+            }
+        }
     }
     private func finish(command: Int64, generation: Int64) {
         guard transition?.command == command, transition?.generation == generation else { return }
@@ -262,9 +277,20 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
     }
     func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) {
         guard navigations.contains(where: { $0 === navigationController }) else { return }
-        if animated { nativeTransitionNavigation = navigationController }
+        if animated, let coordinator = navigationController.transitionCoordinator {
+            nativeTransitionNavigation = navigationController
+            if coordinator.isInteractive { source.setInteracting(generation: state.generation, active: true) }
+            if !applying {
+                coordinator.animate(alongsideTransition: nil) { [weak self, weak navigationController] context in
+                    guard let self, let navigationController, context.isCancelled else { return }
+                    if self.nativeTransitionNavigation === navigationController { self.nativeTransitionNavigation = nil }
+                    self.source.setInteracting(generation: self.state.generation, active: false)
+                    self.renderNavigation()
+                    self.syncTabBar()
+                }
+            }
+        }
         navigationController.setNavigationBarHidden((viewController as? CoffeePeekRouteController)?.route.nativeNavigationBar != true, animated: animated)
-        if navigationController.transitionCoordinator?.isInteractive == true { source.setInteracting(generation: state.generation, active: true) }
     }
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
         guard navigations.contains(where: { $0 === navigationController }) else { return }
@@ -272,7 +298,8 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
         navigationController.interactivePopGestureRecognizer?.delegate = self
         navigationController.interactivePopGestureRecognizer?.isEnabled = navigationController.viewControllers.count > 1
         guard !applying else { return }
-        if let transition, tabs.selectedViewController === navigationController {
+        if let transition, tabs.selectedViewController === navigationController ||
+            (tabs.selectedViewController as? UINavigationController)?.transitionCoordinator == nil {
             finish(command: transition.command, generation: transition.generation)
         } else if transition == nil, let route = (viewController as? CoffeePeekRouteController)?.route {
             source.didPop(generation: route.generation, tab: Int32(navigationController.view.tag), topKey: route.key)

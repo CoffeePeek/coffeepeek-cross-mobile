@@ -43,7 +43,7 @@ struct DiscoveryShopCard: View {
             }.buttonStyle(.plain)
             if !picker && action == "open" { favorite }
         }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: picker ? 28 : 20))
-            .overlay { if !picker { RoundedRectangle(cornerRadius: 20).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) } }
+            .overlay { if !picker { RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) } }
     }
 
     @ViewBuilder private var pickerDetails: some View {

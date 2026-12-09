@@ -32,6 +32,7 @@ class IosShopDetailOverlays internal constructor(private val scope: CoroutineSco
     private val overlay = correlationId("shop-detail")
     private var closed = false
     private var routeRevision = 0
+    private var pendingAfterEditorDismiss: (() -> Unit)? = null
     fun current() = mutable.value
     fun observe(receive: (IosShopDetailOverlayState) -> Unit) = IosShopCheckInObservation(scope.launch { mutable.collect(receive) })
     private fun active() = !closed && isCurrent()
@@ -51,6 +52,7 @@ class IosShopDetailOverlays internal constructor(private val scope: CoroutineSco
 
     internal fun editor(shop: ShopDetailContext) {
         if (!active() || mutable.value.editor != null || mutable.value.photo != null) return
+        pendingAfterEditorDismiss = null
         var editor: IosShopCheckInEditor? = null
         val callbacks = ShopCheckInNativeCallbacks({ editor?.let(::dismissEditor) },
             { finishEditor(editor) { Navigator.popThenNavigate(Navigator.Screen.CreateCheckIn) } },
@@ -62,8 +64,14 @@ class IosShopDetailOverlays internal constructor(private val scope: CoroutineSco
     }
     private fun finishEditor(editor: IosShopCheckInEditor?, then: () -> Unit) {
         if (!active() || editor == null || mutable.value.editor !== editor) return
+        pendingAfterEditorDismiss = then
         dismissEditor(editor)
-        then()
+    }
+    /** Runs post-check-in navigation only after SwiftUI/UIKit finishes dismissing the full-screen editor. */
+    fun editorDismissed() {
+        val next = pendingAfterEditorDismiss ?: return
+        pendingAfterEditorDismiss = null
+        if (active() && mutable.value.editor == null) next()
     }
     fun dismissEditor(editor: IosShopCheckInEditor) {
         if (mutable.value.editor !== editor) return
@@ -100,6 +108,7 @@ class IosShopDetailOverlays internal constructor(private val scope: CoroutineSco
     internal fun close() {
         if (closed) return
         closed = true
+        pendingAfterEditorDismiss = null
         mutable.value.photo?.close()
         mutable.value.editor?.revoke()
         update(IosShopDetailOverlayState())

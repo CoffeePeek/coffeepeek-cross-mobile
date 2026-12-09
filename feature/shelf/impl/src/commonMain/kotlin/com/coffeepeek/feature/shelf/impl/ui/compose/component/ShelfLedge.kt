@@ -25,9 +25,9 @@ import com.coffeepeek.core.designsystem.modifier.coffeePeekLiquidGlass
 import dev.chrisbanes.haze.HazeState
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-internal val ShelfLedgeHeight = 18.dp
-internal val ShelfLedgeOverlap = 8.dp
-private val ShelfLedgeShape = RoundedCornerShape(ShelfLedgeHeight / 2)
+internal val ShelfLedgeHeight = 26.dp
+internal val ShelfLedgeOverlap = 10.dp
+private val ShelfLedgeShape = RoundedCornerShape(10.dp)
 
 /** A glass rail in front of the bags, retaining the shelf's existing drag geometry. */
 @Composable
@@ -39,8 +39,8 @@ internal fun ShelfLedge(modifier: Modifier = Modifier, hazeState: HazeState? = L
 }
 
 private fun Modifier.shelfGlassFasteners(color: Color): Modifier = drawWithCache {
-    val radius = 3.dp.toPx()
-    val inset = 12.dp.toPx()
+    val radius = 3.5.dp.toPx()
+    val inset = 14.dp.toPx()
     onDrawWithContent {
         drawContent()
         drawShelfFastener(Offset(inset, size.height / 2), radius, color)
