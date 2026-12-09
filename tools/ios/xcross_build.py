@@ -107,7 +107,7 @@ def validate_bundle(app, info):
         if not (app / required).exists():
             raise ValueError(f"Missing app resource: {required}")
     if any("onnxruntime" in file.name.lower() for file in (app / "Frameworks").rglob("*")):
-        raise ValueError("Scanner-disabled build unexpectedly contains ONNX Runtime")
+        raise ValueError("Vision-only build unexpectedly contains ONNX Runtime")
 
 
 def build_environment(config):
@@ -119,6 +119,7 @@ def build_environment(config):
 
 @contextmanager
 def scannerless_linkage_package(root):
+    # Historical name: remove ONNX repair linkage; Vision uses Kotlin platform frameworks.
     # Xcode's Kotlin plugin expects the checked-in generated manifest verbatim.
     manifest = root / "iosApp/KotlinMultiplatformLinkedPackage/Package.swift"
     original = manifest.read_bytes()
@@ -147,7 +148,8 @@ def record_build(root, app, settings):
     status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True)
     with (app / "Runner").open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    identity = dict(revision=revision, dirty=bool(status), configuration="Debug", scanner=False,
+    identity = dict(revision=revision, dirty=bool(status), configuration="Debug", scanner=True,
+                    scanner_engine="apple-vision", scanner_repair=False,
                     bundle_id=settings["PRODUCT_BUNDLE_IDENTIFIER"], app_name=settings["PRODUCT_NAME"],
                     version=settings["MARKETING_VERSION"], build=settings["CURRENT_PROJECT_VERSION"],
                     executable_sha256=digest, signed=False, device_verified=False)
@@ -183,7 +185,7 @@ def main():
     finalize_bundle(ROOT, app, settings)
     record_build(ROOT, app, settings)
     archive = package_unsigned(app, settings)
-    print(f"Unsigned Debug app (scanner disabled): {app}")
+    print(f"Unsigned Debug app (Apple Vision; generative repair disabled): {app}")
     print(f"Unsigned IPA: {archive}")
 
 

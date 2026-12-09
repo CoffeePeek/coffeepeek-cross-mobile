@@ -77,6 +77,7 @@ final class ShelfNativeModel: ObservableObject {
         case .purpose(let value): screen.purpose(value: value)
         case .date(let value): screen.date(value: value)
         case .save(let later): screen.save(later: later)
+        case .corner(let index, let x, let y): screen.moveCorner(index: Int32(index), x: Float(x), y: Float(y))
         }
     }
     isolated deinit { observation?.cancel() }
@@ -136,6 +137,17 @@ struct ShelfNativeStrings {
                    "ShelfFull": "shelf_full", "BeanUnavailable": "bean_unavailable"][issue ?? ""] ?? "generic"
         return self["shelf_error_\(key)"]
     }
+    func scanIssue(_ value: String) -> String {
+        let key = ["OutOfMemory": "shelf_scan_failed_memory", "ModelMissing": "shelf_scan_failed_model",
+                   "ModelDownload": "shelf_scanner_download_failed", "UnreadablePhoto": "shelf_scan_failed_photo",
+                   "InvalidFrame": "shelf_crop_invalid"][value] ?? "shelf_scan_failed"
+        return self[key]
+    }
+    func addMessage(_ value: String) -> String {
+        if value == "PhotoUnreadable" { return self["shelf_scan_failed_photo"] }
+        if value.hasPrefix("Scan:") { return scanIssue(String(value.dropFirst(5))) }
+        return issue(value)
+    }
     func reason(_ value: String) -> String {
         let key = ["EdgesNotFound": "edges", "NotWholeBag": "whole", "TooFar": "far", "OutOfFrame": "frame",
                    "ObjectsOnBag": "objects", "BagCovered": "covered", "Tilted": "tilted", "MoveCloser": "closer", "Glare": "glare"][value] ?? "edges"
@@ -187,6 +199,7 @@ struct ShelfNativeStatus: View {
 
 enum ShelfNativeAddIntent {
     case command(String), query(String), coffee(String), roaster(String), weight(Int?), grind(String?), purpose(String?), date(String?), save(Bool)
+    case corner(Int, Double, Double)
 }
 
 func shelfNativePreviewItem(id: String = "preview") -> IosShelfItem {

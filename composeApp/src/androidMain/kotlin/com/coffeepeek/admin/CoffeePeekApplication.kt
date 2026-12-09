@@ -9,6 +9,7 @@ import com.coffeepeek.admin.config.AppConfig
 import com.coffeepeek.admin.di.initPlatformKoin
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.session.SessionReader
+import com.coffeepeek.feature.shelf.api.ShelfScannerPreparation
 import org.maplibre.android.MapLibre
 import io.kamel.core.config.KamelConfig
 import kotlinx.coroutines.CancellationException
@@ -16,6 +17,7 @@ import org.koin.core.Koin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.koin.core.context.GlobalContext
 
@@ -45,6 +47,7 @@ class CoffeePeekApplication : Application() {
         val sessions = koin.get<SessionReader>()
         startRealtime(koin, sessions)
         warmRuntimeCaches(koin, sessions)
+        warmupScope.launch { koin.get<ShelfScannerPreparation>().prepare() }
     }
 
     private fun startRealtime(koin: Koin, sessions: SessionReader) {
@@ -70,6 +73,7 @@ class CoffeePeekApplication : Application() {
     }
 
     override fun onTerminate() {
+        warmupScope.cancel()
         sessionRealtimeManager?.close()
         sessionRealtimeManager = null
         _context = null

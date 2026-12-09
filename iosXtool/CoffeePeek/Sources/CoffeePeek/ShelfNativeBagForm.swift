@@ -5,40 +5,101 @@ struct ShelfNativeBagForm: View {
     let add: IosShelfAddState
     let strings: ShelfNativeStrings
     let card: UIImage?
+    let original: UIImage?
     let send: (ShelfNativeAddIntent) -> Void
+    @State private var showOriginal = false
     @State private var dateShown = false
     @State private var roasted = Date()
+    @State private var notice: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 16) {
-                if let image = card {
-                    Image(uiImage: image).resizable().scaledToFit().frame(width: 110, height: 150).accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(strings["shelf_form_ready"]).font(.headline)
-                    Button(strings["shelf_retake_camera"]) { send(.command("camera")) }
-                }
-            }
-            if !add.hints.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(strings["shelf_form_hint"]).font(.headline)
-                    ForEach(add.hints, id: \.self) { Text(strings.reason($0)) }
-                }.padding(12).background(CoffeePeekNativeStyle.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-            }
+            resultPreview
+            labelSuggestions
             coffeeField
-            TextField(strings["shelf_form_roaster"], text: Binding(get: { add.roaster }, set: { send(.roaster($0)) }))
-                .textFieldStyle(.roundedBorder).accessibilityLabel(strings["shelf_form_roaster"])
+            roasterField
             weights
             traits
             roastDate
-            if add.saving { CoffeePeekNativeLoader(label: strings["shelf_form_save"], size: 24) }
-            Button(strings["shelf_form_save"]) { send(.save(false)) }
-                .buttonStyle(.borderedProminent).foregroundStyle(.black).frame(maxWidth: .infinity)
-            Button(strings["shelf_form_later"]) { send(.save(true)) }.frame(maxWidth: .infinity)
+            CoffeePeekNativeActionButton(title: strings["shelf_form_save"], busy: add.saving,
+                enabled: !repairBusy) { send(.save(false)) }
+            Button(strings["shelf_form_later"]) { send(.save(true)) }.frame(maxWidth: .infinity).disabled(repairBusy)
+        }
+        .overlay(alignment: .top) {
+            if let notice { Text(notice).font(.footnote).padding(12)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).allowsHitTesting(false) }
+        }
+        .task {
+            if !add.hints.isEmpty {
+                notice = add.hints.map { strings.reason($0) }.joined(separator: " · ")
+                try? await Task.sleep(for: .seconds(4))
+                notice = nil
+            }
         }
         .disabled(add.saving)
         .task(id: add.landing) { if add.landing { send(.command("landed")) } }
+    }
+
+    private var repairBusy: Bool { add.repair == "Downloading" || add.repair == "Checking" || add.repair == "NeedsDownload" }
+
+    private var resultPreview: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(strings["shelf_form_ready"]).font(.headline)
+            HStack(spacing: 8) {
+                if let image = showOriginal ? original : card {
+                    Image(uiImage: image).resizable().scaledToFit().frame(maxWidth: .infinity).frame(height: 300)
+                        .overlay(alignment: .bottomTrailing) {
+                            reviewIcon("camera", label: "shelf_retake_camera") { send(.command("camera")) }.padding(8)
+                        }
+                }
+                VStack(spacing: 12) {
+                    reviewIcon("square.on.square", label: showOriginal ? "shelf_preview_result" : "shelf_preview_original") {
+                        showOriginal.toggle()
+                    }
+                    reviewIcon("crop.rotate", label: "shelf_crop_edit") { send(.command("editBounds")) }
+
+                }
+            }
+            Text(strings[showOriginal ? "shelf_preview_original" : "shelf_preview_result"])
+                .font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            if showOriginal && add.scanMode != "Original" {
+                Button(strings["shelf_use_original"]) { send(.command("useOriginal")) }
+            }
+        }.onChange(of: add.repaired) { _, _ in showOriginal = false }
+    }
+
+    private func reviewIcon(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).frame(width: 48, height: 48)
+                .background(.ultraThinMaterial, in: Circle())
+        }.buttonStyle(.plain).accessibilityLabel(strings[label]).disabled(repairBusy)
+    }
+
+    private var roasterField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField(strings["shelf_form_roaster_hint"], text: Binding(get: { add.roaster }, set: { send(.roaster($0)) }))
+                .textFieldStyle(.roundedBorder).autocorrectionDisabled()
+            if add.roasterSearching { CoffeePeekNativeLoader(label: strings["shelf_form_roaster"], size: 24) }
+            if add.roasterSearchFailed { Text(strings["shelf_form_coffee_failed"]).font(.footnote) }
+            if !add.roasterOptions.isEmpty {
+                ScrollView {
+                    LazyVStack(alignment: .leading) {
+                        ForEach(add.roasterOptions, id: \.self) { name in
+                            Button { send(.command("chooseRoaster:" + name)) } label: {
+                                Text(name).font(.headline).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).padding(8)
+                            }.buttonStyle(.plain).background(CoffeePeekNativeStyle.surfaceVariant, in: RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                }.frame(height: min(CGFloat(add.roasterOptions.count) * 52, 200))
+            }
+        }
+    }
+
+    private var labelSuggestions: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if add.readingLabel { CoffeePeekNativeLoader(label: strings["shelf_label_reading"], size: 24, showsLabel: true) }
+
+        }
     }
 
     private var coffeeField: some View {
@@ -52,13 +113,20 @@ struct ShelfNativeBagForm: View {
             }
             if add.searching { CoffeePeekNativeLoader(label: strings["shelf_form_coffee"], size: 24) }
             if add.searchFailed { Text(strings["shelf_form_coffee_failed"]).font(.footnote).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+            if !add.options.isEmpty {
+                ScrollView { LazyVStack(alignment: .leading) {
             ForEach(add.options, id: \.slug) { option in
                 Button { send(.coffee(option.slug)) } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(option.title).font(.headline)
                         Text(option.roaster).font(.subheadline).foregroundStyle(CoffeePeekNativeStyle.secondary)
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
-                }.buttonStyle(.plain)
+                }.buttonStyle(.plain).background(CoffeePeekNativeStyle.surfaceVariant, in: RoundedRectangle(cornerRadius: 12))
+            }
+                    if add.moreCoffees {
+                        Button(strings["shelf_coffee_more"]) { send(.command("moreCoffees")) }.disabled(add.searching)
+                    }
+                } }.frame(height: min(CGFloat(add.options.count) * 72, 240))
             }
         }
     }
@@ -127,8 +195,11 @@ private func shelfFormPreview() -> some View {
     let state = IosShelfAddState(step: "Form", scanner: "Ready", downloadBytes: 0, downloadDone: 0,
         downloadTotal: 0, frame: [], stages: [], failure: nil, query: "Santa Rosa", roaster: "Coffee Roaster",
         grams: KotlinInt(int: 250), grind: "Beans", purpose: "Filter", roastedOn: nil, today: "2026-11-18",
-        searching: false, searchFailed: false, options: [], saving: false, duplicate: false, landing: false, hints: [], message: nil, catalogMatch: true)
-    return ScrollView { ShelfNativeBagForm(add: state, strings: ShelfNativeStrings("ru"), card: nil, send: { _ in }).padding() }
+        searching: false, searchFailed: false, options: [], saving: false, duplicate: false, landing: false, hints: [], message: nil, catalogMatch: true,
+        cropFrame: [], cropValid: true, scanMode: "Automatic", repaired: false, canUndoRepair: false, canRepair: true,
+        repair: nil, repairBytes: 0, repairDone: 0, repairTotal: 0, confirmDiscard: false, moreCoffees: false, roasterOptions: [], roasterSearching: false, roasterSearchFailed: false,
+        readingLabel: false, labelFailed: false, labelName: nil, labelRoaster: nil, labelWeight: nil, labelGrind: nil, labelPurpose: nil)
+    return ScrollView { ShelfNativeBagForm(add: state, strings: ShelfNativeStrings("ru"), card: nil, original: nil, send: { _ in }).padding() }
         .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
 }
 #Preview("Add bag form light") { shelfFormPreview().preferredColorScheme(.light) }

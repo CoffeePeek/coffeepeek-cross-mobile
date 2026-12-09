@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.shelf.impl.ui.compose.component
 
+import androidx.compose.animation.core.*
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -30,7 +32,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.coffeePeekReduceMotion
 import com.coffeepeek.feature.shelf.domain.model.BagScanFrame
 
-/** Found-object reveal: draw the pouch once, then bring in its two fold lines. */
+/** Found-object reveal: draw the pouch and folds, then move the dashes while processing. */
 @Composable
 internal fun ShelfFrameReveal(frame: BagScanFrame, modifier: Modifier = Modifier, dim: Float = 0.45f) {
     val reducedMotion = coffeePeekReduceMotion()
@@ -39,11 +41,20 @@ internal fun ShelfFrameReveal(frame: BagScanFrame, modifier: Modifier = Modifier
         if (reducedMotion) progress.snapTo(1f)
         else progress.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
     }
-    ShelfFrameRevealContent(frame, progress.value, modifier, dim)
+    val phase = if (reducedMotion) 0f else movingFrameDashes()
+    ShelfFrameRevealContent(frame, progress.value, modifier, dim, phase)
 }
 
 @Composable
-private fun ShelfFrameRevealContent(frame: BagScanFrame, progress: Float, modifier: Modifier = Modifier, dim: Float = 0.45f) {
+private fun movingFrameDashes(): Float {
+    val transition = rememberInfiniteTransition(label = "shelf-frame-processing")
+    val phase by transition.animateFloat(0f, 24f,
+        infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Restart), label = "dash-phase")
+    return phase
+}
+
+@Composable
+private fun ShelfFrameRevealContent(frame: BagScanFrame, progress: Float, modifier: Modifier = Modifier, dim: Float = 0.45f, phase: Float = 0f) {
     val color = MaterialTheme.colorScheme.primary
     Canvas(modifier.fillMaxSize().clearAndSetSemantics { }) {
         val contour = frame.scanContour(size) ?: return@Canvas
@@ -54,7 +65,7 @@ private fun ShelfFrameRevealContent(frame: BagScanFrame, progress: Float, modifi
         }
         drawPath(outside, Color.Black.copy(alpha = dim * progress))
         val stroke = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(14.dp.toPx(), 10.dp.toPx())))
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(14.dp.toPx(), 10.dp.toPx()), phase.dp.toPx()))
         val outlineProgress = (progress / 0.75f).coerceIn(0f, 1f)
         drawPath(contour.outline.revealed(outlineProgress), color, style = stroke)
         val foldsProgress = ((progress - 0.75f) / 0.25f).coerceIn(0f, 1f)

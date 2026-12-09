@@ -28,6 +28,7 @@ class IosShelfNativeCamera internal constructor(scope: CoroutineScope, private v
     fun observe(receive: (IosShelfCameraState) -> Unit) = IosShelfObservation(listOf(scope.launch {
         snapshotFlow { current() }.collect { receive(it) }
     }))
+    fun lowLight(): Boolean = !closed && camera.lowLight()
     fun torch() { if (!closed && allowed()) camera.setTorch(!camera.torch) }
     fun focus(x: Float, y: Float) { if (!closed && allowed()) camera.focusAt(x, y) }
     fun allow() { if (!closed && allowed()) camera.requestAccess() }

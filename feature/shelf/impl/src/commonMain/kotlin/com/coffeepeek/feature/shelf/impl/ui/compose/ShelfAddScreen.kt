@@ -10,6 +10,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -69,7 +73,7 @@ internal fun ShelfAddScreen(
             ShelfAddStep.Camera -> CoffeePeekFullScreenDialog(
                 onDismiss = { viewModel.onAction(ShelfAddAction.CloseCamera) },
                 darkSystemBarIcons = false,
-            ) { ShelfCameraStep(camera, openGallery, viewModel::onAction, Modifier) }
+            ) { ShelfCameraStep(camera, openGallery, viewModel::onAction, state.message, Modifier) }
             else -> ShelfAddScreenContent(state, viewModel::onAction, openGallery, step = step)
         }
     }
@@ -79,7 +83,7 @@ private val ShelfAddStep.screen: ShelfAddStep get() = if (this == ShelfAddStep.R
 
 /** Holds the camera session while the camera is shown; system back returns to where the camera was opened from. */
 @Composable
-private fun ShelfCameraStep(camera: ShelfCamera, onGallery: () -> Unit, onAction: (ShelfAddAction) -> Unit, modifier: Modifier) {
+private fun ShelfCameraStep(camera: ShelfCamera, onGallery: () -> Unit, onAction: (ShelfAddAction) -> Unit, message: ShelfAddMessage?, modifier: Modifier) {
     val session = camera.rememberSession()
     val scope = rememberCoroutineScope()
     var capturing by remember { mutableStateOf(false) }
@@ -92,7 +96,7 @@ private fun ShelfCameraStep(camera: ShelfCamera, onGallery: () -> Unit, onAction
                     capturing = true
                     frozen = session.snapshot()
                     scope.launch {
-                        val photo = session.capture()
+                        val photo = shelfCameraCapture(session)
                         // On success the frozen frame and the spinner stay while this screen fades out into the scan.
                         if (photo != null) onAction(ShelfAddAction.PhotoPicked(photo))
                         else {
@@ -107,8 +111,27 @@ private fun ShelfCameraStep(camera: ShelfCamera, onGallery: () -> Unit, onAction
             onClose = { onAction(ShelfAddAction.CloseCamera) },
         )
     }
-    ShelfCameraContent(session.status, session.torchAvailable, session.torch, session.focus, capturing, frozen, { session.Viewfinder(it) },
-        actions, modifier)
+    Box(modifier) {
+        ShelfCameraContent(session.status, session.torchAvailable, session.torch, session.focus, capturing, frozen, { session.Viewfinder(it) },
+            actions, requiresSettings = session.requiresSettings)
+        ShelfLowLightHint(session, Modifier.align(Alignment.TopCenter).padding(top = 160.dp))
+        ShelfCameraMessage(message, onAction, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 128.dp))
+    }
+}
+
+private suspend fun shelfCameraCapture(session: com.coffeepeek.feature.shelf.api.ShelfCameraSession): ShelfPhoto? = try {
+    session.capture()
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (_: Exception) {
+    null
+}
+
+@Composable
+private fun ShelfCameraMessage(message: ShelfAddMessage?, onAction: (ShelfAddAction) -> Unit, modifier: Modifier) {
+    val host = remember { SnackbarHostState() }
+    ShelfAddMessageEffect(message, host, onAction)
+    SnackbarHost(host, modifier)
 }
 
 @Composable
@@ -117,58 +140,57 @@ internal fun ShelfAddScreenContent(
     /** The step this content shows; while a screen fades out it keeps its own step. */
     step: ShelfAddStep = state.step,
 ) {
+    BackHandler { onAction(if (state.step == ShelfAddStep.Crop) ShelfAddAction.CancelBounds else ShelfAddAction.Close) }
     val snackbar = remember { SnackbarHostState() }
     ShelfAddMessageEffect(state.message, snackbar, onAction)
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    var photoBounds by remember { mutableStateOf<Rect?>(null) }
-    var cardBounds by remember { mutableStateOf<Rect?>(null) }
-    Box(modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
+    ShelfAdviceEffect(state, snackbar)
+    Box(modifier.fillMaxSize()) {
         CoffeePeekScaffold(Modifier.fillMaxSize(), snackbarHost = { SnackbarHost(snackbar) }, topBar = {
             CoffeePeekTopBar(stringResource(Res.string.shelf_add_title), stringResource(Res.string.shelf_add_close),
-                onBack = { onAction(ShelfAddAction.Close) })
+                onBack = { onAction(if (state.step == ShelfAddStep.Crop) ShelfAddAction.CancelBounds else ShelfAddAction.Close) })
         }) { padding ->
-            ShelfAddStepBody(state, step, onAction, onGallery, Modifier.padding(padding), { photoBounds = it }, { cardBounds = it })
+            ShelfAddStepBody(state, step, onAction, onGallery, Modifier.padding(padding))
         }
-        // Above the top bar too: the card flies off the screen and drops back in from beyond its edge.
-        ShelfFlyingCard(state, step, photoBounds?.translate(-origin), cardBounds?.translate(-origin), onAction)
+        LaunchedEffect(step, state.cardLanding) {
+            if (step == ShelfAddStep.Form && state.cardLanding) onAction(ShelfAddAction.CardLanded)
+        }
     }
-    if (state.confirmDuplicate) CoffeePeekActionDialog(stringResource(Res.string.shelf_duplicate_title),
-        stringResource(Res.string.shelf_duplicate_message),
-        listOf(CoffeePeekDialogAction(stringResource(Res.string.shelf_duplicate_confirm), { onAction(ShelfAddAction.ConfirmDuplicate) })),
-        stringResource(Res.string.shelf_cancel)) { onAction(ShelfAddAction.CancelDuplicate) }
+    ShelfAddDialogs(state, onAction)
 }
 
 @Composable
 private fun ShelfAddStepBody(
     state: ShelfAddState, step: ShelfAddStep, onAction: (ShelfAddAction) -> Unit, onGallery: () -> Unit, modifier: Modifier,
-    onPhotoBounds: (Rect) -> Unit, onCardBounds: (Rect) -> Unit,
 ) {
     val openCamera = { onAction(ShelfAddAction.OpenCamera) }
     val photo = state.photo
     when {
         step == ShelfAddStep.Intro || photo == null -> ShelfScanIntro(openCamera, onGallery, modifier,
-            enabled = state.scanner != ShelfScannerStatus.Disabled)
+            enabled = true)
         step == ShelfAddStep.Preparing -> ShelfScanPreparation(photo.bytes, state.scanner,
-            { onAction(ShelfAddAction.DownloadScanner) }, openCamera, onGallery, modifier)
+            { onAction(ShelfAddAction.DownloadScanner) }, openCamera, onGallery, modifier,
+            onBounds = { onAction(ShelfAddAction.EditBounds) }, onOriginal = { onAction(ShelfAddAction.UseOriginal) })
         step == ShelfAddStep.Scanning || step == ShelfAddStep.Revealing -> ShelfScanProgress(photo.bytes, state.stagesDone,
-            state.liveFrame ?: state.result?.frame, revealing = step == ShelfAddStep.Revealing, onPhotoBounds, modifier)
+            state.liveFrame ?: state.result?.frame, revealing = step == ShelfAddStep.Revealing, {}, modifier, card = state.result?.card?.bytes,
+            onRevealed = { onAction(ShelfAddAction.RevealFinished) }, stages = state.scanStages,
+            onCancelRepair = if (state.scanOptions.repair) { { onAction(ShelfAddAction.CancelRepair) } } else null)
         step == ShelfAddStep.Retake -> ShelfScanRetake(photo.bytes, state.result?.frame, state.stageOutcomes(), state.failure,
-            openCamera, onGallery, modifier)
-        else -> ShelfBagFormContent(state, onAction, openCamera, modifier, onCardBounds)
+            openCamera, onGallery, modifier, onBounds = { onAction(ShelfAddAction.EditBounds) },
+            onOriginal = { onAction(ShelfAddAction.UseOriginal) })
+        step == ShelfAddStep.Crop -> ShelfCropEditor(photo.bytes, state.cropFrame, state.cropValid,
+            { index, x, y -> onAction(ShelfAddAction.MoveCorner(index, x, y)) },
+            { onAction(ShelfAddAction.ApplyBounds) }, { onAction(ShelfAddAction.CancelBounds) }, modifier)
+        else -> ShelfBagFormContent(state, onAction, openCamera, modifier)
     }
 }
 
-/** The accepted card on its way from the photo, off the top of the screen and down into its place in the form. */
 @Composable
-private fun ShelfFlyingCard(state: ShelfAddState, step: ShelfAddStep, photo: Rect?, slot: Rect?, onAction: (ShelfAddAction) -> Unit) {
-    val result = state.result ?: return
-    val card = result.card ?: return
-    val aspect = result.cardWidth.toFloat() / result.cardHeight.coerceAtLeast(1)
-    when {
-        step == ShelfAddStep.Revealing && photo != null ->
-            ShelfCardPeel(card.bytes, aspect, state.liveFrame ?: result.frame, photo, { onAction(ShelfAddAction.RevealFinished) })
-        step == ShelfAddStep.Form && state.cardLanding && slot != null ->
-            ShelfCardLanding(card.bytes, slot, { onAction(ShelfAddAction.CardLanded) })
+private fun ShelfAdviceEffect(state: ShelfAddState, snackbar: SnackbarHostState) {
+    val messages = mutableListOf<String>()
+    for (hint in state.hints) messages.add(hint.text())
+    val advice = messages.joinToString(" · ")
+    LaunchedEffect(state.result, state.step) {
+        if (state.step == ShelfAddStep.Form && advice.isNotBlank()) snackbar.showSnackbar(advice)
     }
 }
 
@@ -177,6 +199,7 @@ private fun ShelfAddMessageEffect(message: ShelfAddMessage?, snackbar: SnackbarH
     val text = when (message) {
         null -> null
         ShelfAddMessage.PhotoUnreadable -> stringResource(Res.string.shelf_scan_failed_photo)
+        is ShelfAddMessage.ScanFailed -> message.issue.text()
         is ShelfAddMessage.Failed -> message.issue.text()
     }
     val currentAction by rememberUpdatedState(onAction)

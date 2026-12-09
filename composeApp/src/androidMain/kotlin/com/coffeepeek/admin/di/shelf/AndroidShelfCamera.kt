@@ -2,6 +2,13 @@ package com.coffeepeek.admin.di.shelf
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.LocalActivity
+import androidx.core.app.ActivityCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Matrix
@@ -60,9 +67,7 @@ internal object AndroidShelfCamera : ShelfCamera {
         val context = LocalContext.current
         val owner = LocalLifecycleOwner.current
         val session = remember(context) { AndroidShelfCameraSession(context) }
-        val access = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { session.onAccess(it) }
-        session.ask = { access.launch(Manifest.permission.CAMERA) }
-        LaunchedEffect(session) { if (!session.granted) session.requestAccess() }
+        ShelfCameraPermission(session)
         DisposableEffect(session, owner, session.granted) {
             if (session.granted) session.start(owner)
             onDispose { session.stop() }
@@ -71,10 +76,42 @@ internal object AndroidShelfCamera : ShelfCamera {
     }
 }
 
+/** Re-evaluates access when returning from Settings, including revocation while the camera is paused. */
+@Composable
+private fun ShelfCameraPermission(session: AndroidShelfCameraSession) {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    val preferences = remember(context) { context.getSharedPreferences("shelf_camera_permission", Context.MODE_PRIVATE) }
+    val permanent = { preferences.getBoolean("asked", false) && activity != null &&
+        !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA) }
+    val access = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { session.onAccess(it, permanent()) }
+    session.ask = {
+        if (session.requiresSettings) context.openShelfCameraSettings()
+        else {
+            preferences.edit().putBoolean("asked", true).apply()
+            access.launch(Manifest.permission.CAMERA)
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        session.onAccess(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED, permanent())
+    }
+    LaunchedEffect(session) {
+        session.onAccess(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED, permanent())
+        if (!session.granted && !session.requiresSettings) session.requestAccess()
+    }
+}
+
+private fun Context.openShelfCameraSettings() {
+    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
 private class AndroidShelfCameraSession(private val context: Context) : ShelfCameraSession {
     var granted by mutableStateOf(context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
         private set
     var ask: () -> Unit = {}
+    override var requiresSettings by mutableStateOf(false)
+        private set
     override var status by mutableStateOf(ShelfCameraStatus.Starting)
         private set
     override var torchAvailable by mutableStateOf(false)
@@ -96,8 +133,9 @@ private class AndroidShelfCameraSession(private val context: Context) : ShelfCam
     private var bound: List<UseCase> = emptyList()
     private var active = false
 
-    fun onAccess(allowed: Boolean) {
+    fun onAccess(allowed: Boolean, permanent: Boolean) {
         granted = allowed
+        requiresSettings = !allowed && permanent
         if (!allowed) status = ShelfCameraStatus.Denied
     }
 

@@ -93,6 +93,11 @@ internal fun Quad.isPlausible(): Boolean {
 private const val MAX_OPPOSITE_RATIO = 1.8
 private val MAX_CORNER_COS = cos(radians(55.0))
 
+/** A fitted crop cannot claim an object side outside the photographed frame. */
+internal fun Quad.isInside(width: Int, height: Int): Boolean = (0 until 4).all {
+    x(it) >= 0 && y(it) >= 0 && x(it) < width && y(it) < height
+}
+
 /** Corners as the hull extremes along both diagonals. */
 internal fun diagonalQuad(hull: List<Pair<Double, Double>>): Quad = Quad.ordered(hull)
 

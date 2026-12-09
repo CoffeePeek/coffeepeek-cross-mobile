@@ -14,7 +14,7 @@ private const val MAX_GRID = 4
 internal fun rectify(pixels: IntArray, width: Int, height: Int, quad: Quad, outWidth: Int, outHeight: Int): IntArray {
     val homography = Homography(quad, outWidth.toDouble(), outHeight.toDouble())
     val (sourceWidth, sourceHeight) = quad.rectangle()
-    val grid = ceil(max(sourceWidth / outWidth, sourceHeight / outHeight)).toInt().coerceIn(1, MAX_GRID)
+    val grid = ceil(max(sourceWidth / outWidth, sourceHeight / outHeight) - 1e-6).toInt().coerceIn(1, MAX_GRID)
     val samples = (grid * grid).toFloat()
     val sum = FloatArray(3)
     return IntArray(outWidth * outHeight) { index ->

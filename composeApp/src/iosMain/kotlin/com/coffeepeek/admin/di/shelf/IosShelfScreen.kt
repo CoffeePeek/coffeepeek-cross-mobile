@@ -36,6 +36,8 @@ class IosShelfScreen internal constructor(val kind: String, val languageTag: Str
     private var camera: IosShelfNativeCamera? = null
     private var brew: IosNativeHomeFlow? = null
     private var archive: IosShelfArchive? = null
+    private val sourcePhoto = ShelfPhotoCache()
+    private val cardPhoto = ShelfPhotoCache()
     private val picker = ShelfPickerDelegate({ photo -> if (isCurrent()) add?.photo(photo.bytes, photo.fromCamera) },
         { if (isCurrent()) add?.action("photoFailed") })
 
@@ -107,6 +109,7 @@ class IosShelfScreen internal constructor(val kind: String, val languageTag: Str
         archive?.close()
         archive = null
     }
+    fun moveCorner(index: Int, x: Float, y: Float) { if (isCurrent()) add?.moveCorner(index, x, y) }
     fun query(value: String) { if (isCurrent()) add?.query(value) }
     fun coffee(slug: String) { if (isCurrent()) add?.coffee(slug) }
     fun roaster(value: String) { if (isCurrent()) add?.roaster(value) }
@@ -116,7 +119,10 @@ class IosShelfScreen internal constructor(val kind: String, val languageTag: Str
     fun date(value: String?) { if (isCurrent()) add?.date(value) }
     fun save(later: Boolean) { if (isCurrent()) add?.save(later) }
     fun gallery() { if (isCurrent()) presentShelfPicker(picker) }
-    fun photo(card: Boolean): UIImage? = if (isCurrent()) (if (card) add?.cardBytes() else add?.photoBytes())?.toShelfImage() else null
+    fun photo(card: Boolean): UIImage? {
+        if (!isCurrent()) return null
+        return if (card) cardPhoto.image(add?.cardBytes()) else sourcePhoto.image(add?.photoBytes())
+    }
 
     fun loadCover(id: String, receive: (UIImage?) -> Unit): IosShelfObservation = IosShelfObservation(listOf(scope.launch {
         if (!isCurrent()) return@launch
@@ -165,6 +171,8 @@ class IosShelfScreen internal constructor(val kind: String, val languageTag: Str
         releaseBrew()
         stopCamera()
         closeArchive()
+        sourcePhoto.clear()
+        cardPhoto.clear()
         shelf?.close()
         bag?.close()
         add?.close()
@@ -190,3 +198,22 @@ class IosShelfObservation internal constructor(private val jobs: List<Job>) {
 }
 
 private fun ByteArray.toShelfImage(): UIImage? = toShelfData()?.let { UIImage.imageWithData(it) }
+
+/** Corner movement changes state without changing the source JPEG. */
+private class ShelfPhotoCache {
+    private var bytes: ByteArray? = null
+    private var decoded: UIImage? = null
+
+    fun image(value: ByteArray?): UIImage? {
+        if (value !== bytes) {
+            bytes = value
+            decoded = value?.toShelfImage()
+        }
+        return decoded
+    }
+
+    fun clear() {
+        bytes = null
+        decoded = null
+    }
+}

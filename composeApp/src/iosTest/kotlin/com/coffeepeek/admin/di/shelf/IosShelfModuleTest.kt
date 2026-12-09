@@ -18,6 +18,7 @@ import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.coffee.api.CoffeePicker
 import com.coffeepeek.feature.homecheckin.domain.repository.HomePreparationShelfBagReader
 import com.coffeepeek.feature.shelf.api.ShelfEntry
+import com.coffeepeek.feature.shelf.api.ShelfScannerPreparation
 import com.coffeepeek.feature.shelf.domain.repository.BagScanner
 import com.coffeepeek.feature.shelf.domain.repository.ShelfRepository
 import kotlinx.coroutines.flow.Flow
@@ -91,6 +92,7 @@ class IosShelfModuleTest {
     private fun assertShelfGraph(koin: Koin) {
         assertSame(koin.get<ShelfRepository>(), koin.get<ShelfRepository>())
         assertSame(koin.get<BagScanner>(), koin.get<BagScanner>())
+        assertSame(koin.get<ShelfScannerPreparation>(), koin.get<ShelfScannerPreparation>())
         assertSame(koin.get<ShelfEntry>(), koin.get<com.coffeepeek.feature.shelf.impl.IosShelfFeature>().entry)
         assertSame(koin.get<com.coffeepeek.feature.shelf.api.ShelfProfileEntry>(),
             koin.get<com.coffeepeek.feature.shelf.api.ShelfProfileEntry>())

@@ -19,8 +19,10 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.shelf.domain.model.BagScanFrame
 import com.coffeepeek.feature.shelf.domain.model.BagScanStage
+import com.coffeepeek.feature.shelf.impl.resources.shelf_auto_enhance
 import com.coffeepeek.feature.shelf.impl.resources.Res
 import com.coffeepeek.feature.shelf.impl.resources.shelf_scan_title
+import com.coffeepeek.feature.shelf.impl.resources.shelf_repair_cancel
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -31,7 +33,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun ShelfScanProgress(
     photo: ByteArray, stagesDone: Set<BagScanStage>, frame: BagScanFrame?, revealing: Boolean, onPhotoBounds: (Rect) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier, card: ByteArray? = null, onRevealed: () -> Unit = {}, stages: List<BagScanStage> = BagScanStage.entries, onCancelRepair: (() -> Unit)? = null,
 ) {
     // The photo takes its own height (at most the room left), and the stages follow right under it, centred as one group.
     Column(modifier.fillMaxSize().padding(CoffeePeekDimens.spacing4),
@@ -39,10 +41,12 @@ internal fun ShelfScanProgress(
         ShelfPhotoBox(photo, Modifier.fillMaxWidth().weight(1f, fill = false), onBounds = onPhotoBounds) {
             if (frame == null && !revealing) ShelfScanSweep()
             if (frame != null) ShelfFrameReveal(frame)
+            if (revealing && card != null) ShelfScanCardReveal(card, frame, onRevealed)
         }
         Text(stringResource(Res.string.shelf_scan_title), Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-        ShelfScanStagesRunning(stagesDone)
+        ShelfScanStagesRunning(stagesDone, stages = stages)
+        if (onCancelRepair != null) ShelfSecondaryButton(stringResource(Res.string.shelf_repair_cancel), onCancelRepair)
     }
 }
 

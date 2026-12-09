@@ -6,14 +6,6 @@ import com.coffeepeek.feature.shelf.data.scan.geometry.dilate
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** Keeps the largest 4-connected subject region (the bag; stray salient bits elsewhere are dropped). */
-internal fun largestRegion(mask: BooleanArray, width: Int): BooleanArray {
-    val parts = components(mask, width, eightConnected = false)
-    if (parts.count <= 1) return BooleanArray(mask.size)
-    val largest = (1 until parts.count).maxBy { parts.areas[it] }
-    return BooleanArray(mask.size) { parts.labels[it] == largest }
-}
-
 /** The chosen bag front: [quad] in mask pixels (before the inset) and the scorer that judged it. */
 internal class FrontFit(val quad: Quad, val scorer: QuadScorer, val start: String)
 
@@ -21,21 +13,25 @@ internal class FrontFit(val quad: Quad, val scorer: QuadScorer, val start: Strin
  * Several starting quads (hull diagonals, minimum-area box, Hough lines, 4-vertex polygon) are refined
  * by local search; the best score wins. Null when the mask is empty.
  */
-internal fun fitFront(subject: BooleanArray, width: Int, height: Int, gray: Plane): FrontFit? {
+internal fun fitFront(subject: BooleanArray, width: Int, height: Int, gray: Plane, checkCancelled: () -> Unit = {}, color: RgbPlanes? = null): FrontFit? {
     val hull = PackMask(width, height, FloatArray(subject.size) { if (subject[it]) 1f else 0f }).convexHull()
         .map { it.x.toDouble() to it.y.toDouble() }
     if (hull.size < 3) return null
-    val scorer = QuadScorer(subject, width, height, gray)
+    checkCancelled()
+    val scorer = QuadScorer(subject, width, height, gray, checkCancelled, color)
+    checkCancelled()
     val (box, axis) = minAreaBox(hull)
     val starts = buildMap {
         put("hull", diagonalQuad(hull))
         put("box", box)
-        houghQuad(subject, width, height, gray, axis)?.let { put("hough", it) }
+        houghQuads(subject, width, height, gray, axis, color).forEachIndexed { index, quad -> put("hough$index", quad) }
         fourVertexPolygon(hull)?.let { put("poly", it) }
     }
+    checkCancelled()
     val (name, best) = starts.mapValues { scorer.refine(it.value.scaled(scorer.scale)) }.maxBy { it.value.second }
     if (best.second == Double.NEGATIVE_INFINITY) return null
-    return FrontFit(best.first.scaled(1 / scorer.scale), scorer, name)
+    val fitted = color?.let { refineBottomBoundary(best.first, scorer, it) } ?: best.first
+    return FrontFit(fitted.scaled(1 / scorer.scale), scorer, name)
 }
 
 /** Projective map from the upright [width] x [height] rectangle onto [quad] (TL, TR, BR, BL). */

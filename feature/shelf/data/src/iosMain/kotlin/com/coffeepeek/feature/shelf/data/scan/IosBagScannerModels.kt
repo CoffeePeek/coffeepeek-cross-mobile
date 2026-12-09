@@ -12,6 +12,8 @@ import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readAvailable
 import kotlinx.cinterop.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import platform.CoreCrypto.*
 import platform.Foundation.*
 import platform.posix.fclose
@@ -22,54 +24,52 @@ import platform.posix.fwrite
 /** One model file, pinned by its size and SHA-256 (lowercase hex), and the HTTPS address a missing copy is fetched from. */
 class IosBagScannerModel(val fileName: String, val sizeBytes: Long, val sha256: String, val url: String)
 
-/** Paths of the model files for one scan; [inpainter] is null while MI-GAN is not downloaded yet. */
-internal class IosScanModelFiles(val segmenter: String, val inpainter: String?)
-
-/** Model files in [directory], excluded from backups; a file counts only after its checksum matched once. */
+/** Each capability checks its own pinned file; a same-size corrupt cache is not Ready. */
 internal class IosBagScannerModels(
     private val directory: String,
     private val segmenter: IosBagScannerModel,
     private val inpainter: IosBagScannerModel,
     private val client: HttpClient,
 ) {
-    fun missingBytes(): Long = listOf(segmenter, inpainter).filterNot(::isReady).sumOf { it.sizeBytes }
+    fun missingBytes(repair: Boolean = false): Long = selected(repair).let { if (isReady(it)) 0 else it.sizeBytes }
 
-    fun files() = IosScanModelFiles(
-        path(segmenter).takeIf { isReady(segmenter) } ?: throw BagScanFailure(BagScanIssue.ModelMissing),
-        path(inpainter).takeIf { isReady(inpainter) },
-    )
+    fun model(repair: Boolean): String = selected(repair).let {
+        path(it).takeIf { _ -> isReady(it) } ?: throw BagScanFailure(BagScanIssue.ModelMissing)
+    }
 
-    @OptIn(ExperimentalForeignApi::class)
-    suspend fun prepare(onProgress: (Long, Long) -> Unit) {
-        val missing = listOf(segmenter, inpainter).filterNot(::isReady)
-        val total = missing.sumOf { it.sizeBytes }
-        var done = 0L
-        if (missing.isNotEmpty()) createExcludedFromBackup(directory)
-        for (model in missing) {
-            val partial = "${path(model)}.part"
-            val before = done
-            client.download(model.url, partial) { written -> onProgress(before + written, total) }
-            if (fileSize(partial) != model.sizeBytes || sha256(partial) != model.sha256) {
-                NSFileManager.defaultManager.removeItemAtPath(partial, null)
-                throw BagScanFailure(BagScanIssue.ModelDownload)
-            }
-            replace(partial, path(model))
-            done += model.sizeBytes
+    suspend fun prepare(repair: Boolean = false, onProgress: (Long, Long) -> Unit) {
+        val model = selected(repair)
+        if (isReady(model)) return
+        createExcludedFromBackup(directory)
+        val partial = "${path(model)}.part"
+        if (!matches(partial, model)) fetch(model, partial, onProgress)
+        currentCoroutineContext().ensureActive()
+        replace(partial, path(model))
+        onProgress(model.sizeBytes, model.sizeBytes)
+    }
+
+    private suspend fun fetch(model: IosBagScannerModel, partial: String, progress: (Long, Long) -> Unit) {
+        if (fileSize(partial) >= model.sizeBytes) remove(partial)
+        client.download(model.url, partial) { progress(it, model.sizeBytes) }
+        currentCoroutineContext().ensureActive()
+        if (!matches(partial, model)) {
+            remove(partial)
+            throw BagScanFailure(BagScanIssue.ModelDownload)
         }
     }
 
+    private fun selected(repair: Boolean) = if (repair) inpainter else segmenter
     private fun path(model: IosBagScannerModel) = "$directory/${model.fileName}"
-    private fun isReady(model: IosBagScannerModel) = fileSize(path(model)) == model.sizeBytes
+    private fun isReady(model: IosBagScannerModel) = matches(path(model), model)
+    private fun matches(path: String, model: IosBagScannerModel) = fileSize(path) == model.sizeBytes && sha256(path) == model.sha256
 }
 
-/** Downloads [url] into [target]; an interrupted download resumes with a Range request. */
+/** A stale Range offset gets one fresh download, while a complete verified .part needs no network. */
 private suspend fun HttpClient.download(url: String, target: String, onBytes: (Long) -> Unit) {
-    val offset = fileSize(target)
     try {
-        prepareGet(url) { if (offset > 0) header(HttpHeaders.Range, "bytes=$offset-") }.execute { response ->
-            val resumed = response.status == HttpStatusCode.PartialContent
-            if (!resumed && response.status != HttpStatusCode.OK) throw BagScanFailure(BagScanIssue.ModelDownload)
-            response.bodyAsChannel().writeTo(target, resumed, onBytes)
+        if (!downloadAttempt(url, target, onBytes)) {
+            remove(target)
+            if (!downloadAttempt(url, target, onBytes)) throw BagScanFailure(BagScanIssue.ModelDownload)
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
@@ -80,6 +80,22 @@ private suspend fun HttpClient.download(url: String, target: String, onBytes: (L
     }
 }
 
+private suspend fun HttpClient.downloadAttempt(url: String, target: String, onBytes: (Long) -> Unit): Boolean {
+    val offset = fileSize(target)
+    return prepareGet(url) { if (offset > 0) header(HttpHeaders.Range, "bytes=$offset-") }.execute { response ->
+        if (response.status.value == 416 && offset > 0) return@execute false
+        val resumed = response.status == HttpStatusCode.PartialContent
+        if (!resumed && response.status != HttpStatusCode.OK) throw BagScanFailure(BagScanIssue.ModelDownload)
+        response.bodyAsChannel().writeTo(target, resumed, onBytes)
+        true
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun remove(path: String) {
+    NSFileManager.defaultManager.removeItemAtPath(path, null)
+}
+
 /** Writes the channel to [path]; [onBytes] gets the file's total length so far. */
 @OptIn(ExperimentalForeignApi::class)
 private suspend fun ByteReadChannel.writeTo(path: String, append: Boolean, onBytes: (Long) -> Unit) {
@@ -88,6 +104,7 @@ private suspend fun ByteReadChannel.writeTo(path: String, append: Boolean, onByt
     try {
         val buffer = ByteArray(64 * 1024)
         while (true) {
+            currentCoroutineContext().ensureActive()
             val read = readAvailable(buffer, 0, buffer.size)
             if (read < 0) break
             val stored = buffer.usePinned { fwrite(it.addressOf(0), 1u, read.toULong(), file) }

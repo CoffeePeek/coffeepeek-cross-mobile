@@ -96,7 +96,7 @@ private fun draw(width: Int, height: Int, paint: (CGContextRef?) -> Unit): IntAr
 
 /** [image] as a Core Graphics image for the duration of [use]. */
 @OptIn(ExperimentalForeignApi::class)
-private fun <T> PackImage.withCgImage(use: (CGImageRef?) -> T): T {
+internal fun <T> PackImage.withCgImage(use: (CGImageRef?) -> T): T {
     val image = bitmap(width, height) { context ->
         pixels.usePinned { memcpy(CGBitmapContextGetData(context), it.addressOf(0), (4 * pixels.size).toULong()) }
         CGBitmapContextCreateImage(context)

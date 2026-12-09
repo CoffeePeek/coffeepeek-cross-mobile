@@ -36,11 +36,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
  * so nothing here promises success.
  */
 @Composable
-internal fun ShelfScanStagesRunning(stagesDone: Set<BagScanStage>, modifier: Modifier = Modifier) {
-    val current = BagScanStage.entries.firstOrNull { it !in stagesDone }
+internal fun ShelfScanStagesRunning(stagesDone: Set<BagScanStage>, modifier: Modifier = Modifier, stages: List<BagScanStage> = BagScanStage.entries) {
+    val current = stages.firstOrNull { it !in stagesDone }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-        BagScanStage.entries.forEach { stage ->
+        stages.forEach { stage ->
             when {
                 stage in stagesDone -> ShelfStageRow(stage.text(passed = false), muted) { ShelfStageRing(muted, filled = true) }
                 stage == current -> ShelfStageRow(stage.text(passed = false), MaterialTheme.colorScheme.onSurface) {

@@ -3,18 +3,24 @@ import SwiftUI
 
 struct ShelfNativeAddScreen: View {
     @ObservedObject var model: ShelfNativeModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var strings: ShelfNativeStrings { model.strings }
     private var add: IosShelfAddState? { model.state.add }
 
     var body: some View {
         Group {
             if let add, add.step == "Camera" { ShelfNativeCameraScreen(model: model) }
-            else {
+            else if let add, add.step == "Crop" {
+                content(add).padding(16).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .safeAreaInset(edge: .top) {
+                        ShelfNativeHeader(title: strings["shelf_add_title"], back: strings["shelf_add_close"]) { model.action("cancelBounds") }
+                    }
+            } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         if let add { content(add) }
                         if let message = add?.message {
-                            ShelfNativeStatus(message: message == "PhotoUnreadable" ? strings["shelf_scan_failed_photo"] : strings.issue(message),
+                            ShelfNativeStatus(message: strings.addMessage(message),
                                 retry: strings["shelf_sheet_close"]) { model.action("dismiss") }
                         }
                     }.padding(16)
@@ -24,6 +30,7 @@ struct ShelfNativeAddScreen: View {
                 }
             }
         }
+        .modifier(ShelfNativeScanDialogs(add: add, strings: strings, action: { model.action($0) }))
         .alert(strings["shelf_duplicate_title"], isPresented: Binding(get: { add?.duplicate == true }, set: { if !$0 { model.action("cancelDuplicate") } })) {
             Button(strings["shelf_duplicate_confirm"]) { model.action("duplicate") }
             Button(strings["shelf_cancel"], role: .cancel) { model.action("cancelDuplicate") }
@@ -32,7 +39,12 @@ struct ShelfNativeAddScreen: View {
 
     @ViewBuilder private func content(_ add: IosShelfAddState) -> some View {
         switch add.step {
-        case "Form": ShelfNativeBagForm(add: add, strings: strings, card: model.screen.photo(card: true), send: model.send)
+        case "Form": ShelfNativeBagForm(add: add, strings: strings, card: model.screen.photo(card: true),
+            original: model.screen.photo(card: false), send: model.send)
+        case "Crop": ShelfNativeCropEditor(image: model.screen.photo(card: false),
+            points: add.cropFrame.map { CGPoint(x: Double($0.x), y: Double($0.y)) }, valid: add.cropValid,
+            strings: strings, move: { model.send(.corner($0, $1, $2)) },
+            apply: { model.action("applyBounds") }, cancel: { model.action("cancelBounds") })
         case "Preparing": preparation(add)
         case "Scanning", "Revealing": progress(add)
         case "Retake": retake(add)
@@ -46,8 +58,8 @@ struct ShelfNativeAddScreen: View {
             ShelfNativeScanExample(strings: strings)
             Text(strings["shelf_scan_intro_body"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
             tips
-            if add.scanner == "Disabled" { Text(strings["shelf_scanner_disabled"]) }
-            photoActions.disabled(add.scanner == "Disabled")
+            preparationStatus(add)
+            photoActions
         }
     }
 
@@ -60,8 +72,8 @@ struct ShelfNativeAddScreen: View {
     }
     private var photoActions: some View {
         VStack(spacing: 12) {
-            Button(strings["shelf_scan_camera"]) { model.action("camera") }.buttonStyle(.borderedProminent).foregroundStyle(.black)
-            Button(strings["shelf_scan_gallery"]) { model.screen.gallery() }.buttonStyle(.bordered)
+            CoffeePeekNativeActionButton(title: strings["shelf_scan_camera"], symbol: "camera") { model.action("camera") }
+            CoffeePeekNativeActionButton(title: strings["shelf_scan_gallery"], primary: false) { model.screen.gallery() }
         }.frame(maxWidth: .infinity)
     }
 
@@ -70,39 +82,44 @@ struct ShelfNativeAddScreen: View {
             photo(add)
             Text(strings["shelf_prepare_title"]).font(.title2.weight(.semibold))
             Text(strings["shelf_prepare_body"])
-            if add.scanner == "Checking" { CoffeePeekNativeLoader(label: strings["shelf_scanner_checking"], size: 32, showsLabel: true) }
-            else if add.scanner == "Downloading" {
-                if add.downloadTotal > 0 {
-                    VStack(spacing: 8) {
-                        CoffeePeekNativeLoader(label: strings["shelf_scanner_downloading_unknown"], size: 32)
-                        Text(min(1, max(0, Double(add.downloadDone) / Double(add.downloadTotal))), format: .percent)
-                            .monospacedDigit()
-                    }
-                } else { CoffeePeekNativeLoader(label: strings["shelf_scanner_downloading_unknown"], size: 32, showsLabel: true) }
-            } else {
-                if add.scanner == "DownloadFailed" { Text(strings["shelf_scanner_download_failed"]) }
-                Button(add.downloadBytes > 0 ? String(format: strings["shelf_scanner_prepare"], Int((add.downloadBytes + 1_048_575) / 1_048_576)) : strings["shelf_scanner_download"]) {
-                    model.action("download")
-                }.buttonStyle(.borderedProminent).foregroundStyle(.black)
-            }
+            preparationStatus(add)
+            recovery(add)
             photoActions
+        }
+    }
+
+    @ViewBuilder private func preparationStatus(_ add: IosShelfAddState) -> some View {
+        if add.scanner == "Checking" || add.scanner == "NeedsDownload" {
+            CoffeePeekNativeLoader(label: strings["shelf_scanner_checking"], size: 32, showsLabel: true)
+        } else if add.scanner == "Downloading" {
+            CoffeePeekNativeLoader(label: strings["shelf_scanner_downloading_unknown"], size: 32, showsLabel: true)
+            if add.downloadTotal > 0 && add.downloadDone > 0 {
+                Text(min(1, max(0, Double(add.downloadDone) / Double(add.downloadTotal))), format: .percent).monospacedDigit()
+            }
+        } else if add.scanner == "DownloadFailed" {
+            ShelfNativeStatus(message: strings["shelf_scanner_download_failed"], retry: strings["shelf_retry"]) {
+                model.action("download")
+            }
+        } else if add.scanner == "Disabled" {
+            Text(strings["shelf_scanner_disabled"])
         }
     }
 
     private func progress(_ add: IosShelfAddState) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             photo(add, reveal: true)
-            ForEach(add.stages, id: \.name) { stage in
-                HStack {
-                    Image(systemName: stage.status == "Done" ? "checkmark.circle.fill" : "circle")
-                    Text(stageText(stage.name))
-                }.foregroundStyle(stage.status == "Done" ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary)
+            scanStages(add, neutral: add.step != "Scanning")
+            if add.frame.isEmpty { CoffeePeekNativeLoader(label: strings["shelf_scan_title"], size: 24).frame(maxWidth: .infinity) }
+            if add.repaired {
+                CoffeePeekNativeActionButton(title: strings["shelf_repair_cancel"], primary: false) {
+                    model.action("cancelRepair")
+                }
             }
-            CoffeePeekNativeLoader(label: strings["shelf_scan_title"], size: 24).frame(maxWidth: .infinity)
+            recovery(add)
         }
         .task(id: add.step) {
             if add.step == "Revealing" {
-                try? await Task.sleep(for: .milliseconds(700))
+                if !reduceMotion { try? await Task.sleep(for: .milliseconds(350)) }
                 guard !Task.isCancelled else { return }
                 model.action("revealed")
             }
@@ -114,20 +131,40 @@ struct ShelfNativeAddScreen: View {
             photo(add)
             Text(strings["shelf_retake_title"]).font(.title2.weight(.semibold))
             if let failure = add.failure {
-                Text(strings[failure == "OutOfMemory" ? "shelf_scan_failed_memory" : failure == "ModelMissing" || failure == "ModelDownload" ? "shelf_scan_failed_model" : "shelf_scan_failed"])
+                Text(strings.scanIssue(failure))
             }
-            ForEach(add.stages, id: \.name) { stage in
-                VStack(alignment: .leading, spacing: 4) {
-                    Label(stageText(stage.name), systemImage: stage.status == "Done" ? "checkmark.circle" : stage.status == "Skipped" ? "minus.circle" : "exclamationmark.circle")
-                    ForEach(stage.reasons, id: \.self) { Text(strings.reason($0)).font(.footnote) }
-                }
-            }
+            scanStages(add, neutral: true)
+            recovery(add)
             photoActions
         }
     }
-    private func stageText(_ name: String) -> String {
+    private func scanStages(_ add: IosShelfAddState, neutral: Bool) -> some View {
+        let current = neutral ? nil : add.stages.first { $0.status != "Done" }?.name
+        return ForEach(add.stages, id: \.name) { stage in
+            let running = stage.name == current
+            VStack(alignment: .leading, spacing: 4) {
+                Label(stageText(stage.name, completed: stage.status == "Done", neutral: !running && stage.status != "Done"),
+                    systemImage: stageSymbol(stage.status, result: neutral))
+                if neutral { ForEach(stage.reasons, id: \.self) { Text(strings.reason($0)).font(.footnote) } }
+            }.foregroundStyle(stage.status == "Done" ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary)
+        }
+    }
+    private func stageSymbol(_ status: String, result: Bool) -> String {
+        if status == "Done" { return "checkmark.circle.fill" }
+        guard result else { return "circle" }
+        switch status {
+        case "Skipped": return "minus.circle"
+        case "Warning", "Failed": return "exclamationmark.circle"
+        default: return "circle"
+        }
+    }
+    private func stageText(_ name: String, completed: Bool = true, neutral: Bool = false) -> String {
         let keys = ["Segmentation": "found", "Front": "front", "Repair": "repair", "Soften": "soften"]
-        return strings["shelf_scan_stage_\(keys[name] ?? "found")"]
+        let suffix = neutral ? "_label" : completed ? "" : "_running"
+        return strings["shelf_scan_stage_\(keys[name] ?? "found")\(suffix)"]
+    }
+    private func recovery(_ add: IosShelfAddState) -> some View {
+        ShelfNativeScanRecovery(strings: strings, busy: add.saving, action: { model.action($0) })
     }
     @ViewBuilder private func photo(_ add: IosShelfAddState, reveal: Bool = false) -> some View {
         if let image = model.screen.photo(card: false) {

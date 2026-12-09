@@ -2,6 +2,8 @@ package com.coffeepeek.feature.shelf.impl.ui.compose.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,7 +41,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun ShelfCoffeeField(
     query: String, coffee: ShelfCoffeeOption?, options: List<ShelfCoffeeOption>,
     onQuery: (String) -> Unit, onChoose: (ShelfCoffeeOption) -> Unit, modifier: Modifier = Modifier,
-    searching: Boolean = false, searchFailed: Boolean = false,
+    searching: Boolean = false, searchFailed: Boolean = false, more: Boolean = false, onMore: () -> Unit = {},
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
         CoffeePeekTextField(stringResource(Res.string.shelf_form_coffee), query, onQuery, stringResource(Res.string.shelf_form_coffee_hint),
@@ -48,7 +50,15 @@ internal fun ShelfCoffeeField(
         if (searchFailed) Text(stringResource(Res.string.shelf_form_coffee_failed),
             color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         if (coffee != null) ShelfCatalogMatch(coffee)
-        options.forEach { option -> ShelfCoffeeOptionRow(option) { onChoose(option) } }
+        if (options.isNotEmpty()) LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            items(options, key = { it.slug }) { option -> ShelfCoffeeOptionRow(option) { onChoose(option) } }
+            if (more) item {
+                com.coffeepeek.core.designsystem.component.CoffeePeekTextButton(onMore, enabled = !searching) {
+                    Text(stringResource(Res.string.shelf_coffee_more))
+                }
+            }
+        }
     }
 }
 

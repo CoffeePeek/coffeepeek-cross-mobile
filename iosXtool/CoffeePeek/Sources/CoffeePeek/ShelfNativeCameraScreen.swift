@@ -22,6 +22,7 @@ private final class ShelfNativeCameraModel: ObservableObject {
 struct ShelfNativeCameraScreen: View {
     @ObservedObject var model: ShelfNativeModel
     @StateObject private var cameraModel: ShelfNativeCameraModel
+    @State private var suggestFlash = false
     @Environment(\.scenePhase) private var phase
     private var strings: ShelfNativeStrings { model.strings }
     init(model: ShelfNativeModel) {
@@ -33,9 +34,34 @@ struct ShelfNativeCameraScreen: View {
             ZStack {
                 viewfinder
                 controls(top: viewport.safeAreaInsets.top, bottom: viewport.safeAreaInsets.bottom)
+                if suggestFlash && cameraModel.state?.torchAvailable == true && cameraModel.state?.torch == false {
+                    VStack {
+                        Button(strings["shelf_flash_suggest"]) { cameraModel.camera?.torch() }
+                            .padding(12).background(.black.opacity(0.65), in: Capsule())
+                        Spacer()
+                    }.padding(.top, viewport.safeAreaInsets.top + 140)
+                }
+                if let message = model.state.add?.message {
+                    VStack {
+                        Spacer()
+                        ShelfNativeStatus(message: strings.addMessage(message), retry: strings["shelf_sheet_close"]) { model.action("dismiss") }
+                            .background(.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 16))
+                            .padding(.horizontal, 16).padding(.bottom, viewport.safeAreaInsets.bottom + 120)
+                    }
+                }
             }.ignoresSafeArea(.container)
         }
         .foregroundStyle(.white).tint(.white).background(Color.black.ignoresSafeArea()).preferredColorScheme(.dark)
+        .task(id: cameraModel.state?.torch) {
+            suggestFlash = false
+            guard cameraModel.state?.torch != true else { return }
+            var darkFrames = 0
+            for _ in 0..<8 {
+                do { try await Task.sleep(for: .milliseconds(1500)) } catch { return }
+                darkFrames = cameraModel.camera?.lowLight() == true ? darkFrames + 1 : 0
+                if darkFrames >= 2 { suggestFlash = true; return }
+            }
+        }
         .onAppear(perform: cameraModel.start).onDisappear(perform: cameraModel.stop)
         .onChange(of: phase) { _, value in if value == .active { cameraModel.start() } else { cameraModel.stop() } }
     }

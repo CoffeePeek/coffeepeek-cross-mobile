@@ -1,7 +1,5 @@
 package com.coffeepeek.feature.shelf.data.scan
 
-import com.coffeepeek.feature.shelf.domain.model.BagScanFailure
-import com.coffeepeek.feature.shelf.domain.model.BagScanIssue
 import kotlinx.cinterop.*
 import platform.Foundation.NSData
 import platform.Foundation.NSError
@@ -13,23 +11,23 @@ import swiftPMImport.CoffeePeek.feature.shelf.feature.shelf.data.*
 import kotlin.native.runtime.GC
 import kotlin.native.runtime.NativeRuntimeApi
 
-/** U2-Net-p and MI-GAN on ONNX Runtime's Objective-C API; [files] resolves the model files when a network is first needed. */
-internal class OrtPackNetworks(private val files: () -> IosScanModelFiles) : PackNetworks {
+/** U2-Net-p and MI-GAN on ONNX Runtime's Objective-C API; [model] resolves the model files when a network is first needed. */
+internal class OrtPackNetworks(private val model: (Boolean) -> String) : PackNetworks {
     @OptIn(ExperimentalForeignApi::class)
     override fun segment(input: FloatArray): FloatArray {
         val shape = listOf(1, 3, SEGMENTER_SIDE, SEGMENTER_SIDE)
         val tensor = OrtInput(null, input.data(), ORTTensorElementDataType.ORTTensorElementDataTypeFloat, shape)
-        return run(files().segmenter, listOf(tensor)) { it.toFloatArray() }
+        return run(model(false), listOf(tensor)) { it.toFloatArray() }
     }
 
     @OptIn(ExperimentalForeignApi::class)
     override fun inpaint(image: ByteArray, known: ByteArray, width: Int, height: Int): ByteArray {
-        val model = files().inpainter ?: throw BagScanFailure(BagScanIssue.ModelMissing)
+        val repairModel = model(true)
         val inputs = listOf(
             OrtInput("image", image.data(), ORTTensorElementDataType.ORTTensorElementDataTypeUInt8, listOf(1, 3, height, width)),
             OrtInput("mask", known.data(), ORTTensorElementDataType.ORTTensorElementDataTypeUInt8, listOf(1, 1, height, width)),
         )
-        return run(model, inputs) { it.toByteArray() }
+        return run(repairModel, inputs) { it.toByteArray() }
     }
 }
 

@@ -41,6 +41,7 @@ private fun tipText(reason: PackModerationReason): StringResource? = when (reaso
 @Composable
 internal fun BagScanIssue.text(): String = stringResource(
     when (this) {
+        BagScanIssue.InvalidFrame -> Res.string.shelf_crop_invalid
         BagScanIssue.UnreadablePhoto -> Res.string.shelf_scan_failed_photo
         BagScanIssue.OutOfMemory -> Res.string.shelf_scan_failed_memory
         BagScanIssue.ModelDownload, BagScanIssue.ModelMissing -> Res.string.shelf_scan_failed_model

@@ -1,10 +1,12 @@
 import plistlib
+import json
 from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from xcross_build import expand_settings, finalize_bundle, flatten_config, scannerless_linkage_package, validate_bundle
+from xcross_build import expand_settings, finalize_bundle, flatten_config, record_build, scannerless_linkage_package, validate_bundle
 
 
 class XcrossBuildTest(unittest.TestCase):
@@ -89,6 +91,18 @@ class XcrossBuildTest(unittest.TestCase):
         (app / "Runner").write_bytes(struct.pack("<II", 0xFEEDFACF, 0x01000007))
         with self.assertRaisesRegex(ValueError, "ARM64"):
             validate_bundle(app, info)
+
+    def test_build_identity_distinguishes_vision_from_optional_onnx_repair(self):
+        app, _ = self.make_bundle()
+        settings = dict(PRODUCT_BUNDLE_IDENTIFIER="test.coffeepeek.xcross", PRODUCT_NAME="CoffeePeek",
+                        MARKETING_VERSION="2.3.1", CURRENT_PROJECT_VERSION="3554")
+        with patch("xcross_build.subprocess.check_output", side_effect=["revision", " M source"]):
+            record_build(self.root, app, settings)
+        identity = json.loads((app.parent / "build-identity.json").read_text())
+        self.assertTrue(identity["scanner"])
+        self.assertEqual(identity["scanner_engine"], "apple-vision")
+        self.assertFalse(identity["scanner_repair"])
+        self.assertFalse(identity["device_verified"])
 
 
 if __name__ == "__main__":
