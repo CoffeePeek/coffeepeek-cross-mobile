@@ -10,9 +10,9 @@ import kotlin.math.roundToInt
 /**
  * Scores bag-front quads on a [GRID]-sized copy of the subject mask and the photo edges around it:
  * mask coverage (salient texture such as a heap of beans counts less) minus [PENALTY] x background inside,
- * plus [EDGE_WEIGHT] x how well every side lies on an edge running along it (the weakest side counts double).
+ * plus [EDGE_WEIGHT] x photo-edge support. The weakest side owns half the support score.
  */
-internal class QuadScorer(subject: BooleanArray, maskWidth: Int, maskHeight: Int, gray: Plane) {
+internal class QuadScorer(subject: BooleanArray, maskWidth: Int, maskHeight: Int, gray: Plane, private val checkCancelled: () -> Unit = {}, color: RgbPlanes? = null) {
     val scale: Double = GRID.toDouble() / max(maskWidth, maskHeight)
     val width = (maskWidth * scale).roundToInt()
     val height = (maskHeight * scale).roundToInt()
@@ -25,11 +25,10 @@ internal class QuadScorer(subject: BooleanArray, maskWidth: Int, maskHeight: Int
     private val total: Double
 
     init {
-        val small = gray.resizeArea(width, height).gaussianBlur(sigmaForKernel(3))
+        val edges = frontEdges(gray.resizeArea(width, height), color?.resizeArea(width, height))
         val band = dilate(mask, width, 7)
-        val photo = small.canny(40f, 120f).also { for (i in it.indices) it[i] = it[i] && band[i] }
-        val outline = morphologicalGradient(mask, width)
-        distances = orientedDistances(photo, outline, edgeAngles(small, photo))
+        val photo = edges.mask.also { for (i in it.indices) it[i] = it[i] && band[i] }
+        distances = orientedDistances(photo, edges.angles)
         val density = Plane(width, height, FloatArray(photo.size) { if (photo[it]) 1f else 0f }).boxBlur(4)
         textured = BooleanArray(photo.size) { density.data[it] > TEXTURE }
         val weight = FloatArray(mask.size) { if (!mask[it]) 0f else if (textured[it]) TEXTURE_WEIGHT else 1f }
@@ -38,23 +37,12 @@ internal class QuadScorer(subject: BooleanArray, maskWidth: Int, maskHeight: Int
         maskRows = rowPrefix(mask)
     }
 
-    // Gradient direction mod pi: photo edges from the image, mask outline from the softened mask.
-    private fun edgeAngles(gray: Plane, photo: BooleanArray): FloatArray {
-        val soft = Plane(width, height, FloatArray(mask.size) { if (mask[it]) 1f else 0f }).gaussianBlur(sigmaForKernel(5))
-        val (px, py) = gray.sobel()
-        val (mx, my) = soft.sobel()
-        return FloatArray(mask.size) {
-            val angle = if (photo[it]) atan2(py.data[it], px.data[it]) else atan2(my.data[it], mx.data[it])
-            ((angle % PI.toFloat()) + PI.toFloat()) % PI.toFloat()
-        }
-    }
-
-    private fun orientedDistances(photo: BooleanArray, outline: BooleanArray, angle: FloatArray): List<FloatArray> {
+    private fun orientedDistances(photo: BooleanArray, angle: FloatArray): List<FloatArray> {
         val bins = IntArray(angle.size) { (angle[it] / PI * BINS).toInt() % BINS }
         return (0 until BINS).map { bin ->
             val near = BooleanArray(angle.size) {
                 val gap = (bins[it] - bin).mod(BINS)
-                (photo[it] || outline[it]) && (gap <= 1 || gap >= BINS - 1)
+                photo[it] && (gap <= 1 || gap >= BINS - 1)
             }
             distanceTo(near, width, height)
         }
@@ -87,17 +75,17 @@ internal class QuadScorer(subject: BooleanArray, maskWidth: Int, maskHeight: Int
             val t = 0.04 + 0.92 * k / (SAMPLES - 1)
             val x = (ax + (bx - ax) * t).roundToInt()
             val y = (ay + (by - ay) * t).roundToInt()
-            if (x !in 0 until width || y !in 0 until height) 0.5 else (1.0 - distance[y * width + x] / 3.0).coerceIn(0.0, 1.0)
+            if (x !in 0 until width || y !in 0 until height) 0.0 else (1.0 - distance[y * width + x] / 3.0).coerceIn(0.0, 1.0)
         } / SAMPLES
     }
 
     fun supports(quad: Quad): List<Double> = (0 until 4).map { sideSupport(quad, it) }
 
     fun score(quad: Quad): Double {
-        if (!quad.isConvex() || !quad.isPlausible()) return Double.NEGATIVE_INFINITY
+        if (!quad.isConvex() || !quad.isPlausible() || !quad.isInside(width, height)) return Double.NEGATIVE_INFINITY
         val (weight, masked, pixels) = coverage(quad)
         val sides = supports(quad)
-        val support = (sides.sum() + sides.min()) / 5
+        val support = (sides.average() + sides.min()) / 2
         return (weight - PENALTY * (pixels - masked)) / total + EDGE_WEIGHT * support
     }
 
@@ -107,6 +95,7 @@ internal class QuadScorer(subject: BooleanArray, maskWidth: Int, maskHeight: Int
         var bestScore = score(start)
         for (step in STEPS) {
             for (iteration in 0 until MAX_ITERATIONS) {
+                checkCancelled()
                 val (candidate, candidateScore) = moves(best, step).map { it to score(it) }.maxBy { it.second }
                 if (candidateScore <= bestScore + 1e-6) break
                 best = candidate
@@ -144,7 +133,7 @@ internal class QuadScorer(subject: BooleanArray, maskWidth: Int, maskHeight: Int
     private companion object {
         const val GRID = 384
         const val PENALTY = 2.0
-        const val EDGE_WEIGHT = 0.6
+        const val EDGE_WEIGHT = 1.0
         const val BINS = 12
         const val SAMPLES = 48
         const val TEXTURE = 0.3f
@@ -153,11 +142,4 @@ internal class QuadScorer(subject: BooleanArray, maskWidth: Int, maskHeight: Int
         val STEPS = doubleArrayOf(12.0, 6.0, 3.0, 1.5, 0.75)
         val DIRECTIONS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
     }
-}
-
-/** Outline pixels: dilation minus erosion by one pixel. */
-internal fun morphologicalGradient(mask: BooleanArray, width: Int): BooleanArray {
-    val grown = dilate(mask, width, 1)
-    val shrunk = erode(mask, width, 1)
-    return BooleanArray(mask.size) { grown[it] && !shrunk[it] }
 }

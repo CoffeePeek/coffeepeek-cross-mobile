@@ -20,6 +20,7 @@ import com.coffeepeek.feature.auth.api.UsernameSelectionGate
 import com.coffeepeek.feature.authorblocking.api.AuthorBlockingPresenter
 import com.coffeepeek.feature.notifications.api.NotificationFeature
 import com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry
+import com.coffeepeek.feature.shelf.api.ShelfScannerPreparation
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
@@ -70,6 +71,7 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
         observeUsernameSelection()
         observeEnvironment()
         observeForeground()
+        scope.launch { dependencies.get<ShelfScannerPreparation>().prepare() }
         val createVisible = combine(output, foreground) { state, active -> state.ready && active &&
             state.stacks.getOrNull(state.selected)?.routes?.size == 1 && !(state.selected == 0 && state.expandedMap) }
         NativeScreenAnalytics(scope, null, createVisible).feature("check_in", "global_create", createVisible)

@@ -8,6 +8,7 @@ import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.coffee.api.CoffeePicker
 import com.coffeepeek.feature.homecheckin.domain.repository.HomePreparationShelfBagReader
 import com.coffeepeek.feature.shelf.api.ShelfEntry
+import com.coffeepeek.feature.shelf.api.ShelfScannerPreparation
 import com.coffeepeek.feature.shelf.domain.repository.BagScanner
 import com.coffeepeek.feature.shelf.domain.repository.ShelfRepository
 import kotlinx.coroutines.flow.Flow
@@ -39,6 +40,9 @@ class ShelfModuleTest {
         val app = koinApplication {
             modules(module {
                 single { client }; single<SessionReader> { sessions }
+                single<com.coffeepeek.feature.roaster.api.PublicRoasterCatalog> {
+                    com.coffeepeek.feature.roaster.api.PublicRoasterCatalog { error("Resolving the graph must not load roasters") }
+                }
                 single<CoffeePicker> {
                     object : CoffeePicker { override suspend fun search(query: String) = error("Resolving the graph must not search the catalogue") }
                 }
@@ -51,6 +55,7 @@ class ShelfModuleTest {
         try {
             assertSame(app.koin.get<ShelfRepository>(), app.koin.get<ShelfRepository>())
             assertSame(app.koin.get<BagScanner>(), app.koin.get<BagScanner>())
+            assertSame(app.koin.get<ShelfScannerPreparation>(), app.koin.get<ShelfScannerPreparation>())
             assertSame(app.koin.get<ShelfEntry>(), app.koin.get<ShelfEntry>())
             assertSame(app.koin.get<com.coffeepeek.feature.shelf.api.ShelfProfileEntry>(),
                 app.koin.get<com.coffeepeek.feature.shelf.api.ShelfProfileEntry>())

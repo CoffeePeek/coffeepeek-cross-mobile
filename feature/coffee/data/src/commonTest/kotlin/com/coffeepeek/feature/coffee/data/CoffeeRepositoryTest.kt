@@ -27,6 +27,16 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CoffeeRepositoryTest {
+    @Test fun roasterFilterUsesPublicSlugsInWireBody() = runTest {
+        withRepository(emptyPage, inspect = {
+            val body = Json.parseToJsonElement(it.body.toByteArray().decodeToString()).jsonObject
+            val roasters = body.getValue("filters").jsonObject.getValue("roasters").jsonArray
+            assertEquals(listOf("river-roasters"), roasters.map { value -> value.jsonPrimitive.content })
+        }) { repository ->
+            assertTrue(repository.search("", CoffeeFilters(roasters = setOf("river-roasters")), 2).isSuccess)
+        }
+    }
+
     @Test
     fun searchPreservesWireBodyMethodAndPagination() = runTest {
         withRepository(

@@ -29,6 +29,13 @@ data class IosShelfAddState(
     val grind: String?, val purpose: String?, val roastedOn: String?, val today: String, val searching: Boolean,
     val searchFailed: Boolean, val options: List<IosShelfCoffee>, val saving: Boolean, val duplicate: Boolean,
     val landing: Boolean, val hints: List<String>, val message: String?, val catalogMatch: Boolean,
+    val cropFrame: List<IosShelfPoint>, val cropValid: Boolean, val scanMode: String, val repaired: Boolean,
+    val canUndoRepair: Boolean, val canRepair: Boolean, val repair: String?, val repairBytes: Long, val repairDone: Long, val repairTotal: Long,
+    val confirmDiscard: Boolean,
+    val moreCoffees: Boolean = false,
+    val roasterOptions: List<String> = emptyList(), val roasterSearching: Boolean = false, val roasterSearchFailed: Boolean = false,
+    val readingLabel: Boolean = false, val labelFailed: Boolean = false, val labelName: String? = null, val labelRoaster: String? = null,
+    val labelWeight: Int? = null, val labelGrind: String? = null, val labelPurpose: String? = null,
 )
 
 internal fun ShelfNativeItem.iosItem() = IosShelfItem(id, title, roaster, grams, grind, purpose, roastedOn, addedOn,
@@ -58,4 +65,7 @@ internal fun ShelfNativeAddSnapshot.iosState() = IosShelfState(active = true, ad
     step, scanner, downloadBytes, downloadDone, downloadTotal, frame.map { IosShelfPoint(it.x, it.y) }, stages.map { IosShelfStage(it.name, it.status, it.reasons) },
     failure, query, roaster, grams, grind, purpose, roastedOn, today, searching, searchFailed,
     options.map { IosShelfCoffee(it.slug, it.title, it.roaster) }, saving, duplicate, landing, hints, message, catalogMatch,
+    cropFrame.map { IosShelfPoint(it.x, it.y) }, cropValid, scanMode, repaired, canUndoRepair, canRepair,
+    repair, repairBytes, repairDone, repairTotal, confirmDiscard, moreCoffees,
+    roasterOptions, roasterSearching, roasterSearchFailed, readingLabel, labelFailed, labelName, labelRoaster, labelWeight, labelGrind, labelPurpose,
 ))

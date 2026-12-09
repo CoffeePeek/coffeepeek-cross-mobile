@@ -18,7 +18,7 @@ class PackModerationRulesTest {
             good.copy(sideSupport = 0.64) to EdgesNotFound, good.copy(angleDeviation = 20.1) to EdgesNotFound,
             good.copy(aspect = 0.39) to NotWholeBag, good.copy(aspect = 1.36) to NotWholeBag,
             good.copy(quadShare = 0.079) to TooFar, good.copy(borderTouch = 0.26) to OutOfFrame,
-            good.copy(clutterOutside = 0.051) to ObjectsOnBag, good.copy(repaintShare = 0.101) to BagCovered,
+            good.copy(repaintShare = 0.101) to BagCovered,
         )
         cases.forEach { (quality, reason) -> assertEquals(PackModeration(Retake, listOf(reason)), moderate(quality), "$reason") }
     }
@@ -37,5 +37,11 @@ class PackModerationRulesTest {
     @Test fun softSignalsOnlyHint() {
         val result = moderate(good.copy(angleDeviation = 13.0, quadShare = 0.1, strongGlare = 0.44))
         assertEquals(PackModeration(AcceptedWithHint, listOf(Tilted, MoveCloser, Glare)), result)
+    }
+
+    @Test fun objectsOutsideTheFittedBagDoNotProveItsFrontIsCovered() {
+        val result = moderate(good.copy(clutterOutside = 0.4))
+        assertEquals(PackModeration(AcceptedWithHint, listOf(ObjectsOnBag)), result)
+        assertEquals(PackModeration(Retake, listOf(BagCovered)), moderate(good.copy(clutterOutside = 0.4, repaintShare = 0.2)))
     }
 }

@@ -21,8 +21,12 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
-    // Scanner models (U2-Net-p, MI-GAN) run on ONNX Runtime: the Android AAR here, the Swift package on iOS below.
+    // ML Kit owns subject segmentation on GMS devices; ONNX retains explicit no-GMS fallback and optional repair.
     androidImplementation(libs.onnxruntime.android)
+    androidImplementation(libs.mlkit.subject.segmentation)
+    androidImplementation(libs.tesseract)
+    androidImplementation(libs.play.services.base)
+    androidImplementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)

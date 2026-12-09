@@ -18,11 +18,11 @@ fun moderate(quality: PackQuality): PackModeration {
         if (quality.aspect !in 0.4..1.35) add(PackModerationReason.NotWholeBag)
         if (quality.quadShare < 0.08) add(PackModerationReason.TooFar)
         if (quality.borderTouch > 0.25) add(PackModerationReason.OutOfFrame)
-        if (quality.clutterOutside > 0.05) add(PackModerationReason.ObjectsOnBag)
         if (quality.repaintShare > 0.10) add(PackModerationReason.BagCovered)
     }
     if (retake.isNotEmpty()) return PackModeration(PackModerationStatus.Retake, retake)
     val hints = buildList {
+        if (quality.clutterOutside > 0.05) add(PackModerationReason.ObjectsOnBag)
         if (quality.angleDeviation > 12) add(PackModerationReason.Tilted)
         if (quality.quadShare < 0.2) add(PackModerationReason.MoveCloser)
         if (quality.strongGlare > 0.2) add(PackModerationReason.Glare)

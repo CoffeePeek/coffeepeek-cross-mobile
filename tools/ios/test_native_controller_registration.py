@@ -44,6 +44,11 @@ def compiled_swift_names():
 
 
 class NativeControllerRegistrationTest(unittest.TestCase):
+    def test_scanner_recovery_screens_are_compiled_by_xcode(self):
+        compiled = compiled_swift_names()
+        for name in ("ShelfNativeCropEditor.swift", "ShelfNativeScanRecovery.swift"):
+            self.assertIn(name, compiled, "Scanner recovery must be available in the production iOS app")
+
     def test_delete_sheet_content_is_compiled_by_xcode(self):
         sources = ROOT / "iosXtool/CoffeePeek/Sources/CoffeePeek"
         definitions = [path for path in sources.glob("*.swift")

@@ -7,7 +7,8 @@ feature state/repositories/writers remain in KMP. The active native root is
 registered by both bootstraps before `MainViewController` is constructed.
 
 Use [the Xcode guide](../../docs/IOS_SETUP.md) for the normal application and
-[the xcross guide](../../docs/IOS_XCROSS.md) for the scannerless Windows Debug path.
+[the xcross guide](../../docs/IOS_XCROSS.md) for the Windows Debug path with Apple
+Vision segmentation and without optional ONNX repair.
 Do not assume a historical “iOS Compose Framework” workflow/artifact still exists:
 the current workflows are `ios-verify.yml` and `ios-testflight.yml`.
 

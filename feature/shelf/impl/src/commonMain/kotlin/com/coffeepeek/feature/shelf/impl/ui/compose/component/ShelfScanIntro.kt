@@ -23,7 +23,7 @@ import com.coffeepeek.feature.shelf.impl.resources.*
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-/** Choose a photo first. Scanner preparation is offered only after a photo was selected. */
+/** Taking or choosing a photo remains available while automatic preparation runs in the background. */
 @Composable
 internal fun ShelfScanIntro(onCamera: () -> Unit, onGallery: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(CoffeePeekDimens.spacing4),

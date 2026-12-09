@@ -1,15 +1,18 @@
 import SwiftUI
 
-/// A single reveal anchored to the detected front, not an indeterminate scanning animation.
+/// Found-front reveal with continuous dash phase while processing, anchored to the photographed pack.
 struct ShelfNativeFrameReveal: View {
     var frame: [CGPoint]
     @Environment(\.accessibilityReduceMotion) private var reducedMotion
     @State private var progress: CGFloat = 0
 
     var body: some View {
-        ShelfNativeFrameContour(frame: frame, progress: reducedMotion ? 1 : progress)
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reducedMotion)) { timeline in
+            let phase = reducedMotion ? 0 : CGFloat(timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.2) / 1.2 * 24)
+            ShelfNativeFrameContour(frame: frame, progress: reducedMotion ? 1 : progress, phase: phase)
+        }
             .onAppear {
-                withAnimation(reducedMotion ? nil : .timingCurve(0.4, 0, 0.2, 1, duration: 0.7)) { progress = 1 }
+                withAnimation(reducedMotion ? nil : .timingCurve(0.4, 0, 0.2, 1, duration: 0.35)) { progress = 1 }
             }
     }
 }
@@ -18,6 +21,7 @@ struct ShelfNativeFrameReveal: View {
 private nonisolated struct ShelfNativeFrameContour: View, Animatable {
     var frame: [CGPoint]
     var progress: CGFloat
+    var phase: CGFloat = 0
     var animatableData: CGFloat {
         get { progress }
         set { progress = newValue }
@@ -32,7 +36,7 @@ private nonisolated struct ShelfNativeFrameContour: View, Animatable {
             var outside = Path(CGRect(origin: .zero, size: size))
             outside.addPath(outline)
             context.fill(outside, with: .color(.black.opacity(0.45 * Double(progress))), style: FillStyle(eoFill: true))
-            let stroke = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round, dash: [14, 10])
+            let stroke = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round, dash: [14, 10], dashPhase: phase)
             let drawn = min(1, max(0, progress / 0.75))
             context.stroke(outline.trimmedPath(from: 0, to: drawn), with: .color(color), style: stroke)
             let folds = min(1, max(0, (progress - 0.75) / 0.25))

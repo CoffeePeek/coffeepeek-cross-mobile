@@ -14,6 +14,7 @@ struct ShelfNativeCameraChrome: View {
     let gallery: () -> Void
     let capture: () -> Void
     let toggleTorch: () -> Void
+    @State private var showsTips = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,6 +34,11 @@ struct ShelfNativeCameraChrome: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(.white).tint(.white).buttonStyle(.plain)
+        .alert(strings["shelf_camera_how"], isPresented: $showsTips) {
+            Button(strings["shelf_camera_tips_close"], role: .cancel) {}
+        } message: {
+            Text(["whole", "straight", "clean"].map { strings["shelf_scan_tip_\($0)"] }.joined(separator: "\n\n"))
+        }
     }
 
     private var header: some View {
@@ -41,6 +47,9 @@ struct ShelfNativeCameraChrome: View {
                 Label(strings["shelf_add_close"], systemImage: "xmark").labelStyle(.iconOnly).frame(width: 44, height: 44)
             }.background(.black.opacity(0.55), in: Circle())
             Spacer()
+            Button(strings["shelf_camera_how"]) { showsTips = true }
+                .font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(minHeight: 44)
+                .background(.black.opacity(0.55), in: Capsule())
             if torchAvailable {
                 Button(action: toggleTorch) {
                     Label(strings["shelf_camera_flash"], systemImage: torch ? "bolt.fill" : "bolt.slash")

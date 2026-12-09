@@ -1,7 +1,7 @@
 # Local iOS Debug builds with xcross
 
-Current repository wrapper contract, reviewed 2026-11-27. The normal macOS/Xcode
-path is [IOS_SETUP](IOS_SETUP.md). xcross is a separate scanner-disabled local
+Current repository wrapper contract, reviewed 2026-12-07. The normal macOS/Xcode
+path is [IOS_SETUP](IOS_SETUP.md). xcross is a separate local
 Debug verification path, not the App Store archive/release pipeline.
 
 ## Toolchain and patches
@@ -47,10 +47,15 @@ python tools/ios/xcross_build.py --xcross /path/to/patched/xcross.exe --config .
 
 The wrapper selects Debug, sets `coffeepeekXcross`/`COFFEEPEEK_XCROSS`, flattens
 Shared/Debug/optional Local xcconfig, stages resources and validates bundle/
-executable metadata. It temporarily omits ONNX scanner linkage from the generated
+executable metadata. It temporarily omits optional ONNX repair linkage from the generated
 SwiftPM manifest and restores the manifest on exit. Normal Xcode and Android
-scanner behavior is not changed. The scanner is reported unavailable in xcross;
-removing a disabled UI guard is not a verified scanner implementation.
+scanner behavior is not changed by the wrapper. Since scanner stage 2, automatic
+foreground segmentation uses Apple Vision directly from Kotlin/Native on iOS 17+;
+it does not require the omitted SwiftPM/ONNX package. Generative repair remains
+unavailable in xcross. Manual four-corner correction and original-photo processing
+also work without ONNX. Build identity records `scanner_engine=apple-vision` and
+`scanner_repair=false`. Portable contracts and native API typechecking do not
+certify Xcode/xcross linking, actual model quality or device acceptance.
 
 Outputs under `build/xcross-ios` include `CoffeePeek.app`, versioned unsigned IPA
 and `build-identity.json`. An unsigned app or a compile does not establish a signed
@@ -86,5 +91,5 @@ actual test/build outcomes together in local diagnostics. Do not copy old build
 numbers, device IDs, machine timings or successful screenshots into current
 acceptance. Recheck native imports/framework embedding, startup, maps, Keychain,
 modal/back/cancel, themes/accessibility and real provider capabilities on the
-resulting device artifact. Scannerless acceptance cannot certify ONNX scanning.
+resulting device artifact. Vision acceptance cannot certify optional ONNX repair.
 Release/TestFlight remains the macOS workflow in [IOS_SETUP](IOS_SETUP.md).

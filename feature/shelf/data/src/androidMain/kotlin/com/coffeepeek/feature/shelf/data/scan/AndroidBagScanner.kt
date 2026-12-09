@@ -5,33 +5,77 @@ import com.coffeepeek.feature.shelf.domain.model.*
 import com.coffeepeek.feature.shelf.domain.repository.BagScanner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * The Android [BagScanner]. [segmenter] and [inpainter] say where U2-Net-p and MI-GAN come from; application composition chooses them
- * (bundled asset, HTTPS download, or an adb-pushed file in the Sandbox).
+ * ML Kit is preferred on GMS devices. [segmenter] also covers native runtime failures; [inpainter] is optional repair.
+ * Application composition supplies their sources (asset, HTTPS download, or a local Sandbox file).
  */
-fun createAndroidBagScanner(context: () -> Context, segmenter: BagScannerModel, inpainter: BagScannerModel): BagScanner =
-    AndroidBagScanner { BagScannerModels(java.io.File(context().noBackupFilesDir, "shelf-scanner"), segmenter, inpainter) }
+fun createAndroidBagScanner(
+    context: () -> Context, segmenter: BagScannerModel, inpainter: BagScannerModel, preferPlatformSegmenter: Boolean = true, recognizeLabels: Boolean = true,
+): BagScanner {
+    return AndroidBagScanner(
+        store = { BagScannerModels(java.io.File(context().noBackupFilesDir, "shelf-scanner"), segmenter, inpainter) },
+        native = { createMlKitPackSubjectSegmenter(context().applicationContext) },
+        preferPlatformSegmenter = preferPlatformSegmenter,
+        onNativeFailure = ::logAndroidSubjectFailure,
+        label = if (recognizeLabels) AndroidBagLabel { java.io.File(context().noBackupFilesDir, "shelf-label") } else null,
+    )
+}
 
-/** One scan or download at a time: two MI-GAN sessions at once would double the memory peak. Creating it touches no files. */
-private class AndroidBagScanner(store: () -> BagScannerModels) : BagScanner {
+/** One inference at a time; each capability can prepare independently without blocking an original/manual scan. */
+internal class AndroidBagScanner(
+    store: () -> BagScannerModels, native: () -> AndroidSubjectSegmenter?, preferPlatformSegmenter: Boolean = true,
+    imaging: PackImaging = AndroidPackImaging,
+    onNativeFailure: (String, Exception) -> Unit = { _, _ -> },
+    private val label: AndroidBagLabel? = null,
+) : BagScanner {
     private val models by lazy(store)
-    private val lock = Mutex()
-    private val pipeline = PackPipeline(AndroidPackImaging, OnnxPackNetworks { models.files() })
-
-    override suspend fun readiness(): BagScannerReadiness = withContext(Dispatchers.IO) {
-        models.missingBytes().let { if (it == 0L) BagScannerReadiness.Ready else BagScannerReadiness.NeedsDownload(it) }
+    private val nativeSegmenter by lazy { if (preferPlatformSegmenter) native() else null }
+    private val inference = Mutex()
+    private val basePreparation = Mutex()
+    private val repairPreparation = Mutex()
+    private val networks = OnnxPackNetworks { models.model(it) }
+    private val segmenter = RecoveringAndroidSubjectSegmenter(
+        { nativeSegmenter }, OnnxAndroidSubjectSegmenter({ models }, networks), onNativeFailure,
+    )
+    private val pipeline by lazy {
+        PackPipeline(imaging, networks, segmenter)
     }
 
-    override suspend fun prepare(onProgress: (downloaded: Long, total: Long) -> Unit): Result<Unit> = scanResult {
-        lock.withLock { withContext(Dispatchers.IO) { models.prepare(onProgress) } }
+    override suspend fun readLabel(photo: ByteArray): Result<List<String>> =
+        label?.read(photo) ?: Result.success(emptyList())
+
+    override suspend fun readLabel(photo: ByteArray, frame: BagScanFrame?): Result<List<String>> =
+        label?.read(photo, frame) ?: Result.success(emptyList())
+
+    override suspend fun readiness(repair: Boolean): BagScannerReadiness = withContext(Dispatchers.IO) {
+        if (!repair) segmenter.readiness()
+        else models.missingBytes(repair).let { if (it == 0L) BagScannerReadiness.Ready else BagScannerReadiness.NeedsDownload(it) }
     }
 
-    override suspend fun scan(photo: ByteArray, onStage: (BagScanStage) -> Unit, onFront: (BagScanFrame) -> Unit): Result<BagScanResult> =
-        scanResult { lock.withLock { withContext(Dispatchers.Default) { pipeline.scan(photo, onStage, onFront) } } }
+    override suspend fun prepare(repair: Boolean, onProgress: (downloaded: Long, total: Long) -> Unit): Result<Unit> = scanResult {
+        val preparation = if (repair) repairPreparation else basePreparation
+        preparation.withLock { withContext(Dispatchers.IO) {
+            if (readiness(repair) == BagScannerReadiness.Ready) return@withContext
+            if (!repair) segmenter.prepare(onProgress)
+            else models.prepare(repair, onProgress)
+        } }
+    }
+
+    override suspend fun scan(photo: ByteArray, onStage: (BagScanStage) -> Unit, onFront: (BagScanFrame) -> Unit, options: BagScanOptions): Result<BagScanResult> =
+        scanResult {
+            inference.withLock {
+                withContext(Dispatchers.Default) {
+                    val context = currentCoroutineContext()
+                    pipeline.scan(photo, onStage, onFront, options) { context.ensureActive() }
+                }
+            }
+        }
 }
 
 /** Running out of memory is a retake, never a crash; ONNX errors are reported without their native messages. */

@@ -195,6 +195,10 @@ internal class IosShelfCameraSession(private val scope: CoroutineScope) : ShelfC
         properties = UIKitInteropProperties(interactionMode = null),
     )
 
+    fun lowLight(): Boolean = device?.let {
+        !torch && it.ISO >= 800f && platform.CoreMedia.CMTimeGetSeconds(it.exposureDuration) >= 1.0 / 45
+    } ?: false
+
     fun nativeView(): UIView = PreviewView(preview)
 
     /** The preview layer cannot be read back; the screen keeps the live picture while the shot is taken. */

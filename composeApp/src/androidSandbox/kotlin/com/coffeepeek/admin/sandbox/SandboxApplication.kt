@@ -49,13 +49,15 @@ internal class SandboxApplication : Application() {
             single<com.coffeepeek.feature.appupdate.api.AndroidUpdateInstaller> {
                 SandboxUpdateInstaller(getString(R.string.sandbox_external_blocked))
             }
-            single<BagScanner> {
-                // The Sandbox has no network: both models come from the files dir, pushed there with adb as for the probe.
-                val pushed = BagScannerModelSource.directory { getExternalFilesDir(null) }
-                val models = shelfModels(pushed, pushed)
-                createAndroidBagScanner({ this@SandboxApplication }, models.segmenter, models.inpainter)
-            }
+            single<BagScanner> { sandboxBagScanner() }
         }))
+    }
+
+    private fun sandboxBagScanner(): BagScanner {
+        // Avoid system-service downloads too: Sandbox models are supplied locally, as for the probe.
+        val pushed = BagScannerModelSource.directory { getExternalFilesDir(null) }
+        val models = shelfModels(pushed, pushed)
+        return createAndroidBagScanner({ this }, models.segmenter, models.inpainter, preferPlatformSegmenter = false, recognizeLabels = false)
     }
 
     fun blockedExternalAction() {

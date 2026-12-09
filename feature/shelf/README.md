@@ -1,5 +1,259 @@
 # Coffee shelf
 
+## Monitor strip at the lower edge and processing outline — 2026-12-09
+
+A final appearance check refines an overextended lower edge: compare its inner
+colour with the other three pouch rims, require a coherent reference, real edge
+support and a clear score gain. Only a bounded inward correction is allowed;
+no uniform inset or change to a manual frame is applied. Unclear/flat borders
+are left unchanged. This common code also runs on iOS.
+
+The post-alignment spinner is removed. Dash phase moves continuously around the
+found contour and fold strokes while processing; reduced-motion mode keeps the
+outline static. Android and native SwiftUI use the same24-unit/1.2-second rhythm.
+
+A local diagnostic on the supplied full-resolution photo with a deliberately
+approximate overextended mask moved its lower line from0.795 to0.7404 of image
+height. This validates photographic evidence for that candidate, not an actual
+ML Kit inference or phone acceptance. No user images/diagnostic masks are tracked
+or uploaded. Synthetic wrong-mask, true-edge, flat-photo and integrated front-fit
+regressions cover the behaviour. Device ML Kit and native iOS builds remain
+separate verification gates; manual boundary adjustment stays available.
+
+## Photo review, crop gestures and automatic label fill — 2026-12-09
+
+The crop editor fills the available screen, initially zooms/centres the selected
+pack, supports pinch zoom/pan and double-tap reset, and keeps saved corners in
+source-normalized coordinates. Photo/outline/drag use the same transform. Native
+iOS follows the same interaction. Android now uses the same tested perspective
+sampler as iOS, including stable sampling near an integer downscale factor.
+
+The reveal animation is local to the photograph; root/window flight offsets and
+their overlay have been removed. Compare and boundary tools stay beside the photo,
+retake overlays it. Review advice is a transient entry notification instead of a
+permanent yellow card. Switching comparison never changes the saved image.
+
+Globally dim output is gently brightened without inventing image details; bright
+printing on dark packaging prevents false dark-image classification. Original
+mode stays untouched. Optional edge repair now prepares/applies automatically;
+a failed/unavailable model retains the basic image. Android preview luminance and
+iOS camera exposure heuristics suggest enabling the torch; only a user tap enables
+it. These heuristics and the gesture layout still require phone review.
+
+Coffee/roaster suggestions share a bounded row style, keyboard-safe scrolling,
+debounced search and stale-query guards. Coffee lists can fetch further pages. Choosing a roaster scopes coffee search and
+pagination to its public catalogue slug, including an empty coffee query. Editing
+or clearing the selected roaster resets that scope and old results. Both native
+iOS and shared UI show a localized roaster-search placeholder.
+OCR fills empty form fields automatically and opens matching catalogue suggestions;
+it never selects a catalogue link without the owner's tap or overwrites edits
+made while recognition was running. Ambiguous values stay empty. Name extraction
+currently relies on origin/country lines or explicit name labels; full catalogue
+roaster names and explicit roaster lines are preferred. It does not understand
+every packaging design semantically.
+
+OCR uses the original selected region at up to 1800px, before shelf thumbnail
+compression or neural repair. iOS uses Vision; Android uses Tesseract4Android4.9.0
+and pinned tessdata_fast4.1.0 Russian/English models (7,974,826 bytes combined),
+lazily downloaded with size/SHA-256 checks and temporary cleanup. Neither source
+photos nor extracted text are uploaded. Sandbox disables OCR model downloads.
+Manual entry/saving remains available when OCR fails.
+
+Verification receipts are local under /tmp/coffeepeek-ocr. Android JVM contracts,
+Debug/Sandbox assembly, DEX/runtime, Sandbox isolation, function limits and lint
+are checked. Swift syntax, isolated Vision/AVFoundation API frontend checks and
+portable iOS tooling are separate from a full Xcode link. No device install,
+manual visual/gesture check or real-camera OCR acceptance was performed.
+
+## Independent subject selection on Android
+
+ML Kit now requests individual subject confidence masks only. The previous
+foreground mask combined people, hands and objects before fitting; desktop
+U2-Net-p checks did not certify that native path. Each SDK subject is copied
+using its own width, height and top-left origin into upright photo coordinates
+before the native client closes. Bounds, mask values and memory failures are
+checked. An empty subject list does not fall back to the combined foreground.
+
+The shared pipeline evaluates up to four substantial independent regions,
+including detached components from single-mask engines. Valid front geometry,
+four-side support and placement determine selection; the largest region no
+longer wins automatically. Original/manual/repair behavior remains separate.
+The model still identifies general objects, not a trained coffee-pack class;
+touching objects may remain merged by the SDK. That case can still require
+manual correction. iOS retains its combined Vision mask adapter and uses the
+shared region selection; independent Vision instance extraction is not claimed.
+
+Verification: 250 Shelf JVM cases passed (9 domain, 122 data, 119 impl), including
+real SDK result/option mapping, offset masks, separate person/bag selection,
+empty/malformed masks, single-mask disconnected regions, cancellation and
+forwarding through Android recovery. Debug/Sandbox assembly, DEX/runtime,
+Sandbox isolation and function limits passed. The first run failed on a raw
+Java empty-list test type, corrected to an explicitly typed SDK subject list.
+An isolated native frontend check of the updated shared code passed `-Werror`.
+The connected Pixel 9 was inspected read-only: installed Debug 2.3.1 (3554)
+predates this change; no relevant scanner log remained in the app process.
+No new APK was installed, no account data changed, and this new ML Kit path
+has not yet been executed on the phone. The latest attachment is a processed
+result screenshot and cannot serve as its original input quality benchmark.
+
+## Bag boundary selection follow-up
+
+Fitting now uses RGB channel edges and their orientation instead of luminance
+alone or the segmentation outline as evidence of a photographed side. It rejects
+off-image corners, scores the weakest side more strongly, keeps up to four
+distinct Hough candidates, and deduplicates lines by angle as well as offset.
+Border contact is measured for the fitted front, not an adjoining hand/monitor.
+Clutter outside that front produces a review hint; it does not prove physical
+occlusion. Missing-face, implausible geometry and unreadable-photo checks remain.
+
+Local verification used three supplied original photos, the pinned U2-Net-p model
+with ONNX Runtime CPU 1.31.1 and actual Kotlin fitting/warping/quality code. The
+three resulting crops were visually reviewed: one accepted, two accepted with an
+outside-clutter hint, without the previous broad monitor capture. The finger in
+one photo remains without explicit repair. Thin edge/background rims and imperfect
+seal alignment remain possible. Inputs, masks, annotated exploration and output
+images stay outside tracked sources. This is a desktop diagnostic with resized
+photos and matching normalization, not native ML Kit/Vision or phone acceptance.
+
+Shelf JVM suites passed 238 cases (9 domain, 110 data, 119 impl), including colour
+boundaries, merged foreground, line deduplication, bounded candidate selection,
+border scope and advisory clutter. Debug/Sandbox assembly, packaged DEX/runtime,
+Sandbox isolation and function limits passed. A first test incorrectly compared
+boxed value-class identity; content comparison fixed that test before the passing
+run. The baseline was regenerated with only resolved scanner-related debt removed.
+An isolated native frontend check of the updated shared code and Vision adapter
+passed with `-Werror`; full Xcode linking and native device execution remain gates.
+
+## Native segmentation stage 2 — 2026-12-07
+
+Current working checkpoint: `codex/migration-shelf-scan-recovery`, based on
+develop `8a17618339`. The data layer now supplies a suspending subject-mask port
+to the existing local rectification pipeline. Domain and UI expose no platform
+ML types. Manual correction, original-photo processing, optional repair and undo
+from stage 1 remain available; outputs still use the existing JPEG card contract,
+not a transparent natural silhouette.
+
+- Android with available Google Play Services uses ML Kit Subject Segmentation.
+  Missing models are prepared in the background on application startup. Readiness
+  itself does not construct an inference client: a pinned public module descriptor
+  avoids ML Kit's implicit download during client initialization. An SDK contract
+  test checks that descriptor when dependencies change. Preparation waits for
+  completed installation, handles failure,
+  cancellation and timeout, and unregisters late callbacks. Google may finish
+  an already requested system download after the app stops waiting.
+- Android without available Google Play Services retains the checksum-verified
+  4,574,861-byte U2-Net download. Android also switches to that local engine if
+  ML Kit's client, readiness, preparation or inference fails, including an invalid
+  mask. GMS installation alone does not establish a working native inference
+  runtime. The failed engine is skipped for the rest of that application lifetime.
+  A missing local model follows the existing automatic preparation flow and retries
+  the same selected photo. Cancellation and memory failures never trigger fallback.
+  Only failure stage/type and SDK error code are logged locally; exception messages,
+  paths, images and account data are excluded. Manual/original remain usable.
+- iOS 17+ uses Apple Vision foreground-instance segmentation directly from
+  Kotlin/Native, without downloading an application segmenter. Unsupported or
+  failed recognition leaves the same manual/original recovery actions available.
+- The 28,079,181-byte MI-GAN model is also prefetched; applying repair to a photo
+  remains an explicit, reversible action. ONNX Runtime remains bundled for
+  repair and Android fallback; this change does not claim
+  removal of the runtime or a fixed size for Google's managed module.
+- Android Sandbox explicitly disables the platform segmenter and uses local
+  model files. Its older `PackScanProbe` bypasses this pipeline and cannot serve
+  as evidence of ML Kit quality. xcross now uses Vision for basic scanning while
+  keeping ONNX repair disabled.
+
+Startup composition launches the feature preparation contract without delaying
+the first screen or waiting for login. DI resolution remains inert. Preparation
+checks the actual cache instead of a persisted first-launch flag; bounded retries
+cover temporary failures. The add screen automatically awaits a missing model
+and continues with the same photo. It shows a loader, not a download decision;
+retry appears only after failure. Manual correction and original-photo processing
+remain available. Background preparation and inference have separate locks, and
+same-model preparation is serialized so screen cancellation cannot stop an
+independent startup download or corrupt its partial file.
+
+Native masks must match upright input dimensions and pixel order. ML Kit copies
+the confidence buffer before closing its client and retains bitmap/client lifetime
+until the actual task completes, even after cancellation. Repeated inference
+cannot overlap that task. Vision checks dimensions/format, respects padded rows,
+and releases locked buffers. Cancellation prevents stale cards from being
+published; already executing native inference is not claimed to stop immediately.
+
+Verification on 2026-12-07: Shelf JVM suites contain 222 passing tests (8 domain,
+95 data, 119 impl; zero failures/errors/skips), including 45 new platform-selection,
+module-installation, startup/cancellation and shared-mask contracts since stage 1.
+Android directSandbox assembly,
+packaged DEX/runtime, Sandbox isolation and function-body checks passed (120
+recorded, zero new violations). Initial function-body checks found expanded
+functions and an abstract-interface parsing issue; cohesive helpers, a separate
+interface file and explicit block bodies resolved them without growing the
+baseline. A native resource-parity test initially failed after an obsolete-key
+cleanup; the still-required progress key was restored. All 57 portable iOS
+tooling contracts passed on the subsequent run.
+
+An isolated Kotlin/Native frontend check with real iOS Vision/CoreVideo klibs and
+`-Werror` passed for the Vision adapter, codec, shared pipeline, xcross scanner and
+mask tests. It used temporary seams for unrelated application types; it is not a
+full framework link, Xcode build or execution of the iOS tests. Full macOS/native
+checks, same-photo comparisons on Android/iPhone, first-use/offline/module-update
+flows, orientations, light/dark, large text, accessibility, camera/gallery and
+quality/latency measurements remain acceptance gates. No app installation or
+live-account write was performed for this scanner change.
+
+Android follow-up, 2026-12-07: the user reported the generic processing failure
+on a physical phone. Native runtime failover now has nine additional JVM
+contracts: healthy native execution, failed initialization/readiness/preparation,
+bad masks, local-model preparation handoff, cancellation, memory failures and
+sanitized diagnostics. Shelf now has 231 passing JVM cases (8 domain, 104 data,
+119 impl); Debug and Sandbox assembly/runtime checks and function limits passed.
+The first diagnostics test used an SDK exception constructor requiring Android
+runtime; it was corrected to exercise message exclusion without that runtime.
+The original failing log is retained locally. No phone was connected to ADB, so
+the exact device exception and actual post-fix recognition remain unverified.
+
+## Scanner recovery stage 1 — historical verification, 2026-12-07
+
+Before the native-engine replacement above, the default local scan on this
+checkpoint only located and rectified the front. It preserves colours
+and photographed pixels without generative repair or automatic softening. Only
+the 4,574,861-byte segmenter is required. The 28,079,181-byte repair model is
+prepared after an explicit enhancement request; the usable base result remains
+available for cancellation and undo.
+
+Android Compose and native iOS expose four-corner manual correction and an
+original-photo fallback before model preparation and after failed recognition.
+Both work without ML models, including the scannerless xcross path. Original
+means the full, upright photo without retouching; existing size limits and JPEG
+encoding still apply before upload. It does not mean an unchanged HEIC/file.
+The form preserves typed metadata, offers a larger source/result comparison,
+and confirms discarding work. Photo/form state remains in memory, not a durable
+draft. Camera failures render over the camera; Android permanent denial offers
+Settings and rechecks access on resume.
+
+Downloads verify the selected model checksum, promote a complete valid partial
+file before requesting the network, and retry HTTP 416 once from zero. Geometry
+and repaint limits are checked before expensive enhancement. Cancellation is
+checked between CPU stages and before publishing results; an already executing
+native inference is not claimed to stop immediately. Obsolete results and late
+readiness callbacks cannot restart work after confirmed close. The UI shows only
+the selected stages and respects reduced motion.
+
+Verification on 2026-12-07: 177 Shelf JVM unit/contract tests passed (8 domain,
+62 data, 107 impl; zero failures/errors/skips), including manual/original without
+models, invalid corners, download recovery, repair failure/undo/cancel and late
+callbacks. Tests use synthetic images/fake networks and do not measure real model
+quality. Android directSandbox assembly, packaged DEX/runtime, Sandbox isolation
+and function-body checks passed (121 recorded, zero new violations). Swift
+frontend parse passed for all eight changed/new Swift files; 56 portable iOS
+tooling contracts passed. New screens are registered in Xcode Compile Sources.
+
+Full Xcode build/link and Kotlin/Native tests still require macOS. Real Android
+and iPhone camera/gallery, corner alignment across orientations, light/dark,
+large text, TalkBack/VoiceOver, reduced motion, offline/resume and first-download
+acceptance remain device gates. No app installation, live account write or
+actual ML quality/latency benchmark was performed. Blur/exposure assessment,
+natural silhouettes, native ML replacement and durable drafts are later work.
+
 Reviewed against `develop` on 2026-11-27. This guide replaces completed timber,
 rail, scanner-label and native activation plans; prior verification is in Git.
 

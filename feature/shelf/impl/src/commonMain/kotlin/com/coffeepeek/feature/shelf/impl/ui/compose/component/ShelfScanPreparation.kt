@@ -33,6 +33,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun ShelfScanPreparation(
     photo: ByteArray, scanner: ShelfScannerStatus, onPrepare: () -> Unit,
     onCamera: () -> Unit, onGallery: () -> Unit, modifier: Modifier = Modifier,
+    onBounds: () -> Unit = {}, onOriginal: () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(CoffeePeekDimens.spacing4),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
@@ -42,6 +43,7 @@ internal fun ShelfScanPreparation(
         Text(stringResource(Res.string.shelf_prepare_body), style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         ShelfPreparationStatus(scanner, onPrepare)
+        ShelfScanFallbackActions(onBounds, onOriginal)
         ShelfSecondaryButton(stringResource(Res.string.shelf_retake_gallery), onGallery)
         ShelfSecondaryButton(stringResource(Res.string.shelf_retake_camera), onCamera)
     }
@@ -53,8 +55,7 @@ private fun ShelfPreparationStatus(scanner: ShelfScannerStatus, onPrepare: () ->
         ShelfScannerStatus.Disabled -> Text(stringResource(Res.string.shelf_scanner_disabled))
         ShelfScannerStatus.Checking -> CoffeePeekLoader(stringResource(Res.string.shelf_scanner_checking))
         ShelfScannerStatus.Ready -> CoffeePeekLoader(stringResource(Res.string.shelf_scanner_downloading_unknown))
-        is ShelfScannerStatus.NeedsDownload -> CoffeePeekButton(
-            stringResource(Res.string.shelf_scanner_prepare, megabytes(scanner.bytes)), onPrepare)
+        is ShelfScannerStatus.NeedsDownload -> CoffeePeekLoader(stringResource(Res.string.shelf_scanner_downloading_unknown))
         ShelfScannerStatus.DownloadFailed -> {
             Text(stringResource(Res.string.shelf_scanner_download_failed), color = MaterialTheme.colorScheme.error)
             CoffeePeekButton(stringResource(Res.string.shelf_scanner_download), onPrepare)
@@ -65,7 +66,7 @@ private fun ShelfPreparationStatus(scanner: ShelfScannerStatus, onPrepare: () ->
 
 @Composable
 private fun ShelfPreparationProgress(scanner: ShelfScannerStatus.Downloading) {
-    val progress = scanner.total.takeIf { it > 0 }?.let { (scanner.done.toDouble() / it).toFloat().coerceIn(0f, 1f) }
+    val progress = scanner.total.takeIf { it > 0 && scanner.done > 0 }?.let { (scanner.done.toDouble() / it).toFloat().coerceIn(0f, 1f) }
     val label = progress?.let { stringResource(Res.string.shelf_scanner_downloading, "${(it * 100).toInt()}%") }
         ?: stringResource(Res.string.shelf_scanner_downloading_unknown)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
@@ -74,16 +75,16 @@ private fun ShelfPreparationProgress(scanner: ShelfScannerStatus.Downloading) {
     }
 }
 
-private fun megabytes(bytes: Long): Int = ((bytes + 999_999) / 1_000_000).toInt()
-
 @Composable
 private fun ShelfPreparationPreview(dark: Boolean, scanner: ShelfScannerStatus) = CoffeePeekTheme(darkTheme = dark) {
     ShelfScanPreparation(byteArrayOf(), scanner, {}, {}, {}, Modifier.background(MaterialTheme.colorScheme.background))
 }
 
-@Preview @Composable private fun ShelfPreparationLightPreview() = ShelfPreparationPreview(false, ShelfScannerStatus.NeedsDownload(33_000_000))
-@Preview @Composable private fun ShelfPreparationDarkPreview() = ShelfPreparationPreview(true, ShelfScannerStatus.NeedsDownload(33_000_000))
-@Preview @Composable private fun ShelfPreparationProgressLightPreview() = ShelfPreparationPreview(false, ShelfScannerStatus.Downloading(11_000_000, 33_000_000))
-@Preview @Composable private fun ShelfPreparationProgressDarkPreview() = ShelfPreparationPreview(true, ShelfScannerStatus.Downloading(11_000_000, 33_000_000))
+@Preview @Composable private fun ShelfPreparationLightPreview() = ShelfPreparationPreview(false, ShelfScannerStatus.NeedsDownload(4_574_861))
+@Preview @Composable private fun ShelfPreparationDarkPreview() = ShelfPreparationPreview(true, ShelfScannerStatus.NeedsDownload(4_574_861))
+@Preview @Composable private fun ShelfPreparationUnknownLightPreview() = ShelfPreparationPreview(false, ShelfScannerStatus.NeedsDownload(0))
+@Preview @Composable private fun ShelfPreparationUnknownDarkPreview() = ShelfPreparationPreview(true, ShelfScannerStatus.NeedsDownload(0))
+@Preview @Composable private fun ShelfPreparationProgressLightPreview() = ShelfPreparationPreview(false, ShelfScannerStatus.Downloading(2_000_000, 4_574_861))
+@Preview @Composable private fun ShelfPreparationProgressDarkPreview() = ShelfPreparationPreview(true, ShelfScannerStatus.Downloading(2_000_000, 4_574_861))
 @Preview @Composable private fun ShelfPreparationDisabledLightPreview() = ShelfPreparationPreview(false, ShelfScannerStatus.Disabled)
 @Preview @Composable private fun ShelfPreparationDisabledDarkPreview() = ShelfPreparationPreview(true, ShelfScannerStatus.Disabled)

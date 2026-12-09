@@ -51,50 +51,47 @@ fun createBagScannerDownloadClient(engine: HttpClientEngine): HttpClient = HttpC
     expectSuccess = false
 }
 
-/** Model files for one scan; [inpainter] is null while MI-GAN is not downloaded yet. */
-internal class ScanModelFiles(val segmenter: File, val inpainter: File?)
-
-/** Model files in no-backup storage; a file counts only after its checksum matched once. */
+/** Each capability verifies only its own pinned model, including an existing cache of the same size. */
 internal class BagScannerModels(private val directory: File, private val segmenter: BagScannerModel, private val inpainter: BagScannerModel) {
+    fun missingBytes(repair: Boolean = false): Long = selected(repair).let { if (isReady(it)) 0 else it.sizeBytes }
 
-    fun missingBytes(): Long = listOf(segmenter, inpainter).filterNot(::isReady).sumOf { it.sizeBytes }
+    fun model(repair: Boolean): File = selected(repair).let {
+        file(it).takeIf { _ -> isReady(it) } ?: throw BagScanFailure(BagScanIssue.ModelMissing)
+    }
 
-    fun files() = ScanModelFiles(
-        file(segmenter).takeIf { isReady(segmenter) } ?: throw BagScanFailure(BagScanIssue.ModelMissing),
-        file(inpainter).takeIf { isReady(inpainter) },
-    )
+    suspend fun prepare(repair: Boolean = false, onProgress: (Long, Long) -> Unit) {
+        val model = selected(repair)
+        if (isReady(model)) return
+        val partial = File(directory.apply { mkdirs() }, "${model.fileName}.part")
+        if (!matches(partial, model)) fetch(model, partial, onProgress)
+        currentCoroutineContext().ensureActive()
+        file(model).delete()
+        check(partial.renameTo(file(model)))
+        onProgress(model.sizeBytes, model.sizeBytes)
+    }
 
-    suspend fun prepare(onProgress: (Long, Long) -> Unit) {
-        val missing = listOf(segmenter, inpainter).filterNot(::isReady)
-        val total = missing.sumOf { it.sizeBytes }
-        var done = 0L
-        for (model in missing) {
-            val partial = File(directory.apply { mkdirs() }, "${model.fileName}.part")
-            val before = done
-            model.source.fetch(model.fileName, partial) { written -> onProgress(before + written, total) }
-            if (partial.length() != model.sizeBytes || partial.sha256() != model.sha256) {
-                partial.delete()
-                throw BagScanFailure(BagScanIssue.ModelDownload)
-            }
-            check(partial.renameTo(file(model)))
-            done += model.sizeBytes
+    private suspend fun fetch(model: BagScannerModel, partial: File, progress: (Long, Long) -> Unit) {
+        if (partial.length() >= model.sizeBytes) partial.delete()
+        model.source.fetch(model.fileName, partial) { progress(it, model.sizeBytes) }
+        currentCoroutineContext().ensureActive()
+        if (!matches(partial, model)) {
+            partial.delete()
+            throw BagScanFailure(BagScanIssue.ModelDownload)
         }
     }
 
+    private fun selected(repair: Boolean) = if (repair) inpainter else segmenter
     private fun file(model: BagScannerModel) = File(directory, model.fileName)
-    private fun isReady(model: BagScannerModel) = file(model).length() == model.sizeBytes
+    private fun isReady(model: BagScannerModel) = matches(file(model), model)
+    private fun matches(file: File, model: BagScannerModel) =
+        file.isFile && file.length() == model.sizeBytes && file.sha256() == model.sha256
 }
 
 private suspend fun HttpClient.download(url: String, target: File, onBytes: (Long) -> Unit) {
-    val offset = target.length()
     try {
-        prepareGet(url) {
-            header(HttpHeaders.UserAgent, "CoffeePeek")
-            if (offset > 0) header(HttpHeaders.Range, "bytes=$offset-")
-        }.execute { response ->
-            val resumed = response.status == HttpStatusCode.PartialContent
-            if (!resumed && response.status != HttpStatusCode.OK) throw BagScanFailure(BagScanIssue.ModelDownload)
-            response.bodyAsChannel().copyToFile(target, resumed, onBytes)
+        if (!downloadAttempt(url, target, onBytes)) {
+            target.delete()
+            if (!downloadAttempt(url, target, onBytes)) throw BagScanFailure(BagScanIssue.ModelDownload)
         }
     } catch (cancelled: CancellationException) {
         throw cancelled
@@ -102,6 +99,21 @@ private suspend fun HttpClient.download(url: String, target: File, onBytes: (Lon
         throw failure
     } catch (_: Exception) {
         throw BagScanFailure(BagScanIssue.ModelDownload)
+    }
+}
+
+/** A stale Range offset gets one clean retry, never a permanent HTTP 416 loop. */
+private suspend fun HttpClient.downloadAttempt(url: String, target: File, onBytes: (Long) -> Unit): Boolean {
+    val offset = target.length()
+    return prepareGet(url) {
+        header(HttpHeaders.UserAgent, "CoffeePeek")
+        if (offset > 0) header(HttpHeaders.Range, "bytes=$offset-")
+    }.execute { response ->
+        if (response.status.value == 416 && offset > 0) return@execute false
+        val resumed = response.status == HttpStatusCode.PartialContent
+        if (!resumed && response.status != HttpStatusCode.OK) throw BagScanFailure(BagScanIssue.ModelDownload)
+        response.bodyAsChannel().copyToFile(target, resumed, onBytes)
+        true
     }
 }
 
