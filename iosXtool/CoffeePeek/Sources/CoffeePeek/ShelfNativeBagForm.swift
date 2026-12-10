@@ -45,21 +45,17 @@ struct ShelfNativeBagForm: View {
     private var resultPreview: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(strings["shelf_form_ready"]).font(.headline)
-            HStack(spacing: 8) {
-                if let image = showOriginal ? original : card {
-                    Image(uiImage: image).resizable().scaledToFit().frame(maxWidth: .infinity).frame(height: 300)
-                        .overlay(alignment: .bottomTrailing) {
-                            reviewIcon("camera", label: "shelf_retake_camera") { send(.command("camera")) }.padding(8)
-                        }
-                }
-                VStack(spacing: 12) {
-                    reviewIcon("square.on.square", label: showOriginal ? "shelf_preview_result" : "shelf_preview_original") {
-                        showOriginal.toggle()
-                    }
-                    reviewIcon("crop.rotate", label: "shelf_crop_edit") { send(.command("editBounds")) }
-
-                }
+            if let image = showOriginal ? original : card {
+                Image(uiImage: image).resizable().scaledToFit().frame(maxWidth: .infinity).frame(height: 300)
             }
+            // The tools sit under the photo so none of them hides the card being checked.
+            HStack(spacing: 12) {
+                reviewIcon("square.on.square", label: showOriginal ? "shelf_preview_result" : "shelf_preview_original") {
+                    showOriginal.toggle()
+                }
+                reviewIcon("crop.rotate", label: "shelf_crop_edit") { send(.command("editBounds")) }
+                reviewIcon("camera", label: "shelf_retake_camera") { send(.command("camera")) }
+            }.frame(maxWidth: .infinity)
             Text(strings[showOriginal ? "shelf_preview_original" : "shelf_preview_result"])
                 .font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
             if showOriginal && add.scanMode != "Original" {
@@ -71,7 +67,7 @@ struct ShelfNativeBagForm: View {
     private func reviewIcon(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).frame(width: 48, height: 48)
-                .background(.ultraThinMaterial, in: Circle())
+                .background(.ultraThinMaterial, in: Circle()).contentShape(Circle())
         }.buttonStyle(.plain).accessibilityLabel(strings[label]).disabled(repairBusy)
     }
 
@@ -131,34 +127,24 @@ struct ShelfNativeBagForm: View {
         }
     }
 
+    // The app's single-choice chips (as in check-in); a second tap clears the choice, as on Android.
     private var weights: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 65))], spacing: 8) {
-            ForEach([200, 250, 500, 1000] as [Int], id: \.self) { grams in
-                let selected = add.grams?.intValue == grams
-                Button(String(format: strings["shelf_weight"], grams)) {
-                    send(.weight(selected ? nil : grams))
-                }
-                .buttonStyle(.bordered).tint(selected ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
+        CoffeePeekNativeDrinkChips(options: [200, 250, 500, 1000].map { CoffeePeekNativeDrinkOption(id: String($0), title: weight($0)) },
+            selected: add.grams.map { String($0.intValue) }, changed: { send(.weight($0.flatMap { Int($0) })) })
     }
     private var traits: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                trait("Beans", key: "shelf_grind_beans", selected: add.grind) { send(.grind($0)) }
-                trait("Ground", key: "shelf_grind_ground", selected: add.grind) { send(.grind($0)) }
-            }
-            HStack {
-                trait("Espresso", key: "shelf_roast_espresso", selected: add.purpose) { send(.purpose($0)) }
-                trait("Filter", key: "shelf_roast_filter", selected: add.purpose) { send(.purpose($0)) }
-            }
+            CoffeePeekNativeDrinkChips(options: options(["Beans": "shelf_grind_beans", "Ground": "shelf_grind_ground"]),
+                selected: add.grind, changed: { send(.grind($0)) })
+            CoffeePeekNativeDrinkChips(options: options(["Espresso": "shelf_roast_espresso", "Filter": "shelf_roast_filter"]),
+                selected: add.purpose, changed: { send(.purpose($0)) })
         }
     }
-    private func trait(_ value: String, key: String, selected: String?, choose: @escaping (String?) -> Void) -> some View {
-        Button(strings[key]) { choose(selected == value ? nil : value) }
-            .buttonStyle(.bordered).tint(selected == value ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary)
-            .accessibilityAddTraits(selected == value ? .isSelected : [])
+    private func options(_ keys: KeyValuePairs<String, String>) -> [CoffeePeekNativeDrinkOption] {
+        keys.map { CoffeePeekNativeDrinkOption(id: $0.key, title: strings[$0.value]) }
+    }
+    private func weight(_ grams: Int) -> String {
+        grams % 1000 == 0 ? String(format: strings["shelf_weight_kg_short"], grams / 1000) : String(format: strings["shelf_weight"], grams)
     }
 
     private var roastDate: some View {

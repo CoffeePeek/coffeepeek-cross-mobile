@@ -19,7 +19,8 @@ struct ShelfNativeCameraChrome: View {
     var body: some View {
         VStack(spacing: 0) {
             header.padding(.top, topInset + 8)
-            Text(strings["shelf_scan_tip_whole"])
+            // While the shot is taken the hint explains the wait, as on Android.
+            Text(strings[capturing ? "shelf_camera_hold" : "shelf_scan_tip_whole"])
                 .font(.footnote.weight(.semibold)).multilineTextAlignment(.center)
                 .padding(.horizontal, 12).padding(.vertical, 4)
                 .background(.black.opacity(0.55), in: Capsule())
@@ -41,52 +42,71 @@ struct ShelfNativeCameraChrome: View {
         }
     }
 
+    // Every control is a 48 pt target: the shape and backdrop belong to the button's label, so its padding is tappable too.
     private var header: some View {
         HStack {
-            Button(action: close) {
-                Label(strings["shelf_add_close"], systemImage: "xmark").labelStyle(.iconOnly).frame(width: 44, height: 44)
-            }.background(.black.opacity(0.55), in: Circle())
+            Button(action: close) { circleIcon("xmark", label: strings["shelf_add_close"]) }
             Spacer()
-            Button(strings["shelf_camera_how"]) { showsTips = true }
-                .font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(minHeight: 44)
-                .background(.black.opacity(0.55), in: Capsule())
+            Button { showsTips = true } label: {
+                Text(strings["shelf_camera_how"]).font(.subheadline.weight(.semibold)).padding(.horizontal, 16)
+                    .frame(minHeight: 48).background(.black.opacity(0.55), in: Capsule()).contentShape(Capsule())
+            }
             if torchAvailable {
                 Button(action: toggleTorch) {
-                    Label(strings["shelf_camera_flash"], systemImage: torch ? "bolt.fill" : "bolt.slash")
-                        .labelStyle(.iconOnly).frame(width: 44, height: 44)
+                    circleIcon(torch ? "bolt.fill" : "bolt.slash", label: strings["shelf_camera_flash"],
+                        fill: torch ? CoffeePeekNativeStyle.accent : .black.opacity(0.55))
+                        .foregroundStyle(torch ? CoffeePeekNativeStyle.onAccent : .white)
                 }
-                .foregroundStyle(torch ? Color.black : Color.white)
-                .background(torch ? CoffeePeekNativeStyle.accent : .black.opacity(0.55), in: Circle())
+                .accessibilityValue(strings[torch ? "shelf_camera_flash_on" : "shelf_camera_flash_off"])
             }
         }.padding(.horizontal, 8)
+    }
+
+    private func circleIcon(_ symbol: String, label: String, fill: Color = .black.opacity(0.55)) -> some View {
+        Label(label, systemImage: symbol).labelStyle(.iconOnly).frame(width: 48, height: 48)
+            .background(fill, in: Circle()).contentShape(Circle())
     }
 
     private var controls: some View {
         HStack {
             Button(action: gallery) {
-                Label(strings["shelf_scan_gallery"], systemImage: "photo.on.rectangle")
-                    .labelStyle(.iconOnly).frame(width: 48, height: 48)
+                Label(strings["shelf_scan_gallery"], systemImage: "photo.on.rectangle").labelStyle(.iconOnly)
+                    .frame(width: 48, height: 48)
+                    .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 12))
+                    .contentShape(RoundedRectangle(cornerRadius: 12))
             }
-            .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 12))
             .disabled(capturing)
             Spacer()
-            Button(action: capture) {
-                Circle().fill(.white).padding(5).overlay(Circle().stroke(.white, lineWidth: 3))
-                    .frame(width: 68, height: 68).background(.black.opacity(0.35), in: Circle())
-            }.accessibilityLabel(strings["shelf_camera_shutter"]).disabled(!ready || capturing)
+            shutter
             Spacer()
             Color.clear.frame(width: 48, height: 48)
         }
     }
+
+    /// Dimmed until the camera runs; while a shot is taken the loader circles the shutter instead of the viewfinder.
+    private var shutter: some View {
+        Button(action: capture) {
+            ZStack {
+                Circle().stroke(.white, lineWidth: 4).padding(2)
+                Circle().fill(.white).padding(capturing ? 14 : 9)
+                if capturing { CoffeePeekNativeLoader(label: strings["shelf_camera_hold"], size: 76) }
+            }
+            .frame(width: 76, height: 76).contentShape(Circle())
+        }
+        .opacity(ready ? 1 : 0.4)
+        .accessibilityLabel(strings["shelf_camera_shutter"]).disabled(!ready || capturing)
+    }
 }
 
 @MainActor
-private func cameraChromePreview(dark: Bool) -> some View {
+private func cameraChromePreview(dark: Bool, capturing: Bool = false) -> some View {
     ShelfNativeCameraChrome(strings: ShelfNativeStrings("ru"), topInset: 44, bottomInset: 34,
-        ready: true, capturing: false, torchAvailable: true, torch: false, showsGuide: true,
+        ready: true, capturing: capturing, torchAvailable: true, torch: false, showsGuide: true,
         close: {}, gallery: {}, capture: {}, toggleTorch: {})
         .frame(width: 360, height: 780).background(Color.gray).preferredColorScheme(dark ? .dark : .light)
 }
 
 #Preview("Shelf camera chrome light") { cameraChromePreview(dark: false) }
 #Preview("Shelf camera chrome dark") { cameraChromePreview(dark: true) }
+#Preview("Shelf camera capturing light") { cameraChromePreview(dark: false, capturing: true) }
+#Preview("Shelf camera capturing dark") { cameraChromePreview(dark: true, capturing: true) }

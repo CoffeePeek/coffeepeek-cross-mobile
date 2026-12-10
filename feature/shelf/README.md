@@ -1,5 +1,23 @@
 # Coffee shelf
 
+## Arrival mark, form chips, photo tools and camera targets — 2026-12-10
+
+Native iOS now marks an arriving bag like Android: a 2 pt accent outline and the
+"НОВАЯ" badge on the fitted card itself instead of a tint over the whole slot.
+Its weight/grind/roast choices use the app's single-choice chips (as in check-in,
+"1 кг" instead of a wrapped "1000 г"). On both platforms the compare, boundary and
+retake tools now sit in a row under the review photo; none overlays it.
+
+Every iOS camera control is a 48 pt target whose backdrop belongs to the button
+label (plain-style buttons previously reacted only on the glyph/text). The shutter
+dims until the camera runs; while a shot is taken the loader circles the shutter
+and the hint reads "Не двигайте телефон" instead of an unlabeled centre loader.
+A shot AVFoundation drops without a photo now ends through its final callback or a
+10 s timeout, re-enabling the shutter with the photo-failure message.
+
+Android shelf compile and iOS Kotlin klib compile are checked; Swift was not
+compiled on this host and no device/visual check was performed.
+
 ## Monitor strip at the lower edge and processing outline — 2026-12-09
 
 A final appearance check refines an overextended lower edge: compare its inner

@@ -9,7 +9,8 @@ struct ShelfNativeGridScreen: View {
     @State private var archivedBag: String?
     var body: some View {
         ShelfNativeGridContent(state: model.state, strings: model.strings, own: model.screen.kind == "shelf",
-            cover: { AnyView(ShelfNativeCover(screen: model.screen, item: $0, sitsOnShelf: true)) },
+            cover: { AnyView(ShelfNativeCover(screen: model.screen, item: $0, sitsOnShelf: true,
+                newBadge: $0.id == model.state.arrivingId ? model.strings["shelf_new_badge"] : nil)) },
             action: model.action, move: { model.screen.move(id: $0, position: Int32($1)) },
             messageExpired: { model.screen.messageExpired(key: $0) })
         .onChange(of: model.settingsRequest) { _, _ in openSettings() }
@@ -196,7 +197,6 @@ private struct ShelfNativeGridContent: View {
             cover(item).frame(height: bagHeight)
                 .shadow(color: .black.opacity(0.16), radius: 4, x: 0, y: 4)
             .padding(.horizontal, 4)
-            .background(item.id == state.arrivingId ? CoffeePeekNativeStyle.accent.opacity(0.15) : .clear, in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.title ?? strings["shelf_bag_untitled"])

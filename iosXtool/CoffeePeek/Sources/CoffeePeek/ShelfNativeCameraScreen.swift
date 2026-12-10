@@ -36,8 +36,10 @@ struct ShelfNativeCameraScreen: View {
                 controls(top: viewport.safeAreaInsets.top, bottom: viewport.safeAreaInsets.bottom)
                 if suggestFlash && cameraModel.state?.torchAvailable == true && cameraModel.state?.torch == false {
                     VStack {
-                        Button(strings["shelf_flash_suggest"]) { cameraModel.camera?.torch() }
-                            .padding(12).background(.black.opacity(0.65), in: Capsule())
+                        Button { cameraModel.camera?.torch() } label: {
+                            Text(strings["shelf_flash_suggest"]).padding(.horizontal, 16).frame(minHeight: 48)
+                                .background(.black.opacity(0.65), in: Capsule()).contentShape(Capsule())
+                        }.buttonStyle(.plain)
                         Spacer()
                     }.padding(.top, viewport.safeAreaInsets.top + 140)
                 }
@@ -74,7 +76,6 @@ struct ShelfNativeCameraScreen: View {
                 if cameraModel.state?.status != "Ready" {
                     ShelfNativeCameraStatus(status: cameraModel.state?.status, strings: strings, allow: { cameraModel.camera?.allow() })
                 }
-                if cameraModel.state?.capturing == true { CoffeePeekNativeLoader(label: strings["shelf_camera_hold"], color: .white, size: 24) }
             }
             .contentShape(Rectangle())
             .onTapGesture(coordinateSpace: .local) { point in

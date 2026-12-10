@@ -159,13 +159,36 @@ struct ShelfNativeCover: View {
     let screen: IosShelfScreen
     let item: IosShelfItem
     var sitsOnShelf = false
+    /// Marks a just-added bag, as Android does: an outline and this badge on the card itself, not on its empty slot.
+    var newBadge: String? = nil
+    @State private var ratio: CGFloat?
+
     var body: some View {
-        CoffeePeekCardImage(url: item.hasPhoto ? item.id : nil, symbol: nil, fits: true,
-                           imageAlignment: sitsOnShelf ? .bottom : .center, loadImage: { id, receive in
-            let request = screen.loadCover(id: id, receive: receive)
-            return CoffeePeekCardImageRequest { request.cancel() }
-        })
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        GeometryReader { geometry in
+            let card = fitted(geometry.size)
+            CoffeePeekCardImage(url: item.hasPhoto ? item.id : nil, symbol: nil, fits: true, loadImage: { id, receive in
+                let request = screen.loadCover(id: id, receive: receive)
+                return CoffeePeekCardImageRequest { request.cancel() }
+            }, decoded: { if $0.width > 0 && $0.height > 0 { ratio = $0.width / $0.height } })
+            .frame(width: card.width, height: card.height)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay { if newBadge != nil { RoundedRectangle(cornerRadius: 8).strokeBorder(CoffeePeekNativeStyle.accent, lineWidth: 2) } }
+            .overlay(alignment: .topTrailing) { if let newBadge { badge(newBadge).offset(x: 6, y: -8) } }
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: sitsOnShelf ? .bottom : .center)
+        }
+    }
+
+    /// The decoded card at its own proportions, as large as fits; the whole slot until the photo is known.
+    private func fitted(_ slot: CGSize) -> CGSize {
+        guard let ratio, slot.width > 0, slot.height > 0 else { return slot }
+        return slot.width / slot.height > ratio ? CGSize(width: slot.height * ratio, height: slot.height)
+            : CGSize(width: slot.width, height: slot.width / ratio)
+    }
+
+    private func badge(_ text: String) -> some View {
+        Text(text).font(CoffeePeekNativeStyle.font(11, weight: "Bold")).foregroundStyle(CoffeePeekNativeStyle.onAccent)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(CoffeePeekNativeStyle.accent, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 

@@ -33,21 +33,15 @@ internal fun ShelfBagPhotoReview(state: ShelfAddState, onAction: (ShelfAddAction
     val bytes = if (source) state.photo?.bytes else state.result?.card?.bytes
     val expand = stringResource(Res.string.shelf_photo_expand)
     Text(stringResource(Res.string.shelf_photo_review), style = MaterialTheme.typography.titleMedium)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) {
-            if (bytes != null) ShelfPhotoBox(bytes, Modifier.fillMaxWidth().height(300.dp)
-                .clickable(role = Role.Button, onClickLabel = expand) { expanded = true }, onBounds = onBounds) {
-                ShelfReviewIcon(CoffeePeekIcons.Camera, stringResource(Res.string.shelf_retake_camera), onRetake,
-                    !state.busy, Modifier.align(Alignment.BottomEnd).padding(8.dp))
-            }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ShelfReviewIcon(CoffeePeekIcons.Copy, stringResource(if (source) Res.string.shelf_processed else Res.string.shelf_original),
-                { source = !source }, !state.busy)
-            ShelfReviewIcon(CoffeePeekIcons.Polygon, stringResource(Res.string.shelf_crop_edit),
-                { onAction(ShelfAddAction.EditBounds) }, !state.busy)
-
-        }
+    if (bytes != null) ShelfPhotoBox(bytes, Modifier.fillMaxWidth().height(300.dp)
+        .clickable(role = Role.Button, onClickLabel = expand) { expanded = true }, onBounds = onBounds)
+    // The tools sit under the photo so none of them hides the card being checked.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+        ShelfReviewIcon(CoffeePeekIcons.Copy, stringResource(if (source) Res.string.shelf_processed else Res.string.shelf_original),
+            { source = !source }, !state.busy)
+        ShelfReviewIcon(CoffeePeekIcons.Polygon, stringResource(Res.string.shelf_crop_edit),
+            { onAction(ShelfAddAction.EditBounds) }, !state.busy)
+        ShelfReviewIcon(CoffeePeekIcons.Camera, stringResource(Res.string.shelf_retake_camera), onRetake, !state.busy)
     }
     if (source && state.scanOptions.mode != BagScanMode.Original)
         CoffeePeekTextButton({ onAction(ShelfAddAction.UseOriginal) }, enabled = !state.busy) {
