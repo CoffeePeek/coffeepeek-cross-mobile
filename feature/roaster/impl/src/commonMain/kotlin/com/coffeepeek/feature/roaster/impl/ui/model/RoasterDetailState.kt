@@ -9,6 +9,9 @@ internal data class RoasterDetailState(
     val favoriteKeys: Set<String> = emptySet(),
     val previewPhotoUrl: String? = null,
     val message: RoasterMessage? = null,
+    /** The coffee shelf itself is `details.coffeeShelf`; these describe its next-page request. */
+    val isLoadingMoreCoffees: Boolean = false,
+    val loadMoreCoffeesFailed: Boolean = false,
 ) {
     val isFavorite: Boolean get() = details?.let { it.address.slug.ifBlank { it.id } in favoriteKeys } == true
 }
@@ -24,11 +27,15 @@ internal sealed interface RoasterDetailAction {
     data object OpenInstagram : RoasterDetailAction
     data object OpenWebsite : RoasterDetailAction
     data object DismissMessage : RoasterDetailAction
+    /** Reveals the next shelf page; also the retry after a failed one. */
+    data object LoadMoreCoffees : RoasterDetailAction
+    data class OpenCoffee(val slug: String) : RoasterDetailAction
 }
 
 internal sealed interface RoasterDetailEvent {
     data object Back : RoasterDetailEvent
     data class OpenShop(val slug: String) : RoasterDetailEvent
+    data class OpenCoffee(val slug: String) : RoasterDetailEvent
     /** Already normalized to an absolute URL. */
     data class OpenLink(val url: String) : RoasterDetailEvent
 }

@@ -79,6 +79,46 @@ internal data class RoasterDetailsDto(
     @SerialName("contact") val contact: RoasterContactDto? = null,
     @SerialName("photos") val photos: List<RoasterDetailPhotoDto> = emptyList(),
     @SerialName("shops") val shops: List<RoasterShopDto> = emptyList(),
+    @SerialName("coffeeShelf") val coffeeShelf: RoasterCoffeeShelfDto? = null,
+)
+
+@Serializable
+internal data class RoasterCoffeeShelfDto(
+    @SerialName("totalAvailableCount") @Serializable(with = FlexibleInt::class) val totalAvailableCount: Int = 0,
+    @SerialName("hasMore") val hasMore: Boolean = false,
+    @SerialName("shelfVersion") val shelfVersion: String = "",
+    @SerialName("items") val items: List<RoasterShelfBagDto> = emptyList(),
+    @SerialName("previewItems") val previewItems: List<RoasterShelfBagDto> = emptyList(),
+)
+
+@Serializable
+internal data class RoasterCoffeeShelfPageDto(
+    @SerialName("items") val items: List<RoasterShelfBagDto> = emptyList(),
+    @SerialName("previewItems") val previewItems: List<RoasterShelfBagDto> = emptyList(),
+    @SerialName("totalAvailableCount") @Serializable(with = FlexibleInt::class) val totalAvailableCount: Int = 0,
+    @SerialName("offset") @Serializable(with = FlexibleInt::class) val offset: Int = 0,
+    @SerialName("hasMore") val hasMore: Boolean = false,
+    @SerialName("shelfVersion") val shelfVersion: String = "",
+)
+
+@Serializable
+internal data class RoasterShelfBagDto(
+    @SerialName("id") val id: String = "",
+    @SerialName("slug") val slug: String = "",
+    @SerialName("name") val name: String = "",
+    @SerialName("image") val image: RoasterShelfBagImageDto? = null,
+    @SerialName("subtitle") val subtitle: String? = null,
+    @SerialName("minPrice") val minPrice: Double = 0.0,
+    @SerialName("currency") val currency: String = "",
+    @SerialName("weightGrams") val weightGrams: Int? = null,
+)
+
+@Serializable
+internal data class RoasterShelfBagImageDto(
+    @SerialName("presentation") val presentation: String? = null,
+    @SerialName("cutoutUrl") val cutoutUrl: String? = null,
+    @SerialName("fallbackUrl") val fallbackUrl: String? = null,
+    @SerialName("aspectRatio") val aspectRatio: Double? = null,
 )
 
 @Serializable

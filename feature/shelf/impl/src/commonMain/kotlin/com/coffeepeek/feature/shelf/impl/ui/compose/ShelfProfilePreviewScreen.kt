@@ -1,5 +1,8 @@
 package com.coffeepeek.feature.shelf.impl.ui.compose
 
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedge
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedgeHeight
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedgeOverlap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,9 +38,6 @@ import com.coffeepeek.feature.shelf.impl.resources.*
 import com.coffeepeek.feature.shelf.impl.ui.PublicShelfProfileViewModel
 import com.coffeepeek.feature.shelf.impl.ui.compose.component.PublicShelfBag
 import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfPublicPhotoFallback
-import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfLedge
-import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfLedgeHeight
-import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfLedgeOverlap
 import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfPublicPhoto
 import com.coffeepeek.feature.shelf.impl.ui.compose.component.SHELF_COLUMNS
 import com.coffeepeek.feature.shelf.impl.ui.compose.model.*
@@ -105,7 +105,7 @@ private fun ShelfProfileBags(items: List<PublicShelfItem>, onOpen: (PublicShelfI
 private fun ShelfProfileBagRow(items: List<PublicShelfItem>, onOpen: (PublicShelfItem) -> Unit,
     photo: @Composable (PublicShelfItem, Modifier) -> Unit) {
     val haze = rememberHazeState()
-    Box(Modifier.fillMaxWidth().height(ShelfProfileBagHeight + ShelfLedgeHeight - ShelfLedgeOverlap)) {
+    Box(Modifier.fillMaxWidth().height(ShelfProfileBagHeight + CoffeePeekShelfLedgeHeight - CoffeePeekShelfLedgeOverlap)) {
         Row(Modifier.fillMaxWidth().hazeSource(haze), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             repeat(SHELF_COLUMNS) { index ->
                 val item = items.getOrNull(index)
@@ -114,7 +114,7 @@ private fun ShelfProfileBagRow(items: List<PublicShelfItem>, onOpen: (PublicShel
                 }
             }
         }
-        ShelfLedge(Modifier.offset(y = ShelfProfileBagHeight - ShelfLedgeOverlap), haze)
+        CoffeePeekShelfLedge(Modifier.offset(y = ShelfProfileBagHeight - CoffeePeekShelfLedgeOverlap), haze)
     }
 }
 

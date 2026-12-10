@@ -245,11 +245,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         if (path == "/api/map" && method == HttpMethod.Get) return ok(buildJsonObject { putJsonArray("shops") {
             if (populated) add(buildJsonObject { put("address", address("sandbox-cafe", "/coffee-shops/sandbox-cafe")); put("latitude", 53.9); put("longitude", 27.56); put("title", "Sandbox Cafe") })
         } })
-        if (path == "/api/roasters" && method == HttpMethod.Get) return ok(JsonArray(if (populated) roasters() else emptyList()))
-        if (path.startsWith("/api/roasters/") && method == HttpMethod.Get) {
-            if (!populated) return null
-            return roasters().firstOrNull { it["address"]!!.jsonObject["slug"]!!.jsonPrimitive.content == path.substringAfterLast('/') }?.let(::ok)
-        }
+        if ((path == "/api/roasters" || path.startsWith("/api/roasters/")) && method == HttpMethod.Get) return roaster(path, request.url.parameters)
         if (path == "/api/catalogs/cities") return when (cities) {
             SandboxCities.Failure -> HttpStatusCode.InternalServerError to envelope(JsonNull, false)
             SandboxCities.Empty -> ok(JsonArray(emptyList()))
@@ -523,6 +519,17 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             add(catalog("plant-milk", "Растительное молоко"))
             add(catalog("bakery", "Выпечка"))
         }
+    }
+
+    /** The roaster catalogue, a detail with its coffee shelf, or a shelf page; null for an unknown roaster. */
+    private fun roaster(path: String, parameters: Parameters): Pair<HttpStatusCode, JsonObject>? {
+        if (path == "/api/roasters") return ok(JsonArray(if (populated) roasters() else emptyList()))
+        val slug = path.removePrefix("/api/roasters/").removeSuffix("/coffees")
+        val row = roasters().firstOrNull { it["address"]!!.jsonObject["slug"]!!.jsonPrimitive.content == slug }
+        if (!populated || row == null) return null
+        if (!path.endsWith("/coffees")) return ok(JsonObject(row + ("coffeeShelf" to SandboxRoasterShelf.detail(slug))))
+        val (status, data) = SandboxRoasterShelf.page(slug, parameters)
+        return status to (data?.let(::envelope) ?: failure(status.description))
     }
 
     // Three synthetic roasters: full data (tags, contacts, shops with and without photos), partial data, and bare.

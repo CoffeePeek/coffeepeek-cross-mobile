@@ -1,5 +1,8 @@
 package com.coffeepeek.feature.shelf.impl.ui.compose.component
 
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedge
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedgeHeight
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedgeOverlap
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
@@ -70,7 +73,7 @@ private const val GHOST_FADE_MILLIS = 180
 internal fun shelfGeometry(width: Float, density: Density, rtl: Boolean): ShelfGridGeometry = with(density) {
     val gap = ShelfGap.toPx()
     val slot = (width - gap * (SHELF_COLUMNS - 1)) / SHELF_COLUMNS * SLOT_ASPECT
-    ShelfGridGeometry(width, gap, slot, slot + (ShelfLedgeHeight - ShelfLedgeOverlap).toPx() + ShelfRowGap.toPx(), rtl)
+    ShelfGridGeometry(width, gap, slot, slot + (CoffeePeekShelfLedgeHeight - CoffeePeekShelfLedgeOverlap).toPx() + ShelfRowGap.toPx(), rtl)
 }
 
 /**
@@ -101,9 +104,9 @@ internal fun ShelfGrid(
                     key(item.id) { ShelfGridTile(item, index, shown.size, geometry, drag, tiles, onAction, arriving = item.id == arrivingId) }
                 }
             }
-            val overlap = with(density) { ShelfLedgeOverlap.toPx() }
+            val overlap = with(density) { CoffeePeekShelfLedgeOverlap.toPx() }
             repeat(geometry.rows(bags.size)) { row ->
-                ShelfLedge(Modifier.offset { IntOffset(0, (row * geometry.rowHeight + geometry.slotHeight - overlap).toInt()) }, haze)
+                CoffeePeekShelfLedge(Modifier.offset { IntOffset(0, (row * geometry.rowHeight + geometry.slotHeight - overlap).toInt()) }, haze)
             }
         }
     }

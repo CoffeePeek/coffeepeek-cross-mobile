@@ -93,4 +93,7 @@ private class RemoteRoasterRepository(
     override suspend fun getRoaster(slug: String): Result<RoasterDetails> = requestResult {
         backend.detail(slug).toDomain(files)
     }
+
+    override suspend fun getRoasterCoffeeShelfPage(slug: String, offset: Int, limit: Int, shelfVersion: String) =
+        requestResult { backend.coffeeShelfPage(slug, offset, limit, shelfVersion).toDomain(files) }
 }

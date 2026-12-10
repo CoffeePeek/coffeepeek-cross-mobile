@@ -44,6 +44,7 @@ internal class FeatureRoasterScreenRenderer(
     override fun Detail(roasterId: String) {
         detail.Content(roasterId, onBack = Navigator::popBack,
             onOpenShop = { Navigator.navigate(Navigator.Screen.ShopDetail(it)) },
+            onOpenCoffee = { Navigator.navigate(Navigator.Screen.CoffeeDetail(it)) },
             onOpenLink = OpenInBrowser::openInBrowser,
             onShare = { com.coffeepeek.admin.di.attribution.AppAttribution.shareAction(it, "roaster_detail") }, modifier = Modifier)
     }

@@ -191,6 +191,25 @@ class SandboxApplicationBackendTest {
         assertTrue(roasters.getRoaster("sandbox-roaster").isFailure)
     } }
 
+    @Test fun sandboxRoasterCoffeeShelfPagesByVersionThroughTheActualRepository() = runTest { fixture { _, client ->
+        val store = object : com.coffeepeek.feature.roaster.data.repository.RoasterCatalogStore {
+            override suspend fun read(): String? = null
+            override suspend fun write(value: String) = Unit
+        }
+        val roasters = com.coffeepeek.feature.roaster.data.repository.createRoasterRepository(client.client, SandboxBackend.BASE_URL, store) { 0L }
+        val first = assertNotNull(roasters.getRoaster("sandbox-roaster").getOrThrow().coffeeShelf)
+        assertEquals(listOf(32, 9, 3, 9), listOf(first.totalAvailableCount, first.items.size, first.previewItems.size, first.nextOffset))
+        val second = roasters.getRoasterCoffeeShelfPage("sandbox-roaster", 9, 18, first.shelfVersion).getOrThrow()
+        assertEquals(listOf(18, 27), listOf(second.items.size, second.nextOffset)); assertTrue(second.hasMore)
+        val last = roasters.getRoasterCoffeeShelfPage("sandbox-roaster", 27, 18, first.shelfVersion).getOrThrow()
+        assertEquals(listOf(5, 32), listOf(last.items.size, last.nextOffset)); assertFalse(last.hasMore)
+        assertIs<com.coffeepeek.feature.roaster.domain.repository.RoasterCoffeeShelfChangedException>(
+            roasters.getRoasterCoffeeShelfPage("sandbox-roaster", 9, 18, "stale").exceptionOrNull())
+        val light = assertNotNull(roasters.getRoaster("sandbox-light").getOrThrow().coffeeShelf)
+        assertEquals(4, light.items.size); assertFalse(light.hasMore)
+        assertTrue(roasters.getRoaster("sandbox-decaf").getOrThrow().coffeeShelf?.items?.isEmpty() == true)
+    } }
+
     @Test fun redesignedProfileReadsRequiredStatsActivityFavoritesAndUnwrappedConnections() = runTest { fixture { _, client ->
         val profiles = createPublicProfileData(client.client)
         val profile = profiles.getProfile("sandbox").getOrThrow()

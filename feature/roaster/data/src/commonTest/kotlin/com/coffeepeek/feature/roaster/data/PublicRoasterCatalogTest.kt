@@ -60,6 +60,7 @@ class PublicRoasterCatalogTest {
     private fun repository(read: suspend () -> Result<List<RoasterSummary>>) = object : RoasterRepository {
         override suspend fun getRoasters() = read()
         override suspend fun getRoaster(slug: String): Result<RoasterDetails> = error("unused")
+        override suspend fun getRoasterCoffeeShelfPage(slug: String, offset: Int, limit: Int, shelfVersion: String) = error("unused")
     }
 
     private class Store(var value: String? = null) : RoasterCatalogStore {

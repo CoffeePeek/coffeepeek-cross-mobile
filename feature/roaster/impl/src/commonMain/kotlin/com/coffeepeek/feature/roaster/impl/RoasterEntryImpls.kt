@@ -134,13 +134,14 @@ private class RoasterDetailApiImpl(
     private val instanceKey = Uuid.random().toString()
 
     @Composable
-    override fun Content(slug: String, onBack: () -> Unit, onOpenShop: (String) -> Unit, onOpenLink: (String) -> Unit, onShare: (String) -> Unit, modifier: Modifier) {
+    override fun Content(slug: String, onBack: () -> Unit, onOpenShop: (String) -> Unit, onOpenCoffee: (String) -> Unit,
+        onOpenLink: (String) -> Unit, onShare: (String) -> Unit, modifier: Modifier) {
         key(this, slug) {
             val model = viewModel(key = "roaster-detail:$instanceKey:$slug") {
                 RoasterDetailViewModel(slug, repository, favorites, shopPhotos, analytics.detail())
             }
             val session = remember(model) { NativeRoasterDetailSession(model) }
-            val host = NativeRoasterDetailHost(onBack, onOpenShop, onOpenLink, onShare, onFavoriteFeedback, modifier)
+            val host = NativeRoasterDetailHost(onBack, onOpenShop, onOpenCoffee, onOpenLink, onShare, onFavoriteFeedback, modifier)
             if (nativeContent?.invoke(session, host) != true) legacyContent(model, host)
             }
         }
@@ -152,6 +153,7 @@ private class RoasterDetailApiImpl(
                 when (event) {
                     RoasterDetailEvent.Back -> host.onBack()
                     is RoasterDetailEvent.OpenShop -> host.onOpenShop(event.slug)
+                    is RoasterDetailEvent.OpenCoffee -> host.onOpenCoffee(event.slug)
                     is RoasterDetailEvent.OpenLink -> host.onOpenLink(event.url)
                 }
             }

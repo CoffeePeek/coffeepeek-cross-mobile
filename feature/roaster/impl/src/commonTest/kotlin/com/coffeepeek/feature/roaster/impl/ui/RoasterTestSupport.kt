@@ -7,9 +7,12 @@ import com.coffeepeek.feature.roaster.api.RoasterFavoriteTarget
 import com.coffeepeek.feature.roaster.api.RoasterFavoritesPort
 import com.coffeepeek.feature.roaster.api.RoasterListAnalytics
 import com.coffeepeek.feature.roaster.domain.model.RoasterAddress
+import com.coffeepeek.feature.roaster.domain.model.RoasterCoffeeShelf
 import com.coffeepeek.feature.roaster.domain.model.RoasterContact
 import com.coffeepeek.feature.roaster.domain.model.RoasterDetails
 import com.coffeepeek.feature.roaster.domain.model.RoasterPhoto
+import com.coffeepeek.feature.roaster.domain.model.RoasterShelfBag
+import com.coffeepeek.feature.roaster.domain.model.RoasterShelfBagImage
 import com.coffeepeek.feature.roaster.domain.model.RoasterShop
 import com.coffeepeek.feature.roaster.domain.model.RoasterSummary
 import com.coffeepeek.feature.roaster.domain.model.RoasterTag
@@ -26,6 +29,14 @@ internal class FakeRoasterRepository : RoasterRepository {
     var detail: suspend (String) -> Result<RoasterDetails> = { Result.success(details(it)) }
     override suspend fun getRoasters(): Result<List<RoasterSummary>> { catalogCalls++; return catalog() }
     override suspend fun getRoaster(slug: String): Result<RoasterDetails> { detailCalls += slug; return detail(slug) }
+    /** offset, limit, version of every next-page request. */
+    val shelfCalls = mutableListOf<Triple<Int, Int, String>>()
+    var shelfPage: suspend (offset: Int, limit: Int, version: String) -> Result<RoasterCoffeeShelf> =
+        { offset, limit, version -> Result.success(shelfWindow(offset, limit, total = 50, version = version)) }
+    override suspend fun getRoasterCoffeeShelfPage(slug: String, offset: Int, limit: Int, shelfVersion: String): Result<RoasterCoffeeShelf> {
+        shelfCalls += Triple(offset, limit, shelfVersion)
+        return shelfPage(offset, limit, shelfVersion)
+    }
 }
 
 internal class FakeFavorites : RoasterFavoritesPort {
@@ -69,6 +80,17 @@ internal fun details(
     shops: List<RoasterShop> = emptyList(),
     photos: List<RoasterPhoto> = listOf(RoasterPhoto("p1", "https://m/$slug-1", 1)),
     contact: RoasterContact? = null,
-) = RoasterDetails(slug, address(slug), "Roaster $slug", null, null, contact, photos, shops)
+    shelf: RoasterCoffeeShelf? = null,
+) = RoasterDetails(slug, address(slug), "Roaster $slug", null, null, contact, photos, shops, shelf)
+
+internal fun bag(index: Int) =
+    RoasterShelfBag("bag-$index", "coffee-$index", "Coffee $index", null, RoasterShelfBagImage.Card(null), 30.0, "BYN", 250)
+
+/** The server's window: [limit] bags from [offset], the next 3 as preview. */
+internal fun shelfWindow(offset: Int, limit: Int, total: Int, version: String = "v1"): RoasterCoffeeShelf {
+    val items = (offset until minOf(offset + limit, total)).map(::bag)
+    val preview = (offset + limit until minOf(offset + limit + 3, total)).map(::bag)
+    return RoasterCoffeeShelf(total, offset + limit < total, version, items, preview, offset + items.size)
+}
 
 internal fun shop(slug: String, photo: String? = null) = RoasterShop(slug, "Shop $slug", photo, address(slug))

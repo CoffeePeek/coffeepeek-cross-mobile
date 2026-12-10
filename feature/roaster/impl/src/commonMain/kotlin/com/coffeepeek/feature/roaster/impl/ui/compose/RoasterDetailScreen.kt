@@ -47,6 +47,9 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.roaster.api.RoasterExposure
 import com.coffeepeek.feature.roaster.api.RoasterScreenAnalytics
 import com.coffeepeek.feature.roaster.domain.model.RoasterAddress
+import com.coffeepeek.feature.roaster.domain.model.RoasterCoffeeShelf
+import com.coffeepeek.feature.roaster.domain.model.RoasterShelfBag
+import com.coffeepeek.feature.roaster.domain.model.RoasterShelfBagImage
 import com.coffeepeek.feature.roaster.domain.model.RoasterContact
 import com.coffeepeek.feature.roaster.domain.model.RoasterDetails
 import com.coffeepeek.feature.roaster.domain.model.RoasterLocation
@@ -65,6 +68,7 @@ import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterDetailErr
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterDetailHero
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterSection
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterShopCard
+import com.coffeepeek.feature.roaster.impl.ui.compose.component.roasterCoffeeShelfSection
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.text
 import com.coffeepeek.feature.roaster.impl.ui.data.instagramDisplayText
 import com.coffeepeek.feature.roaster.impl.ui.data.prettyExternalLink
@@ -130,7 +134,7 @@ internal fun RoasterDetailScreenContent(
                     androidx.compose.runtime.CompositionLocalProvider(
                         com.coffeepeek.feature.roaster.impl.ui.compose.component.LocalRoasterBusinessIdentity provides
                             com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterBusinessIdentity(current.id, current.address.slug, current.address.canonicalPath)) {
-                        RoasterDetailContent(current, state.isFavorite, onAction, image, screen, onFavoriteFeedback)
+                        RoasterDetailContent(current, state, onAction, image, screen, onFavoriteFeedback)
                     }
                 }
             }
@@ -141,7 +145,7 @@ internal fun RoasterDetailScreenContent(
 @Composable
 private fun RoasterDetailContent(
     details: RoasterDetails,
-    isFavorite: Boolean,
+    state: RoasterDetailState,
     onAction: (RoasterDetailAction) -> Unit,
     image: RoasterImage,
     screen: RoasterScreenAnalytics,
@@ -150,7 +154,7 @@ private fun RoasterDetailContent(
 ) {
     LazyColumn(modifier.fillMaxSize().navigationBarsPadding(), contentPadding = PaddingValues(bottom = CoffeePeekDimens.spacing6)) {
         item {
-            RoasterDetailHero(details.name, details.photos, isFavorite,
+            RoasterDetailHero(details.name, details.photos, state.isFavorite,
                 onToggleFavorite = { onFavoriteFeedback(); onAction(RoasterDetailAction.ToggleFavorite) },
                 onBack = { onAction(RoasterDetailAction.Back) },
                 onPhotoClick = { onAction(RoasterDetailAction.OpenPhoto(it)) }, image = image,
@@ -187,6 +191,10 @@ private fun RoasterDetailContent(
                 }
             }
         }
+        details.coffeeShelf?.let { shelf ->
+            roasterCoffeeShelfSection(shelf, state.isLoadingMoreCoffees, state.loadMoreCoffeesFailed,
+                { onAction(RoasterDetailAction.OpenCoffee(it)) }, { onAction(RoasterDetailAction.LoadMoreCoffees) }, image)
+        }
         item {
             Text(stringResource(Res.string.roaster_shops_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                 modifier = screen.exposure(Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2), RoasterExposure.Shops))
@@ -205,7 +213,11 @@ private fun previewDetails(shops: List<RoasterShop> = emptyList()) = RoasterDeta
     id = "sandbox", address = RoasterAddress("sandbox", "/roasters/sandbox", 1, false), name = "Sandbox Roaster",
     about = "Локальный обжарщик для тестирования", location = RoasterLocation("Минск, Тестовая улица, 1", null, null),
     contact = RoasterContact("@sandbox.roaster", "sandbox.example/roaster"),
-    photos = listOf(RoasterPhoto("1", "https://x/1", 1), RoasterPhoto("2", "https://x/2", 2)), shops = shops)
+    photos = listOf(RoasterPhoto("1", "https://x/1", 1), RoasterPhoto("2", "https://x/2", 2)), shops = shops,
+    coffeeShelf = RoasterCoffeeShelf(2, false, "preview", listOf(previewBag("ethiopia", 250), previewBag("kenya", null)), emptyList(), 2))
+
+private fun previewBag(slug: String, grams: Int?) =
+    RoasterShelfBag(slug, slug, "Sandbox $slug", null, RoasterShelfBagImage.Card(null), 32.5, "BYN", grams)
 
 private val previewShops = listOf(RoasterShop("cafe", "Sandbox Cafe", null, RoasterAddress("cafe", "/coffee-shops/cafe", 1, false)))
 

@@ -30,4 +30,11 @@
     <string name="roaster_suggestion_title">Не знайшлі патрэбнага абсмажчыка?</string>
     <string name="roaster_suggestion_description">Прапануйце дадаць яго ў CoffeePeek — пасля праверкі ён з’явіцца ў каталогу.</string>
     <string name="roaster_suggestion_action">Дадаць абсмажчыка</string>
+    <string name="roaster_coffees_title">Кава ў наяўнасці</string>
+    <string name="roaster_coffees_empty">Зараз няма кавы ў наяўнасці.</string>
+    <string name="roaster_coffees_show_all">Паказаць усе</string>
+    <string name="roaster_coffees_load_failed">Не ўдалося загрузіць каву</string>
+    <string name="roaster_coffee_price">ад %1$s %2$s</string>
+    <string name="roaster_coffee_price_weight">ад %1$s %2$s · %3$s г</string>
+    <string name="roaster_open_coffee">Адкрыць каву %1$s</string>
 </resources>

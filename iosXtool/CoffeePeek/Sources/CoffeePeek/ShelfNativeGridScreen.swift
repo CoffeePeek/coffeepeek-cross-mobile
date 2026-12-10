@@ -81,30 +81,6 @@ private struct ShelfNativeSettingsHost: View {
     }
 }
 
-private struct ShelfNativeGlassRail: View {
-    var body: some View {
-        Color.clear.discoveryGlass(in: RoundedRectangle(cornerRadius: 10))
-            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.6), lineWidth: 0.75) }
-            .overlay {
-                HStack {
-                    fastener
-                    Spacer()
-                    fastener
-                }.padding(.horizontal, 14)
-            }
-            .shadow(color: .black.opacity(0.16), radius: 10, x: 0, y: 8)
-            .accessibilityHidden(true)
-    }
-
-    private var fastener: some View {
-        Circle().fill(LinearGradient(colors: [.white.opacity(0.9), .gray.opacity(0.6)],
-                                    startPoint: .topLeading, endPoint: .bottomTrailing))
-            .overlay { Capsule().fill(.black.opacity(0.5)).frame(width: 5.5, height: 1).rotationEffect(.degrees(-45)) }
-            .overlay { Circle().stroke(.white.opacity(0.5), lineWidth: 0.5) }
-            .frame(width: 9, height: 9).shadow(color: .black.opacity(0.25), radius: 1, y: 1)
-    }
-}
-
 private struct ShelfNativeGridContent: View {
     let state: IosShelfState
     let strings: ShelfNativeStrings
@@ -172,7 +148,7 @@ private struct ShelfNativeGridContent: View {
             }
         }
         .overlay(alignment: .top) {
-            ShelfNativeGlassRail().frame(height: 32).offset(y: bagHeight - 13).allowsHitTesting(false)
+            CoffeePeekNativeShelfRail().frame(height: 32).offset(y: bagHeight - 13).allowsHitTesting(false)
         }
     }
 
@@ -292,15 +268,6 @@ private func shelfGridPreview() -> some View {
 
 #Preview("Shelf light") { shelfGridPreview().preferredColorScheme(.light) }
 #Preview("Shelf dark") { shelfGridPreview().preferredColorScheme(.dark) }
-
-#Preview("Glass rail light") {
-    ShelfNativeGlassRail().frame(height: 32).padding(24)
-        .background(CoffeePeekNativeStyle.background).preferredColorScheme(.light)
-}
-#Preview("Glass rail dark") {
-    ShelfNativeGlassRail().frame(height: 32).padding(24)
-        .background(CoffeePeekNativeStyle.background).preferredColorScheme(.dark)
-}
 
 #Preview("Public shelf light") {
     ShelfNativeGridContent(state: shelfNativePreviewState(), strings: ShelfNativeStrings("ru"), own: false,

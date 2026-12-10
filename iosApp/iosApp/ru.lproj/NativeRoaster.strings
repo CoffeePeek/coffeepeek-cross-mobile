@@ -30,3 +30,10 @@
 "roaster_photos_missing" = "Фотографии %@ отсутствуют";
 "roaster_photo_position" = "%1$ld / %2$ld";
 "roaster_share" = "Поделиться";
+"roaster_coffees_title" = "Кофе в наличии";
+"roaster_coffees_empty" = "Сейчас нет кофе в наличии.";
+"roaster_coffees_show_all" = "Показать всё";
+"roaster_coffees_load_failed" = "Не удалось загрузить кофе";
+"roaster_coffee_price" = "от %1$@ %2$@";
+"roaster_coffee_price_weight" = "от %1$@ %2$@ · %3$@ г";
+"roaster_open_coffee" = "Открыть кофе %@";
