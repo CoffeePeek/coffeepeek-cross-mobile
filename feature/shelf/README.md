@@ -15,6 +15,12 @@ and the hint reads "Не двигайте телефон" instead of an unlabele
 A shot AVFoundation drops without a photo now ends through its final callback or a
 10 s timeout, re-enabling the shutter with the photo-failure message.
 
+The endless camera spinner (TestFlight build 3560) had a different root cause: the
+native camera publishes Compose snapshot state through `snapshotFlow`, but iOS no
+longer hosts any Compose view, so Compose's global snapshot manager never applied
+those writes and SwiftUI kept the first "Starting" value. The camera observer now
+applies global snapshot writes itself while it is collected.
+
 Android shelf compile and iOS Kotlin klib compile are checked; Swift was not
 compiled on this host and no device/visual check was performed.
 

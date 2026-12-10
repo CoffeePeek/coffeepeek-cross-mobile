@@ -6,6 +6,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import com.coffeepeek.feature.shelf.api.ShelfCameraStatus
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
@@ -26,7 +27,11 @@ class IosShelfNativeCamera internal constructor(scope: CoroutineScope, private v
     fun current() = IosShelfCameraState(camera.status.name, camera.torchAvailable, camera.torch, capturing,
         camera.focus?.x, camera.focus?.y, camera.focus?.sharp)
     fun observe(receive: (IosShelfCameraState) -> Unit) = IosShelfObservation(listOf(scope.launch {
-        snapshotFlow { current() }.collect { receive(it) }
+        // The camera keeps its state in Compose snapshots, but no Compose view hosts it on iOS any more, so nothing else
+        // applies those writes (Compose's GlobalSnapshotManager starts with a Compose view). Without this snapshotFlow
+        // keeps its first value: the screen waits on "Starting" with a disabled shutter and a stale torch icon.
+        val writes = Snapshot.registerGlobalWriteObserver { scope.launch { Snapshot.sendApplyNotifications() } }
+        try { snapshotFlow { current() }.collect { receive(it) } } finally { writes.dispose() }
     }))
     fun lowLight(): Boolean = !closed && camera.lowLight()
     fun torch() { if (!closed && allowed()) camera.setTorch(!camera.torch) }
