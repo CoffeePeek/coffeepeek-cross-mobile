@@ -73,6 +73,8 @@
 		84DBB4A53A194255851C3CF4 /* EditProfileNativeFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F183ADBA4744FA39CFA5DC7 /* EditProfileNativeFields.swift */; };
 		86C051CE0000000000000001 /* CollectionsWorkspaceScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C051CE0000000000000003 /* CollectionsWorkspaceScreen.swift */; };
 		86C051CE0000000000000002 /* CollectionsWorkspace.strings in Resources */ = {isa = PBXBuildFile; fileRef = 86C051CE0000000000000006 /* CollectionsWorkspace.strings */; };
+		4C0FFEE5E1F0000000000001 /* CoffeePeekNativeShelfRail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C0FFEE5E1F0000000000002 /* CoffeePeekNativeShelfRail.swift */; };
+		4C0FFEE5E1F0000000000003 /* RoasterNativeCoffeeShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C0FFEE5E1F0000000000004 /* RoasterNativeCoffeeShelf.swift */; };
 		8AF230A9B8B8789A2F1F28A1 /* RoasterDetailNativeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C7A4C6E1544B2E0FA845DA9 /* RoasterDetailNativeScreen.swift */; };
 		8E9C5C56A4E3BE2852ED1CB6 /* RoasterNativeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2645A333FA079F94D28AE329 /* RoasterNativeCard.swift */; };
 		90F8B992419EA9AB749F6AF9 /* ShelfNativeScanExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8733CECCFEE4651E48AB9DBC /* ShelfNativeScanExample.swift */; };
@@ -195,6 +197,8 @@
 		2645A333FA079F94D28AE329 /* RoasterNativeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RoasterNativeCard.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/RoasterNativeCard.swift; sourceTree = "<group>"; };
 		2A139ABC193D775C51577878 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/NativeHomeCheckIn.strings; sourceTree = "<group>"; };
 		2AD45955E473FC367E8EFC11 /* ShelfNativePackOutline.swift */ = {isa = PBXFileReference; explicitFileType = sourcecode.swift; lastKnownFileType = sourcecode.swift; name = ShelfNativePackOutline.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/ShelfNativePackOutline.swift; sourceTree = "<group>"; };
+		4C0FFEE5E1F0000000000002 /* CoffeePeekNativeShelfRail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeePeekNativeShelfRail.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekNativeShelfRail.swift; sourceTree = "<group>"; };
+		4C0FFEE5E1F0000000000004 /* RoasterNativeCoffeeShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RoasterNativeCoffeeShelf.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/RoasterNativeCoffeeShelf.swift; sourceTree = "<group>"; };
 		2C7A4C6E1544B2E0FA845DA9 /* RoasterDetailNativeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RoasterDetailNativeScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/RoasterDetailNativeScreen.swift; sourceTree = "<group>"; };
 		30DB789D6C7E79AAEB5B487B /* CommunityFeedNativeRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityFeedNativeRow.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityFeedNativeRow.swift; sourceTree = "<group>"; };
 		3699FAEDB075042D4AD98061 /* CommunityStoryDelivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityStoryDelivery.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityStoryDelivery.swift; sourceTree = "<group>"; };
@@ -530,6 +534,8 @@
 				181460E0F1C39DE0D1DA1098 /* RoasterNativeController.swift */,
 				2645A333FA079F94D28AE329 /* RoasterNativeCard.swift */,
 				AC82D22A61C951409CB48B98 /* RoasterDiscoveryNativeScreen.swift */,
+				4C0FFEE5E1F0000000000002 /* CoffeePeekNativeShelfRail.swift */,
+				4C0FFEE5E1F0000000000004 /* RoasterNativeCoffeeShelf.swift */,
 				2C7A4C6E1544B2E0FA845DA9 /* RoasterDetailNativeScreen.swift */,
 				9EFAA51590745D5526C255B5 /* NativeRoaster.strings */,
 				A6C011E60000000000000003 /* ShopMenuGalleryScreen.swift */,
@@ -863,6 +869,8 @@
 				5A0D0A000000000000000001 /* ShopDetailNativeHost.swift in Sources */,
 				5C13B3110000000000000002 /* ShopCheckInListComponents.swift in Sources */,
 				A9AB00000000000000000001 /* HistoryFailureNativeScreen.swift in Sources */,
+				4C0FFEE5E1F0000000000001 /* CoffeePeekNativeShelfRail.swift in Sources */,
+				4C0FFEE5E1F0000000000003 /* RoasterNativeCoffeeShelf.swift in Sources */,
 				8AF230A9B8B8789A2F1F28A1 /* RoasterDetailNativeScreen.swift in Sources */,
 				FF51FDC39D4F328BFC814202 /* RoasterDiscoveryNativeScreen.swift in Sources */,
 				8E9C5C56A4E3BE2852ED1CB6 /* RoasterNativeCard.swift in Sources */,

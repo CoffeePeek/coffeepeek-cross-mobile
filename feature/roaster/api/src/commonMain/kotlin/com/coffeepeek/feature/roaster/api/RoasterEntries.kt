@@ -47,6 +47,7 @@ interface RoasterDetailEntry {
         slug: String,
         onBack: () -> Unit,
         onOpenShop: (slug: String) -> Unit,
+        onOpenCoffee: (slug: String) -> Unit,
         onOpenLink: (url: String) -> Unit,
         onShare: (canonicalPath: String) -> Unit,
         modifier: Modifier,

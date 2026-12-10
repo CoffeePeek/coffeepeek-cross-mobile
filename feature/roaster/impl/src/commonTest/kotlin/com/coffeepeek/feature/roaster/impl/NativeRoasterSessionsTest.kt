@@ -113,4 +113,34 @@ class NativeRoasterSessionsTest {
         assertTrue(favorites.changes.isEmpty())
         assertNull(session.current().details)
     }
+
+    @Test fun nativeShelfStateLoadsMoreAndOpensOnlyLoadedCoffees() = runTest(dispatcher) {
+        repository.detail = { Result.success(details(it, shelf = shelfWindow(0, 9, 30))) }
+        val session = detail()
+        val events = mutableListOf<NativeRoasterEvent>()
+        backgroundScope.launch { session.events.collect(events::add) }
+        runCurrent()
+        assertEquals(9, session.current().coffeeShelf?.items?.size)
+        session.loadMoreCoffees()
+        runCurrent()
+        assertEquals(27, session.current().coffeeShelf?.items?.size)
+        assertFalse(session.current().loadingMoreCoffees || session.current().loadMoreCoffeesFailed)
+        session.coffee("coffee-29") // still in the blurred preview
+        session.coffee("coffee-26")
+        runCurrent()
+        assertEquals(listOf(NativeRoasterEvent("coffee", "coffee-26")), events)
+        assertEquals("30.5", bag(1).copy(minPrice = 30.5).priceText())
+    }
+
+    @Test fun closedDetailRejectsLateShelfCommands() = runTest(dispatcher) {
+        repository.detail = { Result.success(details(it, shelf = shelfWindow(0, 9, 30))) }
+        val session = createNativeRoasterDetailSession("a", repository, favorites).also { owners.add(it::close) }
+        runCurrent()
+        session.close()
+        session.loadMoreCoffees()
+        session.coffee("coffee-1")
+        runCurrent()
+        assertTrue(repository.shelfCalls.isEmpty())
+        assertNull(session.current().coffeeShelf)
+    }
 }

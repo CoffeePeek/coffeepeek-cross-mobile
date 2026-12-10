@@ -34,7 +34,8 @@ internal class IosNativeRoasterFactory(private val repository: RoasterRepository
     fun detail(slug: String): IosRoasterDetail {
         val session = createNativeRoasterDetailSession(slug, repository, favorites, shops, RoasterAnalyticsAdapter.detail())
         val host = NativeRoasterDetailHost(Navigator::popBack,
-            { Navigator.navigate(Navigator.Screen.ShopDetail(it)) }, OpenInBrowser::openInBrowser,
+            { Navigator.navigate(Navigator.Screen.ShopDetail(it)) }, { Navigator.navigate(Navigator.Screen.CoffeeDetail(it)) },
+            OpenInBrowser::openInBrowser,
             { ShareHelper.shareText("https://coffeepeek.by$it") }, { platformHaptic(HapticEvent.Selection) }, Modifier)
         val source = IosRoasterDetail(session, host, language, accounts, media,
             { allowed -> roasterOwnershipController(session, ownership, language, media, allowed) }, session::close)

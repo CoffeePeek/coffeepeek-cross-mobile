@@ -30,3 +30,10 @@
 "roaster_photos_missing" = "Фатаграфіі %@ адсутнічаюць";
 "roaster_photo_position" = "%1$ld / %2$ld";
 "roaster_share" = "Падзяліцца";
+"roaster_coffees_title" = "Кава ў наяўнасці";
+"roaster_coffees_empty" = "Зараз няма кавы ў наяўнасці.";
+"roaster_coffees_show_all" = "Паказаць усе";
+"roaster_coffees_load_failed" = "Не ўдалося загрузіць каву";
+"roaster_coffee_price" = "ад %1$@ %2$@";
+"roaster_coffee_price_weight" = "ад %1$@ %2$@ · %3$@ г";
+"roaster_open_coffee" = "Адкрыць каву %@";

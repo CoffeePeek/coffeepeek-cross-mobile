@@ -24,6 +24,11 @@ API. Neither domain nor UI imports another feature's domain/data implementation.
 - The backend reads `/api/roasters` and `/api/roasters/{slug}`. The existing
   `roaster_catalog_v1` cache is application-adapted; do not introduce another
   catalogue writer or silently reset persisted settings.
+- The detail's optional `coffeeShelf` (absent on an older backend: no section) shows
+  the first 9 bags; `/api/roasters/{slug}/coffees?offset&limit&shelfVersion` pages 18
+  more from the server's `offset + items.size`. HTTP 409 means the shelf changed: the
+  client reloads the detail and starts again from its first 9. Shelf responses are
+  never cached; preview bags are blurred and never count as loaded.
 - Search/filter/favorite criteria apply to the catalogue. Discovery preview and
   expanded list are presentations of the existing feature, not independently
   invented endpoint contracts. Returning from a full list must revoke that

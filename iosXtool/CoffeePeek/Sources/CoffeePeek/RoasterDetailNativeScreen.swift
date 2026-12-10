@@ -141,6 +141,10 @@ struct RoasterDetailNativeScreen: View {
             }
         }
         if state.instagram != nil || state.website != nil { contacts }
+        if let shelf = state.coffeeShelf {
+            RoasterNativeCoffeeShelf(shelf: shelf, strings: strings, loader: loader,
+                open: { source?.coffee(slug: $0) }, loadMore: { source?.loadMoreCoffees() })
+        }
         shops
     }
 
@@ -239,7 +243,10 @@ private func roasterDetailPreview(_ language: String, stage: String = "content")
         name: stage == "content" ? "CoffeePeek Roasters" : nil, about: "Обжариваем кофе каждый день. Эфиопия, Колумбия и сезонные лоты.",
         address: "Sandbox street, 1", instagram: "@coffeepeek", website: "coffeepeek.by", photos: ["preview-1", "preview-2"],
         shops: [IosRoasterShop(slug: "preview", name: "Кофейня с длинным названием у парка", photo: nil)],
-        favorite: true, photo: nil, messageKey: nil, message: nil),
+        favorite: true, photo: nil, messageKey: nil, message: nil,
+        coffeeShelf: IosRoasterCoffeeShelf(items: [IosRoasterShelfBag(slug: "ethiopia", name: "Эфиопия Гуджи", price: "32",
+            currency: "BYN", weight: "250", cutout: nil, photo: nil)], previewItems: [], hasMore: false, loadingMore: false,
+            loadMoreFailed: false)),
         strings: OwnProfileStrings(languageTag: language, table: "NativeRoaster"), source: nil, ownership: nil,
         loader: { _, receive in receive(nil); return nil })
 }
