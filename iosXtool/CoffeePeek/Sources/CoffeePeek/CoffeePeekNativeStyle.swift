@@ -248,3 +248,26 @@ private func nativeRootHeadingPreview() -> some View {
 #Preview("Root headings large text") {
     nativeRootHeadingPreview().dynamicTypeSize(.accessibility2).preferredColorScheme(.dark)
 }
+
+extension View {
+    @MainActor func coffeePeekNativeInputSurface() -> some View {
+        textFieldStyle(.plain).font(CoffeePeekNativeStyle.font(16))
+            .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 48)
+            .foregroundStyle(CoffeePeekNativeStyle.foreground)
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 24))
+            .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
+    }
+}
+
+@MainActor
+private func nativeInputPreview() -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+        Text("Обжарщик").font(CoffeePeekNativeStyle.font(14, weight: "Medium")).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        HStack {
+            Image(systemName: "magnifyingglass")
+            TextField("Название или поиск обжарщика", text: .constant(""))
+        }.coffeePeekNativeInputSurface()
+    }.padding().background(CoffeePeekNativeStyle.background)
+}
+#Preview("Native input light") { nativeInputPreview().preferredColorScheme(.light) }
+#Preview("Native input dark") { nativeInputPreview().preferredColorScheme(.dark) }

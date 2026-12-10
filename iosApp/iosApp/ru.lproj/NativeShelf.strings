@@ -255,3 +255,5 @@
 "shelf_coffee_more" = "Ещё варианты";
 "shelf_flash_suggest" = "Темно — включить вспышку";
 "shelf_form_roaster_hint" = "Название или поиск обжарщика";
+"shelf_form_searching" = "Ищем в каталоге…";
+"shelf_form_no_matches" = "Ничего не найдено. Можно оставить своё название.";

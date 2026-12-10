@@ -542,3 +542,26 @@ tilted pouch and is not device/app evidence. No app/device installation/run,
 real photo/camera/gallery action, backend write, automated UI test or native
 Xcode compilation/archive was performed. Verification preceded publication;
 the recorded device/native Xcode gates remain pending.
+
+
+### iOS bag form design alignment — 2026-12-10
+
+Based on develop `b44df8552`, branch `codex/migration-shelf-ios-form`.
+The native form uses the CoffeePeek input surface, Manrope labels, shared action
+buttons/chips/navigation and one measured suggestion-row layout for both catalogues.
+Coffee/roaster typing, explicit catalogue selection, roaster-scoped pagination,
+OCR fill and save commands remain routed through the existing session unchanged.
+Next/Done and interactive keyboard dismissal are supported. Suggestions measure
+actual content before applying a Dynamic Type-scaled scroll limit. The preview
+adapts between photo/tools arrangements. Dates display through shelf localization;
+the native calendar is wrapped in CoffeePeek surfaces/actions with cancel support.
+Entry advice uses the existing dismissible toast in a screen inset outside scroll.
+
+Verification: Swift frontend syntax parsing and 57 existing portable iOS resource,
+registration and tooling contracts passed. Android `assembleDirectDebug` passed
+with packaged DEX runtime-class validation; function-body limits passed. Colocated
+light/dark form, suggestion,
+large-text and shared input previews added/updated; previews were not rendered here.
+Full Apple SDK compilation, iPhone light/dark/large-text/keyboard/VoiceOver review
+and actual catalogue/save acceptance remain device/macOS gates. No UI automation,
+app installation, real-account writes or publication were performed.

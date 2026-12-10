@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ShelfNativeAddScreen: View {
     @ObservedObject var model: ShelfNativeModel
+    @State private var notice: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var strings: ShelfNativeStrings { model.strings }
     private var add: IosShelfAddState? { model.state.add }
@@ -15,26 +16,42 @@ struct ShelfNativeAddScreen: View {
                     .safeAreaInset(edge: .top) {
                         ShelfNativeHeader(title: strings["shelf_add_title"], back: strings["shelf_add_close"]) { model.action("cancelBounds") }
                     }
-            } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        if let add { content(add) }
-                        if let message = add?.message {
-                            ShelfNativeStatus(message: strings.addMessage(message),
-                                retry: strings["shelf_sheet_close"]) { model.action("dismiss") }
-                        }
-                    }.padding(16)
-                }
-                .safeAreaInset(edge: .top) {
-                    ShelfNativeHeader(title: strings["shelf_add_title"], back: strings["shelf_add_close"]) { model.action("close") }
-                }
-            }
+            } else { standardContent }
+        }
+        .task(id: add?.step) {
+            notice = add?.step == "Form" ? add?.hints.map { strings.reason($0) }.joined(separator: " · ") : nil
+            if notice?.isEmpty == true { notice = nil }
         }
         .modifier(ShelfNativeScanDialogs(add: add, strings: strings, action: { model.action($0) }))
         .alert(strings["shelf_duplicate_title"], isPresented: Binding(get: { add?.duplicate == true }, set: { if !$0 { model.action("cancelDuplicate") } })) {
             Button(strings["shelf_duplicate_confirm"]) { model.action("duplicate") }
             Button(strings["shelf_cancel"], role: .cancel) { model.action("cancelDuplicate") }
         } message: { Text(strings["shelf_duplicate_message"]) }
+    }
+
+    private var standardContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if let add { content(add) }
+                if let message = add?.message { formMessage(message) }
+            }.padding(16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .top) {
+            ShelfNativeHeader(title: strings["shelf_add_title"], back: strings["shelf_add_close"]) { model.action("close") }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let notice {
+                ShopDetailToastView(message: notice, dismissLabel: strings["shelf_sheet_close"], dismiss: { self.notice = nil })
+            }
+        }
+    }
+
+    private func formMessage(_ message: String) -> some View {
+        VStack(spacing: 12) {
+            Text(strings.addMessage(message)).font(CoffeePeekNativeStyle.font(14)).multilineTextAlignment(.center)
+            CoffeePeekNativeActionButton(title: strings["shelf_sheet_close"], primary: false) { model.action("dismiss") }
+        }.frame(maxWidth: .infinity).padding(16)
     }
 
     @ViewBuilder private func content(_ add: IosShelfAddState) -> some View {
