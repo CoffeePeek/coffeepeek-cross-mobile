@@ -157,7 +157,9 @@ class IosShelfNativeSessionsTest {
 
     @Test fun nativePhotoWaitsForModelsThenSavesOnlyTheProcessedCard() = runTest(dispatcher) {
         val repository = FakeShelfRepository(emptyList())
-        val scanner = FakeBagScanner(BagScannerReadiness.NeedsDownload(100))
+        // The screen starts the model download itself; the gate keeps it running until the photo has been picked.
+        val models = CompletableDeferred<Unit>()
+        val scanner = FakeBagScanner(BagScannerReadiness.NeedsDownload(100)).apply { prepareGate = { models.await() } }
         val search = ShelfCoffeeSearch { Result.success(emptyList()) }
         val session = IosShelfAddSession(ShelfAddViewModel(repository, scanner, search, ShelfArrivals(), testCalendar()))
         val outcomes = mutableListOf<Boolean>()
@@ -165,7 +167,7 @@ class IosShelfNativeSessionsTest {
         try {
             runCurrent()
             cameraBackReturnsToIntro(session)
-            prepareSelectedPhoto(session, scanner)
+            prepareSelectedPhoto(session, scanner, models)
             assertEquals("Form", session.current().step)
             session.query("Custom coffee")
             runCurrent()
@@ -184,12 +186,12 @@ class IosShelfNativeSessionsTest {
         assertEquals("Intro", session.current().step)
     }
 
-    private fun TestScope.prepareSelectedPhoto(session: IosShelfAddSession, scanner: FakeBagScanner) {
+    private fun TestScope.prepareSelectedPhoto(session: IosShelfAddSession, scanner: FakeBagScanner, models: CompletableDeferred<Unit>) {
         session.photo(byteArrayOf(9, 8), false)
         runCurrent()
         assertEquals("Preparing", session.current().step)
         assertEquals(0, scanner.scans)
-        session.action("download")
+        models.complete(Unit)
         runCurrent()
         assertEquals(1, scanner.scans)
         assertContentEquals(byteArrayOf(9, 8), scanner.scannedPhotos.single())
