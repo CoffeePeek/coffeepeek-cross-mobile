@@ -72,6 +72,7 @@ internal fun CoffeeFilters.toJson(): JsonObject = buildJsonObject {
         require(code in coffeeFilterCodes)
         if (selected.isNotEmpty()) put(code, JsonArray(selected.sorted().map(::JsonPrimitive)))
     }
+    if (roasters.isNotEmpty()) put("roasters", JsonArray(roasters.sorted().map(::JsonPrimitive)))
     put("availableOnly", availableOnly)
 }
 

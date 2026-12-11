@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.contributions.impl.ui
 
+import androidx.compose.foundation.layout.heightIn
+
 import androidx.compose.foundation.background
 import com.coffeepeek.feature.contributions.impl.resources.Res
 import com.coffeepeek.feature.contributions.impl.resources.contributions_back
@@ -32,16 +34,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import com.coffeepeek.core.designsystem.component.CoffeePeekScaffold as Scaffold
 import com.coffeepeek.core.designsystem.component.coffeePeekScreenBottomPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -64,7 +71,7 @@ internal fun FormField(label: String, required: Boolean = false, optional: Boole
         Text(if (required) "$label *" else label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (optional) Text(
             stringResource(Res.string.contributions_shop_field_optional), style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
     content()
@@ -83,13 +90,21 @@ internal fun OutlinedField(
     maxLines: Int = 1,
     keyboardType: KeyboardType = KeyboardType.Text,
     leadingIcon: ImageVector? = null,
+    onFocusLost: () -> Unit = {},
 ) {
     val singleLine = maxLines <= 1
+    var hadFocus by remember { mutableStateOf(false) }
     Column(modifier) {
         CoffeePeekCompactOutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().then(if (singleLine) Modifier.height(CoffeePeekDimens.buttonHeight) else Modifier),
+            modifier = Modifier.fillMaxWidth().onFocusChanged { state ->
+                if (state.isFocused) hadFocus = true
+                else if (hadFocus) {
+                    hadFocus = false
+                    onFocusLost()
+                }
+            }.then(if (singleLine) Modifier.heightIn(min = CoffeePeekDimens.buttonHeight) else Modifier),
             shape = if (singleLine) RoundedCornerShape(percent = 50) else RoundedCornerShape(CoffeePeekDimens.buttonRadius),
             placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             textStyle = MaterialTheme.typography.bodyLarge,
@@ -99,7 +114,7 @@ internal fun OutlinedField(
             minLines = minLines,
             maxLines = maxLines,
             contentPadding = if (singleLine) CoffeePeekDimens.singleLineFieldContentPadding else OutlinedTextFieldDefaults.contentPadding(),
-            leadingIcon = leadingIcon?.let { icon -> { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
+            leadingIcon = leadingIcon?.let { icon -> { CoffeePeekIcon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.outline, unfocusedBorderColor = MaterialTheme.colorScheme.outline,
@@ -125,7 +140,7 @@ internal fun ReadOnlyField(value: String) {
     val container = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
     CoffeePeekCompactOutlinedTextField(
         value = value, onValueChange = {}, readOnly = true, enabled = false,
-        modifier = Modifier.fillMaxWidth().height(CoffeePeekDimens.buttonHeight),
+        modifier = Modifier.fillMaxWidth().heightIn(min = CoffeePeekDimens.buttonHeight),
         textStyle = MaterialTheme.typography.bodyLarge, shape = RoundedCornerShape(percent = 50),
         colors = OutlinedTextFieldDefaults.colors(
             disabledBorderColor = MaterialTheme.colorScheme.outline, disabledTextColor = MaterialTheme.colorScheme.onSurface, disabledContainerColor = container,

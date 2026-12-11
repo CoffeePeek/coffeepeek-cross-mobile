@@ -14,10 +14,10 @@ import kotlin.math.sin
 /**
  * Shape prior for the bag: a quad made of four straight edge lines. Faces, cups and hands merged into the
  * saliency mask have no long straight sides, so this start often beats the hull-based ones. Lines come from
- * a Hough transform of the mask outline plus photo edges near it, split into two families by the mask's
- * orientation [baseAngle]; every 2 + 2 combination is scored by coverage, background and edge support.
+ * a Hough transform of colour-preserving photo edges near the mask, split into two families by the mask's
+ * orientation [baseAngle]. Several distinct combinations survive coverage and weakest-side scoring.
  */
-internal fun houghQuad(mask: BooleanArray, maskWidth: Int, maskHeight: Int, gray: Plane, baseAngle: Double): Quad? {
+internal fun houghQuads(mask: BooleanArray, maskWidth: Int, maskHeight: Int, gray: Plane, baseAngle: Double, color: RgbPlanes? = null): List<Quad> {
     val scale = HOUGH_GRID.toDouble() / max(maskWidth, maskHeight)
     val width = (maskWidth * scale).roundToInt()
     val height = (maskHeight * scale).roundToInt()
@@ -25,15 +25,14 @@ internal fun houghQuad(mask: BooleanArray, maskWidth: Int, maskHeight: Int, gray
         mask[min(maskHeight - 1, ((it / width + 0.5) / scale).toInt()) * maskWidth + min(maskWidth - 1, ((it % width + 0.5) / scale).toInt())]
     }
     val band = dilate(small, width, 3)
-    val photo = gray.resizeArea(width, height).canny(50f, 150f)
-    val gradient = morphologicalGradient(small, width)
-    val outline = BooleanArray(small.size) { gradient[it] || (photo[it] && band[it]) }
+    val photo = frontEdges(gray.resizeArea(width, height), color?.resizeArea(width, height)).mask
+    val outline = BooleanArray(small.size) { photo[it] && band[it] }
     val lines = houghLines(outline, width, height, 0.2 * min(width, height))
     val families = lines.groupBy { familyOf(it, baseAngle) }
-    val a = dedupe(families[0].orEmpty(), 0.08 * min(width, height))
-    val b = dedupe(families[1].orEmpty(), 0.08 * min(width, height))
-    if (a.size < 2 || b.size < 2) return null
-    return CombinationScorer(small, dilate(outline, width, 1), width, height).best(a, b)?.scaled(1 / scale)
+    val a = dedupeHoughLines(families[0].orEmpty(), 0.08 * min(width, height))
+    val b = dedupeHoughLines(families[1].orEmpty(), 0.08 * min(width, height))
+    if (a.size < 2 || b.size < 2) return emptyList()
+    return CombinationScorer(small, dilate(outline, width, 1), width, height).candidates(a, b).map { it.scaled(1 / scale) }
 }
 
 /** Line x cos(theta) + y sin(theta) = rho with its vote count (≈ edge pixels on it). */
@@ -84,12 +83,12 @@ private fun familyOf(line: HoughLine, baseAngle: Double): Int? {
 }
 
 /** Keeps the strongest line among near-parallel neighbours with a similar offset. */
-private fun dedupe(lines: List<HoughLine>, minGap: Double): List<HoughLine> {
+internal fun dedupeHoughLines(lines: List<HoughLine>, minGap: Double): List<HoughLine> {
     val kept = mutableListOf<HoughLine>()
     for (line in lines.sortedByDescending { it.votes }) {
         val separate = kept.all {
             val dot = cos(line.theta) * cos(it.theta) + sin(line.theta) * sin(it.theta)
-            abs(line.rho - it.rho * sign(dot)) > minGap
+            abs(dot) < cos(radians(5.0)) || abs(line.rho - it.rho * sign(dot)) > minGap
         }
         if (separate) kept.add(line)
         if (kept.size == MAX_PER_FAMILY) break
@@ -100,24 +99,21 @@ private fun dedupe(lines: List<HoughLine>, minGap: Double): List<HoughLine> {
 private class CombinationScorer(val mask: BooleanArray, val support: BooleanArray, val width: Int, val height: Int) {
     private val total = max(mask.count { it }, 1)
 
-    fun best(a: List<HoughLine>, b: List<HoughLine>): Quad? {
-        var best: Quad? = null
-        var bestScore = Double.NEGATIVE_INFINITY
+    fun candidates(a: List<HoughLine>, b: List<HoughLine>): List<Quad> {
+        val ranked = mutableListOf<Pair<Quad, Double>>()
         for (pairA in pairs(a)) for (pairB in pairs(b)) {
             val corners = pairA.flatMap { p -> pairB.map { q -> intersection(p, q) } }
             if (corners.any { it == null }) continue
             val quad = Quad.ordered(corners.filterNotNull())
             if (!quad.isConvex()) continue
             val score = score(quad)
-            if (score > bestScore) {
-                best = quad
-                bestScore = score
-            }
+            if (score.isFinite()) ranked += quad to score
         }
-        return best
+        return diverseQuads(ranked.sortedByDescending { it.second }.map { it.first })
     }
 
     private fun score(quad: Quad): Double {
+        if (!quad.isPlausible() || !quad.isInside(width, height)) return Double.NEGATIVE_INFINITY
         var masked = 0
         var pixels = 0
         for (y in 0 until height) {
@@ -125,21 +121,18 @@ private class CombinationScorer(val mask: BooleanArray, val support: BooleanArra
             for (x in span) if (mask[y * width + x]) masked++
             pixels += span.last - span.first + 1
         }
-        return (masked - 2.0 * (pixels - masked)) / total + 0.5 * perimeterSupport(quad)
+        return (masked - 2.0 * (pixels - masked)) / total + (0 until 4).minOf { sideSupport(quad, it) }
     }
 
-    private fun perimeterSupport(quad: Quad): Double {
+    private fun sideSupport(quad: Quad, side: Int): Double {
         var on = 0
         var all = 0
-        for (side in 0 until 4) {
-            val steps = max(1, quad.sideLength(side).toInt())
-            for (k in 0..steps) {
-                val x = (quad.x(side) + (quad.x(side + 1) - quad.x(side)) * k / steps).roundToInt()
-                val y = (quad.y(side) + (quad.y(side + 1) - quad.y(side)) * k / steps).roundToInt()
-                if (x !in 0 until width || y !in 0 until height) continue
-                all++
-                if (support[y * width + x]) on++
-            }
+        val steps = max(1, quad.sideLength(side).toInt())
+        for (k in 0..steps) {
+            val x = (quad.x(side) + (quad.x(side + 1) - quad.x(side)) * k / steps).roundToInt()
+            val y = (quad.y(side) + (quad.y(side + 1) - quad.y(side)) * k / steps).roundToInt()
+            all++
+            if (x in 0 until width && y in 0 until height && support[y * width + x]) on++
         }
         return on.toDouble() / max(all, 1)
     }

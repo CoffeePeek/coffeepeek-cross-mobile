@@ -1,17 +1,9 @@
 package com.coffeepeek.feature.discovery.impl.ui
 
-import androidx.compose.foundation.background
+
 import com.coffeepeek.feature.discovery.impl.resources.Res
 import com.coffeepeek.feature.discovery.impl.resources.discovery_loading
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_card_checkins
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_card_closed
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_card_hours
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_card_loading
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_card_nearby
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_card_no_checkins
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_card_open
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_carousel_position
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_photo_missing
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_search_empty
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_search_failed
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_close
@@ -19,23 +11,17 @@ import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_shops_
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_shops_many
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_shops_one
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_show_shops
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zoom_in
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zoom_out
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,7 +29,6 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekFilledButton as Butt
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import com.coffeepeek.core.designsystem.component.CoffeePeekIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -56,7 +41,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -68,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.discovery.impl.ui.compose.component.DiscoveryMapShopCard
@@ -94,14 +79,14 @@ internal fun MapSuggestions(state: MapState, onSelect: (String) -> Unit) {
                         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onSelect(shop.id) }.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3),
                     ) {
-                        Icon(CoffeePeekIcons.Location, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+                        CoffeePeekIcon(CoffeePeekIcons.Location, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f)) {
                             Text(shop.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             shop.address?.takeIf(String::isNotBlank)?.let {
                                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
-                        Icon(CoffeePeekIcons.ChevronRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        CoffeePeekIcon(CoffeePeekIcons.ChevronRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (index != state.suggestions.lastIndex) HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
@@ -116,23 +101,6 @@ private fun SuggestionText(text: StringResource) {
 }
 
 @Composable
-internal fun MapZoomControl(onZoomIn: () -> Unit, onZoomOut: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(CoffeePeekDimens.radiusLg)
-    Column(modifier.width(CoffeePeekDimens.buttonHeight).clip(shape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)).border(1.dp, MaterialTheme.colorScheme.outline, shape)) {
-        ZoomButton(CoffeePeekIcons.Add, Res.string.discovery_map_zoom_in, onZoomIn)
-        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
-        ZoomButton(CoffeePeekIcons.Minus, Res.string.discovery_map_zoom_out, onZoomOut)
-    }
-}
-
-@Composable
-private fun ZoomButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: StringResource, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().height(CoffeePeekDimens.buttonHeight).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, stringResource(description), Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
-    }
-}
-
-@Composable
 internal fun MapZoneCard(zone: MapZone, onShowShops: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
@@ -144,12 +112,12 @@ internal fun MapZoneCard(zone: MapZone, onShowShops: () -> Unit, onDismiss: () -
                     Text(zone.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(zoneShopCount(zone.shopCount), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton(onDismiss) { Icon(CoffeePeekIcons.Close, stringResource(Res.string.discovery_map_zone_close)) }
+                IconButton(onDismiss) { CoffeePeekIcon(CoffeePeekIcons.Close, stringResource(Res.string.discovery_map_zone_close)) }
             }
             if (zone.description.isNotBlank()) {
                 Text(zone.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
-            Button(onShowShops, Modifier.fillMaxWidth().height(CoffeePeekDimens.buttonHeight), shape = RoundedCornerShape(percent = 50)) {
+            Button(onShowShops, Modifier.fillMaxWidth().heightIn(min = CoffeePeekDimens.buttonHeight), shape = RoundedCornerShape(percent = 50)) {
                 Text(stringResource(Res.string.discovery_map_zone_show_shops))
             }
         }

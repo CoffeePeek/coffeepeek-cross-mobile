@@ -1,11 +1,11 @@
 package com.coffeepeek.core.designsystem.component
 
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +44,7 @@ fun CoffeePeekSelectionCard(
             Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (selected) Icon(CoffeePeekIcons.CheckCircle, null,
+        if (selected) CoffeePeekIcon(CoffeePeekIcons.CheckCircle, null,
             tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
     }
 }
@@ -52,7 +52,7 @@ fun CoffeePeekSelectionCard(
 @Composable
 private fun CoffeePeekSelectionCardPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CoffeePeekSelectionCard("CoffeePeek", "Selected option", CoffeePeekIcons.Coffee, true, {})
+        CoffeePeekSelectionCard("CoffeePeek", "Selected option", CoffeePeekIcons.Check, true, {})
         CoffeePeekSelectionCard("CoffeePeek", "Another option", CoffeePeekIcons.Location, false, {})
     }
 }

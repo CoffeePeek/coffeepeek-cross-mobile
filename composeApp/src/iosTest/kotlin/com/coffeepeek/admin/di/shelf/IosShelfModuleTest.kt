@@ -2,10 +2,12 @@ package com.coffeepeek.admin.di.shelf
 
 import com.coffeepeek.admin.di.coffee.coffeeModule
 import com.coffeepeek.admin.di.coffee.featureCoffeeScreenRenderer
-import com.coffeepeek.admin.di.checkinhistory.FeatureCheckInHistoryScreenRenderer
+import com.coffeepeek.admin.di.checkinhistory.FeatureHomeCheckInDetailRenderer
 import com.coffeepeek.admin.di.checkinhistory.HistoryHomeEditorFactory
 import com.coffeepeek.admin.di.checkinhistory.checkInHistoryModule
 import com.coffeepeek.admin.di.catalog.BrewMethodCatalog
+import com.coffeepeek.admin.di.shop.AppShopCheckInDateFormatter
+import com.coffeepeek.admin.di.shop.shopCheckInModule
 import com.coffeepeek.admin.di.homecheckin.FeatureCheckInCreateFlowRenderer
 import com.coffeepeek.admin.di.homecheckin.homeCheckInModule
 import com.coffeepeek.core.network.ApiClients
@@ -16,6 +18,7 @@ import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.coffee.api.CoffeePicker
 import com.coffeepeek.feature.homecheckin.domain.repository.HomePreparationShelfBagReader
 import com.coffeepeek.feature.shelf.api.ShelfEntry
+import com.coffeepeek.feature.shelf.api.ShelfScannerPreparation
 import com.coffeepeek.feature.shelf.domain.repository.BagScanner
 import com.coffeepeek.feature.shelf.domain.repository.ShelfRepository
 import kotlinx.coroutines.flow.Flow
@@ -73,12 +76,16 @@ class IosShelfModuleTest {
     }
 
     private fun shelfApplication(client: ApiClients, requested: MutableList<String>) = koinApplication {
-        modules(module {
+        modules(com.coffeepeek.admin.di.community.communityWritesTestModule(), module {
             single { client }
             single<SessionReader> { unreadSessions() }
             single<BrewMethodCatalog> { BrewMethodCatalog { error("Resolving the graph must not read brew methods") } }
+            single<com.coffeepeek.feature.roaster.api.PublicRoasterCatalog> {
+                com.coffeepeek.feature.roaster.api.PublicRoasterCatalog { error("Resolving the graph must not load roasters") }
+            }
         }, coffeeModule(), homeCheckInModule(apiBaseUrl = "https://fixture.invalid"),
             checkInHistoryModule(apiBaseUrl = "https://fixture.invalid"),
+            shopCheckInModule(AppShopCheckInDateFormatter()) { error("Shelf must not access shop drafts") },
             iosShelfModule("https://fixture.invalid") { key ->
                 requested += key
                 "https://models.invalid/$key"
@@ -88,14 +95,15 @@ class IosShelfModuleTest {
     private fun assertShelfGraph(koin: Koin) {
         assertSame(koin.get<ShelfRepository>(), koin.get<ShelfRepository>())
         assertSame(koin.get<BagScanner>(), koin.get<BagScanner>())
-        assertSame(koin.get<ShelfEntry>(), koin.get<ShelfEntry>())
+        assertSame(koin.get<ShelfScannerPreparation>(), koin.get<ShelfScannerPreparation>())
+        assertSame(koin.get<ShelfEntry>(), koin.get<com.coffeepeek.feature.shelf.impl.IosShelfFeature>().entry)
         assertSame(koin.get<com.coffeepeek.feature.shelf.api.ShelfProfileEntry>(),
             koin.get<com.coffeepeek.feature.shelf.api.ShelfProfileEntry>())
         koin.get<CoffeePicker>()
         koin.get<HomePreparationShelfBagReader>()
         assertSame(koin.get<FeatureCheckInCreateFlowRenderer>(), koin.get<FeatureCheckInCreateFlowRenderer>())
         assertSame(koin.get<HistoryHomeEditorFactory>(), koin.get<HistoryHomeEditorFactory>())
-        assertSame(koin.get<FeatureCheckInHistoryScreenRenderer>(), koin.get<FeatureCheckInHistoryScreenRenderer>())
+        assertSame(koin.get<FeatureHomeCheckInDetailRenderer>(), koin.get<FeatureHomeCheckInDetailRenderer>())
         assertNotNull(featureCoffeeScreenRenderer(koin.get()))
     }
 

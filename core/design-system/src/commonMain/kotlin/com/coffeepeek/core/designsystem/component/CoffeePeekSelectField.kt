@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,7 +69,7 @@ fun CoffeePeekSelectField(
                     stateDescription = value
                     errorDescription?.let { error(it) }
                 }
-                .heightIn(min = 48.dp).padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.buttonPaddingV),
+                .heightIn(min = CoffeePeekDimens.selectMinHeight).padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.buttonPaddingV),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2),
         ) {
@@ -86,7 +85,7 @@ fun CoffeePeekSelectField(
                     else -> MaterialTheme.colorScheme.onSurface
                 },
             )
-            Icon(CoffeePeekIcons.ChevronUpDown, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            CoffeePeekIcon(CoffeePeekIcons.ChevronUpDown, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

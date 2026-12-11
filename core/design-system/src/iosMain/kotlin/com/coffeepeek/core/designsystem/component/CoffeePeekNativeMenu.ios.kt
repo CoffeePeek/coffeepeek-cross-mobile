@@ -2,12 +2,14 @@
 
 package com.coffeepeek.core.designsystem.component
 
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.coffeepeek.core.designsystem.icons.coffeePeekMapIconPainter
 import com.coffeepeek.core.designsystem.resources.Res
 import com.coffeepeek.core.designsystem.resources.coffeepeek_actions
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
@@ -29,7 +31,10 @@ internal actual fun CoffeePeekNativeMenu(
     val active = rememberUpdatedState(enabled)
     val colors = MaterialTheme.colorScheme
     val description = stringResource(Res.string.coffeepeek_actions)
-    val images = actions.map { coffeePeekNativeImage(it.icon) }
+    val images = actions.map { action ->
+        action.mapIcon?.let { coffeePeekNativeImage(coffeePeekMapIconPainter(it)) }
+            ?: action.icon?.let { coffeePeekNativeImage(it) }
+    }
     Box(modifier) {
         Box(Modifier.clearAndSetSemantics { }) { content { } }
         CoffeePeekNativeGlassView(
@@ -53,10 +58,14 @@ internal actual fun CoffeePeekNativeMenu(
 
 private fun coffeePeekActionMenu(
     actions: List<CoffeePeekMenuAction>, images: List<UIImage?>, latest: () -> List<CoffeePeekMenuAction>,
-): UIMenu = UIMenu.menuWithTitle("", null, null, 0uL, actions.mapIndexed { index, action ->
+): UIMenu = UIMenu.menuWithTitle("", null, null, 0uL, coffeePeekMenuElements(actions, images, latest))
+
+internal fun coffeePeekMenuElements(
+    actions: List<CoffeePeekMenuAction>, images: List<UIImage?>, latest: () -> List<CoffeePeekMenuAction>,
+): List<platform.UIKit.UIMenuElement> = actions.mapIndexed { index, action ->
     UIAction.actionWithTitle(action.label, images[index], index.toString()) {
         latest().getOrNull(index)?.takeIf { it.label == action.label }?.onClick?.invoke()
     }.apply {
         if (action.destructive) attributes = UIMenuElementAttributesDestructive
     }
-})
+}

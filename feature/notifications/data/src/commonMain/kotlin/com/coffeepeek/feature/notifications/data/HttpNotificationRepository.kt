@@ -10,7 +10,9 @@ import io.ktor.http.*
 import kotlinx.serialization.Serializable
 
 /** The transport of the notification history, push settings and device registration. */
-fun createNotificationRepository(client: HttpClient): NotificationRepository = HttpNotificationRepository(client)
+fun createNotificationRepository(client: HttpClient): NotificationRepository {
+    return HttpNotificationRepository(client)
+}
 
 internal class HttpNotificationRepository(private val client: HttpClient) : NotificationRepository {
     private val root = "/api/v1/me/notifications"
@@ -26,7 +28,10 @@ internal class HttpNotificationRepository(private val client: HttpClient) : Noti
     }
     override suspend fun destination(notificationId: String): NotificationTarget? {
         require(notificationId.isNotBlank() && notificationId.none { it in "/\\?#" || it.isISOControl() })
-        val response = client.get("$root/$notificationId/destination") { expectSuccess = true }
+        val response = client.get("$root/$notificationId/destination") {
+            expectSuccess = true
+            parameter("supportsCheckInPost", true)
+        }
         if (response.status == HttpStatusCode.NoContent) return null
         val target = response.body<DestinationDto>()
         return NotificationTarget(target.kind, target.value)
@@ -36,6 +41,14 @@ internal class HttpNotificationRepository(private val client: HttpClient) : Noti
         client.put("$root/push") {
             expectSuccess = true; contentType(ContentType.Application.Json); setBody(PushSettingsDto(enabled))
         }.checked()
+    }
+    override suspend fun setCity(citySlug: String?) {
+        val response = client.put("$root/city") {
+            expectSuccess = true
+            contentType(ContentType.Application.Json)
+            setBody(CityDto(citySlug))
+        }
+        check(response.status == HttpStatusCode.NoContent) { "Notification city request failed" }
     }
     override suspend fun markRead(id: String) {
         client.put("$root/$id/read") { expectSuccess = true }.checked()
@@ -54,6 +67,7 @@ internal class HttpNotificationRepository(private val client: HttpClient) : Noti
     private fun HttpResponse.checked() { check(status.isSuccess()) { "Notification request failed" } }
 }
 
+@Serializable private data class CityDto(val citySlug: String?)
 @Serializable private data class DeviceDto(val token: String)
 @Serializable private data class PushSettingsDto(val enabled: Boolean)
 @Serializable private data class ReadAllDto(val throughId: String)

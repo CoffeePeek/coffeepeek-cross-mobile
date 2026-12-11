@@ -53,7 +53,7 @@ The agreed target for migrated business features is separate api/domain/data/imp
 Gradle boundaries under singular feature/. Create these incrementally for the
 feature being migrated, not empty modules for every future screen. UI packages
 live inside impl; composition assembles data via narrow factories. Favorites
-Koin assembly and its temporary legacy bridge live in composeApp/androidMain.
+Koin assembly and server-state adapters live in composeApp common/platform composition.
 Put root Koin assembly and platform/legacy bridges in composeApp, grouped
 by feature; only extract a separate integration module for a demonstrated need.
 This does not require every core infrastructure module to have a domain/data
@@ -63,7 +63,7 @@ Current main uses server-backed favorites (shops, roasters and drinks). Android
 composition adapts that same server source into the migrated feature. Never
 restore the retired local writer, upload old local rows automatically, or interpret
 logout/clear-cache as deleting server favorites. Older local-foundation tests are
-not evidence of active production wiring. Check feature/MAIN_SYNC_AUDIT.md before
+not evidence of active production wiring. Check feature/favorites/README.md and feature/LEGACY_EXIT_PLAN.md before
 using older roadmap/product assumptions.
 
 - `api` is public by necessity, not by default. Keep routes, entry points, and
@@ -194,6 +194,26 @@ module boundary.
 
 ## Before coding
 
+### CoffeePeek harness
+
+- Start in the intended checkout with `python3 tools/harness/coffeepeek.py doctor`.
+  The shared Git binding must name the user's selected working copy. For a fresh
+  clone, bind only after establishing that path: `doctor --bind --expected-root PATH`.
+  When IDE tooling exposes its live project path, pass it with `--ide-project PATH`;
+  otherwise record IDE identity as unverified. Never infer the IDE path from the binding.
+- Generate the relevant diff plan with `plan --base REVISION`; use `HEAD` for
+  current local edits or an explicit checkpoint SHA for branch changes. Execute
+  `verify --plan .coffeepeek-harness/plan.json`. Regenerate after source/HEAD changes.
+  Pending macOS checks remain pending until matching Xcode/Native evidence exists.
+- For an authorized publication, use `release-plan --targets develop main`, then
+  `publish --plan .coffeepeek-harness/release.json --execute` and `status --plan
+  .coffeepeek-harness/release.json`. A develop-only TestFlight request uses
+  `release-plan --targets develop --testflight develop`. This task's authorization
+  determines targets; implementing tooling is not itself a release request.
+- Retain original run receipts. Distinguish executed/cached checks, publication,
+  compilation, upload, Apple processing and tester availability. The full command
+  contract and environment requirements are in `tools/harness/README.md`.
+
 - Continue the branch stack from the current migration tip, not main. Each new
   PR targets the previous open checkpoint branch and describes only the changes
   since that branch. Work only in migration branches. Once the current business
@@ -245,7 +265,7 @@ implementation details.
   (`com.coffeepeek.sandbox`) for fake account/data writes, errors and visual
   checks. It uses a local in-memory
   fake backend, not a staging server. Use ordinary `directDebug` or `playDebug`
-  (`com.coffeepeek`) only for requested live-backend/device integration checks;
+  (`com.coffeepeek.debug`) only for requested live-backend/device integration checks;
   Debug uses the normal app/data/backend and disables Google sign-in, not all
   authentication. Delivery flavor (`direct`/`play`) is separate from execution
   environment (`sandbox`/`debug`/`release`). Never use Release for routine tests.
@@ -257,8 +277,8 @@ implementation details.
   shared `CoffeePeek Sandbox — Build` / `CoffeePeek Debug — Build` configurations
   assemble exact variants only: they do not install or launch anything. Do not
   install a live Debug APK merely because a Sandbox check was requested. Verify
-  installed version/signature first; normal Debug may share the real app's data
-  and cannot safely replace an incompatible-signed release. No uninstall or data
+  installed version/signature first; Debug has separate local data but uses the
+  live backend, and local/distributed Debug signatures may differ. No uninstall or data
   clearing to work around this. Fake tests never certify real backend, camera,
   OAuth, analytics or persistence acceptance.
 - Define a short verification plan before changing code: the behavior to preserve,

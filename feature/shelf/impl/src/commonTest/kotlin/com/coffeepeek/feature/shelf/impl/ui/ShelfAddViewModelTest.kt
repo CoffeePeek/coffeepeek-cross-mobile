@@ -51,23 +51,53 @@ class ShelfAddViewModelTest {
         runCurrent()
     }
 
-    @Test fun downloadsTheScannerBeforeTheCameraOpens() = runTest(dispatcher) {
-        val scanner = FakeBagScanner(BagScannerReadiness.NeedsDownload(28_000_000))
+    @Test fun disabledAutomaticScannerStillAllowsOriginalPhoto() = runTest(dispatcher) {
+        val scanner = FakeBagScanner(BagScannerReadiness.Disabled)
+        scanner.prepareGate = { error("Disabled scanner must not download models") }
         val model = model(scanner = scanner)
         runCurrent()
-        assertEquals(ShelfScannerStatus.NeedsDownload(28_000_000), model.state.value.scanner)
-        photo(model)
-        assertEquals(0, scanner.scans)
-
         model.onAction(ShelfAddAction.DownloadScanner)
+        model.onAction(ShelfAddAction.OpenCamera)
+        model.onAction(ShelfAddAction.PhotoPicked(ShelfPhoto(byteArrayOf(1), fromCamera = true)))
+        runCurrent()
+        assertEquals(ShelfScannerStatus.Disabled, model.state.value.scanner)
+        assertEquals(ShelfAddStep.Preparing, model.state.value.step)
+        assertEquals(0, scanner.scans)
+        model.onAction(ShelfAddAction.UseOriginal)
+        runCurrent()
+        assertEquals(ShelfAddStep.Form, model.state.value.step)
+        assertEquals(BagScanMode.Original, scanner.scannedOptions.single().mode)
+        assertTrue(scanner.preparedModes.isEmpty())
+    }
+
+    @Test fun selectedPhotoWaitsForScannerThenTheSamePhotoIsScanned() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val scanner = FakeBagScanner(BagScannerReadiness.NeedsDownload(28_000_000))
+        scanner.prepareGate = { gate.await() }
+        val model = model(scanner = scanner)
+        runCurrent()
+        assertEquals(ShelfScannerStatus.Downloading(0, 28_000_000), model.state.value.scanner)
+        val picked = ShelfPhoto(byteArrayOf(1, 2, 3), fromCamera = false)
+        model.onAction(ShelfAddAction.PhotoPicked(picked))
+        runCurrent()
+        assertEquals(0, scanner.scans)
+        assertEquals(ShelfAddStep.Preparing, model.state.value.step)
+        assertTrue(model.state.value.photo === picked)
+
+        gate.complete(Unit)
         runCurrent()
         assertEquals(ShelfScannerStatus.Ready, model.state.value.scanner)
-        assertEquals(ShelfAddStep.Camera, model.state.value.step)
+        assertEquals(1, scanner.scans)
+        assertTrue(scanner.scannedPhotos.single() === picked.bytes)
+        assertEquals(ShelfAddStep.Revealing, model.state.value.step)
     }
 
     @Test fun theCameraOpensAtOnceAndBackReturnsWhereItCameFrom() = runTest(dispatcher) {
         val scanner = FakeBagScanner()
         val model = model(scanner = scanner)
+        runCurrent()
+        assertEquals(ShelfAddStep.Intro, model.state.value.step)
+        model.onAction(ShelfAddAction.OpenCamera)
         runCurrent()
         assertEquals(ShelfAddStep.Camera, model.state.value.step)
 
@@ -81,26 +111,74 @@ class ShelfAddViewModelTest {
         assertEquals(ShelfAddStep.Retake, model.state.value.step)
     }
 
-    @Test fun closingTheFirstCameraLeavesTheFlow() = runTest(dispatcher) {
+    @Test fun closingTheFirstCameraReturnsToPhotoActions() = runTest(dispatcher) {
         val model = model()
+        runCurrent()
+        model.onAction(ShelfAddAction.OpenCamera)
         runCurrent()
         model.onAction(ShelfAddAction.CloseCamera)
         runCurrent()
-        assertEquals(ShelfAddEvent.Close, model.events.first())
+        assertEquals(ShelfAddStep.Intro, model.state.value.step)
     }
 
-    @Test fun failedDownloadCanBeRetried() = runTest(dispatcher) {
+    @Test fun failedDownloadKeepsThePhotoAndRetryScansIt() = runTest(dispatcher) {
         val scanner = FakeBagScanner(BagScannerReadiness.NeedsDownload(100)).apply { prepareResult = Result.failure(BagScanFailure(BagScanIssue.ModelDownload)) }
         val model = model(scanner = scanner)
         runCurrent()
+        val picked = ShelfPhoto(byteArrayOf(7, 8), fromCamera = false)
+        model.onAction(ShelfAddAction.PhotoPicked(picked))
         model.onAction(ShelfAddAction.DownloadScanner)
         runCurrent()
         assertEquals(ShelfScannerStatus.DownloadFailed, model.state.value.scanner)
+        assertEquals(ShelfAddStep.Preparing, model.state.value.step)
+        assertTrue(model.state.value.photo === picked)
+        assertEquals(0, scanner.scans)
         scanner.prepareResult = Result.success(Unit)
         model.onAction(ShelfAddAction.DownloadScanner)
         runCurrent()
         assertEquals(ShelfScannerStatus.Ready, model.state.value.scanner)
+        assertTrue(scanner.scannedPhotos.single() === picked.bytes)
     }
+
+    @Test fun closingCameraAfterPreparationResumesTheSelectedPhoto() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val scanner = FakeBagScanner(BagScannerReadiness.NeedsDownload(33)).apply { prepareGate = { gate.await() } }
+        val model = model(scanner = scanner)
+        runCurrent()
+        val picked = ShelfPhoto(byteArrayOf(5), fromCamera = false)
+        model.onAction(ShelfAddAction.PhotoPicked(picked))
+        model.onAction(ShelfAddAction.DownloadScanner)
+        runCurrent()
+        model.onAction(ShelfAddAction.OpenCamera)
+        runCurrent()
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(ShelfAddStep.Camera, model.state.value.step)
+        model.onAction(ShelfAddAction.CloseCamera)
+        runCurrent()
+        assertEquals(1, scanner.scans)
+        assertTrue(scanner.scannedPhotos.single() === picked.bytes)
+    }
+
+    @Test fun missingModelDuringScanReturnsTheSelectedPhotoToPreparation() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val scanner = FakeBagScanner().apply { result = Result.failure(BagScanFailure(BagScanIssue.ModelMissing)) }
+        scanner.prepareGate = { gate.await() }
+        val model = model(scanner = scanner)
+        runCurrent()
+        scanner.readiness = BagScannerReadiness.NeedsDownload(42)
+        val picked = ShelfPhoto(byteArrayOf(9), fromCamera = true)
+        model.onAction(ShelfAddAction.PhotoPicked(picked))
+        runCurrent()
+        assertEquals(ShelfAddStep.Preparing, model.state.value.step)
+        assertEquals(ShelfScannerStatus.Downloading(0, 42), model.state.value.scanner)
+        scanner.result = Result.success(scanResult(PackModerationStatus.Accepted))
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(2, scanner.scans)
+        assertTrue(scanner.scannedPhotos.all { it === picked.bytes })
+    }
+
 
     @Test fun stagesTickOffAndAnAcceptedScanOpensTheForm() = runTest(dispatcher) {
         val gate = CompletableDeferred<Unit>()
@@ -112,7 +190,7 @@ class ShelfAddViewModelTest {
         gate.complete(Unit)
         runCurrent()
         assertEquals(ShelfAddStep.Revealing, model.state.value.step)
-        assertEquals(BagScanStage.entries.toSet(), model.state.value.stagesDone)
+        assertEquals(setOf(BagScanStage.Segmentation, BagScanStage.Front), model.state.value.stagesDone)
         model.onAction(ShelfAddAction.RevealFinished)
         runCurrent()
         assertEquals(ShelfAddStep.Form, model.state.value.step)
@@ -126,7 +204,7 @@ class ShelfAddViewModelTest {
         val frame = BagScanFrame(listOf(0.1f to 0.1f, 0.9f to 0.1f, 0.9f to 0.9f, 0.1f to 0.9f))
         val gate = CompletableDeferred<Unit>()
         val scanner = object : BagScanner by FakeBagScanner() {
-            override suspend fun scan(photo: ByteArray, onStage: (BagScanStage) -> Unit, onFront: (BagScanFrame) -> Unit): Result<BagScanResult> {
+            override suspend fun scan(photo: ByteArray, onStage: (BagScanStage) -> Unit, onFront: (BagScanFrame) -> Unit, options: BagScanOptions): Result<BagScanResult> {
                 onFront(frame)
                 gate.await()
                 return Result.success(scanResult(PackModerationStatus.Accepted))

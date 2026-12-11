@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.roaster.domain.repository
 
+import com.coffeepeek.feature.roaster.domain.model.RoasterCoffeeShelf
 import com.coffeepeek.feature.roaster.domain.model.RoasterDetails
 import com.coffeepeek.feature.roaster.domain.model.RoasterSummary
 
@@ -13,4 +14,13 @@ interface RoasterRepository {
      */
     suspend fun refreshRoasters(): Result<List<RoasterSummary>> = getRoasters()
     suspend fun getRoaster(slug: String): Result<RoasterDetails>
+
+    /**
+     * The next shelf page after the first one from [getRoaster]; never cached. Fails with
+     * [RoasterCoffeeShelfChangedException] when [shelfVersion] no longer matches the server's shelf.
+     */
+    suspend fun getRoasterCoffeeShelfPage(slug: String, offset: Int, limit: Int, shelfVersion: String): Result<RoasterCoffeeShelf>
 }
+
+/** The shelf changed since its first page: the loaded bags must be replaced by a fresh first page. */
+class RoasterCoffeeShelfChangedException : Exception("coffee_shelf_changed")

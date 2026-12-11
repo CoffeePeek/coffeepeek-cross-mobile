@@ -1,14 +1,18 @@
 package com.coffeepeek.feature.shop.impl.ui.compose
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -19,31 +23,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.coffeepeek.core.designsystem.component.CoffeePeekButton
 import com.coffeepeek.core.designsystem.component.CoffeePeekDestructiveConfirmationSheet
-import com.coffeepeek.core.designsystem.component.CoffeePeekFormStep
-import com.coffeepeek.core.designsystem.component.CoffeePeekSwipeDismissModalBottomSheet
+import com.coffeepeek.core.designsystem.component.CoffeePeekBackHandler
+import com.coffeepeek.core.designsystem.component.CoffeePeekScaffold
+import com.coffeepeek.core.designsystem.component.CoffeePeekTopBar
+import com.coffeepeek.core.designsystem.component.CoffeePeekCheckInProgress
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
+import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.modifier.CoffeePeekGlassIconButton
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInCreateInput
 import com.coffeepeek.feature.shop.domain.model.ShopRating
 import com.coffeepeek.feature.shop.domain.usecase.ShopCheckInValidationError
 import com.coffeepeek.feature.shop.impl.resources.Res
-import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_dismiss
-import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_title
-import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_optional
-import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_submit
+import com.coffeepeek.feature.shop.impl.resources.shop_checkin_today
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_history
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_uncertain
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_history_checked
@@ -66,14 +76,18 @@ import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_invalid_rati
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_invalid_photos
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_invalid_photo
 import com.coffeepeek.feature.shop.impl.ui.ShopCheckInCreateViewModel
-import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInDateField
-import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInFormHeader
-import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInDrinkField
-import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInNoteField
-import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInRatings
+import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInFormFields
+import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInSaveBar
+import com.coffeepeek.feature.shop.impl.ui.compose.component.isEditable
+import com.coffeepeek.feature.shop.impl.ui.compose.component.canLeaveEditor
+import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopCheckInEditorStep
+import com.coffeepeek.feature.shop.impl.ui.compose.model.editorStep
+import com.coffeepeek.feature.shop.impl.resources.shop_checkin_step_experience
+import com.coffeepeek.feature.shop.impl.resources.shop_checkin_step_details
+import com.coffeepeek.feature.shop.impl.resources.shop_checkin_step_progress
+import com.coffeepeek.feature.shop.impl.resources.shop_checkin_step_back
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInSubmissionContent
-import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInVisibilityField
-import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInPhotoAttachments
+import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCheckInSendingContent
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopCheckInSubmitFailure
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopCheckInFormAction
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopCheckInFormEvent
@@ -88,42 +102,79 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun ShopCheckInCreateScreen(
     viewModel: ShopCheckInCreateViewModel,
     shopName: String,
+    shopAddress: String?,
     dates: ShopCheckInDateFormatter,
     photos: ShopCheckInPhotoPicker,
+    shopSelectionIncluded: Boolean,
     onEvent: (ShopCheckInFormEvent) -> Unit,
 ) {
     val picker = photos.rememberController()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val visitMillis = dates.pickerMillis(state.input.visitedAtIso)
+    val todayMillis = dates.nowMillis()
+    val visitLabel = if (visitMillis == todayMillis) stringResource(Res.string.shop_checkin_today)
+        else dates.label(state.input.visitedAtIso)
     val currentOnEvent by rememberUpdatedState(onEvent)
     LaunchedEffect(viewModel) { viewModel.events.collect { currentOnEvent(it) } }
-    CoffeePeekSwipeDismissModalBottomSheet(
-        onDismissRequest = { viewModel.onAction(ShopCheckInFormAction.Dismiss) },
-        dismissDescription = stringResource(Res.string.shop_checkin_form_dismiss),
-        dismissEnabled = !state.isSubmitting && !state.isDiscarding,
-        maxSheetHeightFraction = if (state.submitted) null else 0.76f,
-    ) {
-        ShopCheckInCreateScreenContent(
-            state = state, shopName = shopName,
-            visitLabel = dates.label(state.input.visitedAtIso),
-            selectedVisitMillis = dates.pickerMillis(state.input.visitedAtIso), nowMillis = dates.nowMillis(),
-            onAction = viewModel::onAction,
-            onVisitDate = { viewModel.onAction(ShopCheckInFormAction.VisitDateChanged(dates.visitInstant(it, state.input.visitedAtIso))) },
-            onGallery = { remaining -> picker.pickFromGallery(remaining) { viewModel.onAction(ShopCheckInFormAction.PhotosAdded(it)) } },
-            onCamera = { picker.takePhoto { viewModel.onAction(ShopCheckInFormAction.PhotosAdded(it)) } },
-            modifier = if (state.submitted) Modifier else Modifier.fillMaxHeight(),
-            photosPreparing = picker.isPreparing,
-        )
-        if (state.confirmDiscard) {
-            CoffeePeekDestructiveConfirmationSheet(
-                title = stringResource(Res.string.shop_checkin_discard_title),
-                message = stringResource(Res.string.shop_checkin_discard_message),
-                confirmLabel = stringResource(Res.string.shop_checkin_discard),
-                cancelLabel = stringResource(Res.string.shop_checkin_discard_cancel),
-                onConfirm = { viewModel.onAction(ShopCheckInFormAction.Discard) },
-                onDismiss = { viewModel.onAction(ShopCheckInFormAction.CancelDiscard) },
-            )
+    val stepIndex = rememberSaveable(state.input.shopSlug) { mutableIntStateOf(0) }
+    val step = ShopCheckInEditorStep.entries[stepIndex.intValue]
+    LaunchedEffect(state.validationError, state.deliveryUnconfirmed) {
+        state.validationError?.let { stepIndex.intValue = it.editorStep().ordinal }
+        if (state.deliveryUnconfirmed) stepIndex.intValue = ShopCheckInEditorStep.Details.ordinal
+    }
+    val back = {
+        if (state.canLeaveEditor(picker.isPreparing)) {
+            if (state.submitted || state.isLoading) viewModel.onAction(ShopCheckInFormAction.Dismiss)
+            else if (step == ShopCheckInEditorStep.Details) stepIndex.intValue = ShopCheckInEditorStep.Ratings.ordinal
+            else viewModel.onAction(if (shopSelectionIncluded) ShopCheckInFormAction.ChangeShop else ShopCheckInFormAction.Dismiss)
         }
     }
+    val action: (ShopCheckInFormAction) -> Unit = {
+        if (it == ShopCheckInFormAction.Submit) state.validationError?.let { error -> stepIndex.intValue = error.editorStep().ordinal }
+        viewModel.onAction(it)
+    }
+    CoffeePeekBackHandler(enabled = true, onBack = back)
+    ShopCheckInFormLayout(state, picker.isPreparing, step, shopSelectionIncluded, action,
+        onNext = { stepIndex.intValue = ShopCheckInEditorStep.Details.ordinal }, onBack = back) { modifier ->
+        ShopCheckInCreateScreenContent(state, shopName, shopAddress, visitLabel, visitMillis, todayMillis,
+            viewModel::onAction,
+            { viewModel.onAction(ShopCheckInFormAction.VisitDateChanged(dates.visitInstant(it, state.input.visitedAtIso))) },
+            { remaining -> picker.pickFromGallery(remaining) { viewModel.onAction(ShopCheckInFormAction.PhotosAdded(it)) } },
+            { picker.takePhoto { viewModel.onAction(ShopCheckInFormAction.PhotosAdded(it)) } },
+            modifier, picker.isPreparing, step)
+    }
+    if (state.confirmDiscard) ShopCheckInDiscardConfirmation(viewModel::onAction)
+}
+
+@Composable
+private fun ShopCheckInFormLayout(state: ShopCheckInFormState, photosPreparing: Boolean, step: ShopCheckInEditorStep,
+    shopSelectionIncluded: Boolean, onAction: (ShopCheckInFormAction) -> Unit,
+    onNext: () -> Unit, onBack: () -> Unit, content: @Composable (Modifier) -> Unit) {
+    if (state.submitted) {
+        ShopCheckInSubmissionContent(state.input.visibility, state.draftFailed,
+            onFeed = { onAction(ShopCheckInFormAction.GoToFeed) }, onClose = onBack)
+        return
+    }
+    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    CoffeePeekScaffold(modifier = Modifier.fillMaxSize().imePadding(), contentWindowInsets = WindowInsets(0),
+        topBar = {
+            Column {
+                ShopCheckInEditorTopBar(state, step, onAction, onBack.takeIf { state.canLeaveEditor(photosPreparing) })
+                ShopCheckInStepProgress(step, shopSelectionIncluded)
+            }
+        },
+        bottomBar = { if (!keyboardVisible && !state.isSubmitting)
+            ShopCheckInSaveBar(state, photosPreparing, onAction, step, onNext) },
+    ) { insets -> key(step) { content(Modifier.fillMaxSize().padding(insets)) } }
+}
+
+@Composable
+private fun ShopCheckInStepProgress(step: ShopCheckInEditorStep, shopSelectionIncluded: Boolean) {
+    val position = step.ordinal + if (shopSelectionIncluded) 2 else 1
+    val total = if (shopSelectionIncluded) 3 else 2
+    CoffeePeekCheckInProgress(position, total,
+        stringResource(Res.string.shop_checkin_step_progress, position, total),
+        Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2))
 }
 
 /** Previewable body: no DI, ViewModel, platform picker or network lookup. */
@@ -131,6 +182,7 @@ internal fun ShopCheckInCreateScreen(
 internal fun ShopCheckInCreateScreenContent(
     state: ShopCheckInFormState,
     shopName: String,
+    shopAddress: String?,
     visitLabel: String,
     selectedVisitMillis: Long?,
     nowMillis: Long,
@@ -140,109 +192,99 @@ internal fun ShopCheckInCreateScreenContent(
     onCamera: () -> Unit,
     modifier: Modifier = Modifier,
     photosPreparing: Boolean = false,
+    step: ShopCheckInEditorStep = ShopCheckInEditorStep.Ratings,
 ) {
     if (state.isSubmitting) {
         ShopCheckInSendingPane(modifier)
         return
     }
-    val scroll = rememberScrollState()
+    val editable = state.isEditable(photosPreparing)
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(scroll.isScrollInProgress) {
-        if (scroll.isScrollInProgress) { keyboard?.hide(); focus.clearFocus() }
-    }
-    val editable = !state.isLoading && !state.isSubmitting && !state.isDiscarding &&
-        !state.submitted && !state.deliveryUnconfirmed && !photosPreparing
     Column(
-        modifier.fillMaxWidth().testTag("shop-checkin-form").verticalScroll(scroll)
-            .imePadding().navigationBarsPadding().padding(horizontal = CoffeePeekDimens.spacing4)
+        // The keyboard stays while the user scrolls (it belongs to the focused field), and a
+        // tap anywhere outside the fields clears the focus and puts it away.
+        modifier.fillMaxWidth().testTag("shop-checkin-form")
+            .pointerInput(Unit) {
+                detectTapGestures {
+                    keyboard?.hide()
+                    focus.clearFocus()
+                }
+            }
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = CoffeePeekDimens.spacing4)
             .padding(top = CoffeePeekDimens.spacing3, bottom = CoffeePeekDimens.spacing6),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing6),
     ) {
-        if (state.submitted) {
-            ShopCheckInSubmissionContent(
-                submittedVisibility = state.input.visibility.takeIf { state.submitted },
-                cleanupFailed = state.submitted && state.draftFailed,
-                onFeed = { onAction(ShopCheckInFormAction.GoToFeed) },
-            )
-        } else if (state.isLoading) {
+        if (state.isLoading) {
             CoffeePeekLoader(size = 40.dp, color = MaterialTheme.colorScheme.primary, strokeWidth = 4.dp)
         } else {
-            ShopCheckInFormHeader(shopName)
-            ShopCheckInRatings(state.input.rating, editable) { onAction(ShopCheckInFormAction.RatingChanged(it)) }
-            val optionalDescription = stringResource(Res.string.shop_checkin_form_optional)
-            Column {
-              CoffeePeekFormStep(isError = state.validationError == ShopCheckInValidationError.InvalidVisitDate) {
-                ShopCheckInDateField(visitLabel, selectedVisitMillis, nowMillis, editable, onVisitDate)
-              }
-              CoffeePeekFormStep(optional = true, optionalDescription = optionalDescription,
-                  isError = state.validationError == ShopCheckInValidationError.InvalidNote) {
-                ShopCheckInNoteField(state.input.text, editable,
-                state.validationError == ShopCheckInValidationError.InvalidNote) {
-                onAction(ShopCheckInFormAction.TextChanged(it))
-                }
-              }
-              CoffeePeekFormStep(optional = true, optionalDescription = optionalDescription,
-                  isError = state.validationError in listOf(ShopCheckInValidationError.TooManyPhotos, ShopCheckInValidationError.InvalidPhoto)) {
-                ShopCheckInPhotoAttachments(
-                    photos = state.input.photos.map { it.bytes }, isLoading = photosPreparing, enabled = editable,
-                    onMove = { from, to -> onAction(ShopCheckInFormAction.MovePhoto(from, to)) },
-                    onRemove = { onAction(ShopCheckInFormAction.RemovePhoto(it)) },
-                    onGallery = onGallery, onCamera = onCamera,
-                )
-              }
-              CoffeePeekFormStep(optional = true, optionalDescription = optionalDescription,
-                  isError = state.validationError == ShopCheckInValidationError.InvalidDrink) {
-                ShopCheckInDrinkField(
-                    state.drinks, state.input.drinkSlug, state.input.customDrinkName,
-                    state.drinksLoading, state.drinksFailed, editable,
-                    state.validationError == ShopCheckInValidationError.InvalidDrink,
-                    { onAction(ShopCheckInFormAction.RetryDrinks) },
-                    { onAction(ShopCheckInFormAction.DrinkChanged(it)) },
-                    { onAction(ShopCheckInFormAction.CustomDrinkChanged(it)) },
-                )
-              }
-              CoffeePeekFormStep(optional = true, last = true, optionalDescription = optionalDescription) {
-                ShopCheckInVisibilityField(state.input.visibility, editable) {
-                    onAction(ShopCheckInFormAction.VisibilityChanged(it))
-                }
-              }
+            ShopCheckInFormFields(state, shopName, shopAddress, visitLabel,
+                selectedVisitMillis, nowMillis, editable, photosPreparing,
+                onAction, onVisitDate, onGallery, onCamera, step)
+            ShopCheckInFeedback(state, onAction)
+        }
+    }
+}
+
+@Composable
+private fun ShopCheckInFeedback(state: ShopCheckInFormState, onAction: (ShopCheckInFormAction) -> Unit) {
+    validationMessage(state.validationError)?.let { message ->
+        Text(message, color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.semantics { error(message); liveRegion = LiveRegionMode.Polite })
+    }
+    if (state.draftFailed) Text(stringResource(Res.string.shop_checkin_form_draft_error),
+        color = MaterialTheme.colorScheme.error)
+    state.submitFailure?.let { failure ->
+        Text(submitFailureText(failure), color = MaterialTheme.colorScheme.error)
+    }
+    if (state.deliveryUnconfirmed) {
+        Text(stringResource(Res.string.shop_checkin_form_uncertain),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        Row(horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2),
+            verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { onAction(ShopCheckInFormAction.OpenHistory) }) {
+                Text(stringResource(Res.string.shop_checkin_form_history))
             }
-            validationMessage(state.validationError)?.let { message ->
-                Text(message, color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.semantics { error(message); liveRegion = LiveRegionMode.Polite })
-            }
-            if (state.draftFailed) Text(stringResource(Res.string.shop_checkin_form_draft_error),
-                color = MaterialTheme.colorScheme.error)
-            state.submitFailure?.let { failure ->
-                Text(submitFailureText(failure), color = MaterialTheme.colorScheme.error)
-            }
-            if (state.deliveryUnconfirmed) {
-                Text(stringResource(Res.string.shop_checkin_form_uncertain),
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                TextButton(onClick = { onAction(ShopCheckInFormAction.OpenHistory) }) {
-                    Text(stringResource(Res.string.shop_checkin_form_history))
-                }
-                TextButton(onClick = { onAction(ShopCheckInFormAction.HistoryChecked) }) {
-                    Text(stringResource(Res.string.shop_checkin_form_history_checked))
-                }
-            }
-            CoffeePeekButton(
-                text = stringResource(Res.string.shop_checkin_form_submit),
-                enabled = editable,
-                onClick = {
-                    keyboard?.hide()
-                    focus.clearFocus(force = true)
-                    onAction(ShopCheckInFormAction.Submit)
-                },
-            )
-            if (state.hasDraft) {
-                TextButton(onClick = { onAction(ShopCheckInFormAction.AskDiscard) }, enabled = !state.isDiscarding) {
-                    Text(stringResource(Res.string.shop_checkin_discard), color = MaterialTheme.colorScheme.error)
-                }
+            TextButton(onClick = { onAction(ShopCheckInFormAction.HistoryChecked) }) {
+                Text(stringResource(Res.string.shop_checkin_form_history_checked))
             }
         }
     }
+}
+
+@Composable
+private fun ShopCheckInEditorTopBar(state: ShopCheckInFormState, step: ShopCheckInEditorStep,
+    onAction: (ShopCheckInFormAction) -> Unit, onBack: (() -> Unit)?) {
+    CoffeePeekTopBar(
+        title = stringResource(if (step == ShopCheckInEditorStep.Ratings) Res.string.shop_checkin_step_experience else Res.string.shop_checkin_step_details),
+        titleMaxLines = 2,
+        backDescription = stringResource(Res.string.shop_checkin_step_back),
+        onBack = onBack,
+        actions = {
+            if (state.hasDraft && !state.isLoading && !state.isSubmitting) {
+                CoffeePeekGlassIconButton(
+                    onClick = { onAction(ShopCheckInFormAction.AskDiscard) },
+                    contentDescription = stringResource(Res.string.shop_checkin_discard),
+                    enabled = !state.isDiscarding && !state.isChangingShop,
+                ) {
+                    CoffeePeekIcon(CoffeePeekIcons.Delete, contentDescription = null, modifier = Modifier.size(20.dp))
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun ShopCheckInDiscardConfirmation(onAction: (ShopCheckInFormAction) -> Unit) {
+    CoffeePeekDestructiveConfirmationSheet(
+        title = stringResource(Res.string.shop_checkin_discard_title),
+        message = stringResource(Res.string.shop_checkin_discard_message),
+        confirmLabel = stringResource(Res.string.shop_checkin_discard),
+        cancelLabel = stringResource(Res.string.shop_checkin_discard_cancel),
+        onConfirm = { onAction(ShopCheckInFormAction.Discard) },
+        onDismiss = { onAction(ShopCheckInFormAction.CancelDiscard) },
+    )
 }
 
 @Composable
@@ -251,7 +293,7 @@ private fun ShopCheckInSendingPane(modifier: Modifier) {
         modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = CoffeePeekDimens.spacing4),
         contentAlignment = Alignment.Center,
     ) {
-        ShopCheckInSubmissionContent(null, false, {})
+        ShopCheckInSendingContent()
     }
 }
 
@@ -271,21 +313,27 @@ private fun validationMessage(error: ShopCheckInValidationError?): String? = err
 @Composable
 private fun ShopCheckInFormPreview(dark: Boolean, uncertain: Boolean = false,
     photosPreparing: Boolean = false, submitted: Boolean = false, loading: Boolean = false,
-    submitting: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
+    submitting: Boolean = false, step: ShopCheckInEditorStep = ShopCheckInEditorStep.Ratings) = CoffeePeekTheme(darkTheme = dark) {
     val state = ShopCheckInFormState(
         input = ShopCheckInCreateInput("preview-shop", "Понравился фильтр", ShopRating(4, 4, 4), "2026-10-09T09:00:00Z"),
         isLoading = loading, isSubmitting = submitting, deliveryUnconfirmed = uncertain,
         submitted = submitted, hasDraft = !loading && !submitted,
     )
-    ShopCheckInCreateScreenContent(state, "Кофейня", "9 октября 2026", 1791504000000, 1791547200000, {}, {}, {}, {}, photosPreparing = photosPreparing)
+    ShopCheckInFormLayout(state, photosPreparing, step, true, {}, {}, {}) { modifier ->
+        ShopCheckInCreateScreenContent(state, "The Coffee Room", "ул. Петра Мстиславца, 20",
+            "9 октября 2026", 1791504000000, 1791547200000, {}, {}, {}, {},
+            modifier = modifier, photosPreparing = photosPreparing, step = step)
+    }
 }
 
 @Preview @Composable private fun ShopCheckInFormLightPreview() = ShopCheckInFormPreview(false)
 @Preview @Composable private fun ShopCheckInFormDarkPreview() = ShopCheckInFormPreview(true)
+@Preview @Composable private fun ShopCheckInDetailsStepLightPreview() = ShopCheckInFormPreview(false, step = ShopCheckInEditorStep.Details)
+@Preview @Composable private fun ShopCheckInDetailsStepDarkPreview() = ShopCheckInFormPreview(true, step = ShopCheckInEditorStep.Details)
 @Preview @Composable private fun ShopCheckInSuccessLightPreview() = ShopCheckInFormPreview(false, submitted = true)
 @Preview @Composable private fun ShopCheckInSuccessDarkPreview() = ShopCheckInFormPreview(true, submitted = true)
-@Preview @Composable private fun ShopCheckInUnconfirmedLightPreview() = ShopCheckInFormPreview(false, true)
-@Preview @Composable private fun ShopCheckInUnconfirmedDarkPreview() = ShopCheckInFormPreview(true, true)
+@Preview @Composable private fun ShopCheckInUnconfirmedLightPreview() = ShopCheckInFormPreview(false, true, step = ShopCheckInEditorStep.Details)
+@Preview @Composable private fun ShopCheckInUnconfirmedDarkPreview() = ShopCheckInFormPreview(true, true, step = ShopCheckInEditorStep.Details)
 @Preview @Composable private fun ShopCheckInPhotosPreparingLightPreview() = ShopCheckInFormPreview(false, photosPreparing = true)
 @Preview @Composable private fun ShopCheckInPhotosPreparingDarkPreview() = ShopCheckInFormPreview(true, photosPreparing = true)
 @Preview @Composable private fun ShopCheckInLoadingLightPreview() = ShopCheckInFormPreview(false, loading = true)

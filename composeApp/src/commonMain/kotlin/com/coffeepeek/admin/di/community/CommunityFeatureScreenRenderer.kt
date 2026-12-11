@@ -1,19 +1,18 @@
 package com.coffeepeek.admin.di.community
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.padding
 import com.coffeepeek.admin.analytics.TrackFeedViewed
 import com.coffeepeek.admin.analytics.analyticsExposure
 import com.coffeepeek.admin.di.catalog.methodLabel
 import com.coffeepeek.admin.ui.screen.community.CommunityScreenRenderer
 import com.coffeepeek.admin.ui.Navigator
-import com.coffeepeek.admin.ui.component.CpSnackbarHost
-import com.coffeepeek.core.designsystem.component.CoffeePeekPhotoViewer
+import com.coffeepeek.admin.di.media.PlatformPhotoViewer
 import com.coffeepeek.admin.ui.component.LocalFloatingNavClearance
 import com.coffeepeek.core.designsystem.component.CoffeePeekPhotoViewerImages
 import com.coffeepeek.admin.ui.component.rememberReviewDisplayDate
-import com.coffeepeek.admin.ui.screen.checkins.CheckInCreateHost
 import com.coffeepeek.core.designsystem.component.CoffeePeekImage
 import com.coffeepeek.core.media.PrefetchListPhotos
 import com.coffeepeek.admin.utils.ShareHelper
@@ -28,10 +27,11 @@ import com.coffeepeek.feature.community.api.CommunityAnalytics
 import com.coffeepeek.feature.community.api.ConsumedDrinks
 import com.coffeepeek.feature.community.domain.repository.CommunityRepository
 
-/** Both platforms use one migrated feed; navigation, protected media, analytics and the global creation flow remain app-owned. */
+/** Both platforms use one migrated feed; navigation, protected media and analytics remain app-owned. */
 internal class FeatureCommunityScreenRenderer(private val entry: CommunityEntry) : CommunityScreenRenderer {
     @Composable
-    override fun Content(onCreateCheckIn: () -> Unit, notificationsAction: @Composable () -> Unit) {
+    override fun Content(notificationsAction: @Composable () -> Unit,
+        onRefreshChange: ((() -> Unit)?) -> Unit) {
         entry.Content(
             onSignIn = { Navigator.navigate(Navigator.Screen.Auth) },
             onOpenAuthor = { slug, name, avatar -> Navigator.navigate(Navigator.Screen.UserProfile(slug, name, avatar)) },
@@ -43,21 +43,24 @@ internal class FeatureCommunityScreenRenderer(private val entry: CommunityEntry)
             headerAction = notificationsAction,
             bottomClearance = LocalFloatingNavClearance.current,
             floatingAction = { floating ->
-                CheckInCreateHost(
-                    canCreate = { floating.isLoggedIn == true }, resetKey = floating.sessionGeneration,
-                    onShop = onCreateCheckIn, onHomeSaved = floating.refresh,
-                )
+                DisposableEffect(floating.refresh) {
+                    onRefreshChange(floating.refresh)
+                    onDispose { onRefreshChange(null) }
+                }
             },
         )
     }
 }
 
 internal fun communityHost() = CommunityHost(
-    image = { url, highQuality, modifier, scale -> CoffeePeekImage(data = url, highQualityData = highQuality, contentScale = scale, modifier = modifier) },
+    image = { url, highQuality, modifier, scale, onDecodedSize ->
+        CoffeePeekImage(data = url, highQualityData = highQuality, contentScale = scale, modifier = modifier,
+            showLoader = onDecodedSize != null, onDecodedSize = onDecodedSize)
+    },
     displayDate = { rememberReviewDisplayDate(it) },
     brewMethodLabel = { it.methodLabel(it) },
     prefetchPhotos = { state, posts -> PrefetchListPhotos(state, posts) },
-    photoViewer = { thumbnails, originals, index, onDismiss -> CoffeePeekPhotoViewer(CoffeePeekPhotoViewerImages(thumbnails, originals), index, onDismiss) },
+    photoViewer = { thumbnails, originals, index, onDismiss -> PlatformPhotoViewer(CoffeePeekPhotoViewerImages(thumbnails, originals), index, onDismiss) },
     exposure = { modifier, kind ->
         when (kind) {
             ExposureKind.Feed -> modifier.analyticsExposure("feed", "feed", "feed")
@@ -66,15 +69,29 @@ internal fun communityHost() = CommunityHost(
         }
     },
     feedViewed = { count, isPublic -> TrackFeedViewed(count, isPublic) },
-    snackbar = { state, clearance -> CpSnackbarHost(state, Modifier.padding(bottom = clearance)) },
+    snackbar = { state, clearance -> CommunitySnackbar(state, clearance) },
     // Temporarily show only Feed; ranking implementation remains available for re-enabling.
     leaders = null,
-    share = ShareHelper::shareText,
+    share = { com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(it, "check_in") },
+    postReady = { com.coffeepeek.admin.di.attribution.AttributionLoaded(it, it != null) },
+    nativeCard = nativeCommunityCardRenderer(),
+    storyImage = { url ->
+        (com.coffeepeek.core.media.image.rememberImageResource(url) as? io.kamel.core.Resource.Success)?.value
+    },
+    storyScope = { communityStoryScope() },
+    prepareStoryCaption = { com.coffeepeek.admin.di.attribution.AppAttribution.shareCaption(it, "check_in") },
 )
+
+@Composable
+private fun communityStoryScope(): String {
+    val accounts = org.koin.compose.koinInject<com.coffeepeek.core.session.SessionReader>()
+    val session = accounts.observeSession().collectAsState(accounts.peekSession()).value
+    return "${accounts.accountGeneration()}:${session?.userId}"
+}
 
 internal fun featureCommunityScreenRenderer(
     repository: CommunityRepository, account: CommunityAccount, analytics: CommunityAnalytics, drinks: ConsumedDrinks,
-    visibility: AuthorVisibility, blockActions: AuthorBlockActions,
+    visibility: AuthorVisibility, blockActions: AuthorBlockActions, saved: com.coffeepeek.feature.community.api.CommunitySavedPosts,
 ): CommunityScreenRenderer = FeatureCommunityScreenRenderer(
-    createCommunityEntry(repository, account, analytics, drinks, visibility, blockActions, communityHost()),
+    createCommunityEntry(repository, account, analytics, drinks, visibility, blockActions, communityHost(), saved),
 )

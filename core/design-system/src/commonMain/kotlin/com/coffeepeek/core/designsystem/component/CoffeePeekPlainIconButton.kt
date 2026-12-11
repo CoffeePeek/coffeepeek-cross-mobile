@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -32,7 +32,7 @@ fun CoffeePeekPlainIconButton(
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+    Box(modifier.sizeIn(minWidth = CoffeePeekDimens.minimumTouchTarget, minHeight = CoffeePeekDimens.minimumTouchTarget)
         .coffeePeekGlassPress(pressed, enabled)
         .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center) {
@@ -42,7 +42,7 @@ fun CoffeePeekPlainIconButton(
 
 @Composable
 private fun PlainIconPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekPlainIconButton({}) { Icon(CoffeePeekIcons.MoreHorizontal, "Actions", Modifier.size(24.dp)) }
+    CoffeePeekPlainIconButton({}) { CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, "Actions", Modifier.size(24.dp)) }
 }
 
 @Preview @Composable private fun PlainIconLightPreview() = PlainIconPreview(false)

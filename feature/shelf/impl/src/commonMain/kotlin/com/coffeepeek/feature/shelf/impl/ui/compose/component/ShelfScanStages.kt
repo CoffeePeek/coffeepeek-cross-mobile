@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
@@ -36,11 +36,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
  * so nothing here promises success.
  */
 @Composable
-internal fun ShelfScanStagesRunning(stagesDone: Set<BagScanStage>, modifier: Modifier = Modifier) {
-    val current = BagScanStage.entries.firstOrNull { it !in stagesDone }
+internal fun ShelfScanStagesRunning(stagesDone: Set<BagScanStage>, modifier: Modifier = Modifier, stages: List<BagScanStage> = BagScanStage.entries) {
+    val current = stages.firstOrNull { it !in stagesDone }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-        BagScanStage.entries.forEach { stage ->
+        stages.forEach { stage ->
             when {
                 stage in stagesDone -> ShelfStageRow(stage.text(passed = false), muted) { ShelfStageRing(muted, filled = true) }
                 stage == current -> ShelfStageRow(stage.text(passed = false), MaterialTheme.colorScheme.onSurface) {
@@ -84,7 +84,7 @@ private fun ShelfStageRow(text: String, color: Color, icon: @Composable () -> Un
 }
 
 @Composable
-private fun ShelfStageIcon(icon: ImageVector, tint: Color) = Icon(icon, null, tint = tint)
+private fun ShelfStageIcon(icon: ImageVector, tint: Color) = CoffeePeekIcon(icon, null, tint = tint)
 
 /** A ring, with a dot inside once the stage has run. */
 @Composable

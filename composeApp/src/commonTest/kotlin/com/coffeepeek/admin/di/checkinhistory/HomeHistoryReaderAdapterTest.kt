@@ -27,6 +27,21 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeHistoryReaderAdapterTest {
+    @Test fun shownBagKeepsItsOwnImagesWithoutAddingItToUserPhotos() = runTest {
+        val source = HomePreparationTestReader().apply {
+            history = { query -> Result.success(HomePreparationPage(listOf(homeReadFixture().copy(
+                shelfBagPhoto = com.coffeepeek.feature.homecheckin.domain.model.HomePreparationPhoto(
+                    "bag", "bag-original", "bag-thumb", "bag-detail", "bag-calendar"))), 1, query.page, query.size)) }
+        }
+        val entry = HomeHistoryReaderAdapter(source).page(1, 20, null).getOrThrow().items.single()
+        assertEquals("bag-original", entry.shelfBagCard?.url)
+        assertEquals("bag-thumb", entry.shelfBagCard?.thumbnailUrl)
+        assertEquals("bag-detail", entry.shelfBagCard?.detailUrl)
+        assertEquals("bag-calendar", entry.shelfBagCard?.calendarUrl)
+        assertFalse(entry.photos.any { it.id == "bag" })
+        assertEquals(1, source.queries.size)
+    }
+
     @Test fun photoRepresentationsSurviveBothIndependentFeatureBoundaries() = runTest {
         val source = HomePreparationTestReader().apply {
             history = { query -> Result.success(HomePreparationPage(listOf(homeReadFixture().copy(

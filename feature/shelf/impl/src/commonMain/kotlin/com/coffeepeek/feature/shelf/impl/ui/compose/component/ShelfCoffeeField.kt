@@ -2,6 +2,8 @@ package com.coffeepeek.feature.shelf.impl.ui.compose.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekTextField
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
@@ -38,12 +41,24 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun ShelfCoffeeField(
     query: String, coffee: ShelfCoffeeOption?, options: List<ShelfCoffeeOption>,
     onQuery: (String) -> Unit, onChoose: (ShelfCoffeeOption) -> Unit, modifier: Modifier = Modifier,
+    searching: Boolean = false, searchFailed: Boolean = false, more: Boolean = false, onMore: () -> Unit = {},
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
         CoffeePeekTextField(stringResource(Res.string.shelf_form_coffee), query, onQuery, stringResource(Res.string.shelf_form_coffee_hint),
             leadingIcon = CoffeePeekIcons.Search)
+        if (searching) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        if (searchFailed) Text(stringResource(Res.string.shelf_form_coffee_failed),
+            color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         if (coffee != null) ShelfCatalogMatch(coffee)
-        options.forEach { option -> ShelfCoffeeOptionRow(option) { onChoose(option) } }
+        if (options.isNotEmpty()) LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            items(options, key = { it.slug }) { option -> ShelfCoffeeOptionRow(option) { onChoose(option) } }
+            if (more) item {
+                com.coffeepeek.core.designsystem.component.CoffeePeekTextButton(onMore, enabled = !searching) {
+                    Text(stringResource(Res.string.shelf_coffee_more))
+                }
+            }
+        }
     }
 }
 
@@ -57,7 +72,7 @@ private fun ShelfCatalogMatch(coffee: ShelfCoffeeOption) {
             style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
     }.padding(horizontal = CoffeePeekDimens.spacing3, vertical = CoffeePeekDimens.spacing2),
         horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2), verticalAlignment = Alignment.CenterVertically) {
-        Icon(CoffeePeekIcons.CheckCircle, null, Modifier.size(20.dp), tint = line)
+        CoffeePeekIcon(CoffeePeekIcons.CheckCircle, null, Modifier.size(20.dp), tint = line)
         Column {
             Text("${coffee.roasterName} · ${coffee.name}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)

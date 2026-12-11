@@ -1,5 +1,6 @@
 package com.coffeepeek.admin.ui
 
+import com.coffeepeek.core.designsystem.theme.reducedMotionDuration
 import com.coffeepeek.admin.di.collections.CollectionsComposerDestination
 import com.coffeepeek.admin.di.collections.PublicCollectionDestination
 import com.coffeepeek.admin.di.collections.CollectionsLibraryDestination
@@ -9,7 +10,7 @@ import com.coffeepeek.admin.di.homecheckin.GuestCheckInOnboardingHost
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import com.coffeepeek.admin.ui.screen.checkins.CheckInHistoryDestination
+import com.coffeepeek.admin.ui.screen.checkins.HomeCheckInDetailDestination
 import com.coffeepeek.admin.ui.screen.shelf.ShelfScreenRenderer
 import com.coffeepeek.admin.ui.screen.contributions.ContributionKind
 import com.coffeepeek.admin.ui.screen.contributions.ContributionsScreenRenderer
@@ -33,6 +34,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -51,6 +53,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -95,7 +98,48 @@ internal val RootMainSlideSpec = tween<Float>(
     easing = FastOutSlowInEasing,
 )
 
+
 object Navigator {
+
+/** The root navigation host: slide transitions honor the reduce-motion setting in one place. */
+@Composable
+private fun RootNavHost(
+    nav: NavHostController,
+    modifier: Modifier,
+    builder: androidx.navigation.NavGraphBuilder.() -> Unit,
+) {
+    val rootNavDuration = reducedMotionDuration(ROOT_NAV_ANIMATION_DURATION_MS)
+    NavHost(
+        navController = nav,
+        startDestination = Screen.Main,
+        modifier = modifier,
+        enterTransition = {
+            slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = tween(durationMillis = rootNavDuration, easing = FastOutSlowInEasing),
+            )
+        },
+        exitTransition = {
+            slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = tween(durationMillis = rootNavDuration, easing = FastOutSlowInEasing),
+            )
+        },
+        popEnterTransition = {
+            slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Right,
+                animationSpec = tween(durationMillis = rootNavDuration, easing = FastOutSlowInEasing),
+            )
+        },
+        popExitTransition = {
+            slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Right,
+                animationSpec = tween(durationMillis = rootNavDuration, easing = FastOutSlowInEasing),
+            )
+        },
+        builder = builder,
+    )
+}
 
     private val navigatorScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
@@ -107,6 +151,7 @@ object Navigator {
         data class SelectTab(val tab: Screen) : NavEvent
         data object PopBack : NavEvent
         data object NavigateUp : NavEvent
+        class ReturnToProfile internal constructor(internal val origin: RootNavigationOrigin) : NavEvent
     }
 
     @Serializable
@@ -135,10 +180,12 @@ object Navigator {
 
         // Inner screens (add here + in the graph in MainScreen)
         @Serializable data class ShopDetail(
-            val shopId: String, val forCheckIn: Boolean = false, val openCheckIn: Boolean = false,
+            val shopId: String, val openCheckIn: Boolean = false,
         ) : Screen
         @Serializable data class ShopCheckInSignIn(val shopId: String) : Screen
         @Serializable data object CreateCheckIn : Screen
+        @Serializable data class ShopCheckInEditor(val shopId: String) : Screen
+        @Serializable data class ShopCheckInEditorFromPicker(val shopId: String) : Screen
         @Serializable data class CoffeeDetail(val slug: String) : Screen
         @Serializable data class ShopMenuGallery(val shopId: String) : Screen
         @Serializable data class ReportShop(val shopId: String, val shopTitle: String) : Screen
@@ -172,10 +219,13 @@ object Navigator {
         @Serializable data object CollectionsComposer : Screen
         @Serializable data class PublicCollection(val id: String) : Screen
         @Serializable data object CollectionsLibrary : Screen
+        @Serializable data class EditorialCollections(val citySlug: String? = null) : Screen
+        @Serializable data class EditorialCollection(val slug: String) : Screen
         @Serializable data class CollectionEditor(val id: String? = null) : Screen
         @Serializable data class SavedPublicCollection(val id: String) : Screen
+        // Keep this type and its name for Android tasks saved before history moved into the profile.
         @Serializable data object VisitedPlaces : Screen
-        @Serializable data object HomeCheckIns : Screen
+        @Serializable data class HomeCheckInDetail(val id: String) : Screen
         @Serializable data object ShelfArchive : Screen
         @Serializable data object ShelfAddBag : Screen
         @Serializable data class ShelfBag(val bagId: String) : Screen
@@ -208,25 +258,59 @@ object Navigator {
     private val _pendingProfileShelf = MutableStateFlow(false)
     val pendingProfileShelf = _pendingProfileShelf.asStateFlow()
 
+    private val _pendingProfileCheckIns = MutableStateFlow(false)
+    val pendingProfileCheckIns = _pendingProfileCheckIns.asStateFlow()
+
+    private val _pendingProfileCollections = MutableStateFlow(false)
+    val pendingProfileCollections = _pendingProfileCollections.asStateFlow()
+
     fun consumeProfileShelf() {
         _pendingProfileShelf.value = false
+    }
+
+    fun consumeProfileCheckIns() {
+        _pendingProfileCheckIns.value = false
+    }
+
+    fun consumeProfileCollections() {
+        _pendingProfileCollections.value = false
+    }
+
+    /** Explicit history intent; ordinary profile tab selection retains its current section and date. */
+    fun openProfileCheckIns(popCurrent: Boolean = false) {
+        consumeProfileShelf()
+        consumeProfileCollections()
+        _pendingProfileCheckIns.value = true
+        if (popCurrent) popThenSelectTab(Screen.ProfileTab) else selectTab(Screen.ProfileTab)
     }
 
     private fun clearSessionNavigationRequests() {
         hasOpenedAppLink.value = false
         consumeProfileShelf()
+        consumeProfileCheckIns()
+        consumeProfileCollections()
+        consumeTabSelection()
     }
 
     fun returnToProfileShelf() {
+        consumeProfileCheckIns()
+        consumeProfileCollections()
         _pendingProfileShelf.value = true
         popThenSelectTab(Screen.ProfileTab)
     }
 
     private val _openLoginAfterSessionEnd = MutableStateFlow(false)
+    internal val nativeLoginAfterSessionEnd = _openLoginAfterSessionEnd.asStateFlow()
+    internal fun consumeNativeLoginAfterSessionEnd() = _openLoginAfterSessionEnd.compareAndSet(true, false)
     private val pendingAppLink = MutableStateFlow<Screen?>(null)
     // Keep the guide out of an app-link launch after the destination consumes the pending route.
     private val hasOpenedAppLink = MutableStateFlow(false)
+    internal val nativePendingLink = pendingAppLink.asStateFlow()
+    internal val nativeOpenedLink = hasOpenedAppLink.asStateFlow()
     private val checkInSignInHandoff = ShopCheckInSignInHandoff()
+
+    internal fun shopCheckInSignInAttempt(shopId: String, sessions: SessionReader): ShopCheckInSignInHandoff.Attempt =
+        checkInSignInHandoff.attempt(shopId) { sessions.isActiveSession(sessions.peekSession()) }
 
     internal fun openAppLink(screen: Screen) {
         hasOpenedAppLink.value = true
@@ -240,6 +324,9 @@ object Navigator {
     fun consumeTabSelection() {
         _pendingTabSelection.value = null
     }
+
+    internal fun consumeNativeTab(expected: Screen) = _pendingTabSelection.compareAndSet(expected, null)
+    internal fun consumeNativeLink(expected: Screen) = pendingAppLink.compareAndSet(expected, null)
 
     fun openLoginAfterSessionEnd() {
         _openLoginAfterSessionEnd.value = true
@@ -261,8 +348,6 @@ object Navigator {
         is Screen.ResetPassword,
         is Screen.Main,
         is Screen.ShopDetail,
-        is Screen.ShopCheckInSignIn,
-        is Screen.CreateCheckIn,
         is Screen.CoffeeDetail,
         is Screen.ShopMenuGallery,
         is Screen.ReportShop,
@@ -287,8 +372,7 @@ object Navigator {
         is Screen.CollectionsLibrary,
         is Screen.CollectionEditor,
         is Screen.SavedPublicCollection,
-        is Screen.VisitedPlaces,
-        is Screen.HomeCheckIns,
+        is Screen.HomeCheckInDetail,
         is Screen.ShelfArchive,
         is Screen.ShelfAddBag,
         is Screen.ShelfBag,
@@ -298,8 +382,12 @@ object Navigator {
         is Screen.LanguageSettings,
         is Screen.BlockedAuthors,
         is Screen.UsagePolicy -> true
-        else -> false
+        else -> isCheckInRootRoute() || isEditorialCollectionsRoute()
     }
+
+    private fun Screen.isCheckInRootRoute(): Boolean =
+        this is Screen.ShopCheckInSignIn || this is Screen.CreateCheckIn ||
+            this is Screen.ShopCheckInEditor || this is Screen.ShopCheckInEditorFromPicker
 
     fun navigate(screen: Screen) {
         navigatorScope.launch { _navigationEvents.emit(NavEvent.NavigateTo(screen)) }
@@ -314,6 +402,23 @@ object Navigator {
 
     fun popBack() {
         navigatorScope.launch { _navigationEvents.emit(NavEvent.PopBack) }
+    }
+
+    internal fun returnToProfile(origin: RootNavigationOrigin) {
+        navigatorScope.launch { _navigationEvents.emit(NavEvent.ReturnToProfile(origin)) }
+    }
+
+    private fun prepareProfileReturn() {
+        consumeProfileShelf()
+        consumeProfileCheckIns()
+        consumeTabSelection()
+        _pendingProfileCollections.value = true
+    }
+
+    internal fun prepareRootEvent(event: NavEvent, origin: RootNavigationOrigin, session: RootNavigationSession): Boolean {
+        if (!origin.accepts(event, session)) return false
+        if (event is NavEvent.ReturnToProfile) prepareProfileReturn()
+        return true
     }
 
     fun closeAuth() {
@@ -336,82 +441,89 @@ object Navigator {
         }
     }
 
+    internal fun prepareRootTransition(transition: RootSessionTransition) {
+        if (transition.resetsNavigation) clearPlatformNavigationState()
+        if (transition.clearsPrivateRequests) clearSessionNavigationRequests()
+    }
+
+    internal suspend fun acceptRootTransition(transition: RootSessionTransition) {
+        if (transition.current.isLoggedIn) {
+            checkInSignInHandoff.take()?.let { pendingAppLink.compareAndSet(null, it) }
+        } else {
+            ErrorHandler.clearError()
+            LoadingHandler.clearLoading()
+        }
+    }
+
     @Composable
     operator fun invoke(
         vm: NavigatorViewModel = platformViewModel(),
     ) {
         val errorMessage = ErrorHandler.errorMessage.collectAsState().value
         val loading = LoadingHandler.isLoading.collectAsState().value
-        val isLoggedIn by vm.isLoggedIn.collectAsState()
-        var previousLoginState by remember { mutableStateOf<Boolean?>(null) }
-        var navigationGeneration by remember { mutableIntStateOf(0) }
+        val state by vm.navigationState.collectAsState()
 
         ErrorDialog(
             show = errorMessage != null,
             message = errorMessage ?: "",
             onDismiss = { ErrorHandler.clearError() }
         )
-        LaunchedEffect(isLoggedIn) {
-            val loggedIn = isLoggedIn ?: return@LaunchedEffect
-            if (previousLoginState != null && previousLoginState != loggedIn) {
-                clearPlatformNavigationState()
-                navigationGeneration++
-                if (!loggedIn) clearSessionNavigationRequests()
-            }
-            previousLoginState = loggedIn
-            if (loggedIn) {
-                vm.guestOnboardingDismissed = false
-                checkInSignInHandoff.take()?.let { pendingAppLink.compareAndSet(null, it) }
-            } else {
-                ErrorHandler.clearError()
-                LoadingHandler.clearLoading()
-                if (_openLoginAfterSessionEnd.value) {
-                    _openLoginAfterSessionEnd.value = false
-                    yield()
-                    navigate(Screen.Auth)
-                }
-            }
-        }
-
-        NavigationContent(vm, isLoggedIn, previousLoginState, navigationGeneration, loading)
+        UsernameSelectionNavigation(state) { NavigationContent(vm, state, loading) }
     }
 
     @Composable
     private fun NavigationContent(
         vm: NavigatorViewModel,
-        isLoggedIn: Boolean?,
-        previousLoginState: Boolean?,
-        generation: Int,
+        state: RootNavigationState,
         loading: Boolean,
     ) {
         val openedAppLink by hasOpenedAppLink.collectAsState()
+        val isLoggedIn = state.session?.isLoggedIn
+        DeferredLogin(vm, isLoggedIn)
         Box(modifier = Modifier.fillMaxSize()) {
             if (isLoggedIn != null) {
-                key(generation, isLoggedIn) {
-                    BaseNavigator(isLoggedIn)
+                key(state.generation, isLoggedIn) {
+                    RootNavigationHost(checkNotNull(state.session))
                 }
             }
             LoadingDialog(show = loading)
-            if (isLoggedIn == false && previousLoginState == false && !openedAppLink && !vm.guestOnboardingDismissed) {
+            if (isLoggedIn == false && !openedAppLink && !state.onboardingDismissed) {
                 GuestCheckInOnboardingHost { destination ->
-                    if (vm.guestOnboardingDismissed) return@GuestCheckInOnboardingHost
-                    vm.guestOnboardingDismissed = true
-                    destination?.let(::navigate)
+                    if (vm.dismissOnboarding()) destination?.let(::navigate)
                 }
             }
         }
+    }
+
+    @Composable
+    private fun DeferredLogin(vm: NavigatorViewModel, isLoggedIn: Boolean?) {
+        val requested by _openLoginAfterSessionEnd.collectAsState()
+        LaunchedEffect(isLoggedIn, requested) {
+            if (isLoggedIn == false && requested) {
+                vm.dismissOnboarding()
+                yield()
+                if (consumeNativeLoginAfterSessionEnd()) navigate(Screen.Auth)
+            }
+        }
+    }
+
+    @Composable
+    private fun RootNavigationHost(session: RootNavigationSession) {
+        val origin = remember(session) { RootNavigationOrigin(session) }
+        CompositionLocalProvider(LocalRootNavigationOrigin provides origin) { BaseNavigator(session.isLoggedIn) }
+    }
+
+    private fun rootNavigationEvents(isLoggedIn: Boolean) = navigationEvents.map { event ->
+        if (event is NavEvent.NavigateTo) event.copy(screen = event.screen.profileDestination(isLoggedIn)) else event
     }
 
     @Composable
     private fun BaseNavigator(isLoggedIn: Boolean) {
         koinInject<com.coffeepeek.admin.ui.screen.notifications.NotificationsRenderer>().HandlePendingOpen(isLoggedIn)
         val appLink by pendingAppLink.collectAsState()
-        val sessionEvents = remember(isLoggedIn) {
-            navigationEvents.map { event ->
-                if (event is NavEvent.NavigateTo) event.copy(screen = event.screen.profileDestination(isLoggedIn))
-                else event
-            }
-        }
+        val origin = LocalRootNavigationOrigin.current
+        val sessions = koinInject<SessionReader>()
+        val sessionEvents = remember(isLoggedIn) { rootNavigationEvents(isLoggedIn) }
         if (PlatformRootNavigation(isLoggedIn, sessionEvents, appLink?.appLinkDestination(isLoggedIn),
             { pendingAppLink.compareAndSet(appLink, null) },
             { screen, login -> RootScreen(screen, login, isLoggedIn) },
@@ -438,7 +550,10 @@ object Navigator {
 
         LaunchedEffect(appLink) {
             val screen = appLink ?: return@LaunchedEffect
-            nav.navigate(screen.appLinkDestination(isLoggedIn)) {
+            if (screen == Screen.ProfileTab) {
+                nav.popBackStack<Screen.Main>(inclusive = false)
+                selectTab(Screen.ProfileTab)
+            } else nav.navigate(screen.appLinkDestination(isLoggedIn)) {
                 launchSingleTop = true
                 popUpTo<Screen.Main>()
             }
@@ -446,22 +561,11 @@ object Navigator {
         }
 
         LaunchedEffect(Unit) {
-            sessionEvents.onEach { event ->
-                when (event) {
-                    is NavEvent.PopBack -> nav.popBackStack()
-                    is NavEvent.NavigateUp -> nav.navigateUp()
-                    is NavEvent.NavigateTo -> {
-                        if (event.screen.isHandledByRootNav()) {
-                            nav.navigateFromRoot(event.screen)
-                        }
-                    }
-                    else -> Unit
-                }
-            }.launchIn(this)
+            sessionEvents.onEach { nav.handleRootEvent(it, origin, sessions) }.launchIn(this)
         }
 
         val shopPhotoUnderStatusBar = currentEntry?.destination?.let {
-            it.hasRoute<Screen.ShopDetail>() || it.hasRoute<Screen.RoasterDetail>()
+            it.isPhotoHeaderDestination()
         } == true
         val authUnderSystemBars = currentEntry?.destination?.let {
             it.hasRoute<Screen.Auth>() || it.hasRoute<Screen.Register>() || it.hasRoute<Screen.ShopCheckInSignIn>()
@@ -483,49 +587,12 @@ object Navigator {
                     }
                 }
             }
-            NavHost(
-                navController = nav,
-                startDestination = Screen.Main,
-                modifier = Modifier.fillMaxSize().windowInsetsPadding(
+            RootNavHost(
+                nav,
+                Modifier.fillMaxSize().windowInsetsPadding(
                     if (shopPhotoUnderStatusBar || authUnderSystemBars) WindowInsets(0)
                     else systemInsets.only(WindowInsetsSides.Top),
                 ).clipToBounds(),
-                enterTransition = {
-                    slideIntoContainer(
-                        towards = AnimatedContentTransitionScope.SlideDirection.Left,
-                        animationSpec = tween(
-                            durationMillis = ROOT_NAV_ANIMATION_DURATION_MS,
-                            easing = FastOutSlowInEasing,
-                        ),
-                    )
-                },
-                exitTransition = {
-                    slideOutOfContainer(
-                        towards = AnimatedContentTransitionScope.SlideDirection.Left,
-                        animationSpec = tween(
-                            durationMillis = ROOT_NAV_ANIMATION_DURATION_MS,
-                            easing = FastOutSlowInEasing,
-                        ),
-                    )
-                },
-                popEnterTransition = {
-                    slideIntoContainer(
-                        towards = AnimatedContentTransitionScope.SlideDirection.Right,
-                        animationSpec = tween(
-                            durationMillis = ROOT_NAV_ANIMATION_DURATION_MS,
-                            easing = FastOutSlowInEasing,
-                        ),
-                    )
-                },
-                popExitTransition = {
-                    slideOutOfContainer(
-                        towards = AnimatedContentTransitionScope.SlideDirection.Right,
-                        animationSpec = tween(
-                            durationMillis = ROOT_NAV_ANIMATION_DURATION_MS,
-                            easing = FastOutSlowInEasing,
-                        ),
-                    )
-                },
             ) {
                     composable<Screen.Auth> { koinInject<AuthScreenRenderer>().Login() }
                     composable<Screen.Register> { koinInject<AuthScreenRenderer>().Register() }
@@ -553,11 +620,9 @@ object Navigator {
                     }
                     composable<Screen.ShopDetail> { backStack ->
                         val route = backStack.toRoute<Screen.ShopDetail>()
-                        koinInject<ShopDetailScreenRenderer>().Content(route.shopId, route.forCheckIn, route.openCheckIn)
+                        koinInject<ShopDetailScreenRenderer>().Content(route.shopId, route.openCheckIn)
                     }
-                    composable<Screen.CreateCheckIn> {
-                        org.koin.compose.koinInject<com.coffeepeek.admin.ui.screen.checkins.CheckInShopPickerRenderer>().Content()
-                    }
+                    checkInEditorRoutes()
                     composable<Screen.CoffeeDetail> { backStack ->
                         val route = backStack.toRoute<Screen.CoffeeDetail>()
                         koinInject<CoffeeScreenRenderer>().Detail(route.slug)
@@ -618,21 +683,14 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
                     }
                     composable<Screen.EditProfile> { koinInject<AccountScreenRenderer>().EditProfile() }
                     composable<Screen.DeleteAccountPending> { koinInject<AccountScreenRenderer>().DeletionPending() }
-                    composable<Screen.CollectionsComposer> { CollectionsComposerDestination() }
-                    composable<Screen.PublicCollection> { backStack -> PublicCollectionDestination(backStack.toRoute<Screen.PublicCollection>().id) }
-                    composable<Screen.CollectionsLibrary> { CollectionsLibraryDestination() }
-                    composable<Screen.CollectionEditor> { backStack -> CollectionEditorDestination(backStack.toRoute<Screen.CollectionEditor>().id) }
-                    composable<Screen.SavedPublicCollection> { backStack -> SavedPublicCollectionDestination(backStack.toRoute<Screen.SavedPublicCollection>().id) }
-                    composable<Screen.VisitedPlaces> { CheckInHistoryDestination() }
-                    composable<Screen.HomeCheckIns> { CheckInHistoryDestination() }
+                    collectionRoutes()
+                    editorialCollectionsRoutes()
+                    homeCheckInRoutes(nav)
                     composable<Screen.ShelfArchive> { koinInject<ShelfScreenRenderer>().Archive() }
                     composable<Screen.ShelfAddBag> { koinInject<ShelfScreenRenderer>().AddBag() }
                     composable<Screen.ShelfBag> { backStack ->
                         val route = backStack.toRoute<Screen.ShelfBag>()
                         koinInject<ShelfScreenRenderer>().Bag(route.bagId)
-                    }
-                    composable<Screen.EditHomeCheckIn> { entry ->
-                        CheckInHistoryDestination(initialHomeId = entry.toRoute<Screen.EditHomeCheckIn>().id)
                     }
                     composable<Screen.CitySettings> { koinInject<SettingsScreenRenderer>().City() }
                     composable<Screen.ThemeSettings> { koinInject<SettingsScreenRenderer>().Theme() }
@@ -640,6 +698,41 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
                     composable<Screen.BlockedAuthors> { com.coffeepeek.admin.di.authorblocking.AuthorBlockingScreenRoute() }
                     composable<Screen.UsagePolicy> { koinInject<SettingsScreenRenderer>().UsagePolicy() }
             }
+        }
+    }
+
+    private fun androidx.navigation.NavDestination.isPhotoHeaderDestination(): Boolean =
+        hasRoute<Screen.ShopDetail>() || hasRoute<Screen.RoasterDetail>() || hasRoute<Screen.EditorialCollection>()
+
+    private fun androidx.navigation.NavGraphBuilder.collectionRoutes() {
+        composable<Screen.CollectionsComposer> { CollectionsComposerDestination() }
+        composable<Screen.PublicCollection> { PublicCollectionDestination(it.toRoute<Screen.PublicCollection>().id) }
+        composable<Screen.CollectionsLibrary> { CollectionsLibraryDestination() }
+        composable<Screen.CollectionEditor> { CollectionEditorDestination(it.toRoute<Screen.CollectionEditor>().id) }
+        composable<Screen.SavedPublicCollection> { SavedPublicCollectionDestination(it.toRoute<Screen.SavedPublicCollection>().id) }
+    }
+
+    private fun androidx.navigation.NavGraphBuilder.checkInEditorRoutes() {
+        composable<Screen.CreateCheckIn> { CheckInRootScreen(Screen.CreateCheckIn) }
+        composable<Screen.ShopCheckInEditor> { CheckInRootScreen(it.toRoute<Screen.ShopCheckInEditor>()) }
+        composable<Screen.ShopCheckInEditorFromPicker> { CheckInRootScreen(it.toRoute<Screen.ShopCheckInEditorFromPicker>()) }
+    }
+
+    private fun androidx.navigation.NavGraphBuilder.homeCheckInRoutes(nav: NavHostController) {
+        composable<Screen.VisitedPlaces> { entry ->
+            LaunchedEffect(entry) {
+                entry.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    if (nav.currentBackStackEntry === entry && nav.popBackStack<Screen.Main>(inclusive = false)) {
+                        openProfileCheckIns()
+                    }
+                }
+            }
+        }
+        composable<Screen.HomeCheckInDetail> { entry ->
+            HomeCheckInDetailDestination(entry.toRoute<Screen.HomeCheckInDetail>().id)
+        }
+        composable<Screen.EditHomeCheckIn> { entry ->
+            HomeCheckInDetailDestination(entry.toRoute<Screen.EditHomeCheckIn>().id, editOnLoad = true)
         }
     }
 
@@ -651,9 +744,9 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
             Screen.Register -> koinInject<AuthScreenRenderer>().Register()
             is Screen.ForgotPassword -> koinInject<AuthScreenRenderer>().Recovery(initialEmail = screen.email, onClose = ::popBack, onBackToLogin = resetToLogin)
             is Screen.ResetPassword -> LaunchedEffect(Unit) { resetToLogin() }
-            is Screen.ShopDetail -> koinInject<ShopDetailScreenRenderer>().Content(screen.shopId, screen.forCheckIn, screen.openCheckIn)
+            is Screen.ShopDetail -> koinInject<ShopDetailScreenRenderer>().Content(screen.shopId, screen.openCheckIn)
             is Screen.ShopCheckInSignIn -> ShopCheckInSignInRoute(screen.shopId)
-            Screen.CreateCheckIn -> org.koin.compose.koinInject<com.coffeepeek.admin.ui.screen.checkins.CheckInShopPickerRenderer>().Content()
+            Screen.CreateCheckIn, is Screen.ShopCheckInEditor, is Screen.ShopCheckInEditorFromPicker -> CheckInRootScreen(screen)
             is Screen.CoffeeDetail -> koinInject<CoffeeScreenRenderer>().Detail(screen.slug)
             is Screen.ShopReviews -> koinInject<ShopCheckInListScreenRenderer>().Content(screen.shopId)
             is Screen.ReportReview -> org.koin.compose.koinInject<com.coffeepeek.admin.ui.screen.review.ContentReportScreenRenderer>().Content(screen.reviewId, false, screen.isPreview)
@@ -678,33 +771,45 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
             Screen.CollectionsLibrary -> CollectionsLibraryDestination()
             is Screen.CollectionEditor -> CollectionEditorDestination(screen.id)
             is Screen.SavedPublicCollection -> SavedPublicCollectionDestination(screen.id)
-            Screen.VisitedPlaces -> CheckInHistoryDestination()
-            Screen.HomeCheckIns -> CheckInHistoryDestination()
+            is Screen.HomeCheckInDetail -> HomeCheckInDetailDestination(screen.id)
             Screen.ShelfArchive -> koinInject<ShelfScreenRenderer>().Archive()
             Screen.ShelfAddBag -> koinInject<ShelfScreenRenderer>().AddBag()
             is Screen.ShelfBag -> koinInject<ShelfScreenRenderer>().Bag(screen.bagId)
-            is Screen.EditHomeCheckIn -> CheckInHistoryDestination(initialHomeId = screen.id)
+            is Screen.EditHomeCheckIn -> HomeCheckInDetailDestination(screen.id, editOnLoad = true)
             Screen.CitySettings -> koinInject<SettingsScreenRenderer>().City()
             Screen.ThemeSettings -> koinInject<SettingsScreenRenderer>().Theme()
             Screen.LanguageSettings -> koinInject<SettingsScreenRenderer>().Language()
             Screen.BlockedAuthors -> com.coffeepeek.admin.di.authorblocking.AuthorBlockingScreenRoute()
             Screen.UsagePolicy -> koinInject<SettingsScreenRenderer>().UsagePolicy()
-            else -> error("Tab route must be handled by MainScreen: $screen")
+            else -> if (screen.isEditorialCollectionsRoute()) EditorialRootDestination(screen) else error("Tab route must be handled by MainScreen: $screen")
         }
+    }
+
+    @Composable
+    private fun CheckInRootScreen(screen: Screen) {
+        when (screen) {
+            Screen.CreateCheckIn -> koinInject<com.coffeepeek.admin.ui.screen.checkins.CheckInShopPickerRenderer>().Content()
+            is Screen.ShopCheckInEditor -> ShopCheckInEditorRoute(screen.shopId)
+            is Screen.ShopCheckInEditorFromPicker -> ShopCheckInEditorRoute(screen.shopId, shopSelectionIncluded = true)
+            else -> error("Expected a check-in route: $screen")
+        }
+    }
+
+    @Composable
+    private fun ShopCheckInEditorRoute(shopId: String, shopSelectionIncluded: Boolean = false) {
+        koinInject<com.coffeepeek.admin.ui.screen.shop.ShopCheckInEditorRenderer>().Content(shopId, shopSelectionIncluded)
     }
 
     @Composable
     private fun ShopCheckInSignInRoute(shopId: String) {
         val sessions = koinInject<SessionReader>()
-        val request = remember(shopId) { ShopCheckInSignInHandoff.Request(shopId) }
-        DisposableEffect(request, sessions) {
-            checkInSignInHandoff.begin(request)
-            onDispose {
-                if (!sessions.isActiveSession(sessions.peekSession())) checkInSignInHandoff.cancel(request)
-            }
+        val attempt = remember(shopId, sessions) { shopCheckInSignInAttempt(shopId, sessions) }
+        DisposableEffect(attempt) {
+            attempt.begin()
+            onDispose(attempt::dispose)
         }
         koinInject<AuthScreenRenderer>().CheckInLogin(onClose = {
-            checkInSignInHandoff.cancel(request)
+            attempt.cancel()
             popBack()
         })
     }
@@ -715,6 +820,20 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
         }
         val existing = stack.getOrNull(existingProfileIndex(stack, screen))
         if (existing != null) popBackStack(existing, inclusive = false) else navigate(screen)
+    }
+
+    private fun NavHostController.handleRootEvent(event: NavEvent, origin: RootNavigationOrigin, sessions: SessionReader) {
+        if (!prepareRootEvent(event, origin, sessions.currentRootNavigationSession())) return
+        when (event) {
+            NavEvent.PopBack -> popBackStack()
+            NavEvent.NavigateUp -> navigateUp()
+            is NavEvent.ReturnToProfile -> {
+                popBackStack<Screen.Main>(inclusive = false)
+                _pendingTabSelection.value = Screen.ProfileTab
+            }
+            is NavEvent.NavigateTo -> if (event.screen.isHandledByRootNav()) navigateFromRoot(event.screen)
+            is NavEvent.SelectTab -> Unit
+        }
     }
 
     @Composable

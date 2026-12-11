@@ -14,11 +14,11 @@ import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.CombinedHisto
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.CombinedHistoryState
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.CheckInHistoryEvent
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.CheckInHistoryEventEnvelope
-import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.HistoryKindFilter
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.HistorySource
 import com.coffeepeek.feature.checkinhistory.impl.ui.compose.model.HistoryTimelineItem
 import com.coffeepeek.feature.checkinhistory.impl.ui.data.HistoryCalendarContext
 import com.coffeepeek.feature.checkinhistory.impl.ui.data.HistoryCalendarProvider
+import com.coffeepeek.feature.checkinhistory.impl.ui.data.historyCalendarReadWindow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -70,37 +70,26 @@ internal class CombinedHistoryViewModel private constructor(
 
     init { require(initialContentGeneration >= 0); loadVisible() }
 
+    private suspend fun openEntry(key: String) {
+        if (!currentState.isLoggedIn) return
+        val id = when (val item = currentState.timeline.firstOrNull { it.key == key }) {
+            is HistoryTimelineItem.Shop -> item.entry.id
+            is HistoryTimelineItem.Home -> item.entry.id
+            null -> return
+        }.takeIf(String::isNotBlank) ?: return
+        updateState { copy(showCreate = false) }
+        emit(CheckInHistoryEvent.OpenCheckIn(id))
+    }
+
     override suspend fun handleActionInternal(action: CombinedHistoryAction) {
         when (action) {
             CombinedHistoryAction.Back -> emit(CheckInHistoryEvent.Back)
             CombinedHistoryAction.SignIn -> if (!currentState.isLoggedIn) emit(CheckInHistoryEvent.SignIn)
-            is CombinedHistoryAction.OpenEntry -> when (val item = currentState.timeline.firstOrNull { it.key == action.key }) {
-                is HistoryTimelineItem.Shop -> updateState { copy(selectedShopKey = item.key, showCreate = false) }
-                is HistoryTimelineItem.Home -> if (item.entry.id.isNotBlank()) emit(CheckInHistoryEvent.OpenHome(item.entry.id))
-                null -> Unit
-            }
-            CombinedHistoryAction.DismissShop -> updateState { copy(selectedShopKey = null) }
-            CombinedHistoryAction.OpenSelectedShop -> currentState.selectedShop?.entry?.shop?.slug
-                ?.takeIf(String::isNotBlank)?.let { slug ->
-                    updateState { copy(selectedShopKey = null) }
-                    emit(CheckInHistoryEvent.OpenShop(slug))
-                }
+            is CombinedHistoryAction.OpenEntry -> openEntry(action.key)
             is CombinedHistoryAction.OpenEntryPhoto -> openEntryPhoto(action.key, action.index)
-            is CombinedHistoryAction.OpenPhoto -> currentState.selectedShop?.entry?.let { entry ->
-                val originals = entry.photoUrls
-                val details = entry.photoDetailUrls ?: originals
-                if (action.index in originals.indices && originals.all(String::isNotBlank) &&
-                    details.size == originals.size) {
-                    // As in production, the viewer opens on the thumbnail already on screen, then upgrades.
-                    val previews = originals.indices.map { i ->
-                        entry.photoThumbnailUrls?.getOrNull(i)?.takeIf(String::isNotBlank) ?: details[i]
-                    }
-                    emit(CheckInHistoryEvent.OpenPhoto(previews, action.index, originals.toList()))
-                }
-            }
             CombinedHistoryAction.ShowCreate -> if (currentState.isLoggedIn) {
                 if (!currentState.showCreate) {
-                    updateState { copy(showCreate = true, selectedShopKey = null) }
+                    updateState { copy(showCreate = true) }
                     emit(CheckInHistoryEvent.CreatePickerOpened)
                 }
             } else emit(CheckInHistoryEvent.SignIn)
@@ -113,16 +102,11 @@ internal class CombinedHistoryViewModel private constructor(
                 emit(CheckInHistoryEvent.Create(action.source))
             }
             is CombinedHistoryAction.SelectFilter -> if (action.filter != currentState.filter) {
-                updateState { copy(filter = action.filter, selectedShopKey = null, showCreate = false) }
+                updateState { copy(filter = action.filter, showCreate = false) }
                 suspendInvisibleReads()
                 loadVisible()
             }
-            is CombinedHistoryAction.SelectDate -> {
-                val date = action.date
-                if (date == null || currentState.month.containsDate(date) && date <= currentState.today) {
-                    select(currentState.month, date.takeUnless { it == currentState.selectedDate })
-                }
-            }
+            is CombinedHistoryAction.SelectDate -> selectDate(action.date)
             is CombinedHistoryAction.ChangeMonth -> {
                 if (action.offset == 0) return
                 val month = try { currentState.month.plusMonths(action.offset) }
@@ -174,10 +158,18 @@ internal class CombinedHistoryViewModel private constructor(
         if (photos.canOpen(index)) emit(CheckInHistoryEvent.OpenPhoto(photos.previews.toList(), index, photos.originals.toList()))
     }
 
+    private fun selectDate(date: String?) {
+        val month = date?.let(HistoryMonth::fromDate) ?: currentState.month
+        if (date == null || month.containsDate(date) && date <= currentState.today) {
+            select(month, date.takeUnless { it == currentState.selectedDate })
+        }
+    }
+
     private fun select(month: HistoryMonth, date: String?) {
         val previous = currentState
         if (previous.month == month && previous.selectedDate == date) return
-        if (previous.month != month) {
+        if (historyCalendarReadWindow(previous.month, previous.today, previous.selectedDate) !=
+            historyCalendarReadWindow(month, previous.today, date)) {
             shopCalendar.cancel(); homeCalendar.cancel()
             updateState { copy(shopCalendar = CombinedHistoryLoadState(emptyMap()), homeCalendar = CombinedHistoryLoadState(emptyMap()),
                 homeCalendarPhotos = emptyMap()) }
@@ -186,7 +178,7 @@ internal class CombinedHistoryViewModel private constructor(
             homePage.cancel()
             updateState { copy(homes = CombinedHistoryPageState()) }
         }
-        updateState { copy(month = month, selectedDate = date, selectedShopKey = null, showCreate = false) }
+        updateState { copy(month = month, selectedDate = date, showCreate = false) }
         suspendInvisibleReads()
         loadVisible()
     }
@@ -230,7 +222,6 @@ internal class CombinedHistoryViewModel private constructor(
             val clearDate = zoneChanged || clamped
             updateState { copy(today = next.today, isCalendarUnavailable = false,
                 month = if (clamped) latest else month, selectedDate = if (clearDate) null else selectedDate,
-                selectedShopKey = if (clearDate) null else selectedShopKey,
                 shopCalendar = if (zoneChanged || clamped) CombinedHistoryLoadState(emptyMap()) else shopCalendar,
                 homeCalendar = if (clamped) CombinedHistoryLoadState(emptyMap()) else homeCalendar,
                 homeCalendarPhotos = if (clamped) emptyMap() else homeCalendarPhotos,
@@ -296,16 +287,16 @@ internal class CombinedHistoryViewModel private constructor(
 
     private fun loadShopCalendar() {
         if (!includes(HistorySource.Shop)) return
-        val month = currentState.month
+        val window = historyCalendarReadWindow(currentState.month, currentState.today, currentState.selectedDate)
         val snapshot = context
         read(shopCalendar,
             start = { updateState { copy(shopCalendar = shopCalendar.copy(isLoading = true, hasError = false)) } },
             load = {
-                shopReader.period(snapshot.period(month)).getOrThrow().distinctBy { it.id }.map { entry ->
+                shopReader.period(window.period(snapshot)).getOrThrow().distinctBy { it.id }.map { entry ->
                     val date = requireNotNull(snapshot.localDate(entry.effectiveVisitedAt))
                     requireNotNull(HistoryMonth.fromDate(date))
                     HistoryTimelineItem.Shop(entry, date)
-                }.filter { month.containsDate(it.date) }.groupBy { it.date }
+                }.filter { window.contains(it.date) }.groupBy { it.date }
             },
             success = { rows -> updateState { copy(shopCalendar = shopCalendar.copy(content = rows, hasLoaded = true)) } },
             failure = { updateState { copy(shopCalendar = shopCalendar.copy(hasError = true)) } },
@@ -315,13 +306,13 @@ internal class CombinedHistoryViewModel private constructor(
 
     private fun loadHomeCalendar() {
         if (!includes(HistorySource.Home)) return
-        val month = currentState.month
+        val window = historyCalendarReadWindow(currentState.month, currentState.today, currentState.selectedDate)
         read(homeCalendar,
             start = { updateState { copy(homeCalendar = homeCalendar.copy(isLoading = true, hasError = false)) } },
             load = {
-                val days = homeReader.calendar(HomeHistoryDateRange.month(month)).getOrThrow()
+                val days = homeReader.calendar(window.dates).getOrThrow()
                 check(days.distinctBy { it.preparedOn }.size == days.size) { "Duplicate Home calendar dates" }
-                val visible = days.filter { month.containsDate(it.preparedOn) }
+                val visible = days.filter { window.contains(it.preparedOn) }
                 visible.associate { it.preparedOn to it.brewCount } to visible.associate { it.preparedOn to it.photos }
             },
             success = { (counts, photos) -> updateState { copy(homeCalendar = homeCalendar.copy(content = counts, hasLoaded = true),
@@ -407,10 +398,6 @@ internal class CombinedHistoryViewModel private constructor(
                 if (slot.job === job && revision == slot.revision && generation == currentState.sessionGeneration) {
                     slot.stale = false
                     success(result)
-                    // A disappeared record must not reopen its old modal on a later refresh.
-                    if (currentState.selectedShopKey != null && currentState.selectedShop == null) {
-                        updateState { copy(selectedShopKey = null) }
-                    }
                 }
             } catch (cancellation: CancellationException) {
                 cancelled = true

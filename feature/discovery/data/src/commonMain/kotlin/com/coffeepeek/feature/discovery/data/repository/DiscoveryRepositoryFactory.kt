@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.discovery.data.repository
 
+import com.coffeepeek.feature.discovery.api.brewMethodDisplayOrder
+
 import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.discovery.data.backend.DiscoveryBackend
 import com.coffeepeek.feature.discovery.data.backend.MapBoundsDto
@@ -88,7 +90,7 @@ private class RemoteDiscoveryRepository(
     }
 
     override suspend fun mapContent(bounds: MapBounds, zoom: Float, criteria: DiscoveryCriteria): Result<MapContent> = requestResult {
-        val query = criteria.searchQuery()
+        val query = criteria.forViewport().searchQuery()
         val origin = query.origin?.let { OriginDto(it.latitude, it.longitude) }
         // One finer server level halves cluster cells and unfolds dense areas sooner.
         val request = ShopMapRequestDto(searchText(query.text.orEmpty()).orEmpty(), query.filters.toRequest(origin),
@@ -111,7 +113,7 @@ private class RemoteDiscoveryRepository(
     }
 
     override suspend fun checkInHeatmap(bounds: MapBounds, criteria: DiscoveryCriteria): Result<CheckInHeatmap> = requestResult {
-        val query = criteria.searchQuery()
+        val query = criteria.forViewport().searchQuery()
         val filters = query.filters.toRequest(query.origin?.let { OriginDto(it.latitude, it.longitude) })
         val text = searchText(query.text.orEmpty())
         heatmap.load(
@@ -130,7 +132,9 @@ private class RemoteDiscoveryRepository(
             val roasters = async { roasters().getOrThrow() }
             DiscoveryCatalogs(
                 cities = cities.await().map { it.toDomain() }, beans = beans.await().map { it.toCatalogEntry() }, equipment = equipment.await().map { it.toCatalogEntry() },
-                roasters = roasters.await(), brewMethods = brewMethods.await().map { it.toCatalogEntry() }, tags = tags.await().map { it.toCatalogEntry() },
+                roasters = roasters.await(),
+                brewMethods = brewMethods.await().map { it.toCatalogEntry() }.sortedBy { brewMethodDisplayOrder(it.id) },
+                tags = tags.await().map { it.toCatalogEntry() },
             )
         }
     }

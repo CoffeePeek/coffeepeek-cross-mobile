@@ -2,6 +2,7 @@ package com.coffeepeek.feature.coffee.impl
 
 import com.coffeepeek.feature.coffee.api.CoffeePicker
 import com.coffeepeek.feature.coffee.api.CoffeePickerItem
+import com.coffeepeek.feature.coffee.api.CoffeePickerPage
 import com.coffeepeek.feature.coffee.domain.model.CoffeeFilters
 import com.coffeepeek.feature.coffee.domain.repository.CoffeeRepository
 import kotlinx.coroutines.currentCoroutineContext
@@ -11,11 +12,19 @@ import kotlinx.coroutines.ensureActive
 fun createCoffeePicker(repository: CoffeeRepository): CoffeePicker = CoffeePickerApiImpl(repository)
 
 internal class CoffeePickerApiImpl(private val repository: CoffeeRepository) : CoffeePicker {
-    override suspend fun search(query: String): Result<List<CoffeePickerItem>> {
-        val result = repository.search(query.trim(), CoffeeFilters(), 1)
+    override suspend fun search(query: String): Result<List<CoffeePickerItem>> = searchPage(query, 1).map { it.items }
+
+    override suspend fun searchPage(query: String, page: Int): Result<CoffeePickerPage> = searchPage(query, page, null)
+
+    override suspend fun searchPage(query: String, page: Int, roasterSlug: String?): Result<CoffeePickerPage> {
+        require(page > 0)
+        require(roasterSlug == null || roasterSlug.isNotBlank() && roasterSlug.length <= 200)
+        val filters = CoffeeFilters(roasters = roasterSlug?.let { setOf(it) }.orEmpty())
+        val result = repository.search(query.trim(), filters, page)
         currentCoroutineContext().ensureActive()
-        // Even a misbehaving port returning cancellation as Result must not turn it into an error row.
         result.exceptionOrNull()?.let { if (it is kotlinx.coroutines.CancellationException) throw it }
-        return result.map { page -> page.items.map { CoffeePickerItem(it.slug, it.name, it.roasterName) } }
+        return result.map { response -> CoffeePickerPage(
+            response.items.map { CoffeePickerItem(it.slug, it.name, it.roasterName) }, response.currentPage < response.totalPages,
+        ) }
     }
 }

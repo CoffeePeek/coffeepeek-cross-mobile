@@ -1,5 +1,8 @@
 package com.coffeepeek.feature.shelf.impl.ui.compose.component
 
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedge
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedgeHeight
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedgeOverlap
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
@@ -57,6 +60,8 @@ import com.coffeepeek.feature.shelf.impl.ui.compose.PreviewShelfImage
 import com.coffeepeek.feature.shelf.impl.ui.compose.model.ShelfAction
 import com.coffeepeek.feature.shelf.impl.ui.compose.model.ShelfBagItem
 import com.coffeepeek.feature.shelf.impl.ui.compose.previewShelfItems
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -68,11 +73,11 @@ private const val GHOST_FADE_MILLIS = 180
 internal fun shelfGeometry(width: Float, density: Density, rtl: Boolean): ShelfGridGeometry = with(density) {
     val gap = ShelfGap.toPx()
     val slot = (width - gap * (SHELF_COLUMNS - 1)) / SHELF_COLUMNS * SLOT_ASPECT
-    ShelfGridGeometry(width, gap, slot, slot + (ShelfLedgeHeight - ShelfLedgeOverlap).toPx() + ShelfRowGap.toPx(), rtl)
+    ShelfGridGeometry(width, gap, slot, slot + (CoffeePeekShelfLedgeHeight - CoffeePeekShelfLedgeOverlap).toPx() + ShelfRowGap.toPx(), rtl)
 }
 
 /**
- * Bags in rows of three on light timber beams. A tap opens a bag; a long press lifts it to move it or to drop it on the
+ * Bags in rows of three behind glass rails. A tap opens a bag; a long press lifts it to move it or to drop it on the
  * finish zone. TalkBack gets the same moves and finish as custom actions.
  */
 @Composable
@@ -88,17 +93,20 @@ internal fun ShelfGrid(
         val shown = drag.order(bags.map { it.id }).mapNotNull(byId::get)
         val currentShown by rememberUpdatedState(shown)
         val haptics = LocalHapticFeedback.current
+        val haze = rememberHazeState()
         Box(Modifier.fillMaxWidth().height(with(density) { (geometry.rows(bags.size) * geometry.rowHeight).toDp() })
             .onGloballyPositioned { drag.gridOrigin = it.positionInRoot() }
             .shelfGestures(drag, geometry, { currentShown }, haptics, onAction)) {
-            val overlap = with(density) { ShelfLedgeOverlap.toPx() }
-            repeat(geometry.rows(bags.size)) { row ->
-                ShelfLedge(Modifier.offset { IntOffset(0, (row * geometry.rowHeight + geometry.slotHeight - overlap).toInt()) })
+            Box(Modifier.matchParentSize().hazeSource(haze)) {
+                val ghost = drag.bagId?.let { it to drag.target } ?: drag.archiving?.let { id -> id to shown.indexOfFirst { it.id == id } }
+                ghost?.takeIf { it.second >= 0 }?.let { (id, index) -> byId[id]?.let { ShelfGhost(it, image, geometry.slot(index)) } }
+                shown.forEachIndexed { index, item ->
+                    key(item.id) { ShelfGridTile(item, index, shown.size, geometry, drag, tiles, onAction, arriving = item.id == arrivingId) }
+                }
             }
-            val ghost = drag.bagId?.let { it to drag.target } ?: drag.archiving?.let { id -> id to shown.indexOfFirst { it.id == id } }
-            ghost?.takeIf { it.second >= 0 }?.let { (id, index) -> byId[id]?.let { ShelfGhost(it, image, geometry.slot(index)) } }
-            shown.forEachIndexed { index, item ->
-                key(item.id) { ShelfGridTile(item, index, shown.size, geometry, drag, tiles, onAction, arriving = item.id == arrivingId) }
+            val overlap = with(density) { CoffeePeekShelfLedgeOverlap.toPx() }
+            repeat(geometry.rows(bags.size)) { row ->
+                CoffeePeekShelfLedge(Modifier.offset { IntOffset(0, (row * geometry.rowHeight + geometry.slotHeight - overlap).toInt()) }, haze)
             }
         }
     }

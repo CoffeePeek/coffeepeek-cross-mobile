@@ -2,7 +2,7 @@
     <string name="community_leaders">Лидеры</string>
     <!-- Russian only, copied from the production feed (Лента). -->
     <string name="community_title">Лента</string>
-    <string name="community_sign_in_to_read">Войти, чтобы читать ленту</string>
+    <string name="community_sign_in_to_read">Войти</string>
     <string name="community_empty">Пока нет опубликованных чек-инов.</string>
     <string name="community_refresh">Обновить ленту</string>
     <string name="community_loading">Загрузка</string>
@@ -22,7 +22,6 @@
     <string name="community_actions">Действия с чекином</string>
     <string name="community_block_author">Заблокировать автора</string>
     <string name="community_photo">Фотография %1$d из %2$d</string>
-    <string name="community_more_photos">+%1$d</string>
     <string name="community_likes">Лайки: %1$d</string>
     <string name="community_unlike">Убрать лайк, лайков: %1$d</string>
     <string name="community_like">Поставить лайк, лайков: %1$d</string>
@@ -34,6 +33,11 @@
 
     <string name="community_edit">Редактировать</string>
     <string name="community_hide">Скрыть</string>
+    <string name="community_delete">Удалить</string>
+    <string name="community_delete_question">Удалить чекин?</string>
+    <string name="community_delete_warning">Чекин исчезнет из ленты и личной истории. Восстановить его в приложении нельзя.</string>
+    <string name="community_delete_failed">Не удалось удалить чекин. Попробуйте ещё раз.</string>
+    <string name="community_deleting">Удаляем…</string>
     <string name="community_saving">Сохраняем…</string>
     <string name="community_report">Пожаловаться</string>
     <string name="community_share">Поделиться</string>
@@ -41,15 +45,12 @@
     <string name="community_share_home">Кофе дома — %1$s: %2$s</string>
     <string name="community_publish">Опубликовать</string>
     <string name="community_label_private">Приватный</string>
-    <string name="community_label_pending">На проверке</string>
-    <string name="community_label_published">Опубликован</string>
-    <string name="community_label_rejected">Отклонён</string>
+    <string name="community_label_rejected">Не опубликован</string>
     <string name="community_label_public">Публичный</string>
-    <string name="community_label_unknown">Статус проверки неизвестен</string>
+    <string name="community_label_unknown">Чекин сохранён</string>
 
     <string name="community_edit_title">Редактировать чек-ин</string>
     <string name="community_edit_kept">Кофейня, дата визита и фотографии сохранятся.</string>
-    <string name="community_edit_review">После сохранения публичный чек-ин снова отправится на проверку.</string>
     <string name="community_ratings_title">Ваши оценки</string>
     <string name="community_ratings_hint">Нажмите на звёзды, чтобы изменить оценку</string>
     <string name="community_rating_coffee">Кофе</string>
@@ -83,10 +84,31 @@
     <string name="community_visibility_failed">Не удалось изменить видимость</string>
     <string name="community_report_sent">Жалоба отправлена</string>
     <string name="community_edit_saved">Чек-ин сохранён</string>
-    <string name="community_edit_sent_for_review">Чек-ин сохранён и отправлен на проверку. Он доступен в профиле, в разделе «Чекины»</string>
 
-    <string name="community_post_title">Публикация</string>
+    <string name="community_post_title">Чекин</string>
     <string name="community_back">Назад</string>
     <string name="community_post_unavailable_title">Публикация недоступна</string>
-    <string name="community_post_unavailable_body">Возможно, автор скрыл или удалил её, или она ещё на модерации.</string>
+    <string name="community_post_unavailable_body">Запись недоступна. Возможно, автор скрыл или удалил её.</string>
+    <string name="community_rejection_fallback">Чекин сохранён в истории. Исправьте его, чтобы опубликовать.</string>
+    <string name="community_rejection_edit">Исправить</string>
+    <string name="community_saved_title">Чекин добавлен</string>
+    <string name="community_saved_body">Запись сохранена. Обновите ленту, чтобы загрузить её карточку.</string>
+    <string name="community_saved_open">Открыть чекин</string>
+    <string name="community_story_title">Поделиться чекином</string>
+    <string name="community_story_card">Без фото</string>
+    <string name="community_story_photo">Фото фоном</string>
+    <string name="community_story_light">Светлая</string>
+    <string name="community_story_dark">Тёмная</string>
+    <string name="community_story_instagram">В сторис</string>
+    <string name="community_story_save">Сохранить</string>
+    <string name="community_story_more">Ещё</string>
+    <string name="community_story_loading">Загружаем фотографии</string>
+    <string name="community_story_failed">Не удалось подготовить или сохранить изображение. Попробуйте снова</string>
+    <string name="community_story_saved">Изображение сохранено</string>
+    <string name="community_story_previous">Предыдущая страница</string>
+    <string name="community_story_next">Следующая страница</string>
+    <string name="community_story_collage">Фото внутри</string>
+    <string name="community_story_light_pattern">Светлая с узором</string>
+    <string name="community_story_dark_pattern">Тёмная с узором</string>
+    <string name="community_story_author_rating">Оценка автора</string>
 </resources>

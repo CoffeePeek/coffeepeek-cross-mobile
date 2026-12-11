@@ -18,6 +18,9 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
 iosApp/Configuration/Local.xcconfig
+# xcross's flattened local Debug settings can contain developer configuration.
+iosApp/Configuration/Config.xcconfig
+iosApp/.build/
 iosXtool/CoffeePeek/.build/
 __pycache__/
 *.pyc
@@ -30,3 +33,12 @@ __pycache__/
 
 # Kotlin build output written next to the module sources
 /core/network/unused/
+
+# Local harness plans, diagnostics and verification receipts.
+/.coffeepeek-harness/
+
+# Signing keys and provisioning profiles must never be committed.
+*.jks
+*.keystore
+*.p12
+*.mobileprovision

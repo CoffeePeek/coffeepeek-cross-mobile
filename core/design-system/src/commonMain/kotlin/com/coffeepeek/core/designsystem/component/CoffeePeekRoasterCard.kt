@@ -2,7 +2,6 @@ package com.coffeepeek.core.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -27,9 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,6 +35,8 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.icons.CoffeePeekMapIcon
+import com.coffeepeek.core.designsystem.icons.coffeePeekMapIconPainter
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -70,8 +69,11 @@ fun CoffeePeekRoasterCard(
     val summary = description?.takeIf(String::isNotBlank)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val exactHeight = if (constraints.hasBoundedHeight && constraints.minHeight == constraints.maxHeight) maxHeight else null
+        // The click goes through the Card overload so the press feedback is clipped to the card shape.
         Card(
-            modifier = Modifier.fillMaxWidth().clickable(enabled = onClick != null, role = Role.Button, onClick = { onClick?.invoke() }),
+            onClick = { onClick?.invoke() },
+            enabled = onClick != null,
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(CoffeePeekDimens.radiusXl),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -110,7 +112,7 @@ private fun RoasterHeader(name: String, summary: String?, hasLogo: Boolean, logo
                 .background(if (hasLogo) Color.White else MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            if (hasLogo) logo() else Icon(CoffeePeekIcons.Factory, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (hasLogo) logo() else CoffeePeekIcon(CoffeePeekIcons.Factory, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Box(Modifier.weight(1f)) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -119,7 +121,7 @@ private fun RoasterHeader(name: String, summary: String?, hasLogo: Boolean, logo
                     fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 if (summary != null) Text(
-                    summary, style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 13.sp),
+                    summary, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -131,22 +133,22 @@ private fun RoasterHeader(name: String, summary: String?, hasLogo: Boolean, logo
 @Composable
 private fun RoasterCounters(shopsCount: Int, shopsLabel: String, productsCount: Int, productsLabel: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        RoasterCounter(CoffeePeekIcons.Coffee, shopsLabel, shopsCount, Modifier.weight(1f))
+        RoasterCounter(coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop), shopsLabel, shopsCount, Modifier.weight(1f))
         VerticalDivider(Modifier.height(20.dp), color = MaterialTheme.colorScheme.outlineVariant)
-        RoasterCounter(CoffeePeekIcons.CoffeeBean, productsLabel, productsCount, Modifier.weight(1f))
+        RoasterCounter(coffeePeekIconPainter(CoffeePeekIcons.CoffeeBean), productsLabel, productsCount, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun RoasterCounter(icon: ImageVector, label: String, count: Int, modifier: Modifier) {
+private fun RoasterCounter(icon: Painter, label: String, count: Int, modifier: Modifier) {
     Row(
         modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1),
     ) {
-        Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        CoffeePeekIcon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(coffeePeekCountLabel(count), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            label, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+            label, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }

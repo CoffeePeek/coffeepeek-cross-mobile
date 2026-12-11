@@ -1,5 +1,8 @@
 package com.coffeepeek.feature.shelf.impl.ui.compose
 
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedge
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedgeHeight
+import com.coffeepeek.core.designsystem.component.CoffeePeekShelfLedgeOverlap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,13 +38,12 @@ import com.coffeepeek.feature.shelf.impl.resources.*
 import com.coffeepeek.feature.shelf.impl.ui.PublicShelfProfileViewModel
 import com.coffeepeek.feature.shelf.impl.ui.compose.component.PublicShelfBag
 import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfPublicPhotoFallback
-import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfLedge
-import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfLedgeHeight
-import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfLedgeOverlap
 import com.coffeepeek.feature.shelf.impl.ui.compose.component.ShelfPublicPhoto
 import com.coffeepeek.feature.shelf.impl.ui.compose.component.SHELF_COLUMNS
 import com.coffeepeek.feature.shelf.impl.ui.compose.model.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 
 private val ShelfProfileBagHeight = 136.dp
@@ -102,9 +104,9 @@ private fun ShelfProfileBags(items: List<PublicShelfItem>, onOpen: (PublicShelfI
 @Composable
 private fun ShelfProfileBagRow(items: List<PublicShelfItem>, onOpen: (PublicShelfItem) -> Unit,
     photo: @Composable (PublicShelfItem, Modifier) -> Unit) {
-    Box(Modifier.fillMaxWidth().height(ShelfProfileBagHeight + ShelfLedgeHeight - ShelfLedgeOverlap)) {
-        ShelfLedge(Modifier.offset(y = ShelfProfileBagHeight - ShelfLedgeOverlap))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val haze = rememberHazeState()
+    Box(Modifier.fillMaxWidth().height(ShelfProfileBagHeight + CoffeePeekShelfLedgeHeight - CoffeePeekShelfLedgeOverlap)) {
+        Row(Modifier.fillMaxWidth().hazeSource(haze), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             repeat(SHELF_COLUMNS) { index ->
                 val item = items.getOrNull(index)
                 if (item == null) Spacer(Modifier.weight(1f)) else PublicShelfBag(item, { onOpen(item) }, Modifier.weight(1f)) {
@@ -112,6 +114,7 @@ private fun ShelfProfileBagRow(items: List<PublicShelfItem>, onOpen: (PublicShel
                 }
             }
         }
+        CoffeePeekShelfLedge(Modifier.offset(y = ShelfProfileBagHeight - CoffeePeekShelfLedgeOverlap), haze)
     }
 }
 

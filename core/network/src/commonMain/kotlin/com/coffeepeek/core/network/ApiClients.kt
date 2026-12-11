@@ -39,6 +39,7 @@ class ApiClients(
 
     val plainClient: HttpClient = apiClientFactory {
         install(UserAgent) { agent = deviceUserAgent() }
+        install(HttpTimeout)
         installServerErrorValidation()
         install(ContentNegotiation) { json(networkJson) }
         defaultRequest { url(baseUrl) }
@@ -58,6 +59,11 @@ class ApiClients(
         override suspend fun refresh(refreshToken: String): Result<SessionTokens> = exchange(refreshToken)
     }
     private val coordinator = SessionRefreshCoordinator(session)
+    /** Explicit claim synchronization shares rotation with all authenticated transports. */
+    suspend fun refreshCredentials(): Boolean {
+        val credentials = coordinator.credentials() ?: return false
+        return coordinator.refresh(credentials) != null
+    }
     private val markAuthRetry: (io.ktor.client.statement.HttpResponse) -> Unit =
         { it.call.request.attributes.getOrNull(logicalRequestKey)?.authRetried = true }
 
@@ -72,7 +78,7 @@ class ApiClients(
         }
         defaultRequest { url(baseUrl) }
         configureBearerAuthentication(baseUrl, session, coordinator, requireHttps, markAuthRetry)
-    }.also { it.readCurrentSessionForRequests(); intercept(it) }
+    }.also { intercept(it) }
 
     val client: HttpClient = apiClientFactory {
         installServerErrorValidation()
@@ -82,7 +88,7 @@ class ApiClients(
         install(HttpCache) {
             createHttpCacheStorage(cacheFolderPath)?.let(::publicStorage)
         }
-    }.also { it.readCurrentSessionForRequests(); intercept(it) }
+    }.also { intercept(it) }
 
     private fun intercept(httpClient: HttpClient) {
         if (debug) {

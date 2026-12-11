@@ -7,9 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.coffeepeek.feature.profile.api.OwnProfileHistory
 import com.coffeepeek.feature.profile.api.OwnProfileShelf
+import com.coffeepeek.feature.profile.api.OwnProfileSectionRequest
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,11 +19,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.profile.api.ProfileAuthorActions
 import com.coffeepeek.feature.profile.api.ProfileContribution
 import com.coffeepeek.feature.profile.api.ProfileSlots
 import com.coffeepeek.feature.profile.domain.PublicProfile
+import com.coffeepeek.feature.profile.domain.PublicProfileActivity
 import com.coffeepeek.feature.profile.domain.PublicProfileStats
 import com.coffeepeek.feature.profile.impl.ui.PublicProfileViewModel
 import com.coffeepeek.feature.profile.impl.ui.compose.component.PublicProfileConnectionsSheet
@@ -34,14 +38,14 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 /** Owner-specific content and destinations supplied by the application composition boundary. */
 internal class OwnProfileExtras(
     val onOpenFavorites: () -> Unit,
-    val onOpenCheckIns: () -> Unit,
     val onOpenContributions: (ProfileContribution) -> Unit,
     val topBarActions: @Composable () -> Unit,
     val favoritesPreview: @Composable (header: @Composable () -> Unit) -> Unit,
     val checkInCount: Int,
-    val activityPreview: @Composable (onClick: () -> Unit) -> Unit,
+    val history: OwnProfileHistory,
     val bottomContentPadding: Dp,
     val shelf: OwnProfileShelf?,
+    val collectionsRequest: OwnProfileSectionRequest?,
 )
 
 internal class PublicProfileCallbacks(
@@ -49,37 +53,42 @@ internal class PublicProfileCallbacks(
     val onOpenShop: (String) -> Unit,
     val onOpenUser: (slug: String, nickname: String, avatarUrl: String?) -> Unit,
     val onShare: (String) -> Unit,
-    val onOpenCheckIns: () -> Unit,
     val onAction: (PublicProfileAction) -> Unit,
     val onPhotoClick: (previews: List<String>, originals: List<String>, index: Int) -> Unit,
 )
 
 private data class ProfilePhotos(val previews: List<String>, val originals: List<String>, val index: Int)
 
-/** Lifecycle adapter; both the week and the check-in section use the caller's full-history destination. */
+/** Lifecycle adapter for the profile and its media viewer. */
 @Composable
 internal fun PublicProfileScreen(
     slug: String, nickname: String?, avatarUrl: String?, vm: PublicProfileViewModel,
     authorActions: ProfileAuthorActions, slots: ProfileSlots, onBack: (() -> Unit)?,
     onOpenShop: (String) -> Unit, onOpenRoaster: (String) -> Unit, onLogin: () -> Unit,
     onOpenUser: (slug: String, nickname: String, avatarUrl: String?) -> Unit,
-    onShare: (url: String) -> Unit, onOpenCheckIns: () -> Unit,
+    onShare: (url: String) -> Unit,
     checkInsOnly: Boolean = false, own: OwnProfileExtras? = null,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (own != null || state.isOwnProfile) vm.onAction(PublicProfileAction.RefreshFollowingCount)
+    }
     val visibility by vm.authorVisibility.collectAsStateWithLifecycle(initialValue = vm.currentVisibility())
     var photos by remember(slug) { mutableStateOf<ProfilePhotos?>(null) }
     val pending = !visibility.ready || state.profile?.let { !it.isBlockedByViewer && visibility.hides(it.authorId, it.slug) } == true
     val visible = if (pending) state.copy(profile = null, checkIns = emptyList(), connectionKind = null) else state
+    slots.contentReady(visible.profile?.slug?.let { "/users/$it" })
     val callbacks = PublicProfileCallbacks(onBack, onOpenShop, onOpenUser, onShare,
-        own?.onOpenCheckIns ?: onOpenCheckIns, vm::onAction,
+        vm::onAction,
         { previews, originals, index -> photos = ProfilePhotos(previews, originals, index) })
     LaunchedEffect(visibility.revision, visible.profile?.slug) { photos = null }
     LaunchedEffect(vm) { vm.events.collect { if (it == PublicProfileEvent.RequireLogin) onLogin() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onAction(PublicProfileAction.Resume) }
     if (checkInsOnly) {
         PublicProfileCheckInsScreenContent(visible, slots, onBack ?: {}, onOpenShop,
             { vm.onAction(if (visible.profile == null) PublicProfileAction.Refresh else PublicProfileAction.RetryCheckIns) },
-            { vm.onAction(PublicProfileAction.LoadMoreCheckIns) }, callbacks.onPhotoClick)
+            { vm.onAction(PublicProfileAction.LoadMoreCheckIns) },
+            { vm.onAction(PublicProfileAction.ToggleCheckInLike(it)) }, callbacks.onPhotoClick)
     } else PublicProfileScreenContent(visible, pending, authorActions, slots, callbacks, own)
     if (!checkInsOnly) PublicProfileConnections(visible, slots, callbacks)
     photos?.takeIf { visible.profile?.isBlockedByViewer == false }?.let {
@@ -119,11 +128,12 @@ private fun PublicProfileConnections(state: PublicProfileState, slots: ProfileSl
 
 @Composable
 private fun PublicProfileScreenPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+    val activity = PublicProfileActivity("2026-11", setOf(10, 11, 15, 16))
     val profile = PublicProfile("coffeepeek", "coffeepeek", "Кофейные заметки", null,
-        PublicProfileStats(0, 2, 1, 4), emptyList(), null)
+        PublicProfileStats(4, 2, 1, 4), emptyList(), activity)
     val slots = ProfileSlots(image = { _, _, _ -> }, photoViewer = { _, _, _, _ -> }, photoPrefetch = { _, _ -> })
-    PublicProfileScreenContent(PublicProfileState(isLoading = false, profile = profile), false,
-        ProfileAuthorActions.None, slots, PublicProfileCallbacks(null, {}, { _, _, _ -> }, {}, {}, {}, { _, _, _ -> }))
+    PublicProfileScreenContent(PublicProfileState(isLoading = false, profile = profile, activityMonth = activity.month), false,
+        ProfileAuthorActions.None, slots, PublicProfileCallbacks(null, {}, { _, _, _ -> }, {}, {}, { _, _, _ -> }))
 }
 
 @Preview @Composable private fun PublicProfileLightPreview() = PublicProfileScreenPreview(false)

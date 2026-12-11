@@ -16,6 +16,9 @@ internal val LocalAnalyticsUnobscured = staticCompositionLocalOf { true }
 private val LocalAnalyticsOverlay = staticCompositionLocalOf<String?> { null }
 private val exposures = FeatureExposureLedger()
 
+internal fun reportNativeFeatureExposure(visit: String, feature: String, placement: String, send: () -> Boolean) =
+    exposures.report(visit, feature, placement, 1f, true, true, 500, send)
+
 /** A name comes only from the route's class, never from serialized route arguments. */
 internal fun analyticsPage(route: String?): String = when (route?.substringBefore('?')?.substringBefore('/')?.substringAfterLast('.')) {
     "Auth", "ForgotPassword", "ResetPassword" -> "login"
@@ -29,9 +32,10 @@ internal fun analyticsPage(route: String?): String = when (route?.substringBefor
     "ShopDetail", "ShopMenuGallery", "ShopReviews" -> "shop_detail"
     "CoffeeDetail" -> "coffee_detail"
     "RoasterDetail" -> "roaster_detail"
-    "CreateCheckIn" -> "check_in_create"
+    "CreateCheckIn", "ShopCheckInEditor", "ShopCheckInEditorFromPicker" -> "check_in_create"
     "EditHomeCheckIn" -> "check_in_edit"
-    "VisitedPlaces", "HomeCheckIns" -> "my_check_ins"
+    "HomeCheckInDetail" -> "my_check_ins"
+    "EditorialCollections", "EditorialCollection" -> editorialAnalyticsPage(route)
     "EditProfile", "DeleteAccountPending", "Favorites" -> "profile"
     "MyContributions", "ShopChangeRequestDetail" -> "contributions"
     "MyBusiness" -> "business_ownership"
@@ -112,6 +116,31 @@ internal fun Modifier.analyticsExposure(feature: String, placement: String, page
 }
 
 @Composable
+internal fun TrackNativeCreateActionExposure(visible: Boolean) =
+    TrackNativeFeatureExposure(visible, "check_in", "global_create")
+
+/** Native views report when UIKit has actually made them visible. */
+@Composable
+internal fun TrackNativeFeatureExposure(visible: Boolean, feature: String, placement: String) {
+    val service = Analytics.service ?: return
+    val state by service.state.collectAsState()
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val unobscured = LocalAnalyticsUnobscured.current
+    val ownerVisible = LocalAnalyticsVisible.current
+    val overlay = LocalAnalyticsOverlay.current
+    val eligible = visible && ownerVisible && unobscured && state.ready && state.foreground &&
+        lifecycle == Lifecycle.State.RESUMED && (state.overlays.isEmpty() || state.overlays.lastOrNull() == overlay)
+    LaunchedEffect(eligible, state.generation, state.visit, state.visitSequence) {
+        if (!eligible) return@LaunchedEffect
+        delay(500)
+        val visit = "${state.generation}:${state.visit}:${state.visitSequence}"
+        reportNativeFeatureExposure(visit, feature, placement) {
+            service.track(AnalyticsEvent.FEATURE_EXPOSED, mapOf("feature" to feature, "placement" to placement))
+        }
+    }
+}
+
+@Composable
 internal fun AnalyticsOverlay(content: @Composable () -> Unit) {
     val id = remember { correlationId("overlay") }
     val visible = LocalAnalyticsVisible.current
@@ -130,3 +159,6 @@ internal fun AnalyticsOcclusion() {
         onDispose { Analytics.service?.overlay(id, false) }
     }
 }
+
+private fun editorialAnalyticsPage(route: String?): String =
+    if (route?.substringBefore('?')?.substringBefore('/')?.substringAfterLast('.') == "EditorialCollection") "editorial_collection" else "editorial_collections"

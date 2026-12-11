@@ -10,6 +10,10 @@ plugins {
 }
 
 android.namespace = "com.coffeepeek.feature.shelf.data"
+// Dart uppercases Windows environment keys, including ORG_GRADLE_PROJECT suffixes.
+val xcrossBuild = providers.gradleProperty("coffeepeekXcross").map(String::toBoolean)
+    .orElse(providers.environmentVariable("COFFEEPEEK_XCROSS").map { it == "1" })
+    .orElse(false).get()
 
 dependencies {
     api(project(module.feature.shelf.domain))
@@ -17,8 +21,12 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
-    // Scanner models (U2-Net-p, MI-GAN) run on ONNX Runtime: the Android AAR here, the Swift package on iOS below.
+    // ML Kit owns subject segmentation on GMS devices; ONNX retains explicit no-GMS fallback and optional repair.
     androidImplementation(libs.onnxruntime.android)
+    androidImplementation(libs.mlkit.subject.segmentation)
+    androidImplementation(libs.tesseract)
+    androidImplementation(libs.play.services.base)
+    androidImplementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -32,7 +40,8 @@ kotlin {
     // Scanner model downloads on Android use a plain client of their own: never the API client with its session headers.
     sourceSets.androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
     sourceSets.iosMain.dependencies { implementation(libs.ktor.client.darwin) }
-    swiftPMDependencies {
+    sourceSets.iosMain.get().kotlin.srcDir(if (xcrossBuild) "src/iosXcrossMain/kotlin" else "src/iosOnnxMain/kotlin")
+    if (!xcrossBuild) swiftPMDependencies {
         // ONNX Runtime's Objective-C API for iosMain, through a local package that adds the linker settings it lacks.
         localSwiftPackage(
             directory = layout.projectDirectory.dir("ShelfOnnxRuntime"),

@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.collections.impl.ui.compose
 
+
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -49,13 +50,13 @@ private fun SavedPickerContent(state: SavedCollectionsState, action: (SavedColle
             item { SavedCollectionsStatus(state, action) }
             item { SavedCollectionsSearch(state, action) }
             SavedCollectionVisibility.entries.reversed().forEach { visibility ->
-                val lists = state.lists.filter { it.visibility == visibility && it.title.contains(state.query, true) }
+                val lists = state.lists.filter { it.visibility == visibility && matchesCollectionQuery(it.title, state.query) }
                 if (lists.isNotEmpty()) item { SavedCollectionSectionTitle(visibility) }
                 items(lists, key = { it.id }) { value -> SavedMembershipRow(value, value.id in state.memberships, !state.busy && state.membershipsLoaded,
                     { action(SavedCollectionsAction.ToggleMembership(value.id)) }) { image(value, it) } }
             }
             if (!state.loading && state.failure != SavedCollectionsFailure.Load && state.lists.isEmpty()) item { Text(stringResource(Res.string.collections_library_empty)) }
-            if (state.lists.isNotEmpty() && state.lists.none { it.title.contains(state.query, true) })
+            if (state.lists.isNotEmpty() && state.lists.none { matchesCollectionQuery(it.title, state.query) })
                 item { Text(stringResource(Res.string.collections_no_matches)) }
         }
         CoffeePeekButton(stringResource(Res.string.collections_done), { action(SavedCollectionsAction.CommitMemberships) },
@@ -67,11 +68,11 @@ private fun SavedPickerContent(state: SavedCollectionsState, action: (SavedColle
 @Composable
 private fun SavedPickerToolbar(state: SavedCollectionsState, action: (SavedCollectionsAction) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        CoffeePeekPlainIconButton({ action(SavedCollectionsAction.Back) }) { Icon(CoffeePeekIcons.Close, stringResource(Res.string.collections_cancel)) }
+        CoffeePeekPlainIconButton({ action(SavedCollectionsAction.Back) }) { CoffeePeekIcon(CoffeePeekIcons.Close, stringResource(Res.string.collections_cancel)) }
         Text(stringResource(Res.string.collections_save_to_list), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         CoffeePeekPlainIconButton({ action(SavedCollectionsAction.QuickTitle("")) },
             enabled = state.signedIn && !state.busy && !state.loading && state.membershipsLoaded) {
-            Icon(CoffeePeekIcons.Add, stringResource(Res.string.collections_new_list))
+            CoffeePeekIcon(CoffeePeekIcons.Add, stringResource(Res.string.collections_new_list))
         }
     }
 }
@@ -88,7 +89,7 @@ internal fun SavedMembershipRow(value: SavedCollectionSummary, checked: Boolean,
                 Text(stringResource(Res.string.collections_saved_count, value.itemCount), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Box(Modifier.size(24.dp)) { if (checked) Icon(CoffeePeekIcons.Check, null, tint = MaterialTheme.colorScheme.primary) }
+            Box(Modifier.size(24.dp)) { if (checked) CoffeePeekIcon(CoffeePeekIcons.Check, null, tint = MaterialTheme.colorScheme.primary) }
         }
         CoffeePeekRowSeparator()
     }

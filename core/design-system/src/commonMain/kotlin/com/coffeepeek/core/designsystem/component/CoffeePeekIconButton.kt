@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
@@ -51,7 +50,9 @@ fun CoffeePeekIconButton(
     content: @Composable () -> Unit,
 ) {
     if (nativeIcon != null && contentDescription != null && LocalCoffeePeekNativeGlassPresenter.current
-            ?.IconButton(nativeIcon, onClick, contentDescription, modifier, enabled) == true) return
+            ?.IconButton(nativeIcon, onClick, contentDescription,
+                modifier.sizeIn(minWidth = CoffeePeekDimens.minimumTouchTarget,
+                    minHeight = CoffeePeekDimens.minimumTouchTarget), enabled) == true) return
     val accessibleModifier = if (contentDescription != null) modifier.semantics {
         this.contentDescription = contentDescription
     } else modifier
@@ -74,7 +75,7 @@ fun CoffeePeekIconButton(
 
 @Composable
 private fun CoffeePeekIconButtonPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekIconButton({}) { Icon(CoffeePeekIcons.Share, "Share", Modifier.size(24.dp)) }
+    CoffeePeekIconButton({}) { CoffeePeekIcon(CoffeePeekIcons.Share, "Share", Modifier.size(24.dp)) }
 }
 
 @Preview @Composable private fun CoffeePeekIconButtonLightPreview() = CoffeePeekIconButtonPreview(false)

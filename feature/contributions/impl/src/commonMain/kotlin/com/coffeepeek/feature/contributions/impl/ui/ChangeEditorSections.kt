@@ -1,5 +1,8 @@
 package com.coffeepeek.feature.contributions.impl.ui
 
+import com.coffeepeek.core.designsystem.component.CoffeePeekPhotoRemoveButton
+import com.coffeepeek.core.designsystem.component.CoffeePeekTextButton
+
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionRoasterLogo
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionBrewMethodIcon
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionPhotos
@@ -47,7 +50,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,6 +70,7 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekActionRow
 import com.coffeepeek.core.designsystem.component.CoffeePeekCapsuleSegmentedControl
 import com.coffeepeek.core.designsystem.component.CoffeePeekGroupSection
 import com.coffeepeek.core.designsystem.component.CoffeePeekRowSeparator
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.contributions.api.ChangeEditorHost
@@ -198,7 +201,8 @@ private fun MenuRow(row: MenuRowState, onAction: (ChangeEditorAction) -> Unit) {
             onSelected = { onAction(ChangeEditorAction.SetAvailability(row.slug, it)) },
         )
         Spacer(Modifier.height(CoffeePeekDimens.spacing2))
-        OutlinedField(row.priceText, { onAction(ChangeEditorAction.SetPrice(row.slug, it)) }, stringResource(Res.string.contributions_editor_price_placeholder), keyboardType = KeyboardType.Decimal)
+        OutlinedField(row.priceText, { onAction(ChangeEditorAction.SetPrice(row.slug, it)) }, stringResource(Res.string.contributions_editor_price_placeholder), keyboardType = KeyboardType.Decimal,
+            onFocusLost = { onAction(ChangeEditorAction.PriceFocusLost(row.slug)) })
     }
 }
 
@@ -217,10 +221,9 @@ private fun UploadedNote(count: Int, onRemove: () -> Unit) {
             stringResource(Res.string.contributions_editor_already_uploaded, count), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
         )
-        Text(
-            stringResource(Res.string.contributions_editor_remove_uploaded), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.clickable(onClick = onRemove).padding(CoffeePeekDimens.spacing1),
-        )
+        CoffeePeekTextButton(onClick = onRemove) {
+            Text(stringResource(Res.string.contributions_editor_remove_uploaded))
+        }
     }
 }
 
@@ -240,11 +243,8 @@ private fun SavedPhotos(photos: List<ShopPhotoRef>, onRemove: (String) -> Unit) 
         photos.forEach { photo ->
             Box(Modifier.size(96.dp)) {
                 com.coffeepeek.core.designsystem.component.CoffeePeekImage(data = photo.url, modifier = Modifier.fillMaxSize().clip(shape).border(1.dp, MaterialTheme.colorScheme.outline, shape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-                Box(
-                    Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp).size(24.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.75f))
-                        .clickable { onRemove(photo.id) },
-                    contentAlignment = Alignment.Center,
-                ) { Icon(CoffeePeekIcons.Close, stringResource(Res.string.contributions_editor_remove), tint = Color.White, modifier = Modifier.size(14.dp)) }
+                CoffeePeekPhotoRemoveButton(stringResource(Res.string.contributions_editor_remove),
+                    { onRemove(photo.id) }, Modifier.align(Alignment.TopEnd))
             }
         }
     }

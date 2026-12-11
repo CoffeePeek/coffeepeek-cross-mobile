@@ -15,11 +15,18 @@ internal fun HomeDto.toDomain(apiBaseUrl: String): HomePreparation {
         drinkName = drink.string("nameRu", "name", "customName", "customDrinkName"),
         drinkSlug = drink.string("slug"), customDrinkName = drink.string("customName", "customDrinkName"),
         photos = orderedPhotos.map { (photo, original) -> photo.toDomain(original, apiBaseUrl) },
-        shelfBagPhoto = shelfBagPhoto?.let { photo -> photo.url.resolvePhotoUrl(apiBaseUrl)?.let { photo.toDomain(it, apiBaseUrl) } },
+        shelfBagPhoto = shelfBagPhoto?.toBagDomain(apiBaseUrl),
+        rejectionReason = rejectionReason,
         visibility = HomePreparationVisibility.entries.firstOrNull { it.name.equals(visibility, ignoreCase = true) },
         moderation = HomePreparationModeration.entries.firstOrNull { it.name.equals(moderationState, ignoreCase = true) }
             ?: HomePreparationModeration.Unknown,
     )
+}
+
+private fun HomePhotoDto.toBagDomain(apiBaseUrl: String): HomePreparationPhoto? {
+    val original = url.resolvePhotoUrl(apiBaseUrl) ?: return null
+    val bag = toDomain(original, apiBaseUrl)
+    return bag.copy(thumbnailUrl = bag.calendarUrl?.takeIf(String::isNotBlank) ?: bag.url)
 }
 
 private fun HomePhotoDto.toDomain(original: String, apiBaseUrl: String) = HomePreparationPhoto(id, original,

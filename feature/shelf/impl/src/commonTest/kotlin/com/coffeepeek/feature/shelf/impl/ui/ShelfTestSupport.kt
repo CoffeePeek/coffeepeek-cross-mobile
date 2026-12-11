@@ -82,22 +82,32 @@ internal class FakeShelfRepository(bags: List<ShelfBag>? = null) : ShelfReposito
 internal class FakeBagScanner(var readiness: BagScannerReadiness = BagScannerReadiness.Ready) : BagScanner {
     var result: Result<BagScanResult> = Result.success(scanResult(PackModerationStatus.Accepted))
     var prepareResult: Result<Unit> = Result.success(Unit)
+    var prepareGate: (suspend () -> Unit)? = null
     var gate: (suspend () -> Unit)? = null
     var scans = 0
+    val scannedPhotos = mutableListOf<ByteArray>()
+    val scannedOptions = mutableListOf<BagScanOptions>()
+    val preparedModes = mutableListOf<Boolean>()
+    var repairReadiness: BagScannerReadiness = BagScannerReadiness.NeedsDownload(28_079_181)
 
-    override suspend fun readiness() = readiness
+    override suspend fun readiness(repair: Boolean) = if (repair) repairReadiness else readiness
 
-    override suspend fun prepare(onProgress: (downloaded: Long, total: Long) -> Unit): Result<Unit> {
+    override suspend fun prepare(repair: Boolean, onProgress: (downloaded: Long, total: Long) -> Unit): Result<Unit> {
+        preparedModes += repair
+        prepareGate?.invoke()
         onProgress(50, 100)
         onProgress(100, 100)
-        return prepareResult.onSuccess { readiness = BagScannerReadiness.Ready }
+        return prepareResult.onSuccess { if (repair) repairReadiness = BagScannerReadiness.Ready else readiness = BagScannerReadiness.Ready }
     }
 
-    override suspend fun scan(photo: ByteArray, onStage: (BagScanStage) -> Unit, onFront: (BagScanFrame) -> Unit): Result<BagScanResult> {
+    override suspend fun scan(photo: ByteArray, onStage: (BagScanStage) -> Unit, onFront: (BagScanFrame) -> Unit, options: BagScanOptions): Result<BagScanResult> {
         scans++
-        onStage(BagScanStage.Segmentation)
+        scannedPhotos += photo
+        scannedOptions += options
+        if (options.mode == BagScanMode.Automatic) onStage(BagScanStage.Segmentation)
         gate?.invoke()
-        BagScanStage.entries.drop(1).forEach(onStage)
+        if (options.mode != BagScanMode.Original) onStage(BagScanStage.Front)
+        if (options.repair) listOf(BagScanStage.Repair, BagScanStage.Soften).forEach(onStage)
         return result
     }
 }

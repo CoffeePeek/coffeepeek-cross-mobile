@@ -28,26 +28,38 @@ import kotlin.math.round
 internal fun PublicProfileCheckInCard(
     row: PublicProfileCheckIn, author: ProfileAuthor, slots: ProfileSlots,
     onShop: (() -> Unit)?, onPhoto: (List<String>, List<String>, Int) -> Unit,
-    onBlock: (() -> Unit)?, onReport: (() -> Unit)?,
+    onLike: () -> Unit, likeEnabled: Boolean = true, likeError: Boolean = false, onChanged: () -> Unit = {},
 ) {
     val name = row.authorName.ifBlank { author.name }
-    CoffeePeekTimelineContent(row.note,
+    CoffeePeekTimelineContent(row.note, modifier = Modifier.padding(horizontal = 16.dp),
         header = {
             CoffeePeekTimelineHeader(name, slots.displayDate(row.createdAt), avatar = { modifier ->
                 (row.authorAvatarUrl ?: author.avatarUrl)?.let { slots.image(it, null, modifier) }
-            }, actions = { ProfileCheckInActions(onBlock, onReport) })
-        }, heading = { ProfileCheckInHeading(row, onShop) },
+            }, actions = {
+                slots.checkInMenu?.invoke(row.id, onChanged)
+            })
+        }, heading = { ProfileCheckInHeading(row, slots, onShop) },
         photos = { ProfileCheckInPhotos(row, slots, onPhoto) },
-        footer = {
-            CoffeePeekTimelineFooter(row.helpfulCount, row.isHelpfulByCurrentUser,
-                stringResource(Res.string.profile_check_in_likes, row.helpfulCount), row.drink.profileCheckInDrink(Locale.current.language))
-        })
+        footer = { ProfileCheckInFooter(row, onLike, likeEnabled, likeError) })
 }
 
 @Composable
-private fun ProfileCheckInHeading(row: PublicProfileCheckIn, onShop: (() -> Unit)?) {
+private fun ProfileCheckInFooter(row: PublicProfileCheckIn, onLike: () -> Unit, enabled: Boolean, failed: Boolean) {
+    val description = stringResource(
+        if (row.isHelpfulByCurrentUser) Res.string.profile_check_in_unlike else Res.string.profile_check_in_like,
+        row.helpfulCount,
+    )
+    Column {
+        CoffeePeekTimelineFooter(row.helpfulCount, row.isHelpfulByCurrentUser, description,
+            row.drink.profileCheckInDrink(Locale.current.language), onLike = onLike, likeEnabled = enabled)
+        if (failed) InlineProfileError(stringResource(Res.string.profile_check_in_like_failed), onLike)
+    }
+}
+
+@Composable
+private fun ProfileCheckInHeading(row: PublicProfileCheckIn, slots: ProfileSlots, onShop: (() -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (row.isHome) ProfileCheckInPreparation(row.preparation)
+        if (row.isHome) ProfileCheckInPreparation(row.preparation, slots)
         else {
             Text(row.venue.ifBlank { stringResource(Res.string.profile_favorite_shop) },
                 Modifier.then(onShop?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier),
@@ -67,32 +79,19 @@ private fun ProfileCheckInHeading(row: PublicProfileCheckIn, onShop: (() -> Unit
 private fun ProfileCheckInPhotos(row: PublicProfileCheckIn, slots: ProfileSlots, onPhoto: (List<String>, List<String>, Int) -> Unit) {
     val photos = row.profileCheckInPhotos()
     val descriptions = photos.originals.indices.map { stringResource(Res.string.profile_check_in_photo, it + 1, photos.originals.size) }
-    CoffeePeekPhotoStrip(photos.originals.size, { descriptions[it] }, { onPhoto(photos.previews, photos.originals, it) },
-        photoEnabled = photos::canOpen) { index, modifier ->
-        slots.progressiveImage(photos.display(index), photos.upgrade(index), modifier)
-    }
-}
-
-@Composable
-private fun ProfileCheckInActions(onBlock: (() -> Unit)?, onReport: (() -> Unit)?) {
-    if (onBlock == null && onReport == null) return
-    val label = stringResource(Res.string.profile_check_in_actions)
-    val actions = buildList {
-        onBlock?.let { add(CoffeePeekMenuAction(stringResource(Res.string.profile_block_author), CoffeePeekIcons.Block,
-            destructive = true, nativeIcon = CoffeePeekMenuIcon.Block, onClick = it)) }
-        onReport?.let { add(CoffeePeekMenuAction(stringResource(Res.string.profile_check_in_report), CoffeePeekIcons.Error,
-            nativeIcon = CoffeePeekMenuIcon.Report, onClick = it)) }
-    }
-    CoffeePeekActionMenu(actions) { open ->
-        IconButton(open) { Icon(CoffeePeekIcons.MoreHorizontal, label, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+    CoffeePeekTimelinePhotoStrip(photos.originals, { descriptions[it] }, { onPhoto(photos.previews, photos.originals, it) },
+        photoEnabled = photos::canOpen) { index, modifier, scale, onSize ->
+        val preview = photos.display(index)
+        if (preview.isNotBlank()) slots.progressiveImage(preview, photos.upgrade(index), modifier, scale, onSize)
     }
 }
 
 @Composable private fun ProfileCheckInPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     val slots = ProfileSlots({ _, _, _ -> }, { _, _, _, _ -> }, { _, _ -> })
     PublicProfileCheckInCard(PublicProfileCheckIn("demo", "coffee", "CoffeePeek", "Кофе", null, 4.5,
-        "Сбалансированный кофе с ягодными нотами.", "14 октября 2026", emptyList()),
-        ProfileAuthor("author", "anna", "Анна"), slots, {}, { _, _, _ -> }, {}, {})
+        "Сбалансированный кофе с ягодными нотами.", "14 октября 2026", emptyList(),
+        helpfulCount = 3, isHelpfulByCurrentUser = true),
+        ProfileAuthor("author", "anna", "Анна"), slots, {}, { _, _, _ -> }, {})
 }
 @Preview @Composable private fun ProfileCheckInLightPreview() = ProfileCheckInPreview(false)
 @Preview @Composable private fun ProfileCheckInDarkPreview() = ProfileCheckInPreview(true)

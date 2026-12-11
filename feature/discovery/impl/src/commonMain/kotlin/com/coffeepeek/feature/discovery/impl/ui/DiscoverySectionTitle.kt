@@ -5,7 +5,7 @@ import com.coffeepeek.feature.discovery.impl.resources.discovery_section_roaster
 import com.coffeepeek.feature.discovery.impl.resources.discovery_section_shops
 import com.coffeepeek.feature.discovery.impl.resources.discovery_show_all
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.coffeepeek.core.designsystem.component.CoffeePeekTextButton as TextButton
@@ -17,36 +17,43 @@ import androidx.compose.ui.platform.LocalDensity
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
+import com.coffeepeek.core.designsystem.theme.coffeePeekSecondaryAccent
 
 @Composable
-internal fun DiscoverySectionTitle(title: String, onShowAll: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DiscoverySectionTitle(title: String, onShowAll: () -> Unit, modifier: Modifier = Modifier,
+    actionLabel: String = stringResource(Res.string.discovery_show_all)) {
     if (LocalDensity.current.fontScale > 1.2f) {
         Column(modifier.fillMaxWidth()) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-            ShowAllAction(onShowAll, Modifier.align(Alignment.End))
+            ShowAllAction(onShowAll, actionLabel, Modifier.align(Alignment.End))
         }
         return
     }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-        ShowAllAction(onShowAll)
+        ShowAllAction(onShowAll, actionLabel)
     }
 }
 
 @Composable
-private fun ShowAllAction(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    TextButton(onClick, modifier) {
-        Text(stringResource(Res.string.discovery_show_all))
-        Icon(CoffeePeekIcons.ChevronRight, null, Modifier.padding(start = CoffeePeekDimens.spacing1).size(16.dp))
+private fun ShowAllAction(onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
+    val colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.coffeePeekSecondaryAccent)
+    TextButton(onClick, modifier, colors = colors) {
+        Text(label)
+        CoffeePeekIcon(CoffeePeekIcons.ChevronRight, null, Modifier.padding(start = CoffeePeekDimens.spacing1).size(16.dp))
     }
 }
 
 @Composable
 private fun DiscoverySectionTitlePreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    DiscoverySectionTitle(stringResource(Res.string.discovery_section_shops), {})
+    Column {
+        DiscoverySectionTitle(stringResource(Res.string.discovery_section_shops), {})
+        DiscoverySectionTitle(stringResource(Res.string.discovery_section_roasters), {})
+    }
 }
 
 @Preview @Composable private fun DiscoverySectionTitlePreviewLight() = DiscoverySectionTitlePreview(false)

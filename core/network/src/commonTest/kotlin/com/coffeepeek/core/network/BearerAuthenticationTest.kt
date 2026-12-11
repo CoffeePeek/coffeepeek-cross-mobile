@@ -146,18 +146,8 @@ class BearerAuthenticationTest {
         withTimeout(5_000) {
             val firstOldRequest = CompletableDeferred<Unit>()
             val secondOldRequest = CompletableDeferred<Unit>()
-            val session = Session(refreshBlock = {
-                firstOldRequest.await()
-                secondOldRequest.await()
-                Result.success(SessionTokens("new", "next"))
-            })
-            val engine = MockEngine { request ->
-                if (request.headers[HttpHeaders.Authorization] == "Bearer old") {
-                    if (request.url.encodedPath == "/one") firstOldRequest.complete(Unit)
-                    else secondOldRequest.complete(Unit)
-                    respond("", HttpStatusCode.Unauthorized)
-                } else respond("ok")
-            }
+            val session = Session()
+            val engine = parallelUnauthorizedEngine(firstOldRequest, secondOldRequest)
             val client = HttpClientFactory(engine).authenticatedApi("https://api.example.com", session)
             try {
                 listOf(async { client.get("/one") }, async { client.get("/two") }).awaitAll()
@@ -165,6 +155,20 @@ class BearerAuthenticationTest {
                 assertEquals(1, session.saves)
             } finally { client.close(); engine.close() }
         }
+    }
+
+    private fun parallelUnauthorizedEngine(
+        firstOldRequest: CompletableDeferred<Unit>,
+        secondOldRequest: CompletableDeferred<Unit>,
+    ) = MockEngine { request ->
+        if (request.headers[HttpHeaders.Authorization] == "Bearer old") {
+            if (request.url.encodedPath == "/one") firstOldRequest.complete(Unit)
+            else secondOldRequest.complete(Unit)
+            // Both stale requests must reach transport before either can start token rotation.
+            firstOldRequest.await()
+            secondOldRequest.await()
+            respond("", HttpStatusCode.Unauthorized)
+        } else respond("ok")
     }
 
     @Test

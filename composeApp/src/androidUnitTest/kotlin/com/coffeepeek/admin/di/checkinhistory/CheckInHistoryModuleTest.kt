@@ -1,6 +1,8 @@
 package com.coffeepeek.admin.di.checkinhistory
 
 import com.coffeepeek.admin.di.shop.CheckInTestSessions
+import com.coffeepeek.admin.di.shop.AndroidShopCheckInDateFormatter
+import com.coffeepeek.admin.di.shop.shopCheckInModule
 import com.coffeepeek.admin.di.homecheckin.homeCheckInModule
 import com.coffeepeek.admin.di.homecheckin.FeatureCheckInCreateFlowRenderer
 import com.coffeepeek.core.network.ApiClients
@@ -45,7 +47,7 @@ class CheckInHistoryModuleTest {
         }
         val app = historyApplication(client, sessions)
         try {
-            assertSame(app.koin.get<FeatureCheckInHistoryScreenRenderer>(), app.koin.get<FeatureCheckInHistoryScreenRenderer>())
+            assertSame(app.koin.get<FeatureHomeCheckInDetailRenderer>(), app.koin.get<FeatureHomeCheckInDetailRenderer>())
             assertSame(app.koin.get<AppCheckInHistoryCalendar>(), app.koin.get<AppCheckInHistoryCalendar>())
             assertEquals(1, app.koin.getAll<CheckInHistoryRepository>().size)
             assertEquals(1, app.koin.getAll<HomePreparationReader>().size)
@@ -61,12 +63,13 @@ class CheckInHistoryModuleTest {
     }
 
     private fun historyApplication(client: ApiClients, sessions: SessionStore) = koinApplication {
-        modules(module {
+        modules(com.coffeepeek.admin.di.community.communityWritesTestModule(), module {
             single { client }
             single<SessionStore> { sessions }
             single<SessionReader> { sessions }
         }, historyCatalogs(), homeCheckInModule(apiBaseUrl = "https://fixture.invalid"),
             checkInHistoryModule(apiBaseUrl = "https://fixture.invalid"),
+            shopCheckInModule(AndroidShopCheckInDateFormatter()) { error("History must not access shop drafts") },
             shelfModule("https://fixture.invalid", context = { error("Resolving the graph must not touch Context") }))
     }
 
@@ -78,7 +81,7 @@ class CheckInHistoryModuleTest {
     }
 
     private fun assertHistoryGraph(koin: Koin) {
-        assertSame(koin.get<FeatureCheckInHistoryScreenRenderer>(), koin.get<FeatureCheckInHistoryScreenRenderer>())
+        assertSame(koin.get<FeatureHomeCheckInDetailRenderer>(), koin.get<FeatureHomeCheckInDetailRenderer>())
         assertSame(koin.get<AppCheckInHistoryCalendar>(), koin.get<AppCheckInHistoryCalendar>())
         assertEquals(1, koin.getAll<CheckInHistoryRepository>().size)
         assertEquals(1, koin.getAll<HomePreparationReader>().size)

@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.shop.data.mapper
 
+import com.coffeepeek.feature.discovery.api.brewMethodDisplayOrder
+
 import com.coffeepeek.feature.shop.api.PublicShopSummary
 import com.coffeepeek.feature.shop.data.backend.ShopDetailsDto
 import kotlinx.serialization.json.JsonArray
@@ -17,7 +19,8 @@ internal fun ShopDetailsDto.toPublicSummary() = PublicShopSummary(
         .ifEmpty { (brewMethods + coffeeBeans).mapNotNull { it.name?.takeIf(String::isNotBlank) } }.take(3),
     slug = publicAddress.slug, canonicalPath = publicAddress.canonicalPath, revision = publicAddress.revision, isAlias = publicAddress.isAlias,
     title = name.orEmpty(), priceRange = priceRange.toPriceRangeLabel(), latitude = location?.latitude, longitude = location?.longitude,
-    brewMethods = brewMethods.mapNotNull { it.name?.takeIf(String::isNotBlank) },
+    brewMethods = brewMethods.sortedBy { brewMethodDisplayOrder(it.slug.ifBlank { it.name.orEmpty() }) }
+        .mapNotNull { it.name?.takeIf(String::isNotBlank) },
     roasterPhotoUrls = roasters.mapNotNull { it.photoUrl?.takeIf(String::isNotBlank) }.distinct(),
 )
 

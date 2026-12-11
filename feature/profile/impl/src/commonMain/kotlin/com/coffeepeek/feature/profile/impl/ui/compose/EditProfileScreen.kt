@@ -1,6 +1,5 @@
 package com.coffeepeek.feature.profile.impl.ui.compose
 
-import androidx.compose.foundation.background
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.profile.impl.resources.Res
 import com.coffeepeek.feature.profile.impl.resources.profile_edit_photo_title
@@ -23,9 +22,8 @@ import com.coffeepeek.feature.profile.impl.resources.profile_edit_username_label
 import com.coffeepeek.feature.profile.impl.resources.profile_edit_username_long
 import com.coffeepeek.feature.profile.impl.resources.profile_edit_username_placeholder
 import com.coffeepeek.feature.profile.impl.resources.profile_edit_username_short
+import com.coffeepeek.feature.profile.impl.resources.profile_edit_error_username_invalid
 import com.coffeepeek.feature.profile.impl.resources.profile_loading
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,25 +33,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import com.coffeepeek.core.designsystem.component.CoffeePeekFilledButton as Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import com.coffeepeek.core.designsystem.component.CoffeePeekScaffold as Scaffold
 import com.coffeepeek.core.designsystem.component.CoffeePeekScrollableColumn
-import com.coffeepeek.core.designsystem.component.CoffeePeekNativeAlert
 import androidx.compose.material3.Text
 import com.coffeepeek.core.designsystem.component.CoffeePeekTextButton as TextButton
 import androidx.compose.runtime.Composable
@@ -65,32 +56,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import com.coffeepeek.core.designsystem.component.CoffeePeekTopBar
-import com.coffeepeek.core.designsystem.component.CoffeePeekGroupSection
 import com.coffeepeek.core.designsystem.component.rememberCoffeePeekSyncedText
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.component.CoffeePeekActionDialog
 import com.coffeepeek.core.designsystem.component.CoffeePeekDialogAction
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
-import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.profile.api.EditProfileSlots
-import com.coffeepeek.feature.profile.api.ProfileAvatarImage
 import com.coffeepeek.feature.profile.impl.resources.*
 import com.coffeepeek.feature.profile.impl.ui.EditProfileViewModel
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileAction
+import com.coffeepeek.feature.profile.impl.ui.model.EditProfileError
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileEvent
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileState
 import com.coffeepeek.feature.profile.impl.ui.model.UsernameError
@@ -151,16 +136,23 @@ internal fun EditProfileScreenContent(
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 CoffeePeekLoader(stringResource(Res.string.profile_loading))
             }
+        } else if (state.error == EditProfileError.Load) {
+            Column(Modifier.fillMaxSize().padding(padding).padding(CoffeePeekDimens.spacing4),
+                verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.weight(1f))
+                Text(stringResource(Res.string.profile_load_failed), color = MaterialTheme.colorScheme.error)
+                Button({ onAction(EditProfileAction.Reload) }) {
+                    Text(stringResource(Res.string.profile_retry))
+                }
+                Spacer(Modifier.weight(1f))
+            }
         } else {
             CoffeePeekScrollableColumn(Modifier.fillMaxSize().padding(padding).padding(CoffeePeekDimens.spacing4), reserveBottomClearance = true) {
                 EditProfileIdentity(state, slots, photoLoading, onAction, onPickAvatar)
                 Spacer(Modifier.height(CoffeePeekDimens.spacing4))
                 EditProfileAbout(state, onAction)
                 Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-                CoffeePeekGroupSection(title = stringResource(Res.string.profile_edit_display_preferences)) {
-                    slots.displayPreferences()
-                }
-                Spacer(Modifier.height(CoffeePeekDimens.spacing6))
                 SaveProfileButton(state) { onAction(EditProfileAction.Save) }
                 Spacer(Modifier.height(CoffeePeekDimens.spacing4))
                 DeleteAccountButton(!state.isSaving, onDeleteAccount)
@@ -176,7 +168,7 @@ private fun EditProfileIdentity(
     onAction: (EditProfileAction) -> Unit, onPickAvatar: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4), verticalAlignment = Alignment.CenterVertically) {
-        AvatarPicker(state, slots, photoLoading, onPickAvatar)
+        EditProfileAvatarPicker(state, slots, photoLoading, onPickAvatar)
         Column(Modifier.weight(1f)) { EditProfileUsername(state, onAction) }
     }
 }
@@ -235,7 +227,7 @@ private fun EditProfileAbout(state: EditProfileState, onAction: (EditProfileActi
 private fun SaveProfileButton(state: EditProfileState, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(CoffeePeekDimens.buttonHeight),
+        modifier = Modifier.fillMaxWidth().heightIn(min = CoffeePeekDimens.buttonHeight),
         enabled = state.canSave,
         shape = RoundedCornerShape(CoffeePeekDimens.buttonRadius),
         colors = ButtonDefaults.buttonColors(
@@ -252,7 +244,7 @@ private fun SaveProfileButton(state: EditProfileState, onClick: () -> Unit) {
 @Composable
 private fun DeleteAccountButton(enabled: Boolean, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), enabled = enabled) {
-        Icon(CoffeePeekIcons.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+        CoffeePeekIcon(CoffeePeekIcons.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(CoffeePeekDimens.spacing2))
         Text(stringResource(Res.string.profile_edit_delete_account), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
     }
@@ -276,18 +268,9 @@ private fun EditProfileScreenPreview(dark: Boolean) {
     CoffeePeekTheme(darkTheme = dark) {
         EditProfileScreenContent(
             state = EditProfileState(username = "coffee_lover", originalUsername = "coffee_lover", isLoading = false),
-            slots = EditProfileSlots(image = { _, _, _ -> }, pickedAvatar = { _, _ -> }, photoPicker = { _, _, _, _, _ -> },
-                displayPreferences = { EditProfileDisplayPreferencesPreview() }),
+            slots = EditProfileSlots(image = { _, _, _ -> }, pickedAvatar = { _, _ -> }, photoPicker = { _, _, _, _, _ -> }),
             photoLoading = false, onAction = {}, onBack = {}, onPickAvatar = {}, onDeleteAccount = {},
         )
-    }
-}
-
-@Composable
-private fun EditProfileDisplayPreferencesPreview() {
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(Res.string.profile_section_favorites), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(Res.string.profile_edit_display_shelf), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -299,38 +282,8 @@ private fun UsernameError.message(): String = stringResource(when (this) {
     UsernameError.Empty -> Res.string.profile_edit_username_empty
     UsernameError.TooShort -> Res.string.profile_edit_username_short
     UsernameError.TooLong -> Res.string.profile_edit_username_long
+    UsernameError.Invalid -> Res.string.profile_edit_error_username_invalid
 })
-
-@Composable
-private fun AvatarPicker(state: EditProfileState, slots: EditProfileSlots, loading: Boolean, onClick: () -> Unit) {
-    val changePhoto = stringResource(Res.string.profile_edit_change_photo)
-    val avatarDescription = stringResource(Res.string.profile_edit_avatar_description)
-    Box(Modifier.size(104.dp).clickable(enabled = !loading && !state.isSaving, onClickLabel = changePhoto, onClick = onClick)) {
-        Box(
-            Modifier.align(Alignment.Center).size(96.dp).clip(CircleShape)
-                .background(Brush.linearGradient(listOf(CoffeePeekColors.Primary, CoffeePeekColors.GoldWarm))),
-            contentAlignment = Alignment.Center,
-        ) {
-            val pending: ProfileAvatarImage? = state.pendingAvatar
-            when {
-                pending != null -> slots.pickedAvatar(pending, Modifier.fillMaxSize().semantics { contentDescription = avatarDescription })
-                !state.avatarUrl.isNullOrBlank() -> slots.image(state.avatarUrl, avatarDescription, Modifier.fillMaxSize())
-                else -> Text(
-                    state.username.take(2).uppercase().ifEmpty { "?" },
-                    style = MaterialTheme.typography.headlineMedium, color = CoffeePeekColors.DarkTextOnPrimary, fontWeight = FontWeight.Bold,
-                )
-            }
-            if (loading) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-                CoffeePeekLoader(stringResource(Res.string.profile_loading), size = 20.dp, strokeWidth = 2.dp)
-            }
-        }
-        if (!loading) Box(
-            Modifier.align(Alignment.BottomEnd).size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) { Icon(CoffeePeekIcons.Camera, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp)) }
-    }
-}
 
 @Composable
 private fun FieldLabel(text: String) {

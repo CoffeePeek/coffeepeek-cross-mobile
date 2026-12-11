@@ -44,22 +44,20 @@ internal class FeatureRoasterScreenRenderer(
     override fun Detail(roasterId: String) {
         detail.Content(roasterId, onBack = Navigator::popBack,
             onOpenShop = { Navigator.navigate(Navigator.Screen.ShopDetail(it)) },
+            onOpenCoffee = { Navigator.navigate(Navigator.Screen.CoffeeDetail(it)) },
             onOpenLink = OpenInBrowser::openInBrowser,
-            onShare = { com.coffeepeek.admin.utils.ShareHelper.shareText("https://coffeepeek.by$it") }, modifier = Modifier)
+            onShare = { com.coffeepeek.admin.di.attribution.AppAttribution.shareAction(it, "roaster_detail") }, modifier = Modifier)
     }
 
     private fun addRoaster() = Navigator.navigate(Navigator.Screen.AddRoaster)
 
     private fun openRoaster(slug: String) {
-        val session = sessions.peekSession()
-        val destination = if (session != null && sessions.isActiveSession(session)) {
-            Navigator.Screen.RoasterDetail(slug)
-        } else {
-            Navigator.Screen.Auth
-        }
-        Navigator.navigate(destination)
+        Navigator.navigate(roasterDiscoveryDestination(slug, sessions))
     }
 }
+
+internal fun roasterDiscoveryDestination(slug: String, sessions: SessionReader): Navigator.Screen =
+    if (sessions.isActiveSession(sessions.peekSession())) Navigator.Screen.RoasterDetail(slug) else Navigator.Screen.Auth
 
 internal fun roasterScreenRenderer(
     repository: RoasterRepository,
@@ -70,9 +68,9 @@ internal fun roasterScreenRenderer(
     val feedback = { platformHaptic(HapticEvent.Selection) }
     return FeatureRoasterScreenRenderer(
         createRoasterDiscoveryEntry(repository, favorites, RoasterAnalyticsAdapter, RoasterScreenAnalyticsAdapter,
-            onFavoriteFeedback = feedback),
+            onFavoriteFeedback = feedback, nativeContent = nativeRoasterDiscoveryContent()),
         createRoasterDetailEntry(repository, favorites, shopPhotos, RoasterAnalyticsAdapter, RoasterScreenAnalyticsAdapter,
-            onFavoriteFeedback = feedback),
+            onFavoriteFeedback = feedback, nativeContent = nativeRoasterDetailContent()),
         sessions,
     )
 }

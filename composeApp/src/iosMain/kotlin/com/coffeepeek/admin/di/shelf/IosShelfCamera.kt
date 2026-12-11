@@ -60,7 +60,7 @@ internal object IosShelfCamera : ShelfCamera {
     }
 }
 
-private class IosShelfCameraSession(private val scope: CoroutineScope) : ShelfCameraSession {
+internal class IosShelfCameraSession(private val scope: CoroutineScope) : ShelfCameraSession {
     override var status by mutableStateOf(ShelfCameraStatus.Starting)
         private set
     override var torchAvailable by mutableStateOf(false)
@@ -195,6 +195,12 @@ private class IosShelfCameraSession(private val scope: CoroutineScope) : ShelfCa
         properties = UIKitInteropProperties(interactionMode = null),
     )
 
+    fun lowLight(): Boolean = device?.let {
+        !torch && it.ISO >= 800f && platform.CoreMedia.CMTimeGetSeconds(it.exposureDuration) >= 1.0 / 45
+    } ?: false
+
+    fun nativeView(): UIView = PreviewView(preview)
+
     /** The preview layer cannot be read back; the screen keeps the live picture while the shot is taken. */
     override fun snapshot(): ImageBitmap? = null
 
@@ -207,13 +213,16 @@ private class IosShelfCameraSession(private val scope: CoroutineScope) : ShelfCa
         return withContext(Dispatchers.Default) { shelfPhotoJpeg(data.toByteArray()) }?.let { ShelfPhoto(it, fromCamera = true) }
     }
 
-    private suspend fun shoot(): NSData? = suspendCancellableCoroutine { continuation ->
-        val delegate = ShotDelegate { data ->
-            pendingShot = null
-            if (continuation.isActive) continuation.resume(data)
+    /**
+     * The shutter stays disabled while this waits, so it must end: a shot AVFoundation drops without a photo (an interrupted
+     * session, a capture error) reports only its final callback, and a shot that reports nothing gives up after a timeout.
+     */
+    private suspend fun shoot(): NSData? = withTimeoutOrNull(SHOT_TIMEOUT_MILLIS) {
+        suspendCancellableCoroutine { continuation ->
+            // The photo output holds its delegate weakly; the latest one is kept until the next shot replaces it.
+            pendingShot = ShotDelegate { data -> if (continuation.isActive) continuation.resume(data) }
+                .also { photos.capturePhotoWithSettings(AVCapturePhotoSettings.photoSettings(), it) }
         }
-        pendingShot = delegate
-        photos.capturePhotoWithSettings(AVCapturePhotoSettings.photoSettings(), delegate)
     }
 }
 
@@ -222,6 +231,11 @@ private class ShotDelegate(private val done: (NSData?) -> Unit) : NSObject(), AV
     override fun captureOutput(output: AVCapturePhotoOutput, didFinishProcessingPhoto: AVCapturePhoto, error: NSError?) {
         done(if (error == null) didFinishProcessingPhoto.fileDataRepresentation() else null)
     }
+
+    /** Always the last callback; after a delivered photo this is a no-op, otherwise the shot failed. */
+    override fun captureOutput(
+        output: AVCapturePhotoOutput, didFinishCaptureForResolvedSettings: AVCaptureResolvedPhotoSettings, error: NSError?,
+    ) = done(null)
 }
 
 /** Keeps the preview layer the size of its view; the layer is not animated as Compose resizes the view. */
@@ -257,3 +271,4 @@ private const val FOCUS_START_MILLIS = 300L
 private const val FOCUS_SETTLE_MILLIS = 2_000L
 private const val FOCUS_SHOWN_MILLIS = 1_200L
 private const val FOCUS_BEFORE_SHOT_MILLIS = 1_500L
+private const val SHOT_TIMEOUT_MILLIS = 10_000L

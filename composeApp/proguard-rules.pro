@@ -8,3 +8,9 @@
 # https://onnxruntime.ai/docs/build/android.html#note-proguard-rules-for-r8-minimization-android-app-builds-to-work
 -keep class ai.onnxruntime.** { *; }
 -dontwarn ai.onnxruntime.**
+
+# Shelf bag label OCR (Tesseract4Android): libtesseract.so looks up TessBaseAPI JNI
+# callbacks (such as onProgressValues) by name and the AAR ships no consumer rules.
+-keep class com.googlecode.tesseract.android.** { *; }
+-keep class com.googlecode.leptonica.android.** { *; }
+-keep class cz.adaptech.tesseract4android.** { *; }

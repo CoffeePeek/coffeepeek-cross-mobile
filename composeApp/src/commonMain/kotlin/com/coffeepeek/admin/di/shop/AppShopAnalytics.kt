@@ -37,7 +37,10 @@ internal object AppShopAnalytics : ShopAnalytics {
         }
     }
 
-    @Composable override fun TrackDetail(loaded: Boolean) = TrackEntityDetail(Entity.Shop, loaded)
+    @Composable override fun TrackDetail(loaded: Boolean, canonicalPath: String?) {
+        TrackEntityDetail(Entity.Shop, loaded)
+        com.coffeepeek.admin.di.attribution.AttributionLoaded(canonicalPath, loaded)
+    }
     @Composable override fun Overlay(content: @Composable () -> Unit) = AnalyticsOverlay(content)
 
     @Composable override fun exposure(modifier: Modifier, feature: ShopExposure): Modifier =
@@ -65,7 +68,7 @@ private fun ShopActionMetric.placement(): String = when (this) {
     else -> "shop_detail"
 }
 
-private fun ShopExposure.wire(): String = when (this) {
+internal fun ShopExposure.wire(): String = when (this) {
     ShopExposure.Favorite -> "favorites"
     ShopExposure.Share -> "share"
     ShopExposure.CheckIn -> "check_in"

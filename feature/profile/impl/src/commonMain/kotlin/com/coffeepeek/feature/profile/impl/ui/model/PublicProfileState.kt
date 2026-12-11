@@ -12,6 +12,7 @@ internal enum class PublicProfileError {
     BlocksLoad, Unavailable, Load, Verification, Follow, Favorites, Activity, Connections, CheckIns,
 }
 
+
 internal data class PublicProfileState(
     val isLoading: Boolean = true,
     val isSignedIn: Boolean = false,
@@ -21,7 +22,10 @@ internal data class PublicProfileState(
     val isLoadingCheckIns: Boolean = false,
     val isLoadingMoreCheckIns: Boolean = false,
     val checkInsError: PublicProfileError? = null,
+    val pendingLikeIds: Set<String> = emptySet(),
+    val likeErrorIds: Set<String> = emptySet(),
     val hasMoreCheckIns: Boolean = false,
+    val checkInDate: String? = null,
     val isOwnProfile: Boolean = false,
     val isFollowing: Boolean = false,
     val isFollowLoading: Boolean = false,
@@ -37,6 +41,7 @@ internal data class PublicProfileState(
     val isLoadingMoreConnections: Boolean = false,
     val connectionsError: PublicProfileError? = null,
     val hasMoreConnections: Boolean = false,
+    val followingCount: Int? = null,
 )
 
 /** The month shown first is the current one in Minsk (UTC+3), as the server counts activity. */

@@ -1,6 +1,8 @@
 <resources>
     <!-- Russian only, copied verbatim from the production profile. -->
     <string name="profile_title">Профиль</string>
+    <string name="profile_open_coffee">Открыть кофе в каталоге</string>
+    <string name="profile_shelf_bag">Пачка с полки</string>
     <string name="profile_loading">Загрузка</string>
     <string name="profile_back">Назад</string>
     <string name="profile_close">Закрыть</string>
@@ -16,6 +18,9 @@
     <string name="profile_following">Вы подписаны</string>
     <string name="profile_follow_description">Подписаться на @%1$s</string>
     <string name="profile_unfollow_description">Отписаться от @%1$s</string>
+    <string name="profile_unfollow">Отписаться</string>
+    <string name="profile_unfollow_confirm_title">Отписаться от @%1$s?</string>
+    <string name="profile_unfollow_confirm_message">Вы сможете подписаться снова в любое время.</string>
 
     <string name="profile_stat_check_ins">Чекины</string>
     <string name="profile_stat_shops">Кофейни</string>
@@ -28,12 +33,15 @@
     <string name="profile_section_shelf">Полка</string>
     <string name="profile_shelf_address_required">Чтобы показать полку здесь, настройте адрес профиля</string>
     <string name="profile_section_activity">Активность</string>
-    <string name="profile_section_all">Все</string>
     <string name="profile_section_all_description">Все: %1$s</string>
 
     <string name="profile_check_ins_failed">Не удалось загрузить чекины</string>
     <string name="profile_check_ins_empty">Пока нет чекинов</string>
-    <string name="profile_check_in_likes">Лайки: %1$d</string>
+    <string name="profile_check_ins_open_history">Личная история чекинов</string>
+    <string name="profile_calendar_expanded">Календарь развёрнут</string>
+    <string name="profile_calendar_collapsed">Календарь свёрнут</string>
+    <string name="profile_check_in_shelf_bag">Пачка кофе</string>
+    <string name="profile_check_in_open_coffee">Открыть кофе</string>
     <string name="profile_check_in_rating">Кофе: %1$d, сервис: %2$d, атмосфера: %3$d. Средняя оценка: %4$s из 5</string>
     <string name="profile_check_in_photo">Фотография %1$d из %2$d</string>
     <string name="profile_check_in_actions">Действия с чекином</string>
@@ -59,7 +67,7 @@
     <string name="profile_activity_failed">Не удалось загрузить активность</string>
     <string name="profile_week_loading">Загрузка активности…</string>
     <string name="profile_week_error">Не удалось загрузить активность</string>
-    <string name="profile_week_open">Открыть чекины</string>
+    <string name="profile_week_open">Развернуть календарь</string>
     <string name="profile_week_day">%1$s: %2$s</string>
     <plurals name="profile_week_count">
         <item quantity="one">%1$d чекин</item>
@@ -127,8 +135,8 @@
     <string name="profile_edit_username_label">Имя пользователя</string>
     <string name="profile_edit_username_placeholder">Ваше имя</string>
     <string name="profile_edit_username_empty">Имя не может быть пустым</string>
-    <string name="profile_edit_username_short">Минимум 2 символа</string>
-    <string name="profile_edit_username_long">Максимум 64 символа</string>
+    <string name="profile_edit_username_short">Минимум 3 символа</string>
+    <string name="profile_edit_username_long">Максимум 30 символов</string>
     <string name="profile_edit_about_label">О себе</string>
     <string name="profile_edit_about_placeholder">Расскажите немного о себе…</string>
     <string name="profile_edit_about_long">Максимум 600 символов</string>
@@ -178,4 +186,15 @@
     </plurals>
     <string name="profile_edit_display_preferences">Отображать в профиле</string>
     <string name="profile_edit_display_shelf">Кофейная полка</string>
+    <string name="profile_edit_camera">Сделать фото</string>
+    <string name="profile_edit_gallery">Выбрать из галереи</string>
+    <string name="profile_connections_followers_one">%1$d подписчик</string>
+    <string name="profile_connections_followers_few">%1$d подписчика</string>
+    <string name="profile_connections_followers_many">%1$d подписчиков</string>
+    <string name="profile_connections_following_one">%1$d подписка</string>
+    <string name="profile_connections_following_few">%1$d подписки</string>
+    <string name="profile_connections_following_many">%1$d подписок</string>
+    <string name="profile_check_in_like">Поставить лайк. Лайков: %1$d</string>
+    <string name="profile_check_in_unlike">Убрать лайк. Лайков: %1$d</string>
+    <string name="profile_check_in_like_failed">Не удалось обновить лайк</string>
 </resources>

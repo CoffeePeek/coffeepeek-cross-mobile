@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -27,10 +28,16 @@ fun CoffeePeekFilledButton(
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     elevation: ButtonElevation? = ButtonDefaults.buttonElevation(),
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = CoffeePeekDimens.buttonContentPadding,
     interactionSource: MutableInteractionSource? = null,
+    useGlass: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
+    if (!useGlass) {
+        androidx.compose.material3.Button(onClick, modifier, enabled, shape, colors, elevation,
+            border, contentPadding, interactionSource, content)
+        return
+    }
     CoffeePeekGlassButtonSurface(onClick, modifier, enabled, colors, contentPadding,
         interactionSource, CoffeePeekButtonStyle.Filled, shape, border, content)
 }
@@ -40,6 +47,8 @@ private fun CoffeePeekFilledButtonPreview(dark: Boolean) = CoffeePeekTheme(darkT
     Column {
         CoffeePeekFilledButton({}) { Text("Continue") }
         CoffeePeekFilledButton({}, enabled = false) { Text("Continue") }
+        CoffeePeekFilledButton({}, useGlass = false) { Text("Continue") }
+        CoffeePeekFilledButton({}, enabled = false, useGlass = false) { Text("Continue") }
     }
 }
 

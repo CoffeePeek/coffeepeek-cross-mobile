@@ -11,7 +11,7 @@ internal fun appLinkScreen(link: String): Navigator.Screen? {
 
     if (url.encodedPath.trimEnd('/') == "/reset-password") return null
 
-    val openCheckIn = url.parameters.getAll("checkin") == listOf("1")
+    val openCheckIn = url.parameters.getAll("checkin")?.firstOrNull() == "1"
     return appLinkDetail(url.segments, openCheckIn)
 }
 
@@ -22,6 +22,7 @@ private fun appLinkDetail(path: List<String>, openCheckIn: Boolean): Navigator.S
 
     return when (path[0]) {
         "coffee-shops", "shops" -> Navigator.Screen.ShopDetail(slug, openCheckIn = openCheckIn)
+        "picks" -> if (Regex("[a-z0-9]+(?:-[a-z0-9]+)*").matches(slug)) Navigator.Screen.EditorialCollection(slug) else Navigator.Screen.Main
         "roasters" -> Navigator.Screen.RoasterDetail(slug)
         "coffees" -> Navigator.Screen.CoffeeDetail(slug)
         "users" -> Navigator.Screen.UserProfile(slug)

@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.contributions.data.repository
 
+import com.coffeepeek.feature.discovery.api.brewMethodDisplayOrder
+
 import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.contributions.data.backend.CatalogBackend
 import com.coffeepeek.feature.contributions.data.mapper.toOption
@@ -71,7 +73,7 @@ private class CatalogSource(
                 beans = beans.await().map { it.toOption() },
                 equipment = equipment.await().map { it.toOption() },
                 roasters = roasterOptions.await(),
-                brewMethods = brewMethods.await().map { it.toOption() },
+                brewMethods = brewMethods.await().map { it.toOption() }.sortedBy { brewMethodDisplayOrder(it.id) },
                 tags = tags.await().map { it.toOption() },
             )
         }

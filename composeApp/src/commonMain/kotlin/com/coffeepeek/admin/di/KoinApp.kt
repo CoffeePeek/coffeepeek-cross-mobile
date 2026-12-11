@@ -1,18 +1,20 @@
 package com.coffeepeek.admin.di
 
+import com.coffeepeek.admin.di.discovery.discoveryBindings
+
 import com.coffeepeek.core.media.createImageUrlFetcher
 
 import com.coffeepeek.admin.config.AppConfig
 import com.coffeepeek.admin.locator.Constants
 import com.coffeepeek.admin.locator.Locator
 import com.coffeepeek.admin.theme.ThemeManager
-import com.coffeepeek.admin.settings.CityPreference
+import com.coffeepeek.admin.di.discovery.registerDiscoveryCity
 import com.coffeepeek.admin.session.OldReviewDrafts
 import com.coffeepeek.admin.di.favorites.RoasterFavorites
 import com.coffeepeek.admin.di.catalog.BrewMethodCatalog
 import com.coffeepeek.admin.di.catalog.BrewMethodCatalogAdapter
 import com.coffeepeek.feature.profile.data.createPublicProfileData
-import com.coffeepeek.feature.notifications.api.NotificationFeature
+import com.coffeepeek.admin.di.notifications.registerNotifications
 import com.coffeepeek.admin.di.favorites.ServerRoasterFavorites
 import com.coffeepeek.core.media.ImageUrlFetcher
 import com.coffeepeek.core.network.ApiClients
@@ -39,11 +41,9 @@ import com.coffeepeek.admin.di.roaster.roasterScreenRenderer
 import com.coffeepeek.admin.ui.screen.roaster.RoasterScreenRenderer
 import com.coffeepeek.admin.ui.screen.shop.ShopDetailScreenRenderer
 import com.coffeepeek.admin.ui.screen.shop.ShopCheckInListScreenRenderer
-import com.coffeepeek.admin.ui.screen.checkins.CheckInHistoryScreenRenderer
+import com.coffeepeek.admin.ui.screen.checkins.HomeCheckInDetailRenderer
 import com.coffeepeek.admin.ui.screen.checkins.CheckInCreateFlowRenderer
 import com.coffeepeek.admin.ui.screen.review.ContentReportScreenRenderer
-import com.coffeepeek.admin.ui.screen.contributions.ContributionKind
-import com.coffeepeek.feature.favorites.domain.usecase.ObserveFavoriteIdsUseCase
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.scope.Scope
@@ -141,36 +141,21 @@ private fun appModule(
     single<AppUpdateRenderer> { appUpdateRendererFactory() }
     single<NotificationsRenderer> { notificationsRendererFactory() }
     single<AuthScreenRenderer> { authRendererFactory() }
+    includes(com.coffeepeek.admin.di.auth.usernameSelectionModule())
     single<CommunityScreenRenderer> { communityRendererFactory() }
     single<CheckInDetailScreenRenderer> { checkInDetailRendererFactory() }
     single<ContributionsScreenRenderer> { contributionsRendererFactory() }
-    single<DiscoveryScreenRenderer> { discoveryRendererFactory() }
-    single<com.coffeepeek.feature.community.domain.repository.CommunityRepository> {
-        com.coffeepeek.feature.community.data.repository.createCommunityRepository(get<ApiClients>().client, Constants.BASE_URL)
-    }
-    single<com.coffeepeek.feature.community.api.CommunityAccount> { com.coffeepeek.admin.di.community.SessionCommunityAccount(get(), get()) }
-    single<com.coffeepeek.feature.community.api.ConsumedDrinks> { com.coffeepeek.admin.di.community.ShopCommunityDrinks(get()) }
-    single<com.coffeepeek.feature.community.api.CommunityAnalytics> { com.coffeepeek.admin.di.community.AppCommunityAnalytics() }
-    single<com.coffeepeek.feature.auth.api.LocalUserData> { com.coffeepeek.admin.di.auth.UserSessionLocalUserData(get()) }
-    single<com.coffeepeek.feature.auth.api.AuthAnalytics> { com.coffeepeek.admin.di.auth.AppAuthAnalytics() }
-    single<com.coffeepeek.feature.auth.domain.AuthRepository> {
-        val gateway = get<ApiClients>()
-        com.coffeepeek.feature.auth.data.createAuthRepository(gateway.plainClient, gateway.client, get(), get())
-    }
+    discoveryBindings(discoveryRendererFactory)
+    includes(com.coffeepeek.admin.di.community.communityModule())
     single<com.coffeepeek.admin.ui.screen.checkins.CheckInShopPickerRenderer> { checkInRenderers.shopPicker(this) }
     single<CheckInCreateFlowRenderer> { checkInRenderers.create(this) }
-    single<CheckInHistoryScreenRenderer> { checkInRenderers.history(this) }
+    single<HomeCheckInDetailRenderer> { checkInRenderers.homeDetail(this) }
     single<ShopDetailScreenRenderer> { shopDetailRendererFactory() }
     single<ShopCheckInListScreenRenderer> { shopCheckInListRendererFactory() }
     single<ShopCheckInFormRenderer> { shopCheckInRendererFactory() }
     single<ShopReportScreenRenderer> { shopReportRendererFactory(get()) }
     single<ShopMenuGalleryScreenRenderer> { shopGalleryRendererFactory(get()) }
-    single<com.coffeepeek.feature.notifications.api.NotificationFeature> {
-        com.coffeepeek.feature.notifications.impl.createNotificationFeature(
-            com.coffeepeek.feature.notifications.data.createNotificationRepository(get<ApiClients>().client),
-            com.coffeepeek.admin.di.notifications.SessionNotificationAccount(get()), com.coffeepeek.admin.notifications.NativePushBridge,
-        )
-    }
+    registerNotifications()
     single<BrewMethodCatalog> { BrewMethodCatalogAdapter(get()) }
     single { com.coffeepeek.feature.authorblocking.impl.createAuthorBlockingFeature(get<ApiClients>().client, com.coffeepeek.admin.di.authorblocking.SessionAuthorBlockingAccount(get())) }
     single<com.coffeepeek.feature.authorblocking.api.AuthorVisibility> { get<com.coffeepeek.feature.authorblocking.impl.AuthorBlockingFeature>().visibility }
@@ -197,12 +182,7 @@ private fun appModule(
     single<com.coffeepeek.feature.roaster.api.PublicRoasterDetails> {
         com.coffeepeek.feature.roaster.data.repository.createPublicRoasterDetails(get())
     }
-    single<com.coffeepeek.feature.community.api.PublicAuthorPosts> {
-        com.coffeepeek.feature.community.data.repository.createPublicAuthorPosts(get())
-    }
-    single<com.coffeepeek.feature.profile.api.PublicCheckInsPort> {
-        com.coffeepeek.feature.profile.data.repository.createPublicProfileCheckIns(get())
-    }
+    includes(com.coffeepeek.admin.di.profile.profileCheckInsModule())
     single<RoasterFavorites> { ServerRoasterFavorites(get(), get(), get()) }
     single<com.coffeepeek.feature.appupdate.domain.AppUpdateRepository> {
         com.coffeepeek.feature.appupdate.data.AppUpdateRepositoryImpl(
@@ -216,7 +196,7 @@ private fun appModule(
         val gateway = get<ApiClients>()
         createImageUrlFetcher(gateway.client, gateway.imageClient)
     }
-    single { CityPreference(settingRepository) }
+    registerDiscoveryCity(settingRepository)
     single { OldReviewDrafts(settingRepository) }
-    factory { NavigatorViewModel(get()) }
+    factory { NavigatorViewModel(get(), get()) }
 }

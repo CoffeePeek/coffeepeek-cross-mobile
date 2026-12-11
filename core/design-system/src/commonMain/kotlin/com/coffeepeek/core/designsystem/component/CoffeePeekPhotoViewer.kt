@@ -1,5 +1,7 @@
 package com.coffeepeek.core.designsystem.component
 
+import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
+
 import androidx.compose.animation.core.animate
 import com.coffeepeek.core.designsystem.modifier.CoffeePeekGlassIcon
 import androidx.compose.animation.core.tween
@@ -11,8 +13,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import com.coffeepeek.core.designsystem.component.CoffeePeekIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -84,7 +84,9 @@ private fun PhotoGallery(
     LocalCoffeePeekPhotoViewerPlatform.current.overlay()
     val pager = rememberPagerState(initialPage = initialIndex.coerceIn(0, images.previews.lastIndex), pageCount = { images.previews.size })
     if (prefetch) PrefetchPhotos(images.adjacentPreviewUrls(pager.currentPage), inPhotoViewer = true)
-    CoffeePeekFullScreenDialog(onDismiss) { PhotoViewerContent(images, pager, onDismiss, photo) }
+    CoffeePeekFullScreenDialog(onDismiss, darkSystemBarIcons = false) {
+        PhotoViewerContent(images, pager, onDismiss, photo)
+    }
 }
 
 private class ViewerDismissState {
@@ -146,12 +148,12 @@ private fun BoxScope.PhotoViewerControls(page: Int, count: Int, onDismiss: () ->
     if (count > 1) Text(stringResource(Res.string.coffeepeek_photo_position, page + 1, count),
         style = MaterialTheme.typography.labelLarge, color = Color.White,
         modifier = Modifier.align(Alignment.TopCenter).padding(top = CoffeePeekDimens.spacing4)
-            .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(50))
+            .background(CoffeePeekColors.PhotoBadgeOverlay, RoundedCornerShape(50))
             .padding(horizontal = CoffeePeekDimens.spacing3, vertical = CoffeePeekDimens.spacing1))
     CoffeePeekGlassIconButton(onClick = onDismiss, nativeIcon = CoffeePeekGlassIcon.Close,
         contentDescription = stringResource(Res.string.coffeepeek_viewer_close),
         modifier = Modifier.align(Alignment.TopEnd).padding(CoffeePeekDimens.spacing3)) {
-        Icon(CoffeePeekIcons.Close, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+        CoffeePeekIcon(CoffeePeekIcons.Close, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
     }
 }
 

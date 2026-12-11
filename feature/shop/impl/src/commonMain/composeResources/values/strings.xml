@@ -4,6 +4,7 @@
     <string name="shop_type_coffee_bar">Кофейня</string>
     <string name="shop_type_cafe">Кафе</string>
     <string name="shop_overview_no_rating">Нет оценок</string>
+    <string name="shop_overview_no_rating_value">—</string>
     <string name="shop_overview_distance">От вас</string>
     <string name="shop_price_title">Средний чек</string>
     <string name="shop_price_low_value">&lt; 8 BYN</string>
@@ -16,8 +17,6 @@
     <string name="shop_price_dismiss">Закрыть информацию о стоимости</string>
     <string name="shop_report_prompt">Заметили ошибку в информации о кофейне?</string>
     <string name="shop_report_hint">Помогите нам сделать CoffeePeek лучше</string>
-    <string name="shop_detail_choose_another">Выбрать другую</string>
-    <string name="shop_detail_continue">Продолжить</string>
     <string name="shop_detail_checkin">Чекин</string>
     <string name="shop_menu_gallery_title">Фотографии меню</string>
     <string name="shop_menu_gallery_back">Назад</string>
@@ -95,7 +94,6 @@
     <string name="shop_checkins_like_updating">Обновление лайка, лайков: %1$d</string>
     <string name="shop_checkins_photo_description">Фото посещения %1$d из %2$d</string>
     <string name="shop_detail_back">Назад</string>
-    <string name="shop_detail_error">Не удалось загрузить кофейню</string>
     <string name="shop_detail_retry">Повторить</string>
     <string name="shop_detail_share">Поделиться</string>
     <string name="shop_detail_suggest_change">Предложить правку</string>
@@ -107,7 +105,6 @@
     <string name="shop_favorite_updating">Обновление избранного</string>
     <string name="shop_detail_loading">Загрузка кофейни</string>
     <string name="shop_detail_refreshing">Обновление информации о кофейне</string>
-    <string name="shop_detail_refresh_error">Не удалось обновить данные. Показана ранее загруженная информация.</string>
     <string name="shop_review_coffee">Кофе</string>
     <string name="shop_review_service">Сервис</string>
     <string name="shop_review_place">Атмосфера</string>
@@ -123,8 +120,6 @@
     <string name="shop_review_photo_source_cancel">Отмена</string>
     <string name="shop_checkin_form_title">Чекин</string>
     <string name="shop_checkin_form_ratings">Ваши оценки</string>
-    <string name="shop_checkin_form_ratings_hint">Нажмите на звёзды, чтобы изменить оценку</string>
-    <string name="shop_checkin_form_optional">Необязательный пункт</string>
     <string name="shop_checkin_form_dismiss">Закрыть форму чекина</string>
     <string name="shop_checkin_form_note">Заметка</string>
     <string name="shop_checkin_form_note_hint">Расскажите о вашем визите…</string>
@@ -132,21 +127,21 @@
     <string name="shop_checkin_form_date_confirm">Готово</string>
     <string name="shop_checkin_form_cancel">Отмена</string>
     <string name="shop_checkin_form_drink">Напиток</string>
-    <string name="shop_checkin_form_drink_none">Не выбран</string>
     <string name="shop_checkin_form_drink_other">Другое</string>
-    <string name="shop_checkin_form_drink_custom">Название напитка</string>
+    <string name="shop_checkin_form_drinks_empty">В каталоге пока нет напитков</string>
     <string name="shop_checkin_form_drinks_error">Не удалось загрузить напитки</string>
     <string name="shop_checkin_form_retry">Повторить</string>
     <string name="shop_checkin_form_photos">Фото</string>
     <string name="shop_checkin_form_photos_hint">Добавьте до %1$d фото вашего визита.</string>
     <string name="shop_photo_attachment_description">Выбранное фото %1$d</string>
     <string name="shop_checkin_form_public">Сделать публичным</string>
-    <string name="shop_checkin_form_public_hint">Публичный чекин появится в ленте после модерации. Скрытый виден только вам.</string>
-    <string name="shop_checkin_form_private_hint">Выключено — чекин будет виден только вам</string>
-    <string name="shop_checkin_form_submit">Чекин</string>
+    <string name="shop_checkin_form_public_hint">Добавить в ленту. Если выключено, чекин виден только вам.</string>
+    <string name="shop_checkin_form_submit">Опубликовать</string>
+    <string name="shop_checkin_today">Сегодня</string>
     <string name="shop_checkin_form_sending">Отправляем чекин…</string>
-    <string name="shop_checkin_form_success">Чекин создан!</string>
-    <string name="shop_checkin_form_success_public">Спасибо, что делитесь кофейными моментами! Чекин появится в ленте после проверки. Сейчас он доступен в ваших чекинах.</string>
+    <string name="shop_checkin_form_success_published">Чекин добавлен</string>
+    <string name="shop_checkin_form_success_only_me">Сохранено для вас</string>
+    <string name="shop_checkin_form_success_public">Он сохранён в истории и доступен в вашей ленте.</string>
     <string name="shop_checkin_form_success_private">Кофейный момент сохранён в ваших чекинах и виден только вам.</string>
     <string name="shop_checkin_form_feed">К ленте</string>
     <string name="shop_checkin_form_history">Мои чекины</string>
@@ -192,4 +187,12 @@
     <string name="shop_checkin_error_shop_gone">Кофейня больше недоступна. Выберите другую</string>
     <string name="shop_checkin_error_photos_too_large">Фотографии слишком большие. Уменьшите их размер</string>
     <string name="shop_checkin_error_too_many_requests">Слишком много запросов. Попробуйте позже</string>
+    <string name="shop_detail_dismiss">Закрыть</string>
+    <string name="shop_detail_load_error">Не удалось загрузить кофейню</string>
+    <string name="shop_detail_load_error_body">Проверьте подключение и попробуйте снова.</string>
+    <string name="shop_checkin_step_experience">Оценки и впечатления</string>
+    <string name="shop_checkin_step_details">Детали чекина</string>
+    <string name="shop_checkin_step_progress">Шаг %1$d из %2$d</string>
+    <string name="shop_checkin_step_next">Далее</string>
+    <string name="shop_checkin_step_back">Назад</string>
 </resources>

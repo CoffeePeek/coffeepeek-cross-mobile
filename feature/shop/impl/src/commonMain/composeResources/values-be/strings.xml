@@ -4,6 +4,7 @@
     <string name="shop_type_coffee_bar">Кавярня</string>
     <string name="shop_type_cafe">Кафэ</string>
     <string name="shop_overview_no_rating">Няма адзнак</string>
+    <string name="shop_overview_no_rating_value">—</string>
     <string name="shop_overview_distance">Ад вас</string>
     <string name="shop_price_title">Сярэдні чэк</string>
     <string name="shop_price_low_value">&lt; 8 BYN</string>
@@ -16,8 +17,6 @@
     <string name="shop_price_dismiss">Закрыць звесткі пра цэны</string>
     <string name="shop_report_prompt">Заўважылі памылку ў звестках пра кавярню?</string>
     <string name="shop_report_hint">Дапамажыце нам зрабіць CoffeePeek лепшым</string>
-    <string name="shop_detail_choose_another">Выбраць іншую</string>
-    <string name="shop_detail_continue">Працягнуць</string>
     <string name="shop_detail_checkin">Чэкін</string>
     <string name="shop_menu_gallery_title">Фатаграфіі меню</string>
     <string name="shop_menu_gallery_back">Назад</string>
@@ -95,7 +94,6 @@
     <string name="shop_checkins_like_updating">Абнаўленне лайка, лайкаў: %1$d</string>
     <string name="shop_checkins_photo_description">Фота наведвання %1$d з %2$d</string>
     <string name="shop_detail_back">Назад</string>
-    <string name="shop_detail_error">Не ўдалося загрузіць кавярню</string>
     <string name="shop_detail_retry">Паўтарыць</string>
     <string name="shop_detail_share">Падзяліцца</string>
     <string name="shop_detail_suggest_change">Прапанаваць праўку</string>
@@ -107,7 +105,6 @@
     <string name="shop_favorite_updating">Абнаўленне абранага</string>
     <string name="shop_detail_loading">Загрузка кавярні</string>
     <string name="shop_detail_refreshing">Абнаўленне звестак пра кавярню</string>
-    <string name="shop_detail_refresh_error">Не ўдалося абнавіць звесткі. Паказаныя раней загружаныя звесткі.</string>
     <string name="shop_review_coffee">Кава</string>
     <string name="shop_review_service">Сэрвіс</string>
     <string name="shop_review_place">Атмасфера</string>
@@ -123,8 +120,6 @@
     <string name="shop_review_photo_source_cancel">Адмена</string>
     <string name="shop_checkin_form_title">Чэкін</string>
     <string name="shop_checkin_form_ratings">Вашы адзнакі</string>
-    <string name="shop_checkin_form_ratings_hint">Націсніце на зоркі, каб змяніць адзнаку</string>
-    <string name="shop_checkin_form_optional">Неабавязковы пункт</string>
     <string name="shop_checkin_form_dismiss">Закрыць форму чэкіна</string>
     <string name="shop_checkin_form_note">Нататка</string>
     <string name="shop_checkin_form_note_hint">Раскажыце пра ваш візіт…</string>
@@ -132,21 +127,21 @@
     <string name="shop_checkin_form_date_confirm">Гатова</string>
     <string name="shop_checkin_form_cancel">Адмена</string>
     <string name="shop_checkin_form_drink">Напой</string>
-    <string name="shop_checkin_form_drink_none">Не выбраны</string>
     <string name="shop_checkin_form_drink_other">Іншае</string>
-    <string name="shop_checkin_form_drink_custom">Назва напою</string>
+    <string name="shop_checkin_form_drinks_empty">У каталогу пакуль няма напояў</string>
     <string name="shop_checkin_form_drinks_error">Не ўдалося загрузіць напоі</string>
     <string name="shop_checkin_form_retry">Паўтарыць</string>
     <string name="shop_checkin_form_photos">Фота</string>
     <string name="shop_checkin_form_photos_hint">Дадайце да %1$d фота вашага візіту.</string>
     <string name="shop_photo_attachment_description">Выбранае фота %1$d</string>
     <string name="shop_checkin_form_public">Зрабіць публічным</string>
-    <string name="shop_checkin_form_public_hint">Публічны чэкін з’явіцца ў стужцы пасля мадэрацыі. Схаваны бачны толькі вам.</string>
-    <string name="shop_checkin_form_private_hint">Выключана — чэкін будзе бачны толькі вам</string>
-    <string name="shop_checkin_form_submit">Чэкін</string>
+    <string name="shop_checkin_form_public_hint">Дадаць у стужку. Калі выключана, чэкін бачны толькі вам.</string>
+    <string name="shop_checkin_form_submit">Апублікаваць</string>
+    <string name="shop_checkin_today">Сёння</string>
     <string name="shop_checkin_form_sending">Адпраўляем чэкін…</string>
-    <string name="shop_checkin_form_success">Чэкін створаны!</string>
-    <string name="shop_checkin_form_success_public">Дзякуй, што дзеліцеся кававымі момантамі! Чэкін з’явіцца ў стужцы пасля праверкі. Зараз ён даступны ў вашых чэкінах.</string>
+    <string name="shop_checkin_form_success_published">Чэкін дададзены</string>
+    <string name="shop_checkin_form_success_only_me">Захавана для вас</string>
+    <string name="shop_checkin_form_success_public">Ён захаваны ў гісторыі і даступны ў вашай стужцы.</string>
     <string name="shop_checkin_form_success_private">Кававы момант захаваны ў вашых чэкінах і бачны толькі вам.</string>
     <string name="shop_checkin_form_feed">Да стужкі</string>
     <string name="shop_checkin_form_history">Мае чэкіны</string>
@@ -192,4 +187,12 @@
     <string name="shop_checkin_error_shop_gone">Кавярня больш недаступная. Выберыце іншую</string>
     <string name="shop_checkin_error_photos_too_large">Фатаграфіі занадта вялікія. Паменшце іх памер</string>
     <string name="shop_checkin_error_too_many_requests">Занадта шмат запытаў. Паспрабуйце пазней</string>
+    <string name="shop_detail_dismiss">Закрыць</string>
+    <string name="shop_detail_load_error">Не ўдалося загрузіць кавярню</string>
+    <string name="shop_detail_load_error_body">Праверце злучэнне і паспрабуйце яшчэ раз.</string>
+    <string name="shop_checkin_step_experience">Ацэнкі і ўражанні</string>
+    <string name="shop_checkin_step_details">Дэталі чэкіна</string>
+    <string name="shop_checkin_step_progress">Крок %1$d з %2$d</string>
+    <string name="shop_checkin_step_next">Далей</string>
+    <string name="shop_checkin_step_back">Назад</string>
 </resources>

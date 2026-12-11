@@ -9,7 +9,9 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.luminance
 import com.coffeepeek.admin.analytics.analyticsExposure
 import com.coffeepeek.admin.analytics.LocalAnalyticsVisible
+import com.coffeepeek.admin.config.AppConfig
 import com.coffeepeek.admin.location.LocationPermissionEffect
+import com.coffeepeek.admin.location.openAppLocationSettings
 import com.coffeepeek.admin.map.CoffeeMap
 import com.coffeepeek.admin.map.mapCanvasSize
 import com.coffeepeek.admin.ui.component.HapticEvent
@@ -27,17 +29,21 @@ import com.coffeepeek.feature.discovery.domain.model.MapBounds
 import com.coffeepeek.feature.discovery.domain.model.MapMarker
 import com.coffeepeek.feature.discovery.domain.model.MapZone
 import com.coffeepeek.feature.discovery.domain.model.ShopKind
+import com.coffeepeek.feature.settings.impl.AppReviewPrompt
 
 /** Root supplies platform services and exposure ownership, never business visual slots. */
 internal fun discoveryHost() = DiscoveryHost(
+    contentReady = { path, loaded -> com.coffeepeek.admin.di.attribution.AttributionLoaded(path, loaded) },
     exposure = ::discoveryExposure,
     haptic = { platformHaptic(HapticEvent.Selection) },
     retained = { visible, content -> RetainedContent(visible, content) },
-    locationPermission = { requestKey, onGranted, onDenied ->
-        LocationPermissionEffect(requestKey, onGranted, onDenied, requestOnce = true)
+    locationPermission = { requestKey, onGranted, onDenied, onPermanentlyDenied ->
+        LocationPermissionEffect(requestKey, onGranted, onDenied, onPermanentlyDenied, requestOnce = true)
     },
+    openLocationSettings = { openAppLocationSettings() },
     reduceMotion = { platformReduceMotion() },
     isVisible = { LocalAnalyticsVisible.current },
+    onIdle = { if (AppConfig.storeReviewsEnabled) AppReviewPrompt() },
     mapCanvas = { state, callbacks, modifier -> DiscoveryMapCanvas(state, callbacks, modifier) },
 )
 
@@ -79,12 +85,12 @@ private fun DiscoveryMapCanvas(state: MapCanvasState, callbacks: MapCanvasCallba
     )
 }
 
-private fun MapMarker.toMapShop() = MapShop(
+internal fun MapMarker.toMapShop() = MapShop(
     id = id, title = title, latitude = coordinates.latitude, longitude = coordinates.longitude, primaryZoneId = zoneId,
     type = when (kind) { ShopKind.Specialty -> MapShopType.SPECIALTY; ShopKind.CoffeeBar -> MapShopType.COFFEE_BAR; ShopKind.Cafe -> MapShopType.CAFE },
 )
 
-private fun MapZone.toMapZone() = MapCoffeeZone(
+internal fun MapZone.toMapZone() = MapCoffeeZone(
     id = id, name = name, description = description, color = color, latitude = center.latitude, longitude = center.longitude,
     radiusMeters = radiusMeters, shopCount = shopCount, polygon = polygon.map { it.latitude to it.longitude },
 )

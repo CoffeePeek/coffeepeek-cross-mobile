@@ -2,11 +2,8 @@ package com.coffeepeek.admin.di.profile
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import coffeepeek.composeapp.generated.resources.Res
 import coffeepeek.composeapp.generated.resources.local_data_cleanup_error
 import com.coffeepeek.admin.auth.GoogleAuth
@@ -17,26 +14,37 @@ import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoadErrorContent
 import com.coffeepeek.admin.ui.component.LocalFloatingNavClearance
 import com.coffeepeek.admin.ui.screen.profile.OwnProfileScreenRenderer
+import com.coffeepeek.admin.ui.screen.profile.SettingsScreenRenderer
 import com.coffeepeek.admin.di.checkinhistory.FeatureProfileActivityRenderer
 import com.coffeepeek.feature.notifications.api.NotificationFeature
 import com.coffeepeek.admin.utils.ErrorHandler
 import com.coffeepeek.feature.auth.domain.AuthRepository
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
+import com.coffeepeek.feature.profile.api.ProfileCheckInLikes
 import com.coffeepeek.feature.authorblocking.api.AuthorBlockActions
 import com.coffeepeek.feature.authorblocking.api.AuthorVisibility
 import com.coffeepeek.feature.profile.api.OwnProfileEntry
 import com.coffeepeek.feature.profile.api.OwnProfileSlots
 import com.coffeepeek.feature.profile.api.OwnProfileShelf
+import com.coffeepeek.feature.profile.api.OwnProfileSectionRequest
 import com.coffeepeek.feature.profile.api.ProfileSignOutPort
 import com.coffeepeek.feature.profile.api.ProfileSnapshotStore
 import com.coffeepeek.feature.profile.impl.createOwnProfileEntry
 import org.jetbrains.compose.resources.getString
 import kotlinx.coroutines.CancellationException
+import org.koin.compose.koinInject
 
 /** Both platforms use the feature Profile tab; navigation, native integrations and shared slots remain app-owned. */
 internal class FeatureOwnProfileScreenRenderer(private val entry: OwnProfileEntry) : OwnProfileScreenRenderer {
     @Composable
-    override fun Content() {
+    override fun Content(isLoggedIn: Boolean) {
+        if (isLoggedIn) SignedInContent() else entry.GuestContent(LocalFloatingNavClearance.current) {
+            koinInject<SettingsScreenRenderer>().GuestCard()
+        }
+    }
+
+    @Composable
+    private fun SignedInContent() {
         entry.Content(
             onEditProfile = { Navigator.navigate(Navigator.Screen.EditProfile) },
             onOpenShop = { Navigator.navigate(Navigator.Screen.ShopDetail(it)) },
@@ -44,7 +52,6 @@ internal class FeatureOwnProfileScreenRenderer(private val entry: OwnProfileEntr
             onLogin = { Navigator.navigate(Navigator.Screen.Auth) },
             onOpenUser = { slug, nickname, avatar -> Navigator.navigate(Navigator.Screen.UserProfile(slug, nickname, avatar)) },
             onOpenFavorites = ::openProfileCollections,
-            onOpenCheckIns = { Navigator.navigate(Navigator.Screen.VisitedPlaces) },
             onOpenContributions = ::openProfileContributions,
             onOpenBlockedAuthors = { Navigator.navigate(Navigator.Screen.BlockedAuthors) },
             modifier = Modifier,
@@ -75,6 +82,7 @@ internal fun featureOwnProfileScreenRenderer(
     repository: PublicProfileData,
     checkIns: PublicCheckInsPort,
     accounts: ProfileAccountPort,
+    likes: ProfileCheckInLikes,
     notifications: NotificationFeature,
     auth: AuthRepository,
     drafts: OldReviewDrafts,
@@ -87,6 +95,7 @@ internal fun featureOwnProfileScreenRenderer(
         data = repository,
         checkIns = checkIns,
         accounts = accounts,
+        likes = likes,
         signOut = AppProfileSignOut(notifications, auth, drafts),
         visibility = AppProfileAuthorVisibility(visibility),
         authorActions = AppProfileAuthorActions(blocks),
@@ -99,16 +108,19 @@ private fun ownProfileSlots(activity: FeatureProfileActivityRenderer) = OwnProfi
     shared = profileSlots(),
     favoritesPreview = { _, _, header ->
         Column {
-            Box(Modifier.padding(horizontal = 16.dp)) { header() }
+            header()
             ProfileOwnerCollection()
         }
     },
-    activityCalendar = { openShop, openCheckIns -> activity.Calendar(openShop, openCheckIns) },
-    activityPreview = { onClick -> activity.Week(onClick) },
+    history = { author, content -> activity.History(author, content) },
     loadError = { onRetry -> CoffeePeekLoadErrorContent(onRetry = onRetry) },
     shelf = OwnProfileShelf(
         content = { modifier, header -> ProfileOwnShelf(modifier, header) },
         openRequested = { Navigator.pendingProfileShelf.collectAsState().value },
         onOpened = Navigator::consumeProfileShelf,
+    ),
+    collectionsRequest = OwnProfileSectionRequest(
+        requested = { Navigator.pendingProfileCollections.collectAsState().value },
+        onConsumed = Navigator::consumeProfileCollections,
     ),
 )

@@ -1,14 +1,19 @@
 <resources>
+    <string name="home_check_in_step_next">Далее</string>
+    <string name="home_check_in_step_impressions">Оценки и впечатления</string>
+    <string name="home_check_in_step_details">Детали чекина</string>
+    <string name="home_check_in_step_back">Назад</string>
+    <string name="home_check_in_step_progress">Шаг %1$d из %2$d</string>
+    <string name="home_check_in_actions">Действия с чекином</string>
     <string name="home_check_in_create_title">Новый чекин</string>
     <string name="home_check_in_create_prompt">Где вы пили кофе?</string>
-    <string name="home_check_in_create_shop">В кофейне</string>
+    <string name="home_check_in_create_shop">Чекин в кофейне</string>
     <string name="home_check_in_create_shop_hint">Выбрать место и напиток</string>
-    <string name="home_check_in_create_home">Дома</string>
+    <string name="home_check_in_create_home">Чекин дома</string>
     <string name="home_check_in_create_home_hint">Записать приготовление</string>
     <string name="home_check_in_create_what">Что добавим?</string>
     <string name="home_check_in_create_shelf_title">Пачку на полку</string>
     <string name="home_check_in_create_shelf_body">Сфотографируйте пачку кофе</string>
-    <string name="home_check_in_create_continue">Продолжить</string>
     <string name="home_check_in_onboarding_cover_title">Открывай свой кофе</string>
     <string name="home_check_in_onboarding_poster_cover">Находи новые места, пробуй кофе и записывай, что понравилось.</string>
     <string name="home_check_in_onboarding_discovery_title">350+ проверенных кофеен</string>
@@ -25,11 +30,7 @@
     <string name="home_check_in_onboarding_step">Шаг %1$d из %2$d</string>
     <string name="home_check_in_home">Кофе дома</string>
     <string name="home_check_in_title_fallback">Домашнее приготовление</string>
-    <string name="home_check_in_private">Только мне</string>
-    <string name="home_check_in_public">Виден всем</string>
-    <string name="home_check_in_pending">На модерации</string>
     <string name="home_check_in_rejected">Не опубликован</string>
-    <string name="home_check_in_not_submitted">Ожидает публикации</string>
     <string name="home_check_in_unknown_moderation">Публичный</string>
     <string name="home_check_in_method">Способ приготовления</string>
     <string name="home_check_in_unspecified">Не указан</string>
@@ -65,7 +66,7 @@
     <string name="home_check_in_delete_failed">Не удалось подтвердить удаление. Обновите запись перед повторной попыткой.</string>
     <string name="home_check_in_editor_title">Редактировать чекин</string>
     <string name="home_check_in_editor_close">Закрыть форму</string>
-    <string name="home_check_in_save">Сохранить чекин</string>
+    <string name="home_check_in_save">Опубликовать</string>
     <string name="home_check_in_saving">Сохраняем…</string>
     <string name="home_check_in_save_failed">Не удалось сохранить чекин. Проверьте данные и попробуйте ещё раз.</string>
     <string name="home_check_in_save_error_title">Не удалось сохранить чекин</string>
@@ -80,7 +81,14 @@
     <string name="home_check_in_photo_upload_failed">Не удалось загрузить фото. Попробуйте ещё раз.</string>
     <string name="home_check_in_optional">Необязательно</string>
     <string name="home_check_in_public_title">Сделать публичным</string>
-    <string name="home_check_in_public_hint">Публичный чекин появится в ленте после модерации. Скрытый виден только вам.</string>
+    <string name="home_check_in_public_hint">Добавить в ленту. Если выключено, чекин виден только вам.</string>
+    <string name="home_check_in_recipe_title">Дополнительно</string>
+    <string name="home_check_in_recipe_collapsed">Свёрнут</string>
+    <string name="home_check_in_recipe_expanded">Развёрнут</string>
+    <string name="home_check_in_saved_private">Сохранено только для вас</string>
+    <string name="home_check_in_saved_unknown">Чекин добавлен</string>
+    <string name="home_check_in_saved_description">Он сохранён в вашей истории.</string>
+    <string name="home_check_in_saved_visibility_changed">Настройка аудитории не подтвердилась. Проверьте запись.</string>
     <string name="home_check_in_taste_question">Как получился кофе?</string>
     <string name="home_check_in_choose_rating">Как получился кофе?: выбрать %1$d из 5</string>
     <string name="home_check_in_prepared_date">Дата приготовления</string>
@@ -120,7 +128,9 @@
     <string name="home_check_in_editor_note">Заметка</string>
     <string name="home_check_in_note_hint">Какой вкус? Что хочется повторить?</string>
     <string name="home_check_in_drink">Напиток</string>
-    <string name="home_check_in_drink_hint">Например, капучино</string>
+    <string name="home_check_in_drink_other">Другое</string>
+    <string name="home_check_in_drinks_empty">В каталоге пока нет напитков</string>
+    <string name="home_check_in_drinks_error">Не удалось загрузить напитки</string>
     <string name="home_check_in_photos">Фото</string>
     <string name="home_check_in_photos_hint">Чашка, зерно или процесс приготовления — до 5 фото.</string>
     <string name="home_check_in_photos_count">Добавлено: %1$d/5</string>
@@ -143,4 +153,6 @@
     <string name="home_check_in_error_visibility">Проверьте видимость чекина.</string>
     <string name="home_check_in_error_input">Проверьте введённые данные.</string>
     <string name="home_check_in_method_other">Другое</string>
+    <string name="home_check_in_rejection_fallback">Чекин сохранён в истории. Исправьте его, чтобы опубликовать.</string>
+    <string name="home_check_in_recipe_separator"> · </string>
 </resources>

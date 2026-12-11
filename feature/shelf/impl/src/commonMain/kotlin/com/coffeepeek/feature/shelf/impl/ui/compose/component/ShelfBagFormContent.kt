@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -56,51 +56,21 @@ internal fun ShelfBagFormContent(
     onCardBounds: (Rect) -> Unit = {},
 ) {
     val form = state.form
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(CoffeePeekDimens.spacing4),
+    Column(modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(CoffeePeekDimens.spacing4),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
-        val result = state.result
-        val aspect = result?.let { it.cardWidth.toFloat() / it.cardHeight.coerceAtLeast(1) }?.takeIf { it > 0f } ?: 0.75f
-        ShelfFormCard(result?.card?.bytes, aspect, hidden = state.cardLanding, onCardBounds, onRetake)
-        if (state.hints.isNotEmpty()) ShelfScanHints(state.hints, onRetake)
+        ShelfBagPhotoReview(state, onAction, onRetake, onCardBounds)
+        ShelfLabelSuggestions(state)
         ShelfCoffeeField(form.query, form.coffee, state.options, { onAction(ShelfAddAction.QueryChanged(it)) },
-            { onAction(ShelfAddAction.CoffeeChosen(it)) })
-        CoffeePeekTextField(stringResource(Res.string.shelf_form_roaster), form.roaster, { onAction(ShelfAddAction.RoasterChanged(it)) }, "")
+            { onAction(ShelfAddAction.CoffeeChosen(it)) }, searching = state.searching, searchFailed = state.searchFailed,
+            more = state.moreCoffees, onMore = { onAction(ShelfAddAction.MoreCoffees) })
+        ShelfRoasterField(state, onAction)
         ShelfTraitChips(form, onAction)
         ShelfRoastDateField(form.roastedOn, state.today, { onAction(ShelfAddAction.RoastDateChosen(it)) })
-        CoffeePeekButton(stringResource(Res.string.shelf_form_save), { onAction(ShelfAddAction.Save(later = false)) }, enabled = !state.saving)
-        TextButton({ onAction(ShelfAddAction.Save(later = true)) }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !state.saving) {
+        CoffeePeekButton(stringResource(if (state.saving) Res.string.shelf_saving else Res.string.shelf_form_save),
+            { onAction(ShelfAddAction.Save(later = false)) }, enabled = !state.busy,
+            leadingIcon = if (state.saving) { { com.coffeepeek.core.designsystem.component.CoffeePeekLoader(size = 18.dp) } } else null)
+        TextButton({ onAction(ShelfAddAction.Save(later = true)) }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !state.busy) {
             Text(stringResource(Res.string.shelf_form_later))
-        }
-    }
-}
-
-@Composable
-/**
- * The cut card at its own proportions, like it will stand on the shelf. While [hidden], a copy is dropping into this place
- * over the whole screen; [onBounds] tells it where the place is.
- */
-private fun ShelfFormCard(card: ByteArray?, aspect: Float, hidden: Boolean, onBounds: (Rect) -> Unit, onRetake: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
-        if (card != null) ShelfScanPhoto(card, null, Modifier.width(120.dp).aspectRatio(aspect).onGloballyPositioned { onBounds(it.boundsInRoot()) }
-            .alpha(if (hidden) 0f else 1f), ShelfCardShape, elevation = 10.dp)
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.shelf_form_ready), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            TextButton(onRetake, contentPadding = PaddingValues(vertical = CoffeePeekDimens.spacing2)) {
-                Text(stringResource(Res.string.shelf_retake_camera))
-            }
-        }
-    }
-}
-
-/** "Принято с подсказкой": advice, not a block. */
-@Composable
-private fun ShelfScanHints(hints: List<PackModerationReason>, onRetake: () -> Unit) {
-    Surface(shape = RoundedCornerShape(CoffeePeekDimens.cardRadius), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))) {
-        Column(Modifier.fillMaxWidth().padding(CoffeePeekDimens.cardPadding), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
-            Text(stringResource(Res.string.shelf_form_hint), style = MaterialTheme.typography.titleSmall)
-            hints.forEach { Text(it.text(), style = MaterialTheme.typography.bodyMedium) }
-            TextButton(onRetake) { Text(stringResource(Res.string.shelf_retake_camera)) }
         }
     }
 }

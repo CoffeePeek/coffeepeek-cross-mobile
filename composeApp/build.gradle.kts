@@ -17,7 +17,8 @@ plugins {
     id("com.google.gms.google-services") version "4.5.0" apply false
 }
 
-if (file("google-services.json").isFile) apply(plugin = "com.google.gms.google-services")
+if (listOf("google-services.json", "src/debug/google-services.json", "src/release/google-services.json")
+        .any { file(it).isFile }) apply(plugin = "com.google.gms.google-services")
 
 // Existing external UI regressions retain compile-only access to moved internals.
 // No test cases, Activity, APK host or instrumentation execution are added.
@@ -58,19 +59,23 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.concurrent.futures)
             implementation(libs.androidx.appcompat)
-            implementation("androidx.core:core-splashscreen:1.0.1")
-            implementation("androidx.exifinterface:exifinterface:1.4.1")
+            implementation(libs.androidx.core.splashscreen)
+            implementation(libs.androidx.exifinterface)
             implementation(libs.maplibre.android)
-            implementation("com.google.android.gms:play-services-auth:21.3.0")
+            implementation(libs.play.services.auth)
             // Match Espresso's annotations under Android's consistent runtime/test resolution.
             implementation(libs.errorprone.annotations)
-            implementation(project.dependencies.platform("com.google.firebase:firebase-bom:35.0.2"))
-            implementation("com.google.firebase:firebase-messaging")
-            implementation("com.microsoft.signalr:signalr:10.0.9")
-            implementation("org.slf4j:slf4j-nop:2.0.16")
+            implementation(project.dependencies.platform(libs.firebase.bom))
+            implementation(libs.firebase.messaging)
+            implementation(libs.signalr)
+            implementation(libs.slf4j.nop)
             implementation(libs.ktor.client.okhttp)
         }
         commonMain.dependencies {
+            implementation(project(module.feature.attribution.api))
+            implementation(project(module.feature.attribution.domain))
+            implementation(project(module.feature.attribution.data))
+            implementation(project(module.feature.attribution.impl))
             implementation(project(module.feature.homePreparation.impl))
             implementation(project(module.feature.homePreparation.data))
             implementation(project(module.feature.homePreparation.domain))
@@ -113,6 +118,7 @@ kotlin {
             implementation(project(module.feature.profile.data))
             implementation(project(module.feature.settings.api))
             implementation(project(module.feature.settings.domain))
+            implementation(project(module.feature.settings.data))
             implementation(project(module.feature.settings.impl))
             implementation(project(module.feature.roaster.api))
             implementation(project(module.feature.roaster.domain))
@@ -183,7 +189,7 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
-            implementation("io.ktor:ktor-client-mock:${libs.versions.ktor.get()}")
+            implementation(libs.ktor.client.mock)
         }
         androidUnitTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
@@ -219,7 +225,10 @@ val appBuildNumberOffset = appVersionConfig.map { config ->
         .find(config)?.groupValues?.get(1)?.toInt() ?: error("BUILD_NUMBER_OFFSET is required")
 }
 val appVersionCode: Provider<Int> = gitCommitCount.zip(appBuildNumberOffset) { count, offset -> count + offset }
-val appVersionName: Provider<String> = appVersionCode.map { "1.1.10.$it" }
+val appVersionName: Provider<String> = appVersionConfig.map { config ->
+    Regex("(?m)^MARKETING_VERSION = ([0-9]+\\.[0-9]+\\.[0-9]+)$")
+        .find(config)?.groupValues?.get(1) ?: error("MARKETING_VERSION must use major.minor.patch")
+}
 
 tasks.register<PrintValueTask>("printVersionName") {
     group = "versioning"
@@ -244,34 +253,18 @@ val releaseSigningConfigured = listOf(
     releaseKeyPassword,
 ).all { !it.orNull.isNullOrBlank() }
 
-val googleWebClientId: String = run {
-    val localPropertiesFile = rootProject.file("local.properties")
-    if (localPropertiesFile.exists()) {
-        val props = Properties()
-        localPropertiesFile.inputStream().use { props.load(it) }
-        props.getProperty("GOOGLE_WEB_CLIENT_ID", "")
-    } else {
-        ""
-    }
-}
+val localPropertiesContent: Provider<String> = providers.fileContents(
+    rootProject.layout.projectDirectory.file("local.properties")
+).asText
 
-val apiBaseUrl: String = providers.gradleProperty("apiBaseUrl").orNull ?: run {
-    val localPropertiesFile = rootProject.file("local.properties")
-    if (localPropertiesFile.exists()) {
-        val props = Properties()
-        localPropertiesFile.inputStream().use { props.load(it) }
-        props.getProperty("API_BASE_URL", "")
-    } else {
-        ""
-    }
-}
+fun localProperty(key: String): Provider<String> = localPropertiesContent.map { content ->
+    Properties().apply { load(content.reader()) }.getProperty(key, "")
+}.orElse("")
 
-val postHogProjectToken = providers.environmentVariable("POSTHOG_PROJECT_TOKEN")
-    .orElse(providers.provider {
-        val props = Properties()
-        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { props.load(it) }
-        props.getProperty("POSTHOG_PROJECT_TOKEN", "")
-    })
+val googleWebClientId: Provider<String> = localProperty("GOOGLE_WEB_CLIENT_ID")
+val apiBaseUrl: Provider<String> = providers.gradleProperty("apiBaseUrl").orElse(localProperty("API_BASE_URL"))
+val postHogProjectToken: Provider<String> = providers.environmentVariable("POSTHOG_PROJECT_TOKEN")
+    .orElse(localProperty("POSTHOG_PROJECT_TOKEN"))
     .map { value ->
         value.trim().also { require(it.isEmpty() || it.matches(Regex("phc_[A-Za-z0-9_-]+"))) {
             "POSTHOG_PROJECT_TOKEN must be a PostHog project ingestion token"
@@ -286,9 +279,6 @@ android {
     buildFeatures {
         buildConfig = true
     }
-    if (providers.gradleProperty("pushTestApp").orNull == "true") {
-        buildTypes.getByName("debug") { applicationIdSuffix = ".pushdebug" }
-    }
 
     defaultConfig {
         applicationId = Config.APPLICATION_ID
@@ -297,8 +287,8 @@ android {
         targetSdk = Config.TARGET_SDK
         versionCode = appVersionCode.get()
         versionName = appVersionName.get()
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
-        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId.get()}\"")
+        buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.get()}\"")
         buildConfigField("boolean", "POSTHOG_ENABLE_DEV", providers.gradleProperty("posthogEnableDev").map { (it == "true").toString() }.getOrElse("false"))
         buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"${postHogProjectToken.get()}\"")
         // Shelf scanner models, downloaded on the first scan; files must match the size and SHA-256 pinned in ShelfScannerFiles.kt.
@@ -340,6 +330,10 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            // Distribution uses a stable signing key; local builds keep the usual debug key.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             // Normal backend/session, but no release OAuth flow in debug builds.
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
         }
@@ -347,6 +341,7 @@ android {
             initWith(getByName("debug"))
             applicationIdSuffix = ".sandbox"
             versionNameSuffix = "-sandbox"
+            signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "debug"
             buildConfigField("boolean", "APK_UPDATES_ENABLED", "false")
             buildConfigField("String", "API_BASE_URL", "\"https://sandbox.coffeepeek.invalid\"")
@@ -375,7 +370,7 @@ kotlin.sourceSets {
     val androidSandbox = create("androidSandbox") {
         dependsOn(getByName("androidMain"))
         dependencies {
-            implementation("io.ktor:ktor-client-mock:${libs.versions.ktor.get()}")
+            implementation(libs.ktor.client.mock)
             // Coffee-pack scan probe: U2-Net-p and MI-GAN run on ONNX Runtime; the models are pushed to the device, not bundled.
             implementation(libs.onnxruntime.android)
         }
@@ -518,8 +513,8 @@ androidComponents {
                 "com.coffeepeek.feature.contentreport.data.repository.ContentReportRepositoryFactoryKt",
                 "com.coffeepeek.feature.contentreport.impl.ContentReportApiImplKt",
                 "com.coffeepeek.admin.di.contentreport.FeatureContentReportRenderer",
-                "com.coffeepeek.feature.checkinhistory.api.ProfileActivityEntry",
-                "com.coffeepeek.feature.checkinhistory.impl.ProfileActivityApiImplKt",
+                "com.coffeepeek.feature.checkinhistory.api.ProfileHistoryEntry",
+                "com.coffeepeek.feature.checkinhistory.impl.ProfileHistoryApiImplKt",
                 "com.coffeepeek.admin.di.checkinhistory.FeatureProfileActivityRenderer",
                 "com.coffeepeek.core.designsystem.component.CoffeePeekActivityWeekKt",
                 "com.coffeepeek.feature.discovery.impl.CheckInShopPickerApiImplKt",
@@ -540,8 +535,7 @@ androidComponents {
                 "com.coffeepeek.feature.roaster.impl.RoasterEntryImplsKt",
                 "com.coffeepeek.feature.roaster.data.repository.RoasterRepositoryFactoryKt",
                 "com.coffeepeek.feature.favorites.data.repository.RemoteAccountFavorites",
-                "com.coffeepeek.admin.di.favorites.ServerFavoriteShopsRepository",
-                    "com.coffeepeek.admin.di.shop.ShopCheckInModuleKt",
+                "com.coffeepeek.admin.di.shop.ShopCheckInModuleKt",
                 "com.coffeepeek.admin.di.shop.FeatureShopCheckInFormRenderer",
                 "com.coffeepeek.admin.di.shop.FeatureShopDetailScreenRenderer",
                 "com.coffeepeek.admin.di.shop.FeatureShopCheckInListScreenRenderer",
@@ -555,14 +549,13 @@ androidComponents {
                 "com.coffeepeek.feature.shop.impl.ShopCheckInCreateApiImplKt",
                 "com.coffeepeek.admin.di.checkinhistory.CheckInHistoryModuleKt",
                 "com.coffeepeek.admin.di.checkinhistory.AppCheckInHistoryCalendar",
-                "com.coffeepeek.admin.di.checkinhistory.FeatureCheckInHistoryScreenRenderer",
-                "com.coffeepeek.admin.di.checkinhistory.FeatureCheckInHistoryScreenRenderer",
+                "com.coffeepeek.admin.di.checkinhistory.FeatureHomeCheckInDetailRenderer",
+                "com.coffeepeek.feature.profile.api.OwnProfileHistory",
                 "com.coffeepeek.admin.di.checkinhistory.CheckInHistorySession",
                 "com.coffeepeek.admin.di.checkinhistory.HistoryHomeBridge",
                 "com.coffeepeek.admin.di.checkinhistory.HistoryHomeEditorFactoryKt",
-                "com.coffeepeek.feature.checkinhistory.api.CheckInHistoryEntry",
                 "com.coffeepeek.feature.checkinhistory.data.repository.CheckInHistoryRepositoryFactoryKt",
-                "com.coffeepeek.feature.checkinhistory.impl.CheckInHistoryApiImplKt",
+                "com.coffeepeek.feature.checkinhistory.impl.HistoryCalendarProviderFactoryKt",
                 "com.coffeepeek.feature.checkinhistory.impl.ui.CombinedHistoryViewModel",
                 "com.coffeepeek.feature.homecheckin.data.repository.HomePreparationRepositoryFactoryKt",
                 "com.coffeepeek.admin.di.checkinhistory.HomeHistoryReaderAdapter",
@@ -584,13 +577,6 @@ androidComponents {
                 "com.coffeepeek.admin.di.homecheckin.GlobalCheckInFlow",
                 "com.coffeepeek.feature.homecheckin.api.CheckInCreatePickerEntry",
                 "com.coffeepeek.feature.homecheckin.impl.CheckInCreatePickerApiImplKt",
-                "com.coffeepeek.admin.di.homecheckin.HomeCheckInEditorKt",
-                "com.coffeepeek.admin.di.homecheckin.AppHomeCheckInRepository",
-                "com.coffeepeek.admin.di.homecheckin.AppHomeCheckInPhotoPicker",
-                "com.coffeepeek.admin.ui.screen.checkins.CheckInCreateFlowRenderer",
-                "com.coffeepeek.admin.di.homecheckin.HomeCheckInModuleKt",
-                "com.coffeepeek.admin.di.homecheckin.FeatureCheckInCreateFlowRenderer",
-                "com.coffeepeek.admin.di.homecheckin.GlobalCheckInFlow",
                 "com.coffeepeek.feature.checkinhistory.domain.repository.HomeHistoryReader",
             ))
         }

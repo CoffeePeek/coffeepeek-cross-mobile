@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekLikeButton
@@ -50,6 +49,9 @@ internal fun ShopRow(
     modifier: Modifier = Modifier,
     /** The roaster logos, the brew methods and the tag belong to the list card; the row of the discovery turns them off. */
     showCatalogDetails: Boolean = true,
+    statusKnown: Boolean = true,
+    supportingText: String? = null,
+    detailsOnPhoto: Boolean = false,
 ) {
     // The server's distance first, else measured from where the user is.
     val distance = (shop.distanceMeters ?: userLocation?.let { user -> shop.coordinates?.let { distanceMeters(user, it) } })?.let { stringResource(Res.string.discovery_distance_from_you, distanceLabel(it)) }
@@ -62,16 +64,15 @@ internal fun ShopRow(
         ratingCount = shop.checkInCount,
         isNew = shop.isNew,
         newLabel = stringResource(Res.string.discovery_shop_new),
-        statusLabel = stringResource(if (shop.isOpen) Res.string.discovery_shop_open else Res.string.discovery_shop_closed),
+        statusLabel = if (statusKnown) stringResource(if (shop.isOpen) Res.string.discovery_shop_open else Res.string.discovery_shop_closed) else null,
         isOpen = shop.isOpen,
         locationSummary = listOfNotNull(shop.address?.takeIf { it.isNotBlank() }, distance).joinToString(" • ").ifEmpty { null },
         priceLevel = shop.priceLevel?.level,
+        supportingText = supportingText,
+        detailsOnPhoto = detailsOnPhoto,
         tag = shop.tags.takeIf { showCatalogDetails }.orEmpty().firstOrNull { it !in shop.brewMethods },
         onClick = onOpen,
-        cover = {
-            if (shop.photoUrl != null) CoffeePeekBrandedImage(shop.photoUrl!!, Modifier.fillMaxSize(), shop.title)
-            else CoffeePeekImagePlaceholder(Modifier.fillMaxSize(), contentDescription = shop.title)
-        },
+        cover = { ShopCover(shop) },
         roasterLogoCount = if (showCatalogDetails) shop.roasterLogos.size else 0,
         roasterLogo = { index -> DiscoveryShopRoasterLogo(shop.title, shop.roasterLogos[index]) },
         brewMethods = shop.brewMethods.takeIf { showCatalogDetails && it.isNotEmpty() }?.let { methods ->
@@ -86,6 +87,13 @@ internal fun ShopRow(
 }
 
 @Composable
+private fun ShopCover(shop: ShopSummary) {
+    val url = shop.photoUrl
+    if (url != null) CoffeePeekBrandedImage(url, Modifier.fillMaxSize(), shop.title)
+    else CoffeePeekImagePlaceholder(Modifier.fillMaxSize(), contentDescription = shop.title)
+}
+
+@Composable
 private fun shopKindLabel(kind: ShopKind): String = stringResource(when (kind) {
     ShopKind.Specialty -> Res.string.discovery_shop_kind_specialty
     ShopKind.CoffeeBar -> Res.string.discovery_shop_kind_coffee_bar
@@ -96,7 +104,7 @@ private fun shopKindLabel(kind: ShopKind): String = stringResource(when (kind) {
 private fun ShopBrewMethods(methods: List<String>) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         methods.take(2).forEach { method ->
-            CoffeePeekShopInfoChip(method, Modifier.widthIn(max = 112.dp), icon = { DiscoveryBrewMethodIcon(method, 13.dp) })
+            CoffeePeekShopInfoChip(method, Modifier.widthIn(max = 112.dp), icon = { DiscoveryBrewMethodIcon(method, 14.dp) })
         }
         if (methods.size > 2) CoffeePeekShopInfoChip("+${methods.size - 2}")
     }
@@ -115,10 +123,15 @@ private fun ShopFavorite(selected: Boolean, enabled: Boolean, host: DiscoveryHos
 /** «350 м», «1,2 км»: the previous wording, tenths of a kilometer with a comma whatever the locale. */
 @Composable
 internal fun distanceLabel(meters: Double): String {
-    if (meters < 1000) return stringResource(Res.string.discovery_distance_meters, meters.roundToInt())
+    val value = distanceLabelValue(meters)
+    return stringResource(value.first, value.second)
+}
+
+internal fun distanceLabelValue(meters: Double): Pair<org.jetbrains.compose.resources.StringResource, Any> {
+    if (meters < 1000) return Res.string.discovery_distance_meters to meters.roundToInt()
     val tenths = (meters / 100).roundToInt()
     val text = if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10},${tenths % 10}"
-    return stringResource(Res.string.discovery_distance_km, text)
+    return Res.string.discovery_distance_km to text
 }
 
 /** One decimal with a dot in every locale, as in prod (the rating badge never shows a decimal comma). */

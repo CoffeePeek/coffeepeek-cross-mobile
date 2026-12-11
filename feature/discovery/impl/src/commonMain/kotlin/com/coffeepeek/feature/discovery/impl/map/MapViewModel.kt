@@ -5,7 +5,6 @@ import com.coffeepeek.core.presentation.MviViewModel
 import com.coffeepeek.feature.discovery.api.DiscoveryAnalytics
 import com.coffeepeek.feature.discovery.api.DiscoveryAccount
 import com.coffeepeek.feature.discovery.api.DiscoveryFavorites
-import com.coffeepeek.feature.discovery.api.DiscoveryCity
 import com.coffeepeek.feature.discovery.api.DiscoveryLocation
 import com.coffeepeek.feature.discovery.api.DiscoveryShopDetails
 import com.coffeepeek.feature.discovery.api.GeolocationOutcome
@@ -46,20 +45,18 @@ private const val PAUSE_AFTER_ZOOM_MS = 500L
 
 /**
  * Prefetches the viewport after 250 ms and loads its carousel after 500 ms of camera idle.
- * Keeps known city zones, suggests three search results and pauses reads during requested camera moves.
+ * Keeps known zones within the loaded area, suggests three search results and pauses reads during requested camera moves.
  * Drops late replies for an obsolete viewport, selection or query.
  */
 internal class MapViewModel(
     private val repository: DiscoveryRepository,
-    private val city: DiscoveryCity,
     private val location: DiscoveryLocation,
     private val shopDetails: DiscoveryShopDetails,
     private val analytics: DiscoveryAnalytics,
     private val account: DiscoveryAccount,
     favorites: DiscoveryFavorites,
+    private val requestLocationOnMapInteraction: Boolean = true,
 ) : MviViewModel<MapState, MapAction, MapEvent>(MapState()) {
-    private var cityReady = false
-    private var zonesCityId: String? = null
     private var selectionFromSearch = false
     private var selectionVersion = 0
     private var suppressBounds = false
@@ -71,6 +68,7 @@ internal class MapViewModel(
     private var queryJob: Job? = null
     private var detailsJob: Job? = null
     private var pauseJob: Job? = null
+    private var pauseGeneration = 0
     private var permissionRequestPending = false
     private var locateAfterPermission = false
     private var accountSeen = false
@@ -81,11 +79,9 @@ internal class MapViewModel(
     private var heatmapArea: MapBounds? = null
 
     init {
-        viewModelScope.launch { city.selected.collect(::onCity) }
-        viewModelScope.launch { location.current.collect { point -> if (point != null) changeUserLocation(point) } }
+        viewModelScope.launch { location.current.collect(::changeUserLocation) }
         viewModelScope.launch { account.accountKey.distinctUntilChanged().collect(::onAccount) }
         viewModelScope.launch { favorites.ids.distinctUntilChanged().collect(::onFavorites) }
-        loadCatalogs()
     }
 
     override suspend fun handleActionInternal(action: MapAction) {
@@ -97,9 +93,14 @@ internal class MapViewModel(
             is MapAction.SelectSuggestion -> selectSuggestion(action.shopId)
             MapAction.Interact -> requestLocationPermission()
             MapAction.RequestMyLocation -> requestLocationPermission(locate = true)
+            MapAction.RetryViewport -> currentState.pendingBounds?.let { bounds ->
+                onBoundsChanged(bounds, currentState.pendingZoom ?: currentState.activeZoom ?: return)
+            }
             MapAction.LocationGranted -> onLocationGranted()
             is MapAction.MyLocationFound -> onMyLocationFound(action.point)
             MapAction.LocationDenied -> onLocationDenied()
+            MapAction.LocationPermanentlyDenied -> { onLocationDenied(); updateState { copy(locationSettingsNeeded = true) } }
+            MapAction.DismissLocationSettings -> updateState { copy(locationSettingsNeeded = false) }
             MapAction.ZoomIn -> changeZoom(1f)
             MapAction.ZoomOut -> changeZoom(-1f)
             is MapAction.Focus -> focusOnShop(action.focus.let { MapMarker(it.shopId, it.title, it.coordinates) })
@@ -143,6 +144,7 @@ internal class MapViewModel(
     // ---- what comes from outside ----
 
     private fun requestLocationPermission(locate: Boolean = false) {
+        if (!locate && !requestLocationOnMapInteraction) return
         if (locate) locateAfterPermission = true
         if (permissionRequestPending || (!locate && currentState.locationPermissionRequest > 0)) return
         permissionRequestPending = true
@@ -151,6 +153,7 @@ internal class MapViewModel(
 
     private fun onLocationGranted() {
         permissionRequestPending = false
+        updateState { copy(locationSettingsNeeded = false) }
         location.refresh()
         if (locateAfterPermission) updateState { copy(myLocationRequest = myLocationRequest + 1) }
         else analytics.geolocation(PLACEMENT, userTriggered = true, outcome = GeolocationOutcome.Available)
@@ -158,30 +161,10 @@ internal class MapViewModel(
     }
 
     private fun onLocationDenied() {
+        if (location.current.value != null) location.refresh()
         permissionRequestPending = false
         locateAfterPermission = false
         analytics.geolocation(PLACEMENT, userTriggered = currentState.locationPermissionRequest > 0, outcome = GeolocationOutcome.Unavailable)
-    }
-
-    private fun onCity(cityId: String?) {
-        if (criteriaSupplied || !cityReady || cityId == null || cityId == currentState.cityId) return
-        syncCriteria(currentState.criteria.copy(filters = currentState.filters.copy(cityId = cityId)))
-    }
-
-    private fun loadCatalogs() {
-        viewModelScope.launch {
-            repository.catalogs().onSuccess { catalogs ->
-                if (!criteriaSupplied) {
-                    val cityId = city.resolve(catalogs.cities)
-                    if (!criteriaSupplied) updateState { copy(cityId = cityId, filters = filters.copy(cityId = cityId)) }
-                }
-            }
-            // A failed catalog still lets the map load: it shows every city then.
-            cityReady = true
-            val bounds = currentState.pendingBounds
-            val zoom = currentState.pendingZoom
-            if (bounds != null && zoom != null) onBoundsChanged(bounds, zoom)
-        }
     }
 
     // ---- the viewport ----
@@ -192,11 +175,31 @@ internal class MapViewModel(
     }
 
     private fun syncCriteria(criteria: DiscoveryCriteria) {
-        if (criteria == currentState.criteria) return
-        val selectionChanged = criteria.text != currentState.query || criteria.filters != currentState.filters ||
-            criteria.filters.nearbyOnly && criteria.origin != currentState.userLocation
-        updateState { copy(query = criteria.text, filters = criteria.filters, cityId = criteria.filters.cityId, userLocation = criteria.origin) }
-        if (selectionChanged) invalidateSelection()
+        val previous = currentState.criteria
+        if (criteria == previous) return
+        val viewport = criteria.forViewport().searchQuery()
+        val previousViewport = previous.forViewport().searchQuery()
+        updateState { copy(query = criteria.text, filters = criteria.filters, userLocation = criteria.origin) }
+        when {
+            viewport.copy(text = previousViewport.text) != previousViewport -> invalidateSelection()
+            viewport.text != previousViewport.text -> refreshForTextQuery()
+            criteria.searchQuery() != previous.searchQuery() -> loadSuggestions()
+        }
+    }
+
+    /** A text-only query change keeps the current markers: a blank flash per keystroke is worse
+     * than briefly stale pins; they are replaced when the response lands. */
+    private fun refreshForTextQuery() {
+        cancelViewportLoads()
+        queryJob?.cancel()
+        detailsJob?.cancel()
+        selectionVersion++
+        loadedArea = null
+        carouselArea = null
+        updateState { copy(zones = emptyList(), zoneGroups = emptyList(), carouselShops = emptyList(),
+            selectedShop = null, selectedZone = null, details = null, isLoadingDetails = false, isTruncated = false) }
+        loadSuggestions()
+        if (!suppressBounds) searchCurrentArea()
     }
 
     private fun onAccount(key: String?) {
@@ -220,7 +223,6 @@ internal class MapViewModel(
         selectionVersion++
         loadedArea = null
         carouselArea = null
-        zonesCityId = null
         updateState {
             copy(markers = emptyList(), clusters = emptyList(),
                 zones = emptyList(), zoneGroups = emptyList(), carouselShops = emptyList(),
@@ -252,14 +254,14 @@ internal class MapViewModel(
     }
 
     private fun loadBounds(bounds: MapBounds, zoom: Float) {
-        if (!cityReady || !canRequest(currentState.criteria)) return
+        if (!canRequest(currentState.criteria)) return
         boundsJob?.cancel()
         // The filters may have changed: until this request succeeds the old area is not trusted.
         loadedArea = null
         boundsJob = viewModelScope.launch {
             delay(BOUNDS_DEBOUNCE_MS)
-            updateState { copy(isLoading = true, activeBounds = bounds, activeZoom = zoom) }
-            requestBounds(bounds.expandedForPrefetch(), zoom, currentState.criteria)
+            updateState { copy(isLoading = true, viewportFailed = false, activeBounds = bounds, activeZoom = zoom) }
+            requestBounds(bounds.expandedForPrefetch(), zoom, currentState.criteria.forViewport())
         }
     }
 
@@ -269,27 +271,29 @@ internal class MapViewModel(
         val accountKey = account.currentAccountKey()
         val result = repository.mapContent(area, zoom, criteria)
         currentCoroutineContext().ensureActive()
-        if (account.currentAccountKey() != accountKey || criteria.searchQuery() != currentState.criteria.searchQuery()) return
+        if (account.currentAccountKey() != accountKey || !isCurrentViewportCriteria(criteria)) return
         result.onSuccess { content ->
             analytics.mapInteracted(MapInteraction.Loaded, resultCount = content.markers.size + content.clusters.sumOf { it.count } + content.zones.sumOf { it.shopCount }, durationMs = started.elapsedNow().inWholeMilliseconds)
             loadedArea = area
             loadedZoomLevel = zoom.toInt()
-            applyContent(content, criteria.filters.cityId)
+            applyContent(content, area)
         }.onFailure {
             analytics.mapInteracted(MapInteraction.LoadFailed, durationMs = started.elapsedNow().inWholeMilliseconds)
-            updateState { copy(isLoading = false) }
+            updateState { copy(isLoading = false, viewportFailed = true) }
         }
     }
 
-    private fun applyContent(content: MapContent, cityId: String?) {
+    private fun isCurrentViewportCriteria(criteria: DiscoveryCriteria): Boolean =
+        criteria.searchQuery() == currentState.criteria.forViewport().searchQuery()
+
+    private fun applyContent(content: MapContent, area: MapBounds) {
         val viewport = currentState.pendingBounds ?: currentState.activeBounds
         if (viewport != carouselArea) carouselArea = null
         updateState {
             val merged = (content.markers + listOfNotNull(selectedShop)).distinctBy { it.id }
             val visibleCards = if (viewport != null)
                 viewportMarkers(content.markers + carouselShops, viewport.expandedForCarousel(), carouselShops) else carouselShops
-            val known = if (zonesCityId == cityId) zones else emptyList()
-            zonesCityId = cityId
+            val known = zones.filter { area.contains(it.center) }
             val allZones = (content.zones + known).distinctBy { it.id }
             copy(
                 markers = merged, clusters = content.clusters, zones = allZones, zoneGroups = content.zones,
@@ -303,23 +307,22 @@ internal class MapViewModel(
 
     // ---- viewport carousel and distance origin ----
 
-    private fun changeUserLocation(point: Coordinates) {
-        if (criteriaSupplied || !point.isValid) return
+    private fun changeUserLocation(point: Coordinates?) {
+        if (criteriaSupplied || point?.isValid == false) return
         syncCriteria(currentState.criteria.copy(origin = point))
     }
 
     private fun loadCarousel(bounds: MapBounds) {
-        if (!cityReady) return
         carouselJob?.cancel()
         if (carouselArea == bounds) return
-        val criteria = currentState.criteria
+        val criteria = currentState.criteria.forViewport()
         if (!canRequest(criteria)) return
         val accountKey = account.currentAccountKey()
         carouselJob = viewModelScope.launch {
             delay(CAROUSEL_DEBOUNCE_MS)
             val result = repository.mapContent(bounds.expandedForCarousel(), CAROUSEL_ZOOM, criteria)
             currentCoroutineContext().ensureActive()
-            if (account.currentAccountKey() != accountKey || criteria.searchQuery() != currentState.criteria.searchQuery()) return@launch
+            if (account.currentAccountKey() != accountKey || !isCurrentViewportCriteria(criteria)) return@launch
             result.onSuccess { content ->
                 analytics.mapInteracted(MapInteraction.NearbyLoaded, resultCount = content.markers.size)
                 carouselArea = bounds
@@ -341,7 +344,9 @@ internal class MapViewModel(
     }
 
     private fun onMyLocationFound(point: Coordinates) {
+        if (!point.isValid) return
         analytics.geolocation(PLACEMENT, userTriggered = currentState.myLocationRequest > 0, outcome = GeolocationOutcome.Available)
+        location.updateFromMap(point)
         changeUserLocation(point)
         moveCamera(point, MY_LOCATION_ZOOM, PAUSE_AFTER_MOVE_MS)
     }
@@ -483,12 +488,12 @@ internal class MapViewModel(
     }
 
     private fun loadHeatmap(bounds: MapBounds? = currentState.pendingBounds ?: currentState.activeBounds) {
-        if (!currentState.showHeatmap || !cityReady || bounds == null || !canRequest(currentState.criteria)) return
+        if (!currentState.showHeatmap || bounds == null || !canRequest(currentState.criteria)) return
         if (heatmapArea?.contains(bounds) == true) return
         heatmapJob?.cancel()
         heatmapArea = null
         val area = bounds.expandedForPrefetch()
-        val criteria = currentState.criteria
+        val criteria = currentState.criteria.forViewport()
         heatmapJob = viewModelScope.launch {
             updateState { copy(isHeatmapLoading = true, heatmapFailed = false) }
             delay(BOUNDS_DEBOUNCE_MS)
@@ -501,7 +506,7 @@ internal class MapViewModel(
         val result = repository.checkInHeatmap(area, criteria)
         currentCoroutineContext().ensureActive()
         if (!currentState.showHeatmap || account.currentAccountKey() != accountKey ||
-            criteria.searchQuery() != currentState.criteria.searchQuery()) return
+            !isCurrentViewportCriteria(criteria)) return
         result.onSuccess { content ->
             heatmapArea = area
             analytics.mapInteracted(MapInteraction.HeatmapLoaded, resultCount = content.points.size)
@@ -531,13 +536,15 @@ internal class MapViewModel(
 
     private fun pauseBounds(durationMs: Long) {
         cancelViewportLoads(clearHeatmap = false)
+        val generation = ++pauseGeneration
         pauseJob?.cancel()
         pauseJob = viewModelScope.launch {
             suppressBounds = true
             try {
                 delay(durationMs)
             } finally {
-                suppressBounds = false
+                // A newer pause owns the flag now; the cancelled run must not release it.
+                if (generation == pauseGeneration) suppressBounds = false
             }
             // Camera moves during the pause were only recorded: load where the camera ended up.
             val bounds = currentState.pendingBounds ?: return@launch

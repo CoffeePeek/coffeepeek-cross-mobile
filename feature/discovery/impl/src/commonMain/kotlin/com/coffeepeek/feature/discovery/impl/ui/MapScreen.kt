@@ -1,29 +1,24 @@
 package com.coffeepeek.feature.discovery.impl.ui
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.component.CoffeePeekContentCard
 import com.coffeepeek.feature.discovery.impl.resources.Res
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_collapse
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_my_location
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_search_placeholder
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_truncated
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zones_hide
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zones_show
-import com.coffeepeek.feature.discovery.impl.resources.discovery_search_clear
+import com.coffeepeek.feature.discovery.impl.resources.discovery_map_load_failed
+import com.coffeepeek.feature.discovery.impl.resources.discovery_map_retry
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.coffeepeek.core.designsystem.component.CoffeePeekFilledButton as Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,13 +33,9 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.coffeepeek.core.designsystem.component.CoffeePeekSearchField
 import com.coffeepeek.core.designsystem.component.CoffeePeekMapPreviewOverlay
-import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
-import com.coffeepeek.core.designsystem.modifier.CoffeePeekGlassIconButton
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.discovery.api.DiscoveryExposure
 import com.coffeepeek.feature.discovery.api.DiscoveryHost
@@ -75,14 +66,16 @@ internal fun MapScreen(
     onToggleExpand: (() -> Unit)? = null,
     /** The canvas keeps this size while its container animates, so the map is not resized (and redrawn) on every frame. */
     canvasSize: DpSize? = null,
-    onOpenFilters: () -> Unit,
+    onOpenFilters: (() -> Unit)?,
     onSearchAction: (SearchAction) -> Unit,
+    showSearchField: Boolean = true,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     host.locationPermission(
         state.locationPermissionRequest,
         { viewModel.onAction(MapAction.LocationGranted) },
         { viewModel.onAction(MapAction.LocationDenied) },
+        { viewModel.onAction(MapAction.LocationPermanentlyDenied) },
     )
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -103,7 +96,8 @@ internal fun MapScreen(
         }
     }
     val mapModifier = if (isPreview) modifier else modifier.mapInteraction { viewModel.onAction(MapAction.Interact) }
-    MapContent(state, host, callbacks, bottomClearance, dismissInput, viewModel::onAction, mapModifier, isPreview, toggleExpand, canvasSize, onOpenFilters, onSearchAction)
+    MapContent(state, host, callbacks, bottomClearance, dismissInput, viewModel::onAction, mapModifier,
+        isPreview, toggleExpand, canvasSize, onOpenFilters, onSearchAction, showSearchField)
 }
 
 @Composable
@@ -134,8 +128,9 @@ internal fun MapContent(
     isPreview: Boolean = false,
     onToggleExpand: (() -> Unit)? = null,
     canvasSize: DpSize? = null,
-    onOpenFilters: () -> Unit,
+    onOpenFilters: (() -> Unit)?,
     onSearchAction: (SearchAction) -> Unit,
+    showSearchField: Boolean = true,
 ) {
     Box(host.exposure(modifier.fillMaxSize(), if (isPreview) DiscoveryExposure.MapPreview else DiscoveryExposure.MapFull)) {
         host.mapCanvas(
@@ -156,7 +151,16 @@ internal fun MapContent(
         }
         MapSearchControls(state, dismissInput, onAction, onToggleExpand, onOpenFilters,
             Modifier.align(Alignment.TopCenter).statusBarsPadding().fillMaxWidth()
-                .padding(vertical = CoffeePeekDimens.spacing3).zIndex(2f), onSearchAction)
+                .padding(vertical = CoffeePeekDimens.spacing3).zIndex(2f), onSearchAction, showSearchField)
+        if (state.viewportFailed && state.markers.isEmpty() && !state.locationSettingsNeeded) {
+            MapViewportError({ onAction(MapAction.RetryViewport) },
+                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 76.dp).zIndex(2f))
+        }
+        if (state.locationSettingsNeeded) {
+            DiscoveryLocationNotice(false, { onAction(MapAction.DismissLocationSettings) },
+                onOpenSettings = host.openLocationSettings,
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 76.dp).zIndex(2f))
+        }
         MapOverlayControls(state, host, bottomClearance, dismissInput, onAction)
     }
 }
@@ -166,6 +170,21 @@ internal fun MapContent(
 private fun MapContentPreview() = MapContentPreviewContent(false)
 
 @Preview @Composable private fun MapContentDarkPreview() = MapContentPreviewContent(true)
+
+@Composable
+private fun MapViewportError(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    CoffeePeekContentCard(modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(Res.string.discovery_map_load_failed), Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            TextButton(onClick = onRetry,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
+                Text(stringResource(Res.string.discovery_map_retry))
+            }
+        }
+    }
+}
 
 @Composable
 private fun MapContentPreviewContent(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {

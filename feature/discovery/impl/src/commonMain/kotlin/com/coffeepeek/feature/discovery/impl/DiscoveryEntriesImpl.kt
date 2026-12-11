@@ -12,6 +12,7 @@ import com.coffeepeek.feature.discovery.api.DiscoveryHost
 import com.coffeepeek.feature.discovery.api.DiscoveryLocation
 import com.coffeepeek.feature.discovery.api.DiscoveryRoasterSlots
 import com.coffeepeek.feature.discovery.api.DiscoveryShopDetails
+import com.coffeepeek.feature.discovery.api.EditorialCollectionsEntry
 import com.coffeepeek.feature.discovery.api.DiscoveryTabEntry
 import com.coffeepeek.feature.discovery.api.MapFocus
 import com.coffeepeek.feature.discovery.domain.repository.DiscoveryRepository
@@ -34,7 +35,23 @@ fun createDiscoveryTabEntry(
     analytics: DiscoveryAnalytics,
     host: DiscoveryHost,
     roasters: DiscoveryRoasterSlots,
-): DiscoveryTabEntry = object : DiscoveryTabEntry {
+    editorial: EditorialCollectionsEntry,
+): DiscoveryTabEntry {
+    return DiscoveryTabEntryImpl(repository, favorites, city, location, account, shopDetails, analytics, host, roasters, editorial)
+}
+
+private class DiscoveryTabEntryImpl(
+    private val repository: DiscoveryRepository,
+    private val favorites: DiscoveryFavorites,
+    private val city: DiscoveryCity,
+    private val location: DiscoveryLocation,
+    private val account: DiscoveryAccount,
+    private val shopDetails: DiscoveryShopDetails,
+    private val analytics: DiscoveryAnalytics,
+    private val host: DiscoveryHost,
+    private val roasters: DiscoveryRoasterSlots,
+    private val editorial: EditorialCollectionsEntry,
+) : DiscoveryTabEntry {
     @Composable
     override fun Content(
         onOpenShop: (String) -> Unit,
@@ -45,17 +62,18 @@ fun createDiscoveryTabEntry(
         bottomClearance: Dp,
         focus: MapFocus?,
         onFocusConsumed: () -> Unit,
-        checkInAction: @Composable () -> Unit,
         reselections: kotlinx.coroutines.flow.Flow<Unit>,
         onContinueCheckIn: (() -> Unit)?,
+        onOpenEditorialCollection: (String) -> Unit,
     ) {
         DiscoveryTab(
             viewModel(key = "discovery-search") { SearchViewModel(repository, favorites, city, location, account, analytics) },
-            viewModel(key = "discovery-map") { MapViewModel(repository, city, location, shopDetails, analytics, account, favorites) },
+            viewModel(key = "discovery-map") { MapViewModel(repository, location, shopDetails, analytics, account, favorites) },
             host, roasters, analytics,
-            TabCallbacks(onOpenShop, onSignIn, onAddShop, onMapExpandedChange, onFocusConsumed, checkInAction, reselections,
-                onContinueCheckIn),
-            bottomClearance, focus, modifier,
+            TabCallbacks(onOpenShop, onSignIn, onAddShop, onMapExpandedChange, onFocusConsumed, reselections,
+                onContinueCheckIn,
+                onOpenEditorialCollection = onOpenEditorialCollection),
+            bottomClearance, focus, modifier, editorial,
         )
     }
 }

@@ -3,6 +3,8 @@ package com.coffeepeek.feature.profile.impl.ui
 import androidx.lifecycle.viewModelScope
 import com.coffeepeek.core.presentation.MviViewModel
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
+import com.coffeepeek.feature.profile.api.ProfileCheckInLike
+import com.coffeepeek.feature.profile.api.ProfileCheckInLikes
 import com.coffeepeek.feature.profile.api.ProfileAuthorVisibility
 import com.coffeepeek.feature.profile.api.ProfileAuthorVisibilityState
 import com.coffeepeek.feature.profile.api.ProfileSnapshot
@@ -11,8 +13,10 @@ import com.coffeepeek.feature.profile.api.PublicCheckInsPort
 import com.coffeepeek.feature.profile.domain.PublicProfile
 import com.coffeepeek.feature.profile.domain.PublicProfileAuthenticationRequired
 import com.coffeepeek.feature.profile.domain.PublicProfileCheckIn
+import com.coffeepeek.feature.profile.domain.PublicProfileCheckInPage
 import com.coffeepeek.feature.profile.domain.PublicProfileConnection
 import com.coffeepeek.feature.profile.domain.PublicProfileConnectionKind
+import com.coffeepeek.feature.profile.domain.PublicProfileConnectionsPage
 import com.coffeepeek.feature.profile.domain.PublicProfileData
 import com.coffeepeek.feature.profile.domain.PublicProfileUnavailable
 import com.coffeepeek.feature.profile.domain.isOwnPublicProfile
@@ -22,11 +26,14 @@ import com.coffeepeek.feature.profile.impl.ui.model.PublicProfileAction
 import com.coffeepeek.feature.profile.impl.ui.model.PublicProfileEvent
 import com.coffeepeek.feature.profile.impl.ui.model.PublicProfileState
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Public profile of one author. Every response is tied to a (generation, account) pair: a refresh, a visibility change or an
@@ -37,18 +44,24 @@ internal class PublicProfileViewModel(
     private val data: PublicProfileData,
     private val checkIns: PublicCheckInsPort,
     private val accounts: ProfileAccountPort,
+    private val likes: ProfileCheckInLikes,
     private val visibility: ProfileAuthorVisibility = ProfileAuthorVisibility.None,
     private val snapshots: ProfileSnapshotStore = ProfileSnapshotStore.None,
+    private val includeCheckIns: Boolean = true,
 ) : MviViewModel<PublicProfileState, PublicProfileAction, PublicProfileEvent>(cachedState(slug, accounts, visibility, snapshots)) {
     private var initialized = false
+    private var hasResumed = false
+    private val likeJobs = mutableMapOf<String, Job>()
     private var profileJob: Job? = null
     private var checkInsJob: Job? = null
     private var followJob: Job? = null
     private var favoritesJob: Job? = null
     private var activityJob: Job? = null
     private var connectionsJob: Job? = null
+    private var followingCountJob: Job? = null
     private var ownProfileJob: Job? = null
     private var nextCursor: String? = cachedSnapshot(slug, accounts, visibility, snapshots)?.nextCheckInCursor
+    private val loadedCheckInCursors = mutableSetOf<String>()
     private var connectionsPage = 0
     private var generation = 0
     private var generationScope = accounts.cacheScope()
@@ -81,7 +94,7 @@ internal class PublicProfileViewModel(
         if (!sameAuthor) nextCursor = null
         return copy(isLoading = false, profile = retained, error = null, isOwnProfile = isOwn,
             isFollowing = !isOwn && received.isFollowing, checkIns = if (sameAuthor) checkIns else emptyList(),
-            hasMoreCheckIns = sameAuthor && hasMoreCheckIns)
+            hasMoreCheckIns = sameAuthor && hasMoreCheckIns, followingCount = followingCount.takeIf { sameAuthor })
     }
 
     private fun sameAuthor(first: PublicProfile, second: PublicProfile): Boolean =
@@ -98,6 +111,7 @@ internal class PublicProfileViewModel(
         when (action) {
             PublicProfileAction.Initialize -> if (!initialized) { initialized = true; start() }
             PublicProfileAction.Refresh -> refresh()
+            PublicProfileAction.RefreshFollowingCount -> refreshFollowingCount()
             PublicProfileAction.ToggleFollow -> toggleFollow()
             PublicProfileAction.RetryFavorites -> retryFavorites()
             is PublicProfileAction.ChangeActivityMonth -> changeActivityMonth(action.month)
@@ -105,26 +119,42 @@ internal class PublicProfileViewModel(
             is PublicProfileAction.OpenConnections -> openConnections(action.kind)
             PublicProfileAction.CloseConnections -> closeConnections()
             PublicProfileAction.RetryConnections -> loadConnections(reset = connectionsPage == 0)
-            PublicProfileAction.LoadMoreConnections -> {
-                val current = currentState
-                if (current.hasMoreConnections && current.connectionsError == null) loadConnections(reset = false)
-            }
-            PublicProfileAction.LoadMoreCheckIns -> {
-                val current = currentState
-                if (current.hasMoreCheckIns && current.checkInsError == null && !current.isLoadingCheckIns &&
-                    !current.isLoadingMoreCheckIns && !current.isLoading) loadCheckIns(reset = false)
-            }
-            PublicProfileAction.RetryCheckIns -> {
-                val current = currentState
-                if (current.profile != null && !current.isLoading && !current.isLoadingCheckIns && !current.isLoadingMoreCheckIns) loadCheckIns(reset = true)
-            }
+            PublicProfileAction.LoadMoreConnections -> moreConnections()
+            else -> handleCheckInAction(action)
         }
+    }
+
+    private suspend fun handleCheckInAction(action: PublicProfileAction) {
+        when (action) {
+            PublicProfileAction.Resume -> {
+                if (hasResumed) requestCheckIns(reset = true)
+                hasResumed = true
+            }
+            is PublicProfileAction.ToggleCheckInLike -> toggleCheckInLike(action.id)
+            PublicProfileAction.LoadMoreCheckIns -> requestCheckIns(reset = false)
+            PublicProfileAction.RetryCheckIns -> requestCheckIns(reset = true)
+            is PublicProfileAction.SelectCheckInDate -> updateState {
+                copy(checkInDate = action.date.takeUnless { it == checkInDate })
+            }
+            else -> Unit
+        }
+    }
+
+    private fun refreshFollowingCount() {
+        if (!currentState.isLoading) loadFollowingCount()
+    }
+
+    private fun moreConnections() {
+        val current = currentState
+        if (current.hasMoreConnections && current.connectionsError == null) loadConnections(reset = false)
     }
 
     private fun start() {
         viewModelScope.launch {
             visibility.observe().drop(1).collect {
-                updateState { PublicProfileState(activityMonth = activityMonth, isSignedIn = accounts.activeAccount() != null) }
+                // Stale-while-revalidate: a revision bump (e.g. blocking someone else) must not
+                // wipe the loaded profile; refresh() decides whether it stays reachable.
+                updateState { copy(isSignedIn = accounts.activeAccount() != null) }
                 refresh()
             }
         }
@@ -144,6 +174,8 @@ internal class PublicProfileViewModel(
     }
 
     private fun resetViewer(current: String?) {
+        likeJobs.values.toList().forEach(Job::cancel)
+        likeJobs.clear()
         account = current
         ownProfileAccount = null
         ownIdentityLoaded = false
@@ -229,6 +261,7 @@ internal class PublicProfileViewModel(
     private fun cancelRefreshJobs() {
         profileJob?.cancel(); checkInsJob?.cancel(); followJob?.cancel()
         favoritesJob?.cancel(); activityJob?.cancel(); connectionsJob?.cancel()
+        followingCountJob?.cancel()
     }
 
     private suspend fun loadProfile(requestGeneration: Int, requestAccount: String?) {
@@ -250,16 +283,35 @@ internal class PublicProfileViewModel(
         updateState { refreshedProfileState(profile, isOwnProfile(profile)) }
         if (profile.isBlockedByViewer || visibility.current().hides(profile.authorId, profile.slug)) {
             updateState { copy(profile = profile.copy(isBlockedByViewer = true, favorites = emptyList(), activity = null),
-                checkIns = emptyList(), connections = emptyList(), isFollowing = false, hasMoreCheckIns = false) }
+                checkIns = emptyList(), connections = emptyList(), isFollowing = false, hasMoreCheckIns = false, followingCount = null) }
             snapshots.clear()
             return
         }
         rememberSnapshot()
-        loadCheckIns(reset = true)
+        if (includeCheckIns) loadCheckIns(reset = true)
         retryFavorites()
         retryActivity()
+        loadFollowingCount()
         currentState.connectionKind?.let(::openConnections)
     }
+
+    private fun loadFollowingCount() {
+        val profile = currentState.profile?.takeUnless { it.isBlockedByViewer } ?: return
+        val requestGeneration = generation
+        val requestAccount = account
+        followingCountJob?.cancel()
+        followingCountJob = viewModelScope.launch {
+            val result = data.getConnections(profile.slug, PublicProfileConnectionKind.Following, 1, 1)
+            currentCoroutineContext().ensureActive()
+            if (!isCurrent(requestGeneration, requestAccount)) return@launch
+            result.onSuccess { updateState { withConnectionCount(PublicProfileConnectionKind.Following, it.totalCount) } }
+                .onFailure { if (it is CancellationException) throw it }
+        }
+    }
+
+    private fun PublicProfileState.withConnectionCount(kind: PublicProfileConnectionKind, count: Int): PublicProfileState =
+        if (kind == PublicProfileConnectionKind.Following) copy(followingCount = count.coerceAtLeast(0))
+        else copy(profile = profile?.let { it.copy(stats = it.stats.copy(followers = count.coerceAtLeast(0))) })
 
     private fun applyProfileFailure(error: Throwable) {
         val message = if (error is PublicProfileUnavailable) PublicProfileError.Unavailable else PublicProfileError.Load
@@ -400,33 +452,111 @@ internal class PublicProfileViewModel(
             val failureMessage = if (result.isFailure) PublicProfileError.Connections else null
             currentCoroutineContext().ensureActive()
             if (!isCurrent(requestGeneration, requestAccount) || listGeneration != connectionsGeneration) return@launch
-            result.onSuccess { loaded ->
-                connectionsPage = loaded.page
-                updateState { copy(connections = (if (reset) loaded.items else connections + loaded.items).distinctBy(PublicProfileConnection::slug),
-                    isLoadingConnections = false, isLoadingMoreConnections = false,
-                    hasMoreConnections = loaded.items.isNotEmpty() && loaded.page < 10_000 && loaded.page.toLong() * loaded.pageSize < loaded.totalCount) }
-            }.onFailure { updateState { copy(isLoadingConnections = false, isLoadingMoreConnections = false, connectionsError = failureMessage) } }
+            result.onSuccess { applyConnectionsPage(it, reset, kind) }
+                .onFailure { updateState { copy(isLoadingConnections = false, isLoadingMoreConnections = false, connectionsError = failureMessage) } }
+        }
+    }
+
+    private fun applyConnectionsPage(loaded: PublicProfileConnectionsPage, reset: Boolean, kind: PublicProfileConnectionKind) {
+        if (kind == PublicProfileConnectionKind.Following) followingCountJob?.cancel()
+        connectionsPage = loaded.page
+        updateState {
+            copy(connections = (if (reset) loaded.items else connections + loaded.items).distinctBy(PublicProfileConnection::slug),
+                isLoadingConnections = false, isLoadingMoreConnections = false,
+                hasMoreConnections = loaded.items.isNotEmpty() && loaded.page < 10_000 &&
+                    loaded.page.toLong() * loaded.pageSize < loaded.totalCount).withConnectionCount(kind, loaded.totalCount)
+        }
+    }
+
+    private fun requestCheckIns(reset: Boolean) {
+        if (!includeCheckIns) return
+        val state = currentState
+        if (state.isLoading || state.isLoadingCheckIns || state.isLoadingMoreCheckIns) return
+        if (!reset && (!state.hasMoreCheckIns || state.checkInsError != null)) return
+        loadCheckIns(reset)
+    }
+
+    private suspend fun toggleCheckInLike(id: String) {
+        val row = currentState.checkIns.firstOrNull { it.id == id } ?: return
+        if (currentState.profile?.isBlockedByViewer != false || currentState.isLoading || id in likeJobs) return
+        val owner = account
+        if (owner == null) {
+            sendEvent(PublicProfileEvent.RequireLogin)
+            return
+        }
+        val requestGeneration = generation
+        if (!isCurrent(requestGeneration, owner)) return
+        submitCheckInLike(row, requestGeneration, owner)
+    }
+
+    private suspend fun submitCheckInLike(row: PublicProfileCheckIn, requestGeneration: Int, owner: String) {
+        val id = row.id
+        val job = currentCoroutineContext()[Job] ?: return
+        beginLike(id, job)
+        try {
+            val result = withTimeoutOrNull(15_000) { likes.setHelpful(id, !row.isHelpfulByCurrentUser) }
+                ?: Result.failure(IllegalStateException("Check-in reaction request timed out"))
+            result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            currentCoroutineContext().ensureActive()
+            if (isCurrent(requestGeneration, owner)) applyLikeResult(id, result)
+        } finally {
+            if (likeJobs[id] === job) {
+                likeJobs.remove(id)
+                updateState { copy(pendingLikeIds = pendingLikeIds - id) }
+            }
+        }
+    }
+
+    private fun beginLike(id: String, job: Job) {
+        likeJobs[id] = job
+        checkInsJob?.cancel()
+        updateState { copy(pendingLikeIds = pendingLikeIds + id, likeErrorIds = likeErrorIds - id,
+            isLoadingCheckIns = false, isLoadingMoreCheckIns = false) }
+    }
+
+    private suspend fun applyLikeResult(id: String, result: Result<ProfileCheckInLike>) {
+        result.onSuccess { vote ->
+            updateState { copy(checkIns = checkIns.map { row ->
+                if (row.id == id) row.copy(helpfulCount = vote.helpfulCount,
+                    isHelpfulByCurrentUser = vote.isHelpful) else row
+            }) }
+            rememberSnapshot()
+        }.onFailure { error ->
+            updateState { copy(likeErrorIds = likeErrorIds + id) }
+            if (error is PublicProfileAuthenticationRequired) sendEvent(PublicProfileEvent.RequireLogin)
         }
     }
 
     private fun loadCheckIns(reset: Boolean) {
+        if (!includeCheckIns) return
         val profile = currentState.profile?.takeUnless { it.isBlockedByViewer } ?: return
         val cursor = if (reset) null else nextCursor
         val requestGeneration = generation
         val requestAccount = account
         updateState { copy(isLoadingCheckIns = reset, isLoadingMoreCheckIns = !reset, checkInsError = null) }
         checkInsJob = viewModelScope.launch {
-            val result = checkIns.page(profile.slug, cursor)
-            val failureMessage = if (result.isFailure) PublicProfileError.CheckIns else null
+            likeJobs.values.toList().joinAll()
+            val result = withTimeoutOrNull(15_000) { checkIns.page(profile.slug, cursor) }
+            result?.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             currentCoroutineContext().ensureActive()
             if (!isCurrent(requestGeneration, requestAccount)) return@launch
-            result.onSuccess { page ->
-                nextCursor = page.nextCursor
-                updateState { copy(checkIns = (if (reset) page.items else this.checkIns + page.items).distinctBy(PublicProfileCheckIn::id),
-                    hasMoreCheckIns = page.nextCursor != null, isLoadingCheckIns = false, isLoadingMoreCheckIns = false, checkInsError = null) }
-                rememberSnapshot()
-            }.onFailure { updateState { copy(isLoadingCheckIns = false, isLoadingMoreCheckIns = false, checkInsError = failureMessage) } }
+            val page = result?.getOrNull()
+            if (page == null) updateState { copy(isLoadingCheckIns = false, isLoadingMoreCheckIns = false, checkInsError = PublicProfileError.CheckIns) }
+            else applyCheckInPage(page, reset, cursor)
         }
+    }
+
+    private fun applyCheckInPage(page: PublicProfileCheckInPage, reset: Boolean, cursor: String?) {
+        if (reset) loadedCheckInCursors.clear()
+        if (cursor != null) loadedCheckInCursors.add(cursor)
+        nextCursor = page.nextCursor?.takeIf { it.isNotBlank() && it !in loadedCheckInCursors }
+        updateState {
+            copy(checkIns = (if (reset) page.items else checkIns + page.items).distinctBy(PublicProfileCheckIn::id),
+                hasMoreCheckIns = nextCursor != null, isLoadingCheckIns = false,
+                isLoadingMoreCheckIns = false, checkInsError = null,
+                likeErrorIds = if (reset) emptySet() else likeErrorIds)
+        }
+        rememberSnapshot()
     }
 }
 

@@ -1,5 +1,6 @@
 package com.coffeepeek.core.designsystem.component
 
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -25,13 +27,19 @@ fun CoffeePeekOutlinedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(28.dp),
-    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
     elevation: ButtonElevation? = null,
     border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = CoffeePeekDimens.buttonContentPadding,
     interactionSource: MutableInteractionSource? = null,
+    useGlass: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
+    if (!useGlass) {
+        androidx.compose.material3.OutlinedButton(onClick, modifier, enabled, shape, colors, elevation,
+            border, contentPadding, interactionSource, content)
+        return
+    }
     CoffeePeekGlassButtonSurface(onClick, modifier, enabled, colors, contentPadding,
         interactionSource, CoffeePeekButtonStyle.Outlined, shape, border, content)
 }
@@ -41,6 +49,8 @@ private fun CoffeePeekOutlinedButtonPreview(dark: Boolean) = CoffeePeekTheme(dar
     Column {
         CoffeePeekOutlinedButton({}) { Text("Continue") }
         CoffeePeekOutlinedButton({}, enabled = false) { Text("Continue") }
+        CoffeePeekOutlinedButton({}, useGlass = false) { Text("Continue") }
+        CoffeePeekOutlinedButton({}, enabled = false, useGlass = false) { Text("Continue") }
         val colors = ButtonDefaults.outlinedButtonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,

@@ -13,21 +13,33 @@ class OwnProfileShelf(
     val onOpened: () -> Unit,
 )
 
+/** The localized month and independent navigation actions for the public profile calendar. */
+typealias ProfileCalendarHeaderContent = @Composable (month: String, previous: (() -> Unit)?, next: (() -> Unit)?) -> Unit
+
+/** Profile arranges these slots; the history feature owns their shared state and scrolling. */
+class OwnProfileHistory(
+    val calendar: @Composable () -> Unit,
+    val list: @Composable (header: @Composable () -> Unit) -> Unit,
+    val selectionRevision: Int,
+)
+
+/** A pending section intent is consumed after selection; it is not saved profile state. */
+class OwnProfileSectionRequest(
+    val requested: @Composable () -> Boolean,
+    val onConsumed: () -> Unit,
+)
+
 /** App-rendered pieces that only the owner's own profile shows. */
 class OwnProfileSlots(
     val shared: ProfileSlots,
     /** Owns loading/retry states and omits [header] with its content when successfully loaded empty. */
     val favoritesPreview: @Composable (onOpenShop: (String) -> Unit, onOpenRoaster: (String) -> Unit, header: @Composable () -> Unit) -> Unit,
-    /**
-     * The owner's personal activity calendar (private and home check-ins) with the check-ins of the selected day under it. Opening a shop or the check-in
-     * history is asked through the callbacks, so the sheet that hosts the calendar can close first.
-     */
-    val activityCalendar: @Composable (onOpenShop: (String) -> Unit, onOpenCheckIns: () -> Unit) -> Unit,
-    /** Current personal week, opening personal check-in history on tap. */
-    val activityPreview: @Composable (onClick: () -> Unit) -> Unit,
+    /** One account-bound history uses the already loaded owner identity across profile tabs. */
+    val history: @Composable (author: ProfileAuthor, content: @Composable (OwnProfileHistory) -> Unit) -> Unit,
     /** Mascot error content with a retry action. */
     val loadError: @Composable (onRetry: () -> Unit) -> Unit,
     val shelf: OwnProfileShelf? = null,
+    val collectionsRequest: OwnProfileSectionRequest? = null,
 )
 
 /** The Profile tab. Caller owns the tab, navigation, sign-in and the floating bar clearance. *
@@ -36,6 +48,9 @@ class OwnProfileSlots(
  */
 interface OwnProfileEntry {
     @Composable
+    fun GuestContent(bottomClearance: Dp, accountPrompt: @Composable () -> Unit)
+
+    @Composable
     fun Content(
         onEditProfile: () -> Unit,
         onOpenShop: (slug: String) -> Unit,
@@ -43,7 +58,6 @@ interface OwnProfileEntry {
         onLogin: () -> Unit,
         onOpenUser: (slug: String, nickname: String, avatarUrl: String?) -> Unit,
         onOpenFavorites: () -> Unit,
-        onOpenCheckIns: () -> Unit,
         onOpenContributions: (ProfileContribution) -> Unit,
         onOpenBlockedAuthors: () -> Unit,
         modifier: Modifier,

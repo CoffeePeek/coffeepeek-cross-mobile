@@ -2,7 +2,7 @@
 
 package com.coffeepeek.core.designsystem.component
 
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -11,19 +11,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.viewinterop.UIKitInteropProperties
-import androidx.compose.ui.viewinterop.UIKitView
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import dev.chrisbanes.haze.HazeState
 import platform.UIKit.UIAction
-import platform.UIKit.UIBackgroundConfiguration
-import platform.UIKit.UIBlurEffect
-import platform.UIKit.UIBlurEffectStyle
 import platform.UIKit.UIButton
-import platform.UIKit.UIButtonConfiguration
 import platform.UIKit.UIButtonConfigurationCornerStyleCapsule
 import platform.UIKit.UIColor
-import platform.UIKit.UIDevice
 import platform.UIKit.UIImage
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIView
@@ -40,18 +33,17 @@ actual fun CoffeePeekGlassButton(
     val loadingLabel = if (isLoading) requireNotNull(loadingDescription) else null
     val colors = MaterialTheme.colorScheme
     val loaderParent = remember { mutableStateOf<UIView?>(null) }
-    UIKitView(
+    CoffeePeekNativeGlassView(
         factory = {
-            UIButton.buttonWithConfiguration(glassButtonConfiguration(), UIAction.actionWithHandler {
+            UIButton.buttonWithConfiguration(coffeePeekGlassButtonConfiguration(), UIAction.actionWithHandler {
                 if (currentEnabled.value) currentOnClick.value()
             })
         },
-        modifier = modifier.height(CoffeePeekDimens.buttonHeight),
-        properties = UIKitInteropProperties(isNativeAccessibilityEnabled = true, placedAsOverlay = true),
+        modifier = modifier.sizeIn(minWidth = CoffeePeekDimens.minimumTouchTarget, minHeight = CoffeePeekDimens.buttonHeight),
         update = { button ->
             button.overrideUserInterfaceStyle = coffeePeekUserInterfaceStyle(colors.background)
             button.backgroundColor = UIColor.clearColor
-            button.configuration = glassButtonConfiguration().apply {
+            button.configuration = coffeePeekGlassButtonConfiguration().apply {
                 title = text
                 image = if (isLoading) coffeePeekLoaderPlaceholderImage() else when (leadingIcon) {
                     CoffeePeekGlassButtonIcon.Check -> UIImage.systemImageNamed("checkmark")
@@ -62,6 +54,8 @@ actual fun CoffeePeekGlassButton(
                 cornerStyle = UIButtonConfigurationCornerStyleCapsule
                 baseForegroundColor = colors.onSurface.toUIColor()
             }
+            button.titleLabel?.adjustsFontForContentSizeCategory = true
+            button.titleLabel?.numberOfLines = 0
             button.accessibilityLabel = text
             button.accessibilityValue = loadingLabel
             button.enabled = currentEnabled.value
@@ -69,23 +63,6 @@ actual fun CoffeePeekGlassButton(
         },
     )
     CoffeePeekNativeLoader(loaderParent.value, colors.onSurface)
-}
-
-internal val coffeePeekLiquidGlassAvailable: Boolean
-    get() = (UIDevice.currentDevice.systemVersion.substringBefore('.').toIntOrNull() ?: 0) >= 26
-
-internal fun glassButtonConfiguration(prominent: Boolean = false): UIButtonConfiguration {
-    if (coffeePeekLiquidGlassAvailable) {
-        return if (prominent) UIButtonConfiguration.prominentGlassButtonConfiguration()
-        else UIButtonConfiguration.glassButtonConfiguration()
-    }
-    if (prominent) return UIButtonConfiguration.filledButtonConfiguration()
-    return UIButtonConfiguration.plainButtonConfiguration().apply {
-        background = UIBackgroundConfiguration.clearConfiguration().apply {
-            backgroundColor = UIColor.clearColor
-            visualEffect = UIBlurEffect.effectWithStyle(UIBlurEffectStyle.UIBlurEffectStyleRegular)
-        }
-    }
 }
 
 internal fun coffeePeekUserInterfaceStyle(background: Color): UIUserInterfaceStyle =

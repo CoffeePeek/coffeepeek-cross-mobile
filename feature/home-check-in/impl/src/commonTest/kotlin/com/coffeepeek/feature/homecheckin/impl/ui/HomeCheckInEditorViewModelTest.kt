@@ -62,6 +62,7 @@ class HomeCheckInEditorViewModelTest {
         var methodsCalls = 0
         var methodsGate: CompletableDeferred<Unit>? = null
         var methodsResult = Result.success(listOf(HomeCheckInBrewMethod("hario-v60", "Hario V60")))
+        var drinksResult = Result.success(listOf(HomeCheckInDrinkOption("cappuccino", "Капучино", "Cappuccino")))
         val queries = mutableListOf<String>()
         var search: suspend (String) -> Result<List<HomeCheckInBeanOption>> = {
             Result.success(listOf(HomeCheckInBeanOption("bean", "Эфиопия", "Обжарщик")))
@@ -76,6 +77,7 @@ class HomeCheckInEditorViewModelTest {
             queries += query
             return search(query)
         }
+        override suspend fun drinkOptions() = drinksResult
         var bags = Result.success(listOf(HomeCheckInShelfBag("bag-1", "Кения с полки", "Sibaristica")))
         override suspend fun shelfBags(): Result<List<HomeCheckInShelfBag>> = bags
     }
@@ -112,6 +114,9 @@ class HomeCheckInEditorViewModelTest {
         rebound.onAction(HomeCheckInEditorAction.Save); runCurrent()
         assertEquals(1, repo.creates.size)
         repo.saveGate!!.complete(Unit); runCurrent()
+        assertNotNull(rebound.state.value.savedEntry)
+        assertFalse(rebound.state.value.isClosed)
+        rebound.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
         assertEquals(HomeCheckInEditorEvent.Saved("home", false), rebound.events.first().event)
         assertTrue(rebound.state.value.isClosed)
     }
@@ -219,6 +224,8 @@ class HomeCheckInEditorViewModelTest {
         assertNull(sent.brewMethodCode)
         assertNull(sent.coffeeProductSlug)
         assertTrue(sent.photos.isEmpty())
+        assertNotNull(vm.state.value.savedEntry)
+        vm.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
         assertTrue(vm.state.value.isClosed)
         assertEquals(HomeCheckInEditorEvent.Saved("home", false), vm.events.first().event)
     }
@@ -292,17 +299,35 @@ class HomeCheckInEditorViewModelTest {
         assertTrue(repo.creates.isEmpty())
     }
 
-    @Test fun textLimitsCommaDoseAndEmptyCustomDrinkMatchTheCurrentForm() = runTest(dispatcher) {
+    @Test fun textLimitsCommaDoseAndDrinkSelectionMatchTheCurrentForm() = runTest(dispatcher) {
         val vm = model(); runCurrent()
         vm.act(HomeCheckInEditorAction.DoseChanged("18,25"), HomeCheckInEditorAction.NoteChanged("n".repeat(1001)),
-            HomeCheckInEditorAction.DrinkNameChanged("d".repeat(101))); runCurrent()
+            HomeCheckInEditorAction.DrinkSelected("cappuccino")); runCurrent()
         assertEquals("18.25", vm.state.value.draft.doseGrams)
         assertEquals(1000, vm.state.value.draft.text!!.length)
-        assertEquals(100, vm.state.value.draft.customDrinkName!!.length)
-        assertEquals("other", vm.state.value.draft.drinkSlug)
-        vm.act(HomeCheckInEditorAction.DrinkNameChanged(" "), HomeCheckInEditorAction.NoteChanged(""), HomeCheckInEditorAction.DoseChanged("")); runCurrent()
+        assertNull(vm.state.value.draft.customDrinkName)
+        assertEquals("cappuccino", vm.state.value.draft.drinkSlug)
+        vm.act(HomeCheckInEditorAction.DrinkSelected("other"), HomeCheckInEditorAction.DrinkSelected("unlisted")); runCurrent()
+        assertEquals("cappuccino", vm.state.value.draft.drinkSlug)
+        vm.act(HomeCheckInEditorAction.DrinkSelected(null), HomeCheckInEditorAction.NoteChanged(""), HomeCheckInEditorAction.DoseChanged("")); runCurrent()
         assertNull(vm.state.value.draft.customDrinkName); assertNull(vm.state.value.draft.drinkSlug)
         assertNull(vm.state.value.draft.text); assertNull(vm.state.value.draft.doseGrams)
+    }
+
+    @Test fun drinksCanRetryAndSendCatalogSlugWithoutCustomName() = runTest(dispatcher) {
+        val repo = Repository()
+        val catalog = Catalog().apply { drinksResult = Result.failure(IllegalStateException("Unavailable")) }
+        val vm = model(repo, catalog); runCurrent()
+        assertTrue(vm.state.value.drinksFailed)
+        val drink = HomeCheckInDrinkOption("espresso", "Эспрессо", "Espresso")
+        catalog.drinksResult = Result.success(listOf(drink, HomeCheckInDrinkOption("other", "Другое", "Other"), drink))
+        vm.onAction(HomeCheckInEditorAction.RetryDrinks); runCurrent()
+        assertEquals(listOf(drink), vm.state.value.drinks)
+        assertFalse(vm.state.value.drinksFailed)
+        vm.onAction(HomeCheckInEditorAction.DrinkSelected(drink.slug)); runCurrent()
+        vm.onAction(HomeCheckInEditorAction.Save); runCurrent()
+        assertEquals(drink.slug, repo.creates.single().drinkSlug)
+        assertNull(repo.creates.single().customDrinkName)
     }
 
     @Test fun localValidationCollectsAllErrorsAndOnlyChangedFieldsAreRevalidated() = runTest(dispatcher) {
@@ -311,6 +336,10 @@ class HomeCheckInEditorViewModelTest {
             HomeCheckInEditorAction.MethodChanged("INVALID"), HomeCheckInEditorAction.Save); runCurrent()
         assertEquals(setOf(HomePreparationField.Dose, HomePreparationField.Duration, HomePreparationField.Method), vm.state.value.fieldErrors.keys)
         assertTrue(repo.creates.isEmpty())
+        val firstAttempt = vm.state.value.saveAttempt
+        vm.onAction(HomeCheckInEditorAction.Save); runCurrent()
+        assertEquals(firstAttempt + 1, vm.state.value.saveAttempt)
+        assertFalse(vm.state.value.isSaving)
         vm.onAction(HomeCheckInEditorAction.DoseChanged("18.001")); runCurrent()
         assertEquals(HomePreparationIssue.DosePrecision, vm.state.value.fieldErrors[HomePreparationField.Dose])
         vm.act(HomeCheckInEditorAction.DoseChanged("18"), HomeCheckInEditorAction.NoteChanged("Note")); runCurrent()
@@ -408,6 +437,7 @@ class HomeCheckInEditorViewModelTest {
         assertEquals(1, catalog.methodsCalls)
         vm.onAction(HomeCheckInEditorAction.Save); runCurrent()
         gate.complete(Unit); runCurrent()
+        vm.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
         assertTrue(vm.state.value.isClosed)
         assertTrue(vm.state.value.methods.isEmpty())
     }
@@ -423,6 +453,8 @@ class HomeCheckInEditorViewModelTest {
         assertEquals(1, repo.creates.size)
         assertFalse(vm.state.value.isBeanPickerOpen)
         repo.saveGate!!.complete(Unit); runCurrent()
+        assertNotNull(vm.state.value.savedEntry)
+        vm.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
         assertEquals(HomeCheckInEditorEvent.Saved("home", false), vm.events.first().event)
     }
 
@@ -458,6 +490,8 @@ class HomeCheckInEditorViewModelTest {
             val repo = Repository().apply { saveResult = Result.success(entry().copy(visibility = visibility, moderation = HomePreparationModeration.Pending)) }
             val vm = model(repo); runCurrent()
             vm.act(HomeCheckInEditorAction.VisibilityChanged(HomePreparationVisibility.Public), HomeCheckInEditorAction.Save); runCurrent()
+            assertEquals(visibility, vm.state.value.savedEntry?.visibility)
+            vm.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
             val event = vm.events.first()
             assertEquals(HomeCheckInEditorEvent.Saved("home", visibility != HomePreparationVisibility.Public), event.event)
             assertTrue(vm.canDeliver(event))
@@ -522,6 +556,7 @@ class HomeCheckInEditorViewModelTest {
         val photos = repo.creates.single().photos
         assertEquals(listOf("third", "first"), photos.map { it.fileName })
         photos.forEach { assertContentEquals(it.fileName.encodeToByteArray(), it.bytes) }
+        vm.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
         assertTrue(vm.state.value.isClosed)
     }
 
@@ -552,6 +587,7 @@ class HomeCheckInEditorViewModelTest {
         assertEquals(listOf("second"), repo.creates.single().photos.map { it.fileName })
         assertContentEquals("second".encodeToByteArray(), repo.creates.single().photos.single().bytes)
         assertEquals("Keep note", repo.creates.single().text)
+        vm.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
         assertTrue(vm.state.value.isClosed)
     }
 
@@ -609,6 +645,7 @@ class HomeCheckInEditorViewModelTest {
             assertEquals(issue, vm.state.value.saveIssue)
             repo.saveResult = Result.success(entry().copy(visibility = HomePreparationVisibility.Public))
             vm.onAction(HomeCheckInEditorAction.Save); runCurrent()
+            vm.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
             assertEquals(HomeCheckInEditorEvent.Saved("home", false), vm.events.first().event)
         }
     }
@@ -617,6 +654,7 @@ class HomeCheckInEditorViewModelTest {
         var allowed = true
         val vm = model(access = { allowed }); runCurrent()
         vm.onAction(HomeCheckInEditorAction.Save); runCurrent()
+        vm.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
         val saved = vm.events.first()
         assertTrue(vm.canDeliver(saved)); assertFalse(vm.canDeliver(saved.copy(sessionGeneration = 8)))
         assertFalse(vm.canDeliver(saved.copy(revision = saved.revision - 1)))
@@ -739,6 +777,8 @@ class HomeCheckInEditorViewModelTest {
         val vm = model(repo, analytics = HomeCheckInEditorAnalytics { error("Unavailable metrics SDK") }); runCurrent()
         assertTrue(vm.state.value.isReady)
         vm.act(HomeCheckInEditorAction.NoteChanged("Private"), HomeCheckInEditorAction.Save); runCurrent()
+        assertNotNull(vm.state.value.savedEntry)
+        vm.onAction(HomeCheckInEditorAction.FinishSaved); runCurrent()
         assertTrue(vm.state.value.isClosed)
         assertNull(vm.state.value.saveIssue)
         assertEquals(HomeCheckInEditorEvent.Saved("home", false), vm.events.first().event)

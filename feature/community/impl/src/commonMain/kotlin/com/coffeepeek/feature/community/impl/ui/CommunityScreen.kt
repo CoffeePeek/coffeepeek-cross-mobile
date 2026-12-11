@@ -5,16 +5,10 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.community.impl.resources.Res
 import com.coffeepeek.feature.community.impl.resources.community_mascot_error
 import com.coffeepeek.feature.community.impl.resources.community_edit_saved
-import com.coffeepeek.feature.community.impl.resources.community_edit_sent_for_review
-import com.coffeepeek.feature.community.impl.resources.community_empty
 import com.coffeepeek.feature.community.impl.resources.community_error_body
 import com.coffeepeek.feature.community.impl.resources.community_error_title
 import com.coffeepeek.feature.community.impl.resources.community_loading
-import com.coffeepeek.feature.community.impl.resources.community_refresh
 import com.coffeepeek.feature.community.impl.resources.community_report_sent
-import com.coffeepeek.feature.community.impl.resources.community_restart
-import com.coffeepeek.feature.community.impl.resources.community_retry
-import com.coffeepeek.feature.community.impl.resources.community_title
 import com.coffeepeek.feature.community.impl.resources.community_visibility_failed
 import com.coffeepeek.feature.community.impl.resources.community_vote_failed
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.coffeepeek.core.designsystem.component.CoffeePeekFilledButton as Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -52,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -77,14 +71,7 @@ import com.coffeepeek.feature.community.impl.timeline.CommunityViewModel
 import com.coffeepeek.feature.community.impl.timeline.MessageKind
 
 /** What the screen asks the caller to do; navigation and the creation flow are not decided here. */
-internal class CommunityCallbacks(
-    val onSignIn: () -> Unit,
-    val onOpenAuthor: (slug: String, name: String, avatarUrl: String?) -> Unit,
-    val onOpenShop: (slug: String) -> Unit,
-    val onEditHome: (id: String) -> Unit,
-    val onOpenPost: (id: String) -> Unit,
-    val onOpenCoffee: (slug: String) -> Unit,
-)
+internal typealias CommunityCallbacks = com.coffeepeek.feature.community.api.CommunityNavigation
 
 @Composable
 internal fun CommunityScreen(
@@ -123,16 +110,16 @@ internal fun messageTexts() = MessageTexts(
     visibility = stringResource(Res.string.community_visibility_failed),
     reported = stringResource(Res.string.community_report_sent),
     saved = stringResource(Res.string.community_edit_saved),
-    review = stringResource(Res.string.community_edit_sent_for_review),
+    delete = stringResource(Res.string.community_delete_failed),
 )
 
-internal class MessageTexts(val vote: String, val visibility: String, val reported: String, val saved: String, val review: String) {
+internal class MessageTexts(val vote: String, val visibility: String, val reported: String, val saved: String, val delete: String) {
     fun text(message: ActionMessage): String = when (message.kind) {
         MessageKind.VoteFailed -> message.serverMessage ?: vote
         MessageKind.VisibilityFailed -> message.serverMessage ?: visibility
         MessageKind.ReportSent -> reported
         MessageKind.EditSaved -> saved
-        MessageKind.EditSentForReview -> review
+        MessageKind.DeleteFailed -> message.serverMessage ?: delete
     }
 }
 
@@ -149,13 +136,16 @@ internal fun CommunityContent(
     val leaders = host.leaders
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()
         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-        CommunitySections(leadersSelected, onSelectLeaders, leaders != null, headerAction)
-        Box(Modifier.weight(1f)) {
-            if (leadersSelected && leaders != null) savedContent.SaveableStateProvider("leaders") {
-                leaders.invoke(refreshKey, bottomClearance, Modifier.fillMaxSize())
-            } else savedContent.SaveableStateProvider("feed") {
+        if (leadersSelected && leaders != null) savedContent.SaveableStateProvider("leaders") {
+            CommunitySections(true, onSelectLeaders, true, headerAction)
+            leaders.invoke(refreshKey, bottomClearance, Modifier.weight(1f).fillMaxSize())
+        } else savedContent.SaveableStateProvider("feed") {
+            val listState = rememberLazyListState()
+            // The feed header is pinned: it must stay put while the list scrolls.
+            CommunitySections(false, onSelectLeaders, leaders != null, headerAction)
+            Box(Modifier.weight(1f)) {
                 CommunityFeedContent(state, onAction, host, blockActions, callbacks, snackbar,
-                    bottomClearance, { refreshKey++ }, floatingAction)
+                    bottomClearance, listState, { refreshKey++ }, floatingAction)
             }
         }
     }

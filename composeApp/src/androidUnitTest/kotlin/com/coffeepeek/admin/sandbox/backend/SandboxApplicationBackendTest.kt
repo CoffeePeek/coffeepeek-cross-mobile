@@ -31,8 +31,6 @@ import com.coffeepeek.feature.profile.domain.PublicProfileConnectionKind
 import com.coffeepeek.feature.shop.data.repository.createShopCheckInVoteRepository
 import com.coffeepeek.feature.shop.data.repository.createShopDetailsRepository
 import com.coffeepeek.feature.shop.domain.model.*
-import com.coffeepeek.core.session.Session
-import com.coffeepeek.core.session.SessionStore
 import com.coffeepeek.feature.authorblocking.api.AuthorReference
 import com.coffeepeek.admin.di.authorblocking.SessionAuthorBlockingAccount
 import com.coffeepeek.feature.authorblocking.impl.createAuthorBlockingFeature
@@ -44,8 +42,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -64,12 +60,31 @@ class SandboxApplicationBackendTest {
 
     @get:Rule val temporary = TemporaryFolder()
 
+    @Test fun pendingHomeAppearsOnlyInOwnersPersonalFeedAndCanBeReadById() = runTest { fixture { _, clients ->
+        val client = clients.client
+        val base = SandboxBackend.BASE_URL
+        val created = json(client.post(base + "/api/v1/check-ins/home") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"preparedAt":"2026-11-14T09:00:00Z","preparedOn":"2026-11-14","visibility":"Public","photos":[]}""")
+        })
+        val id = created.getValue("id").jsonPrimitive.content
+        val guest = json(client.get(base + "/api/v1/feed?includeOwnPending=true"))
+        val owner = json(client.get(base + "/api/v1/feed?includeOwnPending=true") {
+            header(SandboxSavedCollectionsBackend.OWNER, SandboxSavedCollectionsBackend.LOCAL_ACCOUNT)
+        })
+        assertTrue(guest.getValue("items").jsonArray.none { it.jsonObject["checkIn"]?.jsonObject?.get("id") == JsonPrimitive(id) })
+        val item = owner.getValue("items").jsonArray.single { it.jsonObject["checkIn"]?.jsonObject?.get("id") == JsonPrimitive(id) }.jsonObject
+        assertEquals(JsonNull, item["publishedAtUtc"]); assertNotNull(item["feedPositionAtUtc"])
+        val post = createCommunityRepository(client, base).postById(id).getOrThrow()
+        assertTrue(post.isHome); assertEquals(com.coffeepeek.feature.community.domain.model.PostModeration.Pending, post.moderation)
+    } }
+
     @Test fun migratedOwnProfileReadsAndEditsShareOneCacheInTheLocalBackend() = runTest { fixture { _, client ->
         val data = com.coffeepeek.feature.profile.data.repository.createProfileAccountData(client.client, client.uploadClient, LocalSandboxSession(), backgroundScope)
         assertEquals("Sandbox", data.accounts.loadOwnProfile(false).getOrThrow().userName)
-        data.edit.updateUsername("Local Tester").getOrThrow()
+        data.edit.updateUsername("Local_Tester").getOrThrow()
         data.edit.updateAbout("Local biography").getOrThrow()
-        assertEquals("Local Tester", data.accounts.cachedOwnProfile()?.userName)
+        assertEquals("Local_Tester", data.accounts.cachedOwnProfile()?.userName)
         assertEquals("Local biography", data.accounts.loadOwnProfile(false).getOrThrow().about)
         assertEquals("sandbox", data.accounts.cachedOwnProfile()?.address?.slug)
         assertNull(data.deletion.existingRequest().getOrThrow())
@@ -174,6 +189,25 @@ class SandboxApplicationBackendTest {
         assertTrue(roasters.getRoaster("missing").isFailure)
         backend.reset(false)
         assertTrue(roasters.getRoaster("sandbox-roaster").isFailure)
+    } }
+
+    @Test fun sandboxRoasterCoffeeShelfPagesByVersionThroughTheActualRepository() = runTest { fixture { _, client ->
+        val store = object : com.coffeepeek.feature.roaster.data.repository.RoasterCatalogStore {
+            override suspend fun read(): String? = null
+            override suspend fun write(value: String) = Unit
+        }
+        val roasters = com.coffeepeek.feature.roaster.data.repository.createRoasterRepository(client.client, SandboxBackend.BASE_URL, store) { 0L }
+        val first = assertNotNull(roasters.getRoaster("sandbox-roaster").getOrThrow().coffeeShelf)
+        assertEquals(listOf(32, 9, 3, 9), listOf(first.totalAvailableCount, first.items.size, first.previewItems.size, first.nextOffset))
+        val second = roasters.getRoasterCoffeeShelfPage("sandbox-roaster", 9, 18, first.shelfVersion).getOrThrow()
+        assertEquals(listOf(18, 27), listOf(second.items.size, second.nextOffset)); assertTrue(second.hasMore)
+        val last = roasters.getRoasterCoffeeShelfPage("sandbox-roaster", 27, 18, first.shelfVersion).getOrThrow()
+        assertEquals(listOf(5, 32), listOf(last.items.size, last.nextOffset)); assertFalse(last.hasMore)
+        assertIs<com.coffeepeek.feature.roaster.domain.repository.RoasterCoffeeShelfChangedException>(
+            roasters.getRoasterCoffeeShelfPage("sandbox-roaster", 9, 18, "stale").exceptionOrNull())
+        val light = assertNotNull(roasters.getRoaster("sandbox-light").getOrThrow().coffeeShelf)
+        assertEquals(4, light.items.size); assertFalse(light.hasMore)
+        assertTrue(roasters.getRoaster("sandbox-decaf").getOrThrow().coffeeShelf?.items?.isEmpty() == true)
     } }
 
     @Test fun redesignedProfileReadsRequiredStatsActivityFavoritesAndUnwrappedConnections() = runTest { fixture { _, client ->

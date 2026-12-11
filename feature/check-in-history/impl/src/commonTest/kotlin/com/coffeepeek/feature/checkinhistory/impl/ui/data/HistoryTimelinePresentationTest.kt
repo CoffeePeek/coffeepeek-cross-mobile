@@ -51,6 +51,21 @@ class HistoryTimelinePresentationTest {
         }
     }
 
+    @Test fun bagUsesItsOwnThumbnailAndNeverAUserPhoto() {
+        val entry = home().copy(shelfBagCard = HomeHistoryPhoto("bag", "bag-original", "bag-thumb"))
+        assertEquals("bag-thumb", entry.timelineBagPhoto())
+        assertEquals(listOf("original"), entry.timelinePhotos().originals)
+        assertNull(entry.copy(shelfBagCard = null).timelineBagPhoto())
+    }
+
+    @Test fun bagWithoutReadyThumbnailUsesOriginalAndEmptySourcesStayHidden() {
+        listOf(null, "", " ").forEach { thumbnail ->
+            val entry = home().copy(shelfBagCard = HomeHistoryPhoto("bag", "bag-original", thumbnail))
+            assertEquals("bag-original", entry.timelineBagPhoto())
+        }
+        assertNull(home().copy(shelfBagCard = HomeHistoryPhoto("bag", " ", "")).timelineBagPhoto())
+    }
+
     private fun shop() = PersonalCheckIn("visit", HistoryAddress("shop", "/shops/shop"), "Shop",
         HistoryAddress("author", "/users/author"), "name", "note", "created", "visited",
         HistoryRating(3, 4, 5), listOf("original"), HistoryDrink("drink", null, "Фильтр", "Filter"),

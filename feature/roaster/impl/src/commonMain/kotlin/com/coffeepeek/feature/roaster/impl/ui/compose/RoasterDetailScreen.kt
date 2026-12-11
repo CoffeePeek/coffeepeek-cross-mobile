@@ -1,7 +1,11 @@
 package com.coffeepeek.feature.roaster.impl.ui.compose
 
+
 import com.coffeepeek.feature.roaster.impl.ui.compose.model.RoasterImage
 import com.coffeepeek.feature.roaster.impl.ui.compose.model.RoasterPhotoViewer
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import com.coffeepeek.core.designsystem.theme.reducedMotionDuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -37,12 +40,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.roaster.api.RoasterExposure
 import com.coffeepeek.feature.roaster.api.RoasterScreenAnalytics
 import com.coffeepeek.feature.roaster.domain.model.RoasterAddress
+import com.coffeepeek.feature.roaster.domain.model.RoasterCoffeeShelf
+import com.coffeepeek.feature.roaster.domain.model.RoasterShelfBag
+import com.coffeepeek.feature.roaster.domain.model.RoasterShelfBagImage
 import com.coffeepeek.feature.roaster.domain.model.RoasterContact
 import com.coffeepeek.feature.roaster.domain.model.RoasterDetails
 import com.coffeepeek.feature.roaster.domain.model.RoasterLocation
@@ -61,6 +68,7 @@ import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterDetailErr
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterDetailHero
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterSection
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterShopCard
+import com.coffeepeek.feature.roaster.impl.ui.compose.component.roasterCoffeeShelfSection
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.text
 import com.coffeepeek.feature.roaster.impl.ui.data.instagramDisplayText
 import com.coffeepeek.feature.roaster.impl.ui.data.prettyExternalLink
@@ -99,7 +107,7 @@ internal fun RoasterDetailScreenContent(
     onFavoriteFeedback: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    screen.TrackDetail(loaded = state.details != null)
+    screen.TrackDetail(loaded = state.details != null, canonicalPath = state.details?.address?.canonicalPath)
     val snackbar = remember { SnackbarHostState() }
     val message = state.message?.text()
     LaunchedEffect(message) {
@@ -110,16 +118,25 @@ internal fun RoasterDetailScreenContent(
     // Zero insets: the hero runs edge-to-edge like the previous screen and pads its own controls.
     Scaffold(modifier, snackbarHost = { SnackbarHost(snackbar, Modifier.navigationBarsPadding()) },
         containerColor = MaterialTheme.colorScheme.background, contentWindowInsets = WindowInsets(0)) {
-        when {
-            state.isLoading && details == null -> Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
-                CoffeePeekLoader(stringResource(Res.string.roaster_loading))
-            }
-            state.loadFailed && details == null -> RoasterDetailError({ onAction(RoasterDetailAction.Retry) },
-                { onAction(RoasterDetailAction.Back) }, Modifier.safeDrawingPadding())
-            details != null -> androidx.compose.runtime.CompositionLocalProvider(
-                com.coffeepeek.feature.roaster.impl.ui.compose.component.LocalRoasterBusinessIdentity provides
-                    com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterBusinessIdentity(details.id, details.address.slug, details.address.canonicalPath)) {
-                RoasterDetailContent(details, state.isFavorite, onAction, image, screen, onFavoriteFeedback)
+        val currentDetails = details
+        Crossfade(targetState = when {
+            state.isLoading && currentDetails == null -> "loading"
+            state.loadFailed && currentDetails == null -> "error"
+            else -> "content"
+        }, animationSpec = tween(reducedMotionDuration(220)), label = "roaster-status") { status ->
+            when (status) {
+                ("loading") -> Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
+                    CoffeePeekLoader(stringResource(Res.string.roaster_loading))
+                }
+                ("error") -> RoasterDetailError({ onAction(RoasterDetailAction.Retry) },
+                    { onAction(RoasterDetailAction.Back) }, Modifier.safeDrawingPadding())
+                else -> currentDetails?.let { current ->
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.coffeepeek.feature.roaster.impl.ui.compose.component.LocalRoasterBusinessIdentity provides
+                            com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterBusinessIdentity(current.id, current.address.slug, current.address.canonicalPath)) {
+                        RoasterDetailContent(current, state, onAction, image, screen, onFavoriteFeedback)
+                    }
+                }
             }
         }
     }
@@ -128,7 +145,7 @@ internal fun RoasterDetailScreenContent(
 @Composable
 private fun RoasterDetailContent(
     details: RoasterDetails,
-    isFavorite: Boolean,
+    state: RoasterDetailState,
     onAction: (RoasterDetailAction) -> Unit,
     image: RoasterImage,
     screen: RoasterScreenAnalytics,
@@ -137,7 +154,7 @@ private fun RoasterDetailContent(
 ) {
     LazyColumn(modifier.fillMaxSize().navigationBarsPadding(), contentPadding = PaddingValues(bottom = CoffeePeekDimens.spacing6)) {
         item {
-            RoasterDetailHero(details.name, details.photos, isFavorite,
+            RoasterDetailHero(details.name, details.photos, state.isFavorite,
                 onToggleFavorite = { onFavoriteFeedback(); onAction(RoasterDetailAction.ToggleFavorite) },
                 onBack = { onAction(RoasterDetailAction.Back) },
                 onPhotoClick = { onAction(RoasterDetailAction.OpenPhoto(it)) }, image = image,
@@ -155,7 +172,7 @@ private fun RoasterDetailContent(
                 details.location?.let { location ->
                     RoasterSection(stringResource(Res.string.roaster_address_title)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-                            Icon(CoffeePeekIcons.Location, null, tint = MaterialTheme.colorScheme.primary)
+                            CoffeePeekIcon(CoffeePeekIcons.Location, null, tint = MaterialTheme.colorScheme.primary)
                             Text(location.address, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
@@ -163,7 +180,7 @@ private fun RoasterDetailContent(
                 val instagram = details.contact?.instagramLink
                 val website = details.contact?.siteLink
                 if (!instagram.isNullOrBlank() || !website.isNullOrBlank()) RoasterSection(stringResource(Res.string.roaster_links_title)) {
-                    Column(screen.exposure(Modifier.fillMaxWidth(), RoasterExposure.Contacts), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Column(screen.exposure(Modifier.fillMaxWidth(), RoasterExposure.Contacts), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         if (!instagram.isNullOrBlank()) RoasterContactPill(CoffeePeekIcons.Instagram, instagramDisplayText(instagram)) {
                             onAction(RoasterDetailAction.OpenInstagram)
                         }
@@ -173,6 +190,10 @@ private fun RoasterDetailContent(
                     }
                 }
             }
+        }
+        details.coffeeShelf?.let { shelf ->
+            roasterCoffeeShelfSection(shelf, state.isLoadingMoreCoffees, state.loadMoreCoffeesFailed,
+                { onAction(RoasterDetailAction.OpenCoffee(it)) }, { onAction(RoasterDetailAction.LoadMoreCoffees) }, image)
         }
         item {
             Text(stringResource(Res.string.roaster_shops_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
@@ -192,7 +213,11 @@ private fun previewDetails(shops: List<RoasterShop> = emptyList()) = RoasterDeta
     id = "sandbox", address = RoasterAddress("sandbox", "/roasters/sandbox", 1, false), name = "Sandbox Roaster",
     about = "Локальный обжарщик для тестирования", location = RoasterLocation("Минск, Тестовая улица, 1", null, null),
     contact = RoasterContact("@sandbox.roaster", "sandbox.example/roaster"),
-    photos = listOf(RoasterPhoto("1", "https://x/1", 1), RoasterPhoto("2", "https://x/2", 2)), shops = shops)
+    photos = listOf(RoasterPhoto("1", "https://x/1", 1), RoasterPhoto("2", "https://x/2", 2)), shops = shops,
+    coffeeShelf = RoasterCoffeeShelf(2, false, "preview", listOf(previewBag("ethiopia", 250), previewBag("kenya", null)), emptyList(), 2))
+
+private fun previewBag(slug: String, grams: Int?) =
+    RoasterShelfBag(slug, slug, "Sandbox $slug", null, RoasterShelfBagImage.Card(null), 32.5, "BYN", grams)
 
 private val previewShops = listOf(RoasterShop("cafe", "Sandbox Cafe", null, RoasterAddress("cafe", "/coffee-shops/cafe", 1, false)))
 

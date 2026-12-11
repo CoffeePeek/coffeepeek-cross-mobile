@@ -1,5 +1,7 @@
 <resources>
     <string name="profile_title">Профіль</string>
+    <string name="profile_open_coffee">Адкрыць каву ў каталогу</string>
+    <string name="profile_shelf_bag">Пачка з паліцы</string>
     <string name="profile_loading">Загрузка</string>
     <string name="profile_back">Назад</string>
     <string name="profile_close">Закрыць</string>
@@ -15,6 +17,9 @@
     <string name="profile_following">Вы падпісаны</string>
     <string name="profile_follow_description">Падпісацца на @%1$s</string>
     <string name="profile_unfollow_description">Адпісацца ад @%1$s</string>
+    <string name="profile_unfollow">Адпісацца</string>
+    <string name="profile_unfollow_confirm_title">Адпісацца ад @%1$s?</string>
+    <string name="profile_unfollow_confirm_message">Вы зможаце падпісацца зноў у любы час.</string>
     <string name="profile_stat_check_ins">Чэкіны</string>
     <string name="profile_stat_shops">Кавярні</string>
     <string name="profile_stat_roasters">Абсмажчыкі</string>
@@ -25,10 +30,14 @@
     <string name="profile_section_shelf">Паліца</string>
     <string name="profile_shelf_address_required">Каб паказаць тут паліцу, наладзьце адрас профілю</string>
     <string name="profile_section_activity">Актыўнасць</string>
-    <string name="profile_section_all">Усе</string>
     <string name="profile_section_all_description">Усе: %1$s</string>
     <string name="profile_check_ins_failed">Не ўдалося загрузіць чэкіны</string>
     <string name="profile_check_ins_empty">Пакуль няма чэкінаў</string>
+    <string name="profile_check_ins_open_history">Асабістая гісторыя чэкінаў</string>
+    <string name="profile_calendar_expanded">Каляндар разгорнуты</string>
+    <string name="profile_calendar_collapsed">Каляндар згорнуты</string>
+    <string name="profile_check_in_shelf_bag">Пачак кавы</string>
+    <string name="profile_check_in_open_coffee">Адкрыць каву</string>
     <string name="profile_activity_failed">Не ўдалося загрузіць актыўнасць</string>
     <string name="profile_blocked_title">Аўтар заблакіраваны</string>
     <string name="profile_blocked_message">Публікацыі аўтара «%1$s» схаваныя. Вы можаце зняць блакіроўку ў любы момант.</string>
@@ -91,8 +100,8 @@
     <string name="profile_edit_username_label">Імя карыстальніка</string>
     <string name="profile_edit_username_placeholder">Ваша імя</string>
     <string name="profile_edit_username_empty">Імя не можа быць пустым</string>
-    <string name="profile_edit_username_short">Мінімум 2 сімвалы</string>
-    <string name="profile_edit_username_long">Максімум 64 сімвалы</string>
+    <string name="profile_edit_username_short">Мінімум 3 сімвалы</string>
+    <string name="profile_edit_username_long">Максімум 30 сімвалаў</string>
     <string name="profile_edit_about_label">Пра сябе</string>
     <string name="profile_edit_about_placeholder">Раскажыце крыху пра сябе…</string>
     <string name="profile_edit_about_long">Максімум 600 сімвалаў</string>
@@ -132,7 +141,6 @@
     <string name="profile_deletion_wait_hint">Пасля пацвярджэння вы аўтаматычна выйдзеце з праграмы.</string>
     <string name="profile_deletion_resend">Адправіць ліст яшчэ раз</string>
     <string name="profile_deletion_resend_wait">Паўторная адпраўка пакуль недаступная</string>
-    <string name="profile_check_in_likes">Лайкі: %1$d</string>
     <string name="profile_check_in_rating">Кава: %1$d, сэрвіс: %2$d, атмасфера: %3$d. Сярэдняя адзнака: %4$s з 5</string>
     <string name="profile_check_in_photo">Фатаграфія %1$d з %2$d</string>
     <string name="profile_check_in_actions">Дзеянні з чэкінам</string>
@@ -157,7 +165,7 @@
     <string name="profile_brew_turkish">Cezve (Turkish Coffee)</string>
     <string name="profile_week_loading">Загрузка актыўнасці…</string>
     <string name="profile_week_error">Не ўдалося загрузіць актыўнасць</string>
-    <string name="profile_week_open">Адкрыць чэкіны</string>
+    <string name="profile_week_open">Разгарнуць каляндар</string>
     <string name="profile_week_day">%1$s: %2$s</string>
     <plurals name="profile_week_count">
         <item quantity="one">%1$d чэкін</item>
@@ -181,4 +189,15 @@
     </plurals>
     <string name="profile_edit_display_preferences">Паказваць у профілі</string>
     <string name="profile_edit_display_shelf">Кававая паліца</string>
+    <string name="profile_edit_camera">Зрабіць фота</string>
+    <string name="profile_edit_gallery">Выбраць з галерэі</string>
+    <string name="profile_connections_followers_one">%1$d падпісчык</string>
+    <string name="profile_connections_followers_few">%1$d падпісчыкі</string>
+    <string name="profile_connections_followers_many">%1$d падпісчыкаў</string>
+    <string name="profile_connections_following_one">%1$d падпіска</string>
+    <string name="profile_connections_following_few">%1$d падпіскі</string>
+    <string name="profile_connections_following_many">%1$d падпісак</string>
+    <string name="profile_check_in_like">Паставіць упадабанне. Упадабанняў: %1$d</string>
+    <string name="profile_check_in_unlike">Прыбраць упадабанне. Упадабанняў: %1$d</string>
+    <string name="profile_check_in_like_failed">Не атрымалася абнавіць упадабанне</string>
 </resources>

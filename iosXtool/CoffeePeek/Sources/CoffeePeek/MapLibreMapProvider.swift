@@ -1,12 +1,14 @@
 import ComposeApp
 import Foundation
-import CoreText
 import MapLibre
 import UIKit
 
+private let mapSelectionGold = UIColor(hex: "#FACC15")
+
 /// Native rendering only: shared Kotlin owns map content, selection and navigation.
 /// This file is used by both the Xcode and xtool application targets.
-final class MapLibreMapProvider: NSObject, IosNativeMapProvider, MLNMapViewDelegate, UIGestureRecognizerDelegate {
+@MainActor
+final class MapLibreMapProvider: NSObject, @MainActor IosNativeMapProvider, @MainActor MLNMapViewDelegate, UIGestureRecognizerDelegate {
     private static let lightStyle = URL(string: "https://tiles.openfreemap.org/styles/positron")!
     private static let darkStyle = URL(string: "https://tiles.openfreemap.org/styles/dark")!
     private static let zoneSource = "cp-zones"
@@ -15,9 +17,14 @@ final class MapLibreMapProvider: NSObject, IosNativeMapProvider, MLNMapViewDeleg
     private static let zoneLine = "cp-zones-line"
     private static let zoneLabels = "cp-zone-labels"
     private let images = NSCache<NSString, UIImage>()
-    private var clusterFont: UIFont?
+    private var coffeeShopIcon: UIImage?
 
-    func createMapView() -> UIView {
+    func createMapView(coffeeShopIconUri: String) -> UIView {
+        if coffeeShopIcon == nil {
+            let url = URL(string: coffeeShopIconUri)
+            let path = url?.isFileURL == true ? url?.path ?? coffeeShopIconUri : coffeeShopIconUri
+            coffeeShopIcon = UIImage(contentsOfFile: path)
+        }
         let map = CoffeeMapView(frame: .zero, styleURL: Self.lightStyle)
         map.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         map.automaticallyAdjustsContentInset = false
@@ -61,7 +68,7 @@ final class MapLibreMapProvider: NSObject, IosNativeMapProvider, MLNMapViewDeleg
             syncZones(map, style: style, state: state)
         }
         if previous == nil {
-            DispatchQueue.main.async { [weak map] in map?.reportBounds() }
+            map.requestBoundsReport()
         }
     }
 
@@ -378,34 +385,22 @@ final class MapLibreMapProvider: NSObject, IosNativeMapProvider, MLNMapViewDeleg
     }
 
     private func drawPinIcon(type: String, rect: CGRect, dark: Bool) {
-        let name = type == "specialty" ? "map_coffeepeek_bean" : (type == "cafe" ? "map_fork_knife" : "map_cup_fill")
+        let side = rect.width * 0.44
+        guard let icon = CoffeePeekMapArtwork.shop(type: type, side: side, coffeeShopIcon: coffeeShopIcon) else { return }
         let tint = UIColor(hex: dark ? "#FFFFFF" : "#2D241F")
-        bundleImage(named: name)?.withTintColor(tint, renderingMode: .alwaysOriginal)
-            .draw(in: rect.insetBy(dx: rect.width * 0.20, dy: rect.height * 0.20))
+        let scale = min(1, side / max(icon.size.width, icon.size.height))
+        let width = icon.size.width * scale
+        let height = icon.size.height * scale
+        icon.withTintColor(tint, renderingMode: .alwaysOriginal).draw(in:
+            CGRect(x: rect.midX - width / 2, y: rect.midY - height / 2, width: width, height: height))
     }
 
     private func drawPinRing(_ cg: CGContext, rect: CGRect, selected: Bool, dark: Bool) {
-        let border = dark ? "#3D2F28" : "#E7E5E4"
-        UIColor(hex: selected ? "#D4A84B" : border).setStroke()
+        let border = UIColor(hex: dark ? "#3D2F28" : "#E7E5E4")
+        (selected ? mapSelectionGold : border).setStroke()
         cg.setLineWidth(selected ? 2 : 1.1)
         let inset: CGFloat = selected ? -2.5 : 0.55
         cg.strokeEllipse(in: rect.insetBy(dx: inset, dy: inset))
-    }
-
-    private func bundleImage(named name: String) -> UIImage? {
-        let key = "asset-\(name)" as NSString
-        if let cached = images.object(forKey: key) { return cached }
-        let file = name + ".png"
-        let root = Bundle.main.resourcePath
-        let candidates = [
-            Bundle.main.path(forResource: name, ofType: "png"),
-            root.map { "\($0)/compose-resources/composeResources/coffeepeek.composeapp.generated.resources/drawable/\(file)" },
-            root.map { "\($0)/composeResources/coffeepeek.composeapp.generated.resources/drawable/\(file)" },
-            root.map { "\($0)/Frameworks/ComposeApp.framework/composeResources/coffeepeek.composeapp.generated.resources/drawable/\(file)" },
-        ].compactMap { $0 }
-        let image = candidates.lazy.compactMap(UIImage.init(contentsOfFile:)).first
-        if let image { images.setObject(image, forKey: key) }
-        return image
     }
 
     private func clusterImage(count: Int, dark: Bool) -> UIImage {
@@ -424,26 +419,9 @@ final class MapLibreMapProvider: NSObject, IosNativeMapProvider, MLNMapViewDeleg
         return image
     }
 
-    private func clusterTypeface() -> UIFont {
-        if let clusterFont { return clusterFont }
-        let root = Bundle.main.bundlePath
-        let directories = [root + "/compose-resources", root, root + "/Frameworks/ComposeApp.framework"]
-        let paths = directories.map { $0 + "/composeResources/coffeepeek.composeapp.generated.resources/font/manrope_extrabold.ttf" }
-        var loaded: UIFont?
-        if let path = paths.first(where: { FileManager.default.fileExists(atPath: $0) }),
-           let provider = CGDataProvider(url: URL(fileURLWithPath: path) as CFURL), let font = CGFont(provider),
-           let name = font.postScriptName {
-            CTFontManagerRegisterGraphicsFont(font, nil)
-            loaded = UIFont(name: name as String, size: 12)
-        }
-        let result = loaded ?? UIFont.systemFont(ofSize: 12, weight: .heavy)
-        clusterFont = result
-        return result
-    }
-
     private func drawClusterCount(_ label: String, side: CGFloat, dark: Bool) {
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: clusterTypeface(),
+            .font: UIFont.systemFont(ofSize: 12, weight: .heavy),
             .foregroundColor: UIColor(hex: dark ? "#FFFFFF" : "#2D241F"), .kern: -0.24,
         ]
         let text = label as NSString
@@ -560,14 +538,21 @@ private final class CoffeeMapView: MLNMapView {
     var zoneImageNames: Set<String> = []
     var pendingCamera: CameraTarget?
     private var reportedSize: CGSize = .zero
+    private var needsBoundsReport = false
 
     override func layoutSubviews() {
         super.layoutSubviews()
         applyPendingCamera()
-        if reportedSize != bounds.size {
+        if reportedSize != bounds.size || needsBoundsReport {
             reportedSize = bounds.size
-            DispatchQueue.main.async { [weak self] in self?.reportBounds() }
+            needsBoundsReport = false
+            reportBounds()
         }
+    }
+
+    func requestBoundsReport() {
+        needsBoundsReport = true
+        setNeedsLayout()
     }
 
     func reportBounds() {
@@ -644,7 +629,7 @@ private final class CoffeePinView: MLNAnnotationView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    deinit { NotificationCenter.default.removeObserver(self) }
+    isolated deinit { NotificationCenter.default.removeObserver(self) }
 
     override func prepareForReuse() {
         super.prepareForReuse()
@@ -730,8 +715,8 @@ private final class CoffeePinView: MLNAnnotationView {
         let radius: CGFloat = reduced ? 26 : 20
         pulse.frame = bounds
         pulse.path = UIBezierPath(ovalIn: CGRect(x: bounds.midX - radius, y: bounds.midY - radius, width: radius * 2, height: radius * 2)).cgPath
-        pulse.fillColor = UIColor(hex: "#EAB308").withAlphaComponent(reduced ? 0.18 : 0.22).cgColor
-        pulse.strokeColor = UIColor(hex: "#CA8A04").withAlphaComponent(reduced ? 0.35 : 0.6).cgColor
+        pulse.fillColor = mapSelectionGold.withAlphaComponent(reduced ? 0.18 : 0.22).cgColor
+        pulse.strokeColor = mapSelectionGold.withAlphaComponent(reduced ? 0.35 : 0.6).cgColor
         pulse.lineWidth = 1.5
         guard !reduced else { return }
         let scale = CABasicAnimation(keyPath: "transform.scale")
@@ -824,4 +809,45 @@ private struct ZoneState: Decodable, Equatable {
     let lon: Double
     let count: Int
     let polygon: [[Double]]
+}
+
+/// Shared glyphs for native map pins and discovery filters; pin geometry and tint remain with the provider.
+enum CoffeePeekMapArtwork {
+    static func shop(type: String, side: CGFloat, coffeeShopIcon: UIImage? = nil) -> UIImage? {
+        let configuration = UIImage.SymbolConfiguration(pointSize: side, weight: .semibold)
+        switch type {
+        case "specialty": return UIImage(systemName: "cup.and.saucer.fill", withConfiguration: configuration)
+        case "cafe": return UIImage(systemName: "fork.knife", withConfiguration: configuration)
+        default: return coffeeShopIcon ?? bundledCoffeeCup
+        }
+    }
+
+    static func discoveryChip(id: String, side: CGFloat) -> UIImage? {
+        let symbol: String
+        switch id {
+        case "Specialty": return shop(type: "specialty", side: side)
+        case "CoffeeBar": return shop(type: "coffee_bar", side: side)
+        case "Cafe": return shop(type: "cafe", side: side)
+        case "nearby": symbol = "figure.walk"
+        case "open-only": symbol = "clock"
+        case "new": symbol = "sparkles"
+        case "visited": symbol = "checkmark.circle"
+        case "favorites": symbol = "heart"
+        case "map": symbol = "map"
+        case "list": symbol = "list.bullet"
+        default: return nil
+        }
+        return UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: side, weight: .semibold))
+    }
+
+    private static let bundledCoffeeCup: UIImage? = {
+        for resource in ["com.coffeepeek.core.designsystem.resources", "coffeepeek.composeapp.generated.resources"] {
+            for prefix in ["compose-resources/composeResources", "compose-resources"] {
+                if let url = Bundle.main.url(forResource: "map_cup_fill", withExtension: "png",
+                    subdirectory: "\(prefix)/\(resource)/drawable"),
+                   let image = UIImage(contentsOfFile: url.path) { return image }
+            }
+        }
+        return nil
+    }()
 }

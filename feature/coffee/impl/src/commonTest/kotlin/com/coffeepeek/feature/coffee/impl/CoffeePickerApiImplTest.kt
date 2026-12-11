@@ -13,12 +13,26 @@ import kotlin.test.*
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class CoffeePickerApiImplTest {
+    @Test fun selectedRoasterScopesEmptyQueryAndPagination() = runTest {
+        val repository = TestCoffeeRepository().apply { search = { Result.success(page("bean")) } }
+        createCoffeePicker(repository).searchPage("", 2, "river-roasters").getOrThrow()
+        assertEquals(listOf(SearchCall("", CoffeeFilters(roasters = setOf("river-roasters")), 2)), repository.searches)
+    }
+
     @Test fun pickerUsesTrimmedQueryFirstPageAndNoFilters() = runTest {
         val repository = TestCoffeeRepository().apply { search = { Result.success(page("one", "two")) } }
         val picker = createCoffeePicker(repository)
         val result = picker.search(" Roast ").getOrThrow()
         assertEquals(listOf(SearchCall("Roast", CoffeeFilters(), 1)), repository.searches)
         assertEquals(listOf(CoffeePickerItem("one", "Coffee one", "Roast"), CoffeePickerItem("two", "Coffee two", "Roast")), result)
+    }
+
+    @Test fun pagedPickerPassesPageAndExposesRemainingResults() = runTest {
+        val repository = TestCoffeeRepository().apply { search = { Result.success(page("second").copy(currentPage = 2, totalPages = 3)) } }
+        val result = createCoffeePicker(repository).searchPage(" Roast ", 2).getOrThrow()
+        assertEquals(2, repository.searches.single().page)
+        assertTrue(result.hasMore)
+        assertEquals("second", result.items.single().slug)
     }
 
     @Test fun requestFailureIsPreservedWithoutThrowing() = runTest {

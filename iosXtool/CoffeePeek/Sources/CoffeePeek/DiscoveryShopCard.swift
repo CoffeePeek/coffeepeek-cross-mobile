@@ -1,0 +1,371 @@
+import ComposeApp
+import SwiftUI
+
+/// The Discovery owner supplies all display text and favorite state; images use shared authorized loading.
+struct DiscoveryShopCard: View {
+    let shop: IosDiscoveryShop
+    let picker: Bool
+    let compact: Bool
+    let labels: [String: String]
+    let actions: DiscoveryNativeActions
+    var action = "open"
+    var catalogDetails = true
+    var showsOpenStatus = true
+    var supportingText: String? = nil
+    var detailsOnPhoto = false
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if picker || compact { row } else { card }
+        }
+        .foregroundStyle(CoffeePeekNativeStyle.foreground)
+    }
+
+    private var row: some View {
+        HStack(spacing: 8) {
+            Button { actions.call(action, shop.id) } label: {
+                HStack(spacing: 12) {
+                    photo.frame(width: picker ? 56 : 72, height: picker ? 56 : 72)
+                        .clipShape(RoundedRectangle(cornerRadius: picker ? 8 : 12))
+                    VStack(alignment: .leading, spacing: picker ? 2 : 4) {
+                        if !picker { rating }
+                        Text(shop.title).font(CoffeePeekNativeStyle.font(picker ? 15 : 16, weight: "SemiBold"))
+                            .lineLimit(picker && !dynamicTypeSize.isAccessibilitySize ? 1 : 2)
+                        if picker { pickerDetails } else { details }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                    if !picker {
+                        Image(systemName: "chevron.right").font(.system(size: 16))
+                            .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    }
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            if !picker && action == "open" { favorite }
+        }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: picker ? 28 : 20))
+            .overlay { if !picker { RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) } }
+    }
+
+    @ViewBuilder private var pickerDetails: some View {
+        if let address = shop.address, !address.isEmpty {
+            Text(address).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+        }
+        if let distance = shop.distance, !distance.isEmpty {
+            Text(distance).font(CoffeePeekNativeStyle.font(12, weight: "Medium"))
+                .foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if detailsOnPhoto {
+                captionedCover
+                if hasDescriptionContent { descriptionContent }
+            }
+            else { cover; cardDetails }
+        }
+        .background(CoffeePeekNativeStyle.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .overlay { RoundedRectangle(cornerRadius: 24).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
+    }
+
+    private var cardDetails: some View {
+        Button { actions.call(action, shop.id) } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { title; Spacer(minLength: 0); status }
+                    VStack(alignment: .leading, spacing: 8) { title; status }
+                }
+                if catalogDetails { brewMethods }
+                details
+                HStack(spacing: 6) {
+                    Text(shop.kind)
+                    if let decoration = shop.decoration, decoration.priceLevel > 0 {
+                        Text("·")
+                        Text(Array(repeating: "Br", count: min(3, Int(decoration.priceLevel))).joined(separator: " "))
+                            .font(CoffeePeekNativeStyle.font(9, weight: "Bold"))
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                }.font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                if let supportingText, !supportingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(supportingText).font(CoffeePeekNativeStyle.font(16))
+                        .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading).padding(.top, 4)
+                }
+            }.padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+        }.buttonStyle(.plain)
+    }
+
+    private var cover: some View {
+        Button { actions.call(action, shop.id) } label: { photo.aspectRatio(2, contentMode: .fit).clipped() }
+            .buttonStyle(.plain)
+            .overlay(alignment: .topLeading) { photoRating.padding(12) }
+            .overlay(alignment: .topTrailing) { favorite.padding(8) }
+            .overlay(alignment: .bottomLeading) { photoNewBadge.padding(12) }
+            .overlay(alignment: .bottomTrailing) { if catalogDetails { roasterLogos.padding(12) } }
+    }
+
+    private var captionedCover: some View {
+        Button { actions.call(action, shop.id) } label: {
+            DiscoveryShopPhotoLayout {
+                VStack(spacing: 0) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 4) { photoRating; photoNewBadge }
+                        Spacer(minLength: 56)
+                    }.frame(minHeight: 44, alignment: .topLeading).padding(12)
+                    Spacer(minLength: 0)
+                    photoMetadata
+                }.contentShape(Rectangle())
+            }.background { captionedPhotoBackground }.clipped()
+        }.buttonStyle(.plain).overlay(alignment: .topTrailing) { favorite.padding(12) }
+    }
+
+    private var captionedPhotoBackground: some View {
+        GeometryReader { geometry in
+            photo.frame(width: geometry.size.width, height: geometry.size.height).clipped().accessibilityHidden(true)
+        }
+    }
+
+    private var photoMetadata: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    photoMainInfo
+                    if showsOpenStatus { statusBadge(onPhoto: true).frame(maxWidth: .infinity, alignment: .trailing) }
+                }
+            } else {
+                HStack(alignment: .bottom, spacing: 8) {
+                    photoMainInfo.frame(maxWidth: .infinity, alignment: .leading)
+                    if showsOpenStatus { statusBadge(onPhoto: true) }
+                }
+            }
+        }.foregroundStyle(.white).padding(.horizontal, 16).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { photoCaptionShade }
+    }
+
+    private var photoCaptionShade: some View {
+        GeometryReader { geometry in
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.6), location: 0.25),
+                .init(color: .black.opacity(0.88), location: 1)], startPoint: .top, endPoint: .bottom)
+                .frame(width: geometry.size.width, height: geometry.size.height + 24).offset(y: -24)
+        }.allowsHitTesting(false).accessibilityHidden(true)
+    }
+
+    private var photoMainInfo: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            title
+            locationDetails(onPhoto: true)
+            if let decoration = shop.decoration, decoration.priceLevel > 0 {
+                Text(Array(repeating: "Br", count: min(3, Int(decoration.priceLevel))).joined(separator: " "))
+                    .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(.white.opacity(0.9))
+            }
+        }
+    }
+
+    private var hasDescriptionContent: Bool {
+        let note = supportingText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return !note.isEmpty || (catalogDetails &&
+            (shop.decoration?.brewMethods.isEmpty == false || shop.decoration?.roasterLogos.isEmpty == false))
+    }
+
+    private var descriptionContent: some View {
+        Button { actions.call(action, shop.id) } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                if catalogDetails && shop.decoration?.brewMethods.isEmpty == false { brewMethods }
+                if catalogDetails && shop.decoration?.roasterLogos.isEmpty == false { roasterLogos }
+                if let supportingText, !supportingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(supportingText).font(CoffeePeekNativeStyle.font(16)).fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }.padding(16).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var photoRating: some View {
+        if let rating = shop.rating {
+            HStack(spacing: 4) {
+                Image(systemName: "star.fill").foregroundStyle(CoffeePeekNativeStyle.accent).accessibilityHidden(true)
+                Text(rating).foregroundStyle(.white)
+                if let decoration = shop.decoration, decoration.ratingCount > 0 {
+                    Text("(\(decoration.ratingCount))").foregroundStyle(.white.opacity(0.9))
+                }
+            }.font(CoffeePeekNativeStyle.font(12, weight: "SemiBold"))
+                .padding(8).background(.black.opacity(0.68), in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    @ViewBuilder private var photoNewBadge: some View {
+        if shop.isNew {
+            Label(labels["new"] ?? "", systemImage: "sparkles")
+                .font(CoffeePeekNativeStyle.font(11, weight: "SemiBold")).foregroundStyle(.white)
+                .padding(8).background(.black.opacity(0.68), in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    private var title: some View {
+        Text(shop.title).font(CoffeePeekNativeStyle.font(18, weight: "Bold", relativeTo: .headline))
+            .lineLimit(detailsOnPhoto && dynamicTypeSize.isAccessibilitySize ? 3 : 2)
+    }
+
+    private var status: some View { statusBadge(onPhoto: false) }
+
+    @ViewBuilder private func statusBadge(onPhoto: Bool) -> some View {
+        if showsOpenStatus {
+            HStack(spacing: 4) {
+                if onPhoto { Circle().fill(shop.open ? Color.green : Color.red).frame(width: 5, height: 5).accessibilityHidden(true) }
+                Text(labels[shop.open ? "open" : "closed"] ?? "")
+            }.font(CoffeePeekNativeStyle.font(10, weight: "SemiBold"))
+                .foregroundStyle(onPhoto ? .white : statusForeground)
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .background(onPhoto ? .black.opacity(0.68) : (shop.open ? Color.green : Color.red).opacity(0.12), in: Capsule())
+        }
+    }
+
+    private var statusForeground: Color {
+        CoffeePeekNativeStyle.color(shop.open ? (colorScheme == .dark ? 0x22C55E : 0x166534) : (colorScheme == .dark ? 0xFCA5A5 : 0xB91C1C))
+    }
+
+    private var brewMethods: some View {
+        HStack(spacing: 4) {
+            ForEach(Array((shop.decoration?.brewMethods ?? []).prefix(2).enumerated()), id: \.offset) { _, method in
+                HStack(spacing: 4) {
+                    if let icon = method.icon {
+                        Image(uiImage: icon).renderingMode(.template).resizable().scaledToFit()
+                            .frame(width: 14, height: 14).accessibilityHidden(true)
+                    }
+                    Text(method.name).lineLimit(1)
+                }.padding(.horizontal, 8).padding(.vertical, 6)
+                    .background(CoffeePeekNativeStyle.background, in: Capsule())
+            }
+            if let methods = shop.decoration?.brewMethods, methods.count > 2 { Text("+\(methods.count - 2)") }
+        }.font(CoffeePeekNativeStyle.font(11)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+    }
+
+    private var roasterLogos: some View {
+        HStack(spacing: -14) {
+            ForEach(Array((shop.decoration?.roasterLogos ?? []).prefix(3).enumerated()), id: \.offset) { _, url in
+                CoffeePeekCardImage(url: url, symbol: nil, fits: true, loadImage: actions.image)
+                    .frame(width: 36, height: 36).background(CoffeePeekNativeStyle.surface)
+                    .clipShape(Circle()).overlay { Circle().stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
+            }
+        }
+    }
+
+    private var photo: some View {
+        CoffeePeekCardImage(url: shop.photoUrl, symbol: nil, loadImage: actions.image)
+    }
+
+    @ViewBuilder private var rating: some View {
+        if let rating = shop.rating {
+            Label(rating, systemImage: "star.fill").font(CoffeePeekNativeStyle.font(13, weight: "SemiBold"))
+                .foregroundStyle(CoffeePeekNativeStyle.accent)
+        } else if let detail = shop.detail {
+            Text(detail).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }
+    }
+
+    private var details: some View { locationDetails(onPhoto: false) }
+
+    @ViewBuilder private func locationDetails(onPhoto: Bool) -> some View {
+        let foreground = onPhoto ? Color.white.opacity(0.9) : CoffeePeekNativeStyle.secondary
+        if !locationSummary.isEmpty {
+            Text(locationSummary).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(foreground)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+        }
+        if let hours = shop.hours {
+            Text(hours).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(foreground).lineLimit(1)
+        }
+        if !picker && !compact && catalogDetails && !shop.tags.isEmpty {
+            Text(shop.tags.prefix(3).joined(separator: " · "))
+                .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(foreground).lineLimit(2)
+        }
+    }
+
+    private var locationSummary: String {
+        [shop.address, shop.distance].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    private var favorite: some View {
+        Button { actions.call("favorite", shop.id) } label: {
+            CoffeePeekLikeIcon(selected: shop.favorite, unselectedColor: .white, isLoading: shop.favoriteBusy)
+                .frame(width: 44, height: 44).background(.black.opacity(0.68), in: Circle())
+        }
+        .buttonStyle(.plain).disabled(shop.favoriteBusy).accessibilityLabel(shop.favoriteLabel)
+        .discoveryExposure("favorite", id: "favorite-\(shop.id)-\(compact)")
+    }
+}
+
+/// A large caption grows the photo instead of colliding with its rating/favorite controls.
+private struct DiscoveryShopPhotoLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 320
+        let captionHeight = subviews.first?.sizeThatFits(.init(width: width, height: nil)).height ?? 0
+        return CGSize(width: width, height: max(width / 1.7, captionHeight))
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: .init(width: bounds.width, height: bounds.height))
+    }
+}
+
+#Preview("Discovery shop light") {
+    DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
+        labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions()).padding().preferredColorScheme(.light)
+}
+
+#Preview("Discovery shop dark") {
+    DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
+        labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions()).padding().preferredColorScheme(.dark)
+}
+
+#Preview("Check-in shop choice light") {
+    DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: true, compact: true,
+        labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions()).padding().preferredColorScheme(.light)
+}
+
+#Preview("Editorial shop note light") {
+    DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
+        labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(),
+        supportingText: "Здесь варят сезонный фильтр и подают завтраки. Вход со стороны внутреннего двора.", detailsOnPhoto: true)
+        .padding().preferredColorScheme(.light)
+}
+
+#Preview("Editorial shop note dark large") {
+    ScrollView {
+        DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
+            labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(),
+            supportingText: "Здесь варят сезонный фильтр и подают завтраки. Вход со стороны внутреннего двора.", detailsOnPhoto: true).padding()
+    }.frame(width: 320).environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.dark)
+}
+
+#Preview("Editorial shop note dark") {
+    DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
+        labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(),
+        supportingText: "Здесь варят сезонный фильтр и подают завтраки. Вход со стороны внутреннего двора.", detailsOnPhoto: true)
+        .padding().preferredColorScheme(.dark)
+}
+
+#Preview("Editorial shop note light large") {
+    ScrollView {
+        DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
+            labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(),
+            supportingText: "Здесь варят сезонный фильтр и подают завтраки. Вход со стороны внутреннего двора.", detailsOnPhoto: true).padding()
+    }.frame(width: 320).environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.light)
+}
+
+#Preview("Check-in shop choice dark") {
+    DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: true, compact: true,
+        labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions()).padding().preferredColorScheme(.dark)
+}
+
+#Preview("Editorial shop without description light") {
+    DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
+        labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(), detailsOnPhoto: true)
+        .padding().preferredColorScheme(.light)
+}
+#Preview("Editorial shop without description dark") {
+    DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
+        labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(), detailsOnPhoto: true)
+        .padding().preferredColorScheme(.dark)
+}

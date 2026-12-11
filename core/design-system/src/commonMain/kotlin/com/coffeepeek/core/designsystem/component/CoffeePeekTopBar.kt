@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsStartWidth
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,6 +52,7 @@ fun CoffeePeekTopBar(
     actions: (@Composable RowScope.() -> Unit)? = null,
     customBack: Boolean = false,
     nativeAction: CoffeePeekHeaderAction? = null,
+    titleMaxLines: Int = 1,
 ) {
     // A bar with only a title, back and one text action can live in the platform's native navigation bar.
     if ((actions == null || nativeAction != null) &&
@@ -63,7 +64,8 @@ fun CoffeePeekTopBar(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = titleMaxLines,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,
             )
         },
@@ -90,7 +92,7 @@ fun CoffeePeekCircularBackButton(
         modifier = modifier,
         nativeIcon = com.coffeepeek.core.designsystem.modifier.CoffeePeekGlassIcon.Back,
     ) {
-        Icon(
+        CoffeePeekIcon(
             imageVector = CoffeePeekIcons.ChevronLeft,
             contentDescription = null,
             tint = tint,

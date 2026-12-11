@@ -1,10 +1,16 @@
 package com.coffeepeek.feature.contributions.impl.ui
 
+import androidx.compose.foundation.layout.heightIn
+
 import androidx.compose.foundation.Image
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.contributions.impl.resources.Res
 import com.coffeepeek.feature.contributions.impl.resources.contributions_mascot_happy
 import com.coffeepeek.feature.contributions.impl.resources.contributions_back
+import com.coffeepeek.feature.contributions.impl.resources.contributions_discard_cancel
+import com.coffeepeek.feature.contributions.impl.resources.contributions_discard_confirm
+import com.coffeepeek.feature.contributions.impl.resources.contributions_discard_message
+import com.coffeepeek.feature.contributions.impl.resources.contributions_discard_title
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_failed_default
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_failed_title
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_not_found
@@ -30,6 +36,8 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_su
 import com.coffeepeek.feature.contributions.impl.resources.contributions_sign_in
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -43,7 +51,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.coffeepeek.core.designsystem.component.CoffeePeekOutlinedButton as OutlinedButton
 import com.coffeepeek.core.designsystem.component.CoffeePeekScaffold as Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,6 +59,9 @@ import com.coffeepeek.core.designsystem.component.coffeePeekScreenBottomPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -61,9 +72,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coffeepeek.core.designsystem.component.CoffeePeekButton
+import com.coffeepeek.core.designsystem.component.CoffeePeekDestructiveConfirmationSheet
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import com.coffeepeek.core.designsystem.component.CoffeePeekTopBar
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
+import com.coffeepeek.core.designsystem.theme.reducedMotionDuration
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.contributions.api.ChangeEditorHost
 import com.coffeepeek.feature.contributions.domain.model.ChangeRequest
@@ -89,24 +102,38 @@ internal fun ChangeEditorContent(
 ) {
     val title = state.section.title()
     val submit = state.submit
-    when {
-        state.signedIn == false -> FormSignInPrompt(title, stringResource(Res.string.contributions_editor_sign_in_prompt), callbacks.onBack, callbacks.onSignIn, modifier)
-        submit is EditorSubmit.Done -> EditorSuccess(title, submit.request, editing, host, callbacks, modifier)
-        submit == EditorSubmit.Sending -> SubmissionStatusScreen(
+    val done = submit as? EditorSubmit.Done
+    val failed = submit as? EditorSubmit.Failed
+    Crossfade(targetState = when {
+        state.signedIn == false -> 0
+        done != null -> 1
+        submit == EditorSubmit.Sending -> 2
+        failed != null -> 3
+        else -> 4
+    }, animationSpec = tween(reducedMotionDuration(220)), label = "editor-status") { status ->
+        when (status) {
+            0 -> FormSignInPrompt(title, stringResource(Res.string.contributions_editor_sign_in_prompt), callbacks.onBack, callbacks.onSignIn, modifier)
+            1 -> done?.let { completed ->
+                EditorSuccess(title, completed.request, editing, host, callbacks, modifier)
+            }
+            2 -> SubmissionStatusScreen(
             title, SubmissionStatus.Sending, stringResource(if (editing) Res.string.contributions_editor_saving_title else Res.string.contributions_editor_sending_title),
             stringResource(Res.string.contributions_editor_sending_description), callbacks.onBack, host.feedback, modifier,
         )
-        submit is EditorSubmit.Failed -> SubmissionStatusScreen(
-            title, SubmissionStatus.Error, stringResource(Res.string.contributions_editor_failed_title),
-            "${submit.serverMessage ?: stringResource(Res.string.contributions_editor_failed_default)}\n\n${stringResource(Res.string.contributions_shop_failed_kept)}",
-            { onAction(ChangeEditorAction.DismissFailure) }, host.feedback, modifier,
-        ) {
-            SubmissionErrorActions(
-                stringResource(Res.string.contributions_shop_retry_send), stringResource(Res.string.contributions_shop_back_to_form),
-                { onAction(ChangeEditorAction.Submit) }, { onAction(ChangeEditorAction.DismissFailure) },
-            )
-        }
+            3 -> failed?.let { failedSubmit ->
+                SubmissionStatusScreen(
+                title, SubmissionStatus.Error, stringResource(Res.string.contributions_editor_failed_title),
+                "${failedSubmit.serverMessage ?: stringResource(Res.string.contributions_editor_failed_default)}\n\n${stringResource(Res.string.contributions_shop_failed_kept)}",
+                { onAction(ChangeEditorAction.DismissFailure) }, host.feedback, modifier,
+            ) {
+                SubmissionErrorActions(
+                    stringResource(Res.string.contributions_shop_retry_send), stringResource(Res.string.contributions_shop_back_to_form),
+                    { onAction(ChangeEditorAction.Submit) }, { onAction(ChangeEditorAction.DismissFailure) },
+                )
+            }
+            }
         else -> ChangeEditorForm(state, editing, host, callbacks, onAction, modifier)
+        }
     }
 }
 
@@ -116,9 +143,21 @@ private fun ChangeEditorForm(
     onAction: (ChangeEditorAction) -> Unit, modifier: Modifier,
 ) {
     val title = state.section.title()
+    // Unsent edits must not disappear on a stray back press; the guard mirrors the check-in draft flow.
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    EditorBackHandler(enabled = state.dirty) { confirmDiscard = true }
+    val onEditorBack: () -> Unit = { if (state.dirty) confirmDiscard = true else callbacks.onBack() }
+    if (confirmDiscard) CoffeePeekDestructiveConfirmationSheet(
+        title = stringResource(Res.string.contributions_discard_title),
+        message = stringResource(Res.string.contributions_discard_message),
+        confirmLabel = stringResource(Res.string.contributions_discard_confirm),
+        cancelLabel = stringResource(Res.string.contributions_discard_cancel),
+        onConfirm = { confirmDiscard = false; callbacks.onBack() },
+        onDismiss = { confirmDiscard = false },
+    )
     Scaffold(
         modifier = modifier,
-        topBar = { CoffeePeekTopBar(title, stringResource(Res.string.contributions_back), onBack = callbacks.onBack) },
+        topBar = { CoffeePeekTopBar(title, stringResource(Res.string.contributions_back), onBack = onEditorBack) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         when {
@@ -173,7 +212,7 @@ private fun EditorSuccess(title: String, request: ChangeRequest, editing: Boolea
         bottomBar = {
             Column(Modifier.fillMaxWidth().coffeePeekViewportBottomPadding().coffeePeekScreenBottomPadding().padding(CoffeePeekDimens.spacing4), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
                 CoffeePeekButton(stringResource(Res.string.contributions_open_request), { callbacks.onOpenRequest(request.id) })
-                OutlinedButton(onClick = callbacks.onBack, modifier = Modifier.fillMaxWidth().height(CoffeePeekDimens.buttonHeight)) { Text(stringResource(Res.string.contributions_roaster_done)) }
+                OutlinedButton(onClick = callbacks.onBack, modifier = Modifier.fillMaxWidth().heightIn(min = CoffeePeekDimens.buttonHeight)) { Text(stringResource(Res.string.contributions_roaster_done)) }
             }
         },
     ) { padding ->

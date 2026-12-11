@@ -14,6 +14,27 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PostMapperTest {
+    @Test fun photoRatiosFollowSortedPhotosAndTheChosenPreviewFormat() = runBlocking {
+        val post = one("""{"id":"v","photos":[
+            {"sortIndex":1,"url":"/portrait","variants":[
+            {"purpose":"feed","contentType":"image/jpeg","width":400,"height":300,"sizeBytes":3,"url":"/wrong-format"},
+            {"purpose":"feed","contentType":"image/png","width":300,"height":400,"sizeBytes":3,"url":"/portrait-feed"}]},
+            {"sortIndex":0,"url":"/landscape","variants":[
+            {"purpose":"feed","contentType":"image/jpeg","width":320,"height":180,"sizeBytes":3,"url":"/landscape-feed"}]},
+            {"url":"","variants":[{"purpose":"feed","contentType":"image/png","width":1,"height":1,"sizeBytes":3,"url":"/ignored"}]}]}""")
+        assertEquals(listOf(16.0 / 9, 0.75), post.photos.aspectRatios)
+        assertEquals(listOf("https://api.example/landscape-feed", "https://api.example/portrait-feed"), post.photos.thumbnails)
+    }
+
+    @Test fun missingPreviewGeometryCanUseDetailButNeverInvalidDimensions() = runBlocking {
+        val post = one("""{"id":"v","photos":[{"url":"/unknown","variants":[]},
+            {"url":"/portrait","variants":[
+            {"purpose":"feed","contentType":"image/png","width":0,"height":200,"sizeBytes":3,"url":"/bad"},
+            {"purpose":"detail","contentType":"image/jpeg","width":300,"height":400,"sizeBytes":3,"url":"/detail"}]}]}""")
+        assertEquals(listOf(null, 0.75), post.photos.aspectRatios)
+        assertEquals(listOf("", ""), post.photos.thumbnails)
+    }
+
     private val json = headersOf(HttpHeaders.ContentType, "application/json")
     private suspend fun one(body: String) = createCommunityRepository(
         HttpClientFactory(MockEngine { respond("""{"isSuccess":true,"data":{"items":[{"publishedAtUtc":"2026-10-13T10:00:00Z","checkIn":$body}]}}""", headers = json) }).api("https://api.example"),

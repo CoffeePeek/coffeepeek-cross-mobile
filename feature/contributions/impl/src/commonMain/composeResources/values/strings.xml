@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="contributions_back">Назад</string>
+    <string name="contributions_close">Закрыть</string>
+    <string name="contributions_discard_title">Покинуть редактор?</string>
+    <string name="contributions_discard_message">Правки не отправлены и будут потеряны.</string>
+    <string name="contributions_discard_confirm">Покинуть</string>
+    <string name="contributions_discard_cancel">Остаться</string>
     <string name="contributions_loading">Загрузка</string>
     <string name="contributions_load_failed">Ошибка загрузки</string>
     <string name="contributions_retry">Попробовать снова</string>
+    <string name="contributions_refreshing">Обновляем…</string>
+    <string name="contributions_load_more_failed">Не удалось загрузить. Повторить</string>
     <string name="contributions_sign_in_prompt">Войдите, чтобы увидеть отправленное</string>
     <string name="contributions_sign_in">Войти</string>
 
@@ -139,8 +146,6 @@
     <string name="contributions_shop_hours">Часы работы</string>
     <string name="contributions_shop_opening">Открытие</string>
     <string name="contributions_shop_closing">Закрытие</string>
-    <string name="contributions_shop_presets">Типовые часы</string>
-    <string name="contributions_shop_preset_label">%1$s – %2$s</string>
     <string name="contributions_shop_work_days">Дни работы</string>
     <string name="contributions_shop_work_days_count">%1$d из 7</string>
     <string name="contributions_shop_work_days_footer">Снимите отметку с дней, когда кофейня закрыта.</string>

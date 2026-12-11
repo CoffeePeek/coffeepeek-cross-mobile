@@ -8,23 +8,27 @@ import com.coffeepeek.admin.analytics.*
 import com.coffeepeek.admin.di.shop.ShopBrowsingHost
 import com.coffeepeek.admin.di.shop.ShopBrowsingHostSession
 import com.coffeepeek.admin.di.shop.CheckInFlowHandoff
-import com.coffeepeek.admin.settings.CityPreference
+import com.coffeepeek.admin.di.checkinhistory.CheckInHistorySession
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.ui.screen.checkins.CheckInShopPickerRenderer
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.shop.api.PublicShopPreviews
 import com.coffeepeek.feature.roaster.api.PublicRoasterCatalog
 import com.coffeepeek.feature.discovery.data.repository.createDiscoveryRepository
-import com.coffeepeek.feature.discovery.impl.createCheckInShopPickerEntry
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
+import com.coffeepeek.feature.checkinhistory.domain.repository.CheckInHistoryRepository
+import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
 import io.ktor.client.HttpClient
-import kotlinx.coroutines.CoroutineScope
 
 internal class FeatureCheckInShopPickerRenderer(
     private val client: HttpClient, private val shops: PublicShopPreviews, private val catalog: PublicRoasterCatalog,
     private val sessions: SessionReader,
-    private val favorites: FavoritesRepository, private val city: CityPreference,
-) : CheckInShopPickerRenderer {
+    private val favorites: FavoritesRepository, private val city: PreferenceDiscoveryCity,
+    private val location: AppDiscoveryLocation,
+    private val history: CheckInHistoryRepository, private val details: ShopDetailsRepository,
+) : CheckInShopPickerRenderer, NativeCheckInShopPickerSessionFactory {
+    override fun createNativeSession(session: ShopBrowsingHostSession, history: CheckInHistorySession) =
+        assembly(session).nativeSession(picker = true, recentShops = recent(session, history))
     @Composable
     override fun Content() {
         ShopBrowsingHost("check-in-shop-picker", sessions) { session -> Picker(session) }
@@ -32,15 +36,16 @@ internal class FeatureCheckInShopPickerRenderer(
 
     @Composable
     private fun Picker(session: ShopBrowsingHostSession) {
-        val scope = rememberCoroutineScope()
-        val entry = remember(session) { entry(session, scope) }
+        val historySession = remember(session) { CheckInHistorySession(sessions) }
+        DisposableEffect(historySession) { onDispose { historySession.revoke() } }
+        val entry = remember(session) { entry(session, historySession) }
         val focus = LocalFocusManager.current
         val keyboard = LocalSoftwareKeyboardController.current
         val navigation = remember(session) {
-            CheckInShopPickerNavigation(session.lease::isCurrent, { slug ->
+            CheckInShopPickerNavigation(session.lease::isCurrent, { route ->
                 focus.clearFocus(force = true)
                 keyboard?.hide()
-                Navigator.popThenNavigate(Navigator.Screen.ShopDetail(slug, forCheckIn = true))
+                Navigator.popThenNavigate(route)
             }, Navigator::popBack)
         }
         DisposableEffect(navigation) { onDispose { navigation.dispose() } }
@@ -53,12 +58,18 @@ internal class FeatureCheckInShopPickerRenderer(
             { if (session.lease.isCurrent()) Navigator.navigate(Navigator.Screen.Auth) }, Modifier)
     }
 
-    private fun entry(session: ShopBrowsingHostSession, scope: CoroutineScope) =
+    private fun assembly(session: ShopBrowsingHostSession) =
         AppDiscoveryFavorites(session.lease.favorites(favorites)).let { favoriteAdapter ->
-            createCheckInShopPickerEntry(
+            AppDiscoverySessions(
                 createDiscoveryRepository(client, favoriteAdapter::favoriteIds, roasterEntries(catalog)),
-                favoriteAdapter, PreferenceDiscoveryCity(city), AppDiscoveryLocation(scope),
-                SessionDiscoveryAccount(sessions), ShopDiscoveryDetails(shops), AppDiscoveryAnalytics(), discoveryHost(),
+                favoriteAdapter, city, location,
+                SessionDiscoveryAccount(sessions), ShopDiscoveryDetails(shops),
             )
         }
+
+    private fun recent(session: ShopBrowsingHostSession, historySession: CheckInHistorySession) =
+        RecentCheckInShops(historySession.bind(history), session.lease.details(details))
+
+    private fun entry(session: ShopBrowsingHostSession, historySession: CheckInHistorySession) =
+        assembly(session).pickerEntry(discoveryHost(), recent(session, historySession))
 }

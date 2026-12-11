@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Icon
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import com.coffeepeek.core.designsystem.component.CoffeePeekIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,10 +62,12 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.coffeepeek.core.designsystem.component.CoffeePeekButton
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
+import com.coffeepeek.core.designsystem.theme.coffeePeekReduceMotion
+import com.coffeepeek.core.designsystem.theme.reducedMotionDuration
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.shelf.api.ShelfCameraFocus
 import com.coffeepeek.feature.shelf.api.ShelfCameraStatus
@@ -95,7 +96,7 @@ internal class ShelfCameraActions(
 @Composable
 internal fun ShelfCameraContent(
     status: ShelfCameraStatus, torchAvailable: Boolean, torch: Boolean, focus: ShelfCameraFocus?, capturing: Boolean, frozen: ImageBitmap?,
-    viewfinder: @Composable (Modifier) -> Unit, actions: ShelfCameraActions, modifier: Modifier = Modifier,
+    viewfinder: @Composable (Modifier) -> Unit, actions: ShelfCameraActions, modifier: Modifier = Modifier, requiresSettings: Boolean = false,
 ) {
     var tips by rememberSaveable { mutableStateOf(false) }
     val ready = status == ShelfCameraStatus.Ready
@@ -108,10 +109,11 @@ internal fun ShelfCameraContent(
         if (focus != null && frozen == null) ShelfFocusRing(focus)
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             ShelfCameraTopBar(actions.onClose) { tips = true }
-            ShelfCameraHint(capturing, Modifier.align(Alignment.CenterHorizontally))
+            ShelfCameraHint(capturing, Modifier.align(Alignment.CenterHorizontally)
+                .padding(start = CoffeePeekDimens.spacing4, end = CoffeePeekDimens.spacing4, top = CoffeePeekDimens.spacing3))
             Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 34.dp, vertical = CoffeePeekDimens.spacing6),
                 contentAlignment = Alignment.Center) {
-                if (status == ShelfCameraStatus.Denied || status == ShelfCameraStatus.Unavailable) ShelfCameraBlocked(status, actions.onAllow)
+                if (status == ShelfCameraStatus.Denied || status == ShelfCameraStatus.Unavailable) ShelfCameraBlocked(status, actions.onAllow, requiresSettings)
                 else ShelfCameraGuide(Modifier.fillMaxSize())
             }
             ShelfCameraShutterBar(status == ShelfCameraStatus.Ready, capturing, torchAvailable, torch, actions)
@@ -127,7 +129,7 @@ private fun ShelfFocusRing(focus: ShelfCameraFocus) {
     val color = when (focus.sharp) {
         null -> Color.White
         true -> MaterialTheme.colorScheme.primary
-        false -> Color.White.copy(alpha = 0.5f)
+        false -> Color.White.copy(alpha = 0.7f)
     }
     Canvas(Modifier.fillMaxSize()) {
         val center = Offset(focus.x * size.width, focus.y * size.height)
@@ -140,8 +142,12 @@ private fun ShelfFocusRing(focus: ShelfCameraFocus) {
 private fun ShelfCameraTopBar(onClose: () -> Unit, onTips: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.spacing2), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween) {
-        IconButton(onClose) { Icon(CoffeePeekIcons.Close, stringResource(Res.string.shelf_camera_close), tint = Color.White) }
-        TextButton(onTips) { Text(stringResource(Res.string.shelf_camera_how), color = Color.White, fontWeight = FontWeight.SemiBold) }
+        IconButton(onClose, Modifier.background(Scrim, CircleShape), glass = false) {
+            CoffeePeekIcon(CoffeePeekIcons.Close, stringResource(Res.string.shelf_camera_close), tint = Color.White)
+        }
+        TextButton(onTips, Modifier.background(Scrim, CircleShape)) {
+            Text(stringResource(Res.string.shelf_camera_how), color = Color.White, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
@@ -152,35 +158,14 @@ private fun ShelfCameraHint(capturing: Boolean, modifier: Modifier) {
         color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
 }
 
-/** Four rounded corners in the brand yellow, like a viewfinder mark for one upright bag. */
 @Composable
-private fun ShelfCameraGuide(modifier: Modifier) {
-    val color = MaterialTheme.colorScheme.primary
-    Canvas(modifier) {
-        val arm = 26.dp.toPx()
-        val radius = 10.dp.toPx()
-        val stroke = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
-        listOf(Offset(0f, 0f) to Offset(1f, 1f), Offset(size.width, 0f) to Offset(-1f, 1f),
-            Offset(size.width, size.height) to Offset(-1f, -1f), Offset(0f, size.height) to Offset(1f, -1f)).forEach { (corner, inward) ->
-            val path = Path().apply {
-                moveTo(corner.x, corner.y + inward.y * arm)
-                lineTo(corner.x, corner.y + inward.y * radius)
-                quadraticTo(corner.x, corner.y, corner.x + inward.x * radius, corner.y)
-                lineTo(corner.x + inward.x * arm, corner.y)
-            }
-            drawPath(path, color, style = stroke)
-        }
-    }
-}
-
-@Composable
-private fun ShelfCameraBlocked(status: ShelfCameraStatus, onAllow: () -> Unit) {
+private fun ShelfCameraBlocked(status: ShelfCameraStatus, onAllow: () -> Unit, requiresSettings: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
         if (status == ShelfCameraStatus.Denied) {
             Text(stringResource(Res.string.shelf_camera_denied), color = Color.White, style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-            Text(stringResource(Res.string.shelf_camera_denied_body), color = Color.White.copy(alpha = 0.8f), textAlign = TextAlign.Center)
-            CoffeePeekButton(stringResource(Res.string.shelf_camera_allow), onAllow)
+            Text(stringResource(Res.string.shelf_camera_denied_body), color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center)
+            CoffeePeekButton(stringResource(if (requiresSettings) Res.string.shelf_camera_settings else Res.string.shelf_camera_allow), onAllow)
         } else Text(stringResource(Res.string.shelf_camera_unavailable), color = Color.White, textAlign = TextAlign.Center)
     }
 }
@@ -191,8 +176,8 @@ private fun ShelfCameraShutterBar(ready: Boolean, capturing: Boolean, torchAvail
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         val gallery = stringResource(Res.string.shelf_camera_gallery)
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).border(2.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
-            .background(Scrim).clickable(role = Role.Button, onClickLabel = gallery, onClick = actions.onGallery),
-            contentAlignment = Alignment.Center) { Icon(CoffeePeekIcons.Gallery, gallery, tint = Color.White) }
+            .background(Scrim).clickable(enabled = !capturing, role = Role.Button, onClickLabel = gallery, onClick = actions.onGallery),
+            contentAlignment = Alignment.Center) { CoffeePeekIcon(CoffeePeekIcons.Gallery, gallery, tint = Color.White) }
         ShelfShutter(ready, capturing, actions.onShutter)
         ShelfTorchButton(torchAvailable, torch, actions.onTorch)
     }
@@ -246,10 +231,13 @@ private fun ShelfBolt(color: Color, crossed: Boolean) = Canvas(Modifier.size(22.
 @Composable
 private fun ShelfShutterFlash(capturing: Boolean) {
     val flash = remember { Animatable(0f) }
+    val reduceMotion = coffeePeekReduceMotion()
     LaunchedEffect(capturing) {
         if (!capturing) return@LaunchedEffect
-        flash.snapTo(0.85f)
-        flash.animateTo(0f, tween(260))
+        if (reduceMotion) { flash.snapTo(0f) } else {
+            flash.snapTo(0.85f)
+            flash.animateTo(0f, tween(260))
+        }
     }
     if (flash.value > 0f) Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = flash.value)))
 }
@@ -257,13 +245,13 @@ private fun ShelfShutterFlash(capturing: Boolean) {
 /** "Как снимать?" rises from the bottom over a dimmed viewfinder; a tap outside or "Понятно" lowers it. */
 @Composable
 private fun BoxScope.ShelfCameraTipsOverlay(visible: Boolean, onClose: () -> Unit) {
-    AnimatedVisibility(visible, Modifier.fillMaxSize(), enter = fadeIn(tween(220)), exit = fadeOut(tween(220))) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+    AnimatedVisibility(visible, Modifier.fillMaxSize(), enter = fadeIn(tween(reducedMotionDuration(220))), exit = fadeOut(tween(reducedMotionDuration(220)))) {
+        Box(Modifier.fillMaxSize().background(Scrim)
             .clickable(interactionSource = null, indication = null, onClick = onClose))
     }
     AnimatedVisibility(visible, Modifier.align(Alignment.BottomCenter),
-        enter = slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(220)),
-        exit = slideOutVertically(tween(220)) { it / 2 } + fadeOut(tween(180))) {
+        enter = slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(reducedMotionDuration(220))),
+        exit = slideOutVertically(tween(reducedMotionDuration(220))) { it / 2 } + fadeOut(tween(reducedMotionDuration(180)))) {
         ShelfCameraTips(Modifier, onClose)
     }
 }
@@ -277,7 +265,7 @@ private fun ShelfCameraTips(modifier: Modifier, onClose: () -> Unit) {
             Text(stringResource(Res.string.shelf_camera_how), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             listOf(Res.string.shelf_scan_tip_whole, Res.string.shelf_scan_tip_straight, Res.string.shelf_scan_tip_clean).forEach {
                 Row(horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(CoffeePeekIcons.CheckCircle, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                    CoffeePeekIcon(CoffeePeekIcons.CheckCircle, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                     Text(stringResource(it), style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -300,3 +288,15 @@ private fun ShelfCameraPreview(dark: Boolean, status: ShelfCameraStatus, capturi
 @Preview @Composable private fun ShelfCameraDeniedDarkPreview() = ShelfCameraPreview(true, ShelfCameraStatus.Denied)
 @Preview @Composable private fun ShelfCameraCapturingLightPreview() = ShelfCameraPreview(false, ShelfCameraStatus.Ready, capturing = true)
 @Preview @Composable private fun ShelfCameraCapturingDarkPreview() = ShelfCameraPreview(true, ShelfCameraStatus.Ready, capturing = true)
+
+@Composable
+private fun ShelfCameraTopBarPreview(dark: Boolean, brightViewfinder: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+    Box(Modifier.width(360.dp).background(if (brightViewfinder) Color.White else Color.Black).padding(8.dp)) {
+        ShelfCameraTopBar({}, {})
+    }
+}
+
+@Preview @Composable private fun ShelfCameraBrightTopBarLightPreview() = ShelfCameraTopBarPreview(false, true)
+@Preview @Composable private fun ShelfCameraBrightTopBarDarkPreview() = ShelfCameraTopBarPreview(true, true)
+@Preview @Composable private fun ShelfCameraDimTopBarLightPreview() = ShelfCameraTopBarPreview(false, false)
+@Preview @Composable private fun ShelfCameraDimTopBarDarkPreview() = ShelfCameraTopBarPreview(true, false)

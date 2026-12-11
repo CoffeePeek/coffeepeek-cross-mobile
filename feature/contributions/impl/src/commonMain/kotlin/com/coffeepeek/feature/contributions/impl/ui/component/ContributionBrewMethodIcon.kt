@@ -17,6 +17,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun contributionBrewArtwork(name: String): DrawableResource {
     val n = name.lowercase()
     return when {
+        "batch" in n || "батч" in n -> CoffeePeekBrewIcons.Batch
         "аэропресс" in n || "aeropress" in n -> CoffeePeekBrewIcons.Aeropress
         "v60" in n || "воронк" in n || "пуровер" in n || "pour" in n -> CoffeePeekBrewIcons.V60
         "колд" in n || "cold" in n -> CoffeePeekBrewIcons.ColdBrew

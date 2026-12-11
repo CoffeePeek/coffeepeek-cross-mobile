@@ -38,6 +38,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.shelf.domain.model.BagScanFrame
 import com.coffeepeek.feature.shelf.impl.resources.Res
 import com.coffeepeek.feature.shelf.impl.resources.shelf_scan_photo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -50,7 +51,15 @@ internal val ShelfPhotoShape = RoundedCornerShape(18.dp)
 @Composable
 internal fun rememberShelfBitmap(bytes: ByteArray): ImageBitmap? {
     val bitmap by produceState<ImageBitmap?>(null, bytes) {
-        value = withContext(Dispatchers.Default) { runCatching { bytes.decodeToImageBitmap() }.getOrNull() }
+        value = withContext(Dispatchers.Default) {
+            try {
+                bytes.decodeToImageBitmap()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                null
+            }
+        }
     }
     return bitmap
 }

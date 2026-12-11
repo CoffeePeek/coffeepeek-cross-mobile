@@ -45,8 +45,8 @@ internal fun CoffeeOfferCard(offer: CoffeeOffer, brewNames: Map<String, String>,
         Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
             val (label, color) = when (offer.availability) {
                 CoffeeAvailability.InStock -> Res.string.coffee_in_stock to CoffeePeekColors.Success
-                CoffeeAvailability.OutOfStock -> Res.string.coffee_out_of_stock to CoffeePeekColors.Error
-                CoffeeAvailability.PreOrder -> Res.string.coffee_preorder to CoffeePeekColors.Warning
+                CoffeeAvailability.OutOfStock -> Res.string.coffee_out_of_stock to MaterialTheme.colorScheme.error
+                CoffeeAvailability.PreOrder -> Res.string.coffee_preorder to CoffeePeekColors.Primary
                 CoffeeAvailability.Unknown -> Res.string.coffee_availability_unknown to MaterialTheme.colorScheme.onSurfaceVariant
             }
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -59,7 +59,7 @@ internal fun CoffeeOfferCard(offer: CoffeeOffer, brewNames: Map<String, String>,
                 }
             }
             CoffeePrice(offer)
-            CoffeePeekButton(stringResource(Res.string.coffee_open_seller), onOpenSeller, enabled = offer.sourceUrl != null)
+            CoffeePeekButton(stringResource(Res.string.coffee_open_seller), onOpenSeller, enabled = !offer.sourceUrl.isNullOrBlank())
             val fields = listOf(
                 stringResource(Res.string.coffee_seller) to (offer.sellerName ?: stringResource(Res.string.coffee_unspecified)),
                 stringResource(Res.string.coffee_grind) to (coffeeProductFormLabel(offer.grind) ?: stringResource(Res.string.coffee_unspecified)),

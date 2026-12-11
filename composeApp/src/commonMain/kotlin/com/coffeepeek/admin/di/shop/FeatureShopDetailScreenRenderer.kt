@@ -27,7 +27,6 @@ import com.coffeepeek.admin.location.distanceToShopMeters
 import com.coffeepeek.admin.location.formatDistance
 import com.coffeepeek.admin.location.rememberPermittedUserLocation
 import com.coffeepeek.admin.ui.Navigator
-import com.coffeepeek.core.designsystem.component.CoffeePeekPhotoViewer
 import com.coffeepeek.admin.ui.component.rememberCheckInDateLabel
 import com.coffeepeek.admin.ui.screen.shop.ShopCheckInFormRenderer
 import com.coffeepeek.admin.ui.screen.shop.ShopDetailScreenRenderer
@@ -65,11 +64,11 @@ internal class FeatureShopDetailScreenRenderer(
     private val blockActions: com.coffeepeek.feature.authorblocking.api.AuthorBlockActions,
 ) : ShopDetailScreenRenderer {
     @Composable
-    override fun Content(shopId: String, forCheckIn: Boolean, openCheckIn: Boolean) {
+    override fun Content(shopId: String, openCheckIn: Boolean) {
         ShopBrowsingHost("shop-detail:$shopId", sessions, visibility) { session ->
             val entry = remember(session) { createEntry(session) }
             val state = rememberShopDetailHostState()
-            DetailContent(entry, state, session, shopId, forCheckIn, openCheckIn)
+            DetailContent(entry, state, session, shopId, openCheckIn)
             Overlays(state, session)
         }
     }
@@ -89,7 +88,7 @@ internal class FeatureShopDetailScreenRenderer(
     @Composable
     private fun DetailContent(
         entry: com.coffeepeek.feature.shop.api.ShopDetailEntry, state: ShopDetailHostState,
-        session: ShopBrowsingHostSession, shopId: String, forCheckIn: Boolean, openCheckIn: Boolean,
+        session: ShopBrowsingHostSession, shopId: String, openCheckIn: Boolean,
     ) {
         val location = rememberPermittedUserLocation()
         val formatDate = rememberCheckInDateLabel()
@@ -97,12 +96,12 @@ internal class FeatureShopDetailScreenRenderer(
         val snackbar = remember { SnackbarHostState() }
         val copied = stringResource(Res.string.shop_phone_copied)
         Box(Modifier.fillMaxSize()) {
-            entry.Content(shopId = shopId, sessionGeneration = session.generation, forCheckIn = forCheckIn,
+            entry.Content(shopId = shopId, sessionGeneration = session.generation,
                 formatCheckInDate = formatDate, formatMenuDate = ::formatShopMenuLocalDate,
                 formatDistance = { lat, lon -> formatDistance(distanceToShopMeters(location, lat, lon)) },
                 refreshGeneration = state.refreshGeneration, openCheckIn = openCheckIn,
                 onEffect = { if (session.lease.isCurrent()) handleEffect(it, state, session, shopId, scope, snackbar, copied) })
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter)
+            ShopDetailHostFeedback(snackbar, Modifier.align(Alignment.BottomCenter)
                 .coffeePeekViewportBottomPadding().coffeePeekScreenBottomPadding().padding(bottom = 72.dp))
         }
     }
@@ -110,13 +109,14 @@ internal class FeatureShopDetailScreenRenderer(
     @Composable
     private fun Overlays(state: ShopDetailHostState, session: ShopBrowsingHostSession) {
         state.preview?.let { photo ->
-            CoffeePeekPhotoViewer(images = com.coffeepeek.core.designsystem.component.CoffeePeekPhotoViewerImages(photo.imageUrls, photo.originalUrls),
-                initialIndex = photo.initialIndex, onDismiss = { state.preview = null })
+            ShopDetailPhotoViewer(photo, session.lease, onDismiss = { state.preview = null })
         }
         state.route?.let { ShopRoutePicker(it.latitude, it.longitude, onDismiss = { state.route = null }) }
         state.form?.let { shop ->
             checkInForm.Content(shopId = shop.shopId, shopSlug = shop.shopSlug, shopName = shop.shopName,
+                shopAddress = shop.shopAddress,
                 onDismiss = { state.form = null },
+                onChangeShop = { state.form = null; Navigator.popThenNavigate(Navigator.Screen.CreateCheckIn) },
                 onSubmitted = { if (session.lease.isCurrent()) state.refreshGeneration++ },
                 onGoToFeed = {
                     state.form = null
@@ -124,7 +124,7 @@ internal class FeatureShopDetailScreenRenderer(
                 },
                 onOpenHistory = {
                     state.form = null
-                    Navigator.popThenNavigate(Navigator.Screen.VisitedPlaces)
+                    Navigator.openProfileCheckIns(popCurrent = true)
                 })
         }
     }
@@ -135,7 +135,6 @@ internal class FeatureShopDetailScreenRenderer(
     ) {
         when (effect) {
             ShopDetailEffect.Back -> Navigator.popBack()
-            ShopDetailEffect.ChooseAnotherShop -> Navigator.popThenNavigate(Navigator.Screen.CreateCheckIn)
             ShopDetailEffect.SignIn -> Navigator.navigate(Navigator.Screen.Auth)
             ShopDetailEffect.Register -> Navigator.navigate(Navigator.Screen.Register)
             is ShopDetailEffect.OpenMenuGallery -> Navigator.navigate(Navigator.Screen.ShopMenuGallery(effect.shopId))
@@ -178,8 +177,7 @@ internal class FeatureShopDetailScreenRenderer(
     }
 
     private suspend fun share(effect: ShopDetailEffect.ShareShop, session: ShopBrowsingHostSession) {
-        val text = getString(Res.string.shop_share_named, effect.title, "https://coffeepeek.by${effect.canonicalPath}")
-        if (session.lease.isCurrent()) ShareHelper.shareText(text)
+        if (session.lease.isCurrent()) com.coffeepeek.admin.di.attribution.AppAttribution.shareAction(effect.canonicalPath, "shop_header", effect.title)
     }
 }
 
@@ -207,6 +205,8 @@ internal fun formatShopMenuLocalDate(raw: String): String {
 }
 
 private val shopFormContextSaver = listSaver<ShopDetailContext?, String>(
-    save = { shop -> shop?.let { listOf(it.shopId, it.shopSlug, it.shopName) }.orEmpty() },
-    restore = { values -> values.takeIf { it.size == 3 }?.let { ShopDetailContext(it[0], it[1], it[2]) } },
+    save = { shop -> shop?.let { listOf(it.shopId, it.shopSlug, it.shopName, it.shopAddress.orEmpty()) }.orEmpty() },
+    restore = { values -> values.takeIf { it.size == 4 }?.let {
+        ShopDetailContext(it[0], it[1], it[2], it[3].ifBlank { null })
+    } },
 )

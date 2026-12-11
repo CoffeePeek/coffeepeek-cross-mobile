@@ -12,11 +12,15 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.component.CoffeePeekSwipeDismissModalBottomSheet
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.notifications.api.NotificationFeature
@@ -67,9 +71,21 @@ private fun NotificationSheet(feature: NotificationFeature, state: NotificationI
         dismissDescription = stringResource(Res.string.notifications_close),
         maxSheetHeightFraction = .88f,
     ) {
-        NotificationsContent(state, onClose, { id ->
-            if (openingId == null) openNotification(scope, feature, state, id, { openingId = it }, onClose, onOpen)
-        }, feature::markRead, feature::refresh, feature::loadMore, onSignIn, openingId)
+        NotificationsContent(
+            state = state,
+            onClose = onClose,
+            onRead = { id ->
+                if (openingId == null) openNotification(scope, feature, state, id, { openingId = it }, onClose, onOpen)
+            },
+            onReadAll = {
+                if (feature.state.value.generation == state.generation) feature.markAllRead()
+            },
+            onSeen = feature::markRead,
+            onRefresh = feature::refresh,
+            onLoadMore = feature::loadMore,
+            onSignIn = onSignIn,
+            openingId = openingId,
+        )
     }
 }
 
@@ -98,13 +114,16 @@ private fun NotificationsIconButton(unreadCount: Int, onClick: () -> Unit) {
     Box(Modifier.sizeIn(minWidth = CoffeePeekDimens.spacing12, minHeight = CoffeePeekDimens.spacing12)) {
         IconButton(onClick = onClick, modifier = Modifier.align(Alignment.Center).size(CoffeePeekDimens.buttonHeight),
             colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-            Icon(CoffeePeekIcons.Notifications, contentDescription = if (unreadCount > 0)
+            CoffeePeekIcon(CoffeePeekIcons.Notifications, contentDescription = if (unreadCount > 0)
                 stringResource(Res.string.notifications_button_unread, unreadCount) else stringResource(Res.string.notifications_title))
         }
         // A sibling stays outside the circular IconButton's clip and inside the button's bounds.
-        if (unreadCount > 0) Badge(modifier = Modifier.align(Alignment.TopEnd).clearAndSetSemantics { },
-            containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
-            Text(if (unreadCount > 99) stringResource(Res.string.notifications_badge_max) else unreadCount.toString(), maxLines = 1)
+        AnimatedVisibility(visible = unreadCount > 0, enter = scaleIn(initialScale = 0.6f),
+            exit = scaleOut(targetScale = 0.6f), modifier = Modifier.align(Alignment.TopEnd)) {
+            Badge(modifier = Modifier.clearAndSetSemantics { },
+                containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                Text(if (unreadCount > 99) stringResource(Res.string.notifications_badge_max) else unreadCount.toString(), maxLines = 1)
+            }
         }
     }
 }

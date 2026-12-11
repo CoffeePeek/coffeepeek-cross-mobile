@@ -4,20 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.coffeepeek.core.designsystem.component.CoffeePeekTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekButton
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
@@ -39,17 +40,19 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun ShelfScanRetake(
     photo: ByteArray, frame: BagScanFrame?, outcomes: List<ShelfStageOutcome>, failure: BagScanIssue?,
     onCamera: () -> Unit, onGallery: () -> Unit, modifier: Modifier = Modifier,
+    onBounds: () -> Unit = {}, onOriginal: () -> Unit = {},
 ) {
-    Column(modifier.fillMaxSize().padding(CoffeePeekDimens.spacing4), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-        ShelfScanPhoto(photo, frame, Modifier.fillMaxWidth().weight(1f), frameColor = MaterialTheme.colorScheme.error)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(CoffeePeekDimens.spacing4), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
+        ShelfScanPhoto(photo, frame, Modifier.fillMaxWidth().height(260.dp), frameColor = MaterialTheme.colorScheme.error)
         Text(stringResource(Res.string.shelf_retake_title), Modifier.semantics { heading() }.padding(top = CoffeePeekDimens.spacing2),
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
         if (failure != null) Text(failure.text(), style = MaterialTheme.typography.bodyLarge)
         ShelfScanStagesResult(outcomes)
         val tips = outcomes.filter { it.status == ShelfStageStatus.Failed }.flatMap { it.reasons }.take(2).mapNotNull { it.tip() }
         tips.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        ShelfScanFallbackActions(onBounds, onOriginal)
         CoffeePeekButton(stringResource(Res.string.shelf_retake_camera), onCamera, Modifier.padding(top = CoffeePeekDimens.spacing2),
-            leadingIcon = { Icon(CoffeePeekIcons.Camera, null) })
+            leadingIcon = { CoffeePeekIcon(CoffeePeekIcons.Camera, null) })
         ShelfSecondaryButton(stringResource(Res.string.shelf_retake_gallery), onGallery)
     }
 }

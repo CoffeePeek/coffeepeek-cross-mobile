@@ -14,7 +14,7 @@ internal enum class SandboxUpdatePolicy { UpToDate, Available, Required, Failure
 internal enum class SandboxCities { Single, Several, Empty, Failure }
 
 /** How the account endpoints answer: everything works, or one chosen failure (offline and 5xx come from the scenario chips). */
-internal enum class SandboxAuthPolicy { Works, WrongPassword, EmailTaken, RegistrationFailure, RecoveryFailure }
+internal enum class SandboxAuthPolicy { Works, WrongPassword, EmailTaken, RegistrationFailure, RecoveryFailure, UsernameSelectionRequired }
 
 /**
  * What `GET /api/v1/feed` answers. `Single` (default) is one page with the visible public fixtures; the others add 45 generated posts of several authors
@@ -25,6 +25,7 @@ internal enum class SandboxFeed { Single, Paged, PageFailsOnce, InvalidCursor, E
 
 /** Local fixture contracts for the existing app, not an alternative implementation of its UI. */
 internal class SandboxApplicationBackend(private val today: LocalDate, private val visits: MutableList<JsonObject>,
+    private val homePosts: () -> List<JsonObject> = { emptyList() },
     uploadedCover: (String, Long) -> Boolean = { _, _ -> false }) {
     companion object {
         const val SELF_ID = "sandbox-author-self"
@@ -42,12 +43,14 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private val ownershipStore = SandboxOwnershipBackend(today)
     private val notificationStore = SandboxNotificationsBackend(today)
     private val discoveryStore = SandboxDiscoveryBackend({ populated }, { favorites }, ::photo, ::address, ::catalog)
+    private val editorialStore = SandboxEditorialCollectionsBackend(today, { populated }, ::photo, ::address)
     private val favorites = linkedSetOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
     private val collectionStore = SandboxCollectionsBackend(today, ::collectionFavorites)
     private val savedCollections = SandboxSavedCollectionsBackend(today, ::collectionAvailable, uploadedCover,
         initialFavorites = { owner -> if (isSandboxOwner(owner)) collectionFavorites() else JsonArray(emptyList()) },
         favoritesChanged = ::synchronizeCollectionFavorites)
     private var username = "Sandbox"
+    private var usernameConfirmed = false
     private var about = "Локальный тестовый профиль. Все действия остаются в Sandbox."
     private var populated = true
     // Other authors' public visits live apart from the account's own rows, so history/calendar never include them.
@@ -64,12 +67,17 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     var discovery: SandboxDiscovery
         get() = discoveryStore.mode
         set(value) { discoveryStore.mode = value }
+    var editorial: SandboxEditorialCollections
+        get() = editorialStore.mode
+        set(value) { editorialStore.mode = value }
     var contributions: SandboxContributions
         get() = contributionStore.mode
         set(value) = contributionStore.select(value, populated)
     private var laterPageFailed = false
+    private val nativeRefreshTokens = mutableSetOf<String>()
     fun reset(populated: Boolean) {
         contentReports.clear()
+        nativeRefreshTokens.clear()
         updatePolicy = SandboxUpdatePolicy.UpToDate; cities = SandboxCities.Single; authPolicy = SandboxAuthPolicy.Works
         feed = SandboxFeed.Single; laterPageFailed = false; generated = null
         this.populated = populated
@@ -81,11 +89,17 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         friendFollowing = false; deletionRequest = null
         if (populated) others += friendVisit()
         username = "Sandbox"
+        usernameConfirmed = false
         about = "Локальный тестовый профиль. Все действия остаются в Sandbox."
         favorites.clear()
+        resetCollections()
+        if (populated) favorites += listOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
+    }
+
+    private fun resetCollections() {
         collectionStore.reset()
         savedCollections.reset()
-        if (populated) favorites += listOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
+        editorialStore.reset()
     }
 
     fun registerOwnershipEvidence(id: String) = ownershipStore.registerEvidence(id)
@@ -124,8 +138,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         val input = body as? JsonObject ?: buildJsonObject {}
         if (path == "/api/v1/profiles/$FRIEND_SLUG/collection" && FRIEND_ID in blocked)
             return HttpStatusCode.NotFound to envelope(JsonNull, false)
-        savedCollections.handle(request, input)?.let { return it }
-        collectionStore.handle(path, method, input)?.let { return it }
+        collectionsResponse(request, path, method, input)?.let { return it }
         notificationStore.handle(path, method, input)?.let { return it }
         if (path == "/api/v1/leaderboard" && method == HttpMethod.Get) {
             return sandboxLeaderboard(request, today, populated, username, FRIEND_ID !in blocked)
@@ -144,13 +157,8 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         discoveryStore.handle(path, method, request, input)?.let { return it }
         authRoute(path, method, input)?.let { return it }
         if (path == "/api/users/me" && method == HttpMethod.Get) return ok(profile())
-        if (path == "/api/users/me/username" && method == HttpMethod.Patch) {
-            val requested = input["username"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-            if (requested.length !in 2..64) return HttpStatusCode.BadRequest to failure("Имя должно быть от 2 до 64 символов")
-            if (requested.equals(FRIEND_NAME, ignoreCase = true)) return HttpStatusCode.Conflict to failure("Имя уже занято")
-            username = requested
-            return ok(buildJsonObject { put("username", username); put("address", address("sandbox", "/users/sandbox")) })
-        }
+        if (path == "/api/users/me/username" && method == HttpMethod.Patch) return selectUsername(input)
+        if (path == "/api/users/me/username-selection" && method == HttpMethod.Put) return selectUsername(input)
         if (path == "/api/users/me/about" && method == HttpMethod.Patch) {
             val requested = input["about"]?.jsonPrimitive?.contentOrNull.orEmpty()
             if (requested.length > 600) return HttpStatusCode.BadRequest to failure("Описание слишком длинное")
@@ -237,11 +245,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         if (path == "/api/map" && method == HttpMethod.Get) return ok(buildJsonObject { putJsonArray("shops") {
             if (populated) add(buildJsonObject { put("address", address("sandbox-cafe", "/coffee-shops/sandbox-cafe")); put("latitude", 53.9); put("longitude", 27.56); put("title", "Sandbox Cafe") })
         } })
-        if (path == "/api/roasters" && method == HttpMethod.Get) return ok(JsonArray(if (populated) roasters() else emptyList()))
-        if (path.startsWith("/api/roasters/") && method == HttpMethod.Get) {
-            if (!populated) return null
-            return roasters().firstOrNull { it["address"]!!.jsonObject["slug"]!!.jsonPrimitive.content == path.substringAfterLast('/') }?.let(::ok)
-        }
+        if ((path == "/api/roasters" || path.startsWith("/api/roasters/")) && method == HttpMethod.Get) return roaster(path, request.url.parameters)
         if (path == "/api/catalogs/cities") return when (cities) {
             SandboxCities.Failure -> HttpStatusCode.InternalServerError to envelope(JsonNull, false)
             SandboxCities.Empty -> ok(JsonArray(emptyList()))
@@ -249,7 +253,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             SandboxCities.Several -> ok(JsonArray(listOf(city("minsk", "Минск"), city("brest", "Брест"), city("grodno", "Гродно"))))
         }
         if (path == "/api/v1/app-version" && method == HttpMethod.Get) return appVersion()
-        if (path == "/api/catalogs/drinks") return ok(drinks())
+        if (path == "/api/catalogs/drinks") return ok(checkInDrinks())
         if (path == "/api/menu/drinks") return ok(buildJsonObject { put("drinks", drinks()) })
         if (path == "/api/catalogs/brew-methods") return ok(JsonArray(listOf(catalog("hario-v60", "Hario V60"), catalog("aeropress", "AeroPress"))))
         if (path == "/api/catalogs/equipments") return ok(JsonArray(if (populated) listOf(catalog("espresso-machine", "Эспрессо-машина"), catalog("grinder", "Кофемолка")) else emptyList()))
@@ -269,6 +273,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         }
         val checkInId = path.removePrefix("/api/v1/check-ins/").takeIf { path.startsWith("/api/v1/check-ins/") && '/' !in it && it !in setOf("home", "mine") }
         if (checkInId != null && method == HttpMethod.Get) return checkIn(checkInId)
+        if (checkInId != null && method == HttpMethod.Delete) return deleteCheckIn(checkInId)
         if (path == "/api/v1/feed") return feedPage(request)
         if (path == "/api/v1/check-ins" && method == HttpMethod.Post) {
             val shopSlug = (input["coffeeShopSlug"] as? JsonPrimitive)?.contentOrNull?.takeIf(shopNames::containsKey)
@@ -279,21 +284,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             return ok(row)
         }
         if (path.startsWith("/api/v1/check-ins/") && method in listOf(HttpMethod.Put, HttpMethod.Delete, HttpMethod.Post)) {
-            val id = path.removePrefix("/api/v1/check-ins/").substringBefore('/')
-            val old = visits.firstOrNull { it["id"]?.jsonPrimitive?.content == id }
-                ?: others.firstOrNull { it["id"]?.jsonPrimitive?.content == id && visible(it) && (path.endsWith("/helpful") || path.endsWith("/reports")) }
-                ?: generatedFeed.firstOrNull { it["id"]?.jsonPrimitive?.content == id && visible(it) && (path.endsWith("/helpful") || path.endsWith("/reports")) }
-                ?: return null
-            if (path.endsWith("/helpful")) return when (method) {
-                HttpMethod.Put, HttpMethod.Delete -> setHelpful(old, method == HttpMethod.Put)
-                else -> HttpStatusCode.MethodNotAllowed to envelope(JsonNull, false)
-            }
-            if (path.endsWith("/reports")) return contentReports.submit(method, id,
-                old in visits || old["authorId"]?.jsonPrimitive?.content == SELF_ID, input["text"]?.jsonPrimitive?.content.orEmpty())
-            if (method == HttpMethod.Delete) { visits.remove(old); return ok(JsonNull) }
-            val updated = JsonObject(old + input)
-            visits[visits.indexOf(old)] = updated
-            return ok(updated)
+            return mutateCheckIn(path, method, input)
         }
         if (path.endsWith("/mine") && path.startsWith("/api/moderation")) return ok(page(JsonArray(emptyList())))
         if (method == HttpMethod.Post && path == "/api/shopissuereports") {
@@ -302,18 +293,68 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         return null // An unimplemented contract is an error, never a fabricated successful write.
     }
 
+    private fun deleteCheckIn(id: String): Pair<HttpStatusCode, JsonObject> {
+        val source = if (visits.any { it["id"]?.jsonPrimitive?.content == id }) visits else generatedFeed
+        val own = source.firstOrNull { it["id"]?.jsonPrimitive?.content == id && it["authorId"]?.jsonPrimitive?.content == SELF_ID }
+            ?: return HttpStatusCode.NotFound to failure("Check-in not found.")
+        source.remove(own)
+        return ok(JsonNull)
+    }
+
+    private fun mutateCheckIn(path: String, method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? {
+        val id = path.removePrefix("/api/v1/check-ins/").substringBefore('/')
+        val old = visits.firstOrNull { it["id"]?.jsonPrimitive?.content == id }
+            ?: others.firstOrNull { it["id"]?.jsonPrimitive?.content == id && visible(it) && (path.endsWith("/helpful") || path.endsWith("/reports")) }
+            ?: generatedFeed.firstOrNull { it["id"]?.jsonPrimitive?.content == id && visible(it) && (path.endsWith("/helpful") || path.endsWith("/reports")) }
+            ?: return null
+        if (path.endsWith("/helpful")) return when (method) {
+            HttpMethod.Put, HttpMethod.Delete -> setHelpful(old, method == HttpMethod.Put)
+            else -> HttpStatusCode.MethodNotAllowed to envelope(JsonNull, false)
+        }
+        if (path.endsWith("/reports")) return contentReports.submit(method, id,
+            old in visits || old["authorId"]?.jsonPrimitive?.content == SELF_ID, input["text"]?.jsonPrimitive?.content.orEmpty())
+        if (method == HttpMethod.Delete) {
+            visits.remove(old)
+            return ok(JsonNull)
+        }
+        val updated = JsonObject(old + input)
+        visits[visits.indexOf(old)] = updated
+        return ok(updated)
+    }
+
+    private fun collectionsResponse(request: HttpRequestData, path: String, method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? =
+        editorialStore.handle(request) ?: savedCollections.handle(request, input) ?: collectionStore.handle(path, method, input)
+
     /** Photo availability for protected check-in image URLs: a blocked author's media is not served. */
     fun protectedPhotoAvailable(checkInId: String): Boolean =
         (visits + others).firstOrNull { it["id"]?.jsonPrimitive?.content == checkInId }?.let(::visible) == true
 
     /** Like the real read of a shared post: the account's own visit always, another author's only when published and not blocked; otherwise 404. */
     private fun checkIn(id: String): Pair<HttpStatusCode, JsonObject> {
-        val own = visits.firstOrNull { it["id"]?.jsonPrimitive?.content == id }
+        val own = (visits + homePosts()).firstOrNull { it["id"]?.jsonPrimitive?.content == id }
         val public = (others + generatedFeed).firstOrNull { it["id"]?.jsonPrimitive?.content == id && visible(it) && isPublished(it) }
         return (own ?: public)?.let(::ok) ?: (HttpStatusCode.NotFound to failure("Check-in not found."))
     }
 
-    private fun feedItem(row: JsonObject) =buildJsonObject { put("publishedAtUtc", row["createdAtUtc"] ?: JsonPrimitive("${today}T07:00:00Z")); put("checkIn", row) }
+    private fun feedItem(row: JsonObject) = buildJsonObject {
+        val date = row["createdAtUtc"] ?: JsonPrimitive(today.toString() + "T07:00:00Z")
+        put("publishedAtUtc", if (isPublished(row)) date else JsonNull)
+        put("feedPositionAtUtc", date)
+        put("checkIn", row)
+    }
+
+    private fun feedRows(request: HttpRequestData): List<JsonObject> {
+        val owner = request.headers[SandboxSavedCollectionsBackend.OWNER]
+        val signedIn = owner?.let(::isSandboxOwner) == true || request.headers[HttpHeaders.Authorization] == "Bearer " + accessToken()
+        val ownPending = request.url.parameters["includeOwnPending"] == "true" && signedIn
+        val own = (visits + homePosts()).filter {
+            isPublished(it) || ownPending && it["visibility"]?.jsonPrimitive?.content == "Public" &&
+                it["moderationState"]?.jsonPrimitive?.content == "Pending"
+        }
+        return (own + others.filter { visible(it) && isPublished(it) })
+            .sortedByDescending { it["createdAtUtc"]?.jsonPrimitive?.content.orEmpty() }
+    }
+
     /** Page size and cursor are validated like the real endpoint; the cursor is the offset into the visible fixtures. */
     private fun feedPage(request: HttpRequestData): Pair<HttpStatusCode, JsonObject> {
         if (feed == SandboxFeed.Failure) return HttpStatusCode.InternalServerError to failure("Не удалось загрузить ленту")
@@ -321,7 +362,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             put("items", JsonArray(rows.map(::feedItem))); put("nextCursor", next?.let(::JsonPrimitive) ?: JsonNull)
         })
         if (feed == SandboxFeed.Empty) return page(emptyList(), null)
-        val base = (visits + others.filter(::visible)).filter(::isPublished)
+        val base = feedRows(request)
         if (feed == SandboxFeed.Single) return page(base, null)
         val size = request.url.parameters["pageSize"]?.toIntOrNull()?.takeIf { it in 1..100 } ?: 20
         val cursor = request.url.parameters["cursor"]
@@ -394,6 +435,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         put("authorAvatarUrl", "/media/sample"); put("shop", address("sandbox-cafe", "/coffee-shops/sandbox-cafe"))
         put("createdAtUtc", "${today}T06:00:00Z"); put("visitedAt", "${today}T06:00:00Z")
         put("text", "Публичный визит другого автора"); put("visibility", "Public"); put("moderationState", "Approved")
+        put("drinkNameRu", "Батч"); put("drinkNameEn", "Batch brew")
         put("helpfulCount", 2); put("isHelpfulByCurrentUser", false)
         putJsonObject("rating") { put("coffee", 5); put("service", 4); put("place", 5) }
         // Protected delivery shape: an owner-scoped original plus immutable feed/detail variants.
@@ -431,6 +473,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         visit["moderationState"]?.jsonPrimitive?.content == "Approved"
 
     private fun profile() = buildJsonObject {
+        put("usernameSelectionRequired", authPolicy == SandboxAuthPolicy.UsernameSelectionRequired && !usernameConfirmed)
         put("authorId", SELF_ID); put("userName", username); put("email", "sandbox@example.invalid"); put("about", about)
         put("avatarUrl", "${SandboxBackend.BASE_URL}/media/sample"); put("checkInCount", visits.size)
         put("addedShopsCount", 0); put("addedRoastersCount", 0); put("followersCount", 0); put("isFollowing", false)
@@ -457,11 +500,38 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         putJsonObject("location") { put("address", "Тестовая улица, 1"); put("latitude", 53.9); put("longitude", 27.56) }
         putJsonArray("photos") { add(photo()) }; put("coverPhoto", photo())
         put("roasters", JsonArray(listOf(catalog("sandbox-roaster", "Sandbox Roaster"))))
+        if (slug == "sandbox-cafe") putShopFeatures()
         // Counters above stay server aggregates; only the visible cards are filtered.
         put("checkIns", JsonArray(publicVisits.filter(::visible))); put("userCheckIns", JsonArray(shopVisits))
         putJsonObject("menu") { put("inputRevision", 0); put("currency", "BYN"); put("photos", JsonArray(listOf(photo()))); put("items", drinks()) }
         putJsonArray("schedules") { (1..7).forEach { day -> add(buildJsonObject { put("dayOfWeek", day); putJsonArray("intervals") { add(buildJsonObject { put("openTime", "08:00:00"); put("closeTime", "23:00:00") }) } }) } }
     }
+
+    private fun JsonObjectBuilder.putShopFeatures() {
+        putJsonArray("brewMethods") {
+            add(catalog("espresso", "Эспрессо"))
+            add(catalog("v60", "V60"))
+            add(catalog("aeropress", "Аэропресс"))
+        }
+        putJsonArray("shopTags") {
+            add(catalog("wifi", "Wi-Fi"))
+            add(catalog("pets", "Можно с животными"))
+            add(catalog("plant-milk", "Растительное молоко"))
+            add(catalog("bakery", "Выпечка"))
+        }
+    }
+
+    /** The roaster catalogue, a detail with its coffee shelf, or a shelf page; null for an unknown roaster. */
+    private fun roaster(path: String, parameters: Parameters): Pair<HttpStatusCode, JsonObject>? {
+        if (path == "/api/roasters") return ok(JsonArray(if (populated) roasters() else emptyList()))
+        val slug = path.removePrefix("/api/roasters/").removeSuffix("/coffees")
+        val row = roasters().firstOrNull { it["address"]!!.jsonObject["slug"]!!.jsonPrimitive.content == slug }
+        if (!populated || row == null) return null
+        if (!path.endsWith("/coffees")) return ok(JsonObject(row + ("coffeeShelf" to SandboxRoasterShelf.detail(slug))))
+        val (status, data) = SandboxRoasterShelf.page(slug, parameters)
+        return status to (data?.let(::envelope) ?: failure(status.description))
+    }
+
     // Three synthetic roasters: full data (tags, contacts, shops with and without photos), partial data, and bare.
     private fun roasters() = listOf(
         roasterRow("sandbox-roaster", "Sandbox Roaster", about = "Локальный обжарщик для тестирования", withPhotos = true,
@@ -594,6 +664,21 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         } }
     }
     private fun drinks() = JsonArray(listOf(buildJsonObject { put("slug", "cappuccino"); put("nameRu", "Капучино"); put("nameEn", "Cappuccino"); put("category", "Coffee"); put("price", 8) }))
+    private fun checkInDrinks() = buildJsonArray {
+        val options = listOf(
+            Triple("espresso", "Эспрессо", "Espresso"),
+            Triple("americano", "Американо", "Americano"),
+            Triple("cappuccino", "Капучино", "Cappuccino"),
+            Triple("flat-white", "Флэт уайт", "Flat white"),
+            Triple("filter", "Фильтр-кофе", "Filter coffee"),
+            Triple("espresso-tonic", "Эспрессо-тоник", "Espresso tonic"),
+            Triple("hot-chocolate", "Горячий шоколад", "Hot chocolate"),
+            Triple("tea", "Чай", "Tea"),
+        )
+        options.forEach { (slug, nameRu, nameEn) ->
+            add(buildJsonObject { put("slug", slug); put("nameRu", nameRu); put("nameEn", nameEn) })
+        }
+    }
     private fun photo() = buildJsonObject { put("id", "sample"); put("url", "/media/sample"); put("fullUrl", "${SandboxBackend.BASE_URL}/media/sample") }
     private fun catalog(slug: String, name: String) = buildJsonObject { put("slug", slug); put("name", name); put("address", address(slug, "/catalog/$slug")) }
     private fun city(slug: String, name: String) = buildJsonObject {
@@ -617,10 +702,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private fun page(items: JsonArray) = buildJsonObject { put("items", items); put("totalCount", items.size); put("currentPage", 1); put("totalPages", 1) }
     // Sign-in, registration and password recovery. Only the e-mail/password path exists: OAuth is blocked like every external service.
     private fun authRoute(path: String, method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? = when {
-        path == "/api/tokens" && method == HttpMethod.Post ->
-            if (authPolicy == SandboxAuthPolicy.WrongPassword) HttpStatusCode.Unauthorized to failure("Invalid credentials")
-            else ok(buildJsonObject { put("accessToken", accessToken()); put("refreshToken", "sandbox-refresh-token") })
-        path == "/api/tokens" && method == HttpMethod.Delete -> ok(JsonNull)
+        path == "/api/tokens/native" -> nativeTokens(method, input)
         path.startsWith("/api/tokens/") -> HttpStatusCode.ServiceUnavailable to failure("OAuth is disabled in offline Sandbox")
         path == "/api/users" && method == HttpMethod.Post ->
             if (authPolicy == SandboxAuthPolicy.RegistrationFailure) HttpStatusCode.BadRequest to failure("Registration rejected") else ok(JsonNull)
@@ -630,11 +712,51 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         else -> null
     }
 
+    private fun nativeTokens(method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? {
+        val refresh = (input["refreshToken"] as? JsonPrimitive)?.contentOrNull
+        return when (method) {
+            HttpMethod.Post -> if (authPolicy == SandboxAuthPolicy.WrongPassword) {
+                HttpStatusCode.Unauthorized to failure("Invalid credentials")
+            } else issueNativeTokens()
+            HttpMethod.Put -> if (refresh != null && (nativeRefreshTokens.remove(refresh) || refresh == "sandbox-local-only")) issueNativeTokens()
+                else HttpStatusCode.Unauthorized to failure("Refresh rejected")
+            HttpMethod.Delete -> {
+                refresh?.let(nativeRefreshTokens::remove)
+                HttpStatusCode.NoContent to envelope(JsonNull)
+            }
+            else -> null
+        }
+    }
+
+    private fun issueNativeTokens(): Pair<HttpStatusCode, JsonObject> {
+        val refresh = UUID.randomUUID().toString().also { nativeRefreshTokens += it }
+        return ok(buildJsonObject {
+            put("accessToken", accessToken())
+            put("refreshToken", refresh)
+            put("accessTokenExpiresAt", "2100-01-01T00:00:00Z")
+            put("refreshTokenExpiresAt", "2100-01-02T00:00:00Z")
+        })
+    }
+
     // A JWT whose subject is the Sandbox account, so the real session code derives the same user id as the local session.
     private fun accessToken(): String {
         val encoder = java.util.Base64.getUrlEncoder().withoutPadding()
         fun part(json: String) = encoder.encodeToString(json.toByteArray())
-        return "${part("""{"alg":"none"}""")}.${part("""{"sub":"11111111-1111-4111-8111-111111111111","exp":4102444800}""")}.sandbox"
+        val payload = buildJsonObject {
+            put("sub", "11111111-1111-4111-8111-111111111111"); put("exp", 4102444800); put("name", username)
+        }
+        return "${part("""{"alg":"none"}""")}.${part(payload.toString())}.sandbox"
+    }
+
+    private fun selectUsername(input: JsonObject): Pair<HttpStatusCode, JsonObject> {
+        val requested = input["username"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+        if (!com.coffeepeek.feature.auth.domain.isValidSelectedUsername(requested))
+            return HttpStatusCode.BadRequest to failure("Invalid username")
+        if (requested.equals("taken", ignoreCase = true)) return HttpStatusCode.Conflict to failure("Username already exists.")
+        username = requested
+        usernameConfirmed = true
+        return ok(buildJsonObject { put("username", username); put("usernameSelectionRequired", false)
+            put("address", address("sandbox", "/users/sandbox")) })
     }
 
     private fun envelope(data: JsonElement, success: Boolean = true) = buildJsonObject { put("isSuccess", success); put("data", data) }

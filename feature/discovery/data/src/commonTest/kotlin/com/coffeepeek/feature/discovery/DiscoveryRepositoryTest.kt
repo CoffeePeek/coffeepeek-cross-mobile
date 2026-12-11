@@ -191,7 +191,7 @@ class DiscoveryRepositoryTest {
 
     private val bounds = MapBounds(53.8, 27.5, 54.0, 27.7)
 
-    @Test fun theMapRequestsOneFinerZoomAndRetainsServerClustersAndFilters() = runBlocking {
+    @Test fun theMapUsesBoundsWithoutTheListCityAndRetainsServerClustersAndFilters() = runBlocking {
         reply = { mapAnswer("""{"address":{"slug":"s1"},"latitude":53.9,"longitude":27.56,"title":"Cafe","type":"Specialty","primaryZone":{"slug":"z"}}""",
             """{"address":{"slug":"zone"},"name":"Centre","latitude":53.9,"longitude":27.56,"radiusMeters":800,"shopCount":7}""", truncated = true) }
         val filters = DiscoveryFilters(cityId = "minsk", priceLevel = PriceLevel.Cheap, minRating = 4.0, roasterIds = setOf("r"), tagIds = setOf("t"))
@@ -202,7 +202,7 @@ class DiscoveryRepositoryTest {
         assertEquals(15, sent["zoom"]!!.jsonPrimitive.int)
         assertEquals("/api/v1/coffee-shops/map", request.url.encodedPath)
         assertEquals(53.8, sent["bounds"]!!.jsonObject["minLat"]!!.jsonPrimitive.double)
-        assertEquals("minsk", sent["filters"]!!.jsonObject["city"]!!.jsonPrimitive.content)
+        assertEquals(JsonNull, sent["filters"]!!.jsonObject["city"])
         assertEquals("cheap", sent["filters"]!!.jsonObject["priceRange"]!!.jsonPrimitive.content)
         assertEquals(listOf("r"), sent["filters"]!!.jsonObject["roasters"]!!.jsonArray.map { it.jsonPrimitive.content })
         assertMapContent(content)
@@ -248,7 +248,7 @@ class DiscoveryRepositoryTest {
         repository().mapContent(bounds, 22f, DiscoveryCriteria(filters = filters)).getOrThrow()
         val request = requests.single()
         val sent = body(request)["filters"]!!.jsonObject
-        assertEquals("minsk", sent["city"]!!.jsonPrimitive.content)
+        assertEquals(JsonNull, sent["city"])
         assertEquals("specialty", sent["type"]!!.jsonPrimitive.content)
         assertEquals("moderate", sent["priceRange"]!!.jsonPrimitive.content)
         assertEquals(4.5, sent["minRating"]!!.jsonPrimitive.double)
@@ -338,6 +338,14 @@ class DiscoveryRepositoryTest {
 
     // ---- the catalogs ----
 
+    @Test fun filterCatalogMethodsFollowTheSameDisplayOrder() = runBlocking {
+        val supplied = listOf("future-b", "v60", "batch_drip", "future-a", "espresso", "cezve", "moka_pot", "chemex", "aeropress", "cold-brew")
+        val methods = supplied.joinToString(prefix = "[", postfix = "]") { """{"slug":"$it","name":"$it"}""" }
+        reply = { request -> if (request.url.encodedPath.endsWith("brew-methods")) ok(methods) else catalogReply(request) }
+        val rows = repository().catalogs().getOrThrow().brewMethods
+        assertEquals(listOf("espresso", "batch_drip", "v60", "cold-brew", "chemex", "aeropress", "moka_pot", "cezve", "future-b", "future-a"), rows.map { it.id })
+    }
+
     private fun catalogReply(request: HttpRequestData): Pair<HttpStatusCode, String> = when (request.url.encodedPath) {
         "/api/Catalogs/cities" -> ok("""[{"address":{"slug":"minsk"},"name":"Минск"},{"address":{"slug":"brest"},"name":"Брест"}]""")
         "/api/Catalogs/beans" -> ok("""[{"name":"Арабика","address":{"slug":"arabica"}}]""")
@@ -352,7 +360,8 @@ class DiscoveryRepositoryTest {
         reply = ::catalogReply
         val repository = repository()
         val catalogs = repository.catalogs().getOrThrow()
-        assertEquals(listOf(CityEntry("minsk", "Минск"), CityEntry("brest", "Брест")), catalogs.cities)
+        assertEquals(listOf(CityEntry("minsk", "Минск", Coordinates(53.900, 27.567)),
+            CityEntry("brest", "Брест", Coordinates(52.109, 23.717))), catalogs.cities)
         assertEquals(listOf(CatalogEntry("arabica", "Арабика")), catalogs.beans); assertEquals(listOf(CatalogEntry("grinder", "Кофемолка")), catalogs.equipment)
         assertEquals(listOf(CatalogEntry("v60", "V60")), catalogs.brewMethods); assertEquals(listOf(CatalogEntry("wifi", "Wi-Fi"), CatalogEntry("nameless", "")), catalogs.tags)
         assertEquals(listOf(CatalogEntry("roast", "Roaster", "https://logo")), catalogs.roasters)

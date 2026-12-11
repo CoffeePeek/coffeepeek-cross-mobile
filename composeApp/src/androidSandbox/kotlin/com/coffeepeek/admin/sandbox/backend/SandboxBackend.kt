@@ -7,6 +7,7 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.*
 import io.ktor.http.content.OutgoingContent
+import io.ktor.util.date.GMTDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.serialization.json.*
@@ -32,7 +33,7 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
     private val images = mutableMapOf<String, ByteArray>()
     private val reservations = mutableSetOf<String>()
     private val uploaded = mutableSetOf<String>()
-    private val application = SandboxApplicationBackend(today, shopRows) { key, size ->
+    private val application = SandboxApplicationBackend(today, shopRows, homePosts = { rows.values.map { read(it).asSandboxHomePost() } }) { key, size ->
         key in uploaded && images["/media/$key"]?.size?.toLong() == size
     }
     val contentReportCount get() = synchronized(lock) { application.submittedReports.size }
@@ -54,6 +55,9 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
     var discovery: SandboxDiscovery
         get() = application.discovery
         set(value) { application.discovery = value }
+    var editorial: SandboxEditorialCollections
+        get() = application.editorial
+        set(value) { application.editorial = value }
     var contributions: SandboxContributions
         get() = application.contributions
         set(value) { application.contributions = value }
@@ -117,6 +121,7 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         val after = application.collectionMembershipState(request)
         val headers = HeadersBuilder().apply {
             append(HttpHeaders.ContentType, "application/json")
+            if (request.url.encodedPath.startsWith(SandboxEditorialCollectionsBackend.ROOT)) append(HttpHeaders.CacheControl, "no-store")
             if (status.isSuccess() && before != null && after != null) {
                 append("X-CoffeePeek-Is-Favorite", after.isFavorite.toString())
                 append("X-CoffeePeek-Membership-Changed", (before.collectionIds != after.collectionIds).toString())
@@ -147,16 +152,21 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         val bytes = synchronized(lock) { shelfProfile.cardKey(request.url.encodedPath)?.let { images["/media/$it"]?.copyOf() } }
         return (if (bytes == null) HttpStatusCode.NotFound else HttpStatusCode.OK) to (bytes ?: byteArrayOf())
     }
-    // Owner-scoped media: uncached, ETag-revalidated, and a blocked author's photo disappears (404, no existence leak).
+    // Protected media requires revalidation, and a blocked author's photo disappears.
     private fun protectedPhoto(request: HttpRequestData, mode: SandboxScenario, checkInId: String): Triple<HttpStatusCode, Headers, ByteArray> {
         val etag = "\"sandbox-photo\""
+        val headers = headersOf(
+            HttpHeaders.ContentType to listOf("image/png"),
+            HttpHeaders.ETag to listOf(etag),
+            HttpHeaders.Date to listOf(GMTDate().toHttpDate()),
+            HttpHeaders.CacheControl to listOf("private, no-cache, max-age=20"),
+        )
         return when {
             mode == SandboxScenario.ServerError -> Triple(HttpStatusCode.InternalServerError, Headers.Empty, byteArrayOf())
             !application.protectedPhotoAvailable(checkInId) -> Triple(HttpStatusCode.NotFound, Headers.Empty, byteArrayOf())
             request.headers[HttpHeaders.IfNoneMatch] == etag ->
-                Triple(HttpStatusCode.NotModified, headersOf(HttpHeaders.ETag, etag), byteArrayOf())
-            else -> Triple(HttpStatusCode.OK, headersOf(HttpHeaders.ContentType to listOf("image/png"), HttpHeaders.ETag to listOf(etag),
-                HttpHeaders.CacheControl to listOf("private, no-cache")), images["/media/sample"] ?: byteArrayOf())
+                Triple(HttpStatusCode.NotModified, headers, byteArrayOf())
+            else -> Triple(HttpStatusCode.OK, headers, images["/media/sample"] ?: byteArrayOf())
         }
     }
     private val shelfCardPath = Regex("${SandboxShelfBackend.ROOT}/bags/([^/]+)/photos/([^/]+)")
@@ -236,8 +246,7 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         if (mode == SandboxScenario.SaveError && request.method in listOf(HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete) &&
             !path.endsWith("/search") && path != "/api/v1/coffee-shops/map" && !path.startsWith("/api/Photos/")) return fail(HttpStatusCode.ServiceUnavailable)
         val home = "/api/v1/check-ins/home"
-        if (mode == SandboxScenario.SaveError && (path == home || path.startsWith("$home/")) &&
-            request.method in listOf(HttpMethod.Post, HttpMethod.Put, HttpMethod.Delete)) return fail(HttpStatusCode.ServiceUnavailable)
+        deleteHomePost(request)?.let { return it }
         if (path == "/api/v1/check-ins/mine" && request.method == HttpMethod.Get) {
             val filtered = shopRows.filter { row ->
                 val date = java.time.Instant.parse(row.getValue("visitedAt").jsonPrimitive.content)
@@ -300,6 +309,16 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         shelfProfile.handle(request, input)?.let { return it }
         shelf.handle(path, request.method, request.url.parameters, input)?.let { return it }
         return application.handle(request, body(request)) ?: fail(HttpStatusCode.NotFound) // Never fall back to a live transport.
+    }
+
+    /** The shared post menu deletes Home records through the same ID as their owner history. */
+    private fun deleteHomePost(request: HttpRequestData): Pair<HttpStatusCode, JsonObject>? {
+        val prefix = "/api/v1/check-ins/"
+        val path = request.url.encodedPath
+        if (request.method != HttpMethod.Delete || !path.startsWith(prefix)) return null
+        val id = path.removePrefix(prefix)
+        if ('/' in id || rows.remove(id) == null) return null
+        return ok(JsonNull)
     }
 
     private fun update(id: String, input: JsonObject, existing: JsonObject?): JsonObject? {

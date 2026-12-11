@@ -4,6 +4,7 @@ import com.coffeepeek.admin.locator.Constants
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.shelf.api.ShelfEntry
+import com.coffeepeek.feature.shelf.api.ShelfScannerPreparation
 import com.coffeepeek.feature.shelf.api.ShelfTimeZone
 import com.coffeepeek.feature.shelf.data.repository.createShelfRepository
 import com.coffeepeek.feature.shelf.data.scan.IosBagScannerModel
@@ -11,7 +12,9 @@ import com.coffeepeek.feature.shelf.data.scan.createIosBagScanner
 import com.coffeepeek.feature.shelf.domain.repository.BagScanner
 import com.coffeepeek.feature.shelf.domain.repository.ShelfRepository
 import com.coffeepeek.feature.shelf.impl.ShelfPorts
-import com.coffeepeek.feature.shelf.impl.createShelfEntry
+import com.coffeepeek.feature.shelf.impl.IosShelfFeature
+import com.coffeepeek.feature.shelf.impl.createIosShelfFeature
+import com.coffeepeek.feature.shelf.impl.createShelfScannerPreparation
 import org.koin.dsl.module
 import platform.Foundation.NSBundle
 import platform.Foundation.NSDate
@@ -28,18 +31,20 @@ internal fun iosShelfModule(apiBaseUrl: String = Constants.BASE_URL, modelUrl: (
         val client = get<ApiClients>()
         createShelfRepository(client.client, client.uploadClient, apiBaseUrl, SessionShelfAccount(get<SessionReader>()))
     }
-    // Both models are downloaded on the first scan from the build's Info.plist addresses and checked against the pinned files.
+    // Sources are configured lazily; application startup prepares missing capabilities through the feature policy.
     single<BagScanner> {
         createIosBagScanner(
             IosBagScannerModel(SEGMENTER_FILE, SEGMENTER_BYTES, SEGMENTER_SHA256, modelUrl("ShelfSegmenterURL")),
             IosBagScannerModel(INPAINTER_FILE, INPAINTER_BYTES, INPAINTER_SHA256, modelUrl("ShelfInpainterURL")),
         )
     }
-    single<ShelfEntry> {
+    single<ShelfScannerPreparation> { createShelfScannerPreparation(get()) }
+    single<IosShelfFeature> {
         val brews = ShelfHomeBrews(get(), SessionShelfAccount(get()))
-        createShelfEntry(get(), ShelfPorts(get(), ShelfCatalogSearch(get()), ShelfCardImage, IosShelfGallery, IosShelfCamera,
+        createIosShelfFeature(get(), ShelfPorts(get(), ShelfCatalogSearch(get(), get()), ShelfCardImage, IosShelfGallery, IosShelfCamera,
             IosShelfTimeZone, brews))
     }
+    single<ShelfEntry> { get<IosShelfFeature>().entry }
 }
 
 /** Read on every call, so a time-zone change while the app runs is picked up. */

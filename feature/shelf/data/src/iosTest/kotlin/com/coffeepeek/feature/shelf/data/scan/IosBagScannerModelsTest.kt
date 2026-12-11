@@ -21,50 +21,88 @@ class IosBagScannerModelsTest {
         NSFileManager.defaultManager.removeItemAtPath(root, null)
     }
 
-    @Test fun missingModelsAreDownloadedVerifiedAndThenReady() = runTest {
-        val models = models(served = mapOf("/u2netp" to "abc", "/migan" to "hello"))
-        assertEquals(8, models.missingBytes())
-        assertFailsWith<BagScanFailure> { models.files() }
+    @Test fun basePreparationDownloadsOnlyTheSegmenter() = runTest {
+        val models = models(mapOf("/u2netp" to "abc", "/migan" to "hello"))
+        assertEquals(3, models.missingBytes())
         val progress = mutableListOf<Pair<Long, Long>>()
         models.prepare { done, total -> progress += done to total }
         assertEquals(0, models.missingBytes())
-        assertEquals(8L to 8L, progress.last())
-        assertEquals("$root/migan.onnx", models.files().inpainter)
-        assertEquals("hello", NSString.stringWithContentsOfFile("$root/migan.onnx", NSUTF8StringEncoding, null))
+        assertEquals(3L to 3L, progress.last())
+        assertEquals(listOf("/u2netp"), requests.map { it.first })
+        assertEquals(5, models.missingBytes(repair = true))
     }
 
-    @Test fun aChecksumMismatchIsADownloadFailureAndLeavesNothingReady() = runTest {
-        val models = models(served = mapOf("/u2netp" to "abc", "/migan" to "jello"))
-        val failure = assertFailsWith<BagScanFailure> { models.prepare { _, _ -> } }
+    @Test fun repairDoesNotNeedTheSegmenterForAManualCrop() = runTest {
+        val models = models(mapOf("/migan" to "hello"))
+        models.prepare(true) { _, _ -> }
+        assertEquals("$root/migan.onnx", models.model(true))
+        assertEquals(3, models.missingBytes())
+        assertEquals(0, models.missingBytes(true))
+    }
+
+    @Test fun aChecksumMismatchLeavesNoReadyModel() = runTest {
+        val models = models(mapOf("/migan" to "jello"))
+        val failure = assertFailsWith<BagScanFailure> { models.prepare(true) { _, _ -> } }
         assertEquals(BagScanIssue.ModelDownload, failure.issue)
-        assertEquals(5, models.missingBytes())
-        assertNull(models.files().inpainter)
+        assertEquals(5, models.missingBytes(true))
+        assertFailsWith<BagScanFailure> { models.model(true) }
         assertFalse(NSFileManager.defaultManager.fileExistsAtPath("$root/migan.onnx.part"))
     }
 
     @Test fun anInterruptedDownloadResumesWhereItStopped() = runTest {
-        NSFileManager.defaultManager.createDirectoryAtPath(root, true, null, null)
-        NSFileManager.defaultManager.createFileAtPath("$root/migan.onnx.part", "he".encodeToNSData(), null)
-        val models = models(served = mapOf("/u2netp" to "abc", "/migan" to "hello"))
+        write("migan.onnx.part", "he")
+        val models = models(mapOf("/migan" to "hello"))
+        models.prepare(true) { _, _ -> }
+        assertEquals("bytes=2-", requests.single().second)
+        assertEquals(0, models.missingBytes(true))
+    }
+
+    @Test fun completeVerifiedPartialIsPromotedWithoutNetwork() = runTest {
+        write("u2netp.onnx.part", "abc")
+        val models = models(emptyMap())
         models.prepare { _, _ -> }
-        assertEquals("bytes=2-", requests.single { it.first == "/migan" }.second)
+        assertTrue(requests.isEmpty())
         assertEquals(0, models.missingBytes())
     }
 
+    @Test fun sameSizeCorruptionIsDetectedAndReplaced() = runTest {
+        val models = models(mapOf("/u2netp" to "abc"))
+        models.prepare { _, _ -> }
+        write("u2netp.onnx", "xyz")
+        assertEquals(3, models.missingBytes())
+        assertFailsWith<BagScanFailure> { models.model(false) }
+        models.prepare { _, _ -> }
+        assertEquals(0, models.missingBytes())
+    }
+
+    @Test fun rejectedRangeRetriesFromTheBeginning() = runTest {
+        write("migan.onnx.part", "he")
+        val models = models(mapOf("/migan" to "hello"), rejectRange = true)
+        models.prepare(true) { _, _ -> }
+        assertEquals(listOf("bytes=2-", null), requests.map { it.second })
+        assertEquals(0, models.missingBytes(true))
+    }
+
     @Test fun anHttpErrorIsADownloadFailure() = runTest {
-        val failure = assertFailsWith<BagScanFailure> { models(served = emptyMap()).prepare { _, _ -> } }
+        val failure = assertFailsWith<BagScanFailure> { models(emptyMap()).prepare { _, _ -> } }
         assertEquals(BagScanIssue.ModelDownload, failure.issue)
     }
 
-    /** Serves [served] bodies by path; a Range request gets the rest of the body as partial content. */
-    private fun models(served: Map<String, String>): IosBagScannerModels {
+    private fun write(name: String, text: String) {
+        NSFileManager.defaultManager.createDirectoryAtPath(root, true, null, null)
+        NSFileManager.defaultManager.removeItemAtPath("$root/$name", null)
+        NSFileManager.defaultManager.createFileAtPath("$root/$name", text.encodeToNSData(), null)
+    }
+
+    private fun models(served: Map<String, String>, rejectRange: Boolean = false): IosBagScannerModels {
         val client = HttpClient(MockEngine { request ->
             val path = request.url.encodedPath
             val range = request.headers[HttpHeaders.Range]
             requests += path to range
             val body = served[path] ?: return@MockEngine respond("", HttpStatusCode.NotFound)
+            if (range != null && rejectRange) return@MockEngine respond("", HttpStatusCode(416, "Range Not Satisfiable"))
             val from = range?.removePrefix("bytes=")?.removeSuffix("-")?.toInt()
-            if (from == null) respond(body, HttpStatusCode.OK) else respond(body.substring(from), HttpStatusCode.PartialContent)
+            if (from == null) respond(body) else respond(body.substring(from), HttpStatusCode.PartialContent)
         })
         return IosBagScannerModels(root,
             IosBagScannerModel("u2netp.onnx", 3, ABC_SHA256, "https://models.invalid/u2netp"),

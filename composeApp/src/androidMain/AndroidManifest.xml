@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <queries>
+        <package android:name="com.instagram.android" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />
@@ -28,6 +29,7 @@
         <property android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY" android:value="true" />
 
         <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="com.coffeepeek.STORY_APP_ID" android:value="@string/community_story_app_id" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="coffeepeek_notifications" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_coffee_bean" />
         <service android:name=".admin.notifications.CoffeePeekMessagingService" android:exported="false">
@@ -54,12 +56,14 @@
                 <data android:host="coffeepeek.by" />
                 <data android:path="/" />
                 <data android:pathPrefix="/coffee-shops/" />
+                <data android:pathPrefix="/l/" />
                 <data android:pathPrefix="/shops/" />
                 <data android:pathPrefix="/roasters/" />
                 <data android:pathPrefix="/coffees/" />
                 <data android:pathPrefix="/users/" />
                 <data android:pathPrefix="/check-ins/" />
                 <data android:pathPrefix="/collections/" />
+                <data android:pathPrefix="/picks/" />
             </intent-filter>
         </activity>
 

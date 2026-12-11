@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.coffeepeek.feature.roaster.api.RoasterFavoriteTarget
 import com.coffeepeek.feature.roaster.api.RoasterShopPhotos
 import com.coffeepeek.feature.roaster.domain.model.RoasterContact
+import com.coffeepeek.feature.roaster.domain.repository.RoasterCoffeeShelfChangedException
 import com.coffeepeek.feature.roaster.impl.ui.data.instagramDisplayText
 import com.coffeepeek.feature.roaster.impl.ui.data.normalizeExternalUrl
 import com.coffeepeek.feature.roaster.impl.ui.data.normalizeInstagramUrl
@@ -15,6 +16,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -61,6 +63,17 @@ class RoasterDetailViewModelTest {
         assertEquals(listOf("roast"), repository.detailCalls)
         favorites.keys.value = emptySet(); runCurrent()
         assertFalse(model.state.value.isFavorite)
+    }
+
+    @Test fun firstMembershipFailureUsesTheLocalizedMessageAndCanRecover() = runTest(dispatcher) {
+        val results = MutableStateFlow<Result<Set<String>>>(Result.failure(IllegalStateException("initial")))
+        val model = model(favorites = FakeFavorites().apply { keysFlow = results })
+        runCurrent()
+        assertEquals("roast", model.state.value.details?.id)
+        assertEquals(RoasterMessage.FavoritesUnavailable, model.state.value.message)
+        results.value = Result.success(setOf("roast"))
+        runCurrent()
+        assertTrue(model.state.value.isFavorite)
     }
 
     @Test fun favoriteToggleSendsSlugTargetWithFirstPhotoAndReportsFailure() = runTest(dispatcher) {
@@ -158,5 +171,98 @@ class RoasterDetailViewModelTest {
         assertEquals("@my.roast", instagramDisplayText("https://www.instagram.com/my.roast/?hl=en#top"))
         assertEquals("@handle", instagramDisplayText("@handle"))
         assertEquals("roast.example/path", prettyExternalLink("https://www.roast.example/path/?q=1#x"))
+    }
+
+    private fun shelfRepository(total: Int = 50) =
+        FakeRoasterRepository().apply { detail = { Result.success(details(it, shelf = shelfWindow(0, 9, total))) } }
+
+    private val RoasterDetailViewModel.shelf get() = state.value.details?.coffeeShelf
+
+    @Test fun coffeeShelfGrowsFromNineToTwentySevenToFortyFiveAndPreviewNeverCounts() = runTest(dispatcher) {
+        val repository = shelfRepository()
+        val model = model(repository = repository); runCurrent()
+        assertEquals(9, model.shelf?.items?.size)
+        assertEquals(listOf("bag-9", "bag-10", "bag-11"), model.shelf?.previewItems?.map { it.id })
+        model.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        assertEquals(27, model.shelf?.items?.size)
+        assertEquals(listOf("bag-27", "bag-28", "bag-29"), model.shelf?.previewItems?.map { it.id })
+        model.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        assertEquals(45, model.shelf?.items?.size)
+        model.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        assertEquals((0 until 50).map { "bag-$it" }, model.shelf?.items?.map { it.id })
+        assertFalse(model.shelf?.hasMore == true); assertTrue(model.shelf?.previewItems.orEmpty().isEmpty())
+        model.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        assertEquals(listOf(Triple(9, 18, "v1"), Triple(27, 18, "v1"), Triple(45, 18, "v1")), repository.shelfCalls)
+    }
+
+    @Test fun aFailedPageKeepsTheShelfAndTheRetryContinuesFromIt() = runTest(dispatcher) {
+        val repository = shelfRepository()
+        val fallback = repository.shelfPage
+        repository.shelfPage = { _, _, _ -> Result.failure(IllegalStateException("offline")) }
+        val model = model(repository = repository); runCurrent()
+        model.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        assertTrue(model.state.value.loadMoreCoffeesFailed); assertFalse(model.state.value.isLoadingMoreCoffees)
+        assertEquals(9, model.shelf?.items?.size)
+        repository.shelfPage = fallback
+        model.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        assertFalse(model.state.value.loadMoreCoffeesFailed); assertEquals(27, model.shelf?.items?.size)
+        assertEquals(listOf(9, 9), repository.shelfCalls.map { it.first })
+    }
+
+    @Test fun aDoubleTapSendsOneRequestAndBagsAlreadyShownAreNotRepeated() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val repository = shelfRepository()
+        repository.shelfPage = { offset, limit, _ ->
+            gate.await()
+            val page = shelfWindow(offset, limit, 50)
+            Result.success(page.copy(items = listOf(bag(8)) + page.items))
+        }
+        val model = model(repository = repository); runCurrent()
+        model.onAction(RoasterDetailAction.LoadMoreCoffees); model.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        assertTrue(model.state.value.isLoadingMoreCoffees); assertEquals(1, repository.shelfCalls.size)
+        gate.complete(Unit); runCurrent()
+        val ids = model.shelf?.items?.map { it.id }.orEmpty()
+        assertEquals(27, ids.size); assertEquals(ids.distinct(), ids)
+        assertFalse(model.state.value.isLoadingMoreCoffees)
+    }
+
+    @Test fun aChangedShelfIsReplacedByTheFreshFirstNine() = runTest(dispatcher) {
+        var version = "v1"
+        val repository = FakeRoasterRepository().apply {
+            detail = { Result.success(details(it, shelf = shelfWindow(0, 9, 30, version))) }
+            shelfPage = { _, _, _ -> Result.failure(RoasterCoffeeShelfChangedException()) }
+        }
+        val model = model(repository = repository); runCurrent()
+        version = "v2"
+        model.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        assertEquals("v2", model.shelf?.shelfVersion); assertEquals(9, model.shelf?.items?.size)
+        assertFalse(model.state.value.loadMoreCoffeesFailed); assertFalse(model.state.value.isLoadingMoreCoffees)
+        assertEquals(listOf("roast", "roast"), repository.detailCalls)
+    }
+
+    @Test fun aRefreshVoidsAPendingPageOfTheOldShelf() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        var version = "v1"
+        val repository = FakeRoasterRepository().apply {
+            detail = { Result.success(details(it, shelf = shelfWindow(0, 9, 50, version))) }
+            shelfPage = { offset, limit, v -> withContext(NonCancellable) { gate.await() }; Result.success(shelfWindow(offset, limit, 50, v)) }
+        }
+        val model = model(repository = repository); runCurrent()
+        model.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        version = "v2"
+        model.onAction(RoasterDetailAction.Retry); runCurrent()
+        assertFalse(model.state.value.isLoadingMoreCoffees)
+        gate.complete(Unit); runCurrent()
+        assertEquals("v2", model.shelf?.shelfVersion); assertEquals(9, model.shelf?.items?.size)
+    }
+
+    @Test fun onlyLoadedBagsOpenAndNoShelfMeansNoRequest() = runTest(dispatcher) {
+        val model = model(repository = shelfRepository()); val events = events(model); runCurrent()
+        model.onAction(RoasterDetailAction.OpenCoffee("coffee-10")); model.onAction(RoasterDetailAction.OpenCoffee("coffee-2")); runCurrent()
+        assertEquals(listOf<RoasterDetailEvent>(RoasterDetailEvent.OpenCoffee("coffee-2")), events)
+        val plain = FakeRoasterRepository()
+        val withoutShelf = model(repository = plain); runCurrent()
+        withoutShelf.onAction(RoasterDetailAction.LoadMoreCoffees); runCurrent()
+        assertTrue(plain.shelfCalls.isEmpty())
     }
 }

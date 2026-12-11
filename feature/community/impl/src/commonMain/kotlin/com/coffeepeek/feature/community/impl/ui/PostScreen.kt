@@ -10,6 +10,8 @@ import com.coffeepeek.feature.community.impl.resources.community_mascot_error
 import com.coffeepeek.feature.community.impl.resources.community_back
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -56,15 +58,9 @@ import com.coffeepeek.feature.community.impl.post.PostState
 import com.coffeepeek.feature.community.impl.post.PostViewModel
 
 /** What the post screen asks the caller to do; navigation is not decided here. */
-internal class PostCallbacks(
-    val onBack: () -> Unit,
-    val onSignIn: () -> Unit,
-    val onOpenAuthor: (slug: String, name: String, avatarUrl: String?) -> Unit,
-    val onOpenShop: (slug: String) -> Unit,
-    val onOpenCoffee: (slug: String) -> Unit,
-)
+internal typealias PostCallbacks = com.coffeepeek.feature.community.api.CommunityPostNavigation
 
-private class PostPhotoPreview(val thumbnails: List<String>, val originals: List<String>, val index: Int)
+internal class PostPhotoPreview(val thumbnails: List<String>, val originals: List<String>, val index: Int)
 
 @Composable
 internal fun PostScreen(vm: PostViewModel, host: CommunityHost, blockActions: AuthorBlockActions, callbacks: PostCallbacks, modifier: Modifier = Modifier) {
@@ -78,10 +74,15 @@ internal fun PostScreen(vm: PostViewModel, host: CommunityHost, blockActions: Au
             vm.events.collect { event ->
                 when (event) {
                     PostEvent.SignInRequested -> currentCallbacks.onSignIn()
+                    PostEvent.Deleted -> if (vm.state.value.isDeleted) currentCallbacks.onBack()
                     is PostEvent.Message -> snackbar.showSnackbar(currentMessages.text(event.message))
                 }
             }
         }
+    }
+    androidx.lifecycle.compose.LifecycleResumeEffect(vm) {
+        vm.onAction(PostAction.Reload)
+        onPauseOrDispose { }
     }
     PostScreenContent(state, vm::onAction, host, blockActions, callbacks, snackbar, modifier)
 }
@@ -96,26 +97,59 @@ internal fun PostScreenContent(
     snackbar: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
+    host.postReady(state.post?.takeIf { state.isPublished && state.error == null }?.let { "/check-ins/${it.id}" })
     var preview by remember { mutableStateOf<PostPhotoPreview?>(null) }
-    preview?.let { host.photoViewer(it.thumbnails, it.originals, it.index) { preview = null } }
-    if (state.isReportOpen) ReportSheet(state.reportForm(), postReportCallbacks(onAction))
+    preview?.takeIf { state.post != null && state.error == null }
+        ?.let { host.photoViewer(it.thumbnails, it.originals, it.index) { preview = null } }
+    PostScreenSheets(state, onAction)
     val authorFallback = stringResource(Res.string.community_user)
-    val sharer = postSharer(host)
+    val sharer = postSharer(host, listOfNotNull(state.post), state.isLoggedIn)
+    val actions = state.post?.let { postActions(it, state, onAction, callbacks, blockActions, authorFallback, sharer) { preview = it } }
     CoffeePeekScaffold(
         modifier = modifier,
-        topBar = { CoffeePeekTopBar(stringResource(Res.string.community_post_title), stringResource(Res.string.community_back), onBack = callbacks.onBack) },
+        topBar = { PostTopBar(state, actions) { if (!state.isDeleting) callbacks.onBack() } },
         snackbarHost = { host.snackbar(snackbar, 0.dp) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             val post = state.post
-            when {
-                post != null -> PostBody(post, state, host, postActions(post, state, onAction, callbacks, blockActions, authorFallback, sharer) { preview = it })
-                state.error == PostError.Unavailable -> PostUnavailable()
-                state.error == PostError.Failed -> ErrorBlock(onRetry = { onAction(PostAction.Retry) }, retryLabel = stringResource(Res.string.community_retry))
-                else -> CenteredLoader()
+            Crossfade(targetState = when {
+                post != null -> 0
+                state.error == PostError.Unavailable -> 1
+                state.error == PostError.Failed -> 2
+                else -> 3
+            }, animationSpec = tween(220), label = "post-status") { status ->
+                when (status) {
+                    0 -> PostBody(state.post!!, state, host, actions!!)
+                    1 -> PostUnavailable()
+                    2 -> ErrorBlock(onRetry = { onAction(PostAction.Retry) }, retryLabel = stringResource(Res.string.community_retry))
+                    else -> CenteredLoader()
+                }
             }
         }
     }
+}
+
+@Composable
+internal fun PostScreenSheets(state: PostState, onAction: (PostAction) -> Unit) {
+    com.coffeepeek.core.designsystem.component.CoffeePeekBackHandler(enabled = state.isDeleting) {}
+    state.editing?.let { PostEditorSheet(it, state.drinks, state.drinksFailed, state.isSaving, postEditorCallbacks(onAction)) }
+    if (state.isReportOpen) ReportSheet(state.reportForm(), postReportCallbacks(onAction))
+    val token = state.deleteConfirmationToken
+    if (state.showDeleteConfirmation && token != null) PostDeleteConfirmation(
+        onConfirm = { onAction(PostAction.ConfirmDelete(token)) },
+        onCancel = { onAction(PostAction.CancelDelete(token)) },
+    )
+}
+
+@Composable
+private fun PostTopBar(state: PostState, actions: PostCardActions?, onBack: () -> Unit) {
+    CoffeePeekTopBar(
+        stringResource(Res.string.community_post_title), stringResource(Res.string.community_back), onBack = onBack,
+        actions = {
+            if (state.isDeleting) PostDeletionProgress()
+            else actions?.let { PostMenu(it, enabled = !state.isMutating, hiding = false) }
+        },
+    )
 }
 
 /** A lazy list, so that sections under the post (comments) can be paged items of the same scroll. */
@@ -126,19 +160,20 @@ private fun PostBody(post: CommunityPost, state: PostState, host: CommunityHost,
             PostCard(
                 post = post,
                 isOwn = state.isOwn,
-                // The owner of a private or unapproved post sees its publication state, as in their own timeline.
-                publicTimeline = !state.isOwn || state.isPublished,
+                // Owners see the same audience label before and after approval, as in their history.
+                publicTimeline = !state.isOwn,
                 showHelpfulCount = state.isPublished || post.helpfulCount > 0,
                 enabled = !state.isMutating,
                 actions = actions,
                 host = host,
+                showMenu = false,
             )
         }
     }
 }
 
 /** The feed's card actions for one post; likes, reports and blocking need a published post of someone else, sharing a published one. */
-private fun postActions(
+internal fun postActions(
     post: CommunityPost,
     state: PostState,
     onAction: (PostAction) -> Unit,
@@ -159,13 +194,17 @@ private fun postActions(
         onPhoto = { index -> onPhoto(PostPhotoPreview(post.photos.thumbnails, post.photos.originals, index)) },
         onReport = { onAction(PostAction.OpenReport) }.takeIf { interactive },
         onShare = sharer.action(post),
+        onEdit = { if (post.isHome) callbacks.onEditHome(post.id) else onAction(PostAction.Edit) }.takeIf { state.isOwn },
         onCoffee = post.home?.coffeeProductSlug?.let { slug -> { callbacks.onOpenCoffee(slug) } },
+        onDelete = { onAction(PostAction.RequestDelete) }.takeIf { state.isOwn },
+        onHide = { onAction(PostAction.ToggleVisibility) }.takeIf { state.isOwn && post.visibility == com.coffeepeek.feature.community.domain.model.PostVisibility.Public },
+        onPublish = { onAction(PostAction.ToggleVisibility) }.takeIf { state.isOwn && post.visibility == com.coffeepeek.feature.community.domain.model.PostVisibility.Private },
     )
 }
 
-private fun PostState.reportForm() = ReportForm(reportText, reportIssue, reportFailed, reportFailure, isReporting)
+internal fun PostState.reportForm() = ReportForm(reportText, reportIssue, reportFailed, reportFailure, isReporting)
 
-private fun postReportCallbacks(onAction: (PostAction) -> Unit) = ReportCallbacks(
+internal fun postReportCallbacks(onAction: (PostAction) -> Unit) = ReportCallbacks(
     onText = { onAction(PostAction.ReportText(it)) },
     onSubmit = { onAction(PostAction.SubmitReport) },
     onDismiss = { onAction(PostAction.DismissReport) },

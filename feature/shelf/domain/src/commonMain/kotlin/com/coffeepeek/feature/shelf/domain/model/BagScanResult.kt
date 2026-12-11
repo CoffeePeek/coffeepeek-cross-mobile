@@ -23,12 +23,13 @@ class BagScanResult(
     val timings: BagScanTimings,
 )
 
-/** Whether the scanner can run now or first needs to fetch a model of [downloadBytes]. */
+/** Whether the scanner can run now or first needs a model; downloadBytes <= 0 means the provider has not reported its size. */
 sealed interface BagScannerReadiness {
+    data object Disabled : BagScannerReadiness
     data object Ready : BagScannerReadiness
     data class NeedsDownload(val downloadBytes: Long) : BagScannerReadiness
 }
 
-enum class BagScanIssue { ModelDownload, ModelMissing, UnreadablePhoto, OutOfMemory, Failed }
+enum class BagScanIssue { ModelDownload, ModelMissing, UnreadablePhoto, OutOfMemory, InvalidFrame, Failed }
 
 class BagScanFailure(val issue: BagScanIssue) : Exception("Bag scan: ${issue.name}")
