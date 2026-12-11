@@ -2,10 +2,13 @@ package com.coffeepeek.feature.roaster.impl.ui.model
 
 import com.coffeepeek.feature.roaster.domain.model.RoasterDetails
 
+internal enum class RoasterDetailTab { Coffee, Shops }
+
 internal data class RoasterDetailState(
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false,
     val details: RoasterDetails? = null,
+    val selectedTab: RoasterDetailTab = RoasterDetailTab.Coffee,
     val favoriteKeys: Set<String> = emptySet(),
     val previewPhotoUrl: String? = null,
     val message: RoasterMessage? = null,
@@ -21,6 +24,7 @@ internal sealed interface RoasterDetailAction {
     data object Retry : RoasterDetailAction
     data object Back : RoasterDetailAction
     data object ToggleFavorite : RoasterDetailAction
+    data class SelectTab(val tab: RoasterDetailTab) : RoasterDetailAction
     data class OpenPhoto(val url: String) : RoasterDetailAction
     data object ClosePhoto : RoasterDetailAction
     data class OpenShop(val slug: String) : RoasterDetailAction

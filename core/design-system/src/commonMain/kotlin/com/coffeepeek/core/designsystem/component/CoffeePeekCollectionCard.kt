@@ -27,7 +27,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun CoffeePeekCollectionCard(
     title: String, subtitle: String, modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null, enabled: Boolean = true, aspectRatio: Float = 1f,
+    onClick: (() -> Unit)? = null, enabled: Boolean = true, aspectRatio: Float = 1.25f,
     prominent: Boolean = false, shape: Shape = RoundedCornerShape(CoffeePeekDimens.radiusLg),
     image: @Composable (Modifier) -> Unit = { CoffeePeekImagePlaceholder(it) },
     overlay: @Composable BoxScope.() -> Unit = {},

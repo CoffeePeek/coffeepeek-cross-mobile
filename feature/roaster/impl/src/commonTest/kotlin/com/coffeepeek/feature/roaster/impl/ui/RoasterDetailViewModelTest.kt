@@ -11,6 +11,7 @@ import com.coffeepeek.feature.roaster.impl.ui.data.normalizeInstagramUrl
 import com.coffeepeek.feature.roaster.impl.ui.data.prettyExternalLink
 import com.coffeepeek.feature.roaster.impl.ui.model.RoasterDetailAction
 import com.coffeepeek.feature.roaster.impl.ui.model.RoasterDetailEvent
+import com.coffeepeek.feature.roaster.impl.ui.model.RoasterDetailTab
 import com.coffeepeek.feature.roaster.impl.ui.model.RoasterMessage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -254,6 +255,15 @@ class RoasterDetailViewModelTest {
         assertFalse(model.state.value.isLoadingMoreCoffees)
         gate.complete(Unit); runCurrent()
         assertEquals("v2", model.shelf?.shelfVersion); assertEquals(9, model.shelf?.items?.size)
+    }
+
+    @Test fun selectTabSwitchesBetweenCoffeeAndShops() = runTest(dispatcher) {
+        val model = model(); runCurrent()
+        assertEquals(RoasterDetailTab.Coffee, model.state.value.selectedTab)
+        model.onAction(RoasterDetailAction.SelectTab(RoasterDetailTab.Shops)); runCurrent()
+        assertEquals(RoasterDetailTab.Shops, model.state.value.selectedTab)
+        model.onAction(RoasterDetailAction.SelectTab(RoasterDetailTab.Coffee)); runCurrent()
+        assertEquals(RoasterDetailTab.Coffee, model.state.value.selectedTab)
     }
 
     @Test fun onlyLoadedBagsOpenAndNoShelfMeansNoRequest() = runTest(dispatcher) {

@@ -86,7 +86,7 @@ internal class EditorialViewModel(
 
     private suspend fun loadCollections(ticket: Long, before: EditorialState) {
         val result = repository.collections(before.citySlug, before.locale,
-            limit = if (before.placement == EditorialPlacement.Feed) 2 else 20)
+            limit = if (before.placement == EditorialPlacement.Feed) 10 else 20)
         if (!accept(ticket)) return
         result.fold(onSuccess = { page ->
             updateState { copy(collections = page.items, nextCursor = page.nextCursor, isLoading = false, isRefreshing = false) }

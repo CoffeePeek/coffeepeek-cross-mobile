@@ -42,7 +42,7 @@ class EditorialViewModelTest {
 
     @Test fun feedReadsTwoPublicCardsWithoutPersonalRequests() = runTest(dispatcher) {
         start(EditorialPlacement.Feed)
-        assertEquals(2, repository.listRequests.single().limit)
+        assertEquals(10, repository.listRequests.single().limit)
         assertEquals("minsk", repository.listRequests.single().city)
         assertTrue(favorites.collectionRequests.isEmpty())
         assertTrue(favorites.changes.isEmpty())

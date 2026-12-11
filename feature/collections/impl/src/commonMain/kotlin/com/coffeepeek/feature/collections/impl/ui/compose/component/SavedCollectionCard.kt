@@ -15,6 +15,8 @@ import com.coffeepeek.feature.collections.impl.resources.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 
+internal val SAVED_COLLECTION_CARD_WIDTH = 216.dp
+
 @Composable
 internal fun SavedCollectionCard(value: SavedCollectionSummary, onClick: () -> Unit, modifier: Modifier = Modifier,
     image: @Composable (Modifier) -> Unit = { CoffeePeekImagePlaceholder(it) }) {
@@ -23,7 +25,7 @@ internal fun SavedCollectionCard(value: SavedCollectionSummary, onClick: () -> U
 }
 
 @Composable private fun SavedCollectionCardSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    SavedCollectionCard(SavedCollectionSummary("sample", "Кофейни выходного дня", itemCount = 7), {}, Modifier.width(180.dp)) {
+    SavedCollectionCard(SavedCollectionSummary("sample", "Кофейни выходного дня", itemCount = 7), {}, Modifier.width(SAVED_COLLECTION_CARD_WIDTH)) {
         Box(it.background(Brush.horizontalGradient(listOf(Color(0xFFF1D5A9), Color(0xFF669A91), Color(0xFFEDDCC5)))))
     }
 }

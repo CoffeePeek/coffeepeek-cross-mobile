@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -41,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
+import com.coffeepeek.core.designsystem.component.CoffeePeekUnderlineTabs
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
@@ -58,23 +60,23 @@ import com.coffeepeek.feature.roaster.domain.model.RoasterShop
 import com.coffeepeek.feature.roaster.impl.resources.Res
 import com.coffeepeek.feature.roaster.impl.resources.roaster_about_title
 import com.coffeepeek.feature.roaster.impl.resources.roaster_address_title
-import com.coffeepeek.feature.roaster.impl.resources.roaster_links_title
+import com.coffeepeek.feature.roaster.impl.resources.roaster_coffees_empty
 import com.coffeepeek.feature.roaster.impl.resources.roaster_loading
 import com.coffeepeek.feature.roaster.impl.resources.roaster_shops_empty
-import com.coffeepeek.feature.roaster.impl.resources.roaster_shops_title
+import com.coffeepeek.feature.roaster.impl.resources.roaster_tab_coffee
+import com.coffeepeek.feature.roaster.impl.resources.roaster_tab_shops
 import com.coffeepeek.feature.roaster.impl.ui.RoasterDetailViewModel
-import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterContactPill
+import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterContactSection
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterDetailError
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterDetailHero
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterSection
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterShopCard
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.roasterCoffeeShelfSection
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.text
-import com.coffeepeek.feature.roaster.impl.ui.data.instagramDisplayText
-import com.coffeepeek.feature.roaster.impl.ui.data.prettyExternalLink
 import com.coffeepeek.feature.roaster.impl.ui.model.RoasterDetailAction
 import com.coffeepeek.feature.roaster.impl.ui.model.RoasterDetailEvent
 import com.coffeepeek.feature.roaster.impl.ui.model.RoasterDetailState
+import com.coffeepeek.feature.roaster.impl.ui.model.RoasterDetailTab
 
 @Composable
 internal fun RoasterDetailScreen(
@@ -161,51 +163,85 @@ private fun RoasterDetailContent(
                 modifier = if (details.photos.isNotEmpty()) screen.exposure(Modifier, RoasterExposure.Photos) else Modifier,
                 heartModifier = screen.exposure(Modifier, RoasterExposure.FavoriteDetail))
         }
-        item {
-            Column(Modifier.padding(CoffeePeekDimens.spacing4), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
-                Text(details.name, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                details.about?.takeIf { it.isNotBlank() }?.let { about ->
-                    RoasterSection(stringResource(Res.string.roaster_about_title)) {
-                        Text(about, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                details.location?.let { location ->
-                    RoasterSection(stringResource(Res.string.roaster_address_title)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-                            CoffeePeekIcon(CoffeePeekIcons.Location, null, tint = MaterialTheme.colorScheme.primary)
-                            Text(location.address, style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
-                }
-                val instagram = details.contact?.instagramLink
-                val website = details.contact?.siteLink
-                if (!instagram.isNullOrBlank() || !website.isNullOrBlank()) RoasterSection(stringResource(Res.string.roaster_links_title)) {
-                    Column(screen.exposure(Modifier.fillMaxWidth(), RoasterExposure.Contacts), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (!instagram.isNullOrBlank()) RoasterContactPill(CoffeePeekIcons.Instagram, instagramDisplayText(instagram)) {
-                            onAction(RoasterDetailAction.OpenInstagram)
-                        }
-                        if (!website.isNullOrBlank()) RoasterContactPill(CoffeePeekIcons.Globe, prettyExternalLink(website)) {
-                            onAction(RoasterDetailAction.OpenWebsite)
-                        }
-                    }
+        item { RoasterDetailOverview(details, onAction, screen) }
+        item { RoasterDetailTabs(state.selectedTab, { onAction(RoasterDetailAction.SelectTab(it)) }, screen) }
+        when (state.selectedTab) {
+            RoasterDetailTab.Coffee -> roasterCoffeeTab(details, state, onAction, image)
+            RoasterDetailTab.Shops -> roasterShopTab(details.shops, onAction, image)
+        }
+    }
+}
+
+@Composable
+private fun RoasterDetailOverview(
+    details: RoasterDetails,
+    onAction: (RoasterDetailAction) -> Unit,
+    screen: RoasterScreenAnalytics,
+) {
+    Column(Modifier.padding(CoffeePeekDimens.spacing4), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
+        Text(details.name, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        details.about?.takeIf { it.isNotBlank() }?.let { about ->
+            RoasterSection(stringResource(Res.string.roaster_about_title)) {
+                Text(about, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        details.location?.let { location ->
+            RoasterSection(stringResource(Res.string.roaster_address_title)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
+                    CoffeePeekIcon(CoffeePeekIcons.Location, null, tint = MaterialTheme.colorScheme.primary)
+                    Text(location.address, style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
-        details.coffeeShelf?.let { shelf ->
-            roasterCoffeeShelfSection(shelf, state.isLoadingMoreCoffees, state.loadMoreCoffeesFailed,
-                { onAction(RoasterDetailAction.OpenCoffee(it)) }, { onAction(RoasterDetailAction.LoadMoreCoffees) }, image)
-        }
-        item {
-            Text(stringResource(Res.string.roaster_shops_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                modifier = screen.exposure(Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2), RoasterExposure.Shops))
-        }
-        if (details.shops.isEmpty()) item {
-            Text(stringResource(Res.string.roaster_shops_empty), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing3))
-        } else items(details.shops, key = { it.slug }) { shop ->
-            RoasterShopCard(shop, { onAction(RoasterDetailAction.OpenShop(shop.slug)) }, image)
-        }
+        RoasterContactSection(
+            contact = details.contact,
+            onOpenInstagram = { onAction(RoasterDetailAction.OpenInstagram) },
+            onOpenWebsite = { onAction(RoasterDetailAction.OpenWebsite) },
+            modifier = screen.exposure(Modifier, RoasterExposure.Contacts),
+        )
+    }
+}
+
+@Composable
+private fun RoasterDetailTabs(
+    selected: RoasterDetailTab,
+    onSelect: (RoasterDetailTab) -> Unit,
+    screen: RoasterScreenAnalytics,
+) {
+    val labels = listOf(stringResource(Res.string.roaster_tab_coffee), stringResource(Res.string.roaster_tab_shops))
+    val tabModifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2)
+        .let { if (selected == RoasterDetailTab.Shops) screen.exposure(it, RoasterExposure.Shops) else it }
+    CoffeePeekUnderlineTabs(RoasterDetailTab.entries, selected, { labels[it.ordinal] }, onSelect, tabModifier)
+}
+
+private fun LazyListScope.roasterCoffeeTab(
+    details: RoasterDetails,
+    state: RoasterDetailState,
+    onAction: (RoasterDetailAction) -> Unit,
+    image: RoasterImage,
+) {
+    val shelf = details.coffeeShelf
+    if (shelf != null) {
+        roasterCoffeeShelfSection(shelf, state.isLoadingMoreCoffees, state.loadMoreCoffeesFailed,
+            { onAction(RoasterDetailAction.OpenCoffee(it)) }, { onAction(RoasterDetailAction.LoadMoreCoffees) }, image)
+    } else item {
+        Text(stringResource(Res.string.roaster_coffees_empty), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing3))
+    }
+}
+
+private fun LazyListScope.roasterShopTab(
+    shops: List<RoasterShop>,
+    onAction: (RoasterDetailAction) -> Unit,
+    image: RoasterImage,
+) {
+    if (shops.isEmpty()) item {
+        Text(stringResource(Res.string.roaster_shops_empty), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing3))
+    } else items(shops, key = { it.slug }) { shop ->
+        RoasterShopCard(shop, { onAction(RoasterDetailAction.OpenShop(shop.slug)) }, image)
     }
 }
 
@@ -229,6 +265,16 @@ private val previewShops = listOf(RoasterShop("cafe", "Sandbox Cafe", null, Roas
 @Preview @Composable private fun RoasterDetailDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     RoasterDetailScreenContent(RoasterDetailState(isLoading = false, details = previewDetails(previewShops), favoriteKeys = setOf("sandbox")),
         {}, { _, _, _, _, _ -> }, { _, _ -> })
+}
+
+@Preview @Composable private fun RoasterDetailShopsLightPreview() = CoffeePeekTheme(darkTheme = false) {
+    RoasterDetailScreenContent(RoasterDetailState(isLoading = false, details = previewDetails(previewShops),
+        selectedTab = RoasterDetailTab.Shops, favoriteKeys = setOf("sandbox")), {}, { _, _, _, _, _ -> }, { _, _ -> })
+}
+
+@Preview @Composable private fun RoasterDetailShopsDarkPreview() = CoffeePeekTheme(darkTheme = true) {
+    RoasterDetailScreenContent(RoasterDetailState(isLoading = false, details = previewDetails(previewShops),
+        selectedTab = RoasterDetailTab.Shops, favoriteKeys = setOf("sandbox")), {}, { _, _, _, _, _ -> }, { _, _ -> })
 }
 
 @Preview @Composable private fun RoasterDetailNoShopsLightPreview() = CoffeePeekTheme(darkTheme = false) {

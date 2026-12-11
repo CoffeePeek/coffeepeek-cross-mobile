@@ -22,13 +22,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -60,8 +60,6 @@ import com.coffeepeek.feature.roaster.impl.resources.roaster_coffee_price
 import com.coffeepeek.feature.roaster.impl.resources.roaster_coffee_price_weight
 import com.coffeepeek.feature.roaster.impl.resources.roaster_coffees_empty
 import com.coffeepeek.feature.roaster.impl.resources.roaster_coffees_load_failed
-import com.coffeepeek.feature.roaster.impl.resources.roaster_coffees_show_all
-import com.coffeepeek.feature.roaster.impl.resources.roaster_coffees_title
 import com.coffeepeek.feature.roaster.impl.resources.roaster_detail_retry
 import com.coffeepeek.feature.roaster.impl.resources.roaster_loading
 import com.coffeepeek.feature.roaster.impl.resources.roaster_open_coffee
@@ -77,28 +75,22 @@ private val ShelfBagShape = RoundedCornerShape(12.dp)
 
 /**
  * Available coffees on glass shelves, three bags per shelf, one lazy item per shelf. While [RoasterCoffeeShelf.hasMore],
- * the next bags stand blurred under a button that reveals the next page (and retries a failed one).
+ * scrolling to the end automatically loads the next page (with an inline retry if a page fails).
  */
 internal fun LazyListScope.roasterCoffeeShelfSection(
     shelf: RoasterCoffeeShelf, loadingMore: Boolean, loadMoreFailed: Boolean,
     onOpenCoffee: (String) -> Unit, onLoadMore: () -> Unit, image: RoasterImage,
 ) {
-    item(key = "coffee-shelf-title") { RoasterCoffeeShelfTitle(empty = shelf.items.isEmpty()) }
+    if (shelf.items.isEmpty()) item(key = "coffee-shelf-empty") {
+        Text(stringResource(Res.string.roaster_coffees_empty), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing3))
+    }
     items(shelf.items.chunked(SHELF_COLUMNS), key = { "coffee-shelf-${it.first().id}" }) { row ->
         RoasterShelfRow(row, image, onOpenCoffee, Modifier.padding(horizontal = CoffeePeekDimens.spacing4))
     }
     if (shelf.hasMore) item(key = "coffee-shelf-more") {
-        RoasterShelfMore(shelf.previewItems, loadingMore, loadMoreFailed, onLoadMore, image)
-    }
-}
-
-@Composable
-private fun RoasterCoffeeShelfTitle(empty: Boolean) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2),
-        verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
-        Text(stringResource(Res.string.roaster_coffees_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        if (empty) Text(stringResource(Res.string.roaster_coffees_empty), style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        RoasterShelfPaginationFooter(shelf.nextOffset, loadingMore, loadMoreFailed, onLoadMore)
     }
 }
 
@@ -173,31 +165,21 @@ private fun RoasterShelfCutout(value: RoasterShelfBagImage.Cutout, name: String,
     }
 }
 
-/** The blurred next shelf; Modifier.blur is a no-op before Android 12, so the scrim alone hides it there. */
 @Composable
-private fun RoasterShelfMore(preview: List<RoasterShelfBag>, loading: Boolean, failed: Boolean, onLoadMore: () -> Unit, image: RoasterImage) {
-    val background = MaterialTheme.colorScheme.background
-    Box(Modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.spacing4), contentAlignment = Alignment.Center) {
-        if (preview.isNotEmpty()) {
-            RoasterShelfRow(preview, image, onOpen = null, modifier = Modifier.blur(10.dp).clearAndSetSemantics { })
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(background.copy(alpha = .35f), background))))
-        }
-        RoasterShelfMoreAction(loading, failed, onLoadMore)
+private fun RoasterShelfPaginationFooter(nextOffset: Int, loading: Boolean, failed: Boolean, onLoadMore: () -> Unit) {
+    LaunchedEffect(nextOffset, loading, failed) {
+        if (!loading && !failed) onLoadMore()
     }
-}
-
-@Composable
-private fun RoasterShelfMoreAction(loading: Boolean, failed: Boolean, onLoadMore: () -> Unit) {
-    Column(Modifier.padding(CoffeePeekDimens.spacing4), horizontalAlignment = Alignment.CenterHorizontally,
+    Column(Modifier.fillMaxWidth().padding(CoffeePeekDimens.spacing4),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-        if (loading) {
+        if (failed) {
+            Text(stringResource(Res.string.roaster_coffees_load_failed), style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center)
+            CoffeePeekButton(stringResource(Res.string.roaster_detail_retry), onLoadMore, fillWidth = false)
+        } else {
             CoffeePeekActivityIndicator(stringResource(Res.string.roaster_loading))
-            return@Column
         }
-        if (failed) Text(stringResource(Res.string.roaster_coffees_load_failed), style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center)
-        val label = stringResource(if (failed) Res.string.roaster_detail_retry else Res.string.roaster_coffees_show_all)
-        CoffeePeekButton(label, onLoadMore, fillWidth = false)
     }
 }
 

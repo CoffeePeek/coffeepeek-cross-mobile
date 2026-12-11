@@ -23,6 +23,9 @@
     <string name="roaster_about_title">Об обжарщике</string>
     <string name="roaster_address_title">Адрес</string>
     <string name="roaster_links_title">Ссылки</string>
+    <string name="roaster_contact_open">Открыть %1$s</string>
+    <string name="roaster_tab_coffee">Кофе</string>
+    <string name="roaster_tab_shops">Кофейни</string>
     <string name="roaster_shops_title">Где используют</string>
     <string name="roaster_shops_empty">Пока нет кофеен, которые указали этого обжарщика.</string>
     <string name="roaster_shop_photo">Фото кофейни %1$s</string>

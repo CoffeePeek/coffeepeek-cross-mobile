@@ -1,6 +1,8 @@
 package com.coffeepeek.feature.discovery.impl.editorial
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
@@ -14,6 +16,8 @@ import com.coffeepeek.feature.discovery.api.EditorialExposure
 import com.coffeepeek.feature.discovery.impl.resources.*
 import com.coffeepeek.feature.discovery.impl.ui.DiscoverySectionTitle
 import org.jetbrains.compose.ui.tooling.preview.Preview
+
+private val EditorialFeedCardWidth = 216.dp
 
 @Composable
 internal fun EditorialFeedSectionContent(
@@ -29,19 +33,27 @@ internal fun EditorialFeedSectionContent(
         DiscoverySectionTitle(stringResource(Res.string.discovery_editorial_title),
             { onAction(EditorialAction.OpenCatalog) }, Modifier.padding(horizontal = CoffeePeekDimens.spacing4),
             actionLabel = stringResource(Res.string.discovery_editorial_all))
-        EditorialCollectionGrid(state.collections.take(2), state, host, onAction,
-            Modifier.padding(horizontal = CoffeePeekDimens.spacing4))
+        LazyRow(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = CoffeePeekDimens.spacing4),
+            horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
+            itemsIndexed(state.collections, key = { _, item -> item.slug }) { index, item ->
+                val exposure = EditorialExposure(state.placement.name.lowercase(), state.citySlug,
+                    item.slug, item.publishedRevisionId, index + 1)
+                EditorialCollectionCard(item, { onAction(EditorialAction.OpenCollection(item.slug)) },
+                    host.exposure(Modifier.width(EditorialFeedCardWidth), exposure), enabled = !state.isRefreshing)
+            }
+        }
     }
 }
 
 @Composable
 private fun EditorialFeedSkeleton(modifier: Modifier = Modifier) {
     val description = stringResource(Res.string.discovery_editorial_loading)
-    Row(modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.spacing4).semantics {
+    LazyRow(modifier.fillMaxWidth().semantics {
         contentDescription = description
         progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
-    }, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
-        repeat(2) { CoffeePeekShimmer(Modifier.weight(1f).height(160.dp)) }
+    }, contentPadding = PaddingValues(horizontal = CoffeePeekDimens.spacing4),
+        horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3), userScrollEnabled = false) {
+        items(3) { CoffeePeekShimmer(Modifier.width(EditorialFeedCardWidth).aspectRatio(1.25f)) }
     }
 }
 

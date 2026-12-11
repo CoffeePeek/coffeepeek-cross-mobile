@@ -47,6 +47,7 @@ internal class RoasterDetailViewModel(
             RoasterDetailAction.Retry -> load()
             RoasterDetailAction.Back -> sendEvent(RoasterDetailEvent.Back)
             RoasterDetailAction.ToggleFavorite -> toggleFavorite()
+            is RoasterDetailAction.SelectTab -> updateState { copy(selectedTab = action.tab) }
             is RoasterDetailAction.OpenPhoto -> openPhoto(action.url)
             RoasterDetailAction.ClosePhoto -> updateState { copy(previewPhotoUrl = null) }
             is RoasterDetailAction.OpenShop -> openShop(action.slug)

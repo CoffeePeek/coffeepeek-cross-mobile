@@ -16,6 +16,9 @@
     <string name="roaster_about_title">Пра абсмажчыка</string>
     <string name="roaster_address_title">Адрас</string>
     <string name="roaster_links_title">Спасылкі</string>
+    <string name="roaster_contact_open">Адкрыць %1$s</string>
+    <string name="roaster_tab_coffee">Кава</string>
+    <string name="roaster_tab_shops">Кавярні</string>
     <string name="roaster_shops_title">Дзе выкарыстоўваюць</string>
     <string name="roaster_shops_empty">Пакуль няма кавярняў, якія ўказалі гэтага абсмажчыка.</string>
     <string name="roaster_shop_photo">Фота кавярні %1$s</string>
