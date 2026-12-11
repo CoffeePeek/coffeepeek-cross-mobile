@@ -39,7 +39,8 @@ internal fun EditorialFeedSectionContent(
                 val exposure = EditorialExposure(state.placement.name.lowercase(), state.citySlug,
                     item.slug, item.publishedRevisionId, index + 1)
                 EditorialCollectionCard(item, { onAction(EditorialAction.OpenCollection(item.slug)) },
-                    host.exposure(Modifier.width(EditorialFeedCardWidth), exposure), enabled = !state.isRefreshing)
+                    host.exposure(Modifier.width(EditorialFeedCardWidth), exposure), enabled = !state.isRefreshing,
+                    aspectRatio = 1.25f)
             }
         }
     }
