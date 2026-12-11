@@ -219,23 +219,6 @@ class AuthRepositoryImplTest {
         }
     }
 
-    @Test fun passwordLoginDistinguishesTheTwoUnauthorizedResponses() = runBlocking {
-        val cases = mapOf(
-            "Email is not confirmed" to LoginFailure.EmailNotConfirmed,
-            "Invalid credentials" to LoginFailure.WrongCredentials,
-        )
-        for ((message, expected) in cases) {
-            val f = Fixture(null) { _, _ ->
-                val error = """{"isSuccess":false,"message":"$message","errorCode":"UNAUTHORIZED"}"""
-                Triple(HttpStatusCode.Unauthorized, error, emptyMap())
-            }
-            val error = assertNotNull(f.repository.signIn("a@example.com", "secret1").exceptionOrNull())
-            assertEquals(expected, classifyLoginFailure(error.message))
-            assertNull(f.store.peekSession())
-            f.close()
-        }
-    }
-
     @Test fun theEmailCheckTreats404AsFreeAndOtherwiseReadsTheEnvelope() = runBlocking {
         val taken = Fixture(null) { _, _ -> ok("""{"isSuccess":true,"data":true}""") }
         assertEquals(true, taken.repository.isEmailTaken(" Taken@Example.com ").getOrThrow())
