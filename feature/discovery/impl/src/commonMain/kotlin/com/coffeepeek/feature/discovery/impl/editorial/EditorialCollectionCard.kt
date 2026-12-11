@@ -17,9 +17,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun EditorialCollectionCard(
     item: EditorialCollectionSummary, onOpen: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+    aspectRatio: Float = 1f,
 ) {
     CoffeePeekCollectionCard(item.title, editorialCollectionSubtitle(item), modifier,
-        onClick = onOpen, enabled = enabled, image = { EditorialCover(item.thumbnailUrl ?: item.coverUrl, it) })
+        onClick = onOpen, enabled = enabled, aspectRatio = aspectRatio,
+        image = { EditorialCover(item.thumbnailUrl ?: item.coverUrl, it) })
 }
 
 @Composable
