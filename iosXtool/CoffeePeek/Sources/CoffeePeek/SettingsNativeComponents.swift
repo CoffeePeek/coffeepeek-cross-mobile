@@ -207,13 +207,9 @@ struct SettingsNativeLabel: View {
         @ViewBuilder private var symbol: some View {
             switch name {
             case "bean", "business":
-                ZStack {
-                    Ellipse().stroke(lineWidth: 1.5).frame(width: 14, height: 21).rotationEffect(.degrees(35))
-                    Path { path in
-                        path.move(to: CGPoint(x: 7, y: 0))
-                        path.addCurve(to: CGPoint(x: 7, y: 21), control1: CGPoint(x: 18, y: 7), control2: CGPoint(x: -4, y: 14))
-                    }.stroke(lineWidth: 1.3).frame(width: 14, height: 21).rotationEffect(.degrees(35))
-                }.frame(width: 22, height: 22)
+                CoffeePeekBeanGlyph()
+                    .stroke(style: StrokeStyle(lineWidth: 1.51, lineCap: .round, lineJoin: .round))
+                    .frame(width: 22, height: 22)
             case "location": Image(systemName: "mappin.and.ellipse")
             case "theme": Image(systemName: "sun.max")
             default: Image(systemName: name)

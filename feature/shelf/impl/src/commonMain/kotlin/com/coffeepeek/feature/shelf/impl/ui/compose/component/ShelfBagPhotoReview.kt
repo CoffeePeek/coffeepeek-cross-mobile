@@ -39,7 +39,7 @@ internal fun ShelfBagPhotoReview(state: ShelfAddState, onAction: (ShelfAddAction
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
         ShelfReviewIcon(CoffeePeekIcons.Copy, stringResource(if (source) Res.string.shelf_processed else Res.string.shelf_original),
             { source = !source }, !state.busy)
-        ShelfReviewIcon(CoffeePeekIcons.Polygon, stringResource(Res.string.shelf_crop_edit),
+        ShelfReviewIcon(CoffeePeekIcons.CropBounds, stringResource(Res.string.shelf_crop_edit),
             { onAction(ShelfAddAction.EditBounds) }, !state.busy)
         ShelfReviewIcon(CoffeePeekIcons.Camera, stringResource(Res.string.shelf_retake_camera), onRetake, !state.busy)
     }

@@ -172,7 +172,7 @@ struct ShopDetailNativeScreen: View {
     @ViewBuilder private func statistics(_ details: IosShopDetails, compact: Bool) -> some View {
         stat(details.rating, subtitle: details.reviews, symbol: "star.fill", action: "check-ins", compact: compact)
         if let distance = details.distance { stat(distance, subtitle: text("distance"), symbol: "location", action: nil, compact: compact) }
-        if let price = details.priceValue { stat(price, subtitle: text("price"), symbol: "banknote", action: "price", compact: compact) }
+        if let price = details.priceValue { stat(price, subtitle: text("price"), symbol: "average-check", action: "price", compact: compact) }
     }
 
     @ViewBuilder private func stat(_ value: String, subtitle: String, symbol: String, action: String?, compact: Bool) -> some View {
@@ -187,7 +187,15 @@ struct ShopDetailNativeScreen: View {
     private func statContent(_ value: String, subtitle: String, symbol: String, compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 5) {
-                Image(systemName: symbol).font(.system(size: 13))
+                Group {
+                    if symbol == "average-check" {
+                        CoffeePeekAverageCheckGlyph()
+                            .stroke(style: StrokeStyle(lineWidth: 0.9, lineCap: .round, lineJoin: .round))
+                            .frame(width: 13, height: 13)
+                    } else {
+                        Image(systemName: symbol).font(.system(size: 13))
+                    }
+                }
                     .foregroundStyle(symbol == "star.fill" ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary)
                     .accessibilityHidden(true)
                 Text(value).font(CoffeePeekNativeStyle.font(14, weight: "SemiBold"))

@@ -25,19 +25,8 @@ internal fun shopFeaturePainter(feature: ShopFeature): Painter = if (feature.isB
     painterResource(shopBrewArtwork(feature.name))
 } else rememberVectorPainter(shopTagArtwork(feature.slug))
 
-internal fun shopBrewArtwork(value: String): org.jetbrains.compose.resources.DrawableResource {
-    val name = value.lowercase()
-    return when {
-        "batch" in name || "батч" in name -> CoffeePeekBrewIcons.Batch
-        "аэропресс" in name || "aeropress" in name -> CoffeePeekBrewIcons.Aeropress
-        "v60" in name || "воронк" in name || "пуровер" in name || "pour" in name -> CoffeePeekBrewIcons.V60
-        "колд" in name || "cold" in name -> CoffeePeekBrewIcons.ColdBrew
-        "турк" in name || "turkish" in name || "джезв" in name || "cezve" in name -> CoffeePeekBrewIcons.TurkishCoffee
-        "машин" in name || "machine" in name || "эспрессо" in name || "espresso" in name || "рожк" in name ->
-            CoffeePeekBrewIcons.CoffeeMachine
-        else -> CoffeePeekBrewIcons.Coffee
-    }
-}
+internal fun shopBrewArtwork(value: String): org.jetbrains.compose.resources.DrawableResource =
+    CoffeePeekBrewIcons.forCatalogName(value)
 
 internal fun shopTagArtwork(slug: String?): androidx.compose.ui.graphics.vector.ImageVector {
     return when (slug?.trim()?.lowercase()) {
