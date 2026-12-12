@@ -33,7 +33,9 @@ private fun updateMapHeatmap(style: Style, points: List<MapHeatPoint>) {
     if (source != null) source.setGeoJson(collection)
     else if (points.isNotEmpty()) {
         style.addSource(GeoJsonSource(HEATMAP_SOURCE, collection))
-        style.addLayer(heatmapLayer())
+        if (style.getLayer(MAP_MARKER_SYMBOL_LAYER) != null) {
+            style.addLayerBelow(heatmapLayer(), MAP_MARKER_SYMBOL_LAYER)
+        } else style.addLayer(heatmapLayer())
     }
 }
 

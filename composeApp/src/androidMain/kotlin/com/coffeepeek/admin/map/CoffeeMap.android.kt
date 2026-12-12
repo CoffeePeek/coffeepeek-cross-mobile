@@ -3,9 +3,6 @@
 package com.coffeepeek.admin.map
 
 import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
-import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
-
-import androidx.compose.foundation.layout.sizeIn
 
 import android.Manifest
 import android.animation.ValueAnimator
@@ -17,15 +14,9 @@ import android.provider.Settings
 import android.view.animation.LinearInterpolator
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,14 +26,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -104,7 +91,6 @@ private const val TARGET_ZOOM = 16f
 internal actual fun Modifier.mapCanvasSize(canvasSize: DpSize?): Modifier =
     canvasSize?.let { requiredSize(it.width, it.height) } ?: fillMaxSize()
 
-private const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
 private const val OPEN_FREE_MAP_LIGHT_STYLE = "https://tiles.openfreemap.org/styles/positron"
 private const val OPEN_FREE_MAP_DARK_STYLE = "https://tiles.openfreemap.org/styles/dark"
 
@@ -395,13 +381,13 @@ actual fun CoffeeMap(
     Box(modifier = modifier) {
         AndroidView(
             modifier = Modifier.matchParentSize(),
-            update = { it.contentDescription = mapDescription },
+            update = { updateMapControls(it, map, mapDescription, showAttribution) },
             factory = {
                 mapView.apply {
                     getMapAsync { readyMap ->
                         readyMap.uiSettings.apply {
                             isLogoEnabled = false
-                            isAttributionEnabled = false
+                            isAttributionEnabled = showAttribution
                             isCompassEnabled = false
                         }
                         readyMap.setPrefetchesTiles(true)
@@ -410,19 +396,12 @@ actual fun CoffeeMap(
                 }
             },
         )
-        if (showAttribution) MapAttribution(Modifier.align(Alignment.BottomStart).padding(8.dp))
     }
 }
 
-@Composable
-private fun MapAttribution(modifier: Modifier) {
-    val uriHandler = LocalUriHandler.current
-    Box(modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(4.dp))
-        .sizeIn(minWidth = CoffeePeekDimens.minimumTouchTarget, minHeight = CoffeePeekDimens.minimumTouchTarget)
-        .clickable { uriHandler.openUri(OSM_COPYRIGHT_URL) }.padding(horizontal = 6.dp, vertical = 4.dp),
-        contentAlignment = Alignment.Center) {
-        Text("OpenMapTiles · © OSM", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
-    }
+private fun updateMapControls(view: MapView, map: MapLibreMap?, description: String, showAttribution: Boolean) {
+    view.contentDescription = description
+    map?.uiSettings?.isAttributionEnabled = showAttribution
 }
 
 private val locationPermissions = arrayOf(
