@@ -18,8 +18,9 @@ object ThemeManager {
     private const val THEME_MODE_KEY = "theme_mode"
 
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    private val _themeMode = MutableStateFlow(ThemeMode.SYSTEM)
-    private val loaded = MutableStateFlow(false)
+    private val initialMode = readCachedPlatformThemeMode()
+    private val _themeMode = MutableStateFlow(initialMode ?: ThemeMode.SYSTEM)
+    private val loaded = MutableStateFlow(initialMode != null)
     val ready = loaded.asStateFlow()
     private var settingRepository: SettingRepository? = null
     private var isInitialized = false

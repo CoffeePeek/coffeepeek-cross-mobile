@@ -137,16 +137,7 @@ internal fun EditProfileScreenContent(
                 CoffeePeekLoader(stringResource(Res.string.profile_loading))
             }
         } else if (state.error == EditProfileError.Load) {
-            Column(Modifier.fillMaxSize().padding(padding).padding(CoffeePeekDimens.spacing4),
-                verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.weight(1f))
-                Text(stringResource(Res.string.profile_load_failed), color = MaterialTheme.colorScheme.error)
-                Button({ onAction(EditProfileAction.Reload) }) {
-                    Text(stringResource(Res.string.profile_retry))
-                }
-                Spacer(Modifier.weight(1f))
-            }
+            Box(Modifier.fillMaxSize().padding(padding))
         } else {
             CoffeePeekScrollableColumn(Modifier.fillMaxSize().padding(padding).padding(CoffeePeekDimens.spacing4), reserveBottomClearance = true) {
                 EditProfileIdentity(state, slots, photoLoading, onAction, onPickAvatar)

@@ -24,6 +24,7 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSData
 import platform.PhotosUI.PHPickerConfiguration
+import platform.PhotosUI.PHPickerConfigurationSelectionOrdered
 import platform.PhotosUI.PHPickerFilter
 import platform.PhotosUI.PHPickerResult
 import platform.PhotosUI.PHPickerViewController
@@ -161,6 +162,7 @@ internal class IosNativePhotoPicker(private val scope: CoroutineScope,
 
 private fun galleryPicker(delegate: IosImagePickerDelegate, maximum: Int): PHPickerViewController {
     val configuration = PHPickerConfiguration().apply {
+        selection = PHPickerConfigurationSelectionOrdered
         selectionLimit = maximum.coerceAtLeast(1).toLong()
         filter = PHPickerFilter.imagesFilter
     }

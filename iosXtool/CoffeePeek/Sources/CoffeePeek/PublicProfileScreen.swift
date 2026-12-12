@@ -119,8 +119,7 @@ private struct PublicProfileScreen: View {
             CoffeePeekNativeLoader(size: 24).frame(maxWidth: .infinity, minHeight: 140)
                 .accessibilityLabel(model.strings["profile_loading"])
         } else {
-            OwnProfileRetry(message: model.strings[model.state.errorKey ?? "profile_load_failed"],
-                strings: model.strings) { model.profile?.refresh() }
+            Color.clear
         }
     }
 
@@ -143,11 +142,6 @@ private struct PublicProfileScreen: View {
                 enabled: { $0 == .followers || $0 == .following }, imageLoader: model.loadImage)
             if !model.state.own { follow }
             PublicProfileWeek(model: model)
-            if model.state.refreshFailed {
-                OwnProfileRetry(message: model.strings["profile_update_failed"], strings: model.strings) {
-                    model.profile?.refresh()
-                }
-            }
             OwnProfileTabs(selection: model.selected, strings: model.strings, select: model.select, equalWidth: true)
             selectedTab(viewport: viewport)
         }

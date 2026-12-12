@@ -1,20 +1,23 @@
 import ComposeApp
 import SwiftUI
 
-/// Available coffees on glass shelves, three bags each. While more exist, the next bags stand blurred
-/// under a button that reveals the next page (and retries a failed one).
+/// Available coffees on glass shelves, three bags each. While more exist, scrolling to the end
+/// automatically loads the next page (with an inline retry if a page fails).
 struct RoasterNativeCoffeeShelf: View {
     let shelf: IosRoasterCoffeeShelf
     let strings: OwnProfileStrings
     let loader: CoffeePeekCardImageLoader
     let open: (String) -> Void
     let loadMore: () -> Void
+    var showsTitle: Bool = true
     @ScaledMetric(relativeTo: .body) private var bagHeight: CGFloat = 136
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(strings["roaster_coffees_title"]).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
-                .accessibilityAddTraits(.isHeader)
+            if showsTitle {
+                Text(strings["roaster_coffees_title"]).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+                    .accessibilityAddTraits(.isHeader)
+            }
             if shelf.items.isEmpty { Text(strings["roaster_coffees_empty"]).foregroundStyle(CoffeePeekNativeStyle.secondary) }
             ForEach(Array(stride(from: 0, to: shelf.items.count, by: 3)), id: \.self) { start in
                 row(Array(shelf.items[start..<min(start + 3, shelf.items.count)]), interactive: true)
@@ -54,18 +57,21 @@ struct RoasterNativeCoffeeShelf: View {
     }
 
     private var more: some View {
-        ZStack {
-            if !shelf.previewItems.isEmpty {
-                row(shelf.previewItems, interactive: false).blur(radius: 10)
-                    .mask(LinearGradient(colors: [.black.opacity(0.6), .black.opacity(0.1)], startPoint: .top, endPoint: .bottom))
-                    .accessibilityHidden(true)
+        VStack(spacing: 8) {
+            if shelf.loadMoreFailed {
+                Text(strings["roaster_coffees_load_failed"]).multilineTextAlignment(.center)
+                CoffeePeekNativeActionButton(title: strings["roaster_detail_retry"], busy: shelf.loadingMore, action: loadMore)
+                    .fixedSize()
+            } else {
+                CoffeePeekNativeLoader(label: strings["roaster_loading"], size: 24)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .task(id: shelf.items.count) {
+                        if !shelf.loadingMore && !shelf.loadMoreFailed { loadMore() }
+                    }
             }
-            VStack(spacing: 8) {
-                if shelf.loadMoreFailed { Text(strings["roaster_coffees_load_failed"]).multilineTextAlignment(.center) }
-                CoffeePeekNativeActionButton(title: strings[shelf.loadMoreFailed ? "roaster_detail_retry" : "roaster_coffees_show_all"],
-                    busy: shelf.loadingMore, action: loadMore).fixedSize()
-            }.padding(16)
-        }.frame(maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
     }
 }
 

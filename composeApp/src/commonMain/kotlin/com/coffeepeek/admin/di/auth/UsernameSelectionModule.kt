@@ -29,7 +29,18 @@ internal fun usernameSelectionModule() = module {
             get<com.coffeepeek.feature.profile.api.ProfileSnapshotStore>().clear()
         }
     }
-    single<UsernameSelectionGate> { createUsernameSelectionGate(get(), get(), get<AuthRepository>()::signOut) }
+    single<UsernameSelectionGate> {
+        val profileAccount = get<com.coffeepeek.feature.profile.api.ProfileAccountPort>()
+        createUsernameSelectionGate(
+            account = get(),
+            repository = get(),
+            signOut = get<AuthRepository>()::signOut,
+            hasCachedUsername = { owner ->
+                profileAccount.activeAccount() == owner.id &&
+                    !profileAccount.cachedOwnProfile()?.userName.isNullOrBlank()
+            },
+        )
+    }
     single<UsernameSelectionEntry> { createUsernameSelectionEntry(get()) }
 }
 

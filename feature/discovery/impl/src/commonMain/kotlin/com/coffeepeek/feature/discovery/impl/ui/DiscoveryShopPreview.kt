@@ -9,6 +9,11 @@ import com.coffeepeek.feature.discovery.impl.resources.discovery_loading
 import com.coffeepeek.feature.discovery.impl.resources.discovery_suggestion_title
 import com.coffeepeek.feature.discovery.impl.resources.discovery_suggestion_description
 import com.coffeepeek.feature.discovery.impl.resources.discovery_suggestion_action
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -35,27 +40,43 @@ internal fun DiscoveryShopPreview(
     onAddShop: () -> Unit, onAction: (SearchAction) -> Unit,
 ) {
     val shops = state.visibleShops
-    when {
-        state.isLoading && shops.isEmpty() -> Box(Modifier.fillMaxWidth().padding(CoffeePeekDimens.spacing4), contentAlignment = Alignment.Center) {
-            CoffeePeekLoader(stringResource(Res.string.discovery_loading))
-        }
-        state.error != null && shops.isEmpty() -> CoffeePeekLoadErrorContent({ onAction(SearchAction.Refresh) }, Modifier)
-        shops.isEmpty() -> CoffeePeekCatalogSuggestionCard(
-            title = stringResource(Res.string.discovery_suggestion_title),
-            description = stringResource(Res.string.discovery_suggestion_description),
-            actionLabel = stringResource(Res.string.discovery_suggestion_action),
-            illustration = painterResource(CoffeePeekIllustrations.CatalogSearch), onAdd = onAddShop,
-            modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4),
-        )
-        else -> LazyRow(
-            state = listState, contentPadding = PaddingValues(horizontal = CoffeePeekDimens.spacing4),
-            horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3),
-        ) {
-            items(shops.take(PREVIEW_SHOP_COUNT), key = { it.id }) { shop ->
-                ShopRow(shop, host, shop.id in state.favoriteUpdates, state.userLocation,
-                    onOpen = { onAction(SearchAction.OpenShop(shop.id)) },
-                    onFavorite = { onAction(SearchAction.ToggleFavorite(shop.id)) },
-                    modifier = Modifier.width(280.dp), showCatalogDetails = false)
+    val reduceMotion = host.reduceMotion()
+    val phase = when {
+        state.isLoading && shops.isEmpty() -> 0
+        state.error != null && shops.isEmpty() -> 1
+        shops.isEmpty() -> 2
+        else -> 3
+    }
+    AnimatedContent(
+        targetState = phase,
+        transitionSpec = {
+            val duration = if (reduceMotion) 0 else 200
+            fadeIn(tween(duration)) togetherWith fadeOut(tween(duration))
+        },
+        label = "discovery-shop-preview",
+    ) { currentPhase ->
+        when (currentPhase) {
+            0 -> Box(Modifier.fillMaxWidth().height(220.dp).padding(CoffeePeekDimens.spacing4), contentAlignment = Alignment.Center) {
+                CoffeePeekLoader(stringResource(Res.string.discovery_loading))
+            }
+            1 -> CoffeePeekLoadErrorContent({ onAction(SearchAction.Refresh) }, Modifier)
+            2 -> CoffeePeekCatalogSuggestionCard(
+                title = stringResource(Res.string.discovery_suggestion_title),
+                description = stringResource(Res.string.discovery_suggestion_description),
+                actionLabel = stringResource(Res.string.discovery_suggestion_action),
+                illustration = painterResource(CoffeePeekIllustrations.CatalogSearch), onAdd = onAddShop,
+                modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4),
+            )
+            else -> LazyRow(
+                state = listState, contentPadding = PaddingValues(horizontal = CoffeePeekDimens.spacing4),
+                horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3),
+            ) {
+                items(shops.take(PREVIEW_SHOP_COUNT), key = { it.id }) { shop ->
+                    ShopRow(shop, host, shop.id in state.favoriteUpdates, state.userLocation,
+                        onOpen = { onAction(SearchAction.OpenShop(shop.id)) },
+                        onFavorite = { onAction(SearchAction.ToggleFavorite(shop.id)) },
+                        modifier = Modifier.width(280.dp), showCatalogDetails = false)
+                }
             }
         }
     }

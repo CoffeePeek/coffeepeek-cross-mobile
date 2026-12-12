@@ -61,7 +61,7 @@ internal fun PublicProfileCheckInsScreenContent(
                 state.profile?.isBlockedByViewer == true -> PublicProfileBlocked(
                     checkNotNull(state.profile), authorActions)
                 state.profile == null && state.isLoading -> ProfileSectionLoader(160.dp)
-                state.profile == null -> InlineProfileError(stringResource(Res.string.profile_load_failed), onRetry)
+                state.profile == null -> Unit
                 else -> PublicProfileCheckInsList(state, slots, onOpenShop, onRetry, onLoadMore, onLike, onPhotoClick, authorActions = authorActions)
             }
         }
@@ -95,10 +95,7 @@ internal fun PublicProfileCheckInsList(
                 likeError = checkIn.id in state.likeErrorIds, onChanged = onRetry)
         }
         if (state.isLoadingCheckIns || state.isLoadingMoreCheckIns) item { ProfileSectionLoader(88.dp) }
-        else if (state.checkInsError != null) item { Box(Modifier.padding(horizontal = 16.dp)) {
-            InlineProfileError(stringResource(Res.string.profile_check_ins_failed), onRetry)
-        } }
-        else if (rows.isEmpty() && !state.hasMoreCheckIns) item {
+        else if (state.checkInsError == null && rows.isEmpty() && !state.hasMoreCheckIns) item {
             Text(stringResource(Res.string.profile_check_ins_empty), Modifier.padding(horizontal = 16.dp))
         }
         if (state.hasMoreCheckIns && !state.isLoadingCheckIns && !state.isLoadingMoreCheckIns && state.checkInsError == null) item {

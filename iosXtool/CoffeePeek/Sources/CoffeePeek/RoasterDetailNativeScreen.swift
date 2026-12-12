@@ -61,6 +61,11 @@ private final class RoasterDetailNativeModel: ObservableObject {
     isolated deinit { observations.forEach { $0.cancel() } }
 }
 
+private enum RoasterDetailNativeTab: Hashable {
+    case coffee
+    case shops
+}
+
 struct RoasterDetailNativeScreen: View {
     let state: IosRoasterDetailState
     let strings: OwnProfileStrings
@@ -70,6 +75,7 @@ struct RoasterDetailNativeScreen: View {
     var topInset: CGFloat = 0
     var bottomInset: CGFloat = 0
     @State private var selectedPhoto = 0
+    @State private var selectedTab: RoasterDetailNativeTab = .coffee
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -142,10 +148,48 @@ struct RoasterDetailNativeScreen: View {
         }
         if state.instagram != nil || state.website != nil { contacts }
         if let shelf = state.coffeeShelf {
-            RoasterNativeCoffeeShelf(shelf: shelf, strings: strings, loader: loader,
-                open: { source?.coffee(slug: $0) }, loadMore: { source?.loadMoreCoffees() })
+            roasterTabs
+            if selectedTab == .coffee {
+                RoasterNativeCoffeeShelf(shelf: shelf, strings: strings, loader: loader,
+                    open: { source?.coffee(slug: $0) }, loadMore: { source?.loadMoreCoffees() }, showsTitle: false)
+            } else {
+                shops(showsTitle: false)
+            }
+        } else {
+            shops(showsTitle: true)
         }
-        shops
+    }
+
+    private var roasterTabs: some View {
+        HStack(spacing: 0) {
+            roasterTabButton(title: strings["roaster_tab_coffee"], tab: .coffee)
+            roasterTabButton(title: strings["roaster_tab_shops"], tab: .shops)
+        }
+        .background(alignment: .bottom) {
+            Rectangle().fill(CoffeePeekNativeStyle.border.opacity(0.45)).frame(height: 1)
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func roasterTabButton(title: String, tab: RoasterDetailNativeTab) -> some View {
+        let active = selectedTab == tab
+        return Button {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) { selectedTab = tab }
+        } label: {
+            VStack(spacing: 10) {
+                Text(title)
+                    .font(CoffeePeekNativeStyle.font(16, weight: active ? "SemiBold" : "Medium", relativeTo: .headline))
+                    .foregroundStyle(active ? CoffeePeekNativeStyle.foreground : CoffeePeekNativeStyle.secondary)
+                Rectangle()
+                    .fill(active ? CoffeePeekNativeStyle.accent : .clear)
+                    .frame(height: 2)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     private func photos(_ name: String) -> some View {
@@ -194,10 +238,12 @@ struct RoasterDetailNativeScreen: View {
         }
     }
 
-    private var shops: some View {
+    private func shops(showsTitle: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(strings["roaster_shops_title"]).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
-                .accessibilityAddTraits(.isHeader).roasterExposure("shops", source: source)
+            if showsTitle {
+                Text(strings["roaster_shops_title"]).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+                    .accessibilityAddTraits(.isHeader).roasterExposure("shops", source: source)
+            }
             if state.shops.isEmpty { Text(strings["roaster_shops_empty"]).foregroundStyle(CoffeePeekNativeStyle.secondary) }
             ForEach(state.shops, id: \.slug) { shop in
                 Button { source?.shop(slug: shop.slug) } label: {

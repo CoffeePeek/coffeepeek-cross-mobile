@@ -28,7 +28,7 @@ internal fun UsernameSelectionScreenContent(state: UsernameSelectionState,
     onAction: (UsernameSelectionAction) -> Unit, modifier: Modifier = Modifier,
 ) {
     CoffeePeekBackHandler(enabled = state.blocksApp) { }
-    if (state.phase == UsernameSelectionPhase.Checking) {
+    if (state.phase == UsernameSelectionPhase.Checking || state.phase == UsernameSelectionPhase.Failed) {
         UsernameSelectionWaiting(modifier)
         return
     }
@@ -39,10 +39,6 @@ internal fun UsernameSelectionScreenContent(state: UsernameSelectionState,
             UsernameSelectionHeading(state)
             when (state.phase) {
                 UsernameSelectionPhase.Required, UsernameSelectionPhase.Submitting -> UsernameSelectionEditor(state, onAction)
-                UsernameSelectionPhase.Failed -> {
-                    Text(stringResource(Res.string.auth_username_unavailable), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                    AuthPrimaryButton(stringResource(Res.string.auth_username_retry), { onAction(UsernameSelectionAction.Retry) })
-                }
                 else -> CoffeePeekLoader()
             }
             CoffeePeekTextButton(onClick = { onAction(UsernameSelectionAction.SignOut) }) {
@@ -62,9 +58,10 @@ private fun UsernameSelectionWaiting(modifier: Modifier) {
 @Composable
 private fun UsernameSelectionHeading(state: UsernameSelectionState) {
     val selecting = state.phase == UsernameSelectionPhase.Required || state.phase == UsernameSelectionPhase.Submitting
-    Text(stringResource(if (selecting) Res.string.auth_username_title else Res.string.auth_profile_check_failed_title),
+    if (!selecting) return
+    Text(stringResource(Res.string.auth_username_title),
         Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-    if (selecting) Text(stringResource(Res.string.auth_username_description), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(Res.string.auth_username_description), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

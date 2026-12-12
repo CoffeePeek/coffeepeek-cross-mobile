@@ -1,9 +1,15 @@
 package com.coffeepeek.admin
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -30,6 +36,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         splashScreen.setKeepOnScreenCondition { !isAppReady.get() }
+        splashScreen.setOnExitAnimationListener { splashViewProvider ->
+            if (!ValueAnimator.areAnimatorsEnabled()) {
+                splashViewProvider.remove()
+                return@setOnExitAnimationListener
+            }
+            ObjectAnimator.ofFloat(splashViewProvider.view, View.ALPHA, 1f, 0f).apply {
+                duration = 220L
+                interpolator = AccelerateDecelerateInterpolator()
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) = splashViewProvider.remove()
+                    override fun onAnimationCancel(animation: Animator) = splashViewProvider.remove()
+                })
+                start()
+            }
+        }
 
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

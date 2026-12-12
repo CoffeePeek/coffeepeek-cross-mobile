@@ -333,14 +333,23 @@ struct DiscoveryNativeScreen: View {
             if let editorial = state.editorial, !state.picker && !state.mapExpanded && !state.roastersExpanded {
                 EditorialCollectionsFeed(state: editorial, actions: actions).padding(.horizontal, 16)
                     .opacity(editorial.active ? 1 : 0).allowsHitTesting(editorial.active).accessibilityHidden(!editorial.active)
+                    .transition(.opacity)
             }
             section(text("shops"), action: "activate")
                 .discoveryExposure("shops", id: "shops-heading")
-            searchStatus
-            if !state.shops.isEmpty { shopCarousel }
-            if state.shops.isEmpty && state.canSuggestShop { contribution }
+            if state.loading && state.shops.isEmpty && state.recent.isEmpty {
+                CoffeePeekNativeLoader(label: text("loading"))
+                    .frame(maxWidth: .infinity, minHeight: 220)
+                    .transition(.opacity)
+            } else {
+                searchStatus
+            }
+            if !state.shops.isEmpty { shopCarousel.transition(.opacity) }
+            if state.shops.isEmpty && state.canSuggestShop { contribution.transition(.opacity) }
             roasterPreview
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: state.shops.isEmpty)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: state.editorial != nil)
     }
 
     private var mapPreview: some View {

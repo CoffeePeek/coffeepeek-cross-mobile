@@ -25,9 +25,7 @@ struct PublicProfileRows: View {
                 CoffeePeekNativeLoader(size: 24).frame(maxWidth: .infinity, minHeight: 44)
                     .accessibilityLabel(model.strings["profile_loading"])
             } else if state.failed {
-                OwnProfileRetry(message: model.strings["profile_check_ins_failed"], strings: model.strings) {
-                    model.profile?.retryCheckIns()
-                }
+                EmptyView()
             } else if rows.isEmpty {
                 Text(model.strings["profile_check_ins_empty"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
             } else if full && state.more {

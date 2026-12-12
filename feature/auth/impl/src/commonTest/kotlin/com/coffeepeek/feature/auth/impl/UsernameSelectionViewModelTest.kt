@@ -55,16 +55,14 @@ class UsernameSelectionViewModelTest {
         assertTrue(model.state.value.readyFor("A", 1))
     }
 
-    @Test fun failedProfileReadCannotOpenTheAppAndRetryRecovers() = runTest(dispatcher) {
+    @Test fun failedProfileReadDoesNotBlockTheApp() = runTest(dispatcher) {
         backend.profile = Result.failure(Exception("offline"))
         val model = model()
         runCurrent()
-        assertEquals(UsernameSelectionPhase.Failed, model.state.value.phase)
-        assertTrue(model.state.value.blocksApp)
-        backend.profile = Result.success(UsernameSelectionProfile("chosen", false))
-        model.onAction(UsernameSelectionAction.Retry)
-        runCurrent()
+        assertEquals(UsernameSelectionPhase.Ready, model.state.value.phase)
+        assertFalse(model.state.value.blocksApp)
         assertTrue(model.state.value.readyFor("A", 1))
+        assertNull(model.state.value.error)
     }
 
     @Test fun invalidAndTakenNamesKeepTheFormAndInput() = runTest(dispatcher) {
@@ -119,28 +117,45 @@ class UsernameSelectionViewModelTest {
         assertNull(model.state.value.accountId)
     }
 
-    @Test fun secureStorageObservationFailureCanBeRetriedWithoutRecreatingTheApp() = runTest(dispatcher) {
+    @Test fun secureStorageObservationFailureDoesNotBlockTheApp() = runTest(dispatcher) {
         account.failNextObservation = true
         val model = model()
         runCurrent()
-        assertEquals(UsernameSelectionPhase.Failed, model.state.value.phase)
-        model.onAction(UsernameSelectionAction.Retry)
-        runCurrent()
-        assertEquals(UsernameSelectionPhase.Required, model.state.value.phase)
+        assertEquals(UsernameSelectionPhase.Ready, model.state.value.phase)
+        assertFalse(model.state.value.blocksApp)
+        assertTrue(model.state.value.readyFor("A", 1))
     }
 
-    @Test fun lostSaveResponseIsReconciledByReadWithoutAnotherPut() = runTest(dispatcher) {
+    @Test fun lostSaveResponseKeepsTheFormWithUnavailableError() = runTest(dispatcher) {
         val model = model()
         runCurrent()
         backend.saveResult = Result.failure(Exception("response lost"))
         model.onAction(UsernameSelectionAction.Submit)
         runCurrent()
-        assertEquals(UsernameSelectionPhase.Failed, model.state.value.phase)
-        backend.profile = Result.success(UsernameSelectionProfile("chosen", false))
-        model.onAction(UsernameSelectionAction.Retry)
+        assertEquals(UsernameSelectionPhase.Required, model.state.value.phase)
+        assertEquals(UsernameSelectionError.Unavailable, model.state.value.error)
+        backend.saveResult = Result.success(UsernameSelectionProfile("chosen", false))
+        model.onAction(UsernameSelectionAction.Submit)
         runCurrent()
-        assertEquals(1, backend.saves)
+        assertEquals(2, backend.saves)
         assertEquals(UsernameSelectionPhase.Ready, model.state.value.phase)
+    }
+
+    @Test fun cachedUsernameStartsReadyWithoutBlockingAndRevalidatesInBackground() = runTest(dispatcher) {
+        backend.profile = Result.success(UsernameSelectionProfile("cached_name", false))
+        backend.loadGate = CompletableDeferred()
+        val model = UsernameSelectionViewModel(account, backend, hasCachedUsername = { true }) {
+            account.owner.value = null
+            Result.success(Unit)
+        }.also { store.put("setup-optimistic", it) }
+        runCurrent()
+        assertEquals(UsernameSelectionPhase.Ready, model.state.value.phase)
+        assertFalse(model.state.value.blocksApp)
+        assertTrue(model.state.value.readyFor("A", 1))
+        backend.loadGate!!.complete(Unit)
+        runCurrent()
+        assertEquals(UsernameSelectionPhase.Ready, model.state.value.phase)
+        assertEquals("cached_name", model.state.value.username)
     }
 
     @Test fun explicitExitDuringSaveCannotBeUndoneByItsLateResponse() = runTest(dispatcher) {

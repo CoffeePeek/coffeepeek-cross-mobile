@@ -22,6 +22,8 @@
 "roaster_about_title" = "Пра абсмажчыка";
 "roaster_address_title" = "Адрас";
 "roaster_links_title" = "Спасылкі";
+"roaster_tab_coffee" = "Кава";
+"roaster_tab_shops" = "Кавярні";
 "roaster_shops_title" = "Дзе выкарыстоўваюць";
 "roaster_shops_empty" = "Пакуль няма кавярняў, якія ўказалі гэтага абсмажчыка.";
 "roaster_shop_photo" = "Фота кавярні %@";

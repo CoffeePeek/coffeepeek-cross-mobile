@@ -9,8 +9,11 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.uikit.LocalUIViewController
+import platform.Foundation.NSUserDefaults
 import platform.UIKit.UIColor
 import platform.UIKit.UIUserInterfaceStyle
+
+private const val IOS_THEME_MODE_KEY = "coffeepeek_theme_mode"
 
 /** UIKit controls must follow the app's selected theme, including an override of the system theme. */
 internal val ColorScheme.uiKitStyle: UIUserInterfaceStyle
@@ -29,7 +32,14 @@ internal fun Color.toUIColor(): UIColor = UIColor.colorWithRed(
     red.toDouble(), green.toDouble(), blue.toDouble(), alpha.toDouble(),
 )
 
-actual fun applyPlatformNightMode(mode: ThemeMode) = Unit
+actual fun applyPlatformNightMode(mode: ThemeMode) {
+    NSUserDefaults.standardUserDefaults.setObject(mode.name, forKey = IOS_THEME_MODE_KEY)
+}
+
+internal actual fun readCachedPlatformThemeMode(): ThemeMode? {
+    val raw = NSUserDefaults.standardUserDefaults.stringForKey(IOS_THEME_MODE_KEY) ?: return null
+    return ThemeMode.entries.firstOrNull { it.name == raw }
+}
 
 @Composable
 actual fun PlatformSystemBars(darkTheme: Boolean, lightStatusBarIcons: Boolean) {

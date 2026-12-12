@@ -198,9 +198,7 @@ struct CoffeePeekProfileActivityCard: View {
 
     @ViewBuilder
     private var feedback: some View {
-        if state.failed && !state.loading {
-            OwnProfileRetry(message: strings["history_activity_failed"], strings: strings, retry: retry)
-        }
+        EmptyView()
     }
 }
 

@@ -282,11 +282,12 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
     private fun observeUsernameSelection() {
         val gate = dependencies.get<UsernameSelectionGate>()
         scope.launch { gate.state.collect { setup ->
-            if (setup.blocksApp && usernameDialog == null) {
+            val needsModal = setup.blocksApp && setup.phase != com.coffeepeek.feature.auth.api.UsernameSelectionPhase.Checking
+            if (needsModal && usernameDialog == null) {
                 val source = IosUsernameSelection(gate, language)
                 usernameDialog = IosRootPresentation(correlationId("username-selection"), true,
                     { IosUsernameSelectionControllers.controller(source) }, source::close, canDismiss = { false })
-            } else if (!setup.blocksApp) usernameDialog = null
+            } else if (!needsModal) usernameDialog = null
             updateBlocking()
         } }
     }

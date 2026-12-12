@@ -104,7 +104,7 @@ internal fun GuestCheckInOnboardingContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
-            Modifier.weight(1f).windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal))
+            Modifier.weight(1f).windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
                 .widthIn(max = 480.dp).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -112,8 +112,7 @@ internal fun GuestCheckInOnboardingContent(
                 GuestCheckInOnboardingPager(pager, onHold = { held = it })
                 CoffeePeekIconButton(
                     onClick = onContinueAsGuest,
-                    modifier = Modifier.align(Alignment.TopEnd)
-                        .windowInsetsPadding(insets.only(WindowInsetsSides.Top)).padding(CoffeePeekDimens.spacing2),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(CoffeePeekDimens.spacing2),
                     tint = colors.surfaceVariant,
                     contentDescription = stringResource(Res.string.home_check_in_onboarding_guest),
                 ) {
@@ -136,6 +135,7 @@ private fun GuestCheckInOnboardingPager(pager: PagerState, onHold: (Boolean) -> 
             collectionInfo = CollectionInfo(1, pages.size)
             stateDescription = position
         },
+        beyondViewportPageCount = 1,
     ) { page ->
         GuestCheckInOnboardingSlide(pages[page % pages.size])
     }

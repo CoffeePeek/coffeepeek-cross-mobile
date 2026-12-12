@@ -20,12 +20,17 @@ internal class AppLanguagePreference(
     private val repository: SettingRepository,
     private val scope: CoroutineScope,
     private val applyLanguage: (String) -> Unit,
+    initial: AppLanguage? = null,
+    private val persistCache: (String) -> Unit = {},
 ) : LanguagePort {
     private val mutex = Mutex()
-    private val selected = MutableStateFlow<AppLanguage?>(null)
+    private val selected = MutableStateFlow<AppLanguage?>(initial)
     val selection = selected.asStateFlow()
 
-    init { scope.launch { load() } }
+    init {
+        if (initial != null) applyLanguage(initial.languageTag)
+        scope.launch { load() }
+    }
 
     override fun current() = selected.value ?: AppLanguage.RUSSIAN
     override fun observe() = selection.filterNotNull()
@@ -56,6 +61,7 @@ internal class AppLanguagePreference(
     }
 
     private suspend fun publish(language: AppLanguage) = withContext(scope.coroutineContext.minusKey(Job)) {
+        persistCache(language.languageTag)
         applyLanguage(language.languageTag)
         selected.value = language
     }

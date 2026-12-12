@@ -51,7 +51,7 @@ private struct UsernameSelectionNativeContent: View {
     let signOut: () -> Void
 
     var body: some View {
-        if !state.editing && !state.failed {
+        if !state.editing {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(CoffeePeekNativeStyle.background).interactiveDismissDisabled()
         } else { form }
@@ -60,16 +60,10 @@ private struct UsernameSelectionNativeContent: View {
     private var form: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text(strings.text(state.editing ? "auth_username_title" : "auth_profile_check_failed_title"))
+                Text(strings.text("auth_username_title"))
                     .font(CoffeePeekNativeStyle.font(28, weight: "Bold")).accessibilityAddTraits(.isHeader)
-                if state.editing {
-                    Text(strings.text("auth_username_description")).foregroundStyle(CoffeePeekNativeStyle.secondary)
-                }
-                if state.editing { editor }
-                else if state.failed {
-                    NativeAuthError(text: strings.text("auth_username_unavailable"))
-                    NativeAuthSubmit(title: strings.text("auth_username_retry"), busy: false, enabled: true, action: retry)
-                } else { ProgressView().frame(maxWidth: .infinity) }
+                Text(strings.text("auth_username_description")).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                editor
                 Button(strings.text("auth_username_sign_out"), action: signOut)
                     .buttonStyle(.plain).frame(minHeight: 44)
             }

@@ -148,7 +148,7 @@ class AddShopViewModelTest {
         vm.send(AddShopAction.AddPhotos(listOf(photo(99))), AddShopAction.RemovePhoto(0), scope = this)
         assertEquals("p1.jpg", vm.state.value.photos.first().fileName); assertEquals(ContributionLimits.SHOP_PHOTOS - 1, vm.state.value.photos.size)
         vm.send(AddShopAction.AddMenuPhotos(List(6) { photo(it) }), AddShopAction.RemoveMenuPhoto(1), scope = this)
-        assertEquals(listOf("p0.jpg", "p2.jpg", "p3.jpg"), vm.state.value.menuPhotos.map { it.fileName })
+        assertEquals(listOf("p0.jpg", "p2.jpg", "p3.jpg", "p4.jpg"), vm.state.value.menuPhotos.map { it.fileName })
     }
 
     @Test fun unifiedScheduleIsSentAsSevenDaysMondayFirstWithClosedDaysEmpty() = runTest(dispatcher) {

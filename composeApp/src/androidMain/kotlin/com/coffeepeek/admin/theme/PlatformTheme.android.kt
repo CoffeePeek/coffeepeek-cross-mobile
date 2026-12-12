@@ -17,14 +17,17 @@ internal actual fun platformSystemDarkTheme(): Boolean = isSystemInDarkTheme()
 
 actual fun applyPlatformNightMode(mode: ThemeMode) {
     persistThemeMode(mode)
-    AppCompatDelegate.setDefaultNightMode(
-        when (mode) {
-            ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-            ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
-        },
-    )
+    val target = when (mode) {
+        ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+        ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
+    }
+    if (AppCompatDelegate.getDefaultNightMode() != target) {
+        AppCompatDelegate.setDefaultNightMode(target)
+    }
 }
+
+internal actual fun readCachedPlatformThemeMode(): ThemeMode? = readPersistedThemeMode()
 
 @Composable
 actual fun PlatformSystemBars(darkTheme: Boolean, lightStatusBarIcons: Boolean) {

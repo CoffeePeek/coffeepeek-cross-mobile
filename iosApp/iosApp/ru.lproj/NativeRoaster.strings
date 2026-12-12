@@ -22,6 +22,8 @@
 "roaster_about_title" = "Об обжарщике";
 "roaster_address_title" = "Адрес";
 "roaster_links_title" = "Ссылки";
+"roaster_tab_coffee" = "Кофе";
+"roaster_tab_shops" = "Кофейни";
 "roaster_shops_title" = "Где используют";
 "roaster_shops_empty" = "Пока нет кофеен, которые указали этого обжарщика.";
 "roaster_shop_photo" = "Фото кофейни %@";

@@ -19,8 +19,9 @@ struct ContributionPhotoPicker: UIViewControllerRepresentable {
             picker.delegate = context.coordinator
             return picker
         }
-        var configuration = PHPickerConfiguration(photoLibrary: .shared())
+        var configuration = PHPickerConfiguration()
         configuration.filter = .images
+        configuration.selection = .ordered
         configuration.selectionLimit = request.limit
         configuration.preferredAssetRepresentationMode = .current
         let picker = PHPickerViewController(configuration: configuration)

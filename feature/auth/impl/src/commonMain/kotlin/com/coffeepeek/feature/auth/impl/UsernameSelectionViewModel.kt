@@ -14,6 +14,7 @@ import kotlinx.coroutines.Job
 internal class UsernameSelectionViewModel(
     private val account: UsernameSelectionAccount,
     private val repository: UsernameSelectionRepository,
+    private val hasCachedUsername: (UsernameSelectionOwner) -> Boolean = { false },
     private val signOut: suspend () -> Result<Unit>,
 ) : MviViewModel<UsernameSelectionState, UsernameSelectionAction, Nothing>(UsernameSelectionState()), UsernameSelectionGate {
     private var observation: Job? = null
@@ -24,13 +25,23 @@ internal class UsernameSelectionViewModel(
         observation = viewModelScope.launch {
             try {
                 account.observe().distinctUntilChanged().collectLatest { owner ->
-                    updateState { UsernameSelectionState(if (owner == null) UsernameSelectionPhase.SignedOut else UsernameSelectionPhase.Checking,
+                    val optimistic = owner != null && hasCachedUsername(owner)
+                    val initialPhase = when {
+                        owner == null -> UsernameSelectionPhase.SignedOut
+                        optimistic -> UsernameSelectionPhase.Ready
+                        else -> UsernameSelectionPhase.Checking
+                    }
+                    updateState { UsernameSelectionState(initialPhase,
                         owner?.id, owner?.generation ?: 0, username = username.takeIf { accountId == owner?.id && accountGeneration == owner?.generation }.orEmpty()) }
-                    if (owner != null) check(owner)
+                    if (owner != null) check(owner, optimistic)
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {
-                updateState { copy(phase = UsernameSelectionPhase.Failed, error = UsernameSelectionError.Unavailable) }
+                val current = account.current()
+                updateState {
+                    if (current == null) UsernameSelectionState(UsernameSelectionPhase.SignedOut)
+                    else UsernameSelectionState(UsernameSelectionPhase.Ready, current.id, current.generation)
+                }
             }
         }
     }
@@ -46,8 +57,8 @@ internal class UsernameSelectionViewModel(
         }
     }
 
-    private suspend fun check(owner: UsernameSelectionOwner) {
-        updateState { copy(phase = UsernameSelectionPhase.Checking, error = null) }
+    private suspend fun check(owner: UsernameSelectionOwner, optimistic: Boolean = false) {
+        if (!optimistic) updateState { copy(phase = UsernameSelectionPhase.Checking, error = null) }
         apply(owner, repository.load(owner))
     }
 
@@ -80,8 +91,11 @@ internal class UsernameSelectionViewModel(
             if (failure is CancellationException) throw failure
             val reason = (failure as? UsernameSelectionException)?.reason
             val error = reason?.let { UsernameSelectionError.valueOf(it.name) } ?: UsernameSelectionError.Unavailable
-            val fieldError = editing && error in listOf(UsernameSelectionError.Invalid, UsernameSelectionError.Taken)
-            updateState { copy(phase = if (fieldError) UsernameSelectionPhase.Required else UsernameSelectionPhase.Failed, error = error) }
+            if (editing) {
+                updateState { copy(phase = UsernameSelectionPhase.Required, error = error) }
+            } else {
+                updateState { copy(phase = UsernameSelectionPhase.Ready, error = null) }
+            }
         })
     }
 
@@ -96,6 +110,9 @@ internal class UsernameSelectionViewModel(
 }
 
 /** Composition owns the application lifetime; consumers see only the feature API. */
-fun createUsernameSelectionGate(account: UsernameSelectionAccount, repository: UsernameSelectionRepository,
+fun createUsernameSelectionGate(
+    account: UsernameSelectionAccount,
+    repository: UsernameSelectionRepository,
     signOut: suspend () -> Result<Unit>,
-): UsernameSelectionGate = UsernameSelectionViewModel(account, repository, signOut)
+    hasCachedUsername: (UsernameSelectionOwner) -> Boolean = { false },
+): UsernameSelectionGate = UsernameSelectionViewModel(account, repository, hasCachedUsername, signOut)

@@ -159,9 +159,15 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
         scope.launch { usernameSelection.state.collect { setup ->
             if (setup.blocksApp) {
                 output.update { it.copy(ready = false) }
-                signalReady()
+                if (setup.phase != com.coffeepeek.feature.auth.api.UsernameSelectionPhase.Checking) {
+                    signalReady()
+                }
             }
         } }
+        scope.launch {
+            kotlinx.coroutines.delay(1500L)
+            signalReady()
+        }
     }
     private fun failSession() {
         sessionReady.value = false
