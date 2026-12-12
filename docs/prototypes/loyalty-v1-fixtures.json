@@ -1,0 +1,140 @@
+{
+  "schema": "coffeepeek-loyalty-v1-review",
+  "environment": "synthetic-only",
+  "businesses": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Учебная кофейня",
+      "points": [
+        "00000000-0000-4000-8000-000000000011",
+        "00000000-0000-4000-8000-000000000012"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Чужой учебный бизнес",
+      "points": [
+        "00000000-0000-4000-8000-000000000021"
+      ]
+    }
+  ],
+  "roleCases": [
+    {
+      "actor": "owner-a",
+      "capabilities": [
+        "program-edit",
+        "staff-manage",
+        "quote",
+        "confirm",
+        "correct",
+        "paper-transfer"
+      ]
+    },
+    {
+      "actor": "staff-a",
+      "capabilities": [
+        "quote",
+        "confirm"
+      ],
+      "points": [
+        "00000000-0000-4000-8000-000000000011"
+      ]
+    },
+    {
+      "actor": "staff-b",
+      "business": "00000000-0000-4000-8000-000000000002",
+      "expectedForeignAccess": "WORK_ACCESS_REVOKED"
+    }
+  ],
+  "calculationCases": [
+    {
+      "name": "gift-current-order",
+      "stampsBefore": 5,
+      "threshold": 6,
+      "totalUnits": 2,
+      "freeUnits": 1,
+      "discountedUnits": 0,
+      "discountedAccrual": false,
+      "expectedRewards": 1,
+      "expectedProgress": 0
+    },
+    {
+      "name": "single-paid",
+      "stampsBefore": 5,
+      "threshold": 6,
+      "totalUnits": 1,
+      "freeUnits": 0,
+      "discountedUnits": 0,
+      "discountedAccrual": false,
+      "expectedRewards": 1,
+      "expectedProgress": 0
+    },
+    {
+      "name": "save-reward",
+      "stampsBefore": 5,
+      "threshold": 6,
+      "totalUnits": 3,
+      "freeUnits": 0,
+      "discountedUnits": 0,
+      "discountedAccrual": false,
+      "expectedRewards": 1,
+      "expectedProgress": 2
+    },
+    {
+      "name": "gift-three",
+      "stampsBefore": 5,
+      "threshold": 6,
+      "totalUnits": 3,
+      "freeUnits": 1,
+      "discountedUnits": 0,
+      "discountedAccrual": false,
+      "expectedRewards": 1,
+      "expectedProgress": 1
+    },
+    {
+      "name": "multiple-cycles",
+      "stampsBefore": 5,
+      "threshold": 6,
+      "totalUnits": 8,
+      "freeUnits": 1,
+      "discountedUnits": 0,
+      "discountedAccrual": false,
+      "expectedRewards": 2,
+      "expectedProgress": 0
+    },
+    {
+      "name": "discount-no-stamp",
+      "stampsBefore": 5,
+      "threshold": 6,
+      "totalUnits": 2,
+      "freeUnits": 0,
+      "discountedUnits": 1,
+      "discountedAccrual": false,
+      "expectedRewards": 1,
+      "expectedProgress": 0
+    },
+    {
+      "name": "discount-enabled",
+      "stampsBefore": 5,
+      "threshold": 6,
+      "totalUnits": 2,
+      "freeUnits": 0,
+      "discountedUnits": 1,
+      "discountedAccrual": true,
+      "expectedRewards": 1,
+      "expectedProgress": 1
+    }
+  ],
+  "faultCases": [
+    "camera-denied",
+    "quote-expired-before-payment",
+    "paid-confirm-expired-review",
+    "paid-confirm-timeout-reconcile",
+    "grant-revoked",
+    "parallel-claim-last-coupon",
+    "duplicate-confirm",
+    "cancel-confirm-race",
+    "paper-transfer-already-done",
+    "coupon-restoration-once"
+  ]
+}
