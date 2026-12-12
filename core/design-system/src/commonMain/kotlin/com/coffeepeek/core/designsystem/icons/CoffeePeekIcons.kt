@@ -29,6 +29,7 @@ import com.adamglin.phosphoricons.regular.Sparkle
 import com.adamglin.phosphoricons.regular.Star
 import com.adamglin.phosphoricons.regular.Sun
 import com.adamglin.phosphoricons.regular.User
+import com.adamglin.phosphoricons.regular.UserCircle
 
 object CoffeePeekIcons {
     val TorchOn: ImageVector get() = CoffeePeekSfVectors.sfBoltFill
@@ -92,7 +93,7 @@ object CoffeePeekIcons {
     val Notifications: ImageVector get() = CoffeePeekSfVectors.sfBell
     val Distance: ImageVector get() = CoffeePeekSfVectors.sfFigureWalk
     val Photo: ImageVector get() = CoffeePeekSfVectors.sfPhoto
-    val Profile: ImageVector get() = CoffeePeekSfVectors.sfPerson
+    val Profile: ImageVector get() = PhosphorIcons.Regular.UserCircle
     val Review: ImageVector get() = CoffeePeekSfVectors.sfTextBubble
     val Share: ImageVector get() = CoffeePeekSfVectors.sfSquareAndArrowUp
     val Search: ImageVector get() = CoffeePeekSfVectors.sfMagnifyingglass
