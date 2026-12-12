@@ -114,7 +114,7 @@ struct OwnershipNativeContent: View {
                 .coffeePeekRefreshable(isRefreshing: state.loading, label: strings["ownership_loading"]) { send(.action("refresh")) }
         }
         .safeAreaInset(edge: .top) { header }
-        .font(CoffeePeekNativeStyle.font(15))
+        .font(CoffeePeekNativeStyle.font(16))
         .foregroundStyle(CoffeePeekNativeStyle.foreground).tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background)
         .id(state.generation)
@@ -148,9 +148,9 @@ struct OwnershipNativeContent: View {
         if state.saved { Text(strings["ownership_saved"]).foregroundStyle(CoffeePeekNativeStyle.accent) }
         if let problem = state.problem {
             VStack(alignment: .leading, spacing: 12) {
-                Text(strings.problem(problem))
-                CoffeePeekNativeActionButton(title: strings["ownership_retry"], primary: false, enabled: !state.busy && !state.loading) { send(.action("retry")) }
-            }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+                Text(strings.problem(problem)).foregroundStyle(.red)
+                CoffeePeekNativeActionButton(title: strings["ownership_retry"], enabled: !state.busy && !state.loading) { send(.action("retry")) }
+            }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
         }
         if state.busy { CoffeePeekNativeLoader(label: strings["ownership_loading"], size: 32, showsLabel: true) }
     }

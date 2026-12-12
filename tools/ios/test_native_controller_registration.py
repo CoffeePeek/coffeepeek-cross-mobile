@@ -44,6 +44,11 @@ def compiled_swift_names():
 
 
 class NativeControllerRegistrationTest(unittest.TestCase):
+    def test_shared_shop_glyphs_are_compiled_by_xcode(self):
+        compiled = compiled_swift_names()
+        for name in ("CoffeePeekBeanGlyph.swift", "CoffeePeekAverageCheckGlyph.swift"):
+            self.assertIn(name, compiled, "Native shop/settings artwork must belong to Compile Sources")
+
     def test_scanner_recovery_screens_are_compiled_by_xcode(self):
         compiled = compiled_swift_names()
         for name in ("ShelfNativeCropEditor.swift", "ShelfNativeScanRecovery.swift"):

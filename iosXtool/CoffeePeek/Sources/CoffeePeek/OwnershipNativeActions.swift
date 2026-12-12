@@ -59,6 +59,7 @@ private struct OwnershipActionsHost: View {
             onDismiss: model.actions.releaseClaim) {
             if let controller = model.claim {
                 OwnProfileEmbedded(controller: controller).ignoresSafeArea().interactiveDismissDisabled()
+                    .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(24)
             }
         }
     }

@@ -183,6 +183,7 @@ struct CoffeePeekPhotoAttachmentGrid<Thumbnail: View>: View {
     let preparing: Bool
     let revision: [AnyHashable]
     let labels: CoffeePeekPhotoAttachmentLabels
+    var presentsSourceMenu = true
     let open: (Int) -> Void
     let move: (Int, Int) -> Void
     let remove: (Int) -> Void
@@ -220,17 +221,24 @@ struct CoffeePeekPhotoAttachmentGrid<Thumbnail: View>: View {
         }
     }
 
-    private func photoButton(_ index: Int) -> some View {
-        Button { open(index) } label: {
-            thumbnail(index).frame(width: 96, height: 96).clipped().clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(dropTarget == index ?
-                    CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.border, lineWidth: dropTarget == index ? 3 : 1))
-                .overlay(alignment: .bottomLeading) {
-                    Text(String(index + 1)).font(CoffeePeekNativeStyle.font(11, weight: "Medium"))
-                        .foregroundStyle(.white).padding(.horizontal, 4)
-                        .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4)).padding(4)
-                }
-        }.buttonStyle(.plain).disabled(!viewable).accessibilityLabel(labels.description(index))
+    @ViewBuilder private func photoButton(_ index: Int) -> some View {
+        if viewable {
+            Button { open(index) } label: { photoTile(index) }
+                .buttonStyle(.plain).accessibilityLabel(labels.description(index))
+        } else {
+            photoTile(index).accessibilityElement(children: .ignore).accessibilityLabel(labels.description(index))
+        }
+    }
+
+    private func photoTile(_ index: Int) -> some View {
+        thumbnail(index).frame(width: 96, height: 96).clipped().clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(dropTarget == index ?
+                CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.border, lineWidth: dropTarget == index ? 3 : 1))
+            .overlay(alignment: .bottomLeading) {
+                Text(String(index + 1)).font(CoffeePeekNativeStyle.font(11, weight: "Medium"))
+                    .foregroundStyle(.white).padding(.horizontal, 4)
+                    .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4)).padding(4)
+            }
     }
 
     private func removeButton(_ index: Int) -> some View {
@@ -243,7 +251,10 @@ struct CoffeePeekPhotoAttachmentGrid<Thumbnail: View>: View {
     }
 
     private var addTile: some View {
-        Button { sourcePresented = true } label: {
+        Button {
+            if presentsSourceMenu { sourcePresented = true }
+            else { chooseSource(camera: false) }
+        } label: {
             Group {
                 if preparing { CoffeePeekNativeLoader(size: 24) }
                 else { Image(systemName: "camera").font(.system(size: 28)) }

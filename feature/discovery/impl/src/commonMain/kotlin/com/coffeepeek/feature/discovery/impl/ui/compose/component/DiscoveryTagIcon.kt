@@ -13,9 +13,9 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 internal fun discoveryTagArtwork(slug: String?): ImageVector = when (slug?.trim()?.lowercase()?.replace('_', '-')) {
     "roastery" -> CoffeePeekIcons.Factory
-    "beans-for-sale" -> CoffeePeekIcons.ShoppingBag
+    "beans-for-sale" -> CoffeePeekIcons.CoffeeBeanBag
     "decaf" -> CoffeePeekIcons.CoffeeBean
-    "to-go" -> CoffeePeekIcons.Footprints
+    "to-go" -> CoffeePeekIcons.TakeawayCup
     "plan-based-milk", "plant-based-milk" -> CoffeePeekIcons.Leaf
     "laptop-friendly" -> CoffeePeekIcons.Laptop
     "outside-seating" -> CoffeePeekIcons.Sun

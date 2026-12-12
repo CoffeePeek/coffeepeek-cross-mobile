@@ -11,7 +11,7 @@ class DiscoveryTagArtworkTest {
         assertEquals(CoffeePeekIcons.PawPrint, discoveryTagArtwork("pet_friendly"))
         assertEquals(CoffeePeekIcons.PawPrint, discoveryTagArtwork("pet-friendly"))
         assertEquals(CoffeePeekIcons.Laptop, discoveryTagArtwork("laptop_friendly"))
-        assertEquals(CoffeePeekIcons.Footprints, discoveryTagArtwork("to_go"))
+        assertEquals(CoffeePeekIcons.TakeawayCup, discoveryTagArtwork("to_go"))
         assertEquals(CoffeePeekIcons.ListStar, discoveryTagArtwork("unknown"))
     }
 }

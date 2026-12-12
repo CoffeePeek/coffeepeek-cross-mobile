@@ -29,18 +29,18 @@ internal fun shopBrewArtwork(value: String): org.jetbrains.compose.resources.Dra
     CoffeePeekBrewIcons.forCatalogName(value)
 
 internal fun shopTagArtwork(slug: String?): androidx.compose.ui.graphics.vector.ImageVector {
-    return when (slug?.trim()?.lowercase()) {
+    return when (slug?.trim()?.lowercase()?.replace('_', '-')) {
         "roastery" -> CoffeePeekIcons.Factory
-        "beans-for-sale" -> CoffeePeekIcons.ShoppingBag
+        "beans-for-sale" -> CoffeePeekIcons.CoffeeBeanBag
         "decaf" -> CoffeePeekIcons.CoffeeBean
-        "to_go" -> CoffeePeekIcons.Footprints
+        "to-go" -> CoffeePeekIcons.TakeawayCup
         "plan-based-milk", "plant-based-milk" -> CoffeePeekIcons.Leaf
-        "laptop_friendly" -> CoffeePeekIcons.Laptop
+        "laptop-friendly" -> CoffeePeekIcons.Laptop
         "outside-seating" -> CoffeePeekIcons.ThemeLight
         "breakfasts" -> CoffeePeekIcons.Egg
         "bakery" -> CoffeePeekIcons.Bread
         "confectionery" -> CoffeePeekIcons.Cake
-        "pet_friendly" -> CoffeePeekIcons.PawPrint
+        "pet-friendly" -> CoffeePeekIcons.PawPrint
         "vegan" -> CoffeePeekIcons.Avocado
         "gluten-free" -> CoffeePeekIcons.GrainsSlash
         else -> CoffeePeekIcons.ListStar
@@ -54,8 +54,15 @@ internal fun shopTagArtwork(slug: String?): androidx.compose.ui.graphics.vector.
     ShopFeatureIcon(ShopFeature("V60", "v60", true), Modifier.size(28.dp))
 }
 @Preview @Composable private fun ShopTagIconLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopFeatureIcon(ShopFeature("Можно с животными", "pet_friendly", false), Modifier.size(28.dp))
+    ShopFeatureIcon(ShopFeature("Можно с животными", "pet-friendly", false), Modifier.size(28.dp))
 }
 @Preview @Composable private fun ShopTagIconDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopFeatureIcon(ShopFeature("Можно с животными", "pet_friendly", false), Modifier.size(28.dp))
+    ShopFeatureIcon(ShopFeature("Можно с животными", "pet-friendly", false), Modifier.size(28.dp))
+}
+
+@Preview @Composable private fun ShopBeansIconLightPreview() = CoffeePeekTheme(darkTheme = false) {
+    ShopFeatureIcon(ShopFeature("Зерно на продажу", "beans_for_sale", false), Modifier.size(28.dp))
+}
+@Preview @Composable private fun ShopBeansIconDarkPreview() = CoffeePeekTheme(darkTheme = true) {
+    ShopFeatureIcon(ShopFeature("Зерно на продажу", "beans-for-sale", false), Modifier.size(28.dp))
 }

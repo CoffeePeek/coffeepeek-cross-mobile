@@ -1,5 +1,6 @@
 import ComposeApp
 import SwiftUI
+import UIKit
 
 struct OwnershipNativeClaimForm: View {
     let state: IosOwnershipState
@@ -8,23 +9,20 @@ struct OwnershipNativeClaimForm: View {
     let imageLoader: CoffeePeekCardImageLoader
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(strings["ownership_claim_hint"])
+            Text(strings["ownership_claim_hint"]).font(CoffeePeekNativeStyle.font(16))
             input("Contact", value: state.contact)
             input("Evidence", value: state.evidence)
             OwnershipNativePhotos(keys: state.evidencePhotos, title: strings["ownership_evidence_photos"],
                 maximum: 3, evidence: true, enabled: !state.busy, strings: strings, send: send, imageLoader: imageLoader)
-            Text(strings["ownership_limits"]).font(.footnote).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings["ownership_limits"]).font(CoffeePeekNativeStyle.font(14)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             CoffeePeekNativeActionButton(title: strings["ownership_submit"], enabled: !state.busy) { send(.action("submit")) }
         }
     }
     private func input(_ field: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(strings.field(field)).font(.subheadline)
-            TextField(strings.field(field), text: Binding(get: { value }, set: { send(.claimText(field, $0)) }), axis: .vertical)
-                .lineLimit(field == "Evidence" ? 3...8 : 1...3).textFieldStyle(.roundedBorder).disabled(state.busy)
-                .textInputAutocapitalization(field == "Contact" ? .never : .sentences)
-        }
+        OwnershipNativeInput(title: strings.field(field), value: value, multiline: field == "Evidence",
+            contact: field == "Contact", enabled: !state.busy) { send(.claimText(field, $0)) }
     }
+
 }
 
 struct OwnershipNativeEditor: View {
@@ -34,16 +32,14 @@ struct OwnershipNativeEditor: View {
     let imageLoader: CoffeePeekCardImageLoader
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(strings["ownership_editor_hint"]).font(.footnote).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings["ownership_editor_hint"]).font(CoffeePeekNativeStyle.font(14)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             ForEach(state.fields, id: \.name) { field in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(strings.field(field.name)).font(.subheadline)
-                    TextField(strings.field(field.name), text: Binding(get: { field.value }, set: { send(.profileText(field.name, $0)) }), axis: .vertical)
-                        .lineLimit(field.name == "About" ? 3...8 : 1...3).textFieldStyle(.roundedBorder)
-                        .textInputAutocapitalization(["Email", "Site", "Instagram"].contains(field.name) ? .never : .sentences)
-                        .keyboardType(["Latitude", "Longitude", "Phone"].contains(field.name) ? .numbersAndPunctuation : field.name == "Email" ? .emailAddress : .default)
-                        .disabled(state.busy)
-                }
+                OwnershipNativeInput(title: strings.field(field.name), value: field.value, multiline: field.name == "About",
+                    contact: ["Phone", "Email", "Site", "Instagram", "Latitude", "Longitude"].contains(field.name),
+                    keyboard: field.name == "Email" ? .emailAddress : field.name == "Phone" ? .phonePad :
+                        ["Latitude", "Longitude"].contains(field.name) ? .numbersAndPunctuation :
+                        ["Site", "Instagram"].contains(field.name) ? .URL : .default,
+                    enabled: !state.busy) { send(.profileText(field.name, $0)) }
             }
             OwnershipNativePhotos(keys: state.editorPhotos, title: strings["ownership_photos"], maximum: 10,
                 evidence: false, enabled: !state.busy && !state.reloadRequired, strings: strings, send: send, imageLoader: imageLoader)
@@ -58,26 +54,58 @@ struct OwnershipNativeClaimDetails: View {
     let imageLoader: CoffeePeekCardImageLoader
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(claim.title).font(.title2.weight(.semibold))
+            Text(claim.title).font(CoffeePeekNativeStyle.font(24, relativeTo: .title2))
             Text(claim.slug)
             Text(strings.status(claim.status)).foregroundStyle(CoffeePeekNativeStyle.accent)
             Text(strings[claim.access ? "ownership_access_yes" : "ownership_access_no"])
-            detail("ownership_contact", claim.contact)
-            detail("ownership_evidence", claim.evidence)
-            if let created = claim.created { detail("ownership_claim_created", created) }
+            VStack(alignment: .leading, spacing: 12) {
+                detail("ownership_contact", claim.contact)
+                detail("ownership_evidence", claim.evidence)
+                if let created = claim.created { detail("ownership_claim_created", created) }
+            }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
             ForEach(claim.photos, id: \.self) { key in
                 CoffeePeekCardImage(url: key, symbol: nil, fits: true, loadImage: imageLoader).frame(height: 160)
             }
             if claim.status != "Pending" {
-                detail("ownership_decision", claim.decision ?? strings["ownership_no_reason"])
-                if let reviewed = claim.reviewed { Text(reviewed) }
+                VStack(alignment: .leading, spacing: 12) {
+                    detail("ownership_decision", claim.decision ?? strings["ownership_no_reason"])
+                    if let reviewed = claim.reviewed { Text(reviewed) }
+                }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
             }
         }
     }
     private func detail(_ key: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) { Text(strings[key]).font(.headline); Text(value).textSelection(.enabled) }
-            .frame(maxWidth: .infinity, alignment: .leading).padding(12)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+        VStack(alignment: .leading, spacing: 4) {
+            Text(strings[key]).font(CoffeePeekNativeStyle.font(16, weight: "Semibold"))
+            Text(value).textSelection(.enabled)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct OwnershipNativeInput: View {
+    let title: String
+    let value: String
+    var multiline = false
+    var contact = false
+    var keyboard: UIKeyboardType = .default
+    let enabled: Bool
+    let changed: (String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(CoffeePeekNativeStyle.font(14, weight: "Medium"))
+                .foregroundStyle(CoffeePeekNativeStyle.secondary).padding(.leading, 4)
+            TextField(title, text: Binding(get: { value }, set: changed),
+                prompt: Text(title).foregroundStyle(CoffeePeekNativeStyle.secondary),
+                axis: multiline ? .vertical : .horizontal)
+                .lineLimit(multiline ? 3...8 : 1...1)
+                .textInputAutocapitalization(contact ? .never : .sentences)
+                .autocorrectionDisabled(contact).keyboardType(keyboard)
+                .coffeePeekNativeInputSurface().accessibilityLabel(title)
+                .disabled(!enabled).opacity(enabled ? 1 : 0.5)
+        }
     }
 }
 
@@ -92,30 +120,21 @@ struct OwnershipNativePhotos: View {
     let imageLoader: CoffeePeekCardImageLoader
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
-            ScrollView(.horizontal) {
-                HStack(spacing: 12) {
-                    ForEach(Array(keys.enumerated()), id: \.element) { index, key in
-                        VStack(spacing: 8) {
-                            CoffeePeekCardImage(url: key, symbol: nil, fits: true, loadImage: imageLoader)
-                                .frame(width: 110, height: 110).clipShape(RoundedRectangle(cornerRadius: 8))
-                            HStack(spacing: 4) {
-                                Button { send(.movePhoto(index, index - 1, evidence)) } label: { Image(systemName: "arrow.left").frame(width: 32, height: 44) }
-                                    .disabled(index == 0).accessibilityLabel(strings["ownership_photo_previous"])
-                                Button(role: .destructive) { send(.removePhoto(index, evidence)) } label: { Image(systemName: "trash").frame(width: 32, height: 44) }
-                                    .accessibilityLabel(strings["ownership_photo_remove"])
-                                Button { send(.movePhoto(index, index + 1, evidence)) } label: { Image(systemName: "arrow.right").frame(width: 32, height: 44) }
-                                    .disabled(index == keys.count - 1).accessibilityLabel(strings["ownership_photo_next"])
-                            }
-                        }
-                    }
-                    if keys.count < maximum {
-                        Button { send(.addPhotos) } label: { Label(strings["ownership_photo_add"], systemImage: "plus").frame(width: 110, height: 110) }
-                            .buttonStyle(.bordered)
-                    }
+            Text(title).font(CoffeePeekNativeStyle.font(16))
+            CoffeePeekPhotoAttachmentGrid(count: keys.count, editable: enabled, viewable: false, managesPhotos: enabled,
+                showAdd: keys.count < maximum, preparing: false, revision: keys.map { AnyHashable($0) },
+                labels: labels, presentsSourceMenu: false, open: { _ in },
+                move: { send(.movePhoto($0, $1, evidence)) }, remove: { send(.removePhoto($0, evidence)) },
+                add: { _ in send(.addPhotos) }) { index in
+                    CoffeePeekCardImage(url: keys[index], symbol: nil, fits: false, loadImage: imageLoader)
                 }
-            }
-        }.disabled(!enabled)
+        }
+    }
+    private var labels: CoffeePeekPhotoAttachmentLabels {
+        CoffeePeekPhotoAttachmentLabels(add: strings["ownership_photo_add"], sourceTitle: title,
+            gallery: "", camera: "", cancel: strings["ownership_cancel"],
+            description: { title + " " + String($0 + 1) }, remove: { _ in strings["ownership_photo_remove"] },
+            earlier: strings["ownership_photo_previous"], later: strings["ownership_photo_next"])
     }
 }
 
@@ -135,4 +154,11 @@ private func ownershipFormPreview(_ editor: Bool) -> some View {
 }
 #Preview("Claim detail dark") {
     ScrollView { OwnershipNativeClaimDetails(claim: ownershipPreviewClaim(), strings: OwnershipNativeStrings("ru"), imageLoader: { _, _ in nil }).padding() }.preferredColorScheme(.dark)
+}
+
+#Preview("Ownership claim large text") {
+    ownershipFormPreview(false).dynamicTypeSize(.accessibility2).preferredColorScheme(.dark)
+}
+#Preview("Ownership editor large text") {
+    ownershipFormPreview(true).dynamicTypeSize(.accessibility2).preferredColorScheme(.light)
 }
