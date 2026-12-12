@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoffeePeek · прототип лояльности V1</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color-scheme:light;--bg:#FAFAF9;--surface:#fff;--text:#1C1917;--muted:#6B655F;--border:#E7E5E4;--accent:#FACC15}
+body.dark{color-scheme:dark;--bg:#1A1412;--surface:#2D241F;--text:#fff;--muted:#A39E93;--border:#66574d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}header,main{max-width:1120px;margin:auto;padding:24px}header{border-bottom:1px solid var(--border)}h1{font-size:24px;margin:0}h2{font-size:22px}h3{font-size:18px}p{margin:12px 0}.muted{color:var(--muted)}main{display:grid;grid-template-columns:280px 1fr;gap:40px}aside{display:flex;flex-direction:column;gap:14px}.phone{width:100%;max-width:460px;margin:auto;border:1px solid var(--border);border-radius:24px;background:var(--surface);padding:24px;min-height:640px}button,input,select{font:inherit;border:1px solid var(--border);border-radius:12px;padding:12px;max-width:100%}input,select{width:100%;background:var(--bg);color:var(--text)}button{cursor:pointer;background:var(--surface);color:var(--text)}button:hover{outline:2px solid var(--muted)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8C5A00;outline-offset:3px}button:disabled{opacity:.55;cursor:default}.primary{background:var(--accent);color:#1A1412;border:0;font-weight:650}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.actions button{flex:1;min-width:120px}.panel{padding:16px;border:1px solid var(--border);border-radius:16px;margin:16px 0}label{display:block;margin:14px 0 6px}progress{width:100%;accent-color:var(--accent)}.code{text-align:center;border:2px dashed var(--border);padding:28px;letter-spacing:4px;font-size:24px}output{display:block}.tag{font-size:13px;color:var(--muted)}#notice{min-height:28px}body.large .phone{font-size:1.35rem}.phone button{white-space:normal}a{color:inherit}@media(max-width:720px){main{grid-template-columns:1fr;padding:16px;gap:20px}aside{border-bottom:1px solid var(--border);padding-bottom:20px}.phone{padding:20px;border-radius:16px}header{padding:16px}}
+</style>
+<header><div class="tag">ИНТЕРАКТИВНЫЙ WIREFRAME · P-02 · СИНТЕТИЧЕСКИЕ ДАННЫЕ</div><h1>CoffeePeek / Лояльность</h1><p class="muted">Прототип сценариев Android и iOS. Камера, сервер, оплата и QR моделируются кнопками. Записей в реальные аккаунты нет.</p></header>
+<main><aside>
+<label for="role">Участник</label><select id="role"><option value="client">Клиент</option><option value="staff">Сотрудник</option><option value="owner">Владелец</option></select>
+<label for="scenario">Сценарий проверки</label><select id="scenario"><option value="normal">Обычная покупка</option><option value="camera">Нет доступа к камере</option><option value="expired">Истёк резерв до оплаты</option><option value="timeout">Потерян ответ после оплаты</option><option value="offline">Нет интернета</option><option value="revoked">Отозван доступ сотрудника</option><option value="failure">Ошибка до подтверждения</option><option value="account">Смена аккаунта</option></select>
+<button id="theme">Светлая / тёмная тема</button><button id="font">Обычный / крупный текст</button><button id="reset">Сбросить синтетический сценарий</button>
+<p class="muted">Начальное состояние: 5 из 6 штампов, два напитка в заказе. Подарок зарабатывается и применяется в текущем заказе.</p>
+<p class="muted">Навигация «Назад» и «Отмена» доступна на шагах; после оплаты выполняется проверка исходного заказа.</p>
+<a href="../BUSINESS_LOYALTY_V1_RULES.md">24 согласованных правила</a><a href="../BUSINESS_LOYALTY_UX_V1.md">Карта сценариев и проверок</a>
+</aside><section class="phone" aria-label="Экран приложения"><div id="screen"></div><p id="notice" role="status" aria-live="polite"></p></section></main>
+<script>
+let state={progress:5,coupons:0,claimed:false,saleUsed:false,transferred:false,joined:false,quote:null,committed:false,paused:false,discounted:false};
+const screen=document.querySelector('#screen');
+const scenario=()=>document.querySelector('#scenario').value;
+const button=(text,action,primary=false)=>`<button ${primary?'class="primary"':''} data-action="${action}">${text}</button>`;
+const actions=(...items)=>`<div class="actions">${items.join('')}</div>`;
+const note=text=>document.querySelector('#notice').textContent=text;
+const title=text=>`<div class="tag">COFFEEPEEK · УЧЕБНАЯ КОФЕЙНЯ</div><h2>${text}</h2>`;
+function render(content){
+screen.innerHTML=content;
+note('');
+}
+function home(){
+ const role=document.querySelector('#role').value;
+ if(role==='staff')return work();
+ if(role==='owner')return owner();
+ render(title('Мои карточки')+`<div class="panel"><h3>Учебная кофейня</h3><p>${state.progress} из 6 штампов</p><progress value="${state.progress}" max="6" aria-label="Прогресс карточки"></progress><p>Доступно наград: ${state.coupons}</p><p class="muted">Один оплаченный напиток — один штамп. Штампы не сгорают.</p></div>`+actions(button('Открыть программу','program',true),button('Купоны','coupons'),button('История','history')));
+}
+function program(){
+render(title('Шесть штампов — напиток в подарок')+'<p>Латте и фильтр участвуют в накоплении. Подарок — один из этих напитков, без доплаты за замену. Награда действует 90 дней.</p><p>Две точки учебной кофейни. Подключение не включает маркетинговые рассылки.</p>'+actions(button(state.joined?'Показать код':'Присоединиться','join',true),button('Назад','home')));
+}
+function join(){
+ if(scenario()==='account')return render(title('Войдите в аккаунт')+'<p>Карточки предыдущего аккаунта скрыты.</p>'+actions(button('Войти в учебный аккаунт','login',true),button('Отмена','home')));
+ if(scenario()==='offline')return unavailable();
+ state.joined=true;
+render(title('Ваш код')+'<div class="code" aria-label="Учебный код, сканирование моделируется">DEMO 024</div><p>Покажите сотруднику. Временный код не подтверждает оплату.</p>'+actions(button('Обновить код','join'),button('Закрыть','home')));
+}
+function coupons(){
+render(title('Мои купоны')+`<p>Награды карточки: ${state.coupons}. ${state.saleUsed?'Купон акции уже использован.':state.claimed?'Купон акции получен: 20% на один латте.':'Акция: 20% на один латте, до 31 декабря 2026 года.'}</p><p>Один купон на аккаунт за всю акцию. В одном заказе применяется один купон.</p>`+actions(button(state.claimed?'Показать купон акции':'Получить купон акции','claim',true),button('Показать награду карточки','reward'),button('Назад','home')));
+}
+function claim(){
+ if(state.saleUsed)return note('Купон этой акции уже использован; повторная выдача запрещена.');
+ if(scenario()==='offline')return unavailable();
+ state.claimed=true;
+render(title('Купон акции')+'<p>20% на один латте. До 31 декабря 2026 года.</p><div class="code">DEMO SALE</div><p>Сотрудник подтвердит применение после оплаты. Повторно получить купон этой акции нельзя.</p>'+actions(button('Закрыть','coupons')));
+}
+function reward(){
+ if(state.coupons<1)return note('Награда появится после заполнения карточки.');
+ render(title('Бесплатный напиток')+'<p>Выберите латте или фильтр. Срок этой учебной награды — 90 дней с выдачи.</p><div class="code">DEMO GIFT</div>'+actions(button('Закрыть','coupons')));
+}
+function work(){
+render(title('Рабочая точка')+'<label for="point">Точка</label><select id="point"><option>Учебная кофейня · Центр</option><option>Учебная кофейня · Парк</option></select><p>Доступ: сотрудник. Исправления и перенос бумаги доступны владельцу.</p>'+actions(button('Сканировать код клиента','scan',true),button('История операций','history')));
+}
+function scan(){
+ if(scenario()==='camera')return render(title('Камера недоступна')+'<p>Разрешите доступ к камере в настройках устройства или вернитесь к выбору точки. В прототипе разрешение моделируется.</p>'+actions(button('Разрешить в прототипе','camera'),button('Назад','work')));
+ if(scenario()==='revoked')return render(title('Рабочий доступ изменился')+'<p>Операция недоступна. Обратитесь к владельцу; повторного начисления нет.</p>'+actions(button('Назад','home')));
+ if(scenario()==='offline')return unavailable();
+ basket();
+}
+function basket(){
+render(title('Заказ клиента')+`<p>Карточка: ${state.progress}/6. Подходящий напиток — латте.</p><label for="quantity">Количество напитков в заказе</label><input id="quantity" type="number" min="1" max="100" value="2"><label for="benefit">Применить один купон</label><select id="benefit"><option value="earned">Новую награду: один латте бесплатно</option><option value="none">Без купона, сохранить награду</option>${state.claimed&&!state.saleUsed?'<option value="sale">Купон акции: скидка 20% на один латте</option>':''}${state.coupons?'<option value="old">Ранее выданная награда</option>':''}</select>`+actions(button('Рассчитать до оплаты','quote',true),button('Отмена','work')));
+}
+function quote(){
+ const quantity=Number(document.querySelector('#quantity').value),benefit=document.querySelector('#benefit').value;
+ if(!Number.isInteger(quantity)||quantity<1||quantity>100)return note('Укажите от 1 до 100 напитков.');
+ if(state.paused&&benefit!=='old'&&benefit!=='sale')return note('Программа на паузе: начисления недоступны.');
+ const free=benefit==='earned'||benefit==='old'?1:0,paid=quantity-free;
+ const stamps=state.paused?0:paid-(benefit==='sale'&&!state.discounted?1:0);
+ if(benefit==='earned'&&state.progress+stamps<6)return note('Для подарка не хватает оплаченных напитков. Сохраните награду для следующего заказа или измените состав.');
+ state.quote={paid,free,stamps,benefit,rewards:Math.floor((state.progress+stamps)/6),expires:Date.now()+300000};
+state.committed=false;
+ review();
+}
+function review(){
+ const q=state.quote;
+ render(title('Проверьте заказ')+`<p>Оплачивается: ${q.paid}. Бесплатно: ${q.free}. Штампов: +${q.stamps}.</p><p>${q.benefit==='sale'?'Скидка 20% на один латте.':'Других скидок нет.'}</p><p>Будет выдано наград: ${q.rewards}; остаток ${(state.progress+q.stamps)%6}/6.</p><p>Резерв: <output id="timer">05:00</output>. Сначала примите оплату в кассе.</p><p class="muted">Предварительный расчёт ещё не изменил карточку.</p>`+actions(button('Оплата получена — подтвердить','confirm',true),button('Отменить расчёт','cancel')));
+ if(scenario()==='expired'){q.expires=Date.now()-1;
+note('Смоделировано истечение резерва до оплаты.');
+}
+}
+function confirm(){
+ if(!state.quote)return work();
+ if(state.committed)return success();
+ if(state.quote.expires<=Date.now())return render(title('Резерв истёк')+'<p>Если оплаты ещё не было — пересчитайте заказ. Если оплата состоялась — сохраните номер DEMO-ORDER-1 и обратитесь к владельцу.</p>'+actions(button('До оплаты: пересчитать','cancel'),button('После оплаты: ручной разбор','reviewCase')));
+ if(scenario()==='failure')return render(title('Подтверждение не выполнено')+'<p>Модель ошибки до записи. Заказ и код сохранены для повторной проверки.</p>'+actions(button('Проверить исходный заказ','recover'),button('К расчёту','review')));
+ commitQuote();
+ if(scenario()==='timeout')return render(title('Проверяем результат')+'<p>Ответ после оплаты потерян. Не создавайте другой заказ и не начисляйте повторно. Номер: DEMO-ORDER-1.</p>'+actions(button('Проверить этот заказ','recover',true)));
+ success();
+}
+function commitQuote(){
+ const q=state.quote;
+ state.progress=(state.progress+q.stamps)%6;
+ state.coupons+=q.rewards-(q.benefit==='earned'||q.benefit==='old'?1:0);
+ state.committed=true;
+ if(q.benefit==='sale')state.saleUsed=true;
+}
+function success(){
+render(title('Заказ подтверждён')+`<p>Номер DEMO-ORDER-1. Карточка: ${state.progress}/6. Доступно наград: ${state.coupons}.</p><p>Повторная проверка вернёт этот же результат.</p>`+actions(button('Проверить ещё раз','recover'),button('К рабочему экрану','work',true)));
+}
+function cancel(){
+ if(state.committed)return success();
+ state.quote=null;
+work();
+note('Резерв освобождён. Начислений и списаний не было.');
+}
+function owner(){
+render(title('Управление программой')+`<p>Учебная кофейня · две точки. Программа ${state.paused?'на паузе':'активна'}.</p><p>Текущая карточка: шесть штампов; награда — латте или фильтр.</p>`+actions(button('Условия программы','settings'),button(state.paused?'Возобновить':'Приостановить','pause'),button('Разовая акция','campaign'),button('Сотрудники','staff'),button('Перенос бумаги','paper'),button('Исправление заказа','correction'),button('Закрытие с остатками','closure'),button('История','history')));
+}
+function settings(){
+render(title('Условия следующей карточки')+`<label for="threshold">Штампов до награды</label><input id="threshold" type="number" min="1" value="6"><label for="days">Срок награды, дней</label><input id="days" type="number" min="1" value="90"><label for="discounted">Штампы за напитки со скидкой</label><select id="discounted"><option value="no">Не начислять</option><option value="yes">Начислять</option></select><p>Подарок: латте или фильтр. Начатые карточки и выданные купоны сохраняют условия. Изменения — для следующего цикла.</p>`+actions(button('Сохранить черновик','draft'),button('Назад','owner')));
+}
+function campaign(){
+render(title('Акция: скидка 20%')+'<p>Один латте; один купон на аккаунт. Лимит: 100 выдач. До 31 декабря 2026 года.</p><p>Опубликованные условия неизменяемы. Остановка выдачи сохраняет действующие купоны.</p>'+actions(button('Остановить новую выдачу','stop'),button('Назад','owner')));
+}
+function staff(){
+render(title('Сотрудники')+'<p>Учебный сотрудник · Центр, Парк. Может рассчитывать и подтверждать заказы.</p><label for="recipient">Аккаунт приглашённого</label><input id="recipient" value="demo-staff-2" autocomplete="off"><p>Новое приглашение привязывается к выбранным точкам, без передачи ownership.</p>'+actions(button('Пригласить в прототипе','invite'),button('Отозвать доступ','revoke'),button('Назад','owner')));
+}
+function paper(){
+render(title('Перенос бумажных карточек')+'<p>Осмотрите все карточки клиента и пометьте бумагу после переноса. Один перенос на аккаунт в программу.</p><label for="paperCount">Подтверждённые штампы</label><input id="paperCount" type="number" min="1" max="100" value="14"><label for="paperReason">Основание</label><input id="paperReason" value="Проверены бумажные карточки">'+actions(button('Подтвердить перенос','transfer',true),button('Отмена','owner')));
+}
+function transfer(){
+ if(state.transferred)return note('Перенос для этого аккаунта уже выполнен.');
+ const count=Number(document.querySelector('#paperCount').value);
+ if(!Number.isInteger(count)||count<1||count>100)return note('Укажите от 1 до 100 подтверждённых штампов.');
+ if(!document.querySelector('#paperReason').value.trim())return note('Укажите основание.');
+ state.transferred=true;
+state.coupons+=Math.floor((state.progress+count)/6);
+state.progress=(state.progress+count)%6;
+owner();
+note('Штампы перенесены, результат записан в учебную историю.');
+}
+function correction(){
+render(title('Исправление исходной операции')+'<p>DEMO-ORDER-1. Изменения выполняет владелец, без удаления истории. При использованной награде требуется ручной разбор.</p><label for="reason">Причина</label><input id="reason" placeholder="Укажите причину"><p>Восстановление исходного купона допускается один раз, с прежним сроком и только если осталось основание выдачи.</p>'+actions(button('Записать случай для разбора','case'),button('Отмена','owner')));
+}
+function unavailable(){
+render(title('Нет интернета')+'<p>Доступен просмотр сохранённых данных. Начисления и купоны требуют соединения. Если оплата уже состоялась, сохраните исходный номер заказа для проверки.</p>'+actions(button('Назад','home')));
+}
+function history(){
+render(title('История')+`<p>Учебная карточка: ${state.progress}/6. Наград: ${state.coupons}.</p><p>DEMO-ORDER-1: ${state.committed?'подтверждён':'ещё не подтверждён'}. Перенос бумаги: ${state.transferred?'выполнен':'не выполнялся'}.</p><p>Исправления сохраняют ссылку на исходную операцию.</p>`+actions(button('Назад','home')));
+}
+const handlers={home,program,join,coupons,claim,reward,work,scan,basket,quote,review,confirm,success,cancel,owner,settings,campaign,staff,paper,transfer,correction,history,unavailable};
+Object.assign(handlers,{login:()=>{document.querySelector('#scenario').value='normal';
+join();
+},camera:()=>{document.querySelector('#scenario').value='normal';
+basket();
+},recover:()=>state.committed?success():review(),pause:()=>{state.paused=!state.paused;
+owner();
+},draft:()=>{state.discounted=document.querySelector('#discounted').value==='yes';
+owner();
+note('Черновик сохранён в прототипе; публикация версии ещё не моделируется.');
+},stop:()=>note('Новая выдача остановлена. Выданные купоны сохранены.'),invite:()=>note('Учебное приглашение подготовлено; реальная отправка не выполнялась.'),revoke:()=>note('Отзыв смоделирован. Выберите сценарий отозванного доступа.'),case:()=>{if(!document.querySelector('#reason').value.trim())return note('Укажите причину.');
+note('Учебный случай зарегистрирован без автоматического долга клиента.');
+},closure:()=>render(title('Закрытие программы')+'<p>Есть остатки и купоны. Доступна пауза, окончательное закрытие разбирает поддержка. Данные не удаляются.</p>'+actions(button('Приостановить','pause'),button('Назад','owner'))),reviewCase:()=>render(title('Нужна проверка владельца')+'<p>Сохранён исходный номер DEMO-ORDER-1. Успех начисления не подтверждён; новый заказ не создаётся.</p>'+actions(button('К рабочему экрану','work')))});
+screen.addEventListener('click',event=>{const action=event.target.closest('button')?.dataset.action;
+if(handlers[action])handlers[action]();
+});
+document.querySelector('#role').onchange=home;
+document.querySelector('#scenario').onchange=()=>{state.quote=null;
+home();
+};
+document.querySelector('#theme').onclick=()=>document.body.classList.toggle('dark');
+document.querySelector('#font').onclick=()=>document.body.classList.toggle('large');
+document.querySelector('#reset').onclick=()=>{state={progress:5,coupons:0,claimed:false,saleUsed:false,transferred:false,joined:false,quote:null,committed:false,paused:false,discounted:false};
+home();
+};
+setInterval(()=>{const timer=document.querySelector('#timer');
+if(!timer||!state.quote)return;
+const s=Math.max(0,Math.ceil((state.quote.expires-Date.now())/1000));
+timer.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+},1000);
+home();
+</script></html>

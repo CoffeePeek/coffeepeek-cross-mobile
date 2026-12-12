@@ -27,6 +27,15 @@
 - [Google Play/release](GOOGLE_PLAY_CD.md), [APK/VPS](ANDROID_APK_CD.md), [Firebase distribution](FIREBASE_CD.md), [GitHub release drafts](GITHUB_RELEASES.md).
 - [Project issue workflow](../tools/project-status/README.md).
 
+## Планы продукта
+
+- [Лояльность для бизнеса: V1](BUSINESS_LOYALTY_V1_PLAN.md) — накопительные карточки и разовые купоны; задачи backend, общей KMP-логики, Android и iOS с зависимостями и критериями приёмки. План к реализации, не подтверждение готовности функции.
+- [Правила лояльности V1 / P-01](BUSINESS_LOYALTY_V1_RULES.md) — согласованные продуктовые решения и открытые темы текущего обсуждения.
+- [Loyalty UX / P-02](BUSINESS_LOYALTY_UX_V1.md) — интерактивный wireframe, сценарии и границы ручной проверки.
+- [Loyalty API / P-03](BUSINESS_LOYALTY_API_V1.md) — аудит серверного кода, контракт, модель данных, резерв и восстановление операций.
+- [Условие старта / P-04](BUSINESS_LOYALTY_PREPARATION.md) — migration checkpoint, входы платформ и staff access; открытое условие начала runtime-реализации.
+- [Груминг CoffeePeek Project, 12.12.2026](PROJECT_GROOMING_2026-12-12.md) — перенос задач лояльности в GitHub, проверенные статусы прежних задач, основания закрытия и оставшиеся шаги.
+
 ## Как поддерживать документы
 
 Обновляйте README владельца вместе с изменением контракта, source set, DI entry, конфигурации или workflow. Сначала проверяйте текущий код; не переносите предположения из старого плана. Закрытые одноразовые планы/аудиты заменяйте каноническим руководством, сохраняя текущие правила и реальные открытые gates. История решений и старые результаты запусков доступны в Git history и соответствующих PR.
