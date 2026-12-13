@@ -17,7 +17,7 @@ import org.koin.dsl.module
 /** App-owned assembly, not another Gradle DI module. Existing clients retain auth and upload policy. */
 internal fun shopBrowsingModule(fileBaseUrl: String = Constants.BASE_URL) = module {
     single<ShopDetailsRepository> {
-        createShopDetailsRepository(get<ApiClients>().client, fileBaseUrl,
+        createShopDetailsRepository(get<ApiClients>().client, fileBaseUrl, publicClient = get<ApiClients>().plainClient,
             utcOffsetMinutes = ::currentShopUtcOffsetMinutes)
     }
     single<PublicShopPreviews> { createPublicShopPreviews(get<ApiClients>().client, ::currentShopUtcOffsetMinutes) }

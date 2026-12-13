@@ -28,6 +28,7 @@ internal sealed interface ShopDetailAction {
     data class OpenPhoto(val urls: List<String>, val index: Int, val originals: List<String> = urls) : ShopDetailAction
     data class OpenCheckInPhoto(val checkInId: String, val index: Int) : ShopDetailAction
     data class OpenRoaster(val id: String) : ShopDetailAction
+    data class OpenCoffee(val id: String) : ShopDetailAction
     data class OpenLink(val target: String) : ShopDetailAction
     data class CopyPhone(val number: String) : ShopDetailAction
 }

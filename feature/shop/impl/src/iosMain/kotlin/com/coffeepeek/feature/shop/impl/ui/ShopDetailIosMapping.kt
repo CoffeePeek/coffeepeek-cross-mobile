@@ -37,7 +37,9 @@ private suspend fun ShopDetailIosResources.iosShopDetails(details: ShopDetails, 
         shop.isOpen, shop.latitude != null && shop.longitude != null,
         shop.photos.map { ShopDetailIosPhoto(it.id, it.previewUrl, text(Res.string.shop_overview_photo_description, shop.title)) },
         details.coffee.roasters.map { ShopDetailIosRoaster(it.id, it.name, it.photoUrl,
-            text(Res.string.shop_coffee_open_roaster, it.name)) }, details.coffee.beans, details.coffee.equipment,
+            text(Res.string.shop_coffee_open_roaster, it.name)) },
+        state.shelf?.coffees.orEmpty().map { ShopDetailIosCoffee(it.slug, it.name, it.roaster,
+            text(Res.string.shop_branch_weights, it.grams.joinToString(" · "))) }, details.coffee.beans, details.coffee.equipment,
         status(shopScheduleStatus(details.schedules, shop.isOpen, state.todayDayOfWeek, state.todayMinuteOfDay)),
         details.schedules.sortedBy { if (it.dayOfWeek == 0) 7 else it.dayOfWeek }.map {
             ShopDetailIosSchedule(text(dayName(it.dayOfWeek)), hours(it), it.dayOfWeek == state.todayDayOfWeek)

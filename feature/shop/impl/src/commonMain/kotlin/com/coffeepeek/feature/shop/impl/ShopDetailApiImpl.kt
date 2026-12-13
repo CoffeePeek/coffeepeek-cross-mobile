@@ -96,10 +96,15 @@ internal fun ShopDetailEvent.toPublicEffect(unknownAuthor: String): ShopDetailEf
     is ShopDetailEvent.OpenRoute -> ShopDetailEffect.OpenRoute(latitude, longitude)
     is ShopDetailEvent.ShareShop -> ShopDetailEffect.ShareShop(canonicalPath, title)
     is ShopDetailEvent.SuggestChange -> ShopDetailEffect.SuggestChange(shop)
-    is ShopDetailEvent.OpenPhoto -> ShopDetailEffect.OpenPhoto(urls, index, originals)
-    is ShopDetailEvent.OpenRoaster -> ShopDetailEffect.OpenRoaster(id)
-    is ShopDetailEvent.OpenLink -> ShopDetailEffect.OpenLink(target)
-    is ShopDetailEvent.CopyPhone -> ShopDetailEffect.CopyPhone(number)
+    is ShopDetailEvent.Destination -> destinationEffect()
     // The runtime screen presents these feature-owned localized messages.
     ShopDetailEvent.VoteFailed, ShopDetailEvent.FavoriteFailed -> null
+}
+
+private fun ShopDetailEvent.Destination.destinationEffect(): ShopDetailEffect = when (this) {
+    is ShopDetailEvent.OpenPhoto -> ShopDetailEffect.OpenPhoto(urls, index, originals)
+    is ShopDetailEvent.OpenRoaster -> ShopDetailEffect.OpenRoaster(id)
+    is ShopDetailEvent.OpenCoffee -> ShopDetailEffect.OpenCoffee(id)
+    is ShopDetailEvent.OpenLink -> ShopDetailEffect.OpenLink(target)
+    is ShopDetailEvent.CopyPhone -> ShopDetailEffect.CopyPhone(number)
 }
