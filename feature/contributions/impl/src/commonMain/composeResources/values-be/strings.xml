@@ -234,6 +234,7 @@
     <string name="contributions_summary_coffeeshelf">Змен на паліцы: %1$d</string>
     <string name="contributions_shop_shelfquery_label">Знайсці каву або абсмажвальніка</string>
     <string name="contributions_shop_shelfpacks">У наяўнасці</string>
+    <string name="contributions_shelf_weight">%1$s · %2$s г</string>
     <string name="contributions_shelf_stale">Паліца змянілася. Абнавіце спіс і адзначце пачкі нанова.</string>
     <string name="contributions_shelf_more">Паказаць яшчэ</string>
     <string name="contributions_shelf_empty">Пачкі не знойдзены</string>

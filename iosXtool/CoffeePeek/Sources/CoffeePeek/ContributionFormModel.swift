@@ -52,7 +52,13 @@ struct ContributionFormSnapshot: Decodable {
 
 struct ContributionInput: Decodable { let key: String; let value: String; let issues: [String] }
 struct ContributionOptionGroup: Decodable { let key: String; let options: [ContributionOption] }
-struct ContributionOption: Decodable, Identifiable { let id: String; let name: String; let selected: Bool; let photoUrl: String? }
+struct ContributionOption: Decodable, Identifiable {
+    let id: String
+    let name: String
+    let selected: Bool
+    let photoUrl: String?
+    var weightGrams: String?
+}
 struct ContributionFormPhoto: Decodable, Identifiable {
     let key: String
     let url: String?

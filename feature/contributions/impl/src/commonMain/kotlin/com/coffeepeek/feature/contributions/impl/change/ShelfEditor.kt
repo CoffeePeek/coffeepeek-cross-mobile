@@ -2,6 +2,8 @@ package com.coffeepeek.feature.contributions.impl.change
 
 import com.coffeepeek.feature.contributions.domain.model.*
 
+internal data class ShelfOption(val key: String, val name: String, val grams: Int)
+
 internal data class ShelfEditor(
     val original: ShelfSnapshot = ShelfSnapshot("", emptyList()),
     val query: String = "",
@@ -30,11 +32,11 @@ internal data class ShelfEditor(
         return ShelfPatch(original.version, changes.values.map { ShelfDelta(it.slug, it.grams, it.key !in current) })
     }
 
-    fun options(grams: String): List<CatalogOption> {
+    fun options(): List<ShelfOption> {
         val current = known
         return rows.map {
             val prefix = if (it.key !in changes) "" else if (it.key in current) "− " else "+ "
-            CatalogOption(it.key, "$prefix${it.name} · ${it.roaster} · ${it.grams} $grams")
+            ShelfOption(it.key, "$prefix${it.name} · ${it.roaster}", it.grams)
         }
     }
 }

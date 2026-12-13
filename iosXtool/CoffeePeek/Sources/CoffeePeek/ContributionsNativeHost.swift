@@ -44,6 +44,11 @@ struct ContributionsStrings {
         bundle.localizedString(forKey: "contributions_\(suffix)", value: nil, table: "NativeContributions")
     }
 
+    func packLabel(_ name: String, grams: String?) -> String {
+        guard let grams else { return name }
+        return format("shelf_weight", name, grams)
+    }
+
     func format(_ key: String, _ arguments: CVarArg...) -> String {
         String(format: text(key), locale: Locale(identifier: languageTag), arguments: arguments)
     }

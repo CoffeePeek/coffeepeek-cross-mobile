@@ -279,8 +279,8 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         if !state.group("shelfpacks").isEmpty {
             Text(strings.text("shop_shelfpacks")).font(.headline)
             ForEach(state.group("shelfpacks")) { option in
-                CoffeePeekNativeChoiceRow(title: option.name, selected: option.selected,
-                    action: { onToggle("shelfpacks", option.id) }) { EmptyView() }
+                CoffeePeekNativeChoiceRow(title: strings.packLabel(option.name, grams: option.weightGrams),
+                    selected: option.selected, action: { onToggle("shelfpacks", option.id) }) { EmptyView() }
             }
         }
         if status == "retry" || status == "shelf_more" {

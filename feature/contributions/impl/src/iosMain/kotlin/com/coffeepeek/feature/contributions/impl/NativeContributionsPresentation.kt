@@ -56,6 +56,7 @@ data class NativeContributionField(
     val valueKey: String? = null,
     val value: String? = null,
     val price: String? = null,
+    val weightGrams: String? = null,
 )
 
 internal fun ContributionsListState.toNative(): NativeContributionsListState {
@@ -126,7 +127,7 @@ private fun ChangeRequest.fields(): List<NativeContributionField> = when (sectio
     ChangeSection.Equipment -> listOf(count("request_selected_equipment", payload.equipmentIds?.size ?: 0))
     ChangeSection.BrewMethods -> listOf(count("request_selected_brew_methods", payload.brewMethodIds?.size ?: 0))
     ChangeSection.CoffeeShelf -> payload.coffeeShelf?.items.orEmpty().map {
-        NativeContributionField(value = "${if (it.isAvailable) "+" else "−"} ${it.coffeeSlug} · ${it.weightGrams} г")
+        NativeContributionField(value = "${if (it.isAvailable) "+" else "−"} ${it.coffeeSlug}", weightGrams = it.weightGrams.toString())
     }
     ChangeSection.Menu -> payload.menu?.nativeFields().orEmpty()
 }
