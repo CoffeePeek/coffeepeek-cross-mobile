@@ -65,9 +65,15 @@ struct RoasterNativeCoffeeShelf: View {
             } else {
                 CoffeePeekNativeLoader(label: strings["roaster_loading"], size: 24)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .task(id: shelf.items.count) {
-                        if !shelf.loadingMore && !shelf.loadMoreFailed { loadMore() }
+                    .onGeometryChange(for: Bool.self) { proxy in
+                        guard let bounds = proxy.bounds(of: .scrollView) else { return false }
+                        let footer = proxy.frame(in: .scrollView)
+                        let visible = footer.intersection(CGRect(origin: .zero, size: bounds.size))
+                        return footer.height > 0 && !visible.isEmpty && visible.height >= footer.height / 2
+                    } action: { isVisible in
+                        if isVisible && !shelf.loadingMore && !shelf.loadMoreFailed { loadMore() }
                     }
+                    .id(shelf.items.count)
             }
         }
         .frame(maxWidth: .infinity)
