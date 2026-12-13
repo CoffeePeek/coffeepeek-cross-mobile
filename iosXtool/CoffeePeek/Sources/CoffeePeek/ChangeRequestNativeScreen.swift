@@ -105,7 +105,9 @@ private struct ChangeRequestNativeScreen: View {
                 let field = state.fields[index]
                 Divider()
                 if let label = field.label ?? field.labelKey.map(strings.text) { Text(label).font(.subheadline.bold()) }
-                if let value = field.value ?? field.valueKey.map(strings.text) { Text(value) }
+                if let value = field.value ?? field.valueKey.map(strings.text) {
+                    Text(strings.packLabel(value, grams: field.weightGrams))
+                }
                 if let price = field.price { Text(strings.format("request_price", price)).font(.subheadline) }
             }
             if let note = state.note {
@@ -123,7 +125,7 @@ private func changeRequestPreview() -> some View {
             loading: false, error: nil, serverMessage: nil, section: "description", status: "pending",
             reason: nil, date: "21.10.2026 10:00",
             fields: [IosContributionField(labelKey: nil, label: nil, valueKey: "request_description_removed",
-                                          value: nil, price: nil)],
+                                          value: nil, price: nil, weightGrams: nil)],
             note: nil, canOpenShop: true
         ),
         strings: ContributionsStrings(languageTag: "ru"), back: {}, signIn: {}, refresh: {}, openShop: {}

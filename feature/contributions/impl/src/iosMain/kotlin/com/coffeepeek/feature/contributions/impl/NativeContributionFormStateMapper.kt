@@ -89,6 +89,11 @@ internal fun ChangeEditorState.nativeForm(version: Int, editing: Boolean): Nativ
     photoLimit = ContributionLimits.SHOP_PHOTOS, menuPhotoLimit = ContributionLimits.MENU_PHOTOS,
 )
 
+private fun ShelfEditor.nativePacks(): List<NativeContributionOption> {
+    val selectedKeys = selected
+    return options().map { NativeContributionOption(it.key, it.name, it.key in selectedKeys, weightGrams = it.grams.toString()) }
+}
+
 private fun ShelfEditor.nativeFields() = listOf(
     NativeContributionInput("shelfquery", query),
     NativeContributionInput("shelfstatus", when {
@@ -102,7 +107,7 @@ private fun ShelfEditor.nativeFields() = listOf(
 )
 
 private fun ChangeEditorState.editorGroups(): List<NativeContributionGroup> = when (section) {
-    ChangeSection.CoffeeShelf -> listOf(NativeContributionGroup("shelfpacks", shelf.options("г").nativeOptions(shelf.selected)))
+    ChangeSection.CoffeeShelf -> listOf(NativeContributionGroup("shelfpacks", shelf.nativePacks()))
     ChangeSection.Tags -> listOf(NativeContributionGroup("tags", catalogs.tags.nativeOptions(tagIds)))
     ChangeSection.Roasters -> listOf(NativeContributionGroup("roasters", catalogs.roasters.nativeOptions(roasterIds)))
     ChangeSection.Equipment -> listOf(NativeContributionGroup("equipment", catalogs.equipment.nativeOptions(equipmentIds)))
