@@ -24,6 +24,7 @@ internal enum class SandboxScenario { Ready, Slow, Offline, ServerError, SaveErr
  */
 internal class SandboxBackend(private val samplePhoto: ByteArray,
     private val today: LocalDate = LocalDate.now(), private val engineDispatcher: CoroutineDispatcher? = null,
+    shelfAccount: () -> String? = { null },
     private val bagCard: (SandboxBagCard) -> ByteArray = { samplePhoto }) {
     companion object { const val BASE_URL = "https://sandbox.coffeepeek.invalid" }
     @Volatile var scenario = SandboxScenario.Ready
@@ -33,7 +34,8 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
     private val images = mutableMapOf<String, ByteArray>()
     private val reservations = mutableSetOf<String>()
     private val uploaded = mutableSetOf<String>()
-    private val application = SandboxApplicationBackend(today, shopRows, homePosts = { rows.values.map { read(it).asSandboxHomePost() } }) { key, size ->
+    private val application = SandboxApplicationBackend(today, shopRows,
+        homePosts = { rows.values.map { read(it).asSandboxHomePost() } }, shelfAccount = shelfAccount) { key, size ->
         key in uploaded && images["/media/$key"]?.size?.toLong() == size
     }
     val contentReportCount get() = synchronized(lock) { application.submittedReports.size }
@@ -121,7 +123,8 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         val after = application.collectionMembershipState(request)
         val headers = HeadersBuilder().apply {
             append(HttpHeaders.ContentType, "application/json")
-            if (request.url.encodedPath.startsWith(SandboxEditorialCollectionsBackend.ROOT)) append(HttpHeaders.CacheControl, "no-store")
+            if (request.url.encodedPath.startsWith(SandboxEditorialCollectionsBackend.ROOT) ||
+                SandboxOwnerCoffeeShelf.matches(request.url.encodedPath)) append(HttpHeaders.CacheControl, "no-store")
             if (status.isSuccess() && before != null && after != null) {
                 append("X-CoffeePeek-Is-Favorite", after.isFavorite.toString())
                 append("X-CoffeePeek-Membership-Changed", (before.collectionIds != after.collectionIds).toString())

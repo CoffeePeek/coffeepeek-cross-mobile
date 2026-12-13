@@ -8,6 +8,7 @@ import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.designsystem.component.CoffeePeekImage
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.ownership.api.*
+import com.coffeepeek.feature.coffee.api.CoffeePicker
 import com.coffeepeek.feature.ownership.data.repository.createBusinessOwnershipRepository
 import com.coffeepeek.feature.ownership.data.repository.createBusinessPhotoUploader
 import com.coffeepeek.feature.ownership.domain.model.*
@@ -19,7 +20,7 @@ import org.koin.dsl.module
 internal fun businessOwnershipModule() = module {
     single<OwnershipAccount> { SessionOwnershipAccount(get()) }
     single<BusinessPhotoUploader> { get<ApiClients>().let { createBusinessPhotoUploader(it.client, it.uploadClient, get()) } }
-    single<BusinessOwnershipRepository> { createBusinessOwnershipRepository(get<ApiClients>().client, get(), get()) }
+    single<BusinessOwnershipRepository> { createBusinessOwnershipRepository(get<ApiClients>().client, get(), get(), get<CoffeePicker>()::packPage) }
     single<BusinessOwnershipEntry> {
         createBusinessOwnershipEntry(get(), get(), ownershipImage, ownershipPicker,
             backHandler = { back -> NativeNavigationBar("", back, customBack = true, action = null) },
@@ -34,6 +35,13 @@ internal fun businessOwnershipModule() = module {
             })
     }
 }
+internal suspend fun CoffeePicker.packPage(query: String, page: Int) = searchPage(query, page).map { result ->
+    val packs = result.items.flatMap { coffee ->
+        coffee.weightsGrams.map { grams -> ShopPack(coffee.slug, "${coffee.name} · ${coffee.roasterName}", grams, true) }
+    }
+    PackPage(packs, result.hasMore)
+}
+
 private class SessionOwnershipAccount(private val sessions: SessionReader) : OwnershipAccount {
     override fun current(): String? = sessions.peekSession()?.takeIf(sessions::isActiveSession)?.userId
     override fun observe() = sessions.observeSession().map { it?.takeIf(sessions::isActiveSession)?.userId }

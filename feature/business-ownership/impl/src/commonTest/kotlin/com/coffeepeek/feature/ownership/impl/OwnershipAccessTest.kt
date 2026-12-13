@@ -21,6 +21,7 @@ class OwnershipAccessTest {
         override fun observe() = value
     }
     private class Repository : BusinessOwnershipRepository {
+        override val shelf: com.coffeepeek.feature.ownership.domain.repository.OwnerShelfRepository get() = error("Unexpected shelf request")
         var currentOwner = true
         var reads = 0
         var beforeResponse: suspend () -> Unit = {}
