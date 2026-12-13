@@ -30,6 +30,19 @@ internal class SandboxOwnerCoffeeShelf(
         }
     }
 
+    fun validateProposal(slug: String, payload: JsonObject): HttpStatusCode? {
+        if (account() == null) return HttpStatusCode.Unauthorized
+        val patch = payload["coffeeShelf"] as? JsonObject ?: return HttpStatusCode.BadRequest
+        val current = publicShelf(slug)
+        if (patch["shelfVersion"] != current["shelfVersion"]) return HttpStatusCode.Conflict
+        val changes = parseItems(patch) ?: return HttpStatusCode.BadRequest
+        if (changes.isEmpty()) return HttpStatusCode.BadRequest
+        val visible = current.getValue("items").jsonArray.map {
+            it.jsonObject.getValue("coffeeSlug").jsonPrimitive.content to it.jsonObject.getValue("weightGrams").jsonPrimitive.int
+        }
+        return HttpStatusCode.BadRequest.takeIf { changes.any { it.available == ((it.slug to it.grams) in visible) } }
+    }
+
     fun reset() = shelves.clear()
 
     fun handle(request: HttpRequestData, input: JsonObject): Pair<HttpStatusCode, JsonObject>? {

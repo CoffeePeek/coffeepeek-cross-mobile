@@ -1,6 +1,11 @@
 package com.coffeepeek.admin.di.contributions
 
 import com.coffeepeek.admin.ui.screen.community.FeedSessions
+import com.coffeepeek.feature.shop.domain.model.BranchCoffee
+import com.coffeepeek.feature.shop.domain.model.BranchShelf
+import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
+import com.coffeepeek.feature.coffee.api.CoffeePicker
+import com.coffeepeek.feature.coffee.api.CoffeePickerItem
 import com.coffeepeek.core.session.Session
 import com.coffeepeek.feature.contributions.domain.model.CatalogOption
 import com.coffeepeek.feature.contributions.domain.model.Catalogs
@@ -39,7 +44,18 @@ class ContributionsAdaptersTest {
             override suspend fun shop(slug: String) = Result.success(ShopSnapshot(slug, "Cafe"))
             override suspend fun drinks() = Result.success(listOf(DrinkOption("espresso", "Эспрессо")))
         }
-        val catalogs = SourceContributionCatalogs(source)
+        val shops = object : ShopDetailsRepository {
+            override suspend fun getDetails(shopId: String) = error("No shop detail read")
+            override suspend fun getCoffeeShelf(slug: String) =
+                Result.success(BranchShelf("a".repeat(64), listOf(BranchCoffee("coffee", "Kenya", "Roast", listOf(500)))))
+        }
+        val picker = object : CoffeePicker {
+            override suspend fun search(query: String) =
+                Result.success(listOf(CoffeePickerItem("coffee", "Kenya", "Roast", listOf(250, 250, 0))))
+        }
+        val catalogs = SourceContributionCatalogs(source, shops, picker)
+        assertEquals(500, catalogs.shelf("cafe").getOrThrow().packs.single().grams)
+        assertEquals(250, catalogs.packs("coffee", 1).getOrThrow().packs.single().grams)
         assertEquals(listOf("b"), catalogs.catalogs().getOrThrow().beans.map { it.id })
         assertEquals("Cafe", catalogs.shop("cafe-slug").getOrThrow().title)
         assertEquals(listOf("espresso"), catalogs.drinks().getOrThrow().map { it.slug })

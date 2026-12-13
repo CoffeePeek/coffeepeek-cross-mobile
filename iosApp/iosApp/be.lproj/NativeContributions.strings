@@ -227,3 +227,13 @@
 "coffeepeek_photo_source_gallery" = "Выбраць з галерэі";
 "coffeepeek_photo_source_camera" = "Зрабіць фота";
 "coffeepeek_photo_source_cancel" = "Адмена";
+"contributions_section_coffeeshelf" = "Зерне на паліцы";
+"contributions_hint_coffeeshelf" = "Адзначце пачкі ў наяўнасці. Зніміце адзнаку, калі пачка скончылася. Змены праверыць мадэратар.";
+"contributions_summary_coffeeshelf" = "Змен на паліцы: %1$d";
+"contributions_shop_shelfquery_label" = "Знайсці каву або абсмажвальніка";
+"contributions_shop_shelfpacks" = "У наяўнасці";
+"contributions_shelf_stale" = "Паліца змянілася. Абнавіце спіс і адзначце пачкі нанова.";
+"contributions_shelf_more" = "Паказаць яшчэ";
+"contributions_shelf_empty" = "Пачкі не знойдзены";
+"contributions_shelf_searching" = "Шукаем каву…";
+"contributions_shelf_limit" = "Да 100 змен у адной заяўцы";
