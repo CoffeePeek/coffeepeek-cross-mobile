@@ -49,10 +49,10 @@ class AppLanguagePreferenceTest {
         val events = mutableListOf<String>()
         val repository = ControlledSettings(stored, events)
         val applied = mutableListOf<String>()
-        val preference = AppLanguagePreference(repository, scope) { tag ->
+        val preference = AppLanguagePreference(repository, scope, applyLanguage = { tag ->
             applied += tag
             events += "apply:$tag"
-        }
+        })
     }
 
     private fun TestScope.observe(fixture: Fixture) = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
