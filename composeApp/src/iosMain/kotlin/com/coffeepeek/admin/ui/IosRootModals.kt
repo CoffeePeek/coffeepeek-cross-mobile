@@ -9,6 +9,7 @@ import com.coffeepeek.admin.analytics.correlationId
 import com.coffeepeek.admin.di.IosNativeControllerFactories
 import com.coffeepeek.admin.di.appupdate.AppConfigUpdateEnvironment
 import com.coffeepeek.admin.di.appupdate.IosAppUpdate
+import com.coffeepeek.admin.di.attribution.AppAttribution
 import com.coffeepeek.admin.di.authorblocking.*
 import com.coffeepeek.admin.di.auth.IosUsernameSelection
 import com.coffeepeek.admin.di.auth.IosUsernameSelectionControllers
@@ -78,7 +79,8 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
 
     init {
         observeUsernameSelection()
-        scope.launch { combine(lifecycle.state, Navigator.nativeOpenedLink, updates.state, requests.state, revision) {
+        val launchedByLink = combine(Navigator.nativeOpenedLink, AppAttribution.pending) { opened, pending -> opened || pending != null }
+        scope.launch { combine(lifecycle.state, launchedByLink, updates.state, requests.state, revision) {
             state, link, update, request, _ -> RootModalInputs(state, link, update.showPrompt, update.update, request)
         }.collect(::updatePrimary) }
         scope.launch { combine(ErrorHandler.errorMessage, LoadingHandler.isLoading, language.observe()) { message, loading, _ ->

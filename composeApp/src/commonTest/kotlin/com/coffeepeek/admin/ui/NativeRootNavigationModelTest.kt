@@ -122,4 +122,23 @@ class NativeRootNavigationModelTest {
         model.confirm(model.plan(Navigator.NavEvent.NavigateTo(Navigator.Screen.ResetPassword("retired"))))
         assertEquals(Navigator.Screen.Auth, model.actual.stacks[0].last().screen)
     }
+
+    @Test fun duplicateShopCallbacksKeepTheControllerButBackAllowsReopen() {
+        val shop = Navigator.Screen.ShopDetail("cafe")
+        val model = NativeRootNavigationModel(false)
+        model.confirm(model.planLink(shop))
+        val first = model.actual
+        assertEquals(shop, first.stacks[first.selected].last().screen)
+        assertSame(first, model.planLink(shop))
+        model.confirm(model.plan(Navigator.NavEvent.PopBack))
+        assertEquals(1, model.actual.stacks[first.selected].size)
+        val reopened = model.planLink(shop)
+        assertNotEquals(first.stacks[first.selected].last().key, reopened.stacks[first.selected].last().key)
+        val qr = Navigator.Screen.ShopDetail("cafe", openCheckIn = true)
+        model.confirm(model.planLink(qr))
+        assertEquals(Navigator.Screen.ShopCheckInSignIn("cafe"), model.actual.stacks[first.selected].last().screen)
+        assertSame(model.actual, model.planLink(qr))
+        val member = NativeRootNavigationModel(true)
+        assertEquals(qr, member.planLink(qr).stacks[member.actual.selected].last().screen)
+    }
 }
