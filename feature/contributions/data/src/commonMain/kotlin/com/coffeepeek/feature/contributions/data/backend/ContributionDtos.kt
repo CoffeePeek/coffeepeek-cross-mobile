@@ -78,7 +78,16 @@ internal data class MenuDto(
 )
 
 @Serializable
+internal data class ShelfDeltaDto(val coffeeSlug: String, val weightGrams: Int, val isAvailable: Boolean)
+
+@Serializable
+internal data class ShelfPatchDto(val shelfVersion: String, val items: List<ShelfDeltaDto>)
+
+@Serializable
 internal data class PayloadDto(
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    @SerialName("coffeeShelf") val coffeeShelf: ShelfPatchDto? = null,
     @SerialName("description") val description: String? = null,
     @SerialName("contacts") val contacts: ContactsDto? = null,
     @SerialName("photos") val photos: GalleryDto? = null,
@@ -106,6 +115,9 @@ internal data class ChangeRequestDto(
 ) {
     val omitsShop: Boolean get() = shop === omittedShop
 }
+
+@Serializable
+internal data class CreateShelfChange(val shop: String, val section: String, val payload: Map<String, ShelfPatchDto>)
 
 @Serializable
 internal data class CreateChangeRequest(

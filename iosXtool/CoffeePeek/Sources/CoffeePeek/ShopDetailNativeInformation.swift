@@ -16,6 +16,7 @@ struct ShopDetailNativeInformation: View {
                 section(text("description")) { Text(description).fixedSize(horizontal: false, vertical: true) }
                     .padding(16).shopDetailPanel()
             }
+            if !details.shelf.isEmpty { branchShelf }
             if !details.roasters.isEmpty { roasters }
             catalog(text("beans"), values: details.beans)
             catalog(text("equipment"), values: details.equipment)
@@ -24,6 +25,25 @@ struct ShopDetailNativeInformation: View {
             if !details.contacts.isEmpty { contacts }
             if !details.features.isEmpty { features }
         }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var branchShelf: some View {
+        section(text("branchShelf")) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 12) {
+                    ForEach(details.shelf, id: \.slug) { coffee in
+                        Button { actions.call("coffee", coffee.slug) } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(coffee.name).font(CoffeePeekNativeStyle.font(16, weight: "Medium"))
+                                Text(coffee.roaster).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                                Text(coffee.weights).font(CoffeePeekNativeStyle.font(14, weight: "Medium"))
+                            }.frame(width: 188, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                                .padding(16).shopDetailPanel()
+                        }.buttonStyle(.plain).accessibilityElement(children: .combine)
+                    }
+                }
+            }
+        }
     }
 
     private var roasters: some View {

@@ -43,6 +43,7 @@ class ShopCheckInListViewModelTest {
     @AfterTest fun tearDown() { store.clear(); Dispatchers.resetMain() }
 
     private class Details : ShopDetailsRepository {
+        override suspend fun getCoffeeShelf(slug: String) = error("Unexpected shelf read")
         var calls = 0
         var result = Result.success(details())
         var gate: CompletableDeferred<Unit>? = null

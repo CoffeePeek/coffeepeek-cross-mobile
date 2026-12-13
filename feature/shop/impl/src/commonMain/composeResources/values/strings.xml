@@ -195,4 +195,6 @@
     <string name="shop_checkin_step_progress">Шаг %1$d из %2$d</string>
     <string name="shop_checkin_step_next">Далее</string>
     <string name="shop_checkin_step_back">Назад</string>
+    <string name="shop_branch_shelf">Зерно в наличии</string>
+    <string name="shop_branch_weights">%1$s г</string>
 </resources>

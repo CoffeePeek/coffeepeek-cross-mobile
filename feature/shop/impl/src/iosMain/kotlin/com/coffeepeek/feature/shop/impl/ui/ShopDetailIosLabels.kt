@@ -18,6 +18,7 @@ private fun detailLabels(): Map<String, StringResource> = mapOf(
 )
 
 private fun sectionLabels(): Map<String, StringResource> = mapOf(
+    "branchShelf" to Res.string.shop_branch_shelf,
     "description" to Res.string.shop_description_title, "roasters" to Res.string.shop_coffee_roasters,
     "beans" to Res.string.shop_coffee_beans, "equipment" to Res.string.shop_coffee_equipment,
     "hours" to Res.string.shop_schedule_title, "hours-expand" to Res.string.shop_schedule_expand,

@@ -25,7 +25,7 @@ internal fun ShopDetailIosDetails.toNative() = IosShopDetails(
     description, address, distance,
     kind, rating, reviews,
     isOpen, canRoute, photos.map { it.toNative() },
-    roasters.map { it.toNative() }, beans, equipment,
+    roasters.map { it.toNative() }, shelf.map { IosShopDetailCoffee(it.slug, it.name, it.roaster, it.weights) }, beans, equipment,
     scheduleStatus, schedule.map { it.toNative() }, menu?.toNative(),
     contacts.map { it.toNative() }, features.map { IosShopDetailFeature(it.name, it.icon) }, featureToggle,
     priceValue, priceTiers.map { it.toNative() },

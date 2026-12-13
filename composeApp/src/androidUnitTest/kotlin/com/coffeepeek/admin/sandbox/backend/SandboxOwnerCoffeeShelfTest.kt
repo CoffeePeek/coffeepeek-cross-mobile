@@ -1,5 +1,10 @@
 package com.coffeepeek.admin.sandbox.backend
 
+import com.coffeepeek.feature.contributions.data.repository.createContributionsRepository
+import com.coffeepeek.feature.contributions.domain.model.ChangeDraft
+import com.coffeepeek.feature.contributions.domain.model.ShelfDelta
+import com.coffeepeek.feature.contributions.domain.model.ShelfPatch
+import com.coffeepeek.feature.contributions.domain.model.ModerationStatus
 import com.coffeepeek.admin.di.ownership.packPage
 import com.coffeepeek.feature.coffee.data.repository.createCoffeeRepository
 import com.coffeepeek.feature.coffee.impl.createCoffeePicker
@@ -15,6 +20,35 @@ import kotlinx.serialization.json.*
 import kotlin.test.*
 
 class SandboxOwnerCoffeeShelfTest {
+    @Test fun moderatedProposalDoesNotPublishAndCannotSurviveOwnerChanges() = runTest {
+        withShelfBackend {
+            val guest = com.coffeepeek.feature.shop.data.repository.createShopDetailsRepository(gateway, "https://example.com/") { 0 }
+            val client = createContributionsRepository(gateway, uploader) { 0 }
+            val visible = guest.getCoffeeShelf("sandbox-cafe").getOrThrow()
+            val draft = ChangeDraft.CoffeeShelf("sandbox-cafe", ShelfPatch(visible.version, listOf(ShelfDelta("sandbox-kenya", 250, true))))
+            val pending = client.submitChange(draft).getOrThrow()
+            assertEquals(ModerationStatus.Pending, pending.status)
+            assertEquals(draft.patch, pending.payload.coffeeShelf)
+            assertEquals(visible, guest.getCoffeeShelf("sandbox-cafe").getOrThrow())
+            replace(shelf().revision, pack("sandbox-kenya", 250, true))
+            assertTrue(client.submitChange(draft).isFailure)
+        }
+    }
+
+    @Test fun onlyAvailableBranchPacksArePublicAndRemovingOneRefreshesTheGuestShelf() = runTest {
+        withShelfBackend {
+            val guest = com.coffeepeek.feature.shop.data.repository.createShopDetailsRepository(gateway, "https://example.com/") { 0 }
+            val saved = replace(shelf().revision, pack("sandbox-kenya", 250, true))
+            val visible = guest.getCoffeeShelf("sandbox-cafe").getOrThrow()
+            assertEquals("sandbox-kenya", visible.coffees.single().slug)
+            assertEquals(listOf(250), visible.coffees.single().grams)
+            replace(saved.revision, pack("sandbox-kenya", 250, false))
+            val hidden = guest.getCoffeeShelf("sandbox-cafe").getOrThrow()
+            assertTrue(hidden.coffees.isEmpty())
+            assertNotEquals(visible.version, hidden.version)
+        }
+    }
+
     @Test fun productionPickerAndOwnerClientCanStockAnOfflinePackAndDetectProfileChanges() = runTest {
         withShelfBackend {
             val picker = createCoffeePicker(createCoffeeRepository(gateway))

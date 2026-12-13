@@ -13,7 +13,8 @@ import java.util.UUID
 internal enum class SandboxContributions { Seeded, Paged, Empty, ListFailure, SubmitFailure }
 
 /** Local fixtures for `ModerationShops`, `ModerationRoasters` and `ShopChangeRequests`; submissions live in RAM and are cleared by [reset]. */
-internal class SandboxContributionsBackend(private val today: LocalDate, private val shopSlugs: Set<String>) {
+internal class SandboxContributionsBackend(private val today: LocalDate, private val shopSlugs: Set<String>,
+    private val validateShelf: (String, JsonObject) -> HttpStatusCode?) {
     companion object {
         const val PUBLISHED_SHOP = "sandbox-cafe"
         const val REJECTED_REASON = "Адрес не найден на карте"
@@ -105,6 +106,12 @@ internal class SandboxContributionsBackend(private val today: LocalDate, private
         val section = input["section"]?.jsonPrimitive?.contentOrNull
         val payload = input["payload"] as? JsonObject
         if (slug !in shopSlugs) return HttpStatusCode.NotFound to failure("Кофейня не найдена")
+        if (section == "CoffeeShelf" && payload != null) {
+            validateShelf(slug!!, payload)?.let { return it to failure("Полка недоступна или изменилась") }
+            val row = change(UUID.randomUUID().toString(), slug, section, payload, "Pending", reason = null)
+            changes += row
+            return HttpStatusCode.Created to ok(row).second
+        }
         if (section !in sections || payload == null) return HttpStatusCode.BadRequest to failure("Некорректная заявка")
         val row = change(UUID.randomUUID().toString(), slug!!, section!!, payload, "Pending", reason = null)
         changes += row
@@ -117,6 +124,7 @@ internal class SandboxContributionsBackend(private val today: LocalDate, private
         if (method == HttpMethod.Get) return ok(changes[index])
         if (mode == SandboxContributions.SubmitFailure) return HttpStatusCode.BadRequest to failure(SUBMIT_FAILURE)
         val old = changes[index]
+        if (old["section"]?.jsonPrimitive?.content == "CoffeeShelf") return HttpStatusCode.Conflict to failure("Только чтение")
         if (old.status() == "Approved") return HttpStatusCode.Conflict to failure("Одобренную заявку нельзя изменить")
         val section = input["section"]?.jsonPrimitive?.contentOrNull
         val payload = input["payload"] as? JsonObject

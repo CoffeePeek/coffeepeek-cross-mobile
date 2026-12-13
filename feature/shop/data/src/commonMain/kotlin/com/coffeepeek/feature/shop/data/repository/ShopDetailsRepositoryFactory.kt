@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.shop.data.repository
 
 import com.coffeepeek.feature.shop.data.backend.ShopDetailsBackend
+import com.coffeepeek.feature.shop.data.backend.BranchShelfBackend
 import com.coffeepeek.feature.shop.data.backend.ShopMenuCatalogBackend
 import com.coffeepeek.feature.shop.data.mapper.alignedWithCatalog
 import com.coffeepeek.feature.shop.data.mapper.toDomain
@@ -19,10 +20,11 @@ import io.ktor.client.HttpClient
 fun createShopDetailsRepository(
     client: HttpClient,
     fileBaseUrl: String,
+    publicClient: HttpClient = client,
     utcOffsetMinutes: () -> Int,
 ): ShopDetailsRepository = DefaultShopDetailsRepository(
     ShopDetailsBackend(client), ShopFileUrlResolver(fileBaseUrl), utcOffsetMinutes,
-    ShopMenuCatalogBackend(client),
+    ShopMenuCatalogBackend(client), BranchShelfBackend(publicClient),
 )
 
 private class DefaultShopDetailsRepository(
@@ -30,7 +32,10 @@ private class DefaultShopDetailsRepository(
     private val files: ShopFileUrlResolver,
     private val utcOffsetMinutes: () -> Int,
     private val menuCatalog: ShopMenuCatalogBackend,
+    private val shelf: BranchShelfBackend,
 ) : ShopDetailsRepository {
+    override suspend fun getCoffeeShelf(slug: String) = shelf.load(slug)
+
     override suspend fun getDetails(shopId: String): Result<ShopDetails> = requestResult {
         val data = backend.load(shopId).getOrThrow()
         // A missing catalog must not hide usable shop details. Cancellation still propagates.
