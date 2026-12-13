@@ -33,6 +33,9 @@ inbox больше не описывает активный путь. Settings �
 - Actionable rows остаются такими после read. Feature читает owned destination
   через `GET /api/v1/me/notifications/{id}/destination`, различая public shop slug
   и submission/change ID. Composition разрешает contributions и cross-feature routes.
+  Для ShopChange сначала загружается доступная текущей сессии правка. При наличии
+  публичного slug открывается кофейня, без него — «Отправленная правка». Ошибка
+  загрузки не даёт доступ к правке; внутренний shopId не используется как адрес.
   Push open ждёт root/session readiness; ошибка сохраняет inbox для retry.
 
 ## Аудитория выбранного города
