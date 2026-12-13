@@ -1,6 +1,12 @@
 package com.coffeepeek.feature.notifications.domain
 
+data class NewsletterPreference(val status: Status, val revision: String) {
+    enum class Status { PendingConfirmation, PendingEmailVerification, Subscribed, Unsubscribed }
+}
+
 interface NotificationRepository {
+    suspend fun newsletterPreference(allowed: () -> Boolean): NewsletterPreference
+    suspend fun setNewsletterEnabled(enabled: Boolean, revision: String, allowed: () -> Boolean): NewsletterPreference
     suspend fun inbox(before: String? = null): NotificationPage
     suspend fun destination(notificationId: String): NotificationTarget?
     suspend fun pushEnabled(): Boolean

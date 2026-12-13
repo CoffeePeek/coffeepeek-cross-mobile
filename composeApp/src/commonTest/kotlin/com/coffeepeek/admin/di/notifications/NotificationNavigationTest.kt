@@ -130,6 +130,9 @@ class NotificationNavigationTest {
     }
 
     private class Feature : NotificationFeature {
+        override fun refreshNewsletterPreference() = Unit
+        override fun setNewsletterEnabled(enabled: Boolean, revision: String) = Unit
+
         val mutable = MutableStateFlow(NotificationInboxState(accountId = "alice", generation = 4))
         override val state = mutable
         var target: suspend (String) -> NotificationDestination? = { NotificationDestination.Shop("current-cafe") }

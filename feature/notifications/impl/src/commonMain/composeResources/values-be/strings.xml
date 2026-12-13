@@ -24,4 +24,14 @@
     <string name="notifications_sign_in_title">Увайдзіце ў CoffeePeek</string>
     <string name="notifications_sign_in_description">Тут будуць рашэнні мадэрацыі, новыя кавярні і навіны.</string>
     <string name="notifications_sign_in">Увайсці</string>
+    <string name="notifications_newsletter_title">Навіны CoffeePeek па пошце</string>
+    <string name="notifications_newsletter_pending">Уключана па змаўчанні. Лісты пачнуць прыходзіць толькі пасля вашай згоды і пацвярджэння адраса.</string>
+    <string name="notifications_newsletter_subscribed">Вы падпісаныя на навіны CoffeePeek.</string>
+    <string name="notifications_newsletter_unsubscribed">Навіны на пошту не прыходзяць.</string>
+    <string name="notifications_newsletter_confirm">Падпісацца на навіны</string>
+    <string name="notifications_newsletter_disable">Адпісацца</string>
+    <string name="notifications_newsletter_decline">Не атрымліваць навіны</string>
+    <string name="notifications_newsletter_load_failed">Не ўдалося загрузіць наладу рассылкі</string>
+    <string name="notifications_newsletter_save_failed">Не ўдалося пацвердзіць змяненне. Праверце бягучы стан і пры патрэбе выберыце яшчэ раз.</string>
+    <string name="notifications_newsletter_verify_address">Пацвердзіце адрас пошты, каб атрымліваць навіны.</string>
 </resources>

@@ -20,6 +20,8 @@ enum class NotificationInboxError { LoadFailed, MarkReadFailed }
 
 enum class NotificationSettingsError { LoadFailed, SaveFailed }
 
+enum class NotificationNewsletterStatus { PendingConfirmation, PendingEmailVerification, Subscribed, Unsubscribed }
+
 data class NotificationInboxState(
     val accountId: String? = null,
     val generation: Long = 0,
@@ -36,6 +38,11 @@ data class NotificationInboxState(
     val permissionGranted: Boolean = false,
     val error: NotificationInboxError? = null,
     val settingsError: NotificationSettingsError? = null,
+    val newsletterStatus: NotificationNewsletterStatus? = null,
+    val newsletterRevision: String? = null,
+    val newsletterSessionGeneration: Long? = null,
+    val newsletterBusy: Boolean = false,
+    val newsletterError: NotificationSettingsError? = null,
 ) {
     val canChangePushPreference: Boolean
         get() = accountId != null && settingsLoaded && deviceAvailable && !savingSettings

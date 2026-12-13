@@ -24,4 +24,14 @@
     <string name="notifications_sign_in_title">Войдите в CoffeePeek</string>
     <string name="notifications_sign_in_description">Здесь будут решения модерации, новые кофейни и новости.</string>
     <string name="notifications_sign_in">Войти</string>
+    <string name="notifications_newsletter_title">Новости CoffeePeek по почте</string>
+    <string name="notifications_newsletter_pending">Включено по умолчанию. Письма начнут приходить только после вашего согласия и подтверждения адреса.</string>
+    <string name="notifications_newsletter_subscribed">Вы подписаны на новости CoffeePeek.</string>
+    <string name="notifications_newsletter_unsubscribed">Новости на почту не приходят.</string>
+    <string name="notifications_newsletter_confirm">Подписаться на новости</string>
+    <string name="notifications_newsletter_disable">Отписаться</string>
+    <string name="notifications_newsletter_decline">Не получать новости</string>
+    <string name="notifications_newsletter_load_failed">Не удалось загрузить настройку рассылки</string>
+    <string name="notifications_newsletter_save_failed">Не удалось подтвердить изменение. Проверьте текущее состояние и при необходимости выберите ещё раз.</string>
+    <string name="notifications_newsletter_verify_address">Подтвердите адрес почты, чтобы получать новости.</string>
 </resources>

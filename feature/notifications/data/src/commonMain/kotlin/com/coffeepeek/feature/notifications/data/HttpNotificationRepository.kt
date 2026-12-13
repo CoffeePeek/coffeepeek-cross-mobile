@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.notifications.data
 
+import com.coffeepeek.core.network.authorizeWhile
+import com.coffeepeek.core.network.disableAuthorizationReplay
 import com.coffeepeek.feature.notifications.domain.*
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -36,6 +38,21 @@ internal class HttpNotificationRepository(private val client: HttpClient) : Noti
         val target = response.body<DestinationDto>()
         return NotificationTarget(target.kind, target.value)
     }
+    override suspend fun newsletterPreference(allowed: () -> Boolean): NewsletterPreference =
+        client.get("$root/newsletter") {
+            authorizeWhile(allowed)
+            expectSuccess = true
+        }.body<NewsletterDto>().toPreference()
+
+    override suspend fun setNewsletterEnabled(enabled: Boolean, revision: String, allowed: () -> Boolean): NewsletterPreference =
+        client.put("$root/newsletter") {
+            authorizeWhile(allowed)
+            disableAuthorizationReplay()
+            expectSuccess = true
+            contentType(ContentType.Application.Json)
+            setBody(NewsletterWriteDto(enabled, revision))
+        }.body<NewsletterDto>().toPreference()
+
     override suspend fun pushEnabled() = client.get("$root/push") { expectSuccess = true }.body<PushSettingsDto>().enabled
     override suspend fun setPushEnabled(enabled: Boolean) {
         client.put("$root/push") {
@@ -78,3 +95,19 @@ internal class HttpNotificationRepository(private val client: HttpClient) : Noti
     val entityType: String? = null, val entityId: String? = null,
 )
 @Serializable private data class DestinationDto(val kind: String, val value: String)
+
+@Serializable private data class NewsletterWriteDto(val enabled: Boolean, val revision: String)
+
+@Serializable private data class NewsletterDto(val enabled: Boolean, val status: String, val revision: String) {
+    fun toPreference(): NewsletterPreference {
+        val mapped = when (status) {
+            "pending_confirmation" -> NewsletterPreference.Status.PendingConfirmation
+            "pending_email_verification" -> NewsletterPreference.Status.PendingEmailVerification
+            "subscribed" -> NewsletterPreference.Status.Subscribed
+            "unsubscribed" -> NewsletterPreference.Status.Unsubscribed
+            else -> error("Unknown newsletter subscription status")
+        }
+        check(revision.isNotBlank() && enabled == (mapped != NewsletterPreference.Status.Unsubscribed))
+        return NewsletterPreference(mapped, revision)
+    }
+}

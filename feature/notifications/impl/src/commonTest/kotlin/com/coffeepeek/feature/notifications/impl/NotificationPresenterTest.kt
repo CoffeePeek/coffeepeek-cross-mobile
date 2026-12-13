@@ -9,6 +9,56 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NotificationPresenterTest {
+    @Test fun anUncertainNewsletterWriteOnlyReloadsAndRejectsThePreviouslyDisplayedRevision() = runTest {
+        val account = Account()
+        val repository = Repository()
+        var reads = 0
+        val writes = mutableListOf<String>()
+        repository.readNewsletter = {
+            val read = ++reads
+            NewsletterPreference(NewsletterPreference.Status.PendingConfirmation, "r$read")
+        }
+        repository.writeNewsletter = { _, revision -> writes += revision; error("lost response or conflict") }
+        val feature = NotificationPresenter(repository, account, Platform(), backgroundScope, NotificationCity { emptyFlow() })
+        account.user.value = "alice"; runCurrent()
+        feature.refreshNewsletterPreference(); runCurrent()
+        feature.setNewsletterEnabled(true, "r1"); runCurrent()
+
+        assertEquals(listOf("r1"), writes)
+        assertEquals(2, reads)
+        assertEquals("r2", feature.state.value.newsletterRevision)
+        assertEquals(NotificationSettingsError.SaveFailed, feature.state.value.newsletterError)
+        feature.setNewsletterEnabled(true, "r1"); runCurrent()
+        assertEquals(listOf("r1"), writes)
+    }
+
+    @Test fun aRevisionFromAPreviousLoginCannotBeUsedForTheSameAccount() = runTest {
+        val account = Account()
+        val repository = Repository()
+        val feature = NotificationPresenter(repository, account, Platform(), backgroundScope, NotificationCity { emptyFlow() })
+        account.user.value = "alice"; runCurrent()
+        feature.refreshNewsletterPreference(); runCurrent()
+        assertEquals("r1", feature.state.value.newsletterRevision)
+        account.generation++
+        feature.setNewsletterEnabled(true, "r1"); runCurrent()
+        assertEquals(NotificationNewsletterStatus.PendingConfirmation, feature.state.value.newsletterStatus)
+    }
+
+    @Test fun newsletterAuthorizationLeaseClosesImmediatelyOnAccountReplacement() = runTest {
+        val account = Account()
+        val repository = Repository()
+        val started = CompletableDeferred<() -> Boolean>()
+        repository.checkNewsletterLease = { started.complete(it); awaitCancellation() }
+        val feature = NotificationPresenter(repository, account, Platform(), backgroundScope, NotificationCity { emptyFlow() })
+        account.user.value = "alice"; runCurrent()
+        feature.refreshNewsletterPreference(); runCurrent()
+        feature.setNewsletterEnabled(true, "r1"); runCurrent()
+        val lease = started.await()
+        assertTrue(lease())
+        account.user.value = "bob"
+        assertFalse(lease())
+    }
+
     @Test fun lateDestinationCannotCrossAnAccountChange() = runTest {
         val account = Account()
         val repository = Repository()
@@ -384,6 +434,8 @@ private fun entry(id: String, type: String = "ShopApproved") =
 
 private class Account : NotificationAccount {
     val user = MutableStateFlow<String?>(null)
+    var generation = 0L
+    override val sessionGeneration get() = generation
     override val userId get() = user.value
     override fun observeUserId() = user
 }
@@ -399,6 +451,18 @@ private class Platform : PushDevicePlatform {
 }
 
 private class Repository : NotificationRepository {
+    var readNewsletter: () -> NewsletterPreference =
+        { NewsletterPreference(NewsletterPreference.Status.PendingConfirmation, "r1") }
+    var writeNewsletter: (Boolean, String) -> NewsletterPreference = { enabled, _ ->
+        NewsletterPreference(if (enabled) NewsletterPreference.Status.Subscribed else NewsletterPreference.Status.Unsubscribed, "r2")
+    }
+    var checkNewsletterLease: suspend (() -> Boolean) -> Unit = {}
+    override suspend fun newsletterPreference(allowed: () -> Boolean) = readNewsletter()
+    override suspend fun setNewsletterEnabled(enabled: Boolean, revision: String, allowed: () -> Boolean): NewsletterPreference {
+        checkNewsletterLease(allowed)
+        return writeNewsletter(enabled, revision)
+    }
+
     var target: suspend (String) -> NotificationTarget? = { null }
     override suspend fun destination(notificationId: String) = target(notificationId)
     var enabled = true
