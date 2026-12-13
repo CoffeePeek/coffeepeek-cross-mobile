@@ -11,6 +11,7 @@ import com.coffeepeek.feature.auth.domain.UsernameSelectionOwner
 import com.coffeepeek.feature.auth.domain.UsernameSelectionRepository
 import com.coffeepeek.feature.auth.impl.createUsernameSelectionGate
 import com.coffeepeek.feature.auth.impl.createUsernameSelectionEntry
+import com.coffeepeek.feature.profile.api.ProfileAccountPort
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.koin.dsl.module
@@ -25,24 +26,24 @@ internal fun usernameSelectionModule() = module {
     single<UsernameSelectionRepository> {
         val clients = get<ApiClients>()
         createUsernameSelectionRepository(clients.client, get(), clients::refreshCredentials) {
-            get<com.coffeepeek.feature.profile.api.ProfileAccountPort>().invalidateOwnProfile()
+            get<ProfileAccountPort>().invalidateOwnProfile()
             get<com.coffeepeek.feature.profile.api.ProfileSnapshotStore>().clear()
         }
     }
     single<UsernameSelectionGate> {
-        val profileAccount = get<com.coffeepeek.feature.profile.api.ProfileAccountPort>()
+        val profileAccount = get<ProfileAccountPort>()
         createUsernameSelectionGate(
             account = get(),
             repository = get(),
             signOut = get<AuthRepository>()::signOut,
-            hasCachedUsername = { owner ->
-                profileAccount.activeAccount() == owner.id &&
-                    !profileAccount.cachedOwnProfile()?.userName.isNullOrBlank()
-            },
+            hasCachedUsername = profileAccount::hasCachedUsername,
         )
     }
     single<UsernameSelectionEntry> { createUsernameSelectionEntry(get()) }
 }
+
+private fun ProfileAccountPort.hasCachedUsername(owner: UsernameSelectionOwner): Boolean =
+    activeAccount() == owner.id && !cachedOwnProfile()?.userName.isNullOrBlank()
 
 private class SessionUsernameSelectionAccount(private val sessions: SessionReader) : UsernameSelectionAccount {
     override fun current() = sessions.peekSession()?.takeIf(sessions::isActiveSession)?.userId
