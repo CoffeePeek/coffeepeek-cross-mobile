@@ -259,6 +259,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         case "Description": field("description", multiline: true)
         case "Contacts": contacts
         case "Photos": photos(menu: false)
+        case "CoffeeShelf": shelfFields
         case "Menu":
             photos(menu: true)
             DisclosureGroup(strings.text("editor_expand_menu"), isExpanded: $menuExpanded) {
@@ -268,6 +269,23 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         default:
             ForEach(state.groups, id: \.key) { group in choices(group.key) }
         }
+    }
+
+    @ViewBuilder private var shelfFields: some View {
+        let status = state.field("shelfstatus").value
+        Text(strings.text("hint_coffeeshelf"))
+        field("shelfquery")
+        if !state.field("shelflimit").value.isEmpty { Text(strings.text("shelf_limit")) }
+        if !state.group("shelfpacks").isEmpty {
+            Text(strings.text("shop_shelfpacks")).font(.headline)
+            ForEach(state.group("shelfpacks")) { option in
+                CoffeePeekNativeChoiceRow(title: option.name, selected: option.selected,
+                    action: { onToggle("shelfpacks", option.id) }) { EmptyView() }
+            }
+        }
+        if status == "retry" || status == "shelf_more" {
+            Button(strings.text(status)) { onEdit("shelfmore", "") }
+        } else if !status.isEmpty { Text(strings.text(status)) }
     }
 
     private var contacts: some View {
@@ -439,7 +457,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             if state.loadError == "NotFound" {
                 Text(state.loadMessage ?? strings.text("editor_not_found")).padding(24)
             } else {
-                ContributionsMessage(text: state.loadMessage ?? strings.text(state.kind == "AddShop" ? "shop_catalogs_failed" : "load_failed"),
+                ContributionsMessage(text: state.loadMessage ?? strings.text(state.loadError == "Stale" ? "shelf_stale" : state.kind == "AddShop" ? "shop_catalogs_failed" : "load_failed"),
                     actionTitle: strings.text(state.loadError == "SignInRequired" ? "sign_in" : "retry"),
                     onAction: { if state.loadError == "SignInRequired" { onSignIn() } else { onAction("retry") } })
             }

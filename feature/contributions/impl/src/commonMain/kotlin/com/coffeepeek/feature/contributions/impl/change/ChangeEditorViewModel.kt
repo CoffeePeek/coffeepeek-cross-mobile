@@ -15,6 +15,7 @@ import com.coffeepeek.feature.contributions.domain.model.ShopSnapshot
 import com.coffeepeek.feature.contributions.domain.repository.ContributionsRepository
 import com.coffeepeek.feature.contributions.domain.rules.ContributionLimits
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -32,12 +33,16 @@ internal class ChangeEditorViewModel(
     private val catalogs: ContributionCatalogs,
     private val account: ContributionsAccount,
 ) : MviViewModel<ChangeEditorState, ChangeEditorAction, ChangeEditorEvent>(ChangeEditorState(section)) {
+    private var searchJob: Job? = null
+    private var activeAccount: String? = null
     private var generation = 0L
     private var work: Job? = null
 
     init {
         viewModelScope.launch {
             account.accountKey.distinctUntilChanged().collect { accountKey ->
+                activeAccount = accountKey
+                searchJob?.cancel()
                 generation++
                 work?.cancel()
                 if (accountKey == null) updateState { ChangeEditorState(section, signedIn = false, isLoading = false) }
@@ -47,9 +52,13 @@ internal class ChangeEditorViewModel(
     }
 
     override suspend fun handleActionInternal(action: ChangeEditorAction) {
-        if (currentState.signedIn != true) return
-        if (currentState.busy && action != ChangeEditorAction.DismissFailure) return
+        if (currentState.signedIn != true || activeAccount != account.currentAccountKey()) return
+        if (currentState.busy) return
         when (action) {
+            is ChangeEditorAction.FindPacks -> search(action.query.take(100), 1)
+            ChangeEditorAction.MorePacks -> if (!currentState.shelf.searching && (currentState.shelf.more || currentState.shelf.failed)) {
+                search(currentState.shelf.query, currentState.shelf.page + 1)
+            }
             ChangeEditorAction.Reload -> load()
             ChangeEditorAction.Submit -> submit()
             ChangeEditorAction.DismissFailure -> updateState { copy(submit = EditorSubmit.Idle) }
@@ -57,7 +66,29 @@ internal class ChangeEditorViewModel(
         }
     }
 
+    private fun search(query: String, page: Int) {
+        if (section != ChangeSection.CoffeeShelf || currentState.isLoading || currentState.loadError != null) return
+        searchJob?.cancel()
+        val mine = generation
+        updateState {
+            val next = if (page == 1) shelf.copy(results = emptyList(), page = 0, more = false) else shelf
+            copy(shelf = next.copy(query = query, searching = query.isNotBlank(), failed = false))
+        }
+        if (query.isBlank()) return
+        searchJob = viewModelScope.launch {
+            if (page == 1) kotlinx.coroutines.delay(300)
+            val hits = catalogs.packs(query.trim(), page).getOrNull()
+            if (!kotlinx.coroutines.currentCoroutineContext().isActive || mine != generation || activeAccount != account.currentAccountKey()) return@launch
+            updateState {
+                if (hits == null) copy(shelf = shelf.copy(searching = false, failed = true))
+                else copy(shelf = shelf.copy(searching = false, page = page, more = hits.hasMore,
+                    results = (shelf.results + hits.packs).distinctBy { it.key }))
+            }
+        }
+    }
+
     private fun load() {
+        searchJob?.cancel()
         generation++
         work?.cancel()
         val mine = generation
@@ -65,7 +96,7 @@ internal class ChangeEditorViewModel(
         work = viewModelScope.launch {
             try {
                 val loaded = read()
-                if (mine == generation) updateState { loaded(this).copy(isLoading = false) }
+                if (mine == generation && activeAccount == account.currentAccountKey()) updateState { loaded(this).copy(isLoading = false) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -89,6 +120,12 @@ internal class ChangeEditorViewModel(
 
     /** Reads the catalogs, the shop, the drinks (for the menu) and the request being edited; any failure of the required ones fails the load. */
     private suspend fun read(): (ChangeEditorState) -> ChangeEditorState {
+        if (section == ChangeSection.CoffeeShelf) {
+            require(requestId == null)
+            val snapshot = catalogs.shelf(shopSlug).getOrThrow()
+            val title = catalogs.shop(shopSlug).getOrNull()?.title.orEmpty()
+            return { it.copy(shopTitle = title, shelf = ShelfEditor(snapshot)) }
+        }
         val all = catalogs.catalogs().getOrThrow()
         val shop = catalogs.shop(shopSlug).getOrThrow()
         // A failed drinks read must not look like an empty catalog: the editor would show no rows and send a menu without the saved items.
@@ -109,12 +146,18 @@ internal class ChangeEditorViewModel(
         if (!state.canSubmit) return
         updateState { copy(submit = EditorSubmit.Sending) }
         val mine = generation
+        searchJob?.cancel()
         val draft = state.toDraft(shopSlug)
         work = viewModelScope.launch {
+            if (mine != generation || activeAccount != account.currentAccountKey()) return@launch
             val result = if (requestId == null) repository.submitChange(draft) else repository.editChange(requestId, draft)
-            if (mine != generation) return@launch
+            if (mine != generation || activeAccount != account.currentAccountKey()) return@launch
+            if ((result.exceptionOrNull() as? ContributionFailure)?.kind == FailureKind.Conflict) {
+                updateState { copy(submit = EditorSubmit.Idle, loadError = EditorLoadError.Stale) }
+                return@launch
+            }
             result.onSuccess { request -> updateState { copy(submit = EditorSubmit.Done(request)) } }
-                .onFailure { failure -> updateState { copy(submit = EditorSubmit.Failed((failure as? ContributionFailure)?.serverMessage)) } }
+                .onFailure { failure -> updateState { copy(shelf = shelf.copy(searching = false), submit = EditorSubmit.Failed((failure as? ContributionFailure)?.serverMessage)) } }
         }
     }
 }

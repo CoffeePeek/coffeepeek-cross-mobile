@@ -24,6 +24,7 @@ internal fun ChangePayload.summary(): ChangeSummary = when {
     roasterIds != null -> ChangeSummary.Selected(ChangeSection.Roasters, roasterIds!!.size)
     equipmentIds != null -> ChangeSummary.Selected(ChangeSection.Equipment, equipmentIds!!.size)
     brewMethodIds != null -> ChangeSummary.Selected(ChangeSection.BrewMethods, brewMethodIds!!.size)
+    coffeeShelf != null -> ChangeSummary.Selected(ChangeSection.CoffeeShelf, coffeeShelf!!.items.size)
     menu != null -> ChangeSummary.Menu(menu!!.items.size, menu!!.uploaded.size)
     else -> ChangeSummary.Empty
 }

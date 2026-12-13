@@ -67,9 +67,22 @@ internal class ContributionsBackend(private val client: HttpClient) {
     }
 
     suspend fun createChange(request: CreateChangeRequest): Result<ChangeRequestDto> = requestResult {
-        val response = client.post(CHANGE_REQUESTS) { expectSuccess = false; contentType(ContentType.Application.Json); setBody(request) }
+        val patch = request.payload.coffeeShelf
+        val response = client.post(CHANGE_REQUESTS) {
+            expectSuccess = false
+            contentType(ContentType.Application.Json)
+            if (patch == null) setBody(request)
+            else setBody(CreateShelfChange(request.shop, request.section, mapOf("coffeeShelf" to patch)))
+        }
+        if (request.payload.coffeeShelf != null && response.status == HttpStatusCode.Conflict) {
+            throw ContributionFailure(FailureKind.Conflict)
+        }
         response.requireSuccess()
-        response.envelope()
+        val result = response.envelope<ChangeRequestDto>()
+        if (patch != null) {
+            check(response.status == HttpStatusCode.Created && result.status == "Pending" && result.section == request.section)
+        }
+        result
     }
 
     suspend fun updateChange(id: String, request: UpdateChangeRequest): Result<ChangeRequestDto> = requestResult {

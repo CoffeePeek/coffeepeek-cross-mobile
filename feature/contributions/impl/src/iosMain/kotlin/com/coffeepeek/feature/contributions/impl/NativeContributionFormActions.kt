@@ -35,6 +35,8 @@ internal fun editRoaster(model: AddRoasterViewModel, field: String, value: Strin
 
 internal fun editEditor(model: ChangeEditorViewModel, field: String, value: String) {
     val action = when (field) {
+        "shelfquery" -> ChangeEditorAction.FindPacks(value)
+        "shelfmore" -> ChangeEditorAction.MorePacks
         "description" -> ChangeEditorAction.Description(value)
         "phone" -> ChangeEditorAction.Phone(value)
         "email" -> ChangeEditorAction.Email(value)

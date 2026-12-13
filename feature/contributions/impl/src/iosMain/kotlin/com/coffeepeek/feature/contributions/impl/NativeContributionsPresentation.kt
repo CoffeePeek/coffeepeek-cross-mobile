@@ -125,6 +125,9 @@ private fun ChangeRequest.fields(): List<NativeContributionField> = when (sectio
     ChangeSection.Roasters -> listOf(count("request_selected_roasters", payload.roasterIds?.size ?: 0))
     ChangeSection.Equipment -> listOf(count("request_selected_equipment", payload.equipmentIds?.size ?: 0))
     ChangeSection.BrewMethods -> listOf(count("request_selected_brew_methods", payload.brewMethodIds?.size ?: 0))
+    ChangeSection.CoffeeShelf -> payload.coffeeShelf?.items.orEmpty().map {
+        NativeContributionField(value = "${if (it.isAvailable) "+" else "−"} ${it.coffeeSlug} · ${it.weightGrams} г")
+    }
     ChangeSection.Menu -> payload.menu?.nativeFields().orEmpty()
 }
 
