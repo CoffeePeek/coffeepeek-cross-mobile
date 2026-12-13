@@ -9,3 +9,13 @@
 - `composeApp` связывает адаптеры с `ApiClients.plainClient` и поколением сессии. Нет хранилища, кеша, операций с балансом, QR или правами. Пакеты внутри одного модуля не изолировали бы HTTP DTO от потребителей при компиляции.
 
 Проверка: `./gradlew :composeApp:testDirectDebugUnitTest --tests '*LoyaltyCompositionTest*'` (MockEngine, синтетические данные). Реальный сервер, UI и запуск на iOS не входят в этот тест.
+
+## KMP-02 · #487
+
+Чистый domain, без HTTP и DI. Узкий порт WalletRepository читает проекцию купонов из кошелька, а не из чека выдачи. Источник времени — сервер. В ответе /me/wallet есть также Reserved: клиент не снимает резерв. Даже Available требует canPresent; итоговое разрешение остаётся за сервером.
+
+WorkAccessRepository читает актуальные права. Сравнение businessId, pointId, grantId, accessRevision и capabilities — предварительная проверка, не замена серверной авторизации.
+
+OrderRecovery работает только после получения orderId. Адаптер отмечает неопределённую доставку через DeliveryUncertain, а не через отказ сервера или отмену корутины. Сохраняются исходные requestId, orderId, роль чтения и поколение сессии. Повторная проверка — только чтение того же заказа через OrderReaderPort (/me/orders или /work/orders). Reserved и ReviewRequired не означают оплату. Смена поколения отменяет чтение. Хранение между запусками, сетевые адаптеры и действия оплаты сюда не входят.
+
+Проверка: `./gradlew :feature:loyalty:domain:testDebugUnitTest`. Сверено по #413 (5849ae83) и контракту P-03.

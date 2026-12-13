@@ -366,6 +366,7 @@ jobs:
           set -euo pipefail
           ./gradlew --max-workers=6 :feature:business-ownership:domain:iosSimulatorArm64Test \
             :feature:business-ownership:data:iosSimulatorArm64Test \
+            :feature:loyalty:domain:iosSimulatorArm64Test \
             :feature:business-ownership:impl:iosSimulatorArm64Test \
             :feature:contributions:impl:iosSimulatorArm64Test \
             :feature:shop-report:impl:iosSimulatorArm64Test \
@@ -385,6 +386,7 @@ jobs:
             feature/community/impl/build/test-results/iosSimulatorArm64Test/
             ${{ runner.temp }}/ios-ownership-tests.log
             feature/business-ownership/**/build/test-results/iosSimulatorArm64Test/
+            feature/loyalty/domain/build/test-results/iosSimulatorArm64Test/
             feature/contributions/impl/build/test-results/iosSimulatorArm64Test/
             feature/collections/data/build/test-results/iosSimulatorArm64Test/
             feature/collections/impl/build/test-results/iosSimulatorArm64Test/
