@@ -71,4 +71,21 @@
     <string name="ownership_photo_next">Перамясціць фота правей</string>
     <string name="ownership_photo_remove">Выдаліць фота</string>
     <string name="ownership_photo_add">Дадаць фота</string>
+    <string name="ownership_shelf_title">Кававая паліца</string>
+    <string name="ownership_shelf_save">Захаваць паліцу</string>
+    <string name="ownership_shelf_saved">Паліца захаваная</string>
+    <string name="ownership_shelf_discard">Незахаваныя змены паліцы будуць страчаныя.</string>
+    <string name="ownership_shelf_conflict">Даныя кавярні змяніліся. Загрузіце паліцу нанова перад захаваннем.</string>
+    <string name="ownership_shelf_validation">Праверце фасоўкі і даступнасць кавы ў каталогу.</string>
+    <string name="ownership_shelf_reload">Загрузіць нанова</string>
+    <string name="ownership_shelf_empty">На паліцы пакуль няма кавы. Знайдзіце яе ў каталогу і выберыце фасоўку.</string>
+    <string name="ownership_shelf_query">Кава або абсмажчык</string>
+    <string name="ownership_shelf_search">Знайсці ў каталогу</string>
+    <string name="ownership_shelf_none">Няма новых фасовак для дадання</string>
+    <string name="ownership_shelf_limit">Можна дадаць да 100 фасовак</string>
+    <string name="ownership_shelf_more">Паказаць яшчэ</string>
+    <string name="ownership_shelf_add">Дадаць %1$s · %2$d г</string>
+    <string name="ownership_shelf_pack">%1$s · %2$d г</string>
+    <string name="ownership_shelf_available">У наяўнасці</string>
+    <string name="ownership_shelf_remove">Прыбраць</string>
 </resources>

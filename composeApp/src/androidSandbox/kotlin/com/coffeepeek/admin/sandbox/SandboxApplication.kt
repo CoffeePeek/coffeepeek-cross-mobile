@@ -32,7 +32,7 @@ internal class SandboxApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         photoBytes = sandboxImageBytes()
-        backend = SandboxBackend(photoBytes, bagCard = ::sandboxBagCardBytes)
+        backend = SandboxBackend(photoBytes, shelfAccount = { sessions.peekSession()?.userId }, bagCard = ::sandboxBagCardBytes)
         CoffeePeekApplication.bindContext(object : ContextWrapper(this) {
             override fun startActivity(intent: Intent) = blockedExternalAction()
             override fun startActivity(intent: Intent, options: Bundle?) = blockedExternalAction()

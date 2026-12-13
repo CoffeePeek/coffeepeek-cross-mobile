@@ -62,6 +62,7 @@ private class RouteAccount : OwnershipAccount {
 }
 
 private class RouteRepository : BusinessOwnershipRepository {
+    override val shelf: com.coffeepeek.feature.ownership.domain.repository.OwnerShelfRepository get() = error("Unexpected shelf request")
     private val original = BusinessProfile("owned", BusinessKind.Roaster, 1, "Original")
     var saves = 0
     override suspend fun businesses(kind: BusinessKind, page: Int): Result<BusinessPage<OwnedBusiness>> = error("Unused")

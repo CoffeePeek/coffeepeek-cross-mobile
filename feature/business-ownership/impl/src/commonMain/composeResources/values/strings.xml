@@ -71,4 +71,21 @@
     <string name="ownership_photo_next">Переместить фото правее</string>
     <string name="ownership_photo_remove">Удалить фото</string>
     <string name="ownership_photo_add">Добавить фото</string>
+    <string name="ownership_shelf_title">Кофейная полка</string>
+    <string name="ownership_shelf_save">Сохранить полку</string>
+    <string name="ownership_shelf_saved">Полка сохранена</string>
+    <string name="ownership_shelf_discard">Несохранённые изменения полки будут потеряны.</string>
+    <string name="ownership_shelf_conflict">Данные кофейни изменились. Загрузите полку заново перед сохранением.</string>
+    <string name="ownership_shelf_validation">Проверьте фасовки и доступность кофе в каталоге.</string>
+    <string name="ownership_shelf_reload">Загрузить заново</string>
+    <string name="ownership_shelf_empty">На полке пока нет кофе. Найдите его в каталоге и выберите фасовку.</string>
+    <string name="ownership_shelf_query">Кофе или обжарщик</string>
+    <string name="ownership_shelf_search">Найти в каталоге</string>
+    <string name="ownership_shelf_none">Нет новых фасовок для добавления</string>
+    <string name="ownership_shelf_limit">Можно добавить до 100 фасовок</string>
+    <string name="ownership_shelf_more">Показать ещё</string>
+    <string name="ownership_shelf_add">Добавить %1$s · %2$d г</string>
+    <string name="ownership_shelf_pack">%1$s · %2$d г</string>
+    <string name="ownership_shelf_available">В наличии</string>
+    <string name="ownership_shelf_remove">Убрать</string>
 </resources>

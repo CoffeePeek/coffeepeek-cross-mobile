@@ -54,6 +54,8 @@ final class OwnershipNativeModel: ObservableObject {
         let generation = state.generation
         switch intent {
         case .action(let value): screen.action(value: value, generation: generation)
+        case .shelf(let shopId, let action, let value, let generation):
+            screen.shelf(shopId: shopId, action: action, value: value, generation: generation)
         case .claim(let id): screen.claim(id: id, generation: generation)
         case .business(let kind, let id): screen.business(kind: kind, id: id, generation: generation)
         case .claimsPage(let page): screen.claimsPage(page: Int32(page), generation: generation)
@@ -77,6 +79,7 @@ final class OwnershipNativeModel: ObservableObject {
 
 enum OwnershipNativeIntent {
     case action(String), claim(String), business(String, String), claimsPage(Int), roastersPage(Int)
+    case shelf(String, String, String, Int32)
     case claimText(String, String), profileText(String, String), addPhotos, removePhoto(Int, Bool), movePhoto(Int, Int, Bool)
 }
 
@@ -86,6 +89,9 @@ private struct OwnershipNativeHost: View {
         OwnershipNativeContent(state: model.state, tab: model.screen.tab, strings: model.strings,
             send: model.send, imageLoader: model.imageLoader, qrLink: { model.screen.qrLink(id: $0, generation: model.state.generation) },
             shareQr: { image, name in model.screen.shareQr(image: image, name: name, generation: model.state.generation) })
+            .sheet(isPresented: Binding(get: { model.screen.tab && model.state.shelf != nil }, set: { _ in })) {
+                OwnershipNativeShelfHost(model: model)
+            }
             .onAppear(perform: model.appear).onDisappear(perform: model.disappear)
     }
 }
@@ -169,11 +175,18 @@ struct OwnershipNativeContent: View {
 
 struct OwnershipNativeStrings {
     private let bundle: Bundle
+    let language: String
     init(_ language: String) {
+        self.language = language
         let url = Bundle.main.url(forResource: language, withExtension: "lproj") ?? Bundle.main.url(forResource: "ru", withExtension: "lproj")
         bundle = url.flatMap { Bundle(url: $0) } ?? .main
     }
     subscript(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: "NativeOwnership") }
+    func shelf(_ key: OwnershipShelfString) -> String {
+        if language.hasPrefix("en") { return key.english }
+        return bundle.localizedString(forKey: "ownership_shelf_\(key.rawValue)", value: key.english, table: "NativeOwnership")
+    }
+    func shelfWeight(_ weight: Int32) -> String { String(format: shelf(.weight), weight) }
     func status(_ value: String) -> String { self["ownership_\(value.lowercased())"] }
     func problem(_ value: String) -> String {
         let key = ["Unavailable": "unavailable", "SignedOut": "signedout", "NotFound": "notfound", "Conflict": "conflict", "Validation": "validation", "PartialSave": "partial"][value] ?? "unavailable"
@@ -193,7 +206,7 @@ func ownershipPreviewState(_ destination: String = "Overview") -> IosOwnershipSt
         businesses: [IosOwnershipBusiness(id: "shop", kind: "CoffeeShop", title: "CoffeePeek", address: "Example Street, 1", cover: nil),
             IosOwnershipBusiness(id: "roaster", kind: "Roaster", title: "CoffeePeek Roasters", address: nil, cover: nil)],
         roastersPage: 1, roastersNext: false, contact: "owner@example.test", evidence: "Representative", evidencePhotos: [],
-        claim: ownershipPreviewClaim(), editorKind: "Roaster", editorPhotos: [], fields: [IosOwnershipField(name: "Name", value: "CoffeePeek Roasters"), IosOwnershipField(name: "About", value: "Coffee")])
+        claim: ownershipPreviewClaim(), editorKind: "Roaster", editorPhotos: [], fields: [IosOwnershipField(name: "Name", value: "CoffeePeek Roasters"), IosOwnershipField(name: "About", value: "Coffee")], shelf: nil)
 }
 @MainActor
 private func ownershipTabPreview() -> some View {
@@ -202,3 +215,66 @@ private func ownershipTabPreview() -> some View {
 }
 #Preview("Business tab light") { ownershipTabPreview().preferredColorScheme(.light) }
 #Preview("Business tab dark") { ownershipTabPreview().preferredColorScheme(.dark) }
+
+
+enum OwnershipShelfString: String {
+    case title
+    case loading
+    case empty
+    case save
+    case saved
+    case retry
+    case reload
+    case close
+    case cancel
+    case discard
+    case discardTitle
+    case discardHint
+    case conflict
+    case validation
+    case notFound
+    case signedOut
+    case unavailable
+    case searchFailed
+    case noResults
+    case addHeading
+    case query
+    case search
+    case more
+    case remove
+    case weight
+    case available
+    case outOfStock
+
+    var english: String {
+        switch self {
+        case .title: "Coffee shelf"
+        case .loading: "Loading shelf"
+        case .empty: "No coffee packs on this shelf yet."
+        case .save: "Save shelf"
+        case .saved: "Shelf saved"
+        case .retry: "Retry"
+        case .reload: "Reload shelf"
+        case .close: "Close shelf"
+        case .cancel: "Cancel"
+        case .discard: "Discard changes"
+        case .discardTitle: "Discard unsaved changes?"
+        case .discardHint: "Your unsaved changes to this shop’s shelf will be lost."
+        case .conflict: "This shelf has changed. Reload it before saving again."
+        case .validation: "Some packs can no longer be saved. Remove any unavailable pack sizes and try again."
+        case .notFound: "This shelf is no longer accessible."
+        case .signedOut: "Sign in again to manage the shelf."
+        case .unavailable: "Couldn’t load or save the shelf. Check your connection and try again."
+        case .searchFailed: "Search couldn’t finish. Try again."
+        case .noResults: "No matching packs to add."
+        case .addHeading: "Add a pack from the catalog"
+        case .query: "Coffee or roaster name"
+        case .search: "Search"
+        case .more: "More results"
+        case .remove: "Remove pack"
+        case .weight: "%d g"
+        case .available: "In stock at this shop"
+        case .outOfStock: "Out of stock at this shop"
+        }
+    }
+}
