@@ -18,7 +18,10 @@ data class NativeContributionFormState(
 )
 data class NativeContributionInput(val key: String, val value: String, val issues: List<String> = emptyList())
 data class NativeContributionGroup(val key: String, val options: List<NativeContributionOption>)
-data class NativeContributionOption(val id: String, val name: String, val selected: Boolean, val photoUrl: String? = null)
+data class NativeContributionOption(
+    val id: String, val name: String, val selected: Boolean, val photoUrl: String? = null,
+    val weightGrams: String? = null,
+)
 data class NativeContributionPhoto(val key: String, val url: String?, val fileName: String, val menu: Boolean,
     val groupedRemoval: Boolean = false)
 data class NativeContributionMenuRow(val slug: String, val name: String, val availability: String, val price: String)

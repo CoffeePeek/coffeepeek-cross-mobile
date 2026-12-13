@@ -8,6 +8,7 @@ import com.coffeepeek.feature.contributions.impl.ui.component.ContributionBrewMe
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionPhotos
 import androidx.compose.foundation.background
 import com.coffeepeek.feature.contributions.impl.resources.Res
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shelf_weight
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_already_uploaded
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_collapse
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_current_photos
@@ -83,6 +84,7 @@ import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.contributions.api.ChangeEditorHost
 import com.coffeepeek.feature.contributions.domain.model.Availability
+import com.coffeepeek.feature.contributions.domain.model.CatalogOption
 import com.coffeepeek.feature.contributions.domain.model.ChangeSection
 import com.coffeepeek.feature.contributions.domain.model.ShopPhotoRef
 import com.coffeepeek.feature.contributions.domain.rules.ContactIssue
@@ -124,7 +126,10 @@ private fun ShelfEditorSection(state: ChangeEditorState, onAction: (ChangeEditor
         stringResource(Res.string.contributions_shop_shelfquery_label))
     if (shelf.changes.size >= 100) Text(stringResource(Res.string.contributions_shelf_limit))
     if (shelf.rows.isNotEmpty()) CheckmarkSection(
-        stringResource(Res.string.contributions_shop_shelfpacks), shelf.options("г"), shelf.selected,
+        stringResource(Res.string.contributions_shop_shelfpacks),
+        shelf.options().map {
+            CatalogOption(it.key, stringResource(Res.string.contributions_shelf_weight, it.name, it.grams.toString()))
+        }, shelf.selected,
         { onAction(ChangeEditorAction.Toggle(it)) },
     )
     when {
