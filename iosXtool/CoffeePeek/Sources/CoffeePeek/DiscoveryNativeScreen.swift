@@ -331,7 +331,7 @@ struct DiscoveryNativeScreen: View {
     private var landingContent: some View {
         Group {
             if let editorial = state.editorial, !state.picker && !state.mapExpanded && !state.roastersExpanded {
-                EditorialCollectionsFeed(state: editorial, actions: actions).padding(.horizontal, 16)
+                EditorialCollectionsFeed(state: editorial, actions: actions)
                     .opacity(editorial.active ? 1 : 0).allowsHitTesting(editorial.active).accessibilityHidden(!editorial.active)
                     .transition(.opacity)
             }
@@ -924,7 +924,8 @@ private func discoveryEmptySearchPreview(_ reason: String = "Query", allResultsE
 struct EditorialCollectionsFeed: View {
     let state: IosEditorialCollectionsState
     let actions: DiscoveryNativeActions
-    @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 154
+    private let cardWidth: CGFloat = 216
+    private let cardRatio: CGFloat = 1.25
     var body: some View {
         if !state.collections.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
@@ -938,16 +939,25 @@ struct EditorialCollectionsFeed: View {
                             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                         }
                     }.foregroundStyle(CoffeePeekNativeStyle.accent).frame(minHeight: 44)
-                }
-                EditorialCardsLayout(minimumWidth: minimumWidth) {
-                    ForEach(Array(state.collections.prefix(2)), id: \.slug) { item in
-                        EditorialCollectionCard(item: item, actions: actions, action: "editorial-open")
-                    }
-                }.disabled(state.refreshing).discoveryExposure("editorial", id: "editorial-feed")
+                }.padding(.horizontal, 16)
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 12) {
+                        ForEach(state.collections, id: \.slug) { item in
+                            EditorialCollectionCard(item: item, actions: actions, action: "editorial-open", aspectRatio: cardRatio)
+                                .frame(width: cardWidth)
+                        }
+                    }.padding(.horizontal, 16)
+                }.scrollIndicators(.hidden)
+                    .disabled(state.refreshing).discoveryExposure("editorial", id: "editorial-feed")
             }.foregroundStyle(CoffeePeekNativeStyle.foreground)
         } else if state.loading && !state.failed {
-            RoundedRectangle(cornerRadius: 20).fill(CoffeePeekNativeStyle.surface)
-                .frame(height: 124).redacted(reason: .placeholder).accessibilityHidden(true)
+            HStack(spacing: 12) {
+                ForEach(0..<3) { _ in
+                    RoundedRectangle(cornerRadius: 16).fill(CoffeePeekNativeStyle.surface)
+                        .aspectRatio(cardRatio, contentMode: .fit).frame(width: cardWidth)
+                }
+            }.padding(.horizontal, 16).frame(minWidth: 0, maxWidth: .infinity, alignment: .leading).clipped()
+                .redacted(reason: .placeholder).accessibilityHidden(true)
         }
     }
 }
@@ -956,9 +966,10 @@ private struct EditorialCollectionCard: View {
     let item: IosEditorialCollection
     let actions: DiscoveryNativeActions
     var action = "collection"
+    var aspectRatio: CGFloat = 1
     var body: some View {
         Button { actions.call(action, item.slug) } label: {
-            CoffeePeekCollectionCard(title: item.title, subtitle: "\(item.geography) · \(item.count)") {
+            CoffeePeekCollectionCard(title: item.title, subtitle: "\(item.geography) · \(item.count)", aspectRatio: aspectRatio) {
                 CoffeePeekCardImage(url: item.coverUrl, symbol: nil, loadImage: actions.image)
             }
         }.buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel(item.accessibility)
