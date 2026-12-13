@@ -3,7 +3,6 @@ package com.coffeepeek.feature.shopreport.impl.ui.compose.component
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
@@ -33,7 +32,7 @@ internal fun ShopReportCategoryList(selected: ShopIssueCategory?, onSelect: (Sho
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
         Column(Modifier.selectableGroup()) {
             CATEGORY_ORDER.forEachIndexed { index, category ->
-                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = CoffeePeekDimens.spacing4),
+                if (index > 0) HorizontalDivider(Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.outline)
                 val label = stringResource(when (category) {
                     ShopIssueCategory.OutdatedMenu -> Res.string.shop_report_outdated_menu
