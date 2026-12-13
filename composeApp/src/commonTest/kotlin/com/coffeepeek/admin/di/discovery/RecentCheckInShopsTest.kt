@@ -9,6 +9,7 @@ import com.coffeepeek.feature.checkinhistory.domain.model.PersonalCheckIn
 import com.coffeepeek.feature.checkinhistory.domain.repository.CheckInHistoryRepository
 import com.coffeepeek.feature.shop.domain.model.ShopDetails
 import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
+import com.coffeepeek.feature.shop.domain.model.BranchShelf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,6 +26,7 @@ class RecentCheckInShopsTest {
             override suspend fun period(period: HistoryPeriod) = Result.success(emptyList<PersonalCheckIn>())
         }
         val details = object : ShopDetailsRepository {
+            override suspend fun getCoffeeShelf(slug: String) = Result.failure<BranchShelf>(IllegalStateException("No shelf"))
             override suspend fun getDetails(shopId: String): Result<ShopDetails> =
                 Result.failure(IllegalStateException("Offline"))
         }

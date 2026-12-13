@@ -19,4 +19,5 @@ internal data class ShopDetailState(
     val selectCollectionsOnFavorite: Boolean = false,
     val isFavoriteLoading: Boolean = false,
     val priceInfoVisible: Boolean = false,
+    val shelf: com.coffeepeek.feature.shop.domain.model.BranchShelf? = null,
 )
