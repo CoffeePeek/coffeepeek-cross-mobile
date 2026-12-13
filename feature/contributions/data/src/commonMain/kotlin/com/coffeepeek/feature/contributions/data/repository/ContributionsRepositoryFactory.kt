@@ -42,12 +42,21 @@ private val dayNames = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thurs
  * [client] is the authenticated API client, [uploadClient] sends bytes to presigned URLs without credentials; the caller revokes access on account
  * replacement. [utcOffsetMinutes] is the device's current UTC offset: weekly hours have no date, so the shop's hours are moved to UTC with it.
  */
-fun createContributionsRepository(client: HttpClient, uploadClient: HttpClient, utcOffsetMinutes: () -> Int): ContributionsRepository =
-    RemoteContributionsRepository(ContributionsBackend(client), PhotoUploadBackend(client, uploadClient), utcOffsetMinutes)
+fun createContributionsRepository(
+    client: HttpClient,
+    uploadClient: HttpClient,
+    accountScope: () -> Pair<String, Long>? = { null },
+    utcOffsetMinutes: () -> Int,
+): ContributionsRepository {
+    return RemoteContributionsRepository(
+        ContributionsBackend(client), PhotoUploadBackend(client, uploadClient), ChangeShopAddresses(accountScope), utcOffsetMinutes,
+    )
+}
 
 private class RemoteContributionsRepository(
     private val backend: ContributionsBackend,
     private val uploads: PhotoUploadBackend,
+    private val addresses: ChangeShopAddresses,
     private val utcOffsetMinutes: () -> Int,
 ) : ContributionsRepository {
     override suspend fun shops(status: ModerationStatus, page: Int, pageSize: Int): Result<Paged<ShopSubmission>> = requestResult {
@@ -60,10 +69,19 @@ private class RemoteContributionsRepository(
 
     override suspend fun changes(status: ModerationStatus?, page: Int, pageSize: Int, shopSlug: String?, section: ChangeSection?): Result<Paged<ChangeRequest>> =
         requestResult {
-            backend.changes(status?.name, page.coerceAtLeast(1), pageSize.coerceIn(1, 100), shopSlug, section?.name).getOrThrow().toDomain { it.toDomain() }
+            val scope = addresses.scope()
+            val changes = backend.changes(status?.name, page.coerceAtLeast(1), pageSize.coerceIn(1, 100), shopSlug, section?.name)
+                .getOrThrow().toDomain { it.toDomain() }
+            addresses.remember(scope, changes.items)
+            changes
         }
 
-    override suspend fun change(id: String): Result<ChangeRequest> = requestResult { backend.change(id).getOrThrow().toDomain() }
+    override suspend fun change(id: String): Result<ChangeRequest> = requestResult {
+        val scope = addresses.scope()
+        val dto = backend.change(id).getOrThrow()
+        check(dto.id.equals(id, ignoreCase = true)) { "Mismatched change request" }
+        addresses.detail(scope, dto)
+    }
 
     override suspend fun submitShop(shop: NewShop): Result<Unit> = requestResult {
         if (!shop.isSendable()) throw ContributionFailure(FailureKind.Invalid)
