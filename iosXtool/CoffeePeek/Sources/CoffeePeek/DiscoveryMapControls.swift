@@ -5,22 +5,10 @@ struct DiscoveryMapControls: View {
     let state: IosDiscoveryState
     let actions: DiscoveryNativeActions
     let headerHeight: CGFloat
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private func text(_ key: String) -> String { state.labels[key] ?? "" }
 
     var body: some View {
-        GeometryReader { geometry in
-            let centeredZoom = geometry.size.height >= 740
-                && !dynamicTypeSize.isAccessibilitySize && !state.showSuggestions
-            controls(centeredZoom: centeredZoom)
-                .overlay(alignment: .trailing) {
-                    if centeredZoom { zoomControls.padding(.trailing, 16) }
-                }
-        }
-    }
-
-    private func controls(centeredZoom: Bool) -> some View {
         VStack(spacing: 12) {
             if state.truncated { notice(text("truncated")) }
             if state.viewportFailed && state.mapShops.isEmpty {
@@ -31,7 +19,7 @@ struct DiscoveryMapControls: View {
             }
             if state.showSuggestions { suggestions }
             Spacer(minLength: 8)
-            mapActions(centeredZoom: centeredZoom)
+            mapActions
             selection
         }
         .padding(.top, headerHeight)
@@ -39,16 +27,11 @@ struct DiscoveryMapControls: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var zoomControls: some View {
+    private var mapActions: some View {
+        // Keep zoom in the rail: a separate centered overlay can cover heatmap when a card is shown.
         VStack(spacing: 8) {
             control("plus", label: text("zoom-in"), action: "zoom-in")
             control("minus", label: text("zoom-out"), action: "zoom-out")
-        }
-    }
-
-    private func mapActions(centeredZoom: Bool) -> some View {
-        VStack(spacing: 8) {
-            if !centeredZoom { zoomControls }
             control("flame", label: text(state.heatmapVisible ? "heatmap-hide" : "heatmap"),
                 action: "heatmap", selected: state.heatmapVisible)
                 .overlay {
