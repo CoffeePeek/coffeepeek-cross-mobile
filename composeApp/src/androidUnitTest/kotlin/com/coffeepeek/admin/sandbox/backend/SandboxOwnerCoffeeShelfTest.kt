@@ -15,6 +15,20 @@ import kotlinx.serialization.json.*
 import kotlin.test.*
 
 class SandboxOwnerCoffeeShelfTest {
+    @Test fun onlyAvailableBranchPacksArePublicAndRemovingOneRefreshesTheGuestShelf() = runTest {
+        withShelfBackend {
+            val guest = com.coffeepeek.feature.shop.data.repository.createShopDetailsRepository(gateway, "https://example.com/") { 0 }
+            val saved = replace(shelf().revision, pack("sandbox-kenya", 250, true))
+            val visible = guest.getCoffeeShelf("sandbox-cafe").getOrThrow()
+            assertEquals("sandbox-kenya", visible.coffees.single().slug)
+            assertEquals(listOf(250), visible.coffees.single().grams)
+            replace(saved.revision, pack("sandbox-kenya", 250, false))
+            val hidden = guest.getCoffeeShelf("sandbox-cafe").getOrThrow()
+            assertTrue(hidden.coffees.isEmpty())
+            assertNotEquals(visible.version, hidden.version)
+        }
+    }
+
     @Test fun productionPickerAndOwnerClientCanStockAnOfflinePackAndDetectProfileChanges() = runTest {
         withShelfBackend {
             val picker = createCoffeePicker(createCoffeeRepository(gateway))

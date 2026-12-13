@@ -14,6 +14,7 @@ data class IosShopDetails(
     val id: String, val slug: String, val title: String, val summary: String?, val address: String?,
     val distance: String?, val kind: String, val rating: String, val reviews: String, val isOpen: Boolean, val canRoute: Boolean,
     val photos: List<IosShopDetailPhoto>, val roasters: List<IosShopDetailRoaster>,
+    val shelf: List<IosShopDetailCoffee>,
     val beans: List<String>, val equipment: List<String>, val scheduleStatus: String,
     val schedule: List<IosShopDetailSchedule>, val menu: IosShopDetailMenu?, val contacts: List<IosShopDetailContact>,
     val features: List<IosShopDetailFeature>, val featureToggle: String, val priceValue: String?, val priceTiers: List<IosShopDetailPriceTier>,
@@ -22,6 +23,7 @@ data class IosShopDetails(
 data class IosShopDetailFeature(val name: String, val icon: platform.UIKit.UIImage?)
 
 data class IosShopDetailPhoto(val id: String, val url: String, val label: String)
+data class IosShopDetailCoffee(val slug: String, val name: String, val roaster: String, val weights: String)
 data class IosShopDetailRoaster(val id: String, val name: String, val photo: String?, val label: String)
 data class IosShopDetailSchedule(val day: String, val hours: String, val today: Boolean)
 data class IosShopDetailMenu(val groups: List<List<IosShopDetailMenuItem>>, val photos: List<IosShopDetailPhoto>, val freshness: List<String>)

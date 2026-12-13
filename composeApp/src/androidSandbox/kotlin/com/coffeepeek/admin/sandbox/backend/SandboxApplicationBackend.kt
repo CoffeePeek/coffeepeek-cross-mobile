@@ -243,8 +243,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             put("items", items); put("totalItems", items.size); put("totalPages", 1); put("currentPage", 1)
         })
         if (path.startsWith("/api/coffeeshops/") && method == HttpMethod.Get) {
-            val slug = path.substringAfterLast('/')
-            return if (slug in shopNames) ok(shop(slug)) else null
+            return publicShop(path.removePrefix("/api/coffeeshops/"))
         }
         if (path == "/api/map" && method == HttpMethod.Get) return ok(buildJsonObject { putJsonArray("shops") {
             if (populated) add(buildJsonObject { put("address", address("sandbox-cafe", "/coffee-shops/sandbox-cafe")); put("latitude", 53.9); put("longitude", 27.56); put("title", "Sandbox Cafe") })
@@ -295,6 +294,12 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             return ok(buildJsonObject { put("id", UUID.randomUUID().toString()); put("status", "Pending") })
         }
         return null // An unimplemented contract is an error, never a fabricated successful write.
+    }
+
+    private fun publicShop(route: String): Pair<HttpStatusCode, JsonObject>? {
+        val slug = route.removeSuffix("/coffee-shelf")
+        if (slug !in shopNames) return null
+        return ok(if (slug == route) shop(slug) else ownerCoffeeShelf.publicShelf(slug))
     }
 
     private fun deleteCheckIn(id: String): Pair<HttpStatusCode, JsonObject> {

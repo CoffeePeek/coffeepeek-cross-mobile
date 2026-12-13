@@ -14,6 +14,22 @@ internal class SandboxOwnerCoffeeShelf(
 ) {
     private val shelves = mutableMapOf<String, List<Pack>>()
 
+    fun publicShelf(slug: String): JsonObject = buildJsonObject {
+        val id = SandboxOwnershipBackend.SHOP.takeIf { slug == "sandbox-cafe" }
+        val packs = id?.let { shelves[it] }.orEmpty().filter { it.available }
+        put("shelfVersion", packs.hashCode().toUInt().toString(16).padStart(64, '0'))
+        putJsonArray("items") {
+            packs.forEach { pack ->
+                add(buildJsonObject {
+                    put("coffeeSlug", pack.slug)
+                    put("coffeeName", pack.name)
+                    put("weightGrams", pack.grams)
+                    put("roasterName", "Sandbox Roaster")
+                })
+            }
+        }
+    }
+
     fun reset() = shelves.clear()
 
     fun handle(request: HttpRequestData, input: JsonObject): Pair<HttpStatusCode, JsonObject>? {

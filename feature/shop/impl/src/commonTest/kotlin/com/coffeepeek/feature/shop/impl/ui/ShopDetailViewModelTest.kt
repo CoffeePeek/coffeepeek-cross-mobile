@@ -3,6 +3,7 @@ package com.coffeepeek.feature.shop.impl.ui
 import androidx.lifecycle.ViewModelStore
 import com.coffeepeek.feature.shop.api.ShopDetailContext
 import com.coffeepeek.feature.shop.domain.model.ShopCheckIn
+import com.coffeepeek.feature.shop.domain.model.BranchCoffee
 import com.coffeepeek.feature.shop.domain.model.ShopCoffeeDetails
 import com.coffeepeek.feature.shop.domain.model.ShopDetails
 import com.coffeepeek.feature.shop.domain.model.ShopFeature
@@ -13,6 +14,7 @@ import com.coffeepeek.feature.shop.domain.model.ShopReview
 import com.coffeepeek.feature.shop.domain.model.ShopRoaster
 import com.coffeepeek.feature.shop.domain.model.ShopViewer
 import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
+import com.coffeepeek.feature.shop.domain.model.BranchShelf
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInVoteRepository
 import com.coffeepeek.feature.shop.domain.repository.ShopFavorites
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailAction
@@ -45,6 +47,8 @@ class ShopDetailViewModelTest {
     @AfterTest fun tearDown() { store.clear(); Dispatchers.resetMain() }
 
     private class DetailsRepository : ShopDetailsRepository {
+        var shelf: suspend (String) -> Result<BranchShelf> = { Result.success(BranchShelf("a".repeat(64), emptyList())) }
+        override suspend fun getCoffeeShelf(slug: String) = shelf(slug)
         var calls = 0
         var result: Result<ShopDetails> = Result.success(details())
         var gate: CompletableDeferred<Unit>? = null
@@ -55,6 +59,36 @@ class ShopDetailViewModelTest {
             gate?.await()
             return response
         }
+    }
+
+    @Test fun guestsCanOnlyOpenCoffeesOnTheCurrentShelf() = runTest(dispatcher) {
+        val repository = DetailsRepository()
+        val shelf = BranchShelf("a".repeat(64), listOf(BranchCoffee("ethiopia", "Ethiopia", "Roast", listOf(250))))
+        repository.shelf = { assertEquals("shop-1", it); Result.success(shelf) }
+        val model = viewModel(repository, viewer = ShopViewer(false, null))
+        runCurrent()
+        assertEquals(shelf, model.state.value.shelf)
+        model.onAction(ShopDetailAction.OpenCoffee("hidden"))
+        model.onAction(ShopDetailAction.OpenCoffee("ethiopia"))
+        runCurrent()
+        assertEquals(ShopDetailEvent.OpenCoffee("ethiopia"), model.events.first().event)
+    }
+
+    @Test fun shelfIsOptionalAndOldSessionCannotRestoreIt() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val repository = DetailsRepository()
+        repository.shelf = { gate.await(); Result.success(BranchShelf("a".repeat(64), emptyList())) }
+        val model = viewModel(repository)
+        runCurrent()
+        assertFalse(model.state.value.isLoading)
+        repository.shelf = { Result.failure(IllegalStateException("Hidden")) }
+        model.onAction(ShopDetailAction.SessionChanged(1))
+        runCurrent()
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals("shop-1", model.state.value.details?.overview?.id)
+        assertFalse(model.state.value.hasError)
+        assertEquals(null, model.state.value.shelf)
     }
 
     private class CheckInVotes : ShopCheckInVoteRepository {
@@ -352,6 +386,7 @@ class ShopDetailViewModelTest {
             }
         }
         val repository = object : ShopDetailsRepository {
+            override suspend fun getCoffeeShelf(slug: String) = Result.failure<BranchShelf>(IllegalStateException("No shelf"))
             override suspend fun getDetails(shopId: String): Result<ShopDetails> { assertEquals("alias", shopId); return Result.success(canonical) }
         }
         val viewModel = ShopDetailViewModel(shopId = "alias", detailsRepository = repository,

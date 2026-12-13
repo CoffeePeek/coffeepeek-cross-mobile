@@ -61,6 +61,7 @@ import com.coffeepeek.feature.shop.domain.model.ShopRoaster
 import com.coffeepeek.feature.shop.domain.model.ShopSchedule
 import com.coffeepeek.feature.shop.domain.model.ScheduleInterval
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCoffeeDetailsSection
+import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopBranchShelf
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopContactSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopDescriptionSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopFeaturesSection
@@ -270,6 +271,9 @@ private fun LazyListScope.shopDetailIntroItems(details: ShopDetails, isLoading: 
 
 private fun LazyListScope.shopDetailCoffeeItems(details: ShopDetails, state: ShopDetailState,
     onAction: (ShopDetailAction) -> Unit) {
+    state.shelf?.coffees?.takeIf { it.isNotEmpty() }?.let { coffees ->
+        item { ShopBranchShelf(coffees) { onAction(ShopDetailAction.OpenCoffee(it)) } }
+    }
     item { ShopCoffeeDetailsSection(details.coffee,
         onOpenRoaster = { onAction(ShopDetailAction.OpenRoaster(it)) },
         modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = 6.dp)) }
