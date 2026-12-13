@@ -1,10 +1,47 @@
 package com.coffeepeek.admin
 
+import com.coffeepeek.admin.di.attribution.AppAttribution
+import com.coffeepeek.admin.di.attribution.observeNativeAppLinks
+import com.coffeepeek.admin.ui.NativeRootNavigationModel
+import com.coffeepeek.admin.ui.Navigator
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AppLinkHandlingTest {
+    @AfterTest fun clearPendingLinks() {
+        AppAttribution.pending.value = null
+        Navigator.nativePendingLink.value?.let { Navigator.consumeNativeLink(it) }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun swiftCallbackBeforeStartupReachesTheGuestShopInsteadOfStoppingAtAcceptance() = runTest {
+        assertTrue(handleAppLink("https://coffeepeek.by/coffee-shops/1801"))
+        val ready = MutableStateFlow<Long?>(null)
+        backgroundScope.launch { observeNativeAppLinks(ready, { ready.value == it }, { error("Link failed") }) }
+        runCurrent()
+        assertNull(Navigator.nativePendingLink.value)
+        ready.value = 1L
+        runCurrent()
+        val link = checkNotNull(Navigator.nativePendingLink.value)
+        val model = NativeRootNavigationModel(false)
+        model.confirm(model.planLink(link))
+        assertEquals(Navigator.Screen.ShopDetail("1801"), model.actual.stacks[model.actual.selected].last().screen)
+        assertTrue(Navigator.consumeNativeLink(link))
+        assertNull(AppAttribution.pending.value)
+        assertTrue(handleAppLink("https://coffeepeek.by/shops/another"))
+        runCurrent()
+        assertEquals(Navigator.Screen.ShopDetail("another"), Navigator.nativePendingLink.value)
+    }
+
     @Test
     fun acceptsEveryPublicContentLinkIncludingPosts() {
         val paths = listOf(
