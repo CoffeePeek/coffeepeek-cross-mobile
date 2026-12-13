@@ -193,6 +193,7 @@ jobs:
           set -euo pipefail
           ./gradlew --max-workers=6 :composeApp:iosSimulatorArm64Test \
             --tests 'com.coffeepeek.admin.di.KoinViewModelCompatibilityTest' \
+            --tests 'com.coffeepeek.admin.di.loyalty.LoyaltyCompositionTest' \
             --tests 'com.coffeepeek.admin.di.discovery.DiscoveryBindingsTest' \
             --tests 'com.coffeepeek.admin.AppLinkHandlingTest' \
             --tests 'com.coffeepeek.admin.ui.AppLinksTest' \
