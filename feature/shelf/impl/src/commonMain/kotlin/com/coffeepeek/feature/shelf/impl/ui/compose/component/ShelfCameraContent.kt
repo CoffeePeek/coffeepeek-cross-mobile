@@ -50,8 +50,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -217,15 +215,12 @@ private fun ShelfTorchButton(available: Boolean, torch: Boolean, onTorch: (Boole
 }
 
 @Composable
-private fun ShelfBolt(color: Color, crossed: Boolean) = Canvas(Modifier.size(22.dp)) {
-    val unit = size.width / 24f
-    val bolt = Path().apply {
-        moveTo(13 * unit, 2 * unit); lineTo(4 * unit, 14 * unit); lineTo(11 * unit, 14 * unit)
-        lineTo(10 * unit, 22 * unit); lineTo(20 * unit, 9 * unit); lineTo(13 * unit, 9 * unit); close()
-    }
-    drawPath(bolt, color)
-    if (crossed) drawLine(color, Offset(3 * unit, 3 * unit), Offset(21 * unit, 21 * unit), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-}
+private fun ShelfBolt(color: Color, crossed: Boolean) = CoffeePeekIcon(
+    imageVector = if (crossed) CoffeePeekIcons.TorchOff else CoffeePeekIcons.TorchOn,
+    contentDescription = null,
+    modifier = Modifier.size(22.dp),
+    tint = color,
+)
 
 /** A short white flash when the shutter is pressed. */
 @Composable

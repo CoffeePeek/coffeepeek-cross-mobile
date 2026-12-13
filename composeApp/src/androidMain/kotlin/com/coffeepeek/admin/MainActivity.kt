@@ -1,9 +1,15 @@
 package com.coffeepeek.admin
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -28,42 +34,64 @@ class MainActivity : ComponentActivity() {
     private val isAppReady = AtomicBoolean(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
-        splashScreen.setKeepOnScreenCondition { !isAppReady.get() }
-
+        configureSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         _context = this
-        com.coffeepeek.admin.notifications.AndroidPush.requestPermission = {
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                val preferences = getSharedPreferences("push_device", Context.MODE_PRIVATE)
-                if (android.os.Build.VERSION.SDK_INT >= 33 &&
-                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
-                    !preferences.getBoolean("asked", false)) {
-                    preferences.edit().putBoolean("asked", true).apply()
-                    notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                }
-            }
-        }
-        com.coffeepeek.admin.notifications.AndroidPush.requestPermissionFromSettings = {
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                if (android.os.Build.VERSION.SDK_INT >= 33 &&
-                    !getSharedPreferences("push_device", Context.MODE_PRIVATE).getBoolean("asked", false) &&
-                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                    com.coffeepeek.admin.notifications.AndroidPush.requestPermission()
-                } else if (!com.coffeepeek.admin.notifications.AndroidPush.permitted()) {
-                    val settings = if (android.os.Build.VERSION.SDK_INT >= 26)
-                        Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
-                    else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName"))
-                    startActivity(settings)
-                }
-            }
-        }
+        com.coffeepeek.admin.notifications.AndroidPush.requestPermission = ::requestNotificationPermission
+        com.coffeepeek.admin.notifications.AndroidPush.requestPermissionFromSettings = ::requestNotificationPermissionFromSettings
         if (savedInstanceState == null) handleAppLink(intent)
         setContent {
             App(onReady = { isAppReady.set(true) })
+        }
+    }
+
+    private fun configureSplashScreen() {
+        val splashScreen = installSplashScreen()
+        splashScreen.setKeepOnScreenCondition { !isAppReady.get() }
+        splashScreen.setOnExitAnimationListener { splashViewProvider ->
+            if (!ValueAnimator.areAnimatorsEnabled()) {
+                splashViewProvider.remove()
+                return@setOnExitAnimationListener
+            }
+            ObjectAnimator.ofFloat(splashViewProvider.view, View.ALPHA, 1f, 0f).apply {
+                duration = 220L
+                interpolator = AccelerateDecelerateInterpolator()
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) = splashViewProvider.remove()
+                    override fun onAnimationCancel(animation: Animator) = splashViewProvider.remove()
+                })
+                start()
+            }
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            val preferences = getSharedPreferences("push_device", Context.MODE_PRIVATE)
+            if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
+                !preferences.getBoolean("asked", false)) {
+                preferences.edit().putBoolean("asked", true).apply()
+                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun requestNotificationPermissionFromSettings() {
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                !getSharedPreferences("push_device", Context.MODE_PRIVATE).getBoolean("asked", false) &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                com.coffeepeek.admin.notifications.AndroidPush.requestPermission()
+            } else if (!com.coffeepeek.admin.notifications.AndroidPush.permitted()) {
+                val settings = if (android.os.Build.VERSION.SDK_INT >= 26)
+                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName"))
+                startActivity(settings)
+            }
         }
     }
 

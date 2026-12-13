@@ -55,6 +55,7 @@ private class NativeAccessAccount : OwnershipAccount {
 }
 
 private class NativeAccessRepository : BusinessOwnershipRepository {
+    override val shelf: com.coffeepeek.feature.ownership.domain.repository.OwnerShelfRepository get() = error("Unexpected shelf request")
     var reads = 0
     override suspend fun businesses(kind: BusinessKind, page: Int): Result<BusinessPage<OwnedBusiness>> {
         reads++

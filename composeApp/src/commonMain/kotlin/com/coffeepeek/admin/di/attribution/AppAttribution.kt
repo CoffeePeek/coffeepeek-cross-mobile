@@ -5,7 +5,6 @@ import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.ui.appLinkScreen
 import com.coffeepeek.admin.utils.ShareHelper
 import com.coffeepeek.feature.attribution.api.AttributionFeature
-import com.coffeepeek.feature.attribution.domain.validAttributionCode
 import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -68,8 +67,7 @@ internal object AppAttribution {
 internal fun AttributionAppLinks() {
     val link by AppAttribution.pending.collectAsState()
     val value = link ?: return
-    val url = Url(value)
-    val code = if (url.segments.size == 2 && url.segments[0] == "l") url.segments[1] else url.parameters.getAll("cp_link")?.singleOrNull()
+    val code = attributionCode(Url(value))
     if (code != null) {
         com.coffeepeek.feature.attribution.impl.AttributionLinkResolver(code, AppAttribution.feature,
             onResolved = { path -> if (AppAttribution.pending.compareAndSet(value, null)) openResolvedLink(path, code) },
@@ -81,10 +79,13 @@ internal fun AttributionAppLinks() {
     }
 }
 
-private fun openResolvedLink(path: String, code: String) {
+internal fun attributionCode(url: Url): String? =
+    if (url.segments.size == 2 && url.segments[0] == "l") url.segments[1] else url.parameters.getAll("cp_link")?.singleOrNull()
+
+internal fun openResolvedLink(path: String, code: String, open: (Navigator.Screen) -> Unit = Navigator::openAppLink) {
     if (path in setOf("/coffee-shops", "/roasters", "/coffees")) {
         com.coffeepeek.admin.utils.OpenInBrowser.openInBrowser("https://coffeepeek.by$path?cp_link=$code")
-    } else appLinkScreen("https://coffeepeek.by$path")?.let(Navigator::openAppLink)
+    } else appLinkScreen("https://coffeepeek.by$path")?.let(open)
 }
 
 @Composable

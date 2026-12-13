@@ -26,7 +26,7 @@ internal fun HttpClientConfig<*>.configureBearerAuthentication(
             credentials?.let { request.setBearer(it.tokens) }
             request.requireCurrentAuthorization()
             val first = proceed(request)
-            if (credentials == null || !first.response.isRejectionOf(origin, credentials.tokens)) return@on first
+            if (credentials == null || request.authorizationReplayDisabled() || !first.response.isRejectionOf(origin, credentials.tokens)) return@on first
             val updated = rotation.refresh(credentials) ?: return@on first
             onAuthRetry(first.response)
             request.setBearer(updated)

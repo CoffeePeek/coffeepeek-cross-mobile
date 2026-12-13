@@ -14,6 +14,7 @@ dependencies {
     api(project(module.feature.notifications.domain))
     api(libs.ktor.client.core)
     implementation(libs.kotlinx.serialization.json)
+    implementation(project(module.core.network))
 
     testImplementation(project(module.core.network))
     testImplementation(libs.kotlin.test)

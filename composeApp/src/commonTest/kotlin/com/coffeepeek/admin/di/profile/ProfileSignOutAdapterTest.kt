@@ -28,6 +28,9 @@ class ProfileSignOutAdapterTest {
     )
 
     private fun notifications() = object : NotificationFeature {
+        override fun refreshNewsletterPreference() = Unit
+        override fun setNewsletterEnabled(enabled: Boolean, revision: String) = Unit
+
         override val state = MutableStateFlow(NotificationInboxState())
         override fun refresh() = Unit
         override fun loadMore() = Unit

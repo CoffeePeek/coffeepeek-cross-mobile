@@ -10,7 +10,6 @@ private val coffeePeekSymbolNames by lazy {
             Archive to "archivebox",
             Back to "arrow.backward",
             Block to "nosign",
-            Bread to "bread",
             Cake to "birthday.cake",
             Calendar to "calendar",
             Camera to "camera",
@@ -55,7 +54,8 @@ private val coffeePeekSymbolNames by lazy {
             PawPrint to "pawprint",
             Phone to "phone",
             Photo to "photo",
-            Profile to "person",
+            Profile to "person.crop.circle",
+            User to "person",
             Retry to "arrow.clockwise",
             Review to "text.bubble",
             Search to "magnifyingglass",
@@ -72,6 +72,10 @@ private val coffeePeekSymbolNames by lazy {
             Time to "clock",
             Visibility to "eye",
             VisibilityOff to "eye.slash",
+            Footprints to "shoeprints.fill",
+            ListStar to "list.star",
+            TorchOff to "bolt.slash.fill",
+            TorchOn to "bolt.fill",
             Edit to "pencil",
         )
     }

@@ -1,9 +1,18 @@
 package com.coffeepeek.admin.ui
 
+import com.coffeepeek.admin.di.attribution.observeNativeAppLinks
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AppLinksTest {
     @Test fun routesCollectionsOnlyWithValidServerIds() {
         val id = "123456781234123412341234567890ab"
@@ -112,5 +121,87 @@ class AppLinksTest {
         assertNull(appLinkScreen("https://coffeepeek.by@evil.com/roasters/roast"))
         assertNull(appLinkScreen("https://coffeepeek.by.evil.com/users/glasha"))
         assertNull(appLinkScreen("ftp://coffeepeek.by/users/glasha"))
+    }
+
+    private class NativeLinks {
+        val pending = MutableStateFlow<String?>(null)
+        val ready = MutableStateFlow<Long?>(null)
+        val destinations = mutableListOf<Navigator.Screen>()
+        var failures = 0
+
+        fun start(scope: TestScope, resolve: suspend (String) -> String? = { error("Unexpected resolver") }) {
+            scope.backgroundScope.launch {
+                observeNativeAppLinks(ready, { ready.value == it }, { failures++ }, pending, resolve, { destinations += it })
+            }
+        }
+    }
+
+    @Test fun nativeLaunchWaitsForSetupAndConsumesOnceAcrossOwnerChanges() = runTest {
+        val links = NativeLinks()
+        links.pending.value = "https://coffeepeek.by/shops/first"
+        links.start(this)
+        runCurrent()
+        assertEquals(0, links.destinations.size)
+        links.ready.value = 1L
+        runCurrent()
+        assertNull(links.pending.value)
+        links.ready.value = 2L
+        runCurrent()
+        links.pending.value = "https://coffeepeek.by/coffee-shops/next?checkin=1"
+        runCurrent()
+        assertEquals(listOf<Navigator.Screen>(Navigator.Screen.ShopDetail("first"),
+            Navigator.Screen.ShopDetail("next", openCheckIn = true)), links.destinations)
+    }
+
+    @Test fun nativeResolvesBothAttributionFormsAndNeverOpensHomeOnFailure() = runTest {
+        val links = NativeLinks()
+        links.ready.value = 1L
+        val code = "1234567890abcdef"
+        links.start(this) { if (it == code) "/coffee-shops/real" else null }
+        for (path in listOf("l/$code", "shops/placeholder?cp_link=$code", "l/INVALID", "l/not-found-1234567")) {
+            links.pending.value = "https://coffeepeek.by/$path"
+            runCurrent()
+            assertNull(links.pending.value)
+        }
+        assertEquals(2, links.failures)
+        assertEquals(listOf<Navigator.Screen>(Navigator.Screen.ShopDetail("real"), Navigator.Screen.ShopDetail("real")),
+            links.destinations)
+    }
+
+    @Test fun newerDirectLinkSupersedesSlowShortLink() = runTest {
+        val links = NativeLinks()
+        val path = CompletableDeferred<String>()
+        val started = CompletableDeferred<Unit>()
+        links.ready.value = 1L
+        links.start(this) { started.complete(Unit); path.await() }
+        links.pending.value = "https://coffeepeek.by/l/1234567890abcdef"
+        runCurrent()
+        assertEquals(true, started.isCompleted)
+        links.pending.value = "https://coffeepeek.by/shops/new"
+        runCurrent()
+        assertEquals(Navigator.Screen.ShopDetail("new"), links.destinations.single())
+        path.complete("/shops/old")
+        runCurrent()
+        assertEquals(1, links.destinations.size)
+        assertEquals(0, links.failures)
+    }
+
+    @Test fun rootReplacementCancelsOldResolutionAndWaitsForNewOwner() = runTest {
+        val links = NativeLinks()
+        links.ready.value = 1L
+        val first = CompletableDeferred<String>()
+        var calls = 0
+        links.start(this) { if (++calls == 1) first.await() else "/shops/current" }
+        links.pending.value = "https://coffeepeek.by/l/0123456789abcdef"
+        runCurrent()
+        links.ready.value = null
+        runCurrent()
+        first.complete("/shops/stale")
+        runCurrent()
+        assertEquals(0, links.destinations.size)
+        links.ready.value = 2L
+        runCurrent()
+        assertEquals(Navigator.Screen.ShopDetail("current"), links.destinations.single())
+        assertNull(links.pending.value)
     }
 }

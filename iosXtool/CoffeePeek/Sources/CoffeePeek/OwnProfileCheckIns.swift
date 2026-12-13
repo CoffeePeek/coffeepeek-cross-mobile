@@ -38,7 +38,7 @@ private struct OwnProfileCheckInsContent: View {
 
     @ViewBuilder private var feedback: some View {
         if state.checkInsFailed {
-            OwnProfileRetry(message: strings["profile_check_ins_failed"], strings: strings, retry: retry)
+            EmptyView()
         } else if state.checkInsLoading && state.checkIns.isEmpty {
             CoffeePeekNativeLoader(size: 24).frame(maxWidth: .infinity, minHeight: 64).accessibilityLabel(strings["profile_loading"])
         } else if state.checkIns.isEmpty {
@@ -50,7 +50,7 @@ private struct OwnProfileCheckInsContent: View {
         if state.loadingMoreCheckIns {
             CoffeePeekNativeLoader(size: 24).frame(maxWidth: .infinity, minHeight: 44).accessibilityLabel(strings["profile_loading"])
         } else if state.moreCheckInsFailed {
-            OwnProfileRetry(message: strings["profile_check_ins_failed"], strings: strings, retry: retry)
+            EmptyView()
         } else if state.moreCheckIns && !state.checkInsLoading && !state.checkInsFailed {
             Color.clear.frame(height: 1).onAppear(perform: more).accessibilityHidden(true)
         }
@@ -101,10 +101,8 @@ struct CoffeePeekProfileConnectionsSheet: View {
                     }
                 }
                 if state.loading { CoffeePeekNativeLoader(label: strings["profile_loading"], size: 24).frame(maxWidth: .infinity, minHeight: 44) }
-                else if state.failed {
-                    OwnProfileRetry(message: strings[state.followers ? "profile_followers_failed" : "profile_following_failed"],
-                        strings: strings, retry: retry)
-                } else if state.people.isEmpty {
+                else if state.failed { EmptyView() }
+                else if state.people.isEmpty {
                     Text(strings[state.followers ? "profile_followers_empty" : "profile_following_empty"])
                         .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 } else if state.more { Button(strings["profile_load_more"], action: more).frame(minHeight: 44) }

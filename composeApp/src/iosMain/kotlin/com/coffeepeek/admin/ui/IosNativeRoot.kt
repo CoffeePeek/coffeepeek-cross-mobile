@@ -9,7 +9,9 @@ import com.coffeepeek.admin.analytics.correlationId
 import com.coffeepeek.admin.analytics.NativeScreenAnalytics
 import com.coffeepeek.admin.di.IosNativeControllerFactories
 import com.coffeepeek.admin.di.IosNativeDestinations
+import com.coffeepeek.admin.di.attribution.observeNativeAppLinks
 import com.coffeepeek.admin.di.community.CommunityFeedRefresh
+import com.coffeepeek.admin.utils.ErrorHandler
 import com.coffeepeek.admin.di.shop.CheckInFlowHandoff
 import com.coffeepeek.admin.notifications.foregroundNotificationHeartbeat
 import com.coffeepeek.admin.settings.AppLanguagePreference
@@ -159,9 +161,15 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
         scope.launch { usernameSelection.state.collect { setup ->
             if (setup.blocksApp) {
                 output.update { it.copy(ready = false) }
-                signalReady()
+                if (setup.phase != com.coffeepeek.feature.auth.api.UsernameSelectionPhase.Checking) {
+                    signalReady()
+                }
             }
         } }
+        scope.launch {
+            kotlinx.coroutines.delay(1500L)
+            signalReady()
+        }
     }
     private fun failSession() {
         sessionReady.value = false
@@ -217,6 +225,7 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
             if (output.value.ready) guardedTransition(epoch) { model -> planNavigation(event, model) }
         } }
         val readiness = output.map { it.generation.takeIf { _ -> it.ready } }.distinctUntilChanged()
+        scope.launch { observeNativeAppLinks(readiness, ::currentLinkOwner, ::linkFailed) }
         scope.launch { combine(Navigator.pendingTabSelection, readiness) { tab, ready -> tab to ready }.collectLatest { (tab, ready) ->
             if (tab != null && ready != null && guardedTransition(ready) { it.plan(Navigator.NavEvent.SelectTab(tab)) }) Navigator.consumeNativeTab(tab)
         } }
@@ -224,6 +233,13 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
             if (link != null && ready != null && guardedTransition(ready) { it.planLink(link) }) Navigator.consumeNativeLink(link)
         } }
     }
+    private fun currentLinkOwner(generation: Long): Boolean =
+        generation == epoch && output.value.ready && owner?.session == sessions.currentRootNavigationSession()
+
+    private fun linkFailed() {
+        scope.launch { ErrorHandler.showError(getString(Res.string.native_link_open_failed)) }
+    }
+
     private fun planNavigation(event: Navigator.NavEvent, model: NativeRootNavigationModel): NativeRootStacks {
         val current = owner ?: return model.actual
         if (!Navigator.prepareRootEvent(event, current.origin, sessions.currentRootNavigationSession())) return model.actual

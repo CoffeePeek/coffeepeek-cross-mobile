@@ -7,6 +7,7 @@ import com.coffeepeek.feature.ownership.impl.ui.compose.model.*
 class OwnershipNativeSnapshot internal constructor(state: OwnershipState, tab: Boolean) {
     val signedIn = state.account != null && state.problem != OwnershipProblem.SignedOut
     val generation = state.generation
+    val shelf = state.shelf?.takeIf { signedIn && tab }?.let(::OwnershipNativeShelf)
     val destination = state.destination.name
     val loading = state.loading
     val busy = state.busy

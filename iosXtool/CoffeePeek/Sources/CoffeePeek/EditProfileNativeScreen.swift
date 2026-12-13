@@ -13,7 +13,7 @@ struct EditProfileNativeContent: View {
             header
             if state.revoked { Color.clear }
             else if state.loading { CoffeePeekNativeLoader(label: strings["profile_loading"], size: 32, showsLabel: true).frame(maxHeight: .infinity) }
-            else if state.loadFailed { loadFailure }
+            else if state.loadFailed { Color.clear }
             else { form }
         }
         .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)

@@ -1,6 +1,7 @@
 package com.coffeepeek.admin.di.contributions
 
 import com.coffeepeek.core.network.ApiClients
+import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.contributions.api.ContributionCatalogs
 import com.coffeepeek.feature.contributions.data.repository.createContributionCatalogSource
 import com.coffeepeek.feature.contributions.data.repository.createContributionsRepository
@@ -10,7 +11,12 @@ import org.koin.dsl.module
 internal fun contributionsModule() = module {
     single<ContributionsRepository> {
         val client = get<ApiClients>()
-        createContributionsRepository(client.client, client.uploadClient, ::contributionUtcOffsetMinutes)
+        val sessions = get<SessionReader>()
+        createContributionsRepository(client.client, client.uploadClient, accountScope = {
+            val generation = sessions.accountGeneration()
+            sessions.peekSession()?.takeIf(sessions::isActiveSession)?.userId
+                ?.takeIf(String::isNotBlank)?.let { it to generation }
+        }, utcOffsetMinutes = ::contributionUtcOffsetMinutes)
     }
     single<ContributionCatalogs> {
         SourceContributionCatalogs(createContributionCatalogSource(get<ApiClients>().client, roasterOptions(get())))

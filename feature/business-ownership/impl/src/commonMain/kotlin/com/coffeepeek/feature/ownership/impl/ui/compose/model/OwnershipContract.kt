@@ -17,10 +17,12 @@ internal data class OwnershipState(
     val draft: ProfileDraft? = null, val reloadRequired: Boolean = false,
     val confirmPublish: Boolean = false, val confirmDiscard: Boolean = false,
     val saved: Boolean = false,
+    val shelf: OwnerShelfState? = null,
 ) {
     val dirty: Boolean get() = profile != null && draft != null && draft != ProfileDraft.from(profile)
 }
 internal sealed interface OwnershipAction {
+    data class Shelf(val shopId: String, val generation: Int, val command: ShelfCommand, val value: String = "") : OwnershipAction
     data object Refresh : OwnershipAction
     data object Back : OwnershipAction
     data object Login : OwnershipAction

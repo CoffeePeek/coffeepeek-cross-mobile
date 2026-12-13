@@ -14,3 +14,12 @@ fun HttpRequestBuilder.authorizeWhile(allowed: () -> Boolean) {
 internal fun HttpRequestBuilder.requireCurrentAuthorization() {
     if (attributes.getOrNull(authorizationGuard)?.invoke() == false) throw CancellationException("Request authorization changed")
 }
+
+private val suppressAuthReplay = AttributeKey<Unit>("coffeepeek.suppressAuthReplay")
+
+/** Don't repeat potentially user-confirmed mutations even when an access token is rejected. */
+fun HttpRequestBuilder.disableAuthorizationReplay() {
+    attributes.put(suppressAuthReplay, Unit)
+}
+
+internal fun HttpRequestBuilder.authorizationReplayDisabled() = attributes.contains(suppressAuthReplay)

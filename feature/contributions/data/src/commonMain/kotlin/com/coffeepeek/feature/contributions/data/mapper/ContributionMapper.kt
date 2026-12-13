@@ -38,9 +38,15 @@ internal fun RoasterSubmissionDto.toDomain() = RoasterSubmission(id, name, about
 
 internal fun RoasterSubmittedDto.toDomain(message: String?) = RoasterSubmitted(roasterId, status, isAddressValidated, message.orEmpty())
 
+private val publicSlug = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
+private val internalId = Regex("[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}")
+
+private fun isShopAddress(value: String) =
+    value.length in 1..100 && publicSlug.matches(value) && !internalId.matches(value)
+
 internal fun ChangeRequestDto.toDomain() = ChangeRequest(
     id = id,
-    shopSlug = shop?.slug.orEmpty(),
+    shopSlug = shop?.slug?.takeIf(::isShopAddress).orEmpty(),
     section = section.toSection(),
     payload = payload.toDomain(),
     status = status.toStatus(),

@@ -50,9 +50,6 @@ internal fun OwnProfileFallbackScreen(
             OwnProfileFallbackTopBar(state.isLoggedIn, actions)
             when {
                 state.isLoading && state.profile == null -> ProfileLoadingSkeleton()
-                state.error != null && !state.hasContent -> Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-                    slots.loadError(onRetry)
-                }
                 state.profile != null -> OwnProfileFallbackContent(state, slots, callbacks, bottomPadding, onRetry) { photo = it }
             }
         }
@@ -89,7 +86,6 @@ private fun OwnProfileFallbackContent(
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             OwnProfileFallbackHeader(profile, slots, callbacks, onPhoto)
             history.calendar()
-            if (state.error != null || state.refreshError != null) slots.loadError(onRetry)
         }
     }
     }

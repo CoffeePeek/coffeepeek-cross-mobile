@@ -10,7 +10,7 @@ object ContributionLimits {
     const val ROASTER_NAME = 100
     const val DESCRIPTION = 1000
     const val SHOP_PHOTOS = 10
-    const val MENU_PHOTOS = 4
+    const val MENU_PHOTOS = 5
     const val ROASTER_PHOTOS = 5
 }
 

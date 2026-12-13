@@ -138,11 +138,6 @@ private struct OwnProfileScreen: View {
                 OwnProfileActivityView(state: activity, model: model, strings: model.strings, availableWidth: width - 32)
                     .padding(.horizontal, 16)
             }
-            if model.state.refreshFailed {
-                OwnProfileRetry(message: model.strings["profile_update_failed"], strings: model.strings,
-                                retry: model.profile.refresh)
-                    .padding(.horizontal, 16)
-            }
             OwnProfileTabs(selection: model.selected, strings: model.strings, select: model.select, equalWidth: true)
                 .background(alignment: .bottom) {
                     Rectangle().fill(CoffeePeekNativeStyle.border.opacity(0.45)).frame(height: 1)
@@ -152,10 +147,6 @@ private struct OwnProfileScreen: View {
         } else if model.state.loading || model.state.refreshing {
             CoffeePeekNativeLoader(size: 24).frame(maxWidth: .infinity, minHeight: 130)
                 .accessibilityLabel(model.strings["profile_loading"])
-        } else if model.state.active {
-            OwnProfileRetry(message: model.strings["profile_load_failed"], strings: model.strings,
-                            retry: model.profile.refresh)
-                .padding(.horizontal, 16)
         }
     }
 

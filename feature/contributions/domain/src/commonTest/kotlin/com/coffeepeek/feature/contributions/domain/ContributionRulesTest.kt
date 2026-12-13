@@ -58,8 +58,8 @@ class ContributionRulesTest {
         val earlier = UploadedPhoto("e.jpg", "image/jpeg", "key", 1)
         assertNull(ChangeDraft.Photos("shop", List(8) { "r$it" }, listOf(photo(1)), listOf(earlier)).issue())
         assertEquals(DraftIssue.TooManyPhotos, ChangeDraft.Photos("shop", List(8) { "r$it" }, listOf(photo(1), photo(2)), listOf(earlier)).issue())
-        assertNull(ChangeDraft.Menu("shop", emptyList(), listOf("m"), listOf(photo(1), photo(2)), listOf(earlier), expectedInputRevision = 0).issue())
-        assertEquals(DraftIssue.TooManyPhotos, ChangeDraft.Menu("shop", emptyList(), listOf("m", "n"), listOf(photo(1), photo(2)), listOf(earlier), expectedInputRevision = 0).issue())
+        assertNull(ChangeDraft.Menu("shop", emptyList(), listOf("m", "n"), listOf(photo(1), photo(2)), listOf(earlier), expectedInputRevision = 0).issue())
+        assertEquals(DraftIssue.TooManyPhotos, ChangeDraft.Menu("shop", emptyList(), listOf("m", "n", "o"), listOf(photo(1), photo(2)), listOf(earlier), expectedInputRevision = 0).issue())
         assertNull(ChangeDraft.Selection("shop", ChangeSection.Tags, listOf("a")).issue())
     }
 
@@ -81,7 +81,7 @@ class ContributionRulesTest {
         assertTrue(shop.isSendable())
         assertFalse(shop.copy(cityId = "").isSendable())
         assertFalse(shop.copy(contacts = Contacts(phone = "abc")).isSendable())
-        assertFalse(shop.copy(menuPhotos = List(5) { PendingPhoto("m.jpg", "image/jpeg", byteArrayOf(1)) }).isSendable())
+        assertFalse(shop.copy(menuPhotos = List(ContributionLimits.MENU_PHOTOS + 1) { PendingPhoto("m.jpg", "image/jpeg", byteArrayOf(1)) }).isSendable())
         assertTrue(NewRoaster("Roast").isSendable())
         assertFalse(NewRoaster("Roast", cityId = "minsk").isSendable())
         assertFalse(NewRoaster("Roast", photos = List(6) { PendingPhoto("p.jpg", "image/jpeg", byteArrayOf(1)) }).isSendable())

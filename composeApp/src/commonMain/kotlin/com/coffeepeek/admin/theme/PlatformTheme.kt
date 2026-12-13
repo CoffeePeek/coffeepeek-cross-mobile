@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
  */
 expect fun applyPlatformNightMode(mode: ThemeMode)
 
+internal expect fun readCachedPlatformThemeMode(): ThemeMode?
+
 @Composable
 expect fun PlatformSystemBars(darkTheme: Boolean, lightStatusBarIcons: Boolean = darkTheme)
 

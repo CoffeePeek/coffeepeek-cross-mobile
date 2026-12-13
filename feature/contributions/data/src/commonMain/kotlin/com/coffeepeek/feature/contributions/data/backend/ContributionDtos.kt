@@ -89,17 +89,23 @@ internal data class PayloadDto(
     @SerialName("brewMethods") val brewMethods: List<String>? = null,
 )
 
+// The role-specific response omits shop entirely; a public "shop": null is authoritative.
+private val omittedShop = AddressDto()
+
 @Serializable
 internal data class ChangeRequestDto(
     @SerialName("id") val id: String,
-    @SerialName("shop") val shop: AddressDto? = null,
+    @SerialName("shop") val shop: AddressDto? = omittedShop,
+    @SerialName("submittedByUserId") val submittedByUserId: String? = null,
     @SerialName("section") val section: String,
     @SerialName("payload") val payload: PayloadDto = PayloadDto(),
     @SerialName("status") val status: String,
     @SerialName("rejectionReason") val rejectionReason: String? = null,
     @SerialName("createdAtUtc") val createdAtUtc: String,
     @SerialName("updatedAtUtc") val updatedAtUtc: String? = null,
-)
+) {
+    val omitsShop: Boolean get() = shop === omittedShop
+}
 
 @Serializable
 internal data class CreateChangeRequest(

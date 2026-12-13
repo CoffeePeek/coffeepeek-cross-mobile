@@ -95,6 +95,9 @@ class IosNotificationInboxSessionTest {
     }
 
     private class FakeInbox(initial: NotificationInboxState = signedIn()) : NotificationFeature {
+        override fun refreshNewsletterPreference() = Unit
+        override fun setNewsletterEnabled(enabled: Boolean, revision: String) = Unit
+
         override val state = MutableStateFlow(initial)
         var refreshes = 0
         var pages = 0

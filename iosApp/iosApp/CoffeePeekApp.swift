@@ -19,7 +19,7 @@ struct CoffeePeekApp: App {
         WindowGroup {
             ZStack {
                 NativeRootView(onReady: readiness.complete)
-                if !isReady { CoffeePeekLaunchView() }
+                CoffeePeekLaunchOverlay(isReady: isReady)
             }
                 // UIKit applies safe areas per screen, including full-bleed shop photos.
                 .ignoresSafeArea(.container)
@@ -45,6 +45,40 @@ struct CoffeePeekApp: App {
         }
     }
 
+}
+
+private struct CoffeePeekLaunchOverlay: View {
+    let isReady: Bool
+    @State private var visible = true
+    @State private var opacity: Double = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if visible {
+            CoffeePeekLaunchView()
+                .opacity(opacity)
+                .allowsHitTesting(!isReady)
+                .onAppear {
+                    if isReady {
+                        opacity = 0
+                        visible = false
+                    }
+                }
+                .onChange(of: isReady) { _, ready in
+                    guard ready else { return }
+                    if reduceMotion {
+                        opacity = 0
+                        visible = false
+                    } else {
+                        withAnimation(.easeOut(duration: 0.24)) { opacity = 0 }
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(260))
+                            visible = false
+                        }
+                    }
+                }
+        }
+    }
 }
 
 @MainActor

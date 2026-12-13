@@ -105,13 +105,7 @@ internal fun PublicProfileConnectionsSheet(
                 state.isLoadingConnections || state.isLoadingMoreConnections -> item {
                     Box(Modifier.fillMaxWidth().padding(28.dp), contentAlignment = Alignment.Center) { ProfileSectionLoader(48.dp) }
                 }
-                state.connectionsError != null -> item {
-                    Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(if (kind == PublicProfileConnectionKind.Followers) Res.string.profile_followers_failed else Res.string.profile_following_failed),
-                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(onClick = onRetry) { Text(stringResource(Res.string.profile_retry)) }
-                    }
-                }
+                state.connectionsError != null -> Unit
                 state.connections.isEmpty() -> item {
                     ProfileEmptyCard(
                         stringResource(if (kind == PublicProfileConnectionKind.Followers) Res.string.profile_followers_empty else Res.string.profile_following_empty),

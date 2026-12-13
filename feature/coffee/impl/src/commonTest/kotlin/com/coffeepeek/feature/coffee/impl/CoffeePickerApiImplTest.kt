@@ -13,6 +13,19 @@ import kotlin.test.*
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class CoffeePickerApiImplTest {
+    @Test fun packChoicesDeduplicateSellerVariantsAndIncludeOutOfStock() = runTest {
+        val offers = listOf(500, 250, null, 0, -1, 250, 100_001).map {
+            com.coffeepeek.feature.coffee.domain.model.CoffeeOffer(null, null, it,
+                availability = com.coffeepeek.feature.coffee.domain.model.CoffeeAvailability.OutOfStock)
+        }
+        val repository = TestCoffeeRepository().apply {
+            search = { Result.success(page().copy(items = listOf(coffee(offers = offers)))) }
+        }
+        val result = createCoffeePicker(repository).searchPage("", 1).getOrThrow()
+        assertFalse(repository.searches.single().filters.availableOnly)
+        assertEquals(listOf(250, 500), result.items.single().weightsGrams)
+    }
+
     @Test fun selectedRoasterScopesEmptyQueryAndPagination() = runTest {
         val repository = TestCoffeeRepository().apply { search = { Result.success(page("bean")) } }
         createCoffeePicker(repository).searchPage("", 2, "river-roasters").getOrThrow()

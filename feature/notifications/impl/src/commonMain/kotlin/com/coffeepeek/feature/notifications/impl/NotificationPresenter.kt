@@ -27,6 +27,7 @@ internal class NotificationPresenter(
     private var loggingOut = false
     private var loadJob: Job? = null
     private var settingsJob: Job? = null
+    private var newsletterJob: Job? = null
     private var readJob: Job? = null
     private var cityJob: Job? = null
     private val cityRefresh = MutableStateFlow(0L)
@@ -39,7 +40,7 @@ internal class NotificationPresenter(
 
     init {
         scope.launch {
-            account.observeUserId().distinctUntilChanged().collect(::accountChanged)
+            account.observeIdentity().distinctUntilChanged().collect { (user, _) -> accountChanged(user) }
         }
         scope.launch {
             var receivedRevision = platform.state.value.notificationRevision
@@ -57,6 +58,7 @@ internal class NotificationPresenter(
     private fun accountChanged(user: String?) {
         loadJob?.cancel()
         settingsJob?.cancel()
+        newsletterJob?.cancel()
         readJob?.cancel()
         cityJob?.cancel()
         pendingReadIds.value = emptySet()
@@ -189,6 +191,60 @@ internal class NotificationPresenter(
         }
     }
 
+    override fun refreshNewsletterPreference() = changeNewsletter(null, null)
+
+    override fun setNewsletterEnabled(enabled: Boolean, revision: String) = changeNewsletter(enabled, revision)
+
+    private fun changeNewsletter(enabled: Boolean?, revision: String?) {
+        val snapshot = state.value
+        val sessionGeneration = account.sessionGeneration
+        val allowed = { current(snapshot) && account.sessionGeneration == sessionGeneration }
+        if (snapshot.accountId == null || !allowed() || snapshot.newsletterBusy) return
+        if (enabled != null && (revision == null || snapshot.newsletterRevision != revision
+                || snapshot.newsletterSessionGeneration != sessionGeneration)) return
+        if (!mutable.compareAndSet(snapshot, snapshot.copy(newsletterBusy = true, newsletterError = null))) return
+        newsletterJob = scope.launch {
+            try {
+                if (!allowed()) return@launch
+                val result = if (enabled == null) repository.newsletterPreference(allowed)
+                    else repository.setNewsletterEnabled(enabled, checkNotNull(revision), allowed)
+                currentCoroutineContext().ensureActive()
+                storeNewsletter(result, sessionGeneration, allowed)
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                if (allowed()) reloadAfterNewsletterFailure(enabled != null, sessionGeneration, allowed)
+            } finally {
+                if (current(snapshot)) mutable.update { it.copy(newsletterBusy = false) }
+            }
+        }
+    }
+
+    private suspend fun reloadAfterNewsletterFailure(writeAttempt: Boolean, generation: Long, allowed: () -> Boolean) {
+        mutable.update { if (!allowed()) it else it.copy(newsletterStatus = null, newsletterRevision = null,
+            newsletterSessionGeneration = null,
+            newsletterError = if (writeAttempt) NotificationSettingsError.SaveFailed else NotificationSettingsError.LoadFailed) }
+        if (!writeAttempt || !allowed()) return
+        try {
+            val result = repository.newsletterPreference(allowed)
+            currentCoroutineContext().ensureActive()
+            storeNewsletter(result, generation, allowed)
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) {
+            mutable.update { if (allowed()) it.copy(newsletterError = NotificationSettingsError.LoadFailed) else it }
+        }
+    }
+
+    private fun storeNewsletter(preference: NewsletterPreference, generation: Long, allowed: () -> Boolean) {
+        val status = when (preference.status) {
+            NewsletterPreference.Status.PendingConfirmation -> NotificationNewsletterStatus.PendingConfirmation
+            NewsletterPreference.Status.PendingEmailVerification -> NotificationNewsletterStatus.PendingEmailVerification
+            NewsletterPreference.Status.Subscribed -> NotificationNewsletterStatus.Subscribed
+            NewsletterPreference.Status.Unsubscribed -> NotificationNewsletterStatus.Unsubscribed
+        }
+        mutable.update { if (!allowed()) it else it.copy(newsletterStatus = status, newsletterRevision = preference.revision,
+            newsletterSessionGeneration = generation) }
+    }
+
     override fun markRead(id: String) = read(id)
     override fun markAllRead() = read(null)
 
@@ -270,6 +326,7 @@ internal class NotificationPresenter(
         cityJob?.cancel()
         loadJob?.cancel()
         settingsJob?.cancel()
+        newsletterJob?.cancel()
         readJob?.cancel()
         pendingReadIds.value = emptySet()
         mutable.value = NotificationInboxState(generation = state.value.generation + 1)

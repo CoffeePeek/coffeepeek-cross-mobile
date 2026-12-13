@@ -458,6 +458,7 @@ private fun RootNavHost(
     @Composable
     operator fun invoke(
         vm: NavigatorViewModel = platformViewModel(),
+        onFirstScreenReady: () -> Unit = {},
     ) {
         val errorMessage = ErrorHandler.errorMessage.collectAsState().value
         val loading = LoadingHandler.isLoading.collectAsState().value
@@ -468,7 +469,7 @@ private fun RootNavHost(
             message = errorMessage ?: "",
             onDismiss = { ErrorHandler.clearError() }
         )
-        UsernameSelectionNavigation(state) { NavigationContent(vm, state, loading) }
+        UsernameSelectionNavigation(state) { NavigationContent(vm, state, loading, onFirstScreenReady) }
     }
 
     @Composable
@@ -476,20 +477,34 @@ private fun RootNavHost(
         vm: NavigatorViewModel,
         state: RootNavigationState,
         loading: Boolean,
+        onFirstScreenReady: () -> Unit,
     ) {
         val openedAppLink by hasOpenedAppLink.collectAsState()
         val isLoggedIn = state.session?.isLoggedIn
+        LaunchedEffect(isLoggedIn) {
+            if (isLoggedIn != null) onFirstScreenReady()
+        }
+        val showOnboarding = isLoggedIn == false && !openedAppLink && !state.onboardingDismissed
+        var pendingOnboardingDestination by remember { mutableStateOf<Screen?>(null) }
+        LaunchedEffect(showOnboarding, pendingOnboardingDestination) {
+            val destination = pendingOnboardingDestination ?: return@LaunchedEffect
+            if (!showOnboarding) {
+                yield()
+                pendingOnboardingDestination = null
+                navigate(destination)
+            }
+        }
         DeferredLogin(vm, isLoggedIn)
         Box(modifier = Modifier.fillMaxSize()) {
-            if (isLoggedIn != null) {
+            if (isLoggedIn != null && !showOnboarding) {
                 key(state.generation, isLoggedIn) {
                     RootNavigationHost(checkNotNull(state.session))
                 }
             }
             LoadingDialog(show = loading)
-            if (isLoggedIn == false && !openedAppLink && !state.onboardingDismissed) {
+            if (showOnboarding) {
                 GuestCheckInOnboardingHost { destination ->
-                    if (vm.dismissOnboarding()) destination?.let(::navigate)
+                    if (vm.dismissOnboarding()) pendingOnboardingDestination = destination
                 }
             }
         }

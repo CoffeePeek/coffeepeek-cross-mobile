@@ -63,7 +63,7 @@ internal fun ShopOverviewStats(
             }
             ShopPriceLevel.from(overview.priceRange)?.let { level ->
                 ShopOverviewInfoCard(stringResource(level.valueResource()),
-                    stringResource(Res.string.shop_price_title), CoffeePeekIcons.Coins,
+                    stringResource(Res.string.shop_price_title), CoffeePeekIcons.AverageCheck,
                     Modifier.weight(1.2f).fillMaxHeight(), onClick = onOpenPriceInfo)
             }
         }

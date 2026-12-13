@@ -25,7 +25,7 @@ class IosOwnershipScreen internal constructor(private val session: IosOwnershipS
     fun bindPhotoPresenter(presenter: () -> UIViewController?) { if (!closed) photoPresenter = presenter }
     internal fun photoHost() = if (closed) null else photoPresenter()
     fun current() = session.current().iosState().let { state ->
-        if (closed) state.copy(signedIn = false, claims = emptyList(), businesses = emptyList(), contact = "", evidence = "",
+        if (closed) state.copy(shelf = null, signedIn = false, claims = emptyList(), businesses = emptyList(), contact = "", evidence = "",
             evidencePhotos = emptyList(), claim = null, editorPhotos = emptyList(), fields = emptyList()) else state
     }
     fun languageTag() = language.current().languageTag
@@ -36,6 +36,9 @@ class IosOwnershipScreen internal constructor(private val session: IosOwnershipS
     }
     fun action(value: String, generation: Int) { if (!closed) session.action(value, generation) }
     fun claim(id: String, generation: Int) { if (!closed) session.claim(id, generation) }
+    fun shelf(shopId: String, action: String, value: String, generation: Int) {
+        if (!closed) session.shelf(shopId, action, value, generation)
+    }
     fun business(kind: String, id: String, generation: Int) { if (!closed) session.business(kind, id, generation) }
     fun claimsPage(page: Int, generation: Int) { if (!closed) session.claimsPage(page, generation) }
     fun roastersPage(page: Int, generation: Int) { if (!closed) session.roastersPage(page, generation) }

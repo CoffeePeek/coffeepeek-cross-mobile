@@ -6,6 +6,10 @@ import com.coffeepeek.core.designsystem.resources.LocalCoffeePeekLanguageTag
 
 internal expect fun applyPlatformAppLanguage(languageTag: String)
 
+internal expect fun readCachedPlatformLanguageTag(): String?
+
+internal expect fun persistPlatformLanguageTag(languageTag: String)
+
 @Composable
 internal expect fun PlatformAppLanguageContext(languageTag: String, content: @Composable () -> Unit)
 

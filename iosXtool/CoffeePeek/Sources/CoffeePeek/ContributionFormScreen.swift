@@ -23,7 +23,7 @@ private func contributionFormSample(_ kind: String, step: Int = 0, section: Stri
         submit: submit, step: step, canSubmit: true, title: "Sandbox Cafe", section: section, fields: fields, groups: groups,
         sections: ["Photos", "Contacts", "Description", "Tags", "Roasters", "Menu", "BrewMethods"],
         photos: [], menu: [ContributionMenuInput(slug: "flat-white", name: "Флэт уайт", availability: "Present", price: "8")],
-        photoLimit: 5, menuPhotoLimit: 4, open: "09:00", close: "21:00")
+        photoLimit: 5, menuPhotoLimit: 5, open: "09:00", close: "21:00")
     return ContributionFormContent(state: snapshot, strings: ContributionsStrings(languageTag: "ru"), preparingPhotos: false,
         onBack: {}, onSignIn: {}, onEdit: { _, _ in }, onToggle: { _, _ in }, onAction: { _ in },
         onSchedule: { _, _, _ in }, onMenu: { _, _, _ in }, onAddPhoto: { _ in }, onRemovePhoto: { _ in },

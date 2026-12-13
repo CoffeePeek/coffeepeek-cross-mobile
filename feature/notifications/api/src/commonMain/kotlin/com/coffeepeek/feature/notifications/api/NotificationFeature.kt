@@ -7,6 +7,8 @@ interface NotificationFeature {
     fun refresh()
     fun loadMore()
     fun setPushEnabled(enabled: Boolean)
+    fun refreshNewsletterPreference()
+    fun setNewsletterEnabled(enabled: Boolean, revision: String)
     fun markRead(id: String)
     fun markAllRead()
     /** Resolves current owned metadata; null means there is no supported destination. */

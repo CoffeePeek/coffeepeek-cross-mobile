@@ -5,6 +5,7 @@ import com.coffeepeek.feature.ownership.data.mapper.*
 import com.coffeepeek.feature.ownership.domain.model.*
 import com.coffeepeek.feature.ownership.domain.repository.BusinessOwnershipRepository
 import com.coffeepeek.core.network.requestResult
+import com.coffeepeek.feature.ownership.domain.repository.OwnerShelfRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ResponseException
 import kotlinx.coroutines.CancellationException
@@ -21,10 +22,17 @@ fun createBusinessPhotoUploader(client: HttpClient, uploadClient: HttpClient, ac
         }
     }
 
-fun createBusinessOwnershipRepository(client: HttpClient, uploader: BusinessPhotoUploader, account: OwnershipAccount): BusinessOwnershipRepository =
-    OwnershipRepository(OwnershipBackend(client), uploader, account)
+fun createBusinessOwnershipRepository(client: HttpClient, uploader: BusinessPhotoUploader, account: OwnershipAccount,
+    catalog: suspend (String, Int) -> Result<PackPage>): BusinessOwnershipRepository =
+    OwnershipRepository(OwnershipBackend(client), uploader, account, catalog)
 
-private class OwnershipRepository(private val backend: OwnershipBackend, private val uploader: BusinessPhotoUploader, private val account: OwnershipAccount) : BusinessOwnershipRepository {
+private class OwnershipRepository(private val backend: OwnershipBackend, private val uploader: BusinessPhotoUploader, private val account: OwnershipAccount,
+    catalog: suspend (String, Int) -> Result<PackPage>) : BusinessOwnershipRepository {
+    override val shelf = object : OwnerShelfRepository {
+        override suspend fun read(shopId: String) = scoped { backend.shelf(shopId).domain() }
+        override suspend fun replace(shopId: String, shelf: ShopShelf) = scoped { backend.replaceShelf(shopId, shelf).domain() }
+        override suspend fun search(query: String, page: Int) = scoped { catalog(query, page).getOrThrow() }
+    }
     override suspend fun claims(page: Int) = scoped { backend.claims(page).domain { it.domain() } }
     override suspend fun claim(id: String) = scoped {
         val claim = backend.claim(id).domain()

@@ -20,6 +20,27 @@ private fun appLocale(tag: String): Locale = Locale.Builder().setLanguage(tag).a
     if (appRegion.isNotEmpty()) setRegion(appRegion)
 }.build()
 
+private const val LANG_PREFS_NAME = "coffeepeek_language"
+private const val KEY_LANGUAGE_TAG = "language_tag"
+
+internal actual fun readCachedPlatformLanguageTag(): String? {
+    val context = (Locator.platformContext as? Context)
+        ?: runCatching { com.coffeepeek.admin.CoffeePeekApplication.context }.getOrNull()
+        ?: return null
+    return context.getSharedPreferences(LANG_PREFS_NAME, Context.MODE_PRIVATE)
+        .getString(KEY_LANGUAGE_TAG, null)
+}
+
+internal actual fun persistPlatformLanguageTag(languageTag: String) {
+    val context = (Locator.platformContext as? Context)
+        ?: runCatching { com.coffeepeek.admin.CoffeePeekApplication.context }.getOrNull()
+        ?: return
+    context.getSharedPreferences(LANG_PREFS_NAME, Context.MODE_PRIVATE)
+        .edit()
+        .putString(KEY_LANGUAGE_TAG, languageTag)
+        .apply()
+}
+
 @Suppress("DEPRECATION")
 internal actual fun applyPlatformAppLanguage(languageTag: String) {
     val locale = appLocale(languageTag)

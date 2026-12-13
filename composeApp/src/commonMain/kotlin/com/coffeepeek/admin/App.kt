@@ -10,6 +10,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.coffeepeek.feature.auth.api.UsernameSelectionGate
+import com.coffeepeek.feature.auth.api.UsernameSelectionPhase
+import kotlinx.coroutines.delay
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.Modifier
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
@@ -33,14 +39,34 @@ import org.koin.compose.koinInject
 @Composable
 fun App(onReady: () -> Unit = {}) {
     AppForegroundNotifications()
+    val themeReady by ThemeManager.ready.collectAsState()
+    val language by koinInject<AppLanguagePreference>().selection.collectAsState()
+    val usernameSetup by koinInject<UsernameSelectionGate>().state.collectAsState()
+    var navigatorMounted by remember { mutableStateOf(false) }
+    var readyDispatched by remember { mutableStateOf(false) }
+
+    LaunchedEffect(themeReady, language, usernameSetup.phase, navigatorMounted) {
+        val canShow = themeReady && language != null && (
+            usernameSetup.phase == UsernameSelectionPhase.Required ||
+                (usernameSetup.phase != UsernameSelectionPhase.Checking && navigatorMounted)
+            )
+        if (!readyDispatched && canShow) {
+            readyDispatched = true
+            onReady()
+        }
+    }
     LaunchedEffect(Unit) {
-        onReady()
+        delay(1200L)
+        if (!readyDispatched) {
+            readyDispatched = true
+            onReady()
+        }
     }
 
     AppContent {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).dismissKeyboardOnBackgroundGestures()) {
             OrientationObserver.StartObserver()
-            Navigator()
+            Navigator(onFirstScreenReady = { navigatorMounted = true })
             com.coffeepeek.admin.di.collections.CollectionsPickerHost()
             com.coffeepeek.admin.di.authorblocking.AuthorBlockingRootHost()
             koinInject<com.coffeepeek.admin.ui.screen.appupdate.AppUpdateRenderer>().Prompt()

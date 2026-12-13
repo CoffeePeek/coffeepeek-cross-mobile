@@ -82,18 +82,6 @@ internal fun PublicProfileBody(state: PublicProfileState, visibilityPending: Boo
 private fun PublicProfileUnavailable(state: PublicProfileState, visibilityPending: Boolean, onRetry: () -> Unit) {
     if (state.isLoading || visibilityPending) {
         ProfileLoadingSkeleton()
-        return
-    }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 68.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CoffeePeekIcon(CoffeePeekIcons.User, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(48.dp))
-        Text(stringResource(when (state.error) {
-            PublicProfileError.BlocksLoad -> Res.string.profile_blocks_load_failed
-            PublicProfileError.Unavailable -> Res.string.profile_unavailable
-            else -> Res.string.profile_load_failed
-        }), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        CoffeePeekFilledButton(onRetry) { Text(stringResource(Res.string.profile_retry_full)) }
     }
 }
 
@@ -163,7 +151,6 @@ private fun PublicProfileIdentity(state: PublicProfileState, profile: PublicProf
 @Composable
 private fun PublicProfileRefreshErrors(state: PublicProfileState, viewingOwn: Boolean, onAction: (PublicProfileAction) -> Unit,
     onFollow: () -> Unit) {
-    if (state.error != null) InlineProfileError(stringResource(Res.string.profile_update_failed)) { onAction(PublicProfileAction.Refresh) }
     if (!viewingOwn && state.followError != null)
         InlineProfileError(stringResource(Res.string.profile_follow_failed), onRetry = onFollow)
 }

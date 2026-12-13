@@ -18,7 +18,28 @@ private class Account : OwnershipAccount {
     override fun current() = value.value
     override fun observe() = value
 }
+private class TestShelf : com.coffeepeek.feature.ownership.domain.repository.OwnerShelfRepository {
+    val pack = ShopPack("kenya", "Kenya", 250, false)
+    var loaded = ShopShelf(8, listOf(pack))
+    var writes = 0
+    var failure: OwnershipProblem? = null
+    var lookup: suspend (String, Int) -> Result<PackPage> = { _, page ->
+        Result.success(PackPage(listOf(pack, pack.copy(weight = page * 500, available = true)), page < 2))
+    }
+    override suspend fun read(shopId: String) = Result.success(loaded)
+    override suspend fun replace(shopId: String, shelf: ShopShelf): Result<ShopShelf> {
+        assertEquals("business", shopId)
+        writes++
+        failure?.let { return Result.failure(OwnershipFailure(it)) }
+        assertEquals(loaded.revision, shelf.revision)
+        loaded = shelf.copy(revision = shelf.revision + 1)
+        return Result.success(loaded)
+    }
+    override suspend fun search(query: String, page: Int) = lookup(query, page)
+}
+
 private class Repository : BusinessOwnershipRepository {
+    override val shelf = TestShelf()
     var reads = 0
     var submissions = 0
     var saves = 0
@@ -58,6 +79,80 @@ class OwnershipViewModelTest {
         model.onAction(OwnershipAction.ProfileText(ProfileField.Name, "Unsaved draft"))
         runCurrent()
     }
+    private fun TestScope.tab(repository: Repository, account: Account = Account()): IosOwnershipSession {
+        val model = model(repository, account, businessTab = true)
+        runCurrent()
+        return IosOwnershipSession(model, account, true, false, {}, { null }, { _, _ -> }, { _, _ -> })
+    }
+    private fun TestScope.send(tab: IosOwnershipSession, command: String, value: String = "") {
+        tab.shelf("business", command, value, tab.current().generation)
+        runCurrent()
+    }
+
+    @Test fun sluglessOwnerCanAddOnlyCatalogPacksToggleRemoveAndClearFromNativeTab() = runTest(dispatcher) {
+        val repository = Repository()
+        val tab = tab(repository)
+        send(tab, "open")
+        send(tab, "query", "kenya")
+        send(tab, "search")
+        send(tab, "next")
+        assertEquals(listOf(500, 1000), tab.current().shelf?.results?.map { it.weight })
+        send(tab, "add", "kenya:750")
+        assertFalse(checkNotNull(tab.current().shelf).dirty)
+        send(tab, "add", "kenya:500")
+        send(tab, "add", "kenya:500")
+        send(tab, "toggle", "kenya:250")
+        send(tab, "save")
+        assertTrue(repository.shelf.loaded.items.all { it.available })
+        assertEquals(2, repository.shelf.loaded.items.size)
+        send(tab, "remove", "kenya:500")
+        send(tab, "remove", "kenya:250")
+        send(tab, "save")
+        assertTrue(repository.shelf.loaded.items.isEmpty())
+        assertEquals(0, repository.saves)
+    }
+
+    @Test fun staleRevisionProtectsDirtyShelfUntilExplicitReload() = runTest(dispatcher) {
+        val repository = Repository()
+        val tab = tab(repository)
+        send(tab, "open")
+        send(tab, "toggle", "kenya:250")
+        repository.shelf.failure = OwnershipProblem.Conflict
+        send(tab, "save")
+        send(tab, "save")
+        assertEquals(1, repository.shelf.writes)
+        assertEquals("Conflict", tab.current().shelf?.problem)
+        assertTrue(checkNotNull(tab.current().shelf).dirty)
+        send(tab, "reload")
+        assertFalse(checkNotNull(tab.current().shelf).dirty)
+        repository.shelf.failure = OwnershipProblem.NotFound
+        send(tab, "remove", "kenya:250")
+        send(tab, "save")
+        assertFalse(checkNotNull(tab.current().shelf).loaded)
+        assertTrue(checkNotNull(tab.current().shelf).items.isEmpty())
+    }
+
+    @Test fun oldSearchAndOldNativeGenerationCannotExposePacksAfterLogout() = runTest(dispatcher) {
+        val account = Account()
+        val repository = Repository()
+        val gate = CompletableDeferred<Result<PackPage>>()
+        repository.shelf.lookup = { _, _ -> withContext(NonCancellable) { gate.await() } }
+        val tab = tab(repository, account)
+        val generation = tab.current().generation
+        tab.shelf("foreign", "open", "", generation)
+        runCurrent()
+        assertNull(tab.current().shelf)
+        send(tab, "open")
+        send(tab, "search")
+        account.value.value = "someone-else"
+        assertNull(tab.current().shelf)
+        runCurrent()
+        gate.complete(Result.success(PackPage(listOf(repository.shelf.pack), false)))
+        tab.shelf("business", "open", "", generation)
+        runCurrent()
+        assertNull(tab.current().shelf)
+    }
+
     @Test fun guestsNeverReadClaimsOrOwnedBusinesses() = runTest(dispatcher) {
         val repository = Repository()
         val account = Account().apply { value.value = null }

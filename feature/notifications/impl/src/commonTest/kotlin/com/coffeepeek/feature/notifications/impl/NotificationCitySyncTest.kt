@@ -155,6 +155,10 @@ private class CitySyncPlatform : PushDevicePlatform {
 }
 
 private class CitySyncRepository(private val account: () -> String?) : NotificationRepository {
+    override suspend fun newsletterPreference(allowed: () -> Boolean) = NewsletterPreference(NewsletterPreference.Status.PendingConfirmation, "r1")
+    override suspend fun setNewsletterEnabled(enabled: Boolean, revision: String, allowed: () -> Boolean) =
+        NewsletterPreference(if (enabled) NewsletterPreference.Status.Subscribed else NewsletterPreference.Status.Unsubscribed, "r2")
+
     val calls = mutableListOf<Pair<String?, String?>>()
     var onCity: suspend (String?) -> Unit = {}
     var settingsWrites = 0
