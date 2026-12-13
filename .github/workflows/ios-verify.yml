@@ -224,6 +224,7 @@ jobs:
             --tests 'com.coffeepeek.admin.di.collections.UsernameSelectionPickerTest' \
             --tests 'com.coffeepeek.admin.ui.CollectionProfileReturnTest' \
             --tests 'com.coffeepeek.admin.ui.NativeRootNavigationModelTest' \
+            --tests 'com.coffeepeek.admin.di.notifications.NotificationNavigationTest' \
             --tests 'com.coffeepeek.admin.ui.NativeRootNavigationCommandTest' \
             --tests 'com.coffeepeek.admin.di.roaster.IosRoasterLifetimeTest' \
             --tests 'com.coffeepeek.admin.di.shopreport.IosShopReportTest' \
