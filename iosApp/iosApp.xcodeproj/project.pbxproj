@@ -61,6 +61,7 @@
 		6117AC9D0CCC6DE089184D86 /* ShelfNativeCameraGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD34660387C9C884DC8284CD /* ShelfNativeCameraGuide.swift */; };
 		640A998A43BDE08CC271D50A /* CommunityStoryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C71B939A6BFD206E398C3AA /* CommunityStoryModel.swift */; };
 		67BB2306FBA01497B6C2A5BF /* CoffeePeekCheckInCardData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BE9AE1A5E5433651646AFD9 /* CoffeePeekCheckInCardData.swift */; };
+		681FCC6BF512D0776762D943 /* CoffeePeekAverageCheckGlyph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6757A862C2A8FB61588FA625 /* CoffeePeekAverageCheckGlyph.swift */; };
 		6878214BAD9DFB393A3514C0 /* NativeRoaster.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9EFAA51590745D5526C255B5 /* NativeRoaster.strings */; };
 		6B2031D9196667F65FD358E5 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 37A6BA4C5AAF06904D9C889E /* InfoPlist.strings */; };
 		71C04E5D0000000000000001 /* ContentReportScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71C04E5D0000000000000003 /* ContentReportScreen.swift */; };
@@ -237,6 +238,7 @@
 		5E1FA2400000000000000007 /* ShelfNativeCameraScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfNativeCameraScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/ShelfNativeCameraScreen.swift; sourceTree = "<group>"; };
 		5E1FA2500000000000000002 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/NativeShelf.strings; sourceTree = "<group>"; };
 		63F9FA5248F9B32DFB6EE1B8 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		6757A862C2A8FB61588FA625 /* CoffeePeekAverageCheckGlyph.swift */ = {isa = PBXFileReference; explicitFileType = sourcecode.swift; lastKnownFileType = sourcecode.swift; name = CoffeePeekAverageCheckGlyph.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekAverageCheckGlyph.swift; sourceTree = "<group>"; };
 		699B07C40BD723F87323A277 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		6C64B0C6CBAC0C087713348C /* CommunityFeedNativePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityFeedNativePresentation.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityFeedNativePresentation.swift; sourceTree = "<group>"; };
 		6C71B939A6BFD206E398C3AA /* CommunityStoryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityStoryModel.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityStoryModel.swift; sourceTree = "<group>"; };
@@ -589,6 +591,7 @@
 				CDC3428A973FCB1449161E26 /* ShelfNativeFrameReveal.swift */,
 				7D1F7E688C705C468FA8A32B /* ShelfNativeCropEditor.swift */,
 				04B4F501438466ED125B83CC /* ShelfNativeScanRecovery.swift */,
+				6757A862C2A8FB61588FA625 /* CoffeePeekAverageCheckGlyph.swift */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -934,6 +937,7 @@
 				08668E5CABCD7F19307BD9E2 /* ShelfNativeFrameReveal.swift in Sources */,
 				4BEFD29097A52207865BFBAC /* ShelfNativeCropEditor.swift in Sources */,
 				B9A678CB368BB153C15F8A4E /* ShelfNativeScanRecovery.swift in Sources */,
+				681FCC6BF512D0776762D943 /* CoffeePeekAverageCheckGlyph.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
