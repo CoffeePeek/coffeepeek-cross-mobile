@@ -69,7 +69,7 @@ fun validateRoaster(name: String, cityId: String?, address: String, instagram: S
     if (!isValidWebsite(website)) add(RoasterIssue.Website)
 }
 
-enum class DraftIssue { DescriptionTooLong, InvalidContacts, TooManyPhotos, InvalidMenuRevision }
+enum class DraftIssue { DescriptionTooLong, InvalidContacts, TooManyPhotos, InvalidMenuRevision, InvalidShelf }
 
 /** The reason a request must not be sent, or null. The repository refuses such drafts before any request. */
 fun ChangeDraft.issue(): DraftIssue? = when (this) {
@@ -80,6 +80,11 @@ fun ChangeDraft.issue(): DraftIssue? = when (this) {
         expectedInputRevision == null || expectedInputRevision < 0 -> DraftIssue.InvalidMenuRevision
         retainedPhotoIds.size + newPhotos.size + uploaded.size > ContributionLimits.MENU_PHOTOS -> DraftIssue.TooManyPhotos
         else -> null
+    }
+    is ChangeDraft.CoffeeShelf -> DraftIssue.InvalidShelf.takeUnless {
+        patch.shelfVersion.matches(Regex("[a-f0-9]{64}")) && patch.items.size in 1..100 &&
+            patch.items.all { it.coffeeSlug.isNotBlank() && it.weightGrams in 1..100_000 } &&
+            patch.items.distinctBy { it.coffeeSlug to it.weightGrams }.size == patch.items.size
     }
     is ChangeDraft.Selection -> null
 }

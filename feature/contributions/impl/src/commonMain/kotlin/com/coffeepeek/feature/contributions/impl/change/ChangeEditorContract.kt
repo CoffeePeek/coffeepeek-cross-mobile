@@ -15,7 +15,7 @@ import com.coffeepeek.feature.contributions.domain.rules.ContributionLimits
 import com.coffeepeek.feature.contributions.domain.rules.issue
 import com.coffeepeek.feature.contributions.domain.rules.validateContacts
 
-internal enum class EditorLoadError { SignInRequired, NotFound, Failed }
+internal enum class EditorLoadError { Stale, SignInRequired, NotFound, Failed }
 
 internal sealed interface EditorSubmit {
     data object Idle : EditorSubmit
@@ -50,6 +50,7 @@ internal data class ChangeEditorState(
     val roasterIds: Set<String> = emptySet(),
     val equipmentIds: Set<String> = emptySet(),
     val brewMethodIds: Set<String> = emptySet(),
+    val shelf: ShelfEditor = ShelfEditor(),
     val menuRows: List<MenuRowState> = emptyList(),
     val menuInputRevision: Long? = null,
     val retainedMenuPhotos: List<ShopPhotoRef> = emptyList(),
@@ -76,6 +77,7 @@ internal data class ChangeEditorState(
         ChangeSection.Roasters -> ChangeDraft.Selection(slug, section, roasterIds.toList())
         ChangeSection.Equipment -> ChangeDraft.Selection(slug, section, equipmentIds.toList())
         ChangeSection.BrewMethods -> ChangeDraft.Selection(slug, section, brewMethodIds.toList())
+        ChangeSection.CoffeeShelf -> ChangeDraft.CoffeeShelf(slug, shelf.patch())
         ChangeSection.Menu -> ChangeDraft.Menu(
             slug, menuRows.map { MenuEntry(it.slug, it.availability, it.priceText.replace(',', '.').toDoubleOrNull()) },
             retainedMenuPhotos.map { it.id }, newMenuPhotos, uploadedMenuPhotos, menuInputRevision,
@@ -103,6 +105,7 @@ internal fun ChangeEditorState.edited(action: ChangeEditorAction): ChangeEditorS
         ChangeEditorAction.RemoveUploadedPhotos -> copy(uploadedPhotos = emptyList())
         else -> editedMenu(action)
     }
+    if (section == ChangeSection.CoffeeShelf) return next.copy(dirty = next.shelf.changes.isNotEmpty())
     return if (action is ChangeEditorAction.PriceFocusLost) next else next.copy(dirty = true)
 }
 
@@ -124,6 +127,7 @@ private fun ChangeEditorState.withRow(slug: String, transform: MenuRowState.() -
     copy(menuRows = menuRows.map { if (it.slug == slug) it.transform() else it })
 
 private fun ChangeEditorState.withToggled(id: String): ChangeEditorState = when (section) {
+    ChangeSection.CoffeeShelf -> copy(shelf = shelf.toggle(id))
     ChangeSection.Tags -> copy(tagIds = tagIds.toggle(id))
     ChangeSection.Roasters -> copy(roasterIds = roasterIds.toggle(id))
     ChangeSection.Equipment -> copy(equipmentIds = equipmentIds.toggle(id))
@@ -139,9 +143,9 @@ private fun MenuRowState.withPrice(text: String): MenuRowState =
 private fun MenuRowState.priceFocusReleased(): MenuRowState =
     if (priceText.isBlank() && availability == Availability.Present) copy(availability = Availability.Unknown) else this
 
-private fun Set<String>.toggle(id: String) = if (id in this) this - id else this + id
-
 internal sealed interface ChangeEditorAction {
+    data class FindPacks(val query: String) : ChangeEditorAction
+    data object MorePacks : ChangeEditorAction
     data class Description(val value: String) : ChangeEditorAction
     data class Phone(val value: String) : ChangeEditorAction
     data class Email(val value: String) : ChangeEditorAction
@@ -169,3 +173,5 @@ internal sealed interface ChangeEditorAction {
 }
 
 internal sealed interface ChangeEditorEvent
+
+private fun Set<String>.toggle(id: String) = if (id in this) this - id else this + id

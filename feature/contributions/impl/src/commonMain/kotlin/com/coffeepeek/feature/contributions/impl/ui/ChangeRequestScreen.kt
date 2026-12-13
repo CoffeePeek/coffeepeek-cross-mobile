@@ -220,6 +220,9 @@ private fun ColumnScope.PayloadContent(section: ChangeSection, payload: ChangePa
         ChangeSection.Roasters -> CountContent(Res.string.contributions_request_selected_roasters, payload.roasterIds)
         ChangeSection.Equipment -> CountContent(Res.string.contributions_request_selected_equipment, payload.equipmentIds)
         ChangeSection.BrewMethods -> CountContent(Res.string.contributions_request_selected_brew_methods, payload.brewMethodIds)
+        ChangeSection.CoffeeShelf -> payload.coffeeShelf?.items.orEmpty().forEach {
+            Text("${if (it.isAvailable) "+" else "−"} ${it.coffeeSlug} · ${it.weightGrams} г")
+        }
         ChangeSection.Menu -> MenuContent(payload.menu)
     }
 }

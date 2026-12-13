@@ -42,6 +42,56 @@ class ChangeEditorViewModelTest {
     private fun ChangeEditorViewModel.send(vararg actions: ChangeEditorAction, scope: TestScope) { actions.forEach { onAction(it); scope.runCurrent() } }
     private fun photo(n: Int) = PendingPhoto("p$n.jpg", "image/jpeg", byteArrayOf(n.toByte()))
 
+    @Test fun shelfSendsOnlyConfirmedDeltasWithTheObservedVersion() = runTest(dispatcher) {
+        val original = ShelfPack("kenya", 250, "Kenya", "Roast")
+        catalogs.currentShelf = ShelfSnapshot("a".repeat(64), listOf(original, original.copy(grams = 500)))
+        catalogs.results = { _, _ -> Result.success(PackPage(listOf(original.copy(grams = 1000)), false)) }
+        val vm = model(ChangeSection.CoffeeShelf)
+        assertFalse(vm.state.value.canSubmit)
+        vm.send(ChangeEditorAction.FindPacks("Kenya"), scope = this)
+        testScheduler.advanceTimeBy(301)
+        vm.send(ChangeEditorAction.Toggle("kenya:250"), ChangeEditorAction.Toggle("kenya:1000"),
+            ChangeEditorAction.Toggle("hidden:1000"), ChangeEditorAction.Submit, scope = this)
+        val sent = assertIs<ChangeDraft.CoffeeShelf>(repository.drafts.single())
+        assertEquals("a".repeat(64), sent.patch.shelfVersion)
+        assertEquals(listOf(ShelfDelta("kenya", 250, false), ShelfDelta("kenya", 1000, true)), sent.patch.items)
+        assertIs<EditorSubmit.Done>(vm.state.value.submit)
+    }
+
+    @Test fun searchSwitchCancelsPreviousQueryAndAccountResetClearsDraft() = runTest(dispatcher) {
+        val account = FakeAccount()
+        val queries = mutableListOf<String>()
+        catalogs.results = { query, page ->
+            queries += "$query:$page"
+            Result.success(PackPage(listOf(ShelfPack(query, page * 250, query, "Roast")), page == 1))
+        }
+        val vm = model(ChangeSection.CoffeeShelf, account = account)
+        vm.send(ChangeEditorAction.FindPacks("a"), ChangeEditorAction.FindPacks("abc"), scope = this)
+        testScheduler.advanceTimeBy(301)
+        vm.send(ChangeEditorAction.MorePacks, ChangeEditorAction.Toggle("abc:500"), scope = this)
+        assertEquals(listOf("abc:1", "abc:2"), queries)
+        assertTrue(vm.state.value.canSubmit)
+        account.key.value = "two"
+        runCurrent()
+        assertFalse(vm.state.value.canSubmit)
+        assertTrue(vm.state.value.shelf.rows.isEmpty())
+        assertTrue(repository.drafts.isEmpty())
+    }
+
+    @Test fun conflictRequiresExplicitReloadAndNeverSilentlyRebases() = runTest(dispatcher) {
+        catalogs.currentShelf = ShelfSnapshot("a".repeat(64), listOf(ShelfPack("aa", 250, "Kenya", "Roast")))
+        repository.changeSubmit = { Result.failure(ContributionFailure(FailureKind.Conflict)) }
+        val vm = model(ChangeSection.CoffeeShelf)
+        vm.send(ChangeEditorAction.Toggle("aa:250"), ChangeEditorAction.Submit, scope = this)
+        assertEquals(EditorLoadError.Stale, vm.state.value.loadError)
+        assertFalse(vm.state.value.canSubmit)
+        catalogs.currentShelf = ShelfSnapshot("b".repeat(64), emptyList())
+        vm.send(ChangeEditorAction.Reload, scope = this)
+        assertEquals("b".repeat(64), vm.state.value.shelf.original.version)
+        assertFalse(vm.state.value.canSubmit)
+        assertEquals(1, repository.drafts.size)
+    }
+
     @Test fun aGuestSeesNothingToEditAndNothingIsLoaded() = runTest(dispatcher) {
         val vm = model(ChangeSection.Description, account = FakeAccount(null))
         assertEquals(false, vm.state.value.signedIn); assertFalse(vm.state.value.isLoading)

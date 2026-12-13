@@ -229,4 +229,14 @@
     <string name="contributions_map_choose_compact">Выбраць</string>
     <string name="contributions_map_choose">Выбраць гэту кропку</string>
     <string name="contributions_map_pin">Метка размяшчэння кавярні</string>
+    <string name="contributions_section_coffeeshelf">Зерне на паліцы</string>
+    <string name="contributions_hint_coffeeshelf">Адзначце пачкі ў наяўнасці. Зніміце адзнаку, калі пачка скончылася. Змены праверыць мадэратар.</string>
+    <string name="contributions_summary_coffeeshelf">Змен на паліцы: %1$d</string>
+    <string name="contributions_shop_shelfquery_label">Знайсці каву або абсмажвальніка</string>
+    <string name="contributions_shop_shelfpacks">У наяўнасці</string>
+    <string name="contributions_shelf_stale">Паліца змянілася. Абнавіце спіс і адзначце пачкі нанова.</string>
+    <string name="contributions_shelf_more">Паказаць яшчэ</string>
+    <string name="contributions_shelf_empty">Пачкі не знойдзены</string>
+    <string name="contributions_shelf_searching">Шукаем каву…</string>
+    <string name="contributions_shelf_limit">Да 100 змен у адной заяўцы</string>
 </resources>

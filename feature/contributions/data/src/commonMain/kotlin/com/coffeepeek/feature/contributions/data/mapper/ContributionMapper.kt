@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.contributions.data.mapper
 
+import com.coffeepeek.feature.contributions.domain.model.ShelfDelta
+import com.coffeepeek.feature.contributions.domain.model.ShelfPatch
 import com.coffeepeek.feature.contributions.data.backend.ChangeRequestDto
 import com.coffeepeek.feature.contributions.data.backend.ContactsDto
 import com.coffeepeek.feature.contributions.data.backend.GalleryDto
@@ -56,6 +58,7 @@ internal fun ChangeRequestDto.toDomain() = ChangeRequest(
 )
 
 internal fun PayloadDto.toDomain() = ChangePayload(
+    coffeeShelf = coffeeShelf?.let { shelf -> ShelfPatch(shelf.shelfVersion, shelf.items.map { ShelfDelta(it.coffeeSlug, it.weightGrams, it.isAvailable) }) },
     description = description,
     contacts = contacts?.let { Contacts(it.phoneNumber, it.email, it.siteLink, it.instagramLink) },
     photos = photos?.let { ChangePhotos(it.retainedPhotoIds, it.newPhotos.map(UploadedPhotoDto::toDomain)) },

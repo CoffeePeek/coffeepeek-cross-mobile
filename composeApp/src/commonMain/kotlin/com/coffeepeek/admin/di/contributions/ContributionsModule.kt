@@ -19,6 +19,6 @@ internal fun contributionsModule() = module {
         }, utcOffsetMinutes = ::contributionUtcOffsetMinutes)
     }
     single<ContributionCatalogs> {
-        SourceContributionCatalogs(createContributionCatalogSource(get<ApiClients>().client, roasterOptions(get())))
+        SourceContributionCatalogs(createContributionCatalogSource(get<ApiClients>().client, roasterOptions(get())), get(), get())
     }
 }

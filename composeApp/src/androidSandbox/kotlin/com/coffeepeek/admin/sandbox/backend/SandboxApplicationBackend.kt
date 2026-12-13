@@ -38,12 +38,12 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         const val RESEND_WINDOW_SECONDS = 60L
     }
     private val shopNames = mapOf("sandbox-cafe" to "Sandbox Cafe", "sandbox-lab" to "Sandbox Lab")
-    private val contributionStore = SandboxContributionsBackend(today, shopNames.keys)
     private val contentReports = SandboxContentReportsBackend()
     val submittedReports get() = contentReports.records
     private val ownershipStore = SandboxOwnershipBackend(today)
     private val ownerCoffeeShelf = SandboxOwnerCoffeeShelf(shelfAccount, ::isSandboxOwner,
         ownershipStore::shopRevision, ownershipStore::bumpShopRevision, ::shelfCoffeeName)
+    private val contributionStore = SandboxContributionsBackend(today, shopNames.keys, ownerCoffeeShelf::validateProposal)
     private val notificationStore = SandboxNotificationsBackend(today)
     private val discoveryStore = SandboxDiscoveryBackend({ populated }, { favorites }, ::photo, ::address, ::catalog)
     private val editorialStore = SandboxEditorialCollectionsBackend(today, { populated }, ::photo, ::address)

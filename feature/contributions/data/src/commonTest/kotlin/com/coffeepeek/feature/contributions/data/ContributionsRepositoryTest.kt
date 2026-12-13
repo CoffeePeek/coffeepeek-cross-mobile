@@ -46,6 +46,24 @@ class ContributionsRepositoryTest {
     private fun photo(name: String) = PendingPhoto(name, "image/jpeg", byteArrayOf(1, 2, 3))
     private fun failure(result: Result<*>) = result.exceptionOrNull() as ContributionFailure
 
+    @Test fun branchPackIsProposedOnlyToModerationAndStaleDraftIsNeverRetried() = runBlocking {
+        val version = "b".repeat(64)
+        val draft = ChangeDraft.CoffeeShelf("cafe", ShelfPatch(version, listOf(ShelfDelta("kenya", 250, true))))
+        reply = { HttpStatusCode.Created to """{"isSuccess":true,"data":{"id":"r","shop":{"slug":"cafe"},
+            "section":"CoffeeShelf","status":"Pending","createdAtUtc":"2026-10-21T07:00:00Z","payload":{}}}""" }
+        val client = repository()
+        assertEquals(ModerationStatus.Pending, client.submitChange(draft).getOrThrow().status)
+        val request = api.single()
+        assertEquals(HttpMethod.Post, request.method)
+        assertEquals("/api/ShopChangeRequests", request.url.encodedPath)
+        assertEquals(Json.parseToJsonElement("""{"shop":"cafe","section":"CoffeeShelf","payload":{"coffeeShelf":{
+            "shelfVersion":"$version","items":[{"coffeeSlug":"kenya","weightGrams":250,"isAvailable":true}]}}}"""), body(request))
+        reply = { HttpStatusCode.Conflict to "{}" }
+        assertEquals(FailureKind.Conflict, failure(client.submitChange(draft)).kind)
+        assertTrue(client.editChange("r", draft).isFailure)
+        assertEquals(2, api.size)
+    }
+
     // ---- lists ----
 
     @Test fun shopListUsesTheModerationEndpointAndMapsPublishedAndWaitingShops() = runBlocking {
