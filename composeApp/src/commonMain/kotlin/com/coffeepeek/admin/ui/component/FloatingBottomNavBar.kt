@@ -221,47 +221,10 @@ private data class IconVerticalMetrics(val opticalScale: Float, val verticalCent
 
 /** Normalize short wide icons (e.g. person.2) so every nav icon shares the same visual height and baseline. */
 private fun measureIconVerticalMetrics(icon: ImageVector): IconVerticalMetrics {
-    var minY = Float.POSITIVE_INFINITY
-    var maxY = Float.NEGATIVE_INFINITY
-    fun include(y: Float, pad: Float) {
-        if (y - pad < minY) minY = y - pad
-        if (y + pad > maxY) maxY = y + pad
-    }
-    fun walk(group: VectorGroup) {
-        for (node in group) {
-            when (node) {
-                is VectorGroup -> walk(node)
-                is VectorPath -> {
-                    val pad = if (node.stroke != null) node.strokeLineWidth / 2f else 0f
-                    var curY = 0f
-                    var startY = 0f
-                    for (cmd in node.pathData) {
-                        when (cmd) {
-                            is PathNode.MoveTo -> { curY = cmd.y; startY = curY; include(curY, pad) }
-                            is PathNode.RelativeMoveTo -> { curY += cmd.dy; startY = curY; include(curY, pad) }
-                            is PathNode.LineTo -> { curY = cmd.y; include(curY, pad) }
-                            is PathNode.RelativeLineTo -> { curY += cmd.dy; include(curY, pad) }
-                            is PathNode.VerticalTo -> { curY = cmd.y; include(curY, pad) }
-                            is PathNode.RelativeVerticalTo -> { curY += cmd.dy; include(curY, pad) }
-                            is PathNode.CurveTo -> { include(cmd.y1, pad); include(cmd.y2, pad); curY = cmd.y3; include(curY, pad) }
-                            is PathNode.RelativeCurveTo -> { include(curY + cmd.dy1, pad); include(curY + cmd.dy2, pad); curY += cmd.dy3; include(curY, pad) }
-                            is PathNode.ReflectiveCurveTo -> { include(cmd.y1, pad); curY = cmd.y2; include(curY, pad) }
-                            is PathNode.RelativeReflectiveCurveTo -> { include(curY + cmd.dy1, pad); curY += cmd.dy2; include(curY, pad) }
-                            is PathNode.QuadTo -> { include(cmd.y1, pad); curY = cmd.y2; include(curY, pad) }
-                            is PathNode.RelativeQuadTo -> { include(curY + cmd.dy1, pad); curY += cmd.dy2; include(curY, pad) }
-                            is PathNode.ReflectiveQuadTo -> { curY = cmd.y; include(curY, pad) }
-                            is PathNode.RelativeReflectiveQuadTo -> { curY += cmd.dy; include(curY, pad) }
-                            is PathNode.ArcTo -> { curY = cmd.arcStartY; include(curY, pad) }
-                            is PathNode.RelativeArcTo -> { curY += cmd.arcStartDy; include(curY, pad) }
-                            PathNode.Close -> { curY = startY }
-                            else -> Unit
-                        }
-                    }
-                }
-            }
-        }
-    }
-    walk(icon.root)
+    val bounds = NavIconVerticalBounds()
+    bounds.visit(icon.root)
+    val minY = bounds.minY
+    val maxY = bounds.maxY
     if (!minY.isFinite() || !maxY.isFinite() || maxY <= minY || icon.viewportHeight <= 0f) {
         return IconVerticalMetrics(opticalScale = 1f, verticalCenterOffset = 0f)
     }
@@ -271,6 +234,81 @@ private fun measureIconVerticalMetrics(icon: ImageVector): IconVerticalMetrics {
     val inkCenterY = (minY + maxY) / 2f
     val verticalCenterOffset = (icon.viewportHeight / 2f - inkCenterY) / icon.viewportHeight
     return IconVerticalMetrics(opticalScale = opticalScale, verticalCenterOffset = verticalCenterOffset)
+}
+
+private class NavIconVerticalBounds {
+    var minY = Float.POSITIVE_INFINITY
+        private set
+    var maxY = Float.NEGATIVE_INFINITY
+        private set
+
+    private fun include(y: Float, pad: Float) {
+        if (y - pad < minY) minY = y - pad
+        if (y + pad > maxY) maxY = y + pad
+    }
+
+    fun visit(group: VectorGroup) {
+        for (node in group) {
+            when (node) {
+                is VectorGroup -> visit(node)
+                is VectorPath -> visit(node)
+            }
+        }
+    }
+
+    private fun visit(path: VectorPath) {
+        val pad = if (path.stroke != null) path.strokeLineWidth / 2f else 0f
+        var currentY = 0f
+        var startY = 0f
+        for (command in path.pathData) {
+            if (command == PathNode.Close) {
+                currentY = startY
+                continue
+            }
+            includeControlPoints(command, currentY, pad)
+            currentY = command.endY(currentY) ?: continue
+            if (command is PathNode.MoveTo || command is PathNode.RelativeMoveTo) startY = currentY
+            include(currentY, pad)
+        }
+    }
+
+    private fun includeControlPoints(command: PathNode, originY: Float, pad: Float) {
+        when (command) {
+            is PathNode.CurveTo -> {
+                include(command.y1, pad)
+                include(command.y2, pad)
+            }
+            is PathNode.RelativeCurveTo -> {
+                include(originY + command.dy1, pad)
+                include(originY + command.dy2, pad)
+            }
+            is PathNode.ReflectiveCurveTo -> include(command.y1, pad)
+            is PathNode.RelativeReflectiveCurveTo -> include(originY + command.dy1, pad)
+            is PathNode.QuadTo -> include(command.y1, pad)
+            is PathNode.RelativeQuadTo -> include(originY + command.dy1, pad)
+            else -> Unit
+        }
+    }
+
+    private fun PathNode.endY(originY: Float): Float? = when (this) {
+        is PathNode.MoveTo -> y
+        is PathNode.RelativeMoveTo -> originY + dy
+        is PathNode.LineTo -> y
+        is PathNode.RelativeLineTo -> originY + dy
+        is PathNode.VerticalTo -> y
+        is PathNode.RelativeVerticalTo -> originY + dy
+        is PathNode.CurveTo -> y3
+        is PathNode.RelativeCurveTo -> originY + dy3
+        is PathNode.ReflectiveCurveTo -> y2
+        is PathNode.RelativeReflectiveCurveTo -> originY + dy2
+        is PathNode.QuadTo -> y2
+        is PathNode.RelativeQuadTo -> originY + dy2
+        is PathNode.ReflectiveQuadTo -> y
+        is PathNode.RelativeReflectiveQuadTo -> originY + dy
+        is PathNode.ArcTo -> arcStartY
+        is PathNode.RelativeArcTo -> originY + arcStartDy
+        else -> null
+    }
 }
 
 @Composable
