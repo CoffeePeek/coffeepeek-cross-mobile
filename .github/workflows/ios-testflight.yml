@@ -387,9 +387,15 @@ jobs:
               'manageAppVersionAndBuildNumber': False,
               'uploadSymbols': True,
           }
+          if os.environ.get('GITHUB_REF') == 'refs/heads/codex/ios-native':
+              options['testFlightInternalTestingOnly'] = True
           with open(Path(os.environ['RUNNER_TEMP']) / 'ExportOptions.plist', 'wb') as file:
               plistlib.dump(options, file)
           PY
+          if [[ "$GITHUB_REF" == "refs/heads/codex/ios-native" ]]; then
+            xcodebuild -help >"$RUNNER_TEMP/xcodebuild-help.log" 2>&1 || true
+            grep -q 'testFlightInternalTestingOnly' "$RUNNER_TEMP/xcodebuild-help.log"
+          fi
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/CoffeePeek.xcarchive" \
             -exportPath "$RUNNER_TEMP/TestFlight" \
