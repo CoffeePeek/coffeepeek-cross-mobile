@@ -136,6 +136,13 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
     }
     fun setInteracting(generation: Long, active: Boolean) { if (generation == epoch) interacting.value = active }
     fun createCheckIn() { if (output.value.ready) modals.createCheckIn() }
+    internal fun openOnboardingDestination(destination: Navigator.Screen) {
+        val generation = epoch
+        scope.launch { guardedTransition(generation) { model ->
+            if (owner?.session?.isLoggedIn == false && currentLinkOwner(generation) && Navigator.nativePendingLink.value == null)
+                model.planLink(destination) else model.actual
+        } }
+    }
     fun resetLogin() { scope.launch { transition { it.planLink(Navigator.Screen.Auth) } } }
     fun currentModals() = modals.current()
     fun observeModals(receive: (IosRootModalState) -> Unit) = modals.observe(receive)

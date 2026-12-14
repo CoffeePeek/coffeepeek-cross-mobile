@@ -56,7 +56,9 @@ internal class FakeAuthRepository : AuthRepository {
         gate?.await()
         return google
     }
-    override suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean): Result<Unit> {
+    val newsletterChoices = mutableListOf<Boolean>()
+    override suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean, newsletterConsent: Boolean): Result<Unit> {
+        newsletterChoices += newsletterConsent
         registrations += listOf(userName, email, password)
         onRegister()
         gate?.await()

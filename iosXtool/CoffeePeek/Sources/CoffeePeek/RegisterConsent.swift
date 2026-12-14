@@ -4,6 +4,7 @@ struct RegisterConsent: View {
     let strings: NativeAuthStrings
     @Binding var termsAccepted: Bool
     @Binding var analyticsAccepted: Bool
+    @Binding var newsletterConsent: Bool
     let termsError: String?
     let openTerms: () -> Void
     let openPrivacy: () -> Void
@@ -34,6 +35,14 @@ struct RegisterConsent: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
+            }
+            HStack(alignment: .top, spacing: 12) {
+                consentToggle(strings.text("auth_newsletter_title"), selected: $newsletterConsent)
+                    .frame(width: 24)
+                Text(strings.text("auth_newsletter_title"))
+                    .font(CoffeePeekNativeStyle.font(15))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
         }
     }
@@ -84,12 +93,12 @@ struct RegisterConsent: View {
 
 #Preview("Consent Light") {
     RegisterConsent(strings: NativeAuthStrings(languageTag: "ru"), termsAccepted: .constant(false),
-                    analyticsAccepted: .constant(true), termsError: nil, openTerms: {}, openPrivacy: {})
+                    analyticsAccepted: .constant(true), newsletterConsent: .constant(false), termsError: nil, openTerms: {}, openPrivacy: {})
         .padding(24).background(CoffeePeekNativeStyle.background).preferredColorScheme(.light)
 }
 
 #Preview("Consent Dark") {
     RegisterConsent(strings: NativeAuthStrings(languageTag: "be"), termsAccepted: .constant(true),
-                    analyticsAccepted: .constant(false), termsError: nil, openTerms: {}, openPrivacy: {})
+                    analyticsAccepted: .constant(false), newsletterConsent: .constant(true), termsError: nil, openTerms: {}, openPrivacy: {})
         .padding(24).background(CoffeePeekNativeStyle.background).preferredColorScheme(.dark)
 }
