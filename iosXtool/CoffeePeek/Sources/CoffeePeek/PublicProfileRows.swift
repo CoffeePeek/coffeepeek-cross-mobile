@@ -15,7 +15,7 @@ struct PublicProfileRows: View {
                         .font(CoffeePeekNativeStyle.font(22, weight: "SemiBold", relativeTo: .title2))
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    CoffeePeekNativeChevronButton(label: model.strings["profile_section_all_check_ins"]) {
+                    CoffeePeekNativeSeeAllButton(title: model.strings["profile_section_all_check_ins"]) {
                         model.profile?.openCheckIns()
                     }
                 }

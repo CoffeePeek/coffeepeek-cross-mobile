@@ -555,19 +555,11 @@ struct DiscoveryNativeScreen: View {
                                                        relativeTo: state.picker ? .subheadline : .title2))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            if let action { showAllButton(action) }
+            if let action {
+                CoffeePeekNativeSeeAllButton(title: text("all"), accessibilityTitle: title) { actions.call(action) }
+                    .accessibilityHint(text("show-all"))
+            }
         }.padding(.horizontal, 16)
-    }
-
-    private func showAllButton(_ action: String) -> some View {
-        Button { actions.call(action) } label: {
-            Text(text("show-all")).font(CoffeePeekNativeStyle.font(13, weight: "SemiBold"))
-                .foregroundStyle(CoffeePeekNativeStyle.foreground)
-                .padding(.horizontal, 12).padding(.vertical, 7)
-                .background(CoffeePeekNativeStyle.surface, in: Capsule())
-                .overlay { Capsule().strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) }
-                .frame(minHeight: 44).contentShape(Rectangle())
-        }.buttonStyle(.plain)
     }
 
     func feedback(_ message: String, action: String, label: String) -> some View {
@@ -773,7 +765,7 @@ func discoveryPreviewState(picker: Bool = false, expanded: Bool = false, canCont
         heatmapVisible: false, heatmapLoading: false, heatmapFailed: false, viewportFailed: false, truncated: false,
         chips: discoveryPreviewChips(selected: picker ? (pickerNearby ? "nearby" : "") : "open-only"), activeFilterCount: 1,
         labels: ["title": "Выбор кофейни", "step-label": "Шаг 1 из 3", "search": "Поиск кофеен и обжарщиков…", "shops": "Кофейни",
-            "roasters": "Обжарщики", "show-all": "Показать все", "open": "ОТКРЫТО", "new": "Новая",
+            "roasters": "Обжарщики", "all": "Все", "show-all": "Показать все", "open": "ОТКРЫТО", "new": "Новая",
             "nearby": "Рядом со мной", "map": "На карте", "list": "Списком", "filters": "Фильтры",
             "continue": "Продолжить чекин"].merging(discoveryEmptyPreviewLabels) { _, next in next },
         pickerResultQuery: nil, pickerResultNearby: picker && pickerNearby, allResultsEmpty: allResultsEmpty, editorial: nil, editorialExpanded: false)
@@ -933,12 +925,10 @@ struct EditorialCollectionsFeed: View {
                     Text(state.labels["editorial-title"] ?? "")
                         .font(CoffeePeekNativeStyle.font(20, weight: "Bold", relativeTo: .title3))
                     Spacer(minLength: 0)
-                    Button { actions.call("editorial-all") } label: {
-                        HStack(spacing: 4) {
-                            Text(state.labels["all"] ?? "")
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                        }
-                    }.foregroundStyle(CoffeePeekNativeStyle.accent).frame(minHeight: 44)
+                    CoffeePeekNativeSeeAllButton(title: state.labels["all"] ?? "",
+                        accessibilityTitle: state.labels["editorial-title"]) {
+                        actions.call("editorial-all")
+                    }
                 }.padding(.horizontal, 16)
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: 12) {

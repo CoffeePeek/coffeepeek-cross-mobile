@@ -343,7 +343,7 @@ private func shopDetailCheckInsHeader(title: String, label: String, showAll: Boo
             .accessibilityAddTraits(.isHeader)
         Spacer()
         if showAll {
-            CoffeePeekNativeChevronButton(label: label, action: onOpen)
+            CoffeePeekNativeSeeAllButton(title: label, action: onOpen)
         }
     }.foregroundStyle(CoffeePeekNativeStyle.foreground)
 }
