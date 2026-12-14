@@ -13,6 +13,7 @@ dependencies {
     api(project(module.feature.loyalty.domain))
     api(project(module.feature.loyalty.api))
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.compose.runtime)
 }
 
 kotlin {

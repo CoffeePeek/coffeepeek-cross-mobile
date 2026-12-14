@@ -94,3 +94,10 @@
 "profile_close" = "Закрыть";
 
 "profile_open_user" = "Открыть профиль";
+"loyalty_wallet" = "Карты лояльности";
+"loyalty_earn" = "QR для начисления";
+"loyalty_redeem" = "Получить награду";
+"loyalty_more" = "Показать ещё";
+"loyalty_retry" = "Не удалось загрузить. Повторить";
+"loyalty_empty" = "У вас пока нет карт лояльности.";
+"loyalty_qr" = "QR-код лояльности";

@@ -10,6 +10,7 @@ class IosLoyaltyWallet internal constructor(
     private val customer: LoyaltyCustomerTransport,
     private val isCurrent: () -> Boolean,
 ) {
+    fun isActive(): Boolean = isCurrent()
     suspend fun load(cursor: String?): IosLoyaltyWalletSnapshot? {
         if (!isCurrent()) return null
         val wallet = customer.wallet(cursor).getOrNull() ?: return null

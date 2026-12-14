@@ -94,3 +94,10 @@
 "profile_close" = "Закрыць";
 
 "profile_open_user" = "Адкрыць профіль";
+"loyalty_wallet" = "Карты лаяльнасці";
+"loyalty_earn" = "QR для налічэння";
+"loyalty_redeem" = "Атрымаць узнагароду";
+"loyalty_more" = "Паказаць яшчэ";
+"loyalty_retry" = "Не ўдалося загрузіць. Паўтарыць";
+"loyalty_empty" = "У вас пакуль няма карт лаяльнасці.";
+"loyalty_qr" = "QR-код лаяльнасці";
