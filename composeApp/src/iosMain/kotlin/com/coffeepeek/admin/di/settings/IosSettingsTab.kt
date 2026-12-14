@@ -105,7 +105,8 @@ data class IosSettingsTabState(
     val newsletter: IosNewsletterSettingsState,
 )
 
-enum class IosNewsletterStatus { PendingConfirmation, PendingEmailVerification, Subscribed, Unsubscribed }
+// Use single-word names for predictable Swift imports through the Objective-C framework.
+enum class IosNewsletterStatus { Consent, Verification, Subscribed, Unsubscribed }
 
 data class IosNewsletterSettingsState(
     val available: Boolean,
@@ -120,8 +121,8 @@ internal fun NotificationInboxState.newsletterToIos() = IosNewsletterSettingsSta
     available = accountId != null,
     generation = generation.toString(),
     status = if (accountId == null) null else when (newsletterStatus) {
-        NotificationNewsletterStatus.PendingConfirmation -> IosNewsletterStatus.PendingConfirmation
-        NotificationNewsletterStatus.PendingEmailVerification -> IosNewsletterStatus.PendingEmailVerification
+        NotificationNewsletterStatus.PendingConfirmation -> IosNewsletterStatus.Consent
+        NotificationNewsletterStatus.PendingEmailVerification -> IosNewsletterStatus.Verification
         NotificationNewsletterStatus.Subscribed -> IosNewsletterStatus.Subscribed
         NotificationNewsletterStatus.Unsubscribed -> IosNewsletterStatus.Unsubscribed
         null -> null

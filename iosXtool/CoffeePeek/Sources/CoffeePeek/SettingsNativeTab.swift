@@ -216,8 +216,8 @@ private extension IosNewsletterSettingsState {
     var statusKey: String {
         switch status {
         case .subscribed: "settings_newsletter_active"
-        case .pendingEmailVerification: "settings_newsletter_verify"
-        case .pendingConfirmation, .unsubscribed: "settings_newsletter_inactive"
+        case .verification: "settings_newsletter_verify"
+        case .consent, .unsubscribed: "settings_newsletter_inactive"
         default: failureKey == nil ? "notifications_loading" : "settings_newsletter_unavailable"
         }
     }
@@ -262,11 +262,11 @@ private struct SettingsNewsletterSheet: View {
             ProgressView().accessibilityLabel(strings.text("notifications_loading"))
         } else if let status = state.status, let revision = state.revision {
             switch status {
-            case .pendingConfirmation, .unsubscribed:
+            case .consent, .unsubscribed:
                 subscribeButton(revision: revision)
                 Text(strings.text("settings_newsletter_confirmation_help")).font(.footnote).foregroundStyle(.secondary)
-                if status == .pendingConfirmation { declineLink(revision: revision) }
-            case .pendingEmailVerification:
+                if status == .consent { declineLink(revision: revision) }
+            case .verification:
                 Text(strings.text("settings_newsletter_verification_help")).foregroundStyle(.secondary)
                 Button(strings.text("notifications_retry_settings"), action: retry)
                 declineLink(revision: revision)

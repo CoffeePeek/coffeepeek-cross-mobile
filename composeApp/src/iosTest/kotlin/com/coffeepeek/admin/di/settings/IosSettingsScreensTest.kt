@@ -101,7 +101,7 @@ class IosSettingsScreensTest {
         val current = state.newsletterToIos()
         assertTrue(current.available)
         assertEquals("9", current.generation)
-        assertEquals(IosNewsletterStatus.PendingEmailVerification, current.status)
+        assertEquals(IosNewsletterStatus.Verification, current.status)
         assertEquals("exact-revision", current.revision)
 
         val guest = state.copy(accountId = null, generation = 10).newsletterToIos()
