@@ -32,6 +32,7 @@ class NativeRegisterSession(repository: AuthRepository, analytics: AuthAnalytics
     fun termsChanged(value: Boolean) = model.onAction(RegisterAction.TermsChanged(value))
     fun analyticsChanged(value: Boolean) = model.onAction(RegisterAction.AnalyticsChanged(value))
     fun submit() = model.onAction(RegisterAction.Submit)
+    fun submitWithNewsletter() = model.onAction(RegisterAction.SubmitWithNewsletter)
     fun newsletterChanged(value: Boolean) = model.onAction(RegisterAction.NewsletterChanged(value))
     fun signInWithApple() = model.onAction(RegisterAction.AppleSignIn)
     fun googleToken(value: String) = model.onAction(RegisterAction.GoogleToken(value))

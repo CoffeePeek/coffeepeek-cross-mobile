@@ -35,6 +35,7 @@ import com.coffeepeek.feature.auth.impl.resources.auth_privacy_link
 import com.coffeepeek.feature.auth.impl.resources.auth_register_failed
 import com.coffeepeek.feature.auth.impl.resources.auth_register_password_placeholder
 import com.coffeepeek.feature.auth.impl.resources.auth_register_submit
+import com.coffeepeek.feature.auth.impl.resources.auth_register_submit_newsletter
 import com.coffeepeek.feature.auth.impl.resources.auth_register_success_subtitle
 import com.coffeepeek.feature.auth.impl.resources.auth_register_success_title
 import com.coffeepeek.feature.auth.impl.resources.auth_register_title
@@ -165,7 +166,7 @@ private fun RegisterForm(
     val submit = {
         focus.clearFocus(force = true)
         keyboard?.hide()
-        onAction(RegisterAction.Submit)
+        onAction(if (state.newsletterConsent) RegisterAction.SubmitWithNewsletter else RegisterAction.Submit)
     }
     LaunchedEffect(state.reported, state.emailTaken) {
         when {
@@ -174,11 +175,20 @@ private fun RegisterForm(
             state.reported == RegistrationIssue.TermsRequired -> terms.bringIntoView()
         }
     }
-    RegisterFields(state, onAction, Modifier.bringIntoViewRequester(email), onDone = submit)
+    RegisterFields(state, onAction, Modifier.bringIntoViewRequester(email), onDone = {
+        if (state.newsletterConsent) {
+            focus.clearFocus(force = true)
+            keyboard?.hide()
+        } else {
+            submit()
+        }
+    })
     RegisterConsent(state, onAction, Modifier.bringIntoViewRequester(terms))
     RegisterFailure(state)
     AuthPrimaryButton(
-        text = stringResource(Res.string.auth_register_submit),
+        text = stringResource(
+            if (state.newsletterConsent) Res.string.auth_register_submit_newsletter else Res.string.auth_register_submit,
+        ),
         onClick = submit,
         enabled = canSubmit,
         loading = state.busy,

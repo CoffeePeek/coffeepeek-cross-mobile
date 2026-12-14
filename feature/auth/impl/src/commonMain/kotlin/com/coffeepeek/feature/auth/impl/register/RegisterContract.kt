@@ -17,7 +17,7 @@ internal data class RegisterState(
     val password: String = "",
     val termsAccepted: Boolean = false,
     val analyticsAccepted: Boolean = true,
-    val newsletterConsent: Boolean = false,
+    val newsletterConsent: Boolean = true,
     val emailIssue: EmailIssue? = null,
     /** The e-mail check answered "taken". */
     val emailTaken: Boolean = false,
@@ -38,6 +38,7 @@ internal sealed interface RegisterAction {
     data class TermsChanged(val checked: Boolean) : RegisterAction
     data class AnalyticsChanged(val checked: Boolean) : RegisterAction
     data object Submit : RegisterAction
+    data object SubmitWithNewsletter : RegisterAction
     data class NewsletterChanged(val checked: Boolean) : RegisterAction
     data object AppleSignIn : RegisterAction
     data class GoogleToken(val idToken: String) : RegisterAction

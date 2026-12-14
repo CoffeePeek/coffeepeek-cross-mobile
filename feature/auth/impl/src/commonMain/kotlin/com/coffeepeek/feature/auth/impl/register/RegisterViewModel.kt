@@ -36,7 +36,8 @@ internal class RegisterViewModel(
             is RegisterAction.TermsChanged -> updateState { copy(termsAccepted = action.checked, reported = null) }
             is RegisterAction.AnalyticsChanged -> updateState { copy(analyticsAccepted = action.checked) }
             is RegisterAction.NewsletterChanged -> updateState { copy(newsletterConsent = action.checked) }
-            RegisterAction.Submit -> submit()
+            RegisterAction.Submit -> submit(newsletterDisclosed = false)
+            RegisterAction.SubmitWithNewsletter -> submit(newsletterDisclosed = true)
             RegisterAction.AppleSignIn -> appleSignIn()
             is RegisterAction.GoogleToken -> socialSignIn(SignInMethod.Google, SocialProvider.Google) { repository.signInWithGoogle(action.idToken, currentState.analyticsAccepted) }
             is RegisterAction.GoogleFailed -> googleFailed(action.message)
@@ -46,7 +47,6 @@ internal class RegisterViewModel(
     private fun changeEmail(value: String) = updateState {
         copy(
             email = value,
-            newsletterConsent = newsletterConsent && value.trim().equals(email.trim(), ignoreCase = true),
             emailIssue = emailIssue?.let { validateEmail(value) },
             emailTaken = emailTaken && value.trim().equals(email.trim(), ignoreCase = true),
             reported = null,
@@ -78,7 +78,7 @@ internal class RegisterViewModel(
         return !taken
     }
 
-    private suspend fun submit() {
+    private suspend fun submit(newsletterDisclosed: Boolean) {
         val form = currentState
         val name = form.name.trim()
         val email = form.email.trim()
@@ -90,7 +90,7 @@ internal class RegisterViewModel(
         updateState { copy(busy = true, emailTaken = false, emailIssue = null, passwordIssue = null,
             reported = null, failure = null, socialFailure = null) }
         try {
-            if (emailIsAvailable(email)) register(name, email, form)
+            if (emailIsAvailable(email)) register(name, email, form.copy(newsletterConsent = form.newsletterConsent && newsletterDisclosed))
         } finally {
             updateState { copy(busy = false) }
         }

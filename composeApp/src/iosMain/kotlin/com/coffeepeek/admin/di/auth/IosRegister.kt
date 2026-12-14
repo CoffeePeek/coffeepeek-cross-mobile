@@ -33,6 +33,7 @@ class IosRegister internal constructor(
     fun termsChanged(value: Boolean) = presentation.termsChanged(value)
     fun analyticsChanged(value: Boolean) = presentation.analyticsChanged(value)
     fun submit() = presentation.submit()
+    fun submitWithNewsletter() = presentation.submitWithNewsletter()
     fun newsletterChanged(value: Boolean) = presentation.newsletterChanged(value)
     fun signInWithApple() = presentation.signInWithApple()
 

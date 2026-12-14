@@ -51,6 +51,7 @@
 "auth_analytics_description" = "Дасылаем падзеі выкарыстання ў PostHog (ЕС), каб паляпшаць праграму. Без тэкстаў пошуку, нататак, фота і дакладных каардынат.";
 "auth_newsletter_title" = "Атрымліваць навіны CoffeePeek па электроннай пошце";
 "auth_register_submit" = "Стварыць акаўнт";
+"auth_register_submit_newsletter" = "Стварыць акаўнт і падпісацца";
 "auth_register_success_title" = "Праверце пошту";
 "auth_register_success_subtitle" = "Мы адправілі спасылку на %1$@. Перайдзіце па спасылцы, каб актываваць акаўнт. Спасылка дзейнічае 10 хвілін.";
 "auth_go_to_login" = "На старонку ўваходу";

@@ -43,6 +43,7 @@
     <string name="auth_analytics_description">Отправляем события использования в PostHog (ЕС), чтобы улучшать приложение. Без текстов поиска, заметок, фото и точных координат.</string>
     <string name="auth_newsletter_title">Получать новости CoffeePeek по почте</string>
     <string name="auth_register_submit">Создать аккаунт</string>
+    <string name="auth_register_submit_newsletter">Создать аккаунт и подписаться</string>
     <string name="auth_register_success_title">Проверьте почту</string>
     <string name="auth_register_success_subtitle">Мы отправили ссылку на %1$s. Перейдите по ссылке чтобы активировать аккаунт. Ссылка действует 10 минут.</string>
     <string name="auth_go_to_login">На страницу входа</string>

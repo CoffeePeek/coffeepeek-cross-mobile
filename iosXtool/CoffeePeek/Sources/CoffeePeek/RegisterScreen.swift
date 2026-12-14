@@ -9,6 +9,7 @@ struct RegisterScreenActions {
     var analyticsChanged: (Bool) -> Void = { _ in }
     var newsletterChanged: (Bool) -> Void = { _ in }
     var submit: () -> Void = {}
+    var submitWithNewsletter: () -> Void = {}
     var login: () -> Void = {}
     var back: () -> Void = {}
     var openTerms: () -> Void = {}
@@ -66,7 +67,7 @@ struct RegisterScreen: View {
             } else if let error = state.failure {
                 NativeAuthError(text: strings.message(error))
             }
-            NativeAuthSubmit(title: strings.text("auth_register_submit"), busy: state.busy,
+            NativeAuthSubmit(title: strings.text(state.newsletterConsent ? "auth_register_submit_newsletter" : "auth_register_submit"), busy: state.busy,
                              enabled: state.canSubmit, action: submit)
             NativeAuthFooter(prompt: strings.text("auth_already_have_account"),
                              actionTitle: strings.text("auth_login"), accented: true,
@@ -120,7 +121,9 @@ struct RegisterScreen: View {
         .autocorrectionDisabled()
         .focused($focus, equals: .password)
         .submitLabel(.done)
-        .onSubmit(submit)
+        .onSubmit {
+            if state.newsletterConsent { focus = nil } else { submit() }
+        }
     }
 
     private var passwordVisibility: some View {
@@ -184,12 +187,12 @@ struct RegisterScreen: View {
     private func submit() {
         guard !state.busy, state.canSubmit, !state.success else { return }
         focus = nil
-        actions.submit()
+        if state.newsletterConsent { actions.submitWithNewsletter() } else { actions.submit() }
     }
 }
 
 private var registerPreviewState: IosRegisterState {
-    IosRegisterState(name: "", email: "", termsAccepted: false, analyticsAccepted: true, newsletterConsent: false,
+    IosRegisterState(name: "", email: "", termsAccepted: false, analyticsAccepted: true, newsletterConsent: true,
                      nameError: nil, emailError: nil, passwordError: nil, termsError: nil,
                      failure: nil, failureText: nil, busy: false, canSubmit: false, success: false)
 }

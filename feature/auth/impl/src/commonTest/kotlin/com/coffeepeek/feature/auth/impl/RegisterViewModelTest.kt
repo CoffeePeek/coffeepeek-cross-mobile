@@ -49,19 +49,18 @@ class RegisterViewModelTest {
         onAction(RegisterAction.TermsChanged(terms))
     }
 
-    @Test fun newsletterRequiresAnExplicitChoiceForTheCurrentAddress() = runTest(dispatcher) {
+    @Test fun newsletterRequiresTheDisclosedSubmitActionAndACheckedBox() = runTest(dispatcher) {
         val auth = FakeAuthRepository().apply { register = Result.failure(IllegalStateException("Retry")) }
         val vm = model(auth)
         vm.fill()
-        assertFalse(vm.state.value.newsletterConsent)
+        runCurrent()
+        assertTrue(vm.state.value.newsletterConsent)
         vm.onAction(RegisterAction.Submit); runCurrent()
-        vm.onAction(RegisterAction.NewsletterChanged(true)); runCurrent()
-        vm.onAction(RegisterAction.Submit); runCurrent()
+        vm.onAction(RegisterAction.SubmitWithNewsletter); runCurrent()
         vm.onAction(RegisterAction.NewsletterChanged(false)); runCurrent()
-        vm.onAction(RegisterAction.Submit); runCurrent()
-        vm.onAction(RegisterAction.NewsletterChanged(true)); runCurrent()
         vm.onAction(RegisterAction.EmailChanged("other@example.com")); runCurrent()
         assertFalse(vm.state.value.newsletterConsent)
+        vm.onAction(RegisterAction.SubmitWithNewsletter); runCurrent()
         assertEquals(listOf(false, true, false), auth.newsletterChoices)
     }
 
