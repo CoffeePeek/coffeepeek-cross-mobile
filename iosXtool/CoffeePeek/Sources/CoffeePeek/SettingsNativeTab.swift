@@ -1,5 +1,6 @@
 import ComposeApp
 import SwiftUI
+import VisionKit
 
 struct SettingsNativeTab: View {
     let state: IosSettingsTabState
@@ -9,6 +10,9 @@ struct SettingsNativeTab: View {
     let setPushEnabled: (Bool) -> Void
     let refreshNotifications: () -> Void
     let switchAccount: () -> Void
+    @State private var loyaltyRegister: IosLoyaltyRegister?
+    @State private var loyaltyPoints: [IosLoyaltyPoint] = []
+    @State private var showLoyaltyRegister = false
     var headerTopInset: CGFloat = 0
 
     var body: some View {
@@ -19,6 +23,24 @@ struct SettingsNativeTab: View {
         }
         .ignoresSafeArea(.container, edges: .top)
         .settingsAppearance()
+        .task(id: state.showGuestCard) {
+            loyaltyPoints = []
+            loyaltyRegister = nil
+            guard !state.showGuestCard,
+                  let register = try? await IosLoyaltyWalletKt.openIosLoyaltyRegister(),
+                  let points = try? await register.points(),
+                  !points.isEmpty, !Task.isCancelled else { return }
+            loyaltyRegister = register
+            loyaltyPoints = points
+        }
+        .onChange(of: state.showGuestCard) { _, guest in
+            if guest { showLoyaltyRegister = false }
+        }
+        .sheet(isPresented: $showLoyaltyRegister) {
+            if let register = loyaltyRegister {
+                LoyaltyNativeRegister(register: register, points: loyaltyPoints, strings: strings)
+            }
+        }
     }
 
     private var content: some View {
@@ -27,6 +49,13 @@ struct SettingsNativeTab: View {
                 .padding(.top, headerTopInset)
             if state.showGuestCard { guestSection }
             if state.hasBusinesses { businessSection }
+            if !loyaltyPoints.isEmpty {
+                SettingsNativeStyle.section(strings.text("loyalty_register")) {
+                    SettingsNativeRow(title: strings.text("loyalty_guest_order"), systemImage: "qrcode", navigates: true) {
+                        showLoyaltyRegister = true
+                    }
+                }
+            }
             if state.showAddRows { addSection }
             preferencesSection
             otherSection
@@ -187,4 +216,165 @@ private func settingsPreview(guest: Bool, languageTag: String) -> some View {
 
 #Preview("Settings guest dark") {
     settingsPreview(guest: true, languageTag: "be").preferredColorScheme(.dark)
+}
+
+private struct LoyaltyNativeRegister: View {
+    let register: IosLoyaltyRegister
+    let points: [IosLoyaltyPoint]
+    let strings: SettingsNativeStrings
+    @Environment(\.dismiss) private var dismiss
+    @State private var point = ""
+    @State private var drinks: [IosLoyaltyOrderDrink] = []
+    @State private var drink = ""
+    @State private var quantity = 1
+    @State private var scanner = false
+    @State private var order: IosLoyaltyOrderState?
+    @State private var busy = true
+    @State private var failed = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if canStart {
+                    Picker(strings.text("loyalty_point"), selection: $point) {
+                        ForEach(points, id: \.id) { point in Text(point.name.isEmpty ? strings.text("loyalty_point") : point.name).tag(point.id) }
+                    }
+                    .onChange(of: point) { _, _ in drinks = []; drink = "" }
+                    if DataScannerViewController.isSupported && DataScannerViewController.isAvailable {
+                        Button(strings.text("loyalty_scan"), systemImage: "qrcode.viewfinder") { scanner = true }
+                    } else { Text(strings.text("loyalty_camera_unavailable")) }
+                    if !drinks.isEmpty {
+                        Picker(strings.text("loyalty_drink"), selection: $drink) {
+                            ForEach(drinks, id: \.id) { Text($0.name).tag($0.id) }
+                        }
+                        Stepper("\(quantity)", value: $quantity, in: 1...20)
+                        Button(strings.text("loyalty_quote")) {
+                            Task { await run { try await register.quote(drinkId: drink, quantity: Int32(quantity)) } }
+                        }
+                    }
+                }
+                if let order, !canStart {
+                    orderControls(order)
+                }
+                if busy { ProgressView() }
+                if failed { Text(strings.text("loyalty_retry")).foregroundStyle(.secondary) }
+                if order == nil && !busy {
+                    Button(strings.text("loyalty_check_order")) { Task { await run { try await register.reconcile() } } }
+                }
+            }
+            .navigationTitle(strings.text("loyalty_register"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) {
+                Button { dismiss() } label: { Label(strings.text("settings_tab_title"), systemImage: "xmark") }.labelStyle(.iconOnly)
+            } }
+            .task {
+                point = points.first?.id ?? ""
+                busy = false
+                await run { try await register.reconcile() }
+            }
+            .sheet(isPresented: $scanner) {
+                LoyaltyCameraScanner { token in
+                    guard scanner else { return }
+                    scanner = false
+                    Task { await scanned(token) }
+                }
+            }
+        }
+    }
+
+    private var canStart: Bool {
+        !busy && (order?.status == "RequiresQuote" || order?.status == "QuoteRejected" || order?.status == "InvalidBasket")
+    }
+
+    @ViewBuilder private func orderControls(_ state: IosLoyaltyOrderState) -> some View {
+        if let progress = state.stampsAfter {
+            LabeledContent(strings.text("loyalty_progress"), value: progress.stringValue)
+        }
+        if state.freeDrinkCount > 0 {
+            LabeledContent(strings.text("loyalty_free"), value: String(state.freeDrinkCount))
+        }
+        if state.orderState == "Committed" { Label(strings.text("loyalty_committed"), systemImage: "checkmark.circle") }
+        if state.canConfirm {
+            Button(strings.text("loyalty_paid")) { Task { await run { try await register.confirmPayment() } } }.disabled(busy)
+        }
+        if state.canCancel {
+            Button(strings.text("loyalty_cancel_order")) { Task { await run { try await register.cancelUnpaid() } } }.disabled(busy)
+        }
+        if state.status == "QuoteUncertain" {
+            Button(strings.text("loyalty_check_order")) { Task { await run { try await register.retryQuote() } } }.disabled(busy)
+        } else if let id = state.orderId, state.canAcknowledge {
+            Button(strings.text("loyalty_next_guest")) {
+                Task {
+                    drinks = []; drink = ""; quantity = 1
+                    await run {
+                        _ = try await register.acknowledge(orderId: id)
+                        return try await register.reconcile()
+                    }
+                }
+            }.disabled(busy)
+        } else {
+            Button(strings.text("loyalty_check_order")) { Task { await run { try await register.reconcile() } } }.disabled(busy)
+        }
+    }
+
+    private func scanned(_ token: String) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        drinks = (try? await register.scan(token: token, pointId: point)) ?? []
+        drink = drinks.first(where: { $0.rewardEligible })?.id ?? drinks.first?.id ?? ""
+        quantity = 1
+        failed = drinks.isEmpty
+    }
+
+    private func run(_ operation: () async throws -> IosLoyaltyOrderState?) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        if let result = try? await operation() {
+            order = result
+            failed = false
+        } else {
+            order = nil
+            failed = true
+        }
+    }
+}
+
+private struct LoyaltyCameraScanner: UIViewControllerRepresentable {
+    let receive: (String) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(receive: receive) }
+
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let scanner = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.qr])],
+                                               qualityLevel: .balanced, recognizesMultipleItems: false,
+                                               isHighlightingEnabled: true)
+        scanner.delegate = context.coordinator
+        try? scanner.startScanning()
+        return scanner
+    }
+
+    func updateUIViewController(_ controller: DataScannerViewController, context: Context) {}
+
+    static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
+        scanner.stopScanning()
+    }
+
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        private let receive: (String) -> Void
+        init(receive: @escaping (String) -> Void) { self.receive = receive }
+
+        func dataScanner(_ scanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            for item in addedItems {
+                guard case let .barcode(barcode) = item, let token = barcode.payloadStringValue,
+                      token.utf8.count == 64, token.utf8.allSatisfy({
+                          (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0)
+                      }) else { continue }
+                scanner.stopScanning()
+                receive(token)
+                return
+            }
+        }
+    }
 }
