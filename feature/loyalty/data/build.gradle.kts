@@ -1,6 +1,7 @@
 import com.coffeepeek.buildlogic.api
 import com.coffeepeek.buildlogic.implementation
 import com.coffeepeek.buildlogic.module
+import com.coffeepeek.buildlogic.testImplementation
 
 plugins {
     id("com.coffeepeek.kmp.shared-library")
@@ -14,4 +15,8 @@ dependencies {
     api(libs.ktor.client.core)
     implementation(project(module.core.network))
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.core)
+    testImplementation("io.ktor:ktor-client-mock:${libs.versions.ktor.get()}")
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
