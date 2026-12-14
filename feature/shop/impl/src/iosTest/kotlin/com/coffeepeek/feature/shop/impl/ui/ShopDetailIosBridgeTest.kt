@@ -5,6 +5,14 @@ import com.coffeepeek.feature.shop.impl.ui.compose.model.*
 import kotlin.test.*
 
 class ShopDetailIosBridgeTest {
+    @Test fun nativeShelfRoutesOnlyCurrentCoffeeSlugs() {
+        val coffee = BranchCoffee("ethiopia", "Ethiopia", "Roast", listOf(250))
+        val current = state().copy(shelf = BranchShelf("a".repeat(64), listOf(coffee)))
+        assertNull(shopDetailIosIntent("coffee", "ethiopia", 0, state()))
+        assertNull(shopDetailIosIntent("coffee", "hidden", 0, current))
+        assertEquals(ShopDetailAction.OpenCoffee("ethiopia"), shopDetailIosIntent("coffee", "ethiopia", 0, current))
+    }
+
     @Test fun guestSnapshotNeverExportsHiddenPreviewIdentitiesOrImages() {
         val snapshot = detailCheckInSnapshot(state(), "ru")
         assertEquals(listOf("visit-0"), snapshot.rows.map { it.id })

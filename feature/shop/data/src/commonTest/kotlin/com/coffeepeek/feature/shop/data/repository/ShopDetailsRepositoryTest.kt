@@ -14,6 +14,42 @@ import com.coffeepeek.feature.shop.domain.model.ShopCheckInVisibility
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInModerationState
 
 class ShopDetailsRepositoryTest {
+    @Test fun publicShelfUsesAnonymousBranchPathAndGroupsOnlyExactPacks() = runBlocking {
+        val version = "a".repeat(64)
+        val rows = listOf(500, 250, 500).joinToString(",") {
+            """{"coffeeSlug":"aa","coffeeName":"Ethiopia","roasterName":"Roast","weightGrams":$it}"""
+        }
+        val client = HttpClientFactory(MockEngine {
+            assertEquals("/api/CoffeeShops/shop-1/coffee-shelf", it.url.encodedPath)
+            assertNull(it.headers[HttpHeaders.Authorization])
+            assertEquals("no-store", it.headers[HttpHeaders.CacheControl])
+            respond("""{"isSuccess":true,"data":{"shelfVersion":"$version","items":[$rows]}}""",
+                headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        }).api("https://example.com")
+        try {
+            val shelf = createShopDetailsRepository(client, "https://files.example.com/") { 0 }.getCoffeeShelf("shop-1").getOrThrow()
+            assertEquals(version, shelf.version)
+            assertEquals("aa", shelf.coffees.single().slug)
+            assertEquals(listOf(250, 500), shelf.coffees.single().grams)
+        } finally { client.close() }
+    }
+
+    @Test fun hiddenInvalidAndEmptyAreDistinct() = runBlocking {
+        val client = HttpClientFactory(MockEngine {
+            val status = if ("hidden" in it.url.encodedPath) io.ktor.http.HttpStatusCode.NotFound else io.ktor.http.HttpStatusCode.OK
+            val version = if ("invalid" in it.url.encodedPath) "broken" else "0".repeat(64)
+            respond("""{"isSuccess":true,"data":{"shelfVersion":"$version","items":[]}}""", status,
+                headersOf(HttpHeaders.ContentType, "application/json"))
+        }).api("https://example.com")
+        try {
+            val repository = createShopDetailsRepository(client, "https://files.example.com/") { 0 }
+            assertTrue(repository.getCoffeeShelf("hidden").isFailure)
+            assertTrue(repository.getCoffeeShelf("invalid").isFailure)
+            assertTrue(repository.getCoffeeShelf("../escape").isFailure)
+            assertTrue(repository.getCoffeeShelf("empty").getOrThrow().coffees.isEmpty())
+        } finally { client.close() }
+    }
+
     @Test fun mapsCurrentPublicAndPersonalCheckInsWithoutInventingPhotoUrls() = runBlocking {
         val engine = MockEngine {
             respond("""{

@@ -4,6 +4,7 @@ import com.coffeepeek.core.session.Session
 import com.coffeepeek.feature.shop.domain.model.ShopHelpfulVote
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInVoteRepository
 import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
+import com.coffeepeek.feature.shop.domain.model.BranchShelf
 import com.coffeepeek.feature.shop.domain.model.ShopViewer
 import com.coffeepeek.feature.profile.api.OwnProfile
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
@@ -63,6 +64,7 @@ class ShopBrowsingSessionTest {
         val failure = IllegalStateException("Backend unavailable")
         var reads = 0
         val details = lease.details(object : ShopDetailsRepository {
+            override suspend fun getCoffeeShelf(slug: String) = Result.failure<BranchShelf>(IllegalStateException("No shelf"))
             override suspend fun getDetails(shopId: String): Result<com.coffeepeek.feature.shop.domain.model.ShopDetails> {
                 reads++
                 return Result.failure(failure)

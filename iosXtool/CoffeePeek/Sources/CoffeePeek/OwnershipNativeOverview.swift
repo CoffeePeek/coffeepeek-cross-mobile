@@ -58,11 +58,22 @@ struct OwnershipNativeOverview: View {
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
                         .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
                 }.buttonStyle(.plain)
-                if kind == "CoffeeShop", qrLink(business.id) != nil {
-                    Button(strings["ownership_checkin_qr_action"]) { qr = business }.buttonStyle(.bordered).frame(maxWidth: .infinity)
+                if kind == "CoffeeShop" {
+                    shopActions(business)
                 }
             } else {
                 CoffeePeekNativeActionButton(title: business.title) { send(.business(kind, business.id)) }
+            }
+        }
+    }
+    private func shopActions(_ business: IosOwnershipBusiness) -> some View {
+        VStack(spacing: 8) {
+            CoffeePeekNativeActionButton(title: strings.shelf(.title), primary: false) {
+                send(.shelf(business.id, "open", "", state.generation))
+            }
+            if qrLink(business.id) != nil {
+                Button(strings["ownership_checkin_qr_action"]) { qr = business }
+                    .buttonStyle(.bordered).frame(maxWidth: .infinity)
             }
         }
     }
@@ -85,3 +96,226 @@ private func ownershipOverviewPreview() -> some View {
 }
 #Preview("My business light") { ownershipOverviewPreview().preferredColorScheme(.light) }
 #Preview("My business dark") { ownershipOverviewPreview().preferredColorScheme(.dark) }
+
+
+struct OwnershipNativeShelfHost: View {
+    @ObservedObject var model: OwnershipNativeModel
+
+    var body: some View {
+        if let shelf = model.state.shelf, model.state.signedIn {
+            let generation = model.state.generation
+            OwnershipNativeShelfSheet(shelf: shelf, strings: model.strings) { action, value in
+                model.send(.shelf(shelf.shopId, action, value, generation))
+            }
+            .id("\(generation):\(shelf.shopId)")
+            .interactiveDismissDisabled()
+        }
+    }
+}
+
+private struct OwnershipNativeShelfSheet: View {
+    let shelf: IosOwnerShelf
+    let strings: OwnershipNativeStrings
+    let send: (String, String) -> Void
+    @State private var confirmation: String?
+    @State private var showConfirmation = false
+    @FocusState private var searchFocused: Bool
+
+    private var canEdit: Bool {
+        shelf.loaded && !shelf.loading && !shelf.busy &&
+            !["Conflict", "SignedOut", "NotFound"].contains(shelf.problem ?? "")
+    }
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 16) {
+                feedback
+                if shelf.loaded {
+                    packs
+                    searchSection
+                }
+            }
+            .padding(16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        .font(CoffeePeekNativeStyle.font(15))
+        .foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .tint(CoffeePeekNativeStyle.accent)
+        .background(CoffeePeekNativeStyle.background)
+        .alert(strings.shelf(.discardTitle), isPresented: $showConfirmation) {
+            Button(strings.shelf(confirmation == "reload" ? .reload : .discard), role: .destructive) {
+                if let action = confirmation { send(action, "") }
+                confirmation = nil
+            }
+            Button(strings.shelf(.cancel), role: .cancel) { confirmation = nil }
+        } message: { Text(strings.shelf(.discardHint)) }
+    }
+
+    private var header: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(strings.shelf(.title)).font(.title2.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text(shelf.title).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            }
+            Spacer()
+            Button { confirmIfDirty("close") } label: {
+                Image(systemName: "xmark")
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(strings.shelf(.close))
+            .disabled(shelf.busy)
+        }
+        .padding(16)
+        .background(CoffeePeekNativeStyle.background)
+    }
+
+    private var footer: some View {
+        CoffeePeekNativeActionButton(title: strings.shelf(.save), busy: shelf.busy,
+            enabled: shelf.dirty && canEdit) {
+            searchFocused = false
+            send("save", "")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(CoffeePeekNativeStyle.background)
+    }
+
+    @ViewBuilder private var feedback: some View {
+        if shelf.loading {
+            CoffeePeekNativeLoader(label: strings.shelf(.loading), size: 32, showsLabel: true)
+                .frame(maxWidth: .infinity)
+        }
+        if shelf.saved {
+            Text(strings.shelf(.saved)).foregroundStyle(CoffeePeekNativeStyle.accent)
+        }
+        if let problem = shelf.problem {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(strings.shelf(problemKey(problem)))
+                recovery(for: problem)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    @ViewBuilder private func recovery(for problem: String) -> some View {
+        if problem == "Conflict" || (!shelf.loaded && !["NotFound", "SignedOut"].contains(problem)) {
+            CoffeePeekNativeActionButton(title: strings.shelf(problem == "Conflict" ? .reload : .retry),
+                primary: false, enabled: !shelf.loading && !shelf.busy) { confirmIfDirty("reload") }
+        }
+    }
+
+    @ViewBuilder private var packs: some View {
+        if shelf.items.isEmpty {
+            Text(strings.shelf(.empty)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }
+        ForEach(shelf.items, id: \.key) { pack in
+            VStack(alignment: .leading, spacing: 6) {
+                Toggle(isOn: Binding(get: { pack.available }, set: { value in
+                    if value != pack.available { send("toggle", pack.key) }
+                })) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        packLabel(pack)
+                        Text(strings.shelf(pack.available ? .available : .outOfStock)).font(.caption)
+                            .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    }
+                }
+                Button(strings.shelf(.remove), role: .destructive) { send("remove", pack.key) }
+                    .frame(minHeight: 44)
+            }
+            .padding(12)
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+        }
+        .disabled(!canEdit)
+    }
+
+    private var searchSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(strings.shelf(.addHeading)).font(.headline).accessibilityAddTraits(.isHeader)
+            TextField(strings.shelf(.query), text: Binding(get: { shelf.query }, set: { send("query", $0) }))
+                .textFieldStyle(.roundedBorder)
+                .submitLabel(.search)
+                .focused($searchFocused)
+                .onSubmit(search)
+            CoffeePeekNativeActionButton(title: strings.shelf(.search), primary: false, busy: shelf.searching,
+                enabled: canEdit,
+                action: search)
+            searchResults
+        }
+        .disabled(!canEdit)
+    }
+
+    @ViewBuilder private var searchResults: some View {
+        if shelf.searchFailed {
+            Text(strings.shelf(.searchFailed)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        } else if shelf.searched && !shelf.searching && !shelf.hasNext && shelf.results.isEmpty {
+            Text(strings.shelf(.noResults)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }
+        ForEach(shelf.results, id: \.key) { pack in
+            Button { send("add", pack.key) } label: {
+                HStack {
+                    packLabel(pack)
+                    Spacer()
+                    Image(systemName: "plus.circle").accessibilityHidden(true)
+                }
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(strings.shelf(.addHeading))
+        }
+        if shelf.hasNext {
+            CoffeePeekNativeActionButton(title: strings.shelf(.more), primary: false,
+                busy: shelf.searching) { send("next", "") }
+        }
+    }
+
+    private func packLabel(_ pack: IosOwnerPack) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(pack.name).font(.headline)
+            Text(strings.shelfWeight(pack.weight)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }
+    }
+
+    private func search() {
+        guard !shelf.searching, canEdit else { return }
+        searchFocused = false
+        send("search", "")
+    }
+
+    private func confirmIfDirty(_ action: String) {
+        if shelf.dirty {
+            confirmation = action
+            showConfirmation = true
+        } else {
+            send(action, "")
+        }
+    }
+
+    private func problemKey(_ problem: String) -> OwnershipShelfString {
+        switch problem {
+        case "Conflict": .conflict
+        case "Validation": .validation
+        case "NotFound": .notFound
+        case "SignedOut": .signedOut
+        default: .unavailable
+        }
+    }
+}
+
+
+@MainActor
+private func ownershipShelfPreview() -> some View {
+    let coffee = IosOwnerPack(slug: "preview-coffee", name: "Colombia", weight: 250, available: true, key: "preview-coffee:250")
+    let shelf = IosOwnerShelf(shopId: "preview-shop", title: "CoffeePeek", loading: false, busy: false,
+        loaded: true, dirty: true, saved: false, searching: false, hasNext: false, searched: false,
+        problem: nil, searchFailed: false, items: [coffee], results: [], query: "")
+    return OwnershipNativeShelfSheet(shelf: shelf, strings: OwnershipNativeStrings("ru"), send: { _, _ in })
+}
+
+#Preview("Owner shelf light") { ownershipShelfPreview().preferredColorScheme(.light) }
+#Preview("Owner shelf dark") { ownershipShelfPreview().preferredColorScheme(.dark) }

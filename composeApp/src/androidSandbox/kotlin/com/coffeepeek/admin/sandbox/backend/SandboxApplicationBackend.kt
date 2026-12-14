@@ -26,6 +26,7 @@ internal enum class SandboxFeed { Single, Paged, PageFailsOnce, InvalidCursor, E
 /** Local fixture contracts for the existing app, not an alternative implementation of its UI. */
 internal class SandboxApplicationBackend(private val today: LocalDate, private val visits: MutableList<JsonObject>,
     private val homePosts: () -> List<JsonObject> = { emptyList() },
+    shelfAccount: () -> String? = { null },
     uploadedCover: (String, Long) -> Boolean = { _, _ -> false }) {
     companion object {
         const val SELF_ID = "sandbox-author-self"
@@ -37,10 +38,12 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         const val RESEND_WINDOW_SECONDS = 60L
     }
     private val shopNames = mapOf("sandbox-cafe" to "Sandbox Cafe", "sandbox-lab" to "Sandbox Lab")
-    private val contributionStore = SandboxContributionsBackend(today, shopNames.keys)
     private val contentReports = SandboxContentReportsBackend()
     val submittedReports get() = contentReports.records
     private val ownershipStore = SandboxOwnershipBackend(today)
+    private val ownerCoffeeShelf = SandboxOwnerCoffeeShelf(shelfAccount, ::isSandboxOwner,
+        ownershipStore::shopRevision, ownershipStore::bumpShopRevision, ::shelfCoffeeName)
+    private val contributionStore = SandboxContributionsBackend(today, shopNames.keys, ownerCoffeeShelf::validateProposal)
     private val notificationStore = SandboxNotificationsBackend(today)
     private val discoveryStore = SandboxDiscoveryBackend({ populated }, { favorites }, ::photo, ::address, ::catalog)
     private val editorialStore = SandboxEditorialCollectionsBackend(today, { populated }, ::photo, ::address)
@@ -83,6 +86,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         this.populated = populated
         contributionStore.reset(populated)
         notificationStore.reset(populated)
+        ownerCoffeeShelf.reset()
         ownershipStore.reset(populated)
         discoveryStore.reset()
         others.clear(); blocked.clear(); blocksRevision++
@@ -143,7 +147,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         if (path == "/api/v1/leaderboard" && method == HttpMethod.Get) {
             return sandboxLeaderboard(request, today, populated, username, FRIEND_ID !in blocked)
         }
-        ownershipStore.handle(request, input)?.let { return it }
+        handleOwnership(request, input)?.let { return it }
         if (path == "/api/v1/me/blocks" && method == HttpMethod.Get) return blockPage(request)
         if (path.startsWith("/api/v1/me/blocks/") && method in listOf(HttpMethod.Put, HttpMethod.Delete)) {
             val id = path.removePrefix("/api/v1/me/blocks/")
@@ -239,8 +243,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             put("items", items); put("totalItems", items.size); put("totalPages", 1); put("currentPage", 1)
         })
         if (path.startsWith("/api/coffeeshops/") && method == HttpMethod.Get) {
-            val slug = path.substringAfterLast('/')
-            return if (slug in shopNames) ok(shop(slug)) else null
+            return publicShop(path.removePrefix("/api/coffeeshops/"))
         }
         if (path == "/api/map" && method == HttpMethod.Get) return ok(buildJsonObject { putJsonArray("shops") {
             if (populated) add(buildJsonObject { put("address", address("sandbox-cafe", "/coffee-shops/sandbox-cafe")); put("latitude", 53.9); put("longitude", 27.56); put("title", "Sandbox Cafe") })
@@ -291,6 +294,12 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             return ok(buildJsonObject { put("id", UUID.randomUUID().toString()); put("status", "Pending") })
         }
         return null // An unimplemented contract is an error, never a fabricated successful write.
+    }
+
+    private fun publicShop(route: String): Pair<HttpStatusCode, JsonObject>? {
+        val slug = route.removeSuffix("/coffee-shelf")
+        if (slug !in shopNames) return null
+        return ok(if (slug == route) shop(slug) else ownerCoffeeShelf.publicShelf(slug))
     }
 
     private fun deleteCheckIn(id: String): Pair<HttpStatusCode, JsonObject> {
@@ -571,6 +580,18 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         coffeeRow("sandbox-brazil", "Sandbox Brazil", "BR" to "Бразилия", listOf("nutty" to "Ореховый"), "medium",
             listOf(coffeeOffer(38.0, 1000, "InStock", "Sandbox Roastery Shop", "brazil"))),
     )
+    private fun handleOwnership(request: HttpRequestData, input: JsonObject) =
+        ownerCoffeeShelf.handle(request, input) ?: ownershipStore.handle(request, input)
+
+    private fun shelfCoffeeName(slug: String, grams: Int): String? {
+        if (!populated || grams <= 0) return null
+        return coffees().firstOrNull { row ->
+            row.getValue("address").jsonObject.getValue("slug").jsonPrimitive.content == slug &&
+                row.getValue("offers").jsonArray.any { offer ->
+                    offer.jsonObject.getValue("weightGrams").jsonPrimitive.intOrNull == grams
+                }
+        }?.getValue("name")?.jsonPrimitive?.content
+    }
     private fun coffeeOffer(price: Double, grams: Int, availability: String, seller: String, key: String) = buildJsonObject {
         put("price", price); put("currency", "BYN"); put("weightGrams", grams); put("offerKey", key)
         put("availability", availability); put("sellerName", seller); put("sourceUrl", "https://seller.sandbox.invalid/$key")

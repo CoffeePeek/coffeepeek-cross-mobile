@@ -205,14 +205,10 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         })
     }
     private fun onboarding(): IosRootPresentation {
-        var destination: Navigator.Screen? = null
-        val model = IosGuestOnboarding(language) { route ->
-            destination = route
-            lifecycle.dismissOnboarding()
-        }
+        val model = IosGuestOnboarding(language) { route -> lifecycle.dismissOnboarding(route) }
         guestOnboarding = model
         return IosRootPresentation(correlationId("onboarding"), true, { nativeRootModal(model) }, model::close,
-            model::continueAsGuest, { destination?.let(Navigator::navigate) })
+            model::continueAsGuest, { lifecycle.takeOnboardingDestination()?.let(root::openOnboardingDestination) })
     }
     private fun update(update: com.coffeepeek.feature.appupdate.domain.AppUpdate): IosRootPresentation? {
         val version = AppConfigUpdateEnvironment.versionCode ?: return null

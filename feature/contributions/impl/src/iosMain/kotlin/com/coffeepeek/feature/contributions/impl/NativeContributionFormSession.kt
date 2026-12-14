@@ -64,7 +64,7 @@ class NativeContributionFormSession(
 
     fun edit(field: String, value: String) {
         if (!canInteract()) return
-        markEdited()
+        if (field != "shelfquery" && field != "shelfmore") markEdited()
         shop?.let { editShop(it, field, value) }
         roaster?.let { editRoaster(it, field, value) }
         editor?.let { editEditor(it, field, value) }

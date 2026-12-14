@@ -53,7 +53,7 @@ internal class NotificationNavigation(
 
     private suspend fun screen(destination: NotificationDestination?, canAccess: () -> Boolean): Navigator.Screen = when (destination) {
         is NotificationDestination.Shop -> shop(destination.slug)
-        is NotificationDestination.ShopChange -> changedShop(destination.requestId, canAccess)
+        is NotificationDestination.ShopChange -> changeDestination(destination.requestId, canAccess)
         is NotificationDestination.ShopSubmission -> publishedShop(destination.submissionId, canAccess)?.let(::shop)
             ?: Navigator.Screen.MyContributions(ContributionKind.Shops.name)
         NotificationDestination.RoasterSubmissions -> Navigator.Screen.MyContributions(ContributionKind.Roasters.name)
@@ -62,10 +62,12 @@ internal class NotificationNavigation(
         null -> Navigator.Screen.Main
     }
 
-    private suspend fun changedShop(id: String, canAccess: () -> Boolean): Navigator.Screen {
+    private suspend fun changeDestination(id: String, canAccess: () -> Boolean): Navigator.Screen {
         check(canAccess())
         val change = contributions.change(id).getOrThrow()
         check(canAccess())
+        // A cold notification may have only the owned edit, not a public shop address.
+        if (change.shopSlug.isBlank()) return Navigator.Screen.ShopChangeRequestDetail(id)
         return shop(change.shopSlug)
     }
 

@@ -4,7 +4,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 internal data class RootNavigationState(val session: RootNavigationSession? = null,
-    val generation: Int = 0, val onboardingDismissed: Boolean = false)
+    val generation: Int = 0, val onboardingDismissed: Boolean = false,
+    val onboardingDestination: Navigator.Screen? = null)
 
 internal data class RootSessionTransition(val previous: RootNavigationSession?, val current: RootNavigationSession) {
     val resetsNavigation get() = previous != null && previous != current
@@ -27,9 +28,16 @@ internal class RootNavigationLifecycle(private val prepare: (RootSessionTransiti
         accepted(transition)
     }
 
-    fun dismissOnboarding(): Boolean {
+    fun dismissOnboarding(destination: Navigator.Screen? = null): Boolean {
         val state = mutable.value
         if (state.session?.isLoggedIn != false || state.onboardingDismissed) return false
-        return mutable.compareAndSet(state, state.copy(onboardingDismissed = true))
+        return mutable.compareAndSet(state, state.copy(onboardingDismissed = true, onboardingDestination = destination))
+    }
+
+    /** Claim only after the guest root has attached. Never replay on back or across sessions. */
+    fun takeOnboardingDestination(): Navigator.Screen? {
+        val state = mutable.value
+        val route = state.onboardingDestination ?: return null
+        return route.takeIf { mutable.compareAndSet(state, state.copy(onboardingDestination = null)) }
     }
 }

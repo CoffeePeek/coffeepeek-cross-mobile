@@ -23,6 +23,28 @@ class NativeContributionFormSessionTest {
         Dispatchers.resetMain()
     }
 
+    @Test fun onlyDisplayedPacksCanReachModerationFromNativeEditor() = runTest(dispatcher) {
+        catalogs.results = { _, _ -> Result.success(PackPage(listOf(ShelfPack("coffee", 250, "Coffee", "Roast")), false)) }
+        val editor = session(NativeContributionFormKind.Editor, ChangeSection.CoffeeShelf)
+        runCurrent()
+        editor.edit("shelfquery", "coffee")
+        advanceTimeBy(301)
+        runCurrent()
+        val pack = editor.current().groups.single { it.key == "shelfpacks" }.options.single()
+        assertEquals("Coffee · Roast", pack.name)
+        assertEquals("250", pack.weightGrams)
+        editor.toggle("shelfpacks", "coffee:500")
+        runCurrent()
+        assertFalse(editor.current().canSubmit)
+        editor.toggle("shelfpacks", "coffee:250")
+        runCurrent()
+        assertTrue(editor.current().canSubmit)
+        editor.control("submit")
+        runCurrent()
+        val draft = assertIs<ChangeDraft.CoffeeShelf>(repository.drafts.single())
+        assertEquals(listOf(ShelfDelta("coffee", 250, true)), draft.patch.items)
+    }
+
     @Test fun guestFormRejectsNativeEditsPhotosAndSubmit() = runTest(dispatcher) {
         account.key.value = null
         val session = session(NativeContributionFormKind.AddShop)

@@ -97,6 +97,7 @@ private class NativeAccount : OwnershipAccount {
     override fun observe() = value
 }
 private class NativeRepository : BusinessOwnershipRepository {
+    override val shelf: com.coffeepeek.feature.ownership.domain.repository.OwnerShelfRepository get() = error("Unexpected shelf request")
     var saves = 0
     var businessReads = 0
     private val profile = BusinessProfile("business", BusinessKind.Roaster, 1, "Coffee", photos = listOf(

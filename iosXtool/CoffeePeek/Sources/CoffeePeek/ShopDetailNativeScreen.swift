@@ -343,7 +343,7 @@ private func shopDetailCheckInsHeader(title: String, label: String, showAll: Boo
             .accessibilityAddTraits(.isHeader)
         Spacer()
         if showAll {
-            CoffeePeekNativeChevronButton(label: label, action: onOpen)
+            CoffeePeekNativeSeeAllButton(title: label, action: onOpen)
         }
     }.foregroundStyle(CoffeePeekNativeStyle.foreground)
 }
@@ -392,6 +392,7 @@ func shopDetailPreviewData() -> ShopDetailNativeData {
         summary: "Кофе, свежая выпечка и спокойная атмосфера.", address: "Тихая улица, 12", distance: "350 м",
         kind: "SPECIALTY", rating: "4.8", reviews: "24 чекина", isOpen: true, canRoute: true, photos: [],
         roasters: [IosShopDetailRoaster(id: "preview-roaster", name: "Местная обжарка", photo: nil, label: "Открыть обжарщика")],
+        shelf: [IosShopDetailCoffee(slug: "ethiopia", name: "Эфиопия", roaster: "Местная обжарка", weights: "250 · 500 г")],
         beans: ["Эфиопия", "Бразилия"], equipment: ["V60", "Аэропресс"], scheduleStatus: "Открыто до 22:00",
         schedule: ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"].enumerated().map {
             IosShopDetailSchedule(day: $0.element, hours: "09:00 – 22:00", today: $0.offset == 0)
@@ -407,7 +408,7 @@ func shopDetailPreviewData() -> ShopDetailNativeData {
 }
 
 private var shopDetailPreviewLabels: [String: String] {
-    ["back": "Назад", "share": "Поделиться", "description": "Описание", "roasters": "Обжарщики",
+    ["back": "Назад", "share": "Поделиться", "description": "Описание", "roasters": "Обжарщики", "branchShelf": "Зерно в наличии",
         "beans": "Кофе", "equipment": "Оборудование", "hours": "Часы работы", "menu": "Меню", "contacts": "Контакты",
         "features": "Особенности", "route": "Маршрут", "check-in": "Чекин", "check-ins": "Чекины", "price": "Средний чек",
         "all-check-ins": "Все чекины", "hours-expand": "Показать часы работы", "hours-collapse": "Скрыть часы работы",

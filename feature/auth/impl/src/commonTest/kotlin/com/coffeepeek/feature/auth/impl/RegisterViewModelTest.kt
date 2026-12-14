@@ -49,6 +49,21 @@ class RegisterViewModelTest {
         onAction(RegisterAction.TermsChanged(terms))
     }
 
+    @Test fun newsletterRequiresTheDisclosedSubmitActionAndACheckedBox() = runTest(dispatcher) {
+        val auth = FakeAuthRepository().apply { register = Result.failure(IllegalStateException("Retry")) }
+        val vm = model(auth)
+        vm.fill()
+        runCurrent()
+        assertTrue(vm.state.value.newsletterConsent)
+        vm.onAction(RegisterAction.Submit); runCurrent()
+        vm.onAction(RegisterAction.SubmitWithNewsletter); runCurrent()
+        vm.onAction(RegisterAction.NewsletterChanged(false)); runCurrent()
+        vm.onAction(RegisterAction.EmailChanged("other@example.com")); runCurrent()
+        assertFalse(vm.state.value.newsletterConsent)
+        vm.onAction(RegisterAction.SubmitWithNewsletter); runCurrent()
+        assertEquals(listOf(false, true, false), auth.newsletterChoices)
+    }
+
     @Test fun anEmptyOrInvalidEmailDoesNotAskTheServer() = runTest(dispatcher) {
         val auth = FakeAuthRepository(); val vm = model(auth)
         vm.fill(email = "")

@@ -82,14 +82,32 @@ internal fun ChangeEditorState.nativeForm(version: Int, editing: Boolean): Nativ
     submitMessage = (submit as? EditorSubmit.Failed)?.serverMessage,
     requestId = (submit as? EditorSubmit.Done)?.request?.id, resultStatus = (submit as? EditorSubmit.Done)?.request?.status?.name,
     canSubmit = canSubmit, title = shopTitle, section = section.name, editing = editing,
-    fields = listOf(NativeContributionInput("description", description, listOfNotNull("DescriptionTooLong".takeIf { descriptionTooLong }))) +
+    fields = if (section == ChangeSection.CoffeeShelf) shelf.nativeFields() else listOf(NativeContributionInput("description", description, listOfNotNull("DescriptionTooLong".takeIf { descriptionTooLong }))) +
         contactFields(phone, email, website, instagram, contactIssues),
     groups = editorGroups(), photos = editorPhotos(),
     menu = menuRows.map { NativeContributionMenuRow(it.slug, it.name, it.availability.name, it.priceText) },
     photoLimit = ContributionLimits.SHOP_PHOTOS, menuPhotoLimit = ContributionLimits.MENU_PHOTOS,
 )
 
+private fun ShelfEditor.nativePacks(): List<NativeContributionOption> {
+    val selectedKeys = selected
+    return options().map { NativeContributionOption(it.key, it.name, it.key in selectedKeys, weightGrams = it.grams.toString()) }
+}
+
+private fun ShelfEditor.nativeFields() = listOf(
+    NativeContributionInput("shelfquery", query),
+    NativeContributionInput("shelfstatus", when {
+        searching -> "shelf_searching"
+        failed -> "retry"
+        more -> "shelf_more"
+        query.isNotBlank() && results.isEmpty() -> "shelf_empty"
+        else -> ""
+    }),
+    NativeContributionInput("shelflimit", if (changes.size >= 100) "shelf_limit" else ""),
+)
+
 private fun ChangeEditorState.editorGroups(): List<NativeContributionGroup> = when (section) {
+    ChangeSection.CoffeeShelf -> listOf(NativeContributionGroup("shelfpacks", shelf.nativePacks()))
     ChangeSection.Tags -> listOf(NativeContributionGroup("tags", catalogs.tags.nativeOptions(tagIds)))
     ChangeSection.Roasters -> listOf(NativeContributionGroup("roasters", catalogs.roasters.nativeOptions(roasterIds)))
     ChangeSection.Equipment -> listOf(NativeContributionGroup("equipment", catalogs.equipment.nativeOptions(equipmentIds)))

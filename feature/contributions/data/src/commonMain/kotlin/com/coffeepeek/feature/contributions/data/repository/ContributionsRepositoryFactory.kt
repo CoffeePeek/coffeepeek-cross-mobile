@@ -6,6 +6,8 @@ import com.coffeepeek.feature.contributions.data.backend.CreateChangeRequest
 import com.coffeepeek.feature.contributions.data.backend.CreateRoasterRequest
 import com.coffeepeek.feature.contributions.data.backend.CreateShopRequest
 import com.coffeepeek.feature.contributions.data.backend.IntervalRequest
+import com.coffeepeek.feature.contributions.data.backend.ShelfDeltaDto
+import com.coffeepeek.feature.contributions.data.backend.ShelfPatchDto
 import com.coffeepeek.feature.contributions.data.backend.PayloadDto
 import com.coffeepeek.feature.contributions.data.backend.PhotoUploadBackend
 import com.coffeepeek.feature.contributions.data.backend.ScheduleRequest
@@ -138,7 +140,15 @@ private class RemoteContributionsRepository(
 
     override suspend fun editChange(id: String, draft: ChangeDraft): Result<ChangeRequest> = requestResult {
         val payload = payloadOf(draft)
+        require(draft !is ChangeDraft.CoffeeShelf)
         backend.updateChange(id, UpdateChangeRequest(draft.section.name, payload)).getOrThrow().toDomain()
+    }
+
+    private fun selectionPayload(draft: ChangeDraft.Selection) = when (draft.section) {
+        ChangeSection.Tags -> PayloadDto(tags = draft.ids)
+        ChangeSection.Roasters -> PayloadDto(roasters = draft.ids)
+        ChangeSection.Equipment -> PayloadDto(equipments = draft.ids)
+        else -> PayloadDto(brewMethods = draft.ids)
     }
 
     /** Refuses a draft that breaks a limit, uploads its new photos, and returns the payload of its own section only. */
@@ -151,12 +161,9 @@ private class RemoteContributionsRepository(
             is ChangeDraft.Photos -> PayloadDto(
                 photos = galleryDto(draft.retainedIds, draft.uploaded + uploads.upload(draft.newPhotos, UploadPurpose.Shop).getOrThrow()),
             )
-            is ChangeDraft.Selection -> when (draft.section) {
-                ChangeSection.Tags -> PayloadDto(tags = draft.ids)
-                ChangeSection.Roasters -> PayloadDto(roasters = draft.ids)
-                ChangeSection.Equipment -> PayloadDto(equipments = draft.ids)
-                else -> PayloadDto(brewMethods = draft.ids)
-            }
+            is ChangeDraft.Selection -> selectionPayload(draft)
+            is ChangeDraft.CoffeeShelf -> PayloadDto(coffeeShelf = ShelfPatchDto(draft.patch.shelfVersion,
+                draft.patch.items.map { ShelfDeltaDto(it.coffeeSlug, it.weightGrams, it.isAvailable) }))
             is ChangeDraft.Menu -> PayloadDto(
                 menu = menuDto(
                     draft.items,

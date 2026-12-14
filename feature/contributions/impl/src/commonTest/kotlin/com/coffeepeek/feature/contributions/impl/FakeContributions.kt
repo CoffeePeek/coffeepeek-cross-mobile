@@ -47,6 +47,10 @@ internal fun request(id: String, section: ChangeSection = ChangeSection.Descript
     ChangeRequest(id, "cafe", section, payload, status, rejectionReason = null, createdAtUtc = "2026-10-21T07:00:00Z", updatedAtUtc = null)
 
 internal class FakeCatalogs : ContributionCatalogs {
+    var currentShelf = ShelfSnapshot("a".repeat(64), emptyList())
+    var results: suspend (String, Int) -> Result<PackPage> = { _, _ -> Result.success(PackPage(emptyList(), false)) }
+    override suspend fun shelf(slug: String) = Result.success(currentShelf)
+    override suspend fun packs(query: String, page: Int) = results(query, page)
     var catalogs: suspend () -> Result<Catalogs> = { Result.success(Catalogs()) }
     override suspend fun catalogs() = catalogs.invoke()
     var shop: suspend (String) -> Result<ShopSnapshot> = { Result.success(ShopSnapshot(it, "Shop $it", menuInputRevision = 0)) }

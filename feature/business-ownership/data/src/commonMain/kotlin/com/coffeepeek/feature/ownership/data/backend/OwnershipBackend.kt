@@ -33,6 +33,13 @@ internal class OwnershipBackend(private val client: HttpClient) {
                 })
             }))
         }.data()
+    private fun shelfPath(id: String) = "${path(BusinessKind.CoffeeShop)}/${segment(id)}/coffee-shelf"
+    suspend fun shelf(id: String): ShopShelfDto = client.get(shelfPath(id)) { privateRead() }.data()
+    suspend fun replaceShelf(id: String, shelf: ShopShelf): ShopShelfDto = client.put(shelfPath(id)) {
+        header(HttpHeaders.IfMatch, "\"${shelf.revision}\"")
+        contentType(ContentType.Application.Json)
+        setBody(ReplaceShelf(shelf.items.map { WritePack(it.slug, it.weight, it.available) }))
+    }.data()
     suspend fun shops(): OwnerShopsDto = client.get(path(BusinessKind.CoffeeShop)) { privateRead() }.data()
     suspend fun roasters(page: Int): OwnershipPageDto<OwnerSummaryDto> = client.get(path(BusinessKind.Roaster)) {
         privateRead()

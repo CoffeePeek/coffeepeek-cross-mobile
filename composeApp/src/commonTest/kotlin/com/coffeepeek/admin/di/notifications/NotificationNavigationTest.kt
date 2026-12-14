@@ -1,6 +1,13 @@
 package com.coffeepeek.admin.di.notifications
 
+import com.coffeepeek.admin.ui.NativeRootNavigationModel
 import com.coffeepeek.admin.ui.Navigator
+import com.coffeepeek.core.network.HttpClientFactory
+import com.coffeepeek.feature.contributions.data.repository.createContributionsRepository
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.headersOf
 import com.coffeepeek.admin.ui.screen.contributions.ContributionKind
 import com.coffeepeek.feature.contributions.domain.model.*
 import com.coffeepeek.feature.contributions.domain.repository.ContributionsRepository
@@ -59,6 +66,63 @@ class NotificationNavigationTest {
         assertEquals(listOf("change"), contributions.changeIds)
         assertEquals(listOf("notice"), feature.reads)
     }
+
+    @Test fun coldPhotoModerationOpensTheOwnedRequestWhenOnlyInternalShopIdIsAvailable() = runTest {
+        val feature = Feature().apply { target = { NotificationDestination.ShopChange("edit-1") } }
+        val model = NativeRootNavigationModel(true)
+        val root = model.actual
+        photoChangeClient().use { http ->
+            val repository = createContributionsRepository(http, http, { "alice" to 4L }) { 0 }
+            val navigation = NotificationNavigation(feature, repository, { "alice" }, {
+                model.confirm(model.planLink(it))
+            }, { fail("unexpected notification error") })
+            assertTrue(navigation.open("notice", "alice", 4))
+        }
+        val top = model.actual.stacks[model.actual.selected].last().screen
+        assertEquals(Navigator.Screen.ShopChangeRequestDetail("edit-1"), top)
+        assertEquals(listOf("notice"), feature.reads)
+        model.confirm(model.plan(Navigator.NavEvent.PopBack))
+        assertEquals(root, model.actual)
+    }
+
+    @Test fun failedOrMismatchedEditNeverOpensPrivateDetail() = runTest {
+        for (body in listOf("""{"isSuccess":false}""", photoChange("other"))) {
+            val feature = Feature().apply { target = { NotificationDestination.ShopChange("edit-1") } }
+            var errors = 0
+            photoChangeClient(body).use { http ->
+                val repository = createContributionsRepository(http, http, { "alice" to 4L }) { 0 }
+                val navigation = NotificationNavigation(feature, repository, { "alice" }, { fail("private route") }, { errors++ })
+                assertFalse(navigation.open("notice", "alice", 4))
+            }
+            assertEquals(1, errors)
+            assertTrue(feature.reads.isEmpty())
+        }
+    }
+
+    @Test fun reLoginDuringEditLookupDropsTheOldRequestAndReadReceipt() = runTest {
+        val feature = Feature().apply { target = { NotificationDestination.ShopChange("edit-1") } }
+        val client = photoChangeClient {
+            feature.mutable.value = NotificationInboxState(accountId = "alice", generation = 5)
+        }
+        client.use { http ->
+            val repository = createContributionsRepository(http, http, { "alice" to feature.state.value.generation }) { 0 }
+            val navigation = NotificationNavigation(feature, repository, { "alice" }, { fail("stale route") }, { fail("stale error") })
+            assertFalse(navigation.open("notice", "alice", 4))
+        }
+        assertTrue(feature.reads.isEmpty())
+    }
+
+    private fun photoChange(id: String) = """
+        {"isSuccess":true,"data":{"id":"$id","section":"Photos","status":"Approved",
+        "createdAtUtc":"2026-11-22T19:25:00Z","submittedByUserId":"alice","shopId":"private-shop-id"}}
+    """.trimIndent()
+
+    private fun photoChangeClient(body: String = photoChange("edit-1"), beforeReply: () -> Unit = {}) =
+        HttpClientFactory(MockEngine {
+            assertEquals("/api/ShopChangeRequests/edit-1", it.url.encodedPath)
+            beforeReply()
+            respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        }).api("https://example.invalid")
 
     @Test fun approvedSubmissionFindsItsPublishedSlugOnTheNextPage() = runTest {
         val feature = Feature().apply { target = { NotificationDestination.ShopSubmission("submission") } }

@@ -27,6 +27,7 @@ class NativeShopDetailSessionTest {
     }
     private fun owner(): NativeShopDetailSession {
         val repository = object : ShopDetailsRepository {
+            override suspend fun getCoffeeShelf(slug: String) = Result.failure<BranchShelf>(IllegalStateException("No shelf"))
             override suspend fun getDetails(shopId: String): Result<ShopDetails> {
                 reads++
                 return load()

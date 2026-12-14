@@ -86,6 +86,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -485,26 +486,17 @@ private fun RootNavHost(
             if (isLoggedIn != null) onFirstScreenReady()
         }
         val showOnboarding = isLoggedIn == false && !openedAppLink && !state.onboardingDismissed
-        var pendingOnboardingDestination by remember { mutableStateOf<Screen?>(null) }
-        LaunchedEffect(showOnboarding, pendingOnboardingDestination) {
-            val destination = pendingOnboardingDestination ?: return@LaunchedEffect
-            if (!showOnboarding) {
-                yield()
-                pendingOnboardingDestination = null
-                navigate(destination)
-            }
-        }
         DeferredLogin(vm, isLoggedIn)
         Box(modifier = Modifier.fillMaxSize()) {
             if (isLoggedIn != null && !showOnboarding) {
                 key(state.generation, isLoggedIn) {
-                    RootNavigationHost(checkNotNull(state.session))
+                    RootNavigationHost(checkNotNull(state.session), vm)
                 }
             }
             LoadingDialog(show = loading)
             if (showOnboarding) {
                 GuestCheckInOnboardingHost { destination ->
-                    if (vm.dismissOnboarding()) pendingOnboardingDestination = destination
+                    vm.dismissOnboarding(destination)
                 }
             }
         }
@@ -523,9 +515,9 @@ private fun RootNavHost(
     }
 
     @Composable
-    private fun RootNavigationHost(session: RootNavigationSession) {
+    private fun RootNavigationHost(session: RootNavigationSession, vm: NavigatorViewModel) {
         val origin = remember(session) { RootNavigationOrigin(session) }
-        CompositionLocalProvider(LocalRootNavigationOrigin provides origin) { BaseNavigator(session.isLoggedIn) }
+        CompositionLocalProvider(LocalRootNavigationOrigin provides origin) { BaseNavigator(session.isLoggedIn, vm) }
     }
 
     private fun rootNavigationEvents(isLoggedIn: Boolean) = navigationEvents.map { event ->
@@ -533,7 +525,29 @@ private fun RootNavHost(
     }
 
     @Composable
-    private fun BaseNavigator(isLoggedIn: Boolean) {
+    private fun RootDestinations(nav: NavHostController, vm: NavigatorViewModel, isLoggedIn: Boolean, appLink: Screen?) {
+        LaunchedEffect(nav) {
+            val first = nav.currentBackStackEntryFlow.first()
+            val destination = vm.takeOnboardingDestination() ?: return@LaunchedEffect
+            if (!isLoggedIn && appLink == null && pendingAppLink.value == null && first.destination.hasRoute<Screen.Main>()) {
+                nav.navigate(destination) { launchSingleTop = true }
+            }
+        }
+        LaunchedEffect(appLink) {
+            val screen = appLink ?: return@LaunchedEffect
+            if (screen == Screen.ProfileTab) {
+                nav.popBackStack<Screen.Main>(inclusive = false)
+                selectTab(Screen.ProfileTab)
+            } else nav.navigate(screen.appLinkDestination(isLoggedIn)) {
+                launchSingleTop = true
+                popUpTo<Screen.Main>()
+            }
+            pendingAppLink.compareAndSet(screen, null)
+        }
+    }
+
+    @Composable
+    private fun BaseNavigator(isLoggedIn: Boolean, vm: NavigatorViewModel) {
         koinInject<com.coffeepeek.admin.ui.screen.notifications.NotificationsRenderer>().HandlePendingOpen(isLoggedIn)
         val appLink by pendingAppLink.collectAsState()
         val origin = LocalRootNavigationOrigin.current
@@ -563,17 +577,7 @@ private fun RootNavHost(
             label = "retained-main-slide",
         )
 
-        LaunchedEffect(appLink) {
-            val screen = appLink ?: return@LaunchedEffect
-            if (screen == Screen.ProfileTab) {
-                nav.popBackStack<Screen.Main>(inclusive = false)
-                selectTab(Screen.ProfileTab)
-            } else nav.navigate(screen.appLinkDestination(isLoggedIn)) {
-                launchSingleTop = true
-                popUpTo<Screen.Main>()
-            }
-            pendingAppLink.compareAndSet(screen, null)
-        }
+        RootDestinations(nav, vm, isLoggedIn, appLink)
 
         LaunchedEffect(Unit) {
             sessionEvents.onEach { nav.handleRootEvent(it, origin, sessions) }.launchIn(this)

@@ -33,6 +33,38 @@ private class Uploader(val account: Account, var changeAccount: Boolean = false)
     }
 }
 class OwnershipContractTest {
+    @Test fun ownerPackWritesAreVersionedAndContainOnlyLocalStock() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        val body = """{"revision":4294967296,"items":[{"coffeeSlug":"bean","coffeeName":"Kenya","weightGrams":250,"isAvailable":false}]}"""
+        val engine = MockEngine { request ->
+            requests += request
+            respond(envelope(body), headers = headers)
+        }
+        withRepository(engine, Account()) { repo ->
+            val snapshot = repo.shelf.read("shop").getOrThrow()
+            assertFalse(snapshot.items.single().available)
+            assertEquals(snapshot, repo.shelf.replace("shop", snapshot).getOrThrow())
+        }
+        assertEquals(listOf(HttpMethod.Get, HttpMethod.Put), requests.map { it.method })
+        assertTrue(requests.all { it.url.encodedPath == "/api/owner/coffee-shops/shop/coffee-shelf" })
+        assertEquals("no-store", requests.first().headers[HttpHeaders.CacheControl])
+        assertEquals("\"4294967296\"", requests.last().headers[HttpHeaders.IfMatch])
+        assertEquals(json.parseToJsonElement("""{"items":[{"coffeeSlug":"bean","weightGrams":250,"isAvailable":false}]}"""),
+            requests.last().jsonBody())
+    }
+
+    @Test fun shelfConflictsAndRevokedShopsStayDistinct() = runTest {
+        val engine = MockEngine { request ->
+            respond("", if (request.method == HttpMethod.Get) HttpStatusCode.NotFound else HttpStatusCode.Conflict)
+        }
+        withRepository(engine, Account()) { repo ->
+            val missing = repo.shelf.read("shop").exceptionOrNull() as OwnershipFailure
+            assertEquals(OwnershipProblem.NotFound, missing.problem)
+            val conflict = repo.shelf.replace("shop", ShopShelf(7, emptyList())).exceptionOrNull() as OwnershipFailure
+            assertEquals(OwnershipProblem.Conflict, conflict.problem)
+        }
+    }
+
     @Test fun submitsOnlyServerContractFieldsAndKeepsApprovedSeparateFromAccess() = runTest {
         val requests = mutableListOf<HttpRequestData>()
         val engine = MockEngine { request -> requests += request
@@ -210,7 +242,7 @@ class OwnershipContractTest {
 private suspend fun withRepository(engine: MockEngine, account: Account, changeAccount: Boolean = false,
     block: suspend (BusinessOwnershipRepository) -> Unit) {
     val client = HttpClientFactory(engine).api("https://api.example")
-    try { block(createBusinessOwnershipRepository(client, Uploader(account, changeAccount), account)) }
+    try { block(createBusinessOwnershipRepository(client, Uploader(account, changeAccount), account) { _, _ -> error("unexpected search") }) }
     finally { client.close() }
 }
 
