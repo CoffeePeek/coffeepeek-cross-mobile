@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.loyalty.data
 
+import com.coffeepeek.core.network.authorizeWhile
 import com.coffeepeek.core.network.envelopeData
 import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.loyalty.domain.WalletPage
@@ -26,6 +27,7 @@ class LoyaltyAccountReads(
 
     override suspend fun page(cursor: String?): Result<WalletPage> = read {
         val response = authenticatedClient.get("/api/loyalty/me/wallet") {
+            authorizeWhile { owner == currentAccount() }
             header(HttpHeaders.CacheControl, "no-cache, no-store")
             if (cursor != null) parameter("cursor", cursor)
         }
@@ -34,6 +36,7 @@ class LoyaltyAccountReads(
 
     override suspend fun currentPoints(): Result<List<WorkAccess>> = read {
         val response = authenticatedClient.get("/api/loyalty/work/access") {
+            authorizeWhile { owner == currentAccount() }
             header(HttpHeaders.CacheControl, "no-cache, no-store")
         }
         response.payload<List<WorkPointDto>>().map { it.toDomain() }

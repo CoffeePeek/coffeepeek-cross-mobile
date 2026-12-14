@@ -1,5 +1,8 @@
 package com.coffeepeek.feature.loyalty.data
 
+import com.coffeepeek.core.network.BearerSession
+import com.coffeepeek.core.network.HttpClientFactory
+import com.coffeepeek.core.network.SessionTokens
 import com.coffeepeek.core.network.configureApiTransport
 import com.coffeepeek.feature.loyalty.domain.CouponStatus
 import com.coffeepeek.feature.loyalty.domain.PointBinding
@@ -116,6 +119,28 @@ class LoyaltyAccountReadsTest {
         client("me/wallet", wallet) { throw CancellationException("cancel") }.use { http ->
             assertFailsWith<CancellationException> { LoyaltyAccountReads(http) { account }.page(null) }
         }
+    }
+
+    @Test
+    fun accountChangedWhileLoadingCredentialsStopsBothRequestsBeforeSend() = runTest {
+        val session = object : BearerSession {
+            override suspend fun load(): SessionTokens {
+                account = "other" to 12L
+                return SessionTokens("other-token", null)
+            }
+            override suspend fun save(tokens: SessionTokens?) = error("Unexpected save")
+            override suspend fun replace(expected: SessionTokens, tokens: SessionTokens?) = error("Unexpected replace")
+            override suspend fun refresh(refreshToken: String) = error("Unexpected refresh")
+        }
+        val engine = MockEngine { requests++; respond("{}") }
+        HttpClientFactory(engine).authenticatedApi("https://example.invalid", session).use { http ->
+            val reads = LoyaltyAccountReads(http) { account }
+            assertFailsWith<CancellationException> { reads.page("old-cursor") }
+            account = "member" to 7L
+            assertFailsWith<CancellationException> { reads.currentPoints() }
+            assertEquals(0, requests)
+        }
+        engine.close()
     }
 
     private fun client(
