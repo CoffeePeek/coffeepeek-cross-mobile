@@ -39,6 +39,7 @@ class IosOwnProfile internal constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     fun current() = profile.current().iosHistoryState(history.current(), languageTag())
     fun languageTag() = language.current().languageTag
+    fun loyaltyWallet(): IosLoyaltyWallet? = makeIosLoyaltyWallet(::isCurrent)
     fun shelfRequested() = Navigator.pendingProfileShelf.value && isCurrent()
     fun checkInsRequested() = Navigator.pendingProfileCheckIns.value && isCurrent()
     fun collectionsRequested() = Navigator.pendingProfileCollections.value && isCurrent()
