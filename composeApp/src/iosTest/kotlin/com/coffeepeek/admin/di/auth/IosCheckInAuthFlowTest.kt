@@ -143,7 +143,7 @@ class IosCheckInAuthFlowTest {
         override suspend fun signInWithApple(challengeId: String, idToken: String, analyticsEnabled: Boolean?): Result<SignedInAccount> =
             error("Apple is not part of this test")
 
-        override suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean) =
+        override suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean, newsletterConsent: Boolean) =
             error("Registration is not part of this test")
 
         override suspend fun isEmailTaken(email: String) = Result.success(false)

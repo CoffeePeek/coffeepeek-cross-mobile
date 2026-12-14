@@ -8,6 +8,37 @@ class RootNavigationLifecycleTest {
     private val first = RootNavigationSession(true, "first", 1)
     private val second = RootNavigationSession(true, "second", 2)
 
+    @Test fun onboardingChoiceSurvivesLateRootAttachmentAndBackDoesNotReplayIt() = runTest {
+        for (route in listOf(Navigator.Screen.Auth, Navigator.Screen.Register)) {
+            val source = RootNavigationLifecycle()
+            source.accept(guest)
+            assertTrue(source.dismissOnboarding(route))
+            assertFalse(source.dismissOnboarding())
+            source.accept(guest.copy())
+            val destination = assertNotNull(source.takeOnboardingDestination())
+            assertEquals(route, destination.appLinkDestination(false))
+            val model = NativeRootNavigationModel(false)
+            val original = model.actual
+            model.confirm(model.planLink(destination))
+            assertEquals(route, model.actual.stacks[model.actual.selected].last().screen)
+            assertEquals(original, model.plan(Navigator.NavEvent.PopBack))
+            assertNull(source.takeOnboardingDestination())
+        }
+    }
+
+    @Test fun skipAndSessionReplacementDoNotLaunchAuthentication() = runTest {
+        val source = RootNavigationLifecycle()
+        source.accept(guest)
+        assertTrue(source.dismissOnboarding())
+        assertFalse(source.dismissOnboarding(Navigator.Screen.Register))
+        assertNull(source.takeOnboardingDestination())
+        source.accept(first)
+        source.accept(guest)
+        assertTrue(source.dismissOnboarding(Navigator.Screen.Auth))
+        source.accept(second)
+        assertNull(source.takeOnboardingDestination())
+    }
+
     @Test fun sameAccountLifetimeKeepsNavigationAndDismissedOnboarding() = runTest {
         val transitions = mutableListOf<RootSessionTransition>()
         val source = RootNavigationLifecycle(prepare = transitions::add)

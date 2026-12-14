@@ -12,7 +12,8 @@ class NavigatorViewModel(
 ) : ViewModel() {
     private val lifecycle = RootNavigationLifecycle(Navigator::prepareRootTransition, Navigator::acceptRootTransition)
     internal val navigationState = lifecycle.state
-    internal fun dismissOnboarding() = lifecycle.dismissOnboarding()
+    internal fun dismissOnboarding(destination: Navigator.Screen? = null) = lifecycle.dismissOnboarding(destination)
+    internal fun takeOnboardingDestination() = lifecycle.takeOnboardingDestination()
     init {
         viewModelScope.launch { sessionRepository.observeReadyRootNavigationSession(usernameSelection).collect(lifecycle::accept) }
     }
