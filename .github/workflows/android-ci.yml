@@ -5,7 +5,7 @@ on:
     branches: [main, develop]
   push:
     # Seed default-branch-scope Gradle caches so PR branches restore them on their first push.
-    branches: [main]
+    branches: [main, 'codex/loyalty-evening-qa']
   workflow_dispatch:
 
 permissions:
@@ -83,6 +83,31 @@ jobs:
           ./gradlew --no-daemon --max-workers=6
           '-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8'
           :composeApp:assemblePlayDebug
+
+      - name: Build offline Loyalty Sandbox
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/loyalty-evening-qa'
+        run: >-
+          ./gradlew --no-daemon --max-workers=6
+          '-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8'
+          :composeApp:assembleDirectSandbox
+
+      - name: Verify the Sandbox signature and package
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/loyalty-evening-qa'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="composeApp/build/outputs/apk/direct/sandbox/composeApp-direct-sandbox.apk"
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$TOOLS/apksigner" verify "$APK"
+          "$TOOLS/aapt" dump badging "$APK" | grep -q "^package: name='com.coffeepeek.sandbox'"
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/loyalty-evening-qa'
+        with:
+          name: CoffeePeek-Loyalty-Android-Sandbox
+          path: composeApp/build/outputs/apk/direct/sandbox/composeApp-direct-sandbox.apk
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Android unit tests
         timeout-minutes: 30

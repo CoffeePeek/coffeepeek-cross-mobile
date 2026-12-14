@@ -28,7 +28,7 @@ on:
     # Runs the verification on main so its Gradle/konan/SPM caches land in the
     # default-branch scope, which every PR branch can restore: a first push of a
     # new PR starts warm instead of paying the full cold K/N compilation.
-    branches: [main]
+    branches: [main, 'codex/loyalty-evening-qa']
   workflow_dispatch:
 
 permissions:
@@ -116,12 +116,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          flags=()
+          if [[ "$GITHUB_REF" == "refs/heads/codex/loyalty-evening-qa" ]]; then
+            flags+=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG COFFEEPEEK_LOYALTY_PREVIEW')
+          fi
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/ios-verify" \
             -clonedSourcePackagesDirPath "$HOME/SourcePackages" \
             -showBuildTimingSummary \
-            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/ios-verify.log" 2>&1 || {
+            CODE_SIGNING_ALLOWED=NO "${flags[@]}" build > "$RUNNER_TEMP/ios-verify.log" 2>&1 || {
               tail -n 150 "$RUNNER_TEMP/ios-verify.log"
               exit 1
             }
@@ -136,6 +140,44 @@ jobs:
           python3 tools/ios/fix_onnx_framework.py "$APP_PATH/Frameworks/onnxruntime.framework" \
             --deployment-target "$MINIMUM_OS" --check
           bash tools/ios/verify_liquid_glass_imports.sh "$APP_PATH"
+      - name: Package unsigned Loyalty Simulator app
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/loyalty-evening-qa'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/ios-verify/Build/Products/Debug-iphonesimulator/CoffeePeek.app"
+          test -d "$APP"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$RUNNER_TEMP/CoffeePeek-Loyalty-iOS-Simulator.zip"
+
+      - name: Smoke launch the Loyalty fixture on an iPhone Simulator
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/loyalty-evening-qa'
+        continue-on-error: true
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEVICE=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; print(next(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d.get("isAvailable") and d["name"].startswith("iPhone")))')
+          trap 'xcrun simctl shutdown "$DEVICE" >/dev/null 2>&1 || true' EXIT
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          APP="$RUNNER_TEMP/ios-verify/Build/Products/Debug-iphonesimulator/CoffeePeek.app"
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$DEVICE" "$APP"
+          xcrun simctl launch "$DEVICE" "$BUNDLE"
+          sleep 4
+          xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/CoffeePeek-Loyalty-iOS.png"
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/loyalty-evening-qa'
+        with:
+          name: CoffeePeek-Loyalty-iOS-Simulator
+          path: |
+            ${{ runner.temp }}/CoffeePeek-Loyalty-iOS-Simulator.zip
+            ${{ runner.temp }}/CoffeePeek-Loyalty-iOS.png
+          if-no-files-found: error
+          retention-days: 7
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
