@@ -1,6 +1,13 @@
 package com.coffeepeek.admin.di.profile
 
 import com.coffeepeek.core.network.ApiClients
+import com.coffeepeek.core.network.authorizeWhile
+import com.coffeepeek.core.network.requestResult
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.loyalty.data.LoyaltyCustomerTransport
 import com.coffeepeek.feature.loyalty.api.*
@@ -142,4 +149,38 @@ suspend fun openIosLoyaltyRegister(): IosLoyaltyRegister? {
     return IosLoyaltyRegister(
         LoyaltyCustomerTransport(graph.get<ApiClients>().client, ::identity), graph.get(), orders,
     ) { identity() == owner }
+}
+
+data class IosLoyaltyProgram(val id: String, val name: String, val threshold: Int)
+
+suspend fun findIosLoyaltyProgram(slug: String): IosLoyaltyProgram? {
+    val graph = KoinPlatform.getKoin()
+    val program = graph.get<LoyaltyEntry>().programByShop(slug).getOrNull() ?: return null
+    val threshold = program.stampThreshold ?: return null
+    return if (program.paused) null else IosLoyaltyProgram(program.id, program.name, threshold)
+}
+
+enum class IosLoyaltyJoinResult { Joined, RequiresLogin, Failed }
+
+@OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+suspend fun joinIosLoyaltyProgram(slug: String, programId: String, requestId: String): IosLoyaltyJoinResult {
+    val graph = KoinPlatform.getKoin()
+    val sessions = graph.get<SessionReader>()
+    fun identity() = sessions.peekSession()
+        ?.takeIf(sessions::isActiveSession)?.userId?.takeIf(String::isNotBlank)
+        ?.let { it to sessions.accountGeneration() }
+    val owner = identity() ?: return IosLoyaltyJoinResult.RequiresLogin
+    val program = findIosLoyaltyProgram(slug) ?: return IosLoyaltyJoinResult.Failed
+    if (program.id != programId || owner != identity()) return IosLoyaltyJoinResult.Failed
+    val outcome = requestResult {
+        val id = Uuid.parse(programId)
+        val attempt = Uuid.parse(requestId)
+        val response = graph.get<ApiClients>().client.post("/api/loyalty/programs/$id/memberships") {
+            authorizeWhile { owner == identity() }
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("requestId" to attempt.toString()))
+        }
+        check(response.status == HttpStatusCode.OK)
+    }
+    return if (outcome.isSuccess && identity() == owner) IosLoyaltyJoinResult.Joined else IosLoyaltyJoinResult.Failed
 }

@@ -60,6 +60,8 @@ struct ShopDetailNativeScreen: View {
                 ShopDetailNativeInformation(details: details, scheduleExpanded: state.scheduleExpanded,
                     featuresExpanded: state.featuresExpanded, labels: state.labels, actions: actions)
                     .padding(.horizontal, 16)
+                ShopLoyaltyProgramSection(slug: details.slug, loggedIn: state.loggedIn, language: state.languageTag)
+                    .padding(.horizontal, 16)
                 checkIns
                 Button { actions.call("report-shop") } label: {
                     VStack(alignment: .leading, spacing: 6) {
@@ -424,3 +426,51 @@ private func shopDetailPreview() -> some View {
 
 #Preview("Shop detail light") { shopDetailPreview().preferredColorScheme(.light) }
 #Preview("Shop detail dark") { shopDetailPreview().preferredColorScheme(.dark) }
+
+private struct ShopLoyaltyProgramSection: View {
+    let slug: String
+    let loggedIn: Bool
+    let language: String
+    @State private var program: IosLoyaltyProgram?
+    @State private var status: IosLoyaltyJoinResult?
+    @State private var busy = false
+    @State private var requestId = UUID()
+
+    private var strings: OwnProfileStrings { OwnProfileStrings(languageTag: language) }
+
+    var body: some View {
+        Group {
+            if let program {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(program.name, systemImage: "wallet.bifold").font(.headline)
+                    Text("\(strings["loyalty_threshold"]): \(program.threshold)")
+                        .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    if status == .joined {
+                        Text(strings["loyalty_joined"])
+                    } else if loggedIn {
+                        Button(strings["loyalty_join"]) {
+                            Task {
+                                guard !busy else { return }
+                                busy = true
+                                defer { busy = false }
+                                status = try? await IosLoyaltyWalletKt.joinIosLoyaltyProgram(
+                                    slug: slug, programId: program.id, requestId: requestId.uuidString)
+                            }
+                        }.disabled(busy)
+                        if status == .failed { Text(strings["loyalty_retry"]) }
+                    } else {
+                        Text(strings["loyalty_join_login"])
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 24))
+            }
+        }
+        .task(id: "\(slug)|\(loggedIn)") {
+            program = nil; status = nil; requestId = UUID()
+            let value = try? await IosLoyaltyWalletKt.findIosLoyaltyProgram(slug: slug)
+            if !Task.isCancelled { program = value }
+        }
+    }
+}
