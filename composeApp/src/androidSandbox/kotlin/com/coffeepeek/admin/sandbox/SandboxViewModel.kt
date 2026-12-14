@@ -1,17 +1,23 @@
 package com.coffeepeek.admin.sandbox
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewModelScope
 import com.coffeepeek.admin.sandbox.backend.SandboxAuthPolicy
 import com.coffeepeek.admin.sandbox.backend.SandboxCities
 import com.coffeepeek.admin.sandbox.backend.SandboxContributions
 import com.coffeepeek.admin.sandbox.backend.SandboxDiscovery
 import com.coffeepeek.admin.sandbox.backend.SandboxFeed
 import com.coffeepeek.admin.sandbox.backend.SandboxScenario
+import com.coffeepeek.admin.sandbox.backend.SandboxStaffStation
 import com.coffeepeek.admin.sandbox.backend.SandboxUpdatePolicy
+import com.coffeepeek.admin.sandbox.backend.StaffTrial
+import com.coffeepeek.admin.sandbox.backend.TrialAction
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 internal class SandboxOwner : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() }
 internal data class SandboxState(val owner: SandboxOwner = SandboxOwner(), val controls: Boolean = false,
@@ -37,5 +43,15 @@ internal class SandboxViewModel : ViewModel() {
         mutableState.value = SandboxState(scenario = scenario, updatePolicy = updatePolicy, cities = cities, authPolicy = authPolicy, feed = feed, contributions = contributions, discovery = discovery)
         previous.viewModelStore.clear()
     }
-    override fun onCleared() { state.value.owner.viewModelStore.clear() }
+    private val station = SandboxStaffStation(SystemClock::elapsedRealtime)
+    val staff = station.state
+
+    fun staffAction(shown: StaffTrial, action: TrialAction) {
+        viewModelScope.launch { station.dispatch(shown, action) }
+    }
+
+    override fun onCleared() {
+        station.close()
+        state.value.owner.viewModelStore.clear()
+    }
 }
