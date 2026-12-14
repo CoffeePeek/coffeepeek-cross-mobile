@@ -1,3 +1,4 @@
+import java.net.URI
 import com.coffeepeek.buildlogic.module
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import com.coffeepeek.buildlogic.VerifyApkRuntimeClassesTask
@@ -267,6 +268,17 @@ fun localProperty(key: String): Provider<String> = localPropertiesContent.map { 
 
 val googleWebClientId: Provider<String> = localProperty("GOOGLE_WEB_CLIENT_ID")
 val apiBaseUrl: Provider<String> = providers.gradleProperty("apiBaseUrl").orElse(localProperty("API_BASE_URL"))
+// Opt-in only: separate installation and storage when pointing at a private test backend.
+val loyaltyPilotQaUrl = providers.gradleProperty("loyaltyPilotQaUrl").orNull
+if (loyaltyPilotQaUrl != null) {
+    val endpoint = URI(loyaltyPilotQaUrl)
+    require(endpoint.scheme == "https" && !endpoint.host.isNullOrBlank() &&
+        endpoint.host.lowercase() !in setOf("api.coffeepeek.by", "coffeepeek.by") &&
+        endpoint.rawUserInfo == null && endpoint.rawQuery == null && endpoint.rawFragment == null &&
+        endpoint.path in setOf("", "/") && loyaltyPilotQaUrl == apiBaseUrl.get()) {
+        "Loyalty pilot requires a private HTTPS origin matching -PapiBaseUrl; production is not supported."
+    }
+}
 val postHogProjectToken: Provider<String> = providers.environmentVariable("POSTHOG_PROJECT_TOKEN")
     .orElse(localProperty("POSTHOG_PROJECT_TOKEN"))
     .map { value ->
@@ -291,6 +303,7 @@ android {
         targetSdk = Config.TARGET_SDK
         versionCode = appVersionCode.get()
         versionName = appVersionName.get()
+        buildConfigField("boolean", "LOYALTY_PILOT", "false")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId.get()}\"")
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.get()}\"")
         buildConfigField("boolean", "POSTHOG_ENABLE_DEV", providers.gradleProperty("posthogEnableDev").map { (it == "true").toString() }.getOrElse("false"))
@@ -334,8 +347,13 @@ android {
     }
     buildTypes {
         getByName("debug") {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            applicationIdSuffix = if (loyaltyPilotQaUrl == null) ".debug" else ".loyalty.qa"
+            versionNameSuffix = if (loyaltyPilotQaUrl == null) "-debug" else "-loyalty-qa"
+            if (loyaltyPilotQaUrl != null) {
+                buildConfigField("boolean", "LOYALTY_PILOT", "true")
+                buildConfigField("boolean", "APK_UPDATES_ENABLED", "false")
+                buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"\"")
+            }
             // Distribution uses a stable signing key; local builds keep the usual debug key.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             // Normal backend/session, but no release OAuth flow in debug builds.
@@ -343,6 +361,7 @@ android {
         }
         create("sandbox") {
             initWith(getByName("debug"))
+            buildConfigField("boolean", "LOYALTY_PILOT", "false")
             applicationIdSuffix = ".sandbox"
             versionNameSuffix = "-sandbox"
             signingConfig = signingConfigs.getByName("debug")

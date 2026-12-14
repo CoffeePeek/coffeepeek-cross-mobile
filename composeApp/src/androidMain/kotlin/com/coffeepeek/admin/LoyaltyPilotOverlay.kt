@@ -22,8 +22,8 @@ import org.koin.core.context.GlobalContext
 internal fun LoyaltyPilotOverlay(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         content()
-        if (BuildConfig.DEBUG && BuildConfig.FLAVOR == "direct" &&
-            BuildConfig.APPLICATION_ID == "com.coffeepeek.debug") {
+        if (BuildConfig.DEBUG && BuildConfig.LOYALTY_PILOT && BuildConfig.FLAVOR == "direct" &&
+            BuildConfig.APPLICATION_ID == "com.coffeepeek.loyalty.qa") {
             val koin = remember { GlobalContext.get() }
             val reader = remember { koin.get<SessionReader>() }
             val observed by reader.observeSession().collectAsState(reader.peekSession())
