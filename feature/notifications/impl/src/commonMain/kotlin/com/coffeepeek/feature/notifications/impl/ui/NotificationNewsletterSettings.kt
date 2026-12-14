@@ -4,11 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import com.coffeepeek.core.designsystem.component.CoffeePeekButton
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
+import com.coffeepeek.core.designsystem.component.CoffeePeekIconButton
 import com.coffeepeek.core.designsystem.component.CoffeePeekSettingsRow
 import com.coffeepeek.core.designsystem.component.CoffeePeekSwipeDismissModalBottomSheet
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
@@ -24,7 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import com.coffeepeek.core.designsystem.component.CoffeePeekTextButton
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.notifications.api.NotificationInboxState
@@ -46,14 +47,12 @@ internal fun NotificationNewsletterSettings(
         null -> if (state.newsletterError != null) Res.string.notifications_newsletter_status_unavailable
             else Res.string.notifications_loading
     }
-    CoffeePeekSettingsRow(CoffeePeekIcons.Email, stringResource(Res.string.notifications_newsletter_title),
-        onClick = { showSheet = true }, trailing = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
-                Text(stringResource(statusText), style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(max = 112.dp))
-                CoffeePeekIcon(CoffeePeekIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CoffeePeekDimens.settingsIconSize))
-            }
-        })
+    CoffeePeekSettingsRow(
+        icon = CoffeePeekIcons.Email,
+        label = stringResource(Res.string.notifications_newsletter_title),
+        description = stringResource(statusText),
+        onClick = { showSheet = true },
+    )
     if (!showSheet) return
     val close = stringResource(Res.string.notifications_newsletter_close)
     CoffeePeekSwipeDismissModalBottomSheet(onDismissRequest = { showSheet = false }, dismissDescription = close,
@@ -71,9 +70,13 @@ private fun NewsletterSheetContent(
         horizontal = CoffeePeekDimens.settingsPagePadding, vertical = CoffeePeekDimens.spacing4),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.notifications_newsletter_title), style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.weight(1f))
-            IconButton(onClick = onClose) { CoffeePeekIcon(CoffeePeekIcons.Close, closeDescription) }
+            Text(stringResource(Res.string.notifications_newsletter_title),
+                modifier = Modifier.weight(1f).semantics { heading() },
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            CoffeePeekIconButton(onClick = onClose,
+                modifier = Modifier.size(CoffeePeekDimens.minimumTouchTarget), contentDescription = closeDescription) {
+                CoffeePeekIcon(CoffeePeekIcons.Close, null)
+            }
         }
         Text(stringResource(Res.string.notifications_newsletter_summary), style = MaterialTheme.typography.bodyMedium)
         NewsletterSheetActions(state, onChange, onRetry)
@@ -96,7 +99,7 @@ private fun NewsletterSheetActions(
     val revision = state.newsletterRevision
     if (revision != null && (status == NotificationNewsletterStatus.PendingConfirmation || status == NotificationNewsletterStatus.Unsubscribed)) {
         CoffeePeekButton(stringResource(Res.string.notifications_newsletter_confirm), onClick = { onChange(true, revision) },
-            enabled = !state.newsletterBusy, useGlass = false)
+            enabled = !state.newsletterBusy)
     }
     if (revision != null && status != null && status != NotificationNewsletterStatus.Unsubscribed) {
         CoffeePeekTextButton(onClick = { onChange(false, revision) }, enabled = !state.newsletterBusy) {

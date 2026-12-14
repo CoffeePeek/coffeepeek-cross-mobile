@@ -228,21 +228,16 @@ private struct SettingsNewsletterSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top) {
-                    Text(strings.text("settings_newsletter_title"))
-                        .font(CoffeePeekNativeStyle.font(24, weight: "Bold", relativeTo: .title2))
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    Button(strings.text("settings_newsletter_close"), systemImage: "xmark", action: { dismiss() })
-                        .labelStyle(.iconOnly)
-                        .foregroundStyle(CoffeePeekNativeStyle.foreground)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
+                CoffeePeekProfileSheetHeader(
+                    title: strings.text("settings_newsletter_title"),
+                    closeLabel: strings.text("settings_newsletter_close"),
+                    close: { dismiss() }
+                )
                 Text(strings.text("settings_newsletter_intro"))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 if state.available { actions }
             }
-            .padding(24)
+            .padding(16)
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
@@ -254,46 +249,39 @@ private struct SettingsNewsletterSheet: View {
             Text(strings.text(failure)).font(.footnote).foregroundStyle(.secondary)
         }
         if state.busy {
-            ProgressView().accessibilityLabel(strings.text("notifications_loading"))
+            CoffeePeekNativeLoader(label: strings.text("notifications_loading"), size: 32, showsLabel: true)
         } else if let status = state.status, let revision = state.revision {
             switch status {
             case .consent, .unsubscribed:
                 subscribeButton(revision: revision)
                 Text(strings.text("settings_newsletter_confirmation_help")).font(.footnote).foregroundStyle(.secondary)
-                if status == .consent { declineLink(revision: revision) }
+                if status == .consent { declineButton(revision: revision) }
             case .verification:
                 Text(strings.text("settings_newsletter_verification_help")).foregroundStyle(.secondary)
-                Button(strings.text("notifications_retry_settings"), action: retry)
-                declineLink(revision: revision)
+                CoffeePeekNativeActionButton(title: strings.text("notifications_retry_settings"), action: retry)
+                declineButton(revision: revision)
             case .subscribed:
                 Text(strings.text("settings_newsletter_active"))
-                Button(strings.text("settings_newsletter_unsubscribe")) { change(false, revision) }
-                    .foregroundStyle(CoffeePeekNativeStyle.foreground)
-                    .padding(.vertical, 8)
+                CoffeePeekNativeActionButton(title: strings.text("settings_newsletter_unsubscribe"), primary: false) {
+                    change(false, revision)
+                }
             default:
-                Button(strings.text("notifications_retry_settings"), action: retry)
+                CoffeePeekNativeActionButton(title: strings.text("notifications_retry_settings"), action: retry)
             }
         } else {
-            Button(strings.text("notifications_retry_settings"), action: retry)
+            CoffeePeekNativeActionButton(title: strings.text("notifications_retry_settings"), action: retry)
         }
     }
 
     private func subscribeButton(revision: String) -> some View {
-        Button {
+        CoffeePeekNativeActionButton(title: strings.text("settings_newsletter_subscribe")) {
             change(true, revision)
-        } label: {
-            Text(strings.text("settings_newsletter_subscribe"))
-                .font(CoffeePeekNativeStyle.font(17, weight: "Bold"))
-                .foregroundStyle(.black)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(CoffeePeekNativeStyle.color(0xFACC15), in: RoundedRectangle(cornerRadius: 12))
         }
-        .buttonStyle(.plain)
     }
 
-    private func declineLink(revision: String) -> some View {
-        Button(strings.text("settings_newsletter_decline")) { change(false, revision) }
-            .foregroundStyle(CoffeePeekNativeStyle.foreground)
-            .padding(.vertical, 8)
+    private func declineButton(revision: String) -> some View {
+        CoffeePeekNativeActionButton(title: strings.text("settings_newsletter_decline"), primary: false) {
+            change(false, revision)
+        }
     }
 }
