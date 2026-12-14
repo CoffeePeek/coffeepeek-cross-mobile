@@ -38,6 +38,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         _context = this
+        if (isLocalLoyaltyBuild()) {
+            setContent { LocalLoyaltyScreen(applicationContext) }
+            isAppReady.set(true)
+            return
+        }
         com.coffeepeek.admin.notifications.AndroidPush.requestPermission = ::requestNotificationPermission
         com.coffeepeek.admin.notifications.AndroidPush.requestPermissionFromSettings = ::requestNotificationPermissionFromSettings
         if (savedInstanceState == null) handleAppLink(intent)
@@ -97,6 +102,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (isLocalLoyaltyBuild()) return
         AndroidHapticFeedback.bind(window.decorView)
         com.coffeepeek.admin.notifications.AndroidPush.refresh()
     }
@@ -114,6 +120,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
+        if (isLocalLoyaltyBuild()) { super.onNewIntent(intent); return }
         super.onNewIntent(intent)
         setIntent(intent)
         handleAppLink(intent)

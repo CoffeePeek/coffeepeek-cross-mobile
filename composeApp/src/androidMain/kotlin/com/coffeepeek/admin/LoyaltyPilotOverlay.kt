@@ -39,7 +39,7 @@ internal fun LoyaltyPilotOverlay(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun PilotEntry(access: WorkAccessRepository, provider: LoyaltyStaffSessionProvider, modifier: Modifier) {
+internal fun PilotEntry(access: WorkAccessRepository, provider: LoyaltyStaffSessionProvider, modifier: Modifier) {
     var grants by remember { mutableStateOf(emptyList<WorkAccess>()) }
     var order by remember { mutableStateOf<LoyaltyStaffSession?>(null) }
     var opened by remember { mutableStateOf(false) }

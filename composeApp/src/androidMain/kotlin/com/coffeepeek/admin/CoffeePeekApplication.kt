@@ -37,6 +37,7 @@ class CoffeePeekApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         _context = this
+        if (isLocalLoyaltyBuild()) return
         // Apply saved light/dark mode before any Activity/splash resolves resources.
         applyPersistedNightModeEarly()
         MapLibre.getInstance(this)

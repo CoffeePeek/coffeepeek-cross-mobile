@@ -18,7 +18,8 @@ plugins {
     id("com.google.gms.google-services") version "4.5.0" apply false
 }
 
-if (listOf("google-services.json", "src/debug/google-services.json", "src/release/google-services.json")
+if (providers.gradleProperty("loyaltyLocal").orNull != "true" &&
+    listOf("google-services.json", "src/debug/google-services.json", "src/release/google-services.json")
         .any { file(it).isFile }) apply(plugin = "com.google.gms.google-services")
 
 // Existing external UI regressions retain compile-only access to moved internals.
@@ -269,7 +270,9 @@ fun localProperty(key: String): Provider<String> = localPropertiesContent.map { 
 val googleWebClientId: Provider<String> = localProperty("GOOGLE_WEB_CLIENT_ID")
 val apiBaseUrl: Provider<String> = providers.gradleProperty("apiBaseUrl").orElse(localProperty("API_BASE_URL"))
 // Opt-in only: separate installation and storage when pointing at a private test backend.
+val loyaltyLocal = providers.gradleProperty("loyaltyLocal").orNull == "true"
 val loyaltyPilotQaUrl = providers.gradleProperty("loyaltyPilotQaUrl").orNull
+require(!loyaltyLocal || loyaltyPilotQaUrl == null) { "Local and hosted Loyalty pilots are separate builds." }
 if (loyaltyPilotQaUrl != null) {
     val endpoint = URI(loyaltyPilotQaUrl)
     require(endpoint.scheme == "https" && !endpoint.host.isNullOrBlank() &&
@@ -304,6 +307,7 @@ android {
         versionCode = appVersionCode.get()
         versionName = appVersionName.get()
         buildConfigField("boolean", "LOYALTY_PILOT", "false")
+        buildConfigField("boolean", "LOYALTY_LOCAL", "false")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId.get()}\"")
         buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl.get()}\"")
         buildConfigField("boolean", "POSTHOG_ENABLE_DEV", providers.gradleProperty("posthogEnableDev").map { (it == "true").toString() }.getOrElse("false"))
@@ -345,10 +349,19 @@ android {
             }
         }
     }
+    sourceSets.getByName("debug") {
+        if (loyaltyLocal) manifest.srcFile("src/loyaltyLocal/AndroidManifest.xml")
+    }
     buildTypes {
         getByName("debug") {
-            applicationIdSuffix = if (loyaltyPilotQaUrl == null) ".debug" else ".loyalty.qa"
-            versionNameSuffix = if (loyaltyPilotQaUrl == null) "-debug" else "-loyalty-qa"
+            applicationIdSuffix = when { loyaltyLocal -> ".loyalty.local"; loyaltyPilotQaUrl != null -> ".loyalty.qa"; else -> ".debug" }
+            versionNameSuffix = when { loyaltyLocal -> "-loyalty-local"; loyaltyPilotQaUrl != null -> "-loyalty-qa"; else -> "-debug" }
+            if (loyaltyLocal) {
+                buildConfigField("boolean", "LOYALTY_LOCAL", "true")
+                buildConfigField("boolean", "APK_UPDATES_ENABLED", "false")
+                buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:18441\"")
+                buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"\"")
+            }
             if (loyaltyPilotQaUrl != null) {
                 buildConfigField("boolean", "LOYALTY_PILOT", "true")
                 buildConfigField("boolean", "APK_UPDATES_ENABLED", "false")
@@ -362,6 +375,7 @@ android {
         create("sandbox") {
             initWith(getByName("debug"))
             buildConfigField("boolean", "LOYALTY_PILOT", "false")
+            buildConfigField("boolean", "LOYALTY_LOCAL", "false")
             applicationIdSuffix = ".sandbox"
             versionNameSuffix = "-sandbox"
             signingConfig = signingConfigs.getByName("debug")
@@ -405,6 +419,10 @@ kotlin.sourceSets {
 
 // The website/Firebase channel ships one APK for ARM phones. Keep x86 native
 // libraries in Debug for emulators and in the Play bundle for ChromeOS devices.
+androidComponents.beforeVariants(androidComponents.selector().withName("playDebug")) {
+    if (loyaltyLocal) it.enable = false
+}
+
 androidComponents.onVariants(androidComponents.selector().withName("directRelease")) { variant ->
     variant.packaging.jniLibs.excludes.addAll("**/x86/**", "**/x86_64/**")
 }
