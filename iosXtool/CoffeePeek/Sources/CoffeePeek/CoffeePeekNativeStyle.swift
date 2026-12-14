@@ -149,6 +149,29 @@ struct CoffeePeekNativeNavigationHeader: View {
     }
 }
 
+/// A section-header link to the corresponding full list.
+struct CoffeePeekNativeSeeAllButton: View {
+    let title: String
+    var accessibilityTitle: String? = nil
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(title)
+                Image(systemName: "chevron.forward")
+                    .font(.system(size: 12, weight: .semibold))
+                    .accessibilityHidden(true)
+            }
+            .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(CoffeePeekNativeStyle.accent)
+        .accessibilityLabel(accessibilityTitle ?? title)
+    }
+}
+
 struct CoffeePeekNativeChevronButton: View {
     let label: String
     var symbol = "chevron.right"
