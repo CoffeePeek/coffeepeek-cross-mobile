@@ -39,7 +39,11 @@ internal fun LoyaltyPilotOverlay(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun PilotEntry(access: WorkAccessRepository, provider: LoyaltyStaffSessionProvider, modifier: Modifier) {
+internal fun PilotEntry(
+    access: WorkAccessRepository, provider: LoyaltyStaffSessionProvider, modifier: Modifier,
+    initialDrink: String = "", initialPresentation: String = "",
+    issuePresentation: (suspend () -> String?)? = null,
+) {
     var grants by remember { mutableStateOf(emptyList<WorkAccess>()) }
     var order by remember { mutableStateOf<LoyaltyStaffSession?>(null) }
     var opened by remember { mutableStateOf(false) }
@@ -51,7 +55,7 @@ internal fun PilotEntry(access: WorkAccessRepository, provider: LoyaltyStaffSess
     }
     val session = order ?: return
     Button(onClick = { opened = true }, modifier = modifier.padding(end = 8.dp)) { Text("Loyalty · тест") }
-    if (opened) PilotDialog(grants, session) { opened = false }
+    if (opened) PilotDialog(grants, session, initialDrink, initialPresentation, issuePresentation) { opened = false }
 }
 
 private data class PilotBasket(val point: String, val drink: String, val qr: String, val count: String, val coupon: String = "") {
@@ -68,15 +72,26 @@ private data class PilotBasket(val point: String, val drink: String, val qr: Str
     }
 }
 
-private class PilotCheckout(point: String) {
-    var basket by mutableStateOf(PilotBasket(point, "", "", "1"))
+private class PilotCheckout(point: String, drink: String, presentation: String) {
+    var basket by mutableStateOf(PilotBasket(point, drink, presentation, "1"))
     var result by mutableStateOf<StaffOrderResult?>(null)
     var busy by mutableStateOf(false)
     var askConfirm by mutableStateOf(false)
     val status get() = result?.status
     val hasHold get() = result?.reservation != null || status == StaffOrderStatus.QuoteUncertain
     val canDismiss get() = !busy && !hasHold
+    var presentationFailed by mutableStateOf(false)
     val terminal get() = result?.orderState in setOf("Committed", "Cancelled", "Expired")
+    suspend fun loadPresentation(issue: suspend () -> String?) {
+        if (busy || hasHold) return
+        busy = true
+        presentationFailed = false
+        try {
+            val token = issue()
+            presentationFailed = token == null
+            basket = basket.copy(qr = token.orEmpty())
+        } finally { busy = false }
+    }
     fun reset() {
         basket = basket.copy(qr = "", count = "1", coupon = "")
         result = null
@@ -84,8 +99,9 @@ private class PilotCheckout(point: String) {
 }
 
 @Composable
-private fun PilotDialog(grants: List<WorkAccess>, session: LoyaltyStaffSession, close: () -> Unit) {
-    val state = remember { PilotCheckout(grants.first().binding.pointId) }
+private fun PilotDialog(grants: List<WorkAccess>, session: LoyaltyStaffSession, initialDrink: String,
+    initialPresentation: String, issuePresentation: (suspend () -> String?)?, close: () -> Unit,) {
+    val state = remember { PilotCheckout(grants.first().binding.pointId, initialDrink, initialPresentation) }
     val scope = rememberCoroutineScope()
     val perform: (suspend () -> StaffOrderResult) -> Unit = { operation ->
         if (!state.busy) {
@@ -95,10 +111,11 @@ private fun PilotDialog(grants: List<WorkAccess>, session: LoyaltyStaffSession, 
             }
         }
     }
+    val issue = issuePresentation?.let { request -> { scope.launch { state.loadPresentation(request) }; Unit } }
     AlertDialog(
         onDismissRequest = { if (state.canDismiss) close() },
         title = { Text("Тестовый заказ бариста") },
-        text = { PilotFields(grants, state, session, perform) },
+        text = { PilotFields(grants, state, session, perform, issue) },
         confirmButton = { TextButton(enabled = state.canDismiss, onClick = close) { Text("Закрыть") } },
     )
     if (state.askConfirm) PilotConfirm(state, session, perform)
@@ -107,11 +124,15 @@ private fun PilotDialog(grants: List<WorkAccess>, session: LoyaltyStaffSession, 
 @Composable
 private fun PilotFields(
     grants: List<WorkAccess>, state: PilotCheckout, session: LoyaltyStaffSession,
-    perform: (suspend () -> StaffOrderResult) -> Unit,
+    perform: (suspend () -> StaffOrderResult) -> Unit, issue: (() -> Unit)?,
 ) {
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Только тестовая точка и тестовые заказы. Не используйте для реальных оплат.")
-        if (!state.hasHold) PilotBasketFields(grants, state)
+        if (!state.hasHold) {
+            PilotBasketFields(grants, state)
+            if (issue != null) TextButton(enabled = !state.busy, onClick = issue) { Text("Создать QR тестового гостя") }
+            if (state.presentationFailed) Text("Не удалось создать тестовый QR.")
+        }
         state.result?.let { result ->
             Text(result.orderState ?: result.status.name)
             result.reservation?.let { Text("Отметки: ${it.stampsBefore} → ${it.stampsAfter}") }
