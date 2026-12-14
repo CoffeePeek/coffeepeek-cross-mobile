@@ -42,6 +42,24 @@ class StaffOrderSessionTest {
     }
 
     @Test
+    fun nextCustomerRequiresExplicitAcknowledgementOfTheExactTerminalOrder() = runTest {
+        val fake = Till(loseQuote = false)
+        fake.http.use {
+            val session = fake.provider().open()!!
+            assertEquals(StaffOrderStatus.Quoted, session.quote(basket()).status)
+            assertEquals(StaffOrderStatus.ReconcileRequired, session.confirmPayment().status)
+            assertEquals(StaffOrderStatus.ReconcileRequired, session.acknowledgeTerminalOrder(ORDER).status)
+            assertEquals(StaffOrderStatus.HoldActive, session.quote(basket()).status)
+            assertEquals("Committed", session.reconcile().orderState)
+            assertEquals(StaffOrderStatus.HoldActive, session.acknowledgeTerminalOrder(QUOTE).status)
+            assertEquals("Committed", session.acknowledgeTerminalOrder(ORDER).orderState)
+            assertEquals(StaffOrderStatus.Quoted, session.quote(basket(token = "b".repeat(64))).status)
+        }
+        assertEquals(1, fake.calls.count { it.path.endsWith("/confirm") })
+        assertNotEquals(fake.calls.first().body!!["clientOrderId"], fake.calls.last().body!!["clientOrderId"])
+    }
+
+    @Test
     fun cancelVerifiesReleaseBeforeNewIdsAndSelectsExactBenefitFields() = runTest {
         val fake = Till(loseQuote = false, loseConfirm = false)
         fake.http.use {

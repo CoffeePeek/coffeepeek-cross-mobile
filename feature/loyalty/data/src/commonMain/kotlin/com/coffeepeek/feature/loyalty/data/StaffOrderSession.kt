@@ -60,7 +60,7 @@ private class StaffOrderSession(
         if (reservation != null && !released()) return@serialized reply(StaffOrderStatus.HoldActive)
         val snapshot = StaffBasket(intent.pointId, intent.presentationToken, intent.lines.toList(), intent.selectedBenefit)
         if (!snapshot.valid()) return@serialized reply(StaffOrderStatus.InvalidBasket)
-        clearReleased()
+        clearReservation()
         val attempt = snapshot.toAttempt(createId(), createId())
         pendingQuote = attempt
         requestQuote(attempt, wasRetried = false)
@@ -79,6 +79,18 @@ private class StaffOrderSession(
             if (pendingQuote != null) StaffOrderStatus.QuoteUncertain else StaffOrderStatus.RequiresQuote,
         )
         observe(requestResult { wire.read(hold.orderId) }.getOrNull())
+    }
+
+    override suspend fun acknowledgeTerminalOrder(orderId: String) = serialized {
+        val hold = reservation ?: return@serialized reply(
+            if (pendingQuote != null) StaffOrderStatus.QuoteUncertain else StaffOrderStatus.RequiresQuote,
+        )
+        if (orderId != hold.orderId) return@serialized reply(StaffOrderStatus.HoldActive)
+        val terminal = observed == OrderState.Committed || released()
+        if (!terminal) return@serialized reply(StaffOrderStatus.ReconcileRequired)
+        val acknowledged = reply(StaffOrderStatus.Observed)
+        clearReservation()
+        acknowledged
     }
 
     private suspend fun requestQuote(attempt: HoldAttempt, wasRetried: Boolean): StaffOrderResult {
@@ -136,7 +148,7 @@ private class StaffOrderSession(
 
     private fun released() = decision?.paid != true && observed in setOf(OrderState.Cancelled, OrderState.Expired)
 
-    private fun clearReleased() {
+    private fun clearReservation() {
         reservation = null
         observed = null
         decision = null

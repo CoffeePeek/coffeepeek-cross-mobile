@@ -43,6 +43,9 @@ interface LoyaltyStaffSession {
     suspend fun confirmPayment(): StaffOrderResult
     suspend fun cancelUnpaid(): StaffOrderResult
     suspend fun reconcile(): StaffOrderResult
+
+    /** Clear a terminal order only after the cashier has seen its result. */
+    suspend fun acknowledgeTerminalOrder(orderId: String): StaffOrderResult
 }
 
 /** One staff flow per login, shared by screens; unauthenticated callers receive null. */
