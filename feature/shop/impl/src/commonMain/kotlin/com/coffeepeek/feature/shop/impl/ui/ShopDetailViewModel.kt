@@ -43,6 +43,7 @@ internal class ShopDetailViewModel(
 ) : MviViewModel<ShopDetailState, ShopDetailAction, ShopDetailEventEnvelope>(
     ShopDetailState(sessionGeneration = initialSessionGeneration, selectCollectionsOnFavorite = selectCollectionsOnFavorite),
 ) {
+    private var shelfJob: Job? = null
     private var loadJob: Job? = null
     private var voteJob: Job? = null
     private var refreshQueued = false
@@ -77,7 +78,7 @@ internal class ShopDetailViewModel(
                 if (action.generation <= sessionGeneration) return
                 val nextGeneration = action.generation
                 sessionGeneration = nextGeneration
-                loadJob?.cancel()
+                cancelLoads()
                 voteJob?.cancel()
                 favoriteMutationJob?.cancel()
                 favoriteObservation?.cancel()
@@ -183,11 +184,8 @@ internal class ShopDetailViewModel(
                     emitEvent(ShopDetailEvent.OpenPhoto(row.photoDetailUrls, action.index, row.photoUrls))
                 }
             }
-            is ShopDetailAction.OpenRoaster -> {
-                if (currentState.details?.coffee?.roasters?.any { it.id == action.id } == true) {
-                    emitEvent(ShopDetailEvent.OpenRoaster(action.id))
-                }
-            }
+            is ShopDetailAction.OpenCoffee -> openCoffee(action.id)
+            is ShopDetailAction.OpenRoaster -> openRoaster(action.id)
             is ShopDetailAction.OpenLink -> {
                 if (action.target.startsWith("https://") || action.target.startsWith("http://") ||
                     action.target.startsWith("mailto:") || action.target.startsWith("tel:")) {
@@ -210,7 +208,7 @@ internal class ShopDetailViewModel(
         val generation = sessionGeneration
         loadJob = job
         var wasCancelled = false
-        updateState { copy(isLoading = true, hasError = false) }
+        beginLoading()
         try {
             val viewer = currentViewer().getOrThrow()
             currentCoroutineContext().ensureActive()
@@ -229,7 +227,7 @@ internal class ShopDetailViewModel(
                     isFavorite = latestFavorites?.contains(details.overview.id) == true,
                     hasError = false)
             }
-            loadedAt = TimeSource.Monotonic.markNow()
+            loadShelf(details.overview.id, generation)
         } catch (cancelled: CancellationException) {
             wasCancelled = true
             throw cancelled
@@ -240,6 +238,35 @@ internal class ShopDetailViewModel(
                 loadJob = null
                 updateState { copy(isLoading = false) }
                 refreshIfQueued(generation, wasCancelled)
+            }
+        }
+    }
+
+    private fun beginLoading() {
+        shelfJob?.cancel()
+        updateState { copy(isLoading = true, hasError = false, shelf = null) }
+    }
+
+    private fun cancelLoads() {
+        loadJob?.cancel()
+        shelfJob?.cancel()
+    }
+
+    private suspend fun openRoaster(id: String) {
+        if (currentState.details?.coffee?.roasters?.any { it.id == id } == true) emitEvent(ShopDetailEvent.OpenRoaster(id))
+    }
+
+    private suspend fun openCoffee(id: String) {
+        if (currentState.shelf?.coffees?.any { it.slug == id } == true) emitEvent(ShopDetailEvent.OpenCoffee(id))
+    }
+
+    private fun loadShelf(slug: String, generation: Int) {
+        loadedAt = TimeSource.Monotonic.markNow()
+        shelfJob = viewModelScope.launch {
+            val shelf = detailsRepository.getCoffeeShelf(slug).getOrNull()
+            currentCoroutineContext().ensureActive()
+            if (generation == sessionGeneration && currentState.details?.overview?.id == slug) {
+                updateState { copy(shelf = shelf) }
             }
         }
     }

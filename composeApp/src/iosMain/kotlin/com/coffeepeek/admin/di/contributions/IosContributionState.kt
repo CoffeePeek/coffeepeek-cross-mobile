@@ -29,6 +29,7 @@ data class IosChangeRequestState(
 
 data class IosContributionField(
     val labelKey: String?, val label: String?, val valueKey: String?, val value: String?, val price: String?,
+    val weightGrams: String?,
 )
 
 internal fun NativeContributionsListState.ios() = IosContributionsListState(
@@ -46,4 +47,4 @@ private fun NativeContributionItem.ios() = IosContributionItem(
 
 private fun NativeContributionText.ios() = IosContributionText(key, count, extra)
 
-private fun NativeContributionField.ios() = IosContributionField(labelKey, label, valueKey, value, price)
+private fun NativeContributionField.ios() = IosContributionField(labelKey, label, valueKey, value, price, weightGrams)

@@ -3,7 +3,11 @@ package com.coffeepeek.feature.ownership.impl.ui.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import com.coffeepeek.core.designsystem.component.CoffeePeekOutlinedButton
+import com.coffeepeek.feature.ownership.impl.resources.ownership_shelf_title
+import com.coffeepeek.feature.ownership.impl.ui.compose.model.ShelfCommand
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -37,6 +41,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun BusinessTabContent(state: OwnershipState, action: (OwnershipAction) -> Unit,
     image: OwnershipImage, checkInLink: (String) -> String?, shareQr: (ByteArray, String) -> Unit,
     open: (BusinessKind, String) -> Unit) {
+    state.shelf?.let { shelf ->
+        OwnerShelfSheet(shelf) { command, value ->
+            action(OwnershipAction.Shelf(shelf.shopId, state.generation, command, value))
+        }
+    }
     val listState = rememberLazyListState()
     CoffeePeekPullToRefresh(listState, state.loading, { action(OwnershipAction.Refresh) },
         stringResource(Res.string.ownership_refresh), stringResource(Res.string.ownership_loading),
@@ -57,7 +66,8 @@ private fun LazyListScope.businessTabItems(state: OwnershipState, action: (Owner
     item { Text(stringResource(Res.string.ownership_shops), style = MaterialTheme.typography.titleLarge) }
     items(state.shops, key = { "shop:${it.id}" }) { business ->
         BusinessShopItem(business, state.cardProfiles[BusinessKind.CoffeeShop to business.id],
-            image, business.slug?.let(checkInLink), shareQr) { open(BusinessKind.CoffeeShop, business.id) }
+            image, business.slug?.let(checkInLink), shareQr,
+            onShelf = { action(OwnershipAction.Shelf(business.id, state.generation, ShelfCommand.Open)) }) { open(BusinessKind.CoffeeShop, business.id) }
     }
     val roasters = state.roasters?.items.orEmpty()
     if (roasters.isNotEmpty()) {
@@ -74,9 +84,12 @@ private fun LazyListScope.businessTabItems(state: OwnershipState, action: (Owner
 
 @Composable
 private fun BusinessShopItem(business: OwnedBusiness, profile: BusinessProfile?, image: OwnershipImage,
-    qrLink: String?, shareQr: (ByteArray, String) -> Unit, onOpen: () -> Unit) {
+    qrLink: String?, shareQr: (ByteArray, String) -> Unit, onShelf: () -> Unit, onOpen: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BusinessShopCard(business, profile, image, onClick = onOpen)
+        CoffeePeekOutlinedButton(onClick = onShelf, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.ownership_shelf_title))
+        }
         if (qrLink != null) OwnershipCheckInQrAction(business.name, qrLink, shareQr)
     }
 }

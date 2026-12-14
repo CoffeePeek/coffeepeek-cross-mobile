@@ -244,7 +244,10 @@ struct RoasterDetailNativeScreen: View {
                 Text(strings["roaster_shops_title"]).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
                     .accessibilityAddTraits(.isHeader).roasterExposure("shops", source: source)
             }
-            if state.shops.isEmpty { Text(strings["roaster_shops_empty"]).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+            if state.shops.isEmpty {
+                Text(strings["roaster_shops_empty"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    .roasterExposure("shops", source: showsTitle ? nil : source)
+            }
             ForEach(state.shops, id: \.slug) { shop in
                 Button { source?.shop(slug: shop.slug) } label: {
                     HStack(spacing: 12) {
@@ -258,6 +261,7 @@ struct RoasterDetailNativeScreen: View {
                         .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
                         .contentShape(RoundedRectangle(cornerRadius: 16))
                 }.buttonStyle(.plain).accessibilityLabel(String(format: strings["roaster_open_shop"], shop.name))
+                    .roasterExposure("shops", source: !showsTitle && shop.slug == state.shops.first?.slug ? source : nil)
             }
         }.padding(.horizontal, 16)
     }

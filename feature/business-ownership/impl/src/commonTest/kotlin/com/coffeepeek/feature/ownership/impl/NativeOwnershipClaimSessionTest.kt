@@ -88,6 +88,7 @@ private class ClaimTestAccount : OwnershipAccount {
 }
 
 private object NoClaimWrites : BusinessOwnershipRepository {
+    override val shelf: com.coffeepeek.feature.ownership.domain.repository.OwnerShelfRepository get() = error("Unexpected shelf request")
     override suspend fun claims(page: Int): Result<BusinessPage<OwnershipClaim>> = error("Unexpected read")
     override suspend fun claim(id: String): Result<OwnershipClaim> = error("Unexpected read")
     override suspend fun submit(input: ClaimSubmission): Result<OwnershipClaim> = error("Unexpected write")

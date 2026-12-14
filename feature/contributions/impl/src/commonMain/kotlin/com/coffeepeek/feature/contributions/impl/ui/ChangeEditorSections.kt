@@ -8,6 +8,7 @@ import com.coffeepeek.feature.contributions.impl.ui.component.ContributionBrewMe
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionPhotos
 import androidx.compose.foundation.background
 import com.coffeepeek.feature.contributions.impl.resources.Res
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shelf_weight
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_already_uploaded
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_collapse
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_current_photos
@@ -27,6 +28,14 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_section
 import com.coffeepeek.feature.contributions.impl.resources.contributions_section_equipment
 import com.coffeepeek.feature.contributions.impl.resources.contributions_section_roasters
 import com.coffeepeek.feature.contributions.impl.resources.contributions_section_tags
+import com.coffeepeek.feature.contributions.impl.resources.contributions_hint_coffeeshelf
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_shelfquery_label
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_shelfpacks
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shelf_more
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shelf_empty
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shelf_searching
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shelf_limit
+import com.coffeepeek.feature.contributions.impl.resources.contributions_retry
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_email_label
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_error_name_too_long
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_field_optional
@@ -75,6 +84,7 @@ import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.contributions.api.ChangeEditorHost
 import com.coffeepeek.feature.contributions.domain.model.Availability
+import com.coffeepeek.feature.contributions.domain.model.CatalogOption
 import com.coffeepeek.feature.contributions.domain.model.ChangeSection
 import com.coffeepeek.feature.contributions.domain.model.ShopPhotoRef
 import com.coffeepeek.feature.contributions.domain.rules.ContactIssue
@@ -103,7 +113,31 @@ internal fun ChangeEditorBody(state: ChangeEditorState, host: ChangeEditorHost, 
             stringResource(Res.string.contributions_section_brew_methods), state.catalogs.brewMethods, state.brewMethodIds, { onAction(ChangeEditorAction.Toggle(it)) },
             leading = { item -> Box(Modifier.size(22.dp)) { ContributionBrewMethodIcon(item.name) } },
         )
+        ChangeSection.CoffeeShelf -> ShelfEditorSection(state, onAction)
         ChangeSection.Menu -> MenuEditor(state, host, onAction)
+    }
+}
+
+@Composable
+private fun ShelfEditorSection(state: ChangeEditorState, onAction: (ChangeEditorAction) -> Unit) {
+    val shelf = state.shelf
+    Text(stringResource(Res.string.contributions_hint_coffeeshelf))
+    OutlinedField(shelf.query, { onAction(ChangeEditorAction.FindPacks(it)) },
+        stringResource(Res.string.contributions_shop_shelfquery_label))
+    if (shelf.changes.size >= 100) Text(stringResource(Res.string.contributions_shelf_limit))
+    if (shelf.rows.isNotEmpty()) CheckmarkSection(
+        stringResource(Res.string.contributions_shop_shelfpacks),
+        shelf.options().map {
+            CatalogOption(it.key, stringResource(Res.string.contributions_shelf_weight, it.name, it.grams.toString()))
+        }, shelf.selected,
+        { onAction(ChangeEditorAction.Toggle(it)) },
+    )
+    when {
+        shelf.searching -> Text(stringResource(Res.string.contributions_shelf_searching))
+        shelf.failed || shelf.more -> androidx.compose.material3.TextButton(onClick = { onAction(ChangeEditorAction.MorePacks) }) {
+            Text(stringResource(if (shelf.failed) Res.string.contributions_retry else Res.string.contributions_shelf_more))
+        }
+        shelf.query.isNotBlank() && shelf.results.isEmpty() -> Text(stringResource(Res.string.contributions_shelf_empty))
     }
 }
 

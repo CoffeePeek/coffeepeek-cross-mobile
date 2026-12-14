@@ -331,7 +331,7 @@ struct DiscoveryNativeScreen: View {
     private var landingContent: some View {
         Group {
             if let editorial = state.editorial, !state.picker && !state.mapExpanded && !state.roastersExpanded {
-                EditorialCollectionsFeed(state: editorial, actions: actions).padding(.horizontal, 16)
+                EditorialCollectionsFeed(state: editorial, actions: actions)
                     .opacity(editorial.active ? 1 : 0).allowsHitTesting(editorial.active).accessibilityHidden(!editorial.active)
                     .transition(.opacity)
             }
@@ -555,19 +555,11 @@ struct DiscoveryNativeScreen: View {
                                                        relativeTo: state.picker ? .subheadline : .title2))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            if let action { showAllButton(action) }
+            if let action {
+                CoffeePeekNativeSeeAllButton(title: text("all"), accessibilityTitle: title) { actions.call(action) }
+                    .accessibilityHint(text("show-all"))
+            }
         }.padding(.horizontal, 16)
-    }
-
-    private func showAllButton(_ action: String) -> some View {
-        Button { actions.call(action) } label: {
-            Text(text("show-all")).font(CoffeePeekNativeStyle.font(13, weight: "SemiBold"))
-                .foregroundStyle(CoffeePeekNativeStyle.foreground)
-                .padding(.horizontal, 12).padding(.vertical, 7)
-                .background(CoffeePeekNativeStyle.surface, in: Capsule())
-                .overlay { Capsule().strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) }
-                .frame(minHeight: 44).contentShape(Rectangle())
-        }.buttonStyle(.plain)
     }
 
     func feedback(_ message: String, action: String, label: String) -> some View {
@@ -773,7 +765,7 @@ func discoveryPreviewState(picker: Bool = false, expanded: Bool = false, canCont
         heatmapVisible: false, heatmapLoading: false, heatmapFailed: false, viewportFailed: false, truncated: false,
         chips: discoveryPreviewChips(selected: picker ? (pickerNearby ? "nearby" : "") : "open-only"), activeFilterCount: 1,
         labels: ["title": "Выбор кофейни", "step-label": "Шаг 1 из 3", "search": "Поиск кофеен и обжарщиков…", "shops": "Кофейни",
-            "roasters": "Обжарщики", "show-all": "Показать все", "open": "ОТКРЫТО", "new": "Новая",
+            "roasters": "Обжарщики", "all": "Все", "show-all": "Показать все", "open": "ОТКРЫТО", "new": "Новая",
             "nearby": "Рядом со мной", "map": "На карте", "list": "Списком", "filters": "Фильтры",
             "continue": "Продолжить чекин"].merging(discoveryEmptyPreviewLabels) { _, next in next },
         pickerResultQuery: nil, pickerResultNearby: picker && pickerNearby, allResultsEmpty: allResultsEmpty, editorial: nil, editorialExpanded: false)
@@ -924,7 +916,8 @@ private func discoveryEmptySearchPreview(_ reason: String = "Query", allResultsE
 struct EditorialCollectionsFeed: View {
     let state: IosEditorialCollectionsState
     let actions: DiscoveryNativeActions
-    @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 154
+    private let cardWidth: CGFloat = 216
+    private let cardRatio: CGFloat = 1.25
     var body: some View {
         if !state.collections.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
@@ -932,22 +925,29 @@ struct EditorialCollectionsFeed: View {
                     Text(state.labels["editorial-title"] ?? "")
                         .font(CoffeePeekNativeStyle.font(20, weight: "Bold", relativeTo: .title3))
                     Spacer(minLength: 0)
-                    Button { actions.call("editorial-all") } label: {
-                        HStack(spacing: 4) {
-                            Text(state.labels["all"] ?? "")
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                        }
-                    }.foregroundStyle(CoffeePeekNativeStyle.accent).frame(minHeight: 44)
-                }
-                EditorialCardsLayout(minimumWidth: minimumWidth) {
-                    ForEach(Array(state.collections.prefix(2)), id: \.slug) { item in
-                        EditorialCollectionCard(item: item, actions: actions, action: "editorial-open")
+                    CoffeePeekNativeSeeAllButton(title: state.labels["all"] ?? "",
+                        accessibilityTitle: state.labels["editorial-title"]) {
+                        actions.call("editorial-all")
                     }
-                }.disabled(state.refreshing).discoveryExposure("editorial", id: "editorial-feed")
+                }.padding(.horizontal, 16)
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 12) {
+                        ForEach(state.collections, id: \.slug) { item in
+                            EditorialCollectionCard(item: item, actions: actions, action: "editorial-open", aspectRatio: cardRatio)
+                                .frame(width: cardWidth)
+                        }
+                    }.padding(.horizontal, 16)
+                }.scrollIndicators(.hidden)
+                    .disabled(state.refreshing).discoveryExposure("editorial", id: "editorial-feed")
             }.foregroundStyle(CoffeePeekNativeStyle.foreground)
         } else if state.loading && !state.failed {
-            RoundedRectangle(cornerRadius: 20).fill(CoffeePeekNativeStyle.surface)
-                .frame(height: 124).redacted(reason: .placeholder).accessibilityHidden(true)
+            HStack(spacing: 12) {
+                ForEach(0..<3) { _ in
+                    RoundedRectangle(cornerRadius: 16).fill(CoffeePeekNativeStyle.surface)
+                        .aspectRatio(cardRatio, contentMode: .fit).frame(width: cardWidth)
+                }
+            }.padding(.horizontal, 16).frame(minWidth: 0, maxWidth: .infinity, alignment: .leading).clipped()
+                .redacted(reason: .placeholder).accessibilityHidden(true)
         }
     }
 }
@@ -956,9 +956,10 @@ private struct EditorialCollectionCard: View {
     let item: IosEditorialCollection
     let actions: DiscoveryNativeActions
     var action = "collection"
+    var aspectRatio: CGFloat = 1
     var body: some View {
         Button { actions.call(action, item.slug) } label: {
-            CoffeePeekCollectionCard(title: item.title, subtitle: "\(item.geography) · \(item.count)") {
+            CoffeePeekCollectionCard(title: item.title, subtitle: "\(item.geography) · \(item.count)", aspectRatio: aspectRatio) {
                 CoffeePeekCardImage(url: item.coverUrl, symbol: nil, loadImage: actions.image)
             }
         }.buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel(item.accessibility)

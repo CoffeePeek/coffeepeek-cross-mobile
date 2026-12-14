@@ -48,6 +48,11 @@ class IosOwnershipSession internal constructor(private val model: OwnershipViewM
     fun claim(id: String, generation: Int) {
         if (isCurrent(generation) && model.state.value.claims?.items?.any { it.id == id } == true) model.onAction(OwnershipAction.OpenClaim(id))
     }
+    fun shelf(shopId: String, action: String, value: String, generation: Int) {
+        if (!tab || !isCurrent(generation)) return
+        val command = ShelfCommand.entries.firstOrNull { it.name.lowercase() == action } ?: return
+        model.onAction(OwnershipAction.Shelf(shopId, generation, command, value))
+    }
     fun business(kind: String, id: String, generation: Int) {
         if (!isCurrent(generation)) return
         val found = (model.state.value.shops + model.state.value.roasters?.items.orEmpty()).firstOrNull { it.id == id && it.kind.name == kind } ?: return

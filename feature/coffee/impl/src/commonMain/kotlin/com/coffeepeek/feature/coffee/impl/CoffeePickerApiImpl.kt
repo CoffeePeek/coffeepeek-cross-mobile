@@ -24,7 +24,10 @@ internal class CoffeePickerApiImpl(private val repository: CoffeeRepository) : C
         currentCoroutineContext().ensureActive()
         result.exceptionOrNull()?.let { if (it is kotlinx.coroutines.CancellationException) throw it }
         return result.map { response -> CoffeePickerPage(
-            response.items.map { CoffeePickerItem(it.slug, it.name, it.roasterName) }, response.currentPage < response.totalPages,
+            response.items.map { coffee ->
+                val weights = coffee.offers.mapNotNull { it.weightGrams }.filter { it in 1..100_000 }.distinct().sorted()
+                CoffeePickerItem(coffee.slug, coffee.name, coffee.roasterName, weights)
+            }, response.currentPage < response.totalPages,
         ) }
     }
 }

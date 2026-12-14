@@ -19,6 +19,7 @@ internal class OwnershipViewModel(
     private val initialId: String? = null,
     private val businessTab: Boolean = false,
 ) : MviViewModel<OwnershipState, OwnershipAction, OwnershipEvent>(OwnershipState()) {
+    private val shelfEditor = OwnerShelfEditor(repository, account, { currentState }) { updateState { copy(shelf = it) } }
     private val operations = mutableSetOf<Job>()
     private var cardsJob: Job? = null
     private var initialized = false
@@ -43,6 +44,7 @@ internal class OwnershipViewModel(
         initialized = true
     }
     override suspend fun handleActionInternal(action: OwnershipAction) {
+        if (currentState.shelf != null && action !is OwnershipAction.Shelf) return
         if (action == OwnershipAction.Login) return sendEvent(OwnershipEvent.Login)
         if (action == OwnershipAction.Back) return back()
         if (action == OwnershipAction.CancelConfirmation) return dispatch(action)
@@ -53,6 +55,7 @@ internal class OwnershipViewModel(
     }
     private suspend fun dispatch(action: OwnershipAction) {
         when (action) {
+            is OwnershipAction.Shelf -> if (businessTab) shelfEditor.handle(action)
             OwnershipAction.Refresh -> refresh()
             OwnershipAction.NewClaim -> updateState { copy(destination = OwnershipDestination.Submit, problem = null, selectedClaim = null) }
             OwnershipAction.Submit -> submit()

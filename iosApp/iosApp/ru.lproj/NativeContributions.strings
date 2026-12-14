@@ -227,3 +227,14 @@
 "coffeepeek_photo_source_gallery" = "Выбрать из галереи";
 "coffeepeek_photo_source_camera" = "Сделать фото";
 "coffeepeek_photo_source_cancel" = "Отмена";
+"contributions_section_coffeeshelf" = "Зерно на полке";
+"contributions_hint_coffeeshelf" = "Отметьте пачки в наличии. Снимите отметку, если пачка закончилась. Изменения проверит модератор.";
+"contributions_summary_coffeeshelf" = "Изменений на полке: %1$d";
+"contributions_shop_shelfquery_label" = "Найти кофе или обжарщика";
+"contributions_shop_shelfpacks" = "В наличии";
+"contributions_shelf_weight" = "%1$@ · %2$@ г";
+"contributions_shelf_stale" = "Полка изменилась. Обновите список и отметьте пачки заново.";
+"contributions_shelf_more" = "Показать ещё";
+"contributions_shelf_empty" = "Пачки не найдены";
+"contributions_shelf_searching" = "Ищем кофе…";
+"contributions_shelf_limit" = "До 100 изменений в одной заявке";

@@ -25,6 +25,7 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_status_pending
 import com.coffeepeek.feature.contributions.impl.resources.contributions_editor_status_rejected
 import com.coffeepeek.feature.contributions.impl.resources.contributions_load_failed
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shelf_stale
 import com.coffeepeek.feature.contributions.impl.resources.contributions_loading
 import com.coffeepeek.feature.contributions.impl.resources.contributions_open_request
 import com.coffeepeek.feature.contributions.impl.resources.contributions_retry
@@ -189,6 +190,7 @@ private fun LoadFailure(state: ChangeEditorState, onAction: (ChangeEditorAction)
         Text(
             when (state.loadError) {
                 EditorLoadError.SignInRequired -> stringResource(Res.string.contributions_editor_sign_in_prompt)
+                EditorLoadError.Stale -> stringResource(Res.string.contributions_shelf_stale)
                 EditorLoadError.NotFound -> state.loadMessage ?: stringResource(Res.string.contributions_editor_not_found)
                 else -> state.loadMessage ?: stringResource(Res.string.contributions_load_failed)
             },

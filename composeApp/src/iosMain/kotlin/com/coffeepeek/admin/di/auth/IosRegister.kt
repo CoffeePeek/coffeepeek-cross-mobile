@@ -33,6 +33,8 @@ class IosRegister internal constructor(
     fun termsChanged(value: Boolean) = presentation.termsChanged(value)
     fun analyticsChanged(value: Boolean) = presentation.analyticsChanged(value)
     fun submit() = presentation.submit()
+    fun submitWithNewsletter() = presentation.submitWithNewsletter()
+    fun newsletterChanged(value: Boolean) = presentation.newsletterChanged(value)
     fun signInWithApple() = presentation.signInWithApple()
 
     fun signInWithGoogle() {
@@ -50,6 +52,7 @@ data class IosRegisterState(
     val email: String,
     val termsAccepted: Boolean,
     val analyticsAccepted: Boolean,
+    val newsletterConsent: Boolean,
     val nameError: IosAuthMessage?,
     val emailError: IosAuthMessage?,
     val passwordError: IosAuthMessage?,
@@ -66,6 +69,7 @@ private fun NativeRegisterState.toIos() = IosRegisterState(
     email = email,
     termsAccepted = termsAccepted,
     analyticsAccepted = analyticsAccepted,
+    newsletterConsent = newsletterConsent,
     nameError = nameIssue?.toIos(),
     emailError = emailError(),
     passwordError = passwordIssue?.registerMessage(),

@@ -21,6 +21,13 @@ internal class SandboxOwnershipBackend(private val today: LocalDate) {
         claims["sandbox-approved"] = claim("sandbox-approved", "Roaster", ROASTER, "sandbox-roaster", "Approved", true)
         claims["sandbox-rejected"] = claim("sandbox-rejected", "CoffeeShop", SHOP, "sandbox-cafe", "Rejected", false)
     }
+    fun shopRevision(id: String): Long? = profiles["coffee-shops/$id"]?.get("profileRevision")?.jsonPrimitive?.long
+
+    fun bumpShopRevision(id: String) {
+        val key = "coffee-shops/$id"
+        val profile = profiles.getValue(key)
+        profiles[key] = revision(profile.toMutableMap(), profile)
+    }
     fun registerEvidence(id: String) { evidence += id }
     fun evidenceAvailable(claimId: String, photoId: String): Boolean =
         claims[claimId]?.get("evidencePhotoIds")?.jsonArray?.any { it.jsonPrimitive.content == photoId } == true

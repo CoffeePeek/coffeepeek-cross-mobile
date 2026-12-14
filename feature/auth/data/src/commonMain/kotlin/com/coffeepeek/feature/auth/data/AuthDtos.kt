@@ -2,6 +2,7 @@
 
 package com.coffeepeek.feature.auth.data
 
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
@@ -42,6 +43,7 @@ internal data class RegistrationRequest(
     @SerialName("password") val password: String,
     @SerialName("userName") val userName: String,
     @SerialName("analyticsEnabled") val analyticsEnabled: Boolean,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("newsletterConsent") val newsletterConsent: Boolean = false,
 ) {
     override fun toString(): String = "RegistrationRequest([redacted])"
 }

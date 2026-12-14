@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.contributions.impl.resources.Res
+import com.coffeepeek.feature.contributions.impl.resources.contributions_shelf_weight
 import com.coffeepeek.feature.contributions.impl.resources.contributions_back
 import com.coffeepeek.feature.contributions.impl.resources.contributions_load_failed
 import com.coffeepeek.feature.contributions.impl.resources.contributions_loading
@@ -220,6 +221,9 @@ private fun ColumnScope.PayloadContent(section: ChangeSection, payload: ChangePa
         ChangeSection.Roasters -> CountContent(Res.string.contributions_request_selected_roasters, payload.roasterIds)
         ChangeSection.Equipment -> CountContent(Res.string.contributions_request_selected_equipment, payload.equipmentIds)
         ChangeSection.BrewMethods -> CountContent(Res.string.contributions_request_selected_brew_methods, payload.brewMethodIds)
+        ChangeSection.CoffeeShelf -> payload.coffeeShelf?.items.orEmpty().forEach {
+            Text(stringResource(Res.string.contributions_shelf_weight, "${if (it.isAvailable) "+" else "−"} ${it.coffeeSlug}", it.weightGrams.toString()))
+        }
         ChangeSection.Menu -> MenuContent(payload.menu)
     }
 }

@@ -37,6 +37,7 @@ internal class ShopBrowsingSession(
     fun revoke() { revoked = true }
 
     fun details(repository: ShopDetailsRepository): ShopDetailsRepository = object : ShopDetailsRepository {
+        override suspend fun getCoffeeShelf(slug: String) = withSession { repository.getCoffeeShelf(slug) }
         override suspend fun getDetails(shopId: String) = withSession {
             if (!visibility.visibility.value.ready) {
                 val refreshed = visibility.refresh()

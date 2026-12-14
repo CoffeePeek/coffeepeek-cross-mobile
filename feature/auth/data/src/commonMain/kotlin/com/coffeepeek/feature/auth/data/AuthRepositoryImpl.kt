@@ -58,10 +58,10 @@ internal class AuthRepositoryImpl(
         persist(response.googleTokens())
     }
 
-    override suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean): Result<Unit> = requestResult {
+    override suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean, newsletterConsent: Boolean): Result<Unit> = requestResult {
         val response = plain.post("/api/Users") {
             contentType(ContentType.Application.Json)
-            setBody(RegistrationRequest(email.trim().lowercase(), password, userName, analyticsEnabled))
+            setBody(RegistrationRequest(email.trim().lowercase(), password, userName, analyticsEnabled, newsletterConsent))
         }
         val envelope = response.body<Envelope<JsonElement>>()
         if (!envelope.isSuccess) throw AuthApiException(envelope.message)

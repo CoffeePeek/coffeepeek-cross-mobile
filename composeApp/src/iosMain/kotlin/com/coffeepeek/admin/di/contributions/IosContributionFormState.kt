@@ -62,6 +62,7 @@ private fun NativeContributionOption.optionJson() = buildJsonObject {
     put("name", name)
     put("selected", selected)
     put("photoUrl", photoUrl)
+    weightGrams?.let { put("weightGrams", it) }
 }
 private fun NativeContributionPhoto.photoJson() = buildJsonObject {
     put("key", key)

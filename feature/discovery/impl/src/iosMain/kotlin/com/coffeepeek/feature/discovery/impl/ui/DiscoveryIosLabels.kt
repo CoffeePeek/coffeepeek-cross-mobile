@@ -24,7 +24,7 @@ private fun mainLabels(picker: Boolean): Map<String, StringResource> = mapOf(
     "clear" to Res.string.discovery_search_clear, "cancel" to Res.string.discovery_search_cancel,
     "close" to Res.string.discovery_picker_close_description, "filters" to Res.string.discovery_filters,
     "shops" to Res.string.discovery_section_shops, "roasters" to Res.string.discovery_section_roasters,
-    "show-all" to Res.string.discovery_show_all, "recent" to Res.string.discovery_picker_recent,
+    "all" to Res.string.discovery_editorial_all, "show-all" to Res.string.discovery_show_all, "recent" to Res.string.discovery_picker_recent,
     "nearby" to Res.string.discovery_picker_nearby, "map" to Res.string.discovery_picker_map,
     "list" to Res.string.discovery_picker_list, "continue" to Res.string.discovery_continue_checkin,
     "open" to Res.string.discovery_shop_open, "closed" to Res.string.discovery_shop_closed,

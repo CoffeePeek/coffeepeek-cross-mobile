@@ -1,6 +1,6 @@
 package com.coffeepeek.feature.contributions.domain.model
 
-enum class ChangeSection { Photos, Contacts, Description, Tags, Roasters, Equipment, Menu, BrewMethods }
+enum class ChangeSection { Photos, Contacts, Description, Tags, Roasters, Equipment, Menu, BrewMethods, CoffeeShelf }
 
 enum class Availability { Unknown, Present, Absent }
 
@@ -12,6 +12,14 @@ data class Contacts(
 )
 
 data class MenuEntry(val slug: String, val availability: Availability, val price: Double? = null)
+
+data class ShelfDelta(val coffeeSlug: String, val weightGrams: Int, val isAvailable: Boolean)
+data class ShelfPatch(val shelfVersion: String, val items: List<ShelfDelta>)
+data class ShelfPack(val slug: String, val grams: Int, val name: String, val roaster: String) {
+    val key get() = "$slug:$grams"
+}
+data class ShelfSnapshot(val version: String, val packs: List<ShelfPack>)
+data class PackPage(val packs: List<ShelfPack>, val hasMore: Boolean)
 
 data class ChangePhotos(val retainedIds: List<String> = emptyList(), val uploaded: List<UploadedPhoto> = emptyList())
 
@@ -32,6 +40,7 @@ data class ChangePayload(
     val equipmentIds: List<String>? = null,
     val brewMethodIds: List<String>? = null,
     val menu: ChangeMenu? = null,
+    val coffeeShelf: ShelfPatch? = null,
 )
 
 data class ChangeRequest(
@@ -71,6 +80,10 @@ sealed interface ChangeDraft {
     /** The chosen catalog items of [section]: tags, roasters, equipment or brew methods. */
     data class Selection(override val shopSlug: String, override val section: ChangeSection, val ids: List<String>) : ChangeDraft {
         init { require(section in selectionSections) { "Not a catalog section: $section" } }
+    }
+
+    data class CoffeeShelf(override val shopSlug: String, val patch: ShelfPatch) : ChangeDraft {
+        override val section get() = ChangeSection.CoffeeShelf
     }
 
     data class Menu(

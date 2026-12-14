@@ -11,6 +11,7 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_empty_c
 import com.coffeepeek.feature.contributions.impl.resources.contributions_empty_roasters
 import com.coffeepeek.feature.contributions.impl.resources.contributions_empty_shops
 import com.coffeepeek.feature.contributions.impl.resources.contributions_hint_brew_methods
+import com.coffeepeek.feature.contributions.impl.resources.contributions_hint_coffeeshelf
 import com.coffeepeek.feature.contributions.impl.resources.contributions_hint_contacts
 import com.coffeepeek.feature.contributions.impl.resources.contributions_hint_description
 import com.coffeepeek.feature.contributions.impl.resources.contributions_hint_equipment
@@ -19,6 +20,7 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_hint_ph
 import com.coffeepeek.feature.contributions.impl.resources.contributions_hint_roasters
 import com.coffeepeek.feature.contributions.impl.resources.contributions_hint_tags
 import com.coffeepeek.feature.contributions.impl.resources.contributions_section_brew_methods
+import com.coffeepeek.feature.contributions.impl.resources.contributions_section_coffeeshelf
 import com.coffeepeek.feature.contributions.impl.resources.contributions_section_contacts
 import com.coffeepeek.feature.contributions.impl.resources.contributions_section_description
 import com.coffeepeek.feature.contributions.impl.resources.contributions_section_equipment
@@ -30,6 +32,7 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_status_
 import com.coffeepeek.feature.contributions.impl.resources.contributions_status_pending
 import com.coffeepeek.feature.contributions.impl.resources.contributions_status_rejected
 import com.coffeepeek.feature.contributions.impl.resources.contributions_summary_brew_methods
+import com.coffeepeek.feature.contributions.impl.resources.contributions_summary_coffeeshelf
 import com.coffeepeek.feature.contributions.impl.resources.contributions_summary_contacts
 import com.coffeepeek.feature.contributions.impl.resources.contributions_summary_description_cleared
 import com.coffeepeek.feature.contributions.impl.resources.contributions_summary_equipment
@@ -80,6 +83,7 @@ internal fun ChangeSection.visual(): Visual = when (this) {
     ChangeSection.Tags -> Visual(coffeePeekIconPainter(CoffeePeekIcons.Sparkle), CoffeePeekIconBadgePalette.Gold)
     ChangeSection.Roasters -> Visual(coffeePeekIconPainter(CoffeePeekIcons.CoffeeBean), CoffeePeekIconBadgePalette.Rose)
     ChangeSection.Equipment -> Visual(coffeePeekIconPainter(CoffeePeekIcons.Settings), CoffeePeekIconBadgePalette.Cyan)
+    ChangeSection.CoffeeShelf -> Visual(coffeePeekIconPainter(CoffeePeekIcons.Menu), CoffeePeekIconBadgePalette.Aqua)
     ChangeSection.Menu -> Visual(coffeePeekIconPainter(CoffeePeekIcons.Menu), CoffeePeekIconBadgePalette.Emerald)
     ChangeSection.BrewMethods -> Visual(coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop), CoffeePeekIconBadgePalette.Aqua)
 }
@@ -133,6 +137,7 @@ internal fun ModerationStatus.color(): Color = when (this) {
         ChangeSection.Equipment -> Res.string.contributions_section_equipment
         ChangeSection.Menu -> Res.string.contributions_section_menu
         ChangeSection.BrewMethods -> Res.string.contributions_section_brew_methods
+        ChangeSection.CoffeeShelf -> Res.string.contributions_section_coffeeshelf
     },
 )
 
@@ -146,6 +151,7 @@ internal fun ModerationStatus.color(): Color = when (this) {
         ChangeSection.Equipment -> Res.string.contributions_hint_equipment
         ChangeSection.Menu -> Res.string.contributions_hint_menu
         ChangeSection.BrewMethods -> Res.string.contributions_hint_brew_methods
+        ChangeSection.CoffeeShelf -> Res.string.contributions_hint_coffeeshelf
     },
 )
 
@@ -159,6 +165,7 @@ internal fun ModerationStatus.color(): Color = when (this) {
             ChangeSection.Roasters -> Res.string.contributions_summary_roasters
             ChangeSection.Equipment -> Res.string.contributions_summary_equipment
             ChangeSection.BrewMethods -> Res.string.contributions_summary_brew_methods
+            ChangeSection.CoffeeShelf -> Res.string.contributions_summary_coffeeshelf
             else -> Res.string.contributions_summary_tags
         },
         count,

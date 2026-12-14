@@ -37,7 +37,9 @@ private func makeRegisterController(_ registration: IosRegister) -> UIViewContro
         RegisterScreen(state: state, strings: strings, actions: RegisterScreenActions(
             nameChanged: registration.nameChanged, emailChanged: registration.emailChanged,
             passwordChanged: registration.passwordChanged, termsChanged: registration.termsChanged,
-            analyticsChanged: registration.analyticsChanged, submit: registration.submit,
+            analyticsChanged: registration.analyticsChanged,
+            newsletterChanged: registration.newsletterChanged, submit: registration.submit,
+            submitWithNewsletter: registration.submitWithNewsletter,
             login: registration.login, back: registration.back,
             openTerms: registration.openTerms, openPrivacy: registration.openPrivacy,
             apple: registration.appleAvailable ? registration.signInWithApple : nil,
