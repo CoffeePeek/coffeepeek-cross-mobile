@@ -37,6 +37,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** Owner-specific content and destinations supplied by the application composition boundary. */
 internal class OwnProfileExtras(
+    val membership: @Composable () -> Unit = {},
     val onOpenFavorites: () -> Unit,
     val onOpenContributions: (ProfileContribution) -> Unit,
     val topBarActions: @Composable () -> Unit,

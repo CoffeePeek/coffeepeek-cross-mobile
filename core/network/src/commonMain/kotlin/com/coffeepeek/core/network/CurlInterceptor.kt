@@ -29,7 +29,7 @@ internal object CurlInterceptor {
     }
 
     private fun String.isPrivateBody(): Boolean = startsWith("/api/v1/attribution/") ||
-        this == "/api/v1/share-links" || startsWith("/api/loyalty/work/orders/", ignoreCase = true)
+        this == "/api/v1/share-links" || startsWith("/api/loyalty/", ignoreCase = true)
 
     private fun String.redactSensitiveFields(): String = replace(
         Regex(""""(password|newPassword|currentPassword|token|idToken|refreshToken|accessToken)"\s*:\s*"(?:\\.|[^"\\])*"""", RegexOption.IGNORE_CASE),

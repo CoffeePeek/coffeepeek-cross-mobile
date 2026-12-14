@@ -154,7 +154,14 @@ private class StaffOrderSession(
         decision = null
     }
 
-    private fun reply(status: StaffOrderStatus) = StaffOrderResult(status, reservation, observed?.name)
+    private fun reply(status: StaffOrderStatus): StaffOrderResult {
+        val hold = reservation
+        val mayDecide = hold != null && decision == null && observed == OrderState.Reserved &&
+            status in setOf(StaffOrderStatus.Quoted, StaffOrderStatus.Observed, StaffOrderStatus.HoldExpired)
+        val mayAcknowledge = status == StaffOrderStatus.Observed && (observed == OrderState.Committed || released())
+        return StaffOrderResult(status, hold, observed?.name, canConfirm = mayDecide && hold?.let { !expired(it) } == true,
+            canCancel = mayDecide, canAcknowledge = mayAcknowledge)
+    }
 }
 
 private fun Throwable?.isDefinitivelyRejected(): Boolean {

@@ -82,7 +82,10 @@ internal fun featureSettingsScreenRenderer(
                 notificationPreference = { label, description ->
                     org.koin.compose.koinInject<com.coffeepeek.admin.ui.screen.notifications.NotificationsRenderer>().Preference(label, description)
                 },
-                accountSwitch = { org.koin.compose.koinInject<com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry>().AccountSwitch() },
+                accountSwitch = {
+                    org.koin.compose.koinInject<com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry>().AccountSwitch()
+                    com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.register()
+                },
             ),
         ),
         theme = createThemeEntry(theme),

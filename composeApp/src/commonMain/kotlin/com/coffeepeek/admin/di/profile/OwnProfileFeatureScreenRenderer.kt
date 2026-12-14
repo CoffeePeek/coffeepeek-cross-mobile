@@ -39,6 +39,7 @@ internal class FeatureOwnProfileScreenRenderer(private val entry: OwnProfileEntr
     @Composable
     override fun Content(isLoggedIn: Boolean) {
         if (isLoggedIn) SignedInContent() else entry.GuestContent(LocalFloatingNavClearance.current) {
+            com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.wallet(false)
             koinInject<SettingsScreenRenderer>().GuestCard()
         }
     }
@@ -106,6 +107,7 @@ internal fun featureOwnProfileScreenRenderer(
 
 private fun ownProfileSlots(activity: FeatureProfileActivityRenderer) = OwnProfileSlots(
     shared = profileSlots(),
+    membership = { com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.wallet(true) },
     favoritesPreview = { _, _, header ->
         Column {
             header()

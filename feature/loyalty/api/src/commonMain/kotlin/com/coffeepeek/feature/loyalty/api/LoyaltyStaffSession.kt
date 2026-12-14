@@ -22,6 +22,7 @@ data class StaffReservation(
     val expiresAtMillis: Long,
     val stampsBefore: Int,
     val stampsAfter: Int,
+    val freeDrinkCount: Int = 0,
 )
 
 /** Only the server's Committed state acknowledges settlement. */
@@ -29,6 +30,9 @@ data class StaffOrderResult(
     val status: StaffOrderStatus,
     val reservation: StaffReservation? = null,
     val orderState: String? = null,
+    val canConfirm: Boolean = false,
+    val canCancel: Boolean = false,
+    val canAcknowledge: Boolean = false,
 )
 
 enum class StaffOrderStatus {

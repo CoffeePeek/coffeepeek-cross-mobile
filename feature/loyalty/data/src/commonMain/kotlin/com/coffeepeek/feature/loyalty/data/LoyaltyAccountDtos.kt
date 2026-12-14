@@ -39,10 +39,11 @@ internal data class WorkPointDto(
     val grantId: String? = null,
     val accessRevision: Long,
     val capabilities: List<String>,
+    val displayName: String? = null,
 ) {
     fun toDomain(): WorkAccess {
         require((role == "Owner" && grantId == null) || (role == "Staff" && grantId != null))
         val binding = PointBinding(businessId, pointId, grantId, accessRevision)
-        return WorkAccess(binding, capabilities.toSet())
+        return WorkAccess(binding, capabilities.toSet(), displayName?.takeIf(String::isNotBlank))
     }
 }

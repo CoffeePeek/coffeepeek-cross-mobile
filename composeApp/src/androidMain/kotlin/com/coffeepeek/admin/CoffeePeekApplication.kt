@@ -6,7 +6,7 @@ import android.content.Context
 import com.coffeepeek.admin.theme.applyPersistedNightModeEarly
 import com.coffeepeek.admin.auth.SessionRealtimeManager
 import com.coffeepeek.admin.config.AppConfig
-import com.coffeepeek.admin.di.initPlatformKoin
+import com.coffeepeek.admin.di.initAndroidKoin
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.shelf.api.ShelfScannerPreparation
@@ -37,16 +37,16 @@ class CoffeePeekApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         _context = this
-        if (isLocalLoyaltyBuild()) return
         // Apply saved light/dark mode before any Activity/splash resolves resources.
         applyPersistedNightModeEarly()
         MapLibre.getInstance(this)
-        com.coffeepeek.admin.notifications.AndroidPush.install(this)
-        initPlatformKoin()
+        val local = isLocalLoyaltyBuild()
+        if (!local) com.coffeepeek.admin.notifications.AndroidPush.install(this)
+        initAndroidKoin(analyticsEnabled = !local)
 
         val koin = GlobalContext.get()
         val sessions = koin.get<SessionReader>()
-        startRealtime(koin, sessions)
+        if (!local) startRealtime(koin, sessions)
         warmRuntimeCaches(koin, sessions)
         warmupScope.launch { koin.get<ShelfScannerPreparation>().prepare() }
     }

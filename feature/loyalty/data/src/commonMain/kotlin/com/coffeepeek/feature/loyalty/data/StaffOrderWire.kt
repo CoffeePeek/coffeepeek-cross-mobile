@@ -100,6 +100,7 @@ private data class ReservationDto(
     val serverTime: String,
     val stampsBefore: Int,
     val stampsAfter: Int,
+    val normalizedLines: List<NormalizedLineDto> = emptyList(),
 ) {
     fun reservation(expectedPoint: String): StaffReservation {
         require(state == "Reserved" && pointId.equals(expectedPoint, ignoreCase = true))
@@ -108,7 +109,9 @@ private data class ReservationDto(
         return StaffReservation(
             orderId, quoteId, quoteRevision, pointId,
             Instant.parse(serverTime).toEpochMilliseconds(), Instant.parse(expiresAt).toEpochMilliseconds(),
-            stampsBefore, stampsAfter,
+            stampsBefore, stampsAfter, normalizedLines.sumOf { it.freeUnits },
         )
     }
 }
+
+@Serializable private data class NormalizedLineDto(val freeUnits: Int)
