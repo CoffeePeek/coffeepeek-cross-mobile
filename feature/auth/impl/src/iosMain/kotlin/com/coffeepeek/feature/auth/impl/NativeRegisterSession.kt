@@ -32,6 +32,7 @@ class NativeRegisterSession(repository: AuthRepository, analytics: AuthAnalytics
     fun termsChanged(value: Boolean) = model.onAction(RegisterAction.TermsChanged(value))
     fun analyticsChanged(value: Boolean) = model.onAction(RegisterAction.AnalyticsChanged(value))
     fun submit() = model.onAction(RegisterAction.Submit)
+    fun newsletterChanged(value: Boolean) = model.onAction(RegisterAction.NewsletterChanged(value))
     fun signInWithApple() = model.onAction(RegisterAction.AppleSignIn)
     fun googleToken(value: String) = model.onAction(RegisterAction.GoogleToken(value))
     fun googleFailure(message: String) = model.onAction(RegisterAction.GoogleFailed(message))
@@ -45,6 +46,7 @@ data class NativeRegisterState(
     val email: String,
     val termsAccepted: Boolean,
     val analyticsAccepted: Boolean,
+    val newsletterConsent: Boolean,
     val nameIssue: NativeRegisterNameIssue?,
     val emailIssue: EmailIssue?,
     val emailTaken: Boolean,
@@ -64,6 +66,7 @@ private fun RegisterState.snapshot() = NativeRegisterState(
     email = email,
     termsAccepted = termsAccepted,
     analyticsAccepted = analyticsAccepted,
+    newsletterConsent = newsletterConsent,
     nameIssue = nativeNameIssue(),
     emailIssue = emailIssue,
     emailTaken = emailTaken,

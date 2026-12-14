@@ -19,6 +19,7 @@ import com.coffeepeek.feature.auth.impl.resources.Res
 import com.coffeepeek.feature.auth.impl.resources.auth_already_have_account
 import com.coffeepeek.feature.auth.impl.resources.auth_analytics_description
 import com.coffeepeek.feature.auth.impl.resources.auth_analytics_title
+import com.coffeepeek.feature.auth.impl.resources.auth_newsletter_title
 import com.coffeepeek.feature.auth.impl.resources.auth_check_failed
 import com.coffeepeek.feature.auth.impl.resources.auth_email_label
 import com.coffeepeek.feature.auth.impl.resources.auth_email_placeholder
@@ -305,6 +306,13 @@ private fun RegisterConsent(state: RegisterState, onAction: (RegisterAction) -> 
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+    CheckRow(state.newsletterConsent, { onAction(RegisterAction.NewsletterChanged(it)) }, enabled = !state.busy) {
+        Text(
+            text = stringResource(Res.string.auth_newsletter_title),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 

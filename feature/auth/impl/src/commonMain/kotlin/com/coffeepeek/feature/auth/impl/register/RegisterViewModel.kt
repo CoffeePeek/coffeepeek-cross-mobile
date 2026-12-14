@@ -35,6 +35,7 @@ internal class RegisterViewModel(
             is RegisterAction.PasswordChanged -> changePassword(action.value)
             is RegisterAction.TermsChanged -> updateState { copy(termsAccepted = action.checked, reported = null) }
             is RegisterAction.AnalyticsChanged -> updateState { copy(analyticsAccepted = action.checked) }
+            is RegisterAction.NewsletterChanged -> updateState { copy(newsletterConsent = action.checked) }
             RegisterAction.Submit -> submit()
             RegisterAction.AppleSignIn -> appleSignIn()
             is RegisterAction.GoogleToken -> socialSignIn(SignInMethod.Google, SocialProvider.Google) { repository.signInWithGoogle(action.idToken, currentState.analyticsAccepted) }
@@ -45,6 +46,7 @@ internal class RegisterViewModel(
     private fun changeEmail(value: String) = updateState {
         copy(
             email = value,
+            newsletterConsent = newsletterConsent && value.trim().equals(email.trim(), ignoreCase = true),
             emailIssue = emailIssue?.let { validateEmail(value) },
             emailTaken = emailTaken && value.trim().equals(email.trim(), ignoreCase = true),
             reported = null,
@@ -96,7 +98,7 @@ internal class RegisterViewModel(
 
     private suspend fun register(name: String, email: String, form: RegisterState) {
         analytics.saveAnalyticsConsent(form.analyticsAccepted)
-        repository.register(name, email, form.password, form.analyticsAccepted).fold(
+        repository.register(name, email, form.password, form.analyticsAccepted, form.newsletterConsent).fold(
             onSuccess = {
                 analytics.passwordSignUpCompleted(email)
                 updateState { copy(step = RegisterStep.Success, email = email, password = "") }

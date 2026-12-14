@@ -7,6 +7,7 @@ struct RegisterScreenActions {
     var passwordChanged: (String) -> Void = { _ in }
     var termsChanged: (Bool) -> Void = { _ in }
     var analyticsChanged: (Bool) -> Void = { _ in }
+    var newsletterChanged: (Bool) -> Void = { _ in }
     var submit: () -> Void = {}
     var login: () -> Void = {}
     var back: () -> Void = {}
@@ -55,6 +56,7 @@ struct RegisterScreen: View {
                 strings: strings,
                 termsAccepted: Binding(get: { state.termsAccepted }, set: { actions.termsChanged($0) }),
                 analyticsAccepted: Binding(get: { state.analyticsAccepted }, set: { actions.analyticsChanged($0) }),
+                newsletterConsent: Binding(get: { state.newsletterConsent }, set: { actions.newsletterChanged($0) }),
                 termsError: state.termsError.map(strings.message),
                 openTerms: actions.openTerms, openPrivacy: actions.openPrivacy
             )
@@ -187,7 +189,7 @@ struct RegisterScreen: View {
 }
 
 private var registerPreviewState: IosRegisterState {
-    IosRegisterState(name: "", email: "", termsAccepted: false, analyticsAccepted: true,
+    IosRegisterState(name: "", email: "", termsAccepted: false, analyticsAccepted: true, newsletterConsent: false,
                      nameError: nil, emailError: nil, passwordError: nil, termsError: nil,
                      failure: nil, failureText: nil, busy: false, canSubmit: false, success: false)
 }

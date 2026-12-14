@@ -190,6 +190,14 @@ class AuthRepositoryImplTest {
         } finally { f.close() }
     }
 
+    @Test fun explicitNewsletterConsentDoesNotDependOnAnalytics() = runBlocking {
+        val f = Fixture(null) { _, _ -> ok("""{"isSuccess":true,"data":null}""") }
+        try {
+            f.repository.register("Coffee User", "user@example.com", "password1", analyticsEnabled = false, newsletterConsent = true).getOrThrow()
+            assertEquals("""{"email":"user@example.com","password":"password1","userName":"Coffee User","analyticsEnabled":false,"newsletterConsent":true}""", f.requests.single().body)
+        } finally { f.close() }
+    }
+
     @Test fun registrationNormalizesTheEmailAndReportsARejection() = runBlocking {
         for (enabled in listOf(true, false)) {
             val f = Fixture(null) { _, _ -> ok("""{"isSuccess":true,"data":null}""") }
