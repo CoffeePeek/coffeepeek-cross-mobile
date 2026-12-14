@@ -89,7 +89,6 @@ fun CoffeePeekSettingsRow(
     enabled: Boolean = true,
     iconColors: CoffeePeekIconBadgeColors = CoffeePeekIconBadgePalette.Cyan,
     role: Role = Role.Button,
-    compact: Boolean = false,
     trailing: @Composable (() -> Unit)? = null,
 ) {
     Row(
@@ -98,16 +97,11 @@ fun CoffeePeekSettingsRow(
             .clickable(enabled = enabled, role = role, onClick = onClick)
             .padding(
                 horizontal = CoffeePeekDimens.settingsRowPaddingH,
-                vertical = if (compact) 12.dp else CoffeePeekDimens.settingsRowPaddingV,
+                vertical = CoffeePeekDimens.settingsRowPaddingV,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (compact) {
-            CoffeePeekIcon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(24.dp))
-        } else {
-            CoffeePeekIconBadge(icon = icon, colors = iconColors)
-        }
+        CoffeePeekIconBadge(icon = icon, colors = iconColors)
         Spacer(Modifier.width(CoffeePeekDimens.spacing3))
         CoffeePeekSettingsRowText(label, description, Modifier.weight(1f))
         Spacer(Modifier.width(CoffeePeekDimens.spacing2))

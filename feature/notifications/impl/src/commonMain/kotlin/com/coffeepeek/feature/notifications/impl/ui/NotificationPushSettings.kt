@@ -3,6 +3,7 @@ package com.coffeepeek.feature.notifications.impl.ui
 import androidx.compose.foundation.layout.*
 import com.coffeepeek.feature.notifications.impl.resources.Res
 import com.coffeepeek.feature.notifications.impl.resources.notifications_loading
+import com.coffeepeek.feature.notifications.impl.resources.notifications_push_description
 import com.coffeepeek.feature.notifications.impl.resources.notifications_push_load_failed
 import com.coffeepeek.feature.notifications.impl.resources.notifications_push_permission
 import com.coffeepeek.feature.notifications.impl.resources.notifications_push_save_failed
@@ -26,6 +27,7 @@ import androidx.compose.ui.state.ToggleableState
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.component.CoffeePeekSwitch
 import com.coffeepeek.core.designsystem.component.CoffeePeekSettingsRow
+import com.coffeepeek.core.designsystem.component.CoffeePeekIconBadgePalette
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.notifications.api.NotificationInboxState
@@ -36,14 +38,14 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun NotificationPushSettings(
     state: NotificationInboxState, onPushChanged: (Boolean) -> Unit, onRefresh: () -> Unit, onSignIn: () -> Unit,
-    label: String,
+    label: String, description: String,
 ) {
     val guest = state.accountId == null
     val checked = state.pushPreferenceChecked
     Column {
-        CoffeePeekSettingsRow(CoffeePeekIcons.Notifications, label, notificationPreferenceDescription(state),
+        CoffeePeekSettingsRow(CoffeePeekIcons.Notifications, label, notificationPreferenceDescription(state, description),
             onClick = { if (guest) onSignIn() else onPushChanged(!checked) },
-            enabled = guest || state.canChangePushPreference, compact = true,
+            enabled = guest || state.canChangePushPreference, iconColors = CoffeePeekIconBadgePalette.Gold,
             role = if (guest) Role.Button else Role.Switch,
             modifier = if (guest) Modifier else Modifier.semantics { toggleableState = ToggleableState(checked) },
             trailing = { CoffeePeekSwitch(checked, null, Modifier.clearAndSetSemantics { }, enabled = state.canChangePushPreference) })
@@ -52,13 +54,13 @@ internal fun NotificationPushSettings(
 }
 
 @Composable
-private fun notificationPreferenceDescription(state: NotificationInboxState): String? = when {
+private fun notificationPreferenceDescription(state: NotificationInboxState, description: String): String = when {
     state.accountId == null -> stringResource(Res.string.notifications_settings_sign_in_description)
     !state.deviceAvailable -> stringResource(Res.string.notifications_push_unavailable)
     state.savingSettings -> stringResource(Res.string.notifications_saving)
     !state.settingsLoaded -> stringResource(Res.string.notifications_loading)
     !state.permissionGranted -> stringResource(Res.string.notifications_push_permission)
-    else -> null
+    else -> description
 }
 
 @Composable
@@ -85,7 +87,7 @@ private fun NotificationPushSettingsPreview(dark: Boolean) = CoffeePeekTheme(dar
             NotificationInboxState(accountId = "preview", settingsLoaded = true, deviceAvailable = true,
                 settingsError = NotificationSettingsError.SaveFailed))
         states.forEach { state ->
-            NotificationPushSettings(state, {}, {}, {}, stringResource(Res.string.notifications_title))
+            NotificationPushSettings(state, {}, {}, {}, stringResource(Res.string.notifications_title), stringResource(Res.string.notifications_push_description))
         }
     }
 }

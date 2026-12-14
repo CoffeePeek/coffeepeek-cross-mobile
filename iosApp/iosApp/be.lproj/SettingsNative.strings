@@ -70,10 +70,6 @@
 "settings_update_up_to_date" = "У вас усталявана актуальная версія";
 "settings_version" = "Версія %@";
 
-"settings_section_app" = "Праграма";
-"settings_section_communication" = "Сувязь";
-"settings_section_help" = "Дапамога";
-"settings_push_row" = "Пуш-апавяшчэнні";
 "settings_newsletter_title" = "Навіны па пошце";
 "settings_newsletter_active" = "Падпісаны";
 "settings_newsletter_verify" = "Пацвердзіце пошту";

@@ -9,7 +9,9 @@ import com.coffeepeek.feature.settings.impl.resources.settings_add_shop
 import com.coffeepeek.feature.settings.impl.resources.settings_add_shop_description
 import com.coffeepeek.feature.settings.impl.resources.settings_city_not_selected
 import com.coffeepeek.feature.settings.impl.resources.settings_city_row
+import com.coffeepeek.feature.settings.impl.resources.settings_city_row_description
 import com.coffeepeek.feature.settings.impl.resources.settings_language_belarusian
+import com.coffeepeek.feature.settings.impl.resources.settings_language_row_description
 import com.coffeepeek.feature.settings.impl.resources.settings_language_russian
 import com.coffeepeek.feature.settings.impl.resources.settings_language_title
 import com.coffeepeek.feature.settings.impl.resources.settings_loading
@@ -17,15 +19,18 @@ import com.coffeepeek.feature.settings.impl.resources.settings_notifications_des
 import com.coffeepeek.feature.settings.impl.resources.settings_notifications_title
 import com.coffeepeek.feature.settings.impl.resources.settings_policy_row
 import com.coffeepeek.feature.settings.impl.resources.settings_rate_app
+import com.coffeepeek.feature.settings.impl.resources.settings_rate_app_description
 import com.coffeepeek.feature.settings.impl.resources.settings_section_add
 import com.coffeepeek.feature.settings.impl.resources.settings_section_other
-import com.coffeepeek.feature.settings.impl.resources.settings_section_communication
+import com.coffeepeek.feature.settings.impl.resources.settings_section_other_description
 import com.coffeepeek.feature.settings.impl.resources.settings_section_settings
 import com.coffeepeek.feature.settings.impl.resources.settings_section_update
 import com.coffeepeek.feature.settings.impl.resources.settings_share
 import com.coffeepeek.feature.settings.impl.resources.settings_support
+import com.coffeepeek.feature.settings.impl.resources.settings_support_description
 import com.coffeepeek.feature.settings.impl.resources.settings_tab_title
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_row
+import com.coffeepeek.feature.settings.impl.resources.settings_theme_row_description
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_value_dark
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_value_light
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_value_system
@@ -167,25 +172,23 @@ private fun SettingsPreferencesSection(
 ) {
     CoffeePeekSettingsSection(title = stringResource(Res.string.settings_section_settings)) {
         CoffeePeekSettingsRow(
-            CoffeePeekIcons.Location, stringResource(Res.string.settings_city_row),
-            onClick = navigation.onCity, compact = true,
+            CoffeePeekIcons.Location, stringResource(Res.string.settings_city_row), stringResource(Res.string.settings_city_row_description),
+            navigation.onCity, iconColors = CoffeePeekIconBadgePalette.Aqua,
             trailing = { RowValue(state.cityName ?: stringResource(Res.string.settings_city_not_selected)) },
         )
         CoffeePeekSettingsDivider()
         CoffeePeekSettingsRow(
-            state.theme.icon(), stringResource(Res.string.settings_theme_row),
-            onClick = navigation.onTheme, compact = true,
+            state.theme.icon(), stringResource(Res.string.settings_theme_row), stringResource(Res.string.settings_theme_row_description),
+            navigation.onTheme, iconColors = CoffeePeekIconBadgePalette.Violet,
             trailing = { RowValue(stringResource(state.theme.valueLabel())) },
         )
         CoffeePeekSettingsDivider()
         CoffeePeekSettingsRow(
-            CoffeePeekIcons.Globe, stringResource(Res.string.settings_language_title),
-            onClick = navigation.onLanguage, compact = true,
+            CoffeePeekIcons.Globe, stringResource(Res.string.settings_language_title), stringResource(Res.string.settings_language_row_description),
+            navigation.onLanguage, iconColors = CoffeePeekIconBadgePalette.Mint,
             trailing = { RowValue(stringResource(state.language.labelResource())) },
         )
-    }
-    Spacer(Modifier.height(CoffeePeekDimens.settingsSectionSpacing))
-    CoffeePeekSettingsSection(title = stringResource(Res.string.settings_section_communication)) {
+        CoffeePeekSettingsDivider()
         notificationPreference(stringResource(Res.string.settings_notifications_title), stringResource(Res.string.settings_notifications_description))
     }
 }
@@ -194,20 +197,21 @@ private fun SettingsPreferencesSection(
 private fun SettingsOtherSection(navigation: SettingsNavigation, external: SettingsExternalActions) {
     CoffeePeekSettingsSection(
         title = stringResource(Res.string.settings_section_other),
+        description = stringResource(Res.string.settings_section_other_description),
     ) {
         CoffeePeekSettingsRow(
-            CoffeePeekIcons.Review, stringResource(Res.string.settings_support),
-            onClick = external::openSupport, compact = true,
+            CoffeePeekIcons.Review, stringResource(Res.string.settings_support), stringResource(Res.string.settings_support_description),
+            external::openSupport, iconColors = CoffeePeekIconBadgePalette.Gold,
         )
         CoffeePeekSettingsDivider()
         CoffeePeekSettingsRow(
             CoffeePeekIcons.Lock, stringResource(Res.string.settings_policy_row), null, navigation.onUsagePolicy,
-            compact = true,
+            iconColors = CoffeePeekIconBadgePalette.Emerald,
         )
         CoffeePeekSettingsDivider()
         CoffeePeekSettingsRow(
             CoffeePeekIcons.Share, stringResource(Res.string.settings_share), null, external::shareApp,
-            compact = true,
+            iconColors = CoffeePeekIconBadgePalette.Cyan,
         )
         StoreReviewRow(external)
     }
@@ -285,7 +289,8 @@ private fun StoreReviewRow(external: SettingsExternalActions) {
     CoffeePeekSettingsDivider()
     CoffeePeekSettingsRow(
         CoffeePeekIcons.Star, stringResource(Res.string.settings_rate_app),
-        onClick = external::rateApp, compact = true,
+        stringResource(Res.string.settings_rate_app_description), external::rateApp,
+        iconColors = CoffeePeekIconBadgePalette.Gold,
     )
 }
 
@@ -298,9 +303,9 @@ private fun SettingsStoreReviewPreview() = CoffeePeekTheme {
 }
 private val previewSlots = SettingsSlots(
     notify = {},
-    notificationPreference = { label, _ ->
-        CoffeePeekSettingsRow(CoffeePeekIcons.Notifications, label, onClick = {}, enabled = false,
-            compact = true, trailing = { CoffeePeekSwitch(false, null, enabled = false) })
+    notificationPreference = { label, description ->
+        CoffeePeekSettingsRow(CoffeePeekIcons.Notifications, label, description, {}, enabled = false,
+            iconColors = CoffeePeekIconBadgePalette.Gold, trailing = { CoffeePeekSwitch(false, null, enabled = false) })
     },
 )
 

@@ -70,10 +70,6 @@
 "settings_update_up_to_date" = "У вас установлена актуальная версия";
 "settings_version" = "Версия %@";
 
-"settings_section_app" = "Приложение";
-"settings_section_communication" = "Связь";
-"settings_section_help" = "Помощь";
-"settings_push_row" = "Пуш-уведомления";
 "settings_newsletter_title" = "Новости по почте";
 "settings_newsletter_active" = "Подписан";
 "settings_newsletter_verify" = "Подтвердите почту";

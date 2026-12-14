@@ -47,11 +47,11 @@ internal fun NotificationNewsletterSettings(
             else Res.string.notifications_loading
     }
     CoffeePeekSettingsRow(CoffeePeekIcons.Email, stringResource(Res.string.notifications_newsletter_title),
-        onClick = { showSheet = true }, compact = true, trailing = {
+        onClick = { showSheet = true }, trailing = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
                 Text(stringResource(statusText), style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(max = 112.dp))
-                CoffeePeekIcon(CoffeePeekIcons.ChevronRight, null, modifier = Modifier.size(CoffeePeekDimens.settingsIconSize))
+                CoffeePeekIcon(CoffeePeekIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CoffeePeekDimens.settingsIconSize))
             }
         })
     if (!showSheet) return

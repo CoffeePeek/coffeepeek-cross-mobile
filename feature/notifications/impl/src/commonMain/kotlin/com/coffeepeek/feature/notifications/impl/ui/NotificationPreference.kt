@@ -8,10 +8,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coffeepeek.feature.notifications.api.NotificationFeature
 
 @Composable
-internal fun NotificationPreference(feature: NotificationFeature, onSignIn: () -> Unit, label: String, @Suppress("UNUSED_PARAMETER") description: String) {
+internal fun NotificationPreference(feature: NotificationFeature, onSignIn: () -> Unit, label: String, description: String) {
     val state by feature.state.collectAsStateWithLifecycle()
     LaunchedEffect(feature, state.generation) { feature.refresh() }
-    NotificationPushSettings(state, feature::setPushEnabled, feature::refresh, onSignIn, label)
+    NotificationPushSettings(state, feature::setPushEnabled, feature::refresh, onSignIn, label, description)
     if (state.accountId != null) {
         LaunchedEffect(feature, state.generation) { feature.refreshNewsletterPreference() }
         CoffeePeekSettingsDivider()

@@ -37,7 +37,6 @@ struct SettingsNativeTab: View {
             if state.hasBusinesses { businessSection }
             if state.showAddRows { addSection }
             preferencesSection
-            communicationSection
             otherSection
             if state.updateChecksEnabled { updateSection }
             Text(strings.version(state.version))
@@ -78,31 +77,27 @@ struct SettingsNativeTab: View {
     }
 
     private var preferencesSection: some View {
-        SettingsNativeStyle.section(strings.text("settings_section_app"), compact: true) {
+        SettingsNativeStyle.section(strings.text("settings_section_settings")) {
             SettingsNativeRow(
-                title: strings.text("settings_city_row"),
-                systemImage: "location", value: state.city ?? strings.text("settings_city_not_selected"), navigates: true, compact: true
+                title: strings.text("settings_city_row"), description: strings.text("settings_city_row_description"),
+                systemImage: "location", value: state.city ?? strings.text("settings_city_not_selected"), navigates: true
             ) { open(.city) }
             SettingsNativeStyle.divider
             SettingsNativeRow(
-                title: strings.text("settings_theme_row"),
-                systemImage: "theme", value: strings.text(themeValue), navigates: true, compact: true
+                title: strings.text("settings_theme_row"), description: strings.text("settings_theme_row_description"),
+                systemImage: "theme", value: strings.text(themeValue), navigates: true
             ) { open(.theme) }
             SettingsNativeStyle.divider
             SettingsNativeRow(
-                title: strings.text("settings_language_title"),
-                systemImage: "globe", value: strings.text(languageValue), navigates: true, compact: true
+                title: strings.text("settings_language_title"), description: strings.text("settings_language_row_description"),
+                systemImage: "globe", value: strings.text(languageValue), navigates: true
             ) { open(.language) }
-        }
-    }
-
-    private var communicationSection: some View {
-        SettingsNativeStyle.section(strings.text("settings_section_communication"), compact: true) {
+            SettingsNativeStyle.divider
             notificationRows
             if state.newsletter.available {
                 SettingsNativeStyle.divider
                 SettingsNativeRow(title: strings.text("settings_newsletter_title"), systemImage: "envelope",
-                                  value: strings.text(state.newsletter.statusKey), navigates: true, compact: true) {
+                                  value: strings.text(state.newsletter.statusKey), navigates: true) {
                     showsNewsletter = true
                     if state.newsletter.status == nil { refreshNewsletter() }
                 }
@@ -113,14 +108,13 @@ struct SettingsNativeTab: View {
     @ViewBuilder
     private var notificationRows: some View {
         let preference = state.notifications
-        let title = strings.text("settings_push_row")
-        let description = preference.descriptionKey == "settings_notifications_description"
-            ? nil : strings.text(preference.descriptionKey)
+        let title = strings.text("settings_notifications_title")
+        let description = strings.text(preference.descriptionKey)
         if preference.guest {
-            SettingsNativeRow(title: title, description: description, systemImage: "bell", navigates: true, compact: true) { open(.login) }
+            SettingsNativeRow(title: title, description: description, systemImage: "bell", navigates: true) { open(.login) }
         } else {
             SettingsNativeLabel.toggle(title, description: description, icon: "bell",
-                                       isOn: Binding(get: { preference.checked }, set: { setPushEnabled($0) }), compact: true)
+                                       isOn: Binding(get: { preference.checked }, set: { setPushEnabled($0) }))
             .disabled(!preference.enabled)
             if let failure = preference.failureKey {
                 if preference.canRetry {
@@ -135,20 +129,21 @@ struct SettingsNativeTab: View {
     }
 
     private var otherSection: some View {
-        SettingsNativeStyle.section(strings.text("settings_section_help"), compact: true) {
+        SettingsNativeStyle.section(strings.text("settings_section_other"),
+                                    description: strings.text("settings_section_other_description")) {
             SettingsNativeRow(
-                title: strings.text("settings_support"),
-                systemImage: "text.bubble", navigates: true, compact: true
+                title: strings.text("settings_support"), description: strings.text("settings_support_description"),
+                systemImage: "text.bubble", navigates: true
             ) { open(.support) }
             SettingsNativeStyle.divider
             SettingsNativeRow(
-                title: strings.text("settings_policy_row"), systemImage: "lock.shield", navigates: true, compact: true
+                title: strings.text("settings_policy_row"), systemImage: "lock.shield", navigates: true
             ) { open(.usage) }
             SettingsNativeStyle.divider
-            SettingsNativeRow(title: strings.text("settings_share"), systemImage: "square.and.arrow.up", compact: true) { open(.share) }
+            SettingsNativeRow(title: strings.text("settings_share"), systemImage: "square.and.arrow.up") { open(.share) }
             if state.canRateApp {
                 SettingsNativeStyle.divider
-                SettingsNativeRow(title: strings.text("settings_rate_app"), systemImage: "star", compact: true) { open(.rate) }
+                SettingsNativeRow(title: strings.text("settings_rate_app"), systemImage: "star") { open(.rate) }
             }
         }
     }
