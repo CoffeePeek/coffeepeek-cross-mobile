@@ -6,6 +6,7 @@ import com.coffeepeek.admin.utils.ErrorHandler
 import com.coffeepeek.feature.notifications.api.NotificationFeature
 import com.coffeepeek.feature.notifications.api.NotificationInboxState
 import com.coffeepeek.feature.notifications.api.NotificationSettingsError
+import com.coffeepeek.feature.notifications.api.NotificationNewsletterStatus
 import com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry
 import com.coffeepeek.feature.ownership.api.BusinessSessionState
 import com.coffeepeek.feature.settings.api.LanguagePort
@@ -33,7 +34,10 @@ class IosSettingsTab internal constructor(
         observe(combine(presentation.state, notifications.state, ownership.accountSwitchState, ::snapshot).distinctUntilChanged(), onState)
 
     fun observeNotificationRefresh(): IosSettingsObservation =
-        observe(notifications.state.map { it.generation }.distinctUntilChanged()) { notifications.refresh() }
+        observe(notifications.state.map { it.generation }.distinctUntilChanged()) {
+            notifications.refresh()
+            notifications.refreshNewsletterPreference()
+        }
 
     fun observeUpdateMessage(onMessageKey: (String) -> Unit) =
         observe(presentation.updateMessages.map { it.messageKey() }, onMessageKey)
@@ -43,6 +47,8 @@ class IosSettingsTab internal constructor(
     fun showUpdateMessage(message: String) = ErrorHandler.showError(message)
     fun setPushEnabled(enabled: Boolean) = notifications.setPushEnabled(enabled)
     fun refreshNotifications() = notifications.refresh()
+    fun refreshNewsletter() = notifications.refreshNewsletterPreference()
+    fun setNewsletterEnabled(enabled: Boolean, revision: String) = notifications.setNewsletterEnabled(enabled, revision)
     fun switchAccount() = perform { ownership.switchAccountMode() }
 
     fun open(action: IosSettingsAction) {
@@ -76,6 +82,7 @@ class IosSettingsTab internal constructor(
             hasBusinesses = ownership.hasBusinesses,
             businessMode = ownership.businessMode,
             notifications = notifications.toIos(),
+            newsletter = notifications.newsletterToIos(),
         )
 }
 
@@ -95,6 +102,37 @@ data class IosSettingsTabState(
     val hasBusinesses: Boolean,
     val businessMode: Boolean,
     val notifications: IosNotificationSettingsState,
+    val newsletter: IosNewsletterSettingsState,
+)
+
+enum class IosNewsletterStatus { PendingConfirmation, PendingEmailVerification, Subscribed, Unsubscribed }
+
+data class IosNewsletterSettingsState(
+    val available: Boolean,
+    val generation: String,
+    val status: IosNewsletterStatus?,
+    val revision: String?,
+    val busy: Boolean,
+    val failureKey: String?,
+)
+
+internal fun NotificationInboxState.newsletterToIos() = IosNewsletterSettingsState(
+    available = accountId != null,
+    generation = generation.toString(),
+    status = if (accountId == null) null else when (newsletterStatus) {
+        NotificationNewsletterStatus.PendingConfirmation -> IosNewsletterStatus.PendingConfirmation
+        NotificationNewsletterStatus.PendingEmailVerification -> IosNewsletterStatus.PendingEmailVerification
+        NotificationNewsletterStatus.Subscribed -> IosNewsletterStatus.Subscribed
+        NotificationNewsletterStatus.Unsubscribed -> IosNewsletterStatus.Unsubscribed
+        null -> null
+    },
+    revision = newsletterRevision.takeIf { accountId != null },
+    busy = newsletterBusy,
+    failureKey = when (newsletterError) {
+        NotificationSettingsError.LoadFailed -> "settings_newsletter_load_failed"
+        NotificationSettingsError.SaveFailed -> "settings_newsletter_save_failed"
+        null -> null
+    },
 )
 
 data class IosNotificationSettingsState(

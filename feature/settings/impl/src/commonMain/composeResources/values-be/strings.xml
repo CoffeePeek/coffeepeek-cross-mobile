@@ -16,7 +16,7 @@
     <string name="settings_theme_system">Сістэмная</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Цёмная</string>
-    <string name="settings_notifications_title">Апавяшчэнні</string>
+    <string name="settings_notifications_title">Пуш-апавяшчэнні</string>
     <string name="settings_notifications_description">Уключайце і выключайце апавяшчэнні праграмы</string>
     <string name="settings_language_row_description">Абярыце мову інтэрфейсу праграмы</string>
     <string name="settings_city_title">Горад</string>
@@ -38,7 +38,7 @@
     <string name="settings_add_shop_description">Прапанаваць новае месца для CoffeePeek</string>
     <string name="settings_add_roaster">Дадаць абсмажчыка</string>
     <string name="settings_add_roaster_description">Дапамажыце супольнасці адкрыць новых абсмажчыкаў</string>
-    <string name="settings_section_settings">Налады</string>
+    <string name="settings_section_settings">Праграма</string>
     <string name="settings_city_row">Горад</string>
     <string name="settings_city_row_description">Вызначае, якія кавярні паказваць у першую чаргу</string>
     <string name="settings_city_not_selected">Абярыце</string>
@@ -47,7 +47,7 @@
     <string name="settings_theme_value_system">Аўта</string>
     <string name="settings_theme_value_light">Светлая</string>
     <string name="settings_theme_value_dark">Цёмная</string>
-    <string name="settings_section_other">Іншыя налады</string>
+    <string name="settings_section_other">Дапамога</string>
     <string name="settings_section_other_description">Карысныя дапаўненні, зваротная сувязь і канфідэнцыйнасць</string>
     <string name="settings_rate_app">Ацаніць праграму</string>
     <string name="settings_rate_app_description">Пакіньце водгук у Google Play</string>
@@ -67,4 +67,5 @@
     <string name="settings_guest_no_account">Няма ўліковага запісу?</string>
     <string name="settings_guest_register">Зарэгістравацца</string>
     <string name="settings_analytics_sync_failed">Не ўдалося захаваць наладу ва ўліковым запісе. Аналітыка выключана на гэтай прыладзе. Паўторым сінхранізацыю аўтаматычна.</string>
+    <string name="settings_section_communication">Сувязь</string>
 </resources>

@@ -13,7 +13,7 @@
     <string name="settings_theme_dark">Тёмная</string>
 
     <string name="settings_language_title">Язык</string>
-    <string name="settings_notifications_title">Уведомления</string>
+    <string name="settings_notifications_title">Пуш-уведомления</string>
     <string name="settings_notifications_description">Включайте и выключайте уведомления приложения</string>
     <string name="settings_language_row_description">Выберите язык интерфейса приложения</string>
     <string name="settings_language_russian">Русский</string>
@@ -41,7 +41,7 @@
     <string name="settings_add_shop_description">Предложить новое место для CoffeePeek</string>
     <string name="settings_add_roaster">Добавить обжарщика</string>
     <string name="settings_add_roaster_description">Помогите сообществу открыть новых обжарщиков</string>
-    <string name="settings_section_settings">Настройки</string>
+    <string name="settings_section_settings">Приложение</string>
     <string name="settings_city_row">Город</string>
     <string name="settings_city_row_description">Определяет, какие кофейни показывать в первую очередь</string>
     <string name="settings_city_not_selected">Выберите</string>
@@ -50,7 +50,7 @@
     <string name="settings_theme_value_system">Авто</string>
     <string name="settings_theme_value_light">Светлая</string>
     <string name="settings_theme_value_dark">Тёмная</string>
-    <string name="settings_section_other">Другие настройки</string>
+    <string name="settings_section_other">Помощь</string>
     <string name="settings_section_other_description">Полезные дополнения, обратная связь и конфиденциальность</string>
     <string name="settings_rate_app">Оценить приложение</string>
     <string name="settings_rate_app_description">Оставьте отзыв в Google Play</string>
@@ -74,4 +74,5 @@
     <string name="settings_guest_no_account">Нет аккаунта?</string>
     <string name="settings_guest_register">Зарегистрироваться</string>
     <string name="settings_analytics_sync_failed">Не удалось сохранить настройку в аккаунте. Аналитика выключена на этом устройстве. Повторим синхронизацию автоматически.</string>
+    <string name="settings_section_communication">Связь</string>
 </resources>

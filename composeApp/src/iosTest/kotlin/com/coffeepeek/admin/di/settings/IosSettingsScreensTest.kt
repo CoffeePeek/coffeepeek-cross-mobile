@@ -1,5 +1,7 @@
 package com.coffeepeek.admin.di.settings
 
+import com.coffeepeek.feature.notifications.api.NotificationInboxState
+import com.coffeepeek.feature.notifications.api.NotificationNewsletterStatus
 import com.coffeepeek.feature.settings.api.CityPort
 import com.coffeepeek.feature.settings.api.LanguagePort
 import com.coffeepeek.feature.settings.api.SettingsExternalActions
@@ -86,6 +88,27 @@ class IosSettingsScreensTest {
         } finally {
             screen.close()
         }
+    }
+
+    @Test
+    fun newsletterBridgePreservesConsentStatusAndScopedRevision() {
+        val state = NotificationInboxState(
+            accountId = "account",
+            generation = 9,
+            newsletterStatus = NotificationNewsletterStatus.PendingEmailVerification,
+            newsletterRevision = "exact-revision",
+        )
+        val current = state.newsletterToIos()
+        assertTrue(current.available)
+        assertEquals("9", current.generation)
+        assertEquals(IosNewsletterStatus.PendingEmailVerification, current.status)
+        assertEquals("exact-revision", current.revision)
+
+        val guest = state.copy(accountId = null, generation = 10).newsletterToIos()
+        assertFalse(guest.available)
+        assertEquals("10", guest.generation)
+        assertEquals(null, guest.status)
+        assertEquals(null, guest.revision)
     }
 
     private fun settingsTest(block: suspend TestScope.() -> Unit) = runTest {

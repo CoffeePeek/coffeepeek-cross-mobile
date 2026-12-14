@@ -9,6 +9,9 @@ struct SettingsNativeTab: View {
     let setPushEnabled: (Bool) -> Void
     let refreshNotifications: () -> Void
     let switchAccount: () -> Void
+    var refreshNewsletter: () -> Void = {}
+    var setNewsletterEnabled: (Bool, String) -> Void = { _, _ in }
+    @State private var showsNewsletter = false
     var headerTopInset: CGFloat = 0
 
     var body: some View {
@@ -19,6 +22,11 @@ struct SettingsNativeTab: View {
         }
         .ignoresSafeArea(.container, edges: .top)
         .settingsAppearance()
+        .sheet(isPresented: $showsNewsletter) {
+            SettingsNewsletterSheet(state: state.newsletter, strings: strings,
+                                    change: setNewsletterEnabled, retry: refreshNewsletter)
+        }
+        .onChange(of: state.newsletter.generation) { _, _ in showsNewsletter = false }
     }
 
     private var content: some View {
@@ -29,6 +37,7 @@ struct SettingsNativeTab: View {
             if state.hasBusinesses { businessSection }
             if state.showAddRows { addSection }
             preferencesSection
+            communicationSection
             otherSection
             if state.updateChecksEnabled { updateSection }
             Text(strings.version(state.version))
@@ -69,36 +78,49 @@ struct SettingsNativeTab: View {
     }
 
     private var preferencesSection: some View {
-        SettingsNativeStyle.section(strings.text("settings_section_settings")) {
+        SettingsNativeStyle.section(strings.text("settings_section_app"), compact: true) {
             SettingsNativeRow(
-                title: strings.text("settings_city_row"), description: strings.text("settings_city_row_description"),
-                systemImage: "location", value: state.city ?? strings.text("settings_city_not_selected"), navigates: true
+                title: strings.text("settings_city_row"),
+                systemImage: "location", value: state.city ?? strings.text("settings_city_not_selected"), navigates: true, compact: true
             ) { open(.city) }
             SettingsNativeStyle.divider
             SettingsNativeRow(
-                title: strings.text("settings_theme_row"), description: strings.text("settings_theme_row_description"),
-                systemImage: "theme", value: strings.text(themeValue), navigates: true
+                title: strings.text("settings_theme_row"),
+                systemImage: "theme", value: strings.text(themeValue), navigates: true, compact: true
             ) { open(.theme) }
             SettingsNativeStyle.divider
             SettingsNativeRow(
-                title: strings.text("settings_language_title"), description: strings.text("settings_language_row_description"),
-                systemImage: "globe", value: strings.text(languageValue), navigates: true
+                title: strings.text("settings_language_title"),
+                systemImage: "globe", value: strings.text(languageValue), navigates: true, compact: true
             ) { open(.language) }
-            SettingsNativeStyle.divider
+        }
+    }
+
+    private var communicationSection: some View {
+        SettingsNativeStyle.section(strings.text("settings_section_communication"), compact: true) {
             notificationRows
+            if state.newsletter.available {
+                SettingsNativeStyle.divider
+                SettingsNativeRow(title: strings.text("settings_newsletter_title"), systemImage: "envelope",
+                                  value: strings.text(state.newsletter.statusKey), navigates: true, compact: true) {
+                    showsNewsletter = true
+                    if state.newsletter.status == nil { refreshNewsletter() }
+                }
+            }
         }
     }
 
     @ViewBuilder
     private var notificationRows: some View {
         let preference = state.notifications
-        let title = strings.text("settings_notifications_title")
-        let description = strings.text(preference.descriptionKey)
+        let title = strings.text("settings_push_row")
+        let description = preference.descriptionKey == "settings_notifications_description"
+            ? nil : strings.text(preference.descriptionKey)
         if preference.guest {
-            SettingsNativeRow(title: title, description: description, systemImage: "bell", navigates: true) { open(.login) }
+            SettingsNativeRow(title: title, description: description, systemImage: "bell", navigates: true, compact: true) { open(.login) }
         } else {
             SettingsNativeLabel.toggle(title, description: description, icon: "bell",
-                                       isOn: Binding(get: { preference.checked }, set: { setPushEnabled($0) }))
+                                       isOn: Binding(get: { preference.checked }, set: { setPushEnabled($0) }), compact: true)
             .disabled(!preference.enabled)
             if let failure = preference.failureKey {
                 if preference.canRetry {
@@ -113,21 +135,20 @@ struct SettingsNativeTab: View {
     }
 
     private var otherSection: some View {
-        SettingsNativeStyle.section(strings.text("settings_section_other"),
-                                    description: strings.text("settings_section_other_description")) {
+        SettingsNativeStyle.section(strings.text("settings_section_help"), compact: true) {
             SettingsNativeRow(
-                title: strings.text("settings_support"), description: strings.text("settings_support_description"),
-                systemImage: "text.bubble", navigates: true
+                title: strings.text("settings_support"),
+                systemImage: "text.bubble", navigates: true, compact: true
             ) { open(.support) }
             SettingsNativeStyle.divider
             SettingsNativeRow(
-                title: strings.text("settings_policy_row"), systemImage: "lock.shield", navigates: true
+                title: strings.text("settings_policy_row"), systemImage: "lock.shield", navigates: true, compact: true
             ) { open(.usage) }
             SettingsNativeStyle.divider
-            SettingsNativeRow(title: strings.text("settings_share"), systemImage: "square.and.arrow.up") { open(.share) }
+            SettingsNativeRow(title: strings.text("settings_share"), systemImage: "square.and.arrow.up", compact: true) { open(.share) }
             if state.canRateApp {
                 SettingsNativeStyle.divider
-                SettingsNativeRow(title: strings.text("settings_rate_app"), systemImage: "star") { open(.rate) }
+                SettingsNativeRow(title: strings.text("settings_rate_app"), systemImage: "star", compact: true) { open(.rate) }
             }
         }
     }
@@ -166,7 +187,9 @@ private func settingsPreview(guest: Bool, languageTag: String) -> some View {
             notifications: IosNotificationSettingsState(
                 guest: guest, checked: !guest, enabled: !guest, descriptionKey: "settings_notifications_description",
                 failureKey: nil, canRetry: false
-            )
+            ),
+            newsletter: IosNewsletterSettingsState(available: !guest, generation: "preview",
+                                                   status: .unsubscribed, revision: nil, busy: false, failureKey: nil)
         ),
         strings: SettingsNativeStrings(languageTag: languageTag), open: { _ in }, checkForUpdates: {},
         setPushEnabled: { _ in }, refreshNotifications: {}, switchAccount: {}
@@ -187,4 +210,95 @@ private func settingsPreview(guest: Bool, languageTag: String) -> some View {
 
 #Preview("Settings guest dark") {
     settingsPreview(guest: true, languageTag: "be").preferredColorScheme(.dark)
+}
+
+private extension IosNewsletterSettingsState {
+    var statusKey: String {
+        switch status {
+        case .subscribed: "settings_newsletter_active"
+        case .pendingEmailVerification: "settings_newsletter_verify"
+        case .pendingConfirmation, .unsubscribed: "settings_newsletter_inactive"
+        default: failureKey == nil ? "notifications_loading" : "settings_newsletter_unavailable"
+        }
+    }
+}
+
+private struct SettingsNewsletterSheet: View {
+    let state: IosNewsletterSettingsState
+    let strings: SettingsNativeStrings
+    let change: (Bool, String) -> Void
+    let retry: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top) {
+                    Text(strings.text("settings_newsletter_title"))
+                        .font(CoffeePeekNativeStyle.font(24, weight: "Bold", relativeTo: .title2))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    Button(strings.text("settings_newsletter_close"), systemImage: "xmark", action: { dismiss() })
+                        .labelStyle(.iconOnly)
+                        .foregroundStyle(CoffeePeekNativeStyle.foreground)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                Text(strings.text("settings_newsletter_intro"))
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                if state.available { actions }
+            }
+            .padding(24)
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .settingsAppearance()
+    }
+
+    @ViewBuilder private var actions: some View {
+        if let failure = state.failureKey {
+            Text(strings.text(failure)).font(.footnote).foregroundStyle(.secondary)
+        }
+        if state.busy {
+            ProgressView().accessibilityLabel(strings.text("notifications_loading"))
+        } else if let status = state.status, let revision = state.revision {
+            switch status {
+            case .pendingConfirmation, .unsubscribed:
+                subscribeButton(revision: revision)
+                Text(strings.text("settings_newsletter_confirmation_help")).font(.footnote).foregroundStyle(.secondary)
+                if status == .pendingConfirmation { declineLink(revision: revision) }
+            case .pendingEmailVerification:
+                Text(strings.text("settings_newsletter_verification_help")).foregroundStyle(.secondary)
+                Button(strings.text("notifications_retry_settings"), action: retry)
+                declineLink(revision: revision)
+            case .subscribed:
+                Text(strings.text("settings_newsletter_active"))
+                Button(strings.text("settings_newsletter_unsubscribe")) { change(false, revision) }
+                    .foregroundStyle(CoffeePeekNativeStyle.foreground)
+                    .padding(.vertical, 8)
+            default:
+                Button(strings.text("notifications_retry_settings"), action: retry)
+            }
+        } else {
+            Button(strings.text("notifications_retry_settings"), action: retry)
+        }
+    }
+
+    private func subscribeButton(revision: String) -> some View {
+        Button {
+            change(true, revision)
+        } label: {
+            Text(strings.text("settings_newsletter_subscribe"))
+                .font(CoffeePeekNativeStyle.font(17, weight: "Bold"))
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(CoffeePeekNativeStyle.color(0xFACC15), in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func declineLink(revision: String) -> some View {
+        Button(strings.text("settings_newsletter_decline")) { change(false, revision) }
+            .foregroundStyle(CoffeePeekNativeStyle.foreground)
+            .padding(.vertical, 8)
+    }
 }

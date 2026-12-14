@@ -87,7 +87,8 @@ private struct SettingsTabHost: View {
             SettingsNativeTab(
                 state: state, strings: strings, open: model.open, checkForUpdates: model.checkForUpdates,
                 setPushEnabled: model.setPushEnabled, refreshNotifications: model.refreshNotifications,
-                switchAccount: model.switchAccount, headerTopInset: layout.headerTopInset
+                switchAccount: model.switchAccount, refreshNewsletter: model.refreshNewsletter,
+                setNewsletterEnabled: model.setNewsletterEnabled, headerTopInset: layout.headerTopInset
             )
         }
     }

@@ -69,3 +69,22 @@
 "settings_update_failed" = "Не ўдалося праверыць абнаўленні. Паспрабуйце пазней.";
 "settings_update_up_to_date" = "У вас усталявана актуальная версія";
 "settings_version" = "Версія %@";
+
+"settings_section_app" = "Праграма";
+"settings_section_communication" = "Сувязь";
+"settings_section_help" = "Дапамога";
+"settings_push_row" = "Пуш-апавяшчэнні";
+"settings_newsletter_title" = "Навіны па пошце";
+"settings_newsletter_active" = "Падпісаны";
+"settings_newsletter_verify" = "Пацвердзіце пошту";
+"settings_newsletter_inactive" = "Не падпісаны";
+"settings_newsletter_unavailable" = "Недаступна";
+"settings_newsletter_intro" = "Новыя кавярні і падборкі CoffeePeek.";
+"settings_newsletter_close" = "Закрыць";
+"settings_newsletter_confirmation_help" = "Лісты пачнуць прыходзіць пасля пацвярджэння пошты.";
+"settings_newsletter_verification_help" = "Пацвердзіце адрас пошты акаўнта. Затым абнавіце статус тут.";
+"settings_newsletter_subscribe" = "Падпісацца";
+"settings_newsletter_unsubscribe" = "Адпісацца";
+"settings_newsletter_decline" = "Не атрымліваць навіны";
+"settings_newsletter_load_failed" = "Не ўдалося загрузіць падпіску.";
+"settings_newsletter_save_failed" = "Не ўдалося пацвердзіць змяненне. Праверце бягучы статус падпіскі.";

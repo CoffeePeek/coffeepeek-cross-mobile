@@ -12,11 +12,12 @@ enum SettingsNativeStyle {
     }
 
     static func section<Content: View>(_ title: String? = nil, description: String? = nil,
-                                      @ViewBuilder content: () -> Content) -> some View {
+                                      compact: Bool = false, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
-                Text(title.uppercased()).font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
-                    .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityAddTraits(.isHeader)
+                Text(compact ? title : title.uppercased())
+                    .font(CoffeePeekNativeStyle.font(compact ? 17 : 13, weight: compact ? "Bold" : "Regular", relativeTo: .footnote))
+                    .foregroundStyle(compact ? CoffeePeekNativeStyle.foreground : CoffeePeekNativeStyle.secondary).accessibilityAddTraits(.isHeader)
             }
             if let description { Text(description).font(CoffeePeekNativeStyle.font(14)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
             VStack(spacing: 0, content: content).settingsCard()
@@ -105,6 +106,7 @@ struct SettingsNativeRow: View {
     var value: String? = nil
     var navigates: Bool = false
     var busy: Bool = false
+    var compact = false
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -112,7 +114,7 @@ struct SettingsNativeRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 if let systemImage {
-                    SettingsNativeLabel.icon(systemImage)
+                    SettingsNativeLabel.icon(systemImage, compact: compact)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     SettingsNativeLabel(title: title, description: description)
@@ -138,8 +140,8 @@ struct SettingsNativeRow: View {
                         .accessibilityHidden(true)
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .frame(minHeight: 64)
+            .padding(.horizontal, 16).padding(.vertical, compact ? 8 : 12)
+            .frame(minHeight: compact ? 52 : 64)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -162,23 +164,25 @@ struct SettingsNativeLabel: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    static func icon(_ name: String) -> some View { Badge(name: name) }
+    static func icon(_ name: String, compact: Bool = false) -> some View { Badge(name: name, compact: compact) }
 
-    static func toggle(_ title: String, description: String, icon: String,
-                       isOn: Binding<Bool>, longDescription: Bool = false) -> some View {
+    static func toggle(_ title: String, description: String?, icon: String,
+                       isOn: Binding<Bool>, longDescription: Bool = false, compact: Bool = false) -> some View {
         Toggle(isOn: isOn) {
             HStack(alignment: longDescription ? .top : .center, spacing: 12) {
-                Self.icon(icon)
+                Self.icon(icon, compact: compact)
                 SettingsNativeLabel(title: title, description: description, descriptionSize: longDescription ? 15 : 14)
             }
         }
         .toggleStyle(.switch)
         .tint(CoffeePeekNativeStyle.accent)
-        .padding(.horizontal, 16).padding(.vertical, longDescription ? 16 : 12)
+        .padding(.horizontal, 16).padding(.vertical, compact ? 8 : (longDescription ? 16 : 12))
+        .frame(minHeight: compact ? 52 : 64)
     }
 
     private struct Badge: View {
         let name: String
+        let compact: Bool
         @Environment(\.colorScheme) private var scheme
         @ScaledMetric(relativeTo: .body) private var size = 40.0
         private var colors: (UInt32, UInt32) {
@@ -193,11 +197,11 @@ struct SettingsNativeLabel: View {
             }
         }
         var body: some View {
-            symbol.font(.system(size: 22, weight: .regular))
-                .foregroundStyle(CoffeePeekNativeStyle.color(scheme == .dark ? lightenedIcon : colors.1))
-                .frame(width: size, height: size)
+            symbol.font(.system(size: compact ? 18 : 22, weight: .regular))
+                .foregroundStyle(compact ? CoffeePeekNativeStyle.foreground : CoffeePeekNativeStyle.color(scheme == .dark ? lightenedIcon : colors.1))
+                .frame(width: compact ? size * 0.6 : size, height: compact ? size * 0.6 : size)
                 .background(CoffeePeekNativeStyle.color(scheme == .dark ? colors.1 : colors.0)
-                    .opacity(scheme == .dark ? 0.2 : 1), in: RoundedRectangle(cornerRadius: 12))
+                    .opacity(compact ? 0 : (scheme == .dark ? 0.2 : 1)), in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityHidden(true)
         }
         private var lightenedIcon: UInt32 {

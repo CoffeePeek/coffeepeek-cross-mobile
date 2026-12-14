@@ -69,3 +69,22 @@
 "settings_update_failed" = "Не удалось проверить обновления. Попробуйте позже.";
 "settings_update_up_to_date" = "У вас установлена актуальная версия";
 "settings_version" = "Версия %@";
+
+"settings_section_app" = "Приложение";
+"settings_section_communication" = "Связь";
+"settings_section_help" = "Помощь";
+"settings_push_row" = "Пуш-уведомления";
+"settings_newsletter_title" = "Новости по почте";
+"settings_newsletter_active" = "Подписан";
+"settings_newsletter_verify" = "Подтвердите почту";
+"settings_newsletter_inactive" = "Не подписан";
+"settings_newsletter_unavailable" = "Недоступно";
+"settings_newsletter_intro" = "Новые кофейни и подборки CoffeePeek.";
+"settings_newsletter_close" = "Закрыть";
+"settings_newsletter_confirmation_help" = "Письма начнут приходить после подтверждения почты.";
+"settings_newsletter_verification_help" = "Подтвердите адрес почты аккаунта. Затем обновите статус здесь.";
+"settings_newsletter_subscribe" = "Подписаться";
+"settings_newsletter_unsubscribe" = "Отписаться";
+"settings_newsletter_decline" = "Не получать новости";
+"settings_newsletter_load_failed" = "Не удалось загрузить подписку.";
+"settings_newsletter_save_failed" = "Не удалось подтвердить изменение. Проверьте текущий статус подписки.";
