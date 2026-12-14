@@ -359,7 +359,7 @@ android {
             if (loyaltyLocal) {
                 buildConfigField("boolean", "LOYALTY_LOCAL", "true")
                 buildConfigField("boolean", "APK_UPDATES_ENABLED", "false")
-                buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:18441\"")
+                buildConfigField("String", "API_BASE_URL", "\"https://loyalty.local.invalid\"")
                 buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"\"")
             }
             if (loyaltyPilotQaUrl != null) {
