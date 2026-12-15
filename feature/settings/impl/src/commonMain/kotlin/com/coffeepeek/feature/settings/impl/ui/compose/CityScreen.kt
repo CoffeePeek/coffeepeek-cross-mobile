@@ -38,8 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.coffeepeek.core.designsystem.component.CoffeePeekIconBadge
-import com.coffeepeek.core.designsystem.component.CoffeePeekIconBadgePalette
+import com.coffeepeek.core.designsystem.component.CoffeePeekCityLandmark
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
@@ -97,7 +96,7 @@ private fun CityOption(city: SettingsCity, selected: Boolean, onClick: () -> Uni
             .padding(horizontal = CoffeePeekDimens.spacing4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CoffeePeekIconBadge(CoffeePeekIcons.Location, CoffeePeekIconBadgePalette.Aqua)
+        CoffeePeekCityLandmark(city.id)
         Spacer(Modifier.size(CoffeePeekDimens.spacing3))
         Text(city.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         if (selected) CoffeePeekIcon(

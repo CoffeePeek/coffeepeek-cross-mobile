@@ -1216,7 +1216,7 @@ private struct EditorialCityPickerSheet: View {
     }
     private func choice(_ title: String, slug: String, selected: Bool) -> some View {
         CoffeePeekNativeChoiceRow(title: title, selected: selected, action: { select(slug) }) {
-            Image(systemName: "mappin").foregroundStyle(CoffeePeekNativeStyle.secondaryAccent).frame(width: 28, height: 28)
+            CoffeePeekCityLandmark(slug: slug)
         }
     }
 }

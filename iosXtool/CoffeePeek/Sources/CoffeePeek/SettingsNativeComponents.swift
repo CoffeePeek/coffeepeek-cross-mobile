@@ -222,12 +222,15 @@ struct SettingsSelectionRow: View {
     let title: String
     let selected: Bool
     var systemImage: String? = nil
+    var citySlug: String? = nil
     let select: () -> Void
 
     var body: some View {
         Button(action: select) {
             HStack(spacing: 12) {
-                if let systemImage {
+                if let citySlug {
+                    CoffeePeekCityLandmark(slug: citySlug)
+                } else if let systemImage {
                     SettingsNativeLabel.icon(systemImage)
                 }
                 Text(title).font(CoffeePeekNativeStyle.font(17)).foregroundStyle(CoffeePeekNativeStyle.foreground)
