@@ -1,0 +1,128 @@
+name: Loyalty 3622 SDK configuration (read only)
+on:
+  push:
+    branches: [codex/loyalty-pilot-3622-config]
+    paths: [.github/workflows/loyalty-pilot-3622-config.yml]
+permissions:
+  contents: read
+jobs:
+  verify_pilot:
+    if: github.ref == 'refs/heads/codex/loyalty-pilot-3622-config' && github.repository == 'CoffeePeek/coffeepeek-cross-mobile' && github.actor_id == '68554095' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Return only the encrypted SDK configuration for the verified pilot
+        shell: bash
+        env:
+          CI_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          DEBUG_CONFIG: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON_DEBUG }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, sys, tempfile, urllib.parse, urllib.request
+          from urllib.error import HTTPError
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+          
+          def main():
+              conf = json.loads(os.environ.pop("DEBUG_CONFIG"))
+              info = conf["project_info"]
+              number = str(info["project_number"])
+              if info["project_id"] != "coffeepeek" or not number.isdigit():
+                  sys.exit("Project configuration mismatch")
+          
+              credentials = json.loads(os.environ.pop("CI_SERVICE_ACCOUNT"))
+              if credentials["type"] != "service_account" or credentials["token_uri"] != "https://oauth2.googleapis.com/token":
+                  sys.exit("Unexpected Firebase credentials configuration")
+              with tempfile.TemporaryDirectory() as temp:
+                  os.environ["CLOUDSDK_CONFIG"] = temp
+                  key = pathlib.Path(temp) / "account.json"
+                  key.write_text(json.dumps(credentials))
+                  subprocess.run(["gcloud","auth","activate-service-account","--quiet","--key-file",str(key)], capture_output=True, check=True)
+                  token = subprocess.run(["gcloud","auth","print-access-token","--quiet"], check=True, capture_output=True, text=True).stdout.strip()
+              if not token:
+                  sys.exit("Could not initialise Firebase credentials")
+              prefix = "projects/" + number + "/"
+              base = "https://firebaseappdistribution.googleapis.com/v1/"
+              http = urllib.request.build_opener(NoRedirect())
+              def api(relative):
+                  request = urllib.request.Request(base + relative, headers={"Authorization":"Bearer " + token})
+                  with http.open(request,timeout=30) as resp:
+                      return json.load(resp)
+              package = "com.coffeepeek.loyalty.pilot"
+              def valid_id(s):
+                  return isinstance(s,str) and re.fullmatch("1:"+number+r":android:[0-9a-fA-F]+",s)
+              apps = {c["client_info"]["mobilesdk_app_id"] for c in conf["client"] if c["client_info"]["android_client_info"]["package_name"] == package}
+              if not apps:
+                  query={"pageSize":100,"fields":"apps(appId,packageName),nextPageToken"}
+                  for _ in range(50):
+                      req = urllib.request.Request("https://firebase.googleapis.com/v1beta1/projects/coffeepeek/androidApps?"+urllib.parse.urlencode(query),headers={"Authorization":"Bearer "+token})
+                      with http.open(req,timeout=30) as f:
+                          out=json.load(f)
+                      apps.update(a["appId"] for a in out.get("apps",[]) if a.get("packageName")==package)
+                      if not out.get("nextPageToken"):
+                          break
+                      query["pageToken"]=out["nextPageToken"]
+                  else:
+                      sys.exit("Could not verify complete pilot app registry")
+              if len(apps)!=1 or not valid_id(next(iter(apps))):
+                  sys.exit("Could not uniquely verify the exact Loyalty pilot app")
+              app=next(iter(apps))
+              print("PILOT_APP_VERIFIED",flush=True)
+              app_path=prefix+"apps/"+app
+              release_path=app_path+"/releases/"
+              query={"pageSize":100,"fields":"releases(name,buildVersion,displayVersion),nextPageToken"}
+              releases=[]
+              for _ in range(100):
+                  doc=api(release_path.rstrip("/")+"?"+urllib.parse.urlencode(query))
+                  for r in doc.get("releases",[]):
+                      if not re.fullmatch(re.escape(release_path)+r"[A-Za-z0-9_-]+",r["name"]):
+                          sys.exit("Unexpected Firebase release scope")
+                      releases.append(r)
+                  if not doc.get("nextPageToken"):
+                      break
+                  query["pageToken"]=doc["nextPageToken"]
+              else:
+                  sys.exit("Could not verify complete pilot release registry")
+              old=[r for r in releases if r["buildVersion"]=="3618" and r["displayVersion"]=="2.4.2-loyalty-pilot"]
+              if len(old)!=1:
+                  sys.exit("Could not verify the installed pilot 3618")
+              print("PILOT_3618_VERIFIED",flush=True)
+              high=max(int(r["buildVersion"]) for r in releases)
+              code=max(3622, high+1)
+              if code>2100000000:
+                  sys.exit("No valid higher build number")
+          
+              if max(int(r["buildVersion"]) for r in releases)>=3622:
+                  sys.exit("3622 is not available")
+              import base64
+              req=urllib.request.Request("https://firebase.googleapis.com/v1beta1/projects/coffeepeek/androidApps/"+urllib.parse.quote(app,safe=":")+"/config",headers={"Authorization":"Bearer "+token})
+              with http.open(req,timeout=30) as f:
+                  config=json.loads(base64.b64decode(json.load(f)["fileContents"],validate=True))
+              config["client"]=[c for c in config["client"] if c["client_info"]["android_client_info"]["package_name"] == package and c["client_info"]["mobilesdk_app_id"] == app]
+              if len(config["client"])!=1 or str(config["project_info"]["project_number"])!=number or config["project_info"]["project_id"]!="coffeepeek":
+                  sys.exit("Firebase pilot config mismatch")
+              from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey,X25519PublicKey
+              from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+              from cryptography.hazmat.primitives.hashes import SHA256
+              from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+              from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+              key=X25519PrivateKey.generate()
+              peer=X25519PublicKey.from_public_bytes(bytes.fromhex("cd6e84f9576c2aa9e00c25a4a43c7dcdf7311c814644ed3a1601c5b7772a5a43"))
+              ctx=("config:"+os.environ["GITHUB_RUN_ID"]+":"+os.environ["GITHUB_SHA"]).encode()
+              cipher=AESGCM(HKDF(algorithm=SHA256(),length=32,salt=None,info=ctx).derive(key.exchange(peer)))
+              nonce=os.urandom(12)
+              protected=nonce+cipher.encrypt(nonce,json.dumps(config,separators=(",",":")).encode(),ctx)
+              print("PILOT_ENCRYPTED_SDK_CONFIG",key.public_key().public_bytes(Encoding.Raw,PublicFormat.Raw).hex(),protected.hex(),flush=True)
+          
+          
+          try:
+              main()
+          except HTTPError as exc:
+              sys.exit("Firebase check failed: HTTP " + str(exc.code))
+          except Exception as exc:
+              sys.exit("Operation stopped safely: " + type(exc).__name__)
+          PY
