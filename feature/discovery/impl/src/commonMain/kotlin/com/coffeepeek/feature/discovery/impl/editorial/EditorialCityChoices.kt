@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekCheckmarkRow
+import com.coffeepeek.core.designsystem.component.CoffeePeekCityLandmark
 import com.coffeepeek.core.designsystem.component.CoffeePeekGroupSection
 import com.coffeepeek.core.designsystem.component.CoffeePeekRowSeparator
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
@@ -22,10 +23,10 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun EditorialCityChoices(cities: List<CityEntry>, selectedCity: String?, onSelect: (String?) -> Unit) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
         CoffeePeekGroupSection(title = stringResource(Res.string.discovery_editorial_city)) {
-            CoffeePeekCheckmarkRow(stringResource(Res.string.discovery_editorial_global), selectedCity == null, { onSelect(null) })
+            CoffeePeekCheckmarkRow(stringResource(Res.string.discovery_editorial_global), selectedCity == null, { onSelect(null) }) { CoffeePeekCityLandmark(null) }
             cities.forEach { city ->
                 CoffeePeekRowSeparator()
-                CoffeePeekCheckmarkRow(city.name, city.id == selectedCity, { onSelect(city.id) })
+                CoffeePeekCheckmarkRow(city.name, city.id == selectedCity, { onSelect(city.id) }) { CoffeePeekCityLandmark(city.id) }
             }
         }
     }

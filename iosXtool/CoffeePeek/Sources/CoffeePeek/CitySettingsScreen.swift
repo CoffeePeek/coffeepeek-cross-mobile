@@ -25,7 +25,7 @@ struct CitySettingsScreen: View {
                 } else {
                     ForEach(state.cities, id: \.id) { city in
                         SettingsSelectionRow(
-                            title: city.name, selected: city.id == state.selectedId, systemImage: "location"
+                            title: city.name, selected: city.id == state.selectedId, citySlug: city.id
                         ) { select(city.id) }
                         if city.id != state.cities.last?.id { SettingsNativeStyle.divider }
                     }
