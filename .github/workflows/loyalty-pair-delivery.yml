@@ -1,0 +1,551 @@
+name: Loyalty Android two-tester distribution #539
+on:
+  push:
+    branches: [codex/loyalty-pair-delivery-539]
+    paths: [.github/workflows/loyalty-pair-delivery.yml]
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+env:
+  SOURCE_SHA: '03b96fdba44d78e6ad9570546a8b789165f7a2d5'
+  ANDROID_CI_RUN: '49596726655'
+jobs:
+  private_android:
+    if: github.ref == 'refs/heads/codex/loyalty-pair-delivery-539' && github.repository == 'CoffeePeek/coffeepeek-cross-mobile' && github.actor_id == '68554095' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Create one-time public encryption challenge
+        shell: bash
+        id: keygen
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 - <<'PY'
+          import os,pathlib
+          from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
+          from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat, PrivateFormat, NoEncryption
+          p = pathlib.Path(os.environ['RUNNER_TEMP'])
+          k = X25519PrivateKey.generate()
+          (p / "key").write_bytes(k.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption()))
+          pub = k.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+          (p / "challenge.txt").write_text(pub)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("challenge=" + pub, file=out)
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: challenge-${{ steps.keygen.outputs.challenge }}
+          path: ${{ runner.temp }}/challenge.txt
+          retention-days: 1
+      - name: Accept one authenticated selection only
+        id: selection
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 - <<'PY'
+          import time,os,pathlib,json,urllib.request,urllib.error,base64,re
+          from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey,X25519PublicKey
+          from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+          from cryptography.hazmat.primitives.hashes import SHA256
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          p = pathlib.Path(os.environ["RUNNER_TEMP"])
+          peer = X25519PublicKey.from_public_bytes(bytes.fromhex("01a95a15b6c26f7af07adc5b63be47bd335be5ade1df6aa1acf420e4ca38aa69"))
+          key = X25519PrivateKey.from_private_bytes((p/"key").read_bytes())
+
+          context = ("deliver:" + os.environ["GITHUB_RUN_ID"] + ":" + os.environ["GITHUB_SHA"]).encode()
+          cipher = AESGCM(HKDF(algorithm=SHA256(),length=32,salt=None,info=context).derive(key.exchange(peer)))
+          url = "https://api.github.com/repos/CoffeePeek/coffeepeek-cross-mobile/contents/.github/pair-" + os.environ["GITHUB_RUN_ID"] + ".sealed?ref=codex%2Floyalty-pair-delivery-539"
+          for i in range(60):
+              req = urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+              try:
+                  with urllib.request.urlopen(req,timeout=10) as result:
+                      data = json.load(result)
+              except urllib.error.HTTPError as ex:
+                  if ex.code != 404:
+                      raise SystemExit("Failed to load envelope")
+                  time.sleep(8)
+                  continue
+              if data["type"]!="file" or data["size"]>4096:
+                  raise SystemExit("Invalid envelope")
+              raw = bytes.fromhex(base64.b64decode(data["content"]).decode().strip())
+              verified = cipher.decrypt(raw[:12],raw[12:],context)
+              (p / "input.json").write_bytes(verified)
+              with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+                  print("sealed=" + raw.hex(), file=out)
+              print("Authenticated one-time envelope")
+              break
+          else:
+              raise SystemExit("Expired awaiting envelope")
+          PY
+      - name: Verify source PR and successful Android checks
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 - <<'PY'
+          import json, os, sys, urllib.request
+          expected = os.environ["SOURCE_SHA"]
+          def github(relative):
+              req = urllib.request.Request("https://api.github.com/repos/CoffeePeek/coffeepeek-cross-mobile/"+relative,
+                  headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+              with urllib.request.urlopen(req,timeout=20) as res:
+                  return json.load(res)
+          pr = github("pulls/539")
+          if (pr["head"]["sha"] != expected or pr["head"]["repo"]["full_name"] != "CoffeePeek/coffeepeek-cross-mobile" or
+                  pr["state"]!="open" or pr["base"]["ref"] != "develop" or pr["head"]["ref"]!="codex/loyalty-integrated-mobile"):
+              sys.exit("Review head mismatch")
+          runs = github("actions/runs?event=pull_request&head_sha="+expected+"&per_page=100")["workflow_runs"]
+          android = [r for r in runs if r["name"]=="Android CI" and r["head_sha"]==expected and r["head_repository"]["full_name"] == "CoffeePeek/coffeepeek-cross-mobile"]
+          if not android or android[0]["conclusion"]!="success" or str(android[0]["id"])!=os.environ["ANDROID_CI_RUN"]:
+              sys.exit("Expected Android CI did not pass")
+          print("Confirmed PR #539 and Android CI",expected)
+          PY
+      - name: Confirm unique approved pair without publishing
+        shell: bash
+        env:
+          CI_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          DEBUG_CONFIG: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON_DEBUG }}
+          CI_TESTERS: ${{ secrets.FIREBASE_TESTERS }}
+          CI_GROUPS: ${{ secrets.FIREBASE_TESTER_GROUPS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, sys, tempfile, urllib.parse, urllib.request
+          from urllib.error import HTTPError
+          
+          def select_pair(testers, allowed, api, prefix):
+              if not isinstance(allowed,list) or len(allowed)!=2 or not all(re.fullmatch(r"[a-f0-9]{64}",h) for h in allowed) or len(set(allowed))!=2:
+                  sys.exit("Invalid pair selector")
+              if allowed[1] != "ca81463bf0a880bbc7b6d376c0822a09b884dc32c161d2e27ba410337455c627":
+                  sys.exit("Unexpected private audience selection")
+              known = [email for email in testers if hashlib.sha256(email.encode("utf-8")).hexdigest()==allowed[0]]
+              if len(known) != 1:
+                  sys.exit("Owner account not uniquely confirmed")
+              if len(testers)==2:
+                  print("Verified project-wide audience contains only two testers.")
+                  audience=set(testers)
+              else:
+                  def configured(name):
+                      value = os.environ.get(name,"").strip()
+                      return [x.strip() for x in value.split(",")] if value else []
+                  listed = configured("CI_TESTERS")
+                  aliases = configured("CI_GROUPS")
+                  if not all(re.fullmatch(r"[^\s@/]+@[^\s@/]+", t) for t in listed):
+                      sys.exit("Invalid configured tester selection")
+                  if not all(re.fullmatch(r"[a-zA-Z0-9_-]+", g) for g in aliases):
+                      sys.exit("Invalid configured group selection")
+                  audience=set(t.lower() for t in listed)
+                  if not audience.issubset(testers):
+                      sys.exit("Configured tester is not registered")
+                  for group in set(aliases):
+                      path = prefix + "groups/" + group
+                      if api(path + "?fields=name").get("name") != path:
+                          sys.exit("Could not verify a configured group")
+                      audience.update(t for t, memberships in testers.items() if path in memberships)
+                  print("Checked the complete audience configured for the current Android distribution.")
+              if len(audience)!=2 or known[0] not in audience:
+                  sys.exit("Cannot prove a two-person audience including the owner")
+              return [known[0], next(t for t in audience if t!=known[0])]
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+          
+          def main():
+              conf = json.loads(os.environ.pop("DEBUG_CONFIG"))
+              info = conf["project_info"]
+              number = str(info["project_number"])
+              if info["project_id"] != "coffeepeek" or not number.isdigit():
+                  sys.exit("Project configuration mismatch")
+              app, = [c["client_info"]["mobilesdk_app_id"] for c in conf["client"] if c["client_info"]["android_client_info"]["package_name"] == "com.coffeepeek.debug"]
+              if not re.fullmatch("1:" + number + ":android:[a-zA-Z0-9]+",app):
+                  sys.exit("App configuration mismatch")
+              credentials = json.loads(os.environ.pop("CI_SERVICE_ACCOUNT"))
+              if credentials["type"] != "service_account" or credentials["token_uri"] != "https://oauth2.googleapis.com/token":
+                  sys.exit("Unexpected Firebase credentials configuration")
+              with tempfile.TemporaryDirectory() as temp:
+                  os.environ["CLOUDSDK_CONFIG"] = temp
+                  key = pathlib.Path(temp) / "account.json"
+                  key.write_text(json.dumps(credentials))
+                  subprocess.run(["gcloud","auth","activate-service-account","--quiet","--key-file",str(key)], capture_output=True, check=True)
+                  token = subprocess.run(["gcloud","auth","print-access-token","--quiet"], check=True, capture_output=True, text=True).stdout.strip()
+              if not token:
+                  sys.exit("Could not initialise Firebase credentials")
+              prefix = "projects/" + number + "/"
+              base = "https://firebaseappdistribution.googleapis.com/v1/"
+              http = urllib.request.build_opener(NoRedirect())
+              def api(relative):
+                  request = urllib.request.Request(base + relative, headers={"Authorization":"Bearer " + token})
+                  with http.open(request,timeout=30) as resp:
+                      return json.load(resp)
+              testers = {}
+              params = {"pageSize": 100, "fields": "testers(name,groups),nextPageToken"}
+              for i in range(50):
+                  page = api(prefix + "testers?" + urllib.parse.urlencode(params))
+                  for tester in page.get("testers", []):
+                      path = tester["name"]
+                      if not path.startswith(prefix + "testers/"):
+                          sys.exit("Unexpected Firebase project")
+                      email = urllib.parse.unquote(path.split("/")[-1]).strip().lower()
+                      if not re.fullmatch(r"[^\s@/]+@[^\s@/]+",email):
+                          sys.exit("Unexpected tester format")
+                      groups = tester.get("groups", [])
+                      if not isinstance(groups, list) or not all(isinstance(g,str) and g.startswith(prefix+"groups/") for g in groups):
+                          sys.exit("Unexpected group membership")
+                      if email in testers:
+                          sys.exit("Duplicate tester; membership cannot be proven")
+                      testers[email] = set(groups)
+                  if not page.get("nextPageToken"):
+                      break
+                  params["pageToken"] = page["nextPageToken"]
+              else:
+                  sys.exit("Could not confirm all pages")
+              pair = select_pair(testers,json.loads(pathlib.Path(os.environ["RUNNER_TEMP"],"input.json").read_text()),api,prefix)
+              print("PAIR_OK: two distinct existing Firebase testers uniquely matched; no groups.")
+              app_path = prefix + "apps/" + app
+              params = {"pageSize":100, "fields":"releases(buildVersion),nextPageToken"}
+              builds = set()
+              for _ in range(100):
+                  page = api(app_path+"/releases?"+urllib.parse.urlencode(params))
+                  builds.update(int(r["buildVersion"]) for r in page.get("releases",[]))
+                  if not page.get("nextPageToken"):
+                      break
+                  params["pageToken"] = page["nextPageToken"]
+              else:
+                  sys.exit("Incomplete release history")
+              if not builds:
+                  sys.exit("Unexpected empty debug release history")
+              print("Latest existing debug build:",max(builds))
+          
+          try:
+              main()
+          except HTTPError as exc:
+              sys.exit("Firebase check failed: HTTP " + str(exc.code))
+          except Exception as exc:
+              sys.exit("Operation stopped safely: " + type(exc).__name__)
+          PY
+      - name: Discard preflight selector before checkout
+        run: rm -f "$RUNNER_TEMP/input.json"
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: 03b96fdba44d78e6ad9570546a8b789165f7a2d5
+          persist-credentials: false
+      - name: Confirm exact reviewed sources
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Check distribution boundaries
+        run: python3 -m unittest discover -s tools/release -p 'test_*.py' -v
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
+      - name: Restore build and signing configuration
+        id: config
+        shell: bash
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL_MAIN }}
+          FIREBASE_GOOGLE_SERVICES_JSON_DEBUG: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON_DEBUG }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for key in API_BASE_URL FIREBASE_GOOGLE_SERVICES_JSON_DEBUG KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [[ -n "${!key}" ]] || { echo "Missing configuration: $key"; exit 1; }
+          done
+          umask 077
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          url = os.environ['API_BASE_URL']
+          parsed = urlsplit(url)
+          assert parsed.hostname == 'api.coffeepeek.by'
+          assert parsed.scheme == 'https' and parsed.netloc and not parsed.username and not parsed.password
+          assert not parsed.query and not parsed.fragment and not any(c.isspace() for c in url)
+          assert not any(c in url for c in '\\#$')
+          Path('local.properties').write_text(f'API_BASE_URL={url}\nGOOGLE_WEB_CLIENT_ID=\n')
+          config = json.loads(os.environ['FIREBASE_GOOGLE_SERVICES_JSON_DEBUG'])
+          assert config['project_info']['project_id'] == 'coffeepeek'
+          clients = [c for c in config['client'] if c['client_info']['android_client_info']['package_name'] == 'com.coffeepeek.debug']
+          assert len(clients) == 1, 'Missing or ambiguous com.coffeepeek.debug Firebase client'
+          app_id = clients[0]['client_info']['mobilesdk_app_id']
+          assert app_id.startswith('1:') and ':android:' in app_id and not any(c.isspace() for c in app_id)
+          Path('composeApp/src/debug/google-services.json').write_text(json.dumps(config))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'firebase_app_id={app_id}\n')
+          PY
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/coffeepeek-release.jks"
+      - name: Build signed Firebase Debug APK
+        env:
+          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/coffeepeek-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --max-workers=6 --no-configuration-cache :composeApp:assembleDirectDebug
+      - name: Verify APK and record source version
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import shutil
+          from pathlib import Path
+          folder = Path('composeApp/build/outputs/apk/direct/debug')
+          metadata = json.loads((folder / 'output-metadata.json').read_text())
+          assert metadata['applicationId'] == 'com.coffeepeek.debug' and metadata['variantName'] == 'directDebug'
+          assert len(metadata['elements']) == 1
+          element = metadata['elements'][0]
+          apk = folder / element['outputFile']
+          destination = Path('artifacts/coffeepeek.apk')
+          shutil.copyfile(apk, destination)
+          report = {'source_sha': os.environ['SOURCE_SHA'], 'branch': 'pr-539', 'variant': 'directDebug',
+                    'package': metadata['applicationId'], 'version': element['versionName'],
+                    'version_code': element['versionCode'], 'sha256': hashlib.file_digest(destination.open('rb'), 'sha256').hexdigest()}
+          Path('artifacts/build-metadata.json').write_text(json.dumps(report, indent=2) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('version=' + element['versionName'] + '\n')
+          PY
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose artifacts/coffeepeek.apk
+      - name: Verify source PR and successful Android checks
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 - <<'PY'
+          import json, os, sys, urllib.request
+          expected = os.environ["SOURCE_SHA"]
+          def github(relative):
+              req = urllib.request.Request("https://api.github.com/repos/CoffeePeek/coffeepeek-cross-mobile/"+relative,
+                  headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+              with urllib.request.urlopen(req,timeout=20) as res:
+                  return json.load(res)
+          pr = github("pulls/539")
+          if (pr["head"]["sha"] != expected or pr["head"]["repo"]["full_name"] != "CoffeePeek/coffeepeek-cross-mobile" or
+                  pr["state"]!="open" or pr["base"]["ref"] != "develop" or pr["head"]["ref"]!="codex/loyalty-integrated-mobile"):
+              sys.exit("Review head mismatch")
+          runs = github("actions/runs?event=pull_request&head_sha="+expected+"&per_page=100")["workflow_runs"]
+          android = [r for r in runs if r["name"]=="Android CI" and r["head_sha"]==expected and r["head_repository"]["full_name"] == "CoffeePeek/coffeepeek-cross-mobile"]
+          if not android or android[0]["conclusion"]!="success" or str(android[0]["id"])!=os.environ["ANDROID_CI_RUN"]:
+              sys.exit("Expected Android CI did not pass")
+          print("Confirmed PR #539 and Android CI",expected)
+          PY
+      - name: Distribute a new build privately to the exact approved pair
+        shell: bash
+        env:
+          PUBLIC_CHALLENGE: ${{ steps.keygen.outputs.challenge }}
+          APPROVED_ENVELOPE: ${{ steps.selection.outputs.sealed }}
+          CI_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          DEBUG_CONFIG: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON_DEBUG }}
+          CI_TESTERS: ${{ secrets.FIREBASE_TESTERS }}
+          CI_GROUPS: ${{ secrets.FIREBASE_TESTER_GROUPS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, sys, tempfile, urllib.parse, urllib.request
+          from urllib.error import HTTPError
+          
+          def select_pair(testers, allowed, api, prefix):
+              if not isinstance(allowed,list) or len(allowed)!=2 or not all(re.fullmatch(r"[a-f0-9]{64}",h) for h in allowed) or len(set(allowed))!=2:
+                  sys.exit("Invalid pair selector")
+              if allowed[1] != "ca81463bf0a880bbc7b6d376c0822a09b884dc32c161d2e27ba410337455c627":
+                  sys.exit("Unexpected private audience selection")
+              known = [email for email in testers if hashlib.sha256(email.encode("utf-8")).hexdigest()==allowed[0]]
+              if len(known) != 1:
+                  sys.exit("Owner account not uniquely confirmed")
+              if len(testers)==2:
+                  print("Verified project-wide audience contains only two testers.")
+                  audience=set(testers)
+              else:
+                  def configured(name):
+                      value = os.environ.get(name,"").strip()
+                      return [x.strip() for x in value.split(",")] if value else []
+                  listed = configured("CI_TESTERS")
+                  aliases = configured("CI_GROUPS")
+                  if not all(re.fullmatch(r"[^\s@/]+@[^\s@/]+", t) for t in listed):
+                      sys.exit("Invalid configured tester selection")
+                  if not all(re.fullmatch(r"[a-zA-Z0-9_-]+", g) for g in aliases):
+                      sys.exit("Invalid configured group selection")
+                  audience=set(t.lower() for t in listed)
+                  if not audience.issubset(testers):
+                      sys.exit("Configured tester is not registered")
+                  for group in set(aliases):
+                      path = prefix + "groups/" + group
+                      if api(path + "?fields=name").get("name") != path:
+                          sys.exit("Could not verify a configured group")
+                      audience.update(t for t, memberships in testers.items() if path in memberships)
+                  print("Checked the complete audience configured for the current Android distribution.")
+              if len(audience)!=2 or known[0] not in audience:
+                  sys.exit("Cannot prove a two-person audience including the owner")
+              return [known[0], next(t for t in audience if t!=known[0])]
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+          
+          def main():
+              conf = json.loads(os.environ.pop("DEBUG_CONFIG"))
+              info = conf["project_info"]
+              number = str(info["project_number"])
+              if info["project_id"] != "coffeepeek" or not number.isdigit():
+                  sys.exit("Project configuration mismatch")
+              app, = [c["client_info"]["mobilesdk_app_id"] for c in conf["client"] if c["client_info"]["android_client_info"]["package_name"] == "com.coffeepeek.debug"]
+              if not re.fullmatch("1:" + number + ":android:[a-zA-Z0-9]+",app):
+                  sys.exit("App configuration mismatch")
+              credentials = json.loads(os.environ.pop("CI_SERVICE_ACCOUNT"))
+              if credentials["type"] != "service_account" or credentials["token_uri"] != "https://oauth2.googleapis.com/token":
+                  sys.exit("Unexpected Firebase credentials configuration")
+              with tempfile.TemporaryDirectory() as temp:
+                  os.environ["CLOUDSDK_CONFIG"] = temp
+                  key = pathlib.Path(temp) / "account.json"
+                  key.write_text(json.dumps(credentials))
+                  subprocess.run(["gcloud","auth","activate-service-account","--quiet","--key-file",str(key)], capture_output=True, check=True)
+                  token = subprocess.run(["gcloud","auth","print-access-token","--quiet"], check=True, capture_output=True, text=True).stdout.strip()
+              if not token:
+                  sys.exit("Could not initialise Firebase credentials")
+              prefix = "projects/" + number + "/"
+              base = "https://firebaseappdistribution.googleapis.com/v1/"
+              http = urllib.request.build_opener(NoRedirect())
+              def api(relative):
+                  request = urllib.request.Request(base + relative, headers={"Authorization":"Bearer " + token})
+                  with http.open(request,timeout=30) as resp:
+                      return json.load(resp)
+              testers = {}
+              params = {"pageSize": 100, "fields": "testers(name,groups),nextPageToken"}
+              for i in range(50):
+                  page = api(prefix + "testers?" + urllib.parse.urlencode(params))
+                  for tester in page.get("testers", []):
+                      path = tester["name"]
+                      if not path.startswith(prefix + "testers/"):
+                          sys.exit("Unexpected Firebase project")
+                      email = urllib.parse.unquote(path.split("/")[-1]).strip().lower()
+                      if not re.fullmatch(r"[^\s@/]+@[^\s@/]+",email):
+                          sys.exit("Unexpected tester format")
+                      groups = tester.get("groups", [])
+                      if not isinstance(groups, list) or not all(isinstance(g,str) and g.startswith(prefix+"groups/") for g in groups):
+                          sys.exit("Unexpected group membership")
+                      if email in testers:
+                          sys.exit("Duplicate tester; membership cannot be proven")
+                      testers[email] = set(groups)
+                  if not page.get("nextPageToken"):
+                      break
+                  params["pageToken"] = page["nextPageToken"]
+              else:
+                  sys.exit("Could not confirm all pages")
+              from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey,X25519PublicKey
+              from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+              from cryptography.hazmat.primitives.hashes import SHA256
+              from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+              p = pathlib.Path(os.environ["RUNNER_TEMP"])
+              peer = X25519PublicKey.from_public_bytes(bytes.fromhex("01a95a15b6c26f7af07adc5b63be47bd335be5ade1df6aa1acf420e4ca38aa69"))
+              key = X25519PrivateKey.from_private_bytes((p/"key").read_bytes())
+              (p/"key").unlink()
+              from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+              if key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex() != os.environ["PUBLIC_CHALLENGE"]:
+                  sys.exit("Unexpected challenge")
+              context = ("deliver:" + os.environ["GITHUB_RUN_ID"] + ":" + os.environ["GITHUB_SHA"]).encode()
+              cipher = AESGCM(HKDF(algorithm=SHA256(),length=32,salt=None,info=context).derive(key.exchange(peer)))
+              raw = bytes.fromhex(os.environ["APPROVED_ENVELOPE"])
+              pair = select_pair(testers, json.loads(cipher.decrypt(raw[:12],raw[12:],context)),api,prefix)
+              print("PAIR_OK: two distinct existing Firebase testers uniquely matched; no groups.")
+              app_path = prefix + "apps/" + app
+              params = {"pageSize":100, "fields":"releases(buildVersion),nextPageToken"}
+              builds = set()
+              for _ in range(100):
+                  page = api(app_path+"/releases?"+urllib.parse.urlencode(params))
+                  builds.update(int(r["buildVersion"]) for r in page.get("releases",[]))
+                  if not page.get("nextPageToken"):
+                      break
+                  params["pageToken"] = page["nextPageToken"]
+              else:
+                  sys.exit("Incomplete release history")
+              if not builds:
+                  sys.exit("Unexpected empty debug release history")
+              print("Latest existing debug build:",max(builds))
+              import time
+              metadata = json.loads(pathlib.Path("artifacts/build-metadata.json").read_text())
+              apk = pathlib.Path("artifacts/coffeepeek.apk")
+              code = int(metadata["version_code"])
+              if metadata["source_sha"] != os.environ["SOURCE_SHA"] or metadata["package"] != "com.coffeepeek.debug" or metadata["variant"] != "directDebug":
+                  sys.exit("Unexpected APK source")
+              if code <= max(builds) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-debug",metadata["version"]):
+                  sys.exit("Not a new debug version")
+              content = apk.read_bytes()
+              if hashlib.sha256(content).hexdigest() != metadata["sha256"]:
+                  sys.exit("Unexpected APK digest")
+              upload = urllib.request.Request("https://firebaseappdistribution.googleapis.com/upload/v1/" + app_path + "/releases:upload",
+                  data=content, method="POST", headers={"Authorization":"Bearer "+token,
+                  "X-Goog-Upload-Protocol":"raw","X-Goog-Upload-File-Name":"coffeepeek.apk","Content-Type":"application/octet-stream"})
+              print("Uploading verified APK once",code,metadata["sha256"],flush=True)
+              with http.open(upload,timeout=240) as resp:
+                  operation = json.load(resp)
+              name = operation["name"]
+              valid_name = re.escape(app_path) + r"/releases/[-_A-Za-z0-9]+"
+              if not re.fullmatch(valid_name + r"/operations/[-_A-Za-z0-9]+",name):
+                  sys.exit("Unexpected operation scope")
+              for _ in range(60):
+                  if operation.get("done"):
+                      break
+                  time.sleep(4)
+                  operation = api(name)
+              if not operation.get("done") or operation.get("error"):
+                  sys.exit("Upload operation inconclusive; do not retry")
+              response = operation["response"]
+              release = response["release"]
+              release_id = release["name"]
+              if response["result"] != "RELEASE_CREATED" or not re.fullmatch(valid_name,release_id):
+                  sys.exit("Not a new release, refusing to change access")
+              if release["buildVersion"] != str(code) or release["displayVersion"] != metadata["version"]:
+                  sys.exit("Release metadata mismatch, refusing to distribute")
+              url = "https://appdistribution.firebase.google.com/testerapps/" + app + "/releases/" + release_id.split("/")[-1]
+              nonce = os.urandom(12)
+              protected = (nonce+cipher.encrypt(nonce,url.encode(),context)).hex()
+              if len(set(pair))!=2:
+                  sys.exit("Unexpected target count")
+              request = urllib.request.Request(base + release_id + ":distribute",method="POST",
+                  headers={"Authorization":"Bearer "+token, "Content-Type":"application/json"},
+                  data=json.dumps({"testerEmails":pair}).encode("utf-8"))
+              print("Sending exactly once to two verified testers; no groups",flush=True)
+              with http.open(request,timeout=45) as res:
+                  if not 200 <= res.status < 300:
+                      sys.exit("Delivery uncertain; do not retry")
+              print("FIREBASE_PAIR_DISTRIBUTED",metadata["version"],code,protected)
+          
+          try:
+              main()
+          except HTTPError as exc:
+              sys.exit("Firebase check failed: HTTP " + str(exc.code))
+          except Exception as exc:
+              sys.exit("Operation stopped safely: " + type(exc).__name__)
+          PY
+      - if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/coffeepeek-release.jks" "$GITHUB_WORKSPACE/composeApp/src/debug/google-services.json" "$GITHUB_WORKSPACE/local.properties" "$GITHUB_WORKSPACE/artifacts/coffeepeek.apk" "$RUNNER_TEMP/key" "$RUNNER_TEMP/input.json"
