@@ -29,6 +29,7 @@
 		4E059EBD0B5D4EC1818F5821 /* NativeEditProfile.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7E8B5C6A8BD94EDCB3E12F53 /* NativeEditProfile.strings */; };
 		53E771650000000000000001 /* SettingsNativeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E771650000000000000002 /* SettingsNativeController.swift */; };
 		53E771650000000000000003 /* SettingsNativeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E771650000000000000004 /* SettingsNativeComponents.swift */; };
+		FA9203CC4259429F00000001 /* CoffeePeekCityLandmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9203CC4259429F00000002 /* CoffeePeekCityLandmark.swift */; };
 		53E771650000000000000005 /* SettingsNativeTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E771650000000000000006 /* SettingsNativeTab.swift */; };
 		53E771650000000000000007 /* CitySettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E771650000000000000008 /* CitySettingsScreen.swift */; };
 		53E771650000000000000009 /* LanguageSettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E77165000000000000000A /* LanguageSettingsScreen.swift */; };
@@ -211,6 +212,7 @@
 		409A8042B64371AC0EF51FED /* AppUpdateNativeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppUpdateNativeScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/AppUpdateNativeScreen.swift; sourceTree = "<group>"; };
 		53E771650000000000000002 /* SettingsNativeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsNativeController.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/SettingsNativeController.swift; sourceTree = "<group>"; };
 		53E771650000000000000004 /* SettingsNativeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsNativeComponents.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/SettingsNativeComponents.swift; sourceTree = "<group>"; };
+		FA9203CC4259429F00000002 /* CoffeePeekCityLandmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeePeekCityLandmark.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekCityLandmark.swift; sourceTree = "<group>"; };
 		53E771650000000000000006 /* SettingsNativeTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsNativeTab.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/SettingsNativeTab.swift; sourceTree = "<group>"; };
 		53E771650000000000000008 /* CitySettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CitySettingsScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CitySettingsScreen.swift; sourceTree = "<group>"; };
 		53E77165000000000000000A /* LanguageSettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LanguageSettingsScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/LanguageSettingsScreen.swift; sourceTree = "<group>"; };
@@ -523,6 +525,7 @@
 				86C051CE0000000000000006 /* CollectionsWorkspace.strings */,
 				53E771650000000000000002 /* SettingsNativeController.swift */,
 				53E771650000000000000004 /* SettingsNativeComponents.swift */,
+				FA9203CC4259429F00000002 /* CoffeePeekCityLandmark.swift */,
 				53E771650000000000000006 /* SettingsNativeTab.swift */,
 				53E771650000000000000008 /* CitySettingsScreen.swift */,
 				53E77165000000000000000A /* LanguageSettingsScreen.swift */,
@@ -917,6 +920,7 @@
 				B23122000000000000000011 /* CollectionEditorContent.swift in Sources */,
 				53E771650000000000000001 /* SettingsNativeController.swift in Sources */,
 				53E771650000000000000003 /* SettingsNativeComponents.swift in Sources */,
+				FA9203CC4259429F00000001 /* CoffeePeekCityLandmark.swift in Sources */,
 				53E771650000000000000005 /* SettingsNativeTab.swift in Sources */,
 				53E771650000000000000007 /* CitySettingsScreen.swift in Sources */,
 				53E771650000000000000009 /* LanguageSettingsScreen.swift in Sources */,
