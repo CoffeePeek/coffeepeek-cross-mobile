@@ -23,17 +23,19 @@ fun ShopLoyaltyEntry(slug: String, programs: LoyaltyEntry, customer: LoyaltyEnro
         val program by produceState<ShopProgram?>(null, programs) {
             value = programs.programByShop(slug).getOrNull()?.takeIf { !it.paused && it.stampThreshold != null }
         }
-        val visible = program ?: return@key
-        val attempt = remember(visible.id) { UUID.randomUUID().toString() }
-        var state by remember(visible.id) { mutableStateOf(JoinState.Ready) }
-        val scope = rememberCoroutineScope()
-        ProgramCard(visible, state, customer != null) {
-            if (customer == null) login()
-            else if (state == JoinState.Ready || state == JoinState.Error) {
-                state = JoinState.Joining
-                scope.launch {
-                    state = if (customer.join(programs, slug, visible.id, attempt).isSuccess) JoinState.Joined
-                    else JoinState.Error
+        val visible = program
+        if (visible != null) {
+            val attempt = remember(visible.id) { UUID.randomUUID().toString() }
+            var state by remember(visible.id) { mutableStateOf(JoinState.Ready) }
+            val scope = rememberCoroutineScope()
+            ProgramCard(visible, state, customer != null) {
+                if (customer == null) login()
+                else if (state == JoinState.Ready || state == JoinState.Error) {
+                    state = JoinState.Joining
+                    scope.launch {
+                        state = if (customer.join(programs, slug, visible.id, attempt).isSuccess) JoinState.Joined
+                        else JoinState.Error
+                    }
                 }
             }
         }
