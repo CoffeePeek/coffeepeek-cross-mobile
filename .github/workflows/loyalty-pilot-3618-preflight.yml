@@ -1,0 +1,161 @@
+name: Loyalty 3618 compatibility preflight
+on:
+  push:
+    branches: [codex/loyalty-pilot-3618-verify-v2]
+    paths: [.github/workflows/loyalty-pilot-3618-preflight.yml]
+permissions:
+  contents: read
+jobs:
+  verify_pilot:
+    if: github.ref == 'refs/heads/codex/loyalty-pilot-3618-verify-v2' && github.repository == 'CoffeePeek/coffeepeek-cross-mobile' && github.actor_id == '68554095' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify the exact existing pilot without changing release access
+        shell: bash
+        env:
+          CI_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          DEBUG_CONFIG: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON_DEBUG }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, sys, tempfile, urllib.parse, urllib.request
+          from urllib.error import HTTPError
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+          
+          def main():
+              conf = json.loads(os.environ.pop("DEBUG_CONFIG"))
+              info = conf["project_info"]
+              number = str(info["project_number"])
+              if info["project_id"] != "coffeepeek" or not number.isdigit():
+                  sys.exit("Project configuration mismatch")
+          
+              credentials = json.loads(os.environ.pop("CI_SERVICE_ACCOUNT"))
+              if credentials["type"] != "service_account" or credentials["token_uri"] != "https://oauth2.googleapis.com/token":
+                  sys.exit("Unexpected Firebase credentials configuration")
+              with tempfile.TemporaryDirectory() as temp:
+                  os.environ["CLOUDSDK_CONFIG"] = temp
+                  key = pathlib.Path(temp) / "account.json"
+                  key.write_text(json.dumps(credentials))
+                  subprocess.run(["gcloud","auth","activate-service-account","--quiet","--key-file",str(key)], capture_output=True, check=True)
+                  token = subprocess.run(["gcloud","auth","print-access-token","--quiet"], check=True, capture_output=True, text=True).stdout.strip()
+              if not token:
+                  sys.exit("Could not initialise Firebase credentials")
+              prefix = "projects/" + number + "/"
+              base = "https://firebaseappdistribution.googleapis.com/v1/"
+              http = urllib.request.build_opener(NoRedirect())
+              def api(relative):
+                  request = urllib.request.Request(base + relative, headers={"Authorization":"Bearer " + token})
+                  with http.open(request,timeout=30) as resp:
+                      return json.load(resp)
+          
+              package = "com.coffeepeek.loyalty.pilot"
+              def valid_id(s):
+                  return isinstance(s,str) and re.fullmatch("1:"+number+r":android:[0-9a-fA-F]+",s)
+              apps = {c["client_info"]["mobilesdk_app_id"] for c in conf["client"] if c["client_info"]["android_client_info"]["package_name"] == package}
+              if not apps:
+                  query={"pageSize":100,"fields":"apps(appId,packageName),nextPageToken"}
+                  for _ in range(50):
+                      req = urllib.request.Request("https://firebase.googleapis.com/v1beta1/projects/coffeepeek/androidApps?"+urllib.parse.urlencode(query),headers={"Authorization":"Bearer "+token})
+                      with http.open(req,timeout=30) as f:
+                          out=json.load(f)
+                      apps.update(a["appId"] for a in out.get("apps",[]) if a.get("packageName")==package)
+                      if not out.get("nextPageToken"):
+                          break
+                      query["pageToken"]=out["nextPageToken"]
+                  else:
+                      sys.exit("Could not verify complete pilot app registry")
+              if len(apps)!=1 or not valid_id(next(iter(apps))):
+                  sys.exit("Could not uniquely verify the exact Loyalty pilot app")
+              app=next(iter(apps))
+              print("PILOT_APP_VERIFIED",flush=True)
+              app_path=prefix+"apps/"+app
+              release_path=app_path+"/releases/"
+              query={"pageSize":100,"fields":"releases(name,buildVersion,displayVersion),nextPageToken"}
+              releases=[]
+              for _ in range(100):
+                  doc=api(release_path.rstrip("/")+"?"+urllib.parse.urlencode(query))
+                  for r in doc.get("releases",[]):
+                      if not re.fullmatch(re.escape(release_path)+r"[A-Za-z0-9_-]+",r["name"]):
+                          sys.exit("Unexpected Firebase release scope")
+                      releases.append(r)
+                  if not doc.get("nextPageToken"):
+                      break
+                  query["pageToken"]=doc["nextPageToken"]
+              else:
+                  sys.exit("Could not verify complete pilot release registry")
+              old=[r for r in releases if r["buildVersion"]=="3618" and r["displayVersion"]=="2.4.2-loyalty-pilot"]
+              if len(old)!=1:
+                  sys.exit("Could not verify the installed pilot 3618")
+              print("PILOT_3618_VERIFIED",flush=True)
+              high=max(int(r["buildVersion"]) for r in releases)
+              code=max(3622, high+1)
+              if code>2100000000:
+                  sys.exit("No valid higher build number")
+              old=api(old[0]["name"]+"?fields=name,binaryDownloadUri")
+              def trusted_binary(url):
+                  u=urllib.parse.urlsplit(url)
+                  return u.scheme=="https" and u.hostname and (u.hostname in {"firebaseappdistribution.googleapis.com","firebasestorage.googleapis.com","storage.googleapis.com"} or u.hostname.endswith(".googleusercontent.com") or u.hostname.endswith(".storage.googleapis.com")) and not u.username and not u.password and u.port in (None,443)
+              class BinaryRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self,request,fp,code,msg,headers,newurl):
+                      if not trusted_binary(newurl):
+                          sys.exit("Unexpected Firebase binary host")
+                      return super().redirect_request(request,fp,code,msg,headers,newurl)
+              if not trusted_binary(old["binaryDownloadUri"]):
+                  sys.exit("Unexpected Firebase binary host")
+              def signer(apk):
+                  import glob
+                  apks=sorted(glob.glob(os.environ["ANDROID_HOME"]+"/build-tools/*/apksigner"),reverse=True)
+                  if not apks:
+                      sys.exit("Android APK signer utility unavailable")
+                  proc=subprocess.run([apks[0],"verify","--print-certs",str(apk)],capture_output=True,check=True,text=True,timeout=75)
+                  certs=set()
+                  for line in proc.stdout.splitlines():
+                      norm=line.strip()
+                      if "certificate sha-256 digest:" not in norm.casefold() or "source stamp" in norm.casefold():
+                          continue
+                      digest=norm.casefold().rsplit("digest:",1)[-1].strip().replace(":","").lower()
+                      if re.fullmatch(r"[a-f0-9]{64}",digest):
+                          certs.add(digest)
+                  if len(certs)!=1:
+                      print("PILOT_APKSIGNER_CERT_LINES",sum("digest" in l.casefold() for l in proc.stdout.splitlines()),flush=True)
+                      print("PILOT_APKSIGNER_CERT_COUNT",len(certs),flush=True)
+                      sys.exit("Unexpected Android signer count")
+                  return next(iter(certs))
+              import base64
+              with tempfile.TemporaryDirectory() as work:
+                  path=pathlib.Path(work)
+                  apk=path/"3618.apk"
+                  with urllib.request.build_opener(BinaryRedirect()).open(old["binaryDownloadUri"],timeout=90) as response, apk.open("wb") as target:
+                      for _ in range(512):
+                          chunk=response.read(1024*1024)
+                          if not chunk:
+                              break
+                          target.write(chunk)
+                      else:
+                          sys.exit("Pilot APK was larger than expected")
+                  cert=signer(apk)
+                  repo_key=path/"repo.jks"
+                  repo_key.write_bytes(base64.b64decode(os.environ.pop("KEYSTORE_B64")))
+                  der=subprocess.run(["keytool","-exportcert","-keystore",str(repo_key),"-alias",os.environ["KEY_ALIAS"],"-storepass:env","KEYSTORE_PASS"],
+                      capture_output=True,check=True,timeout=30).stdout
+                  if not der or hashlib.sha256(der).hexdigest()!=cert:
+                      sys.exit("PILOT_SIGNER_MISMATCH")
+              print("PILOT_SIGNER_MATCH",flush=True)
+              print("NEXT_BUILD_CODE",code,flush=True)
+          
+          
+          try:
+              main()
+          except HTTPError as exc:
+              sys.exit("Firebase check failed: HTTP " + str(exc.code))
+          except Exception as exc:
+              sys.exit("Operation stopped safely: " + type(exc).__name__)
+          PY
