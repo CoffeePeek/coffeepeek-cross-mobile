@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
         com.coffeepeek.admin.notifications.AndroidPush.requestPermissionFromSettings = ::requestNotificationPermissionFromSettings
         if (savedInstanceState == null) handleAppLink(intent)
         setContent {
-            App(onReady = { isAppReady.set(true) })
+            ProvideAndroidLoyalty { App(onReady = { isAppReady.set(true) }) }
         }
     }
 

@@ -25,6 +25,7 @@ Android рендерит Compose-реализации. Нативный iOS ис
 | Favorites | [favorites/README.md](favorites/README.md) |
 | Home check-in | [home-check-in/README.md](home-check-in/README.md) |
 | Leaderboard | [leaderboard/README.md](leaderboard/README.md) |
+| Loyalty | [loyalty/README.md](loyalty/README.md) |
 | Notifications | [notifications/README.md](notifications/README.md) |
 | Profile | [profile/README.md](profile/README.md) |
 | Roaster | [roaster/README.md](roaster/README.md) |

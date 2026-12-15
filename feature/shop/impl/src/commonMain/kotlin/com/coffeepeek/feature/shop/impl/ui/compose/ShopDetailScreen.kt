@@ -249,6 +249,10 @@ private fun ShopDetailList(
             CoffeePeekDimens.spacing6 + bottomInset)) {
         item { ShopDetailHeader(state, onAction, distanceLabel) }
         shopDetailIntroItems(details, state.isLoading)
+        item {
+            val slug = details.overview.canonicalPath?.trimEnd('/')?.substringAfterLast('/') ?: details.overview.id
+            com.coffeepeek.feature.shop.api.LocalShopMembership.current(slug)
+        }
         shopDetailCoffeeItems(details, state, onAction)
         shopDetailMenuItems(details, formatMenuDate, onAction)
         shopDetailContactItems(details, state, onAction)

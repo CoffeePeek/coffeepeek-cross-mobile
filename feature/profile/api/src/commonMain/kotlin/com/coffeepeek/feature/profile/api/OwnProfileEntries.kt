@@ -40,6 +40,7 @@ class OwnProfileSlots(
     val loadError: @Composable (onRetry: () -> Unit) -> Unit,
     val shelf: OwnProfileShelf? = null,
     val collectionsRequest: OwnProfileSectionRequest? = null,
+    val membership: @Composable () -> Unit = {},
 )
 
 /** The Profile tab. Caller owns the tab, navigation, sign-in and the floating bar clearance. *

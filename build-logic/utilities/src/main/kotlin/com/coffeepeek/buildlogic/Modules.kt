@@ -15,6 +15,13 @@ object Modules {
             const val data = ":feature:attribution:data"
             const val impl = ":feature:attribution:impl"
         }
+        val loyalty = Loyalty
+        object Loyalty {
+            const val api = ":feature:loyalty:api"
+            const val domain = ":feature:loyalty:domain"
+            const val data = ":feature:loyalty:data"
+            const val impl = ":feature:loyalty:impl"
+        }
         val collections = Collections
         object Collections {
             const val api = ":feature:collections:api"
@@ -194,6 +201,10 @@ object Modules {
         feature.attribution.domain,
         feature.attribution.data,
         feature.attribution.impl,
+        feature.loyalty.api,
+        feature.loyalty.domain,
+        feature.loyalty.data,
+        feature.loyalty.impl,
         feature.businessOwnership.api,
         feature.businessOwnership.domain,
         feature.businessOwnership.data,

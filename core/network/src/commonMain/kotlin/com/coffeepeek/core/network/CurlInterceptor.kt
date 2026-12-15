@@ -14,7 +14,7 @@ internal object CurlInterceptor {
         val headers = headers.entries().joinToString(" ") {
             "-H '${it.key}: ${it.key.redactHeaderValue(it.value.joinToString(", "))}'"
         }
-        val body = if (target.encodedPath.startsWith("/api/v1/attribution/") || target.encodedPath == "/api/v1/share-links") " -d '<redacted>'" else body.let { body ->
+        val body = if (target.encodedPath.isPrivateBody()) " -d '<redacted>'" else body.let { body ->
             when (body) {
                 is TextContent -> {
                     "-H 'Content-Type: ${body.contentType}; charset=${this.headers["Accept-Charset"]}'  -d '${body.text.redactSensitiveFields()}'"
@@ -27,6 +27,9 @@ internal object CurlInterceptor {
 
         return "cURL -X $method '$url' $headers $body"
     }
+
+    private fun String.isPrivateBody(): Boolean = startsWith("/api/v1/attribution/") ||
+        this == "/api/v1/share-links" || startsWith("/api/loyalty/", ignoreCase = true)
 
     private fun String.redactSensitiveFields(): String = replace(
         Regex(""""(password|newPassword|currentPassword|token|idToken|refreshToken|accessToken)"\s*:\s*"(?:\\.|[^"\\])*"""", RegexOption.IGNORE_CASE),
