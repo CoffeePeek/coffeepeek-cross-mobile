@@ -101,7 +101,7 @@ jobs:
               import base64
               req=urllib.request.Request("https://firebase.googleapis.com/v1beta1/projects/coffeepeek/androidApps/"+urllib.parse.quote(app,safe=":")+"/config",headers={"Authorization":"Bearer "+token})
               with http.open(req,timeout=30) as f:
-                  config=json.loads(base64.b64decode(json.load(f)["fileContents"],validate=True))
+                  config=json.loads(base64.b64decode(json.load(f)["configFileContents"],validate=True))
               config["client"]=[c for c in config["client"] if c["client_info"]["android_client_info"]["package_name"] == package and c["client_info"]["mobilesdk_app_id"] == app]
               if len(config["client"])!=1 or str(config["project_info"]["project_number"])!=number or config["project_info"]["project_id"]!="coffeepeek":
                   sys.exit("Firebase pilot config mismatch")
