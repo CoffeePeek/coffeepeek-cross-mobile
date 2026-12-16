@@ -35,6 +35,7 @@ internal data class WalletCouponDto(
 internal data class WorkPointDto(
     val businessId: String,
     val pointId: String,
+    val shopId: String? = null,
     val role: String,
     val grantId: String? = null,
     val accessRevision: Long,
@@ -44,6 +45,6 @@ internal data class WorkPointDto(
     fun toDomain(): WorkAccess {
         require((role == "Owner" && grantId == null) || (role == "Staff" && grantId != null))
         val binding = PointBinding(businessId, pointId, grantId, accessRevision)
-        return WorkAccess(binding, capabilities.toSet(), displayName?.takeIf(String::isNotBlank))
+        return WorkAccess(binding, capabilities.toSet(), displayName?.takeIf(String::isNotBlank), shopId)
     }
 }

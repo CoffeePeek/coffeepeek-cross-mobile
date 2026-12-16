@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.loyalty.data
 
 import com.coffeepeek.core.network.authorizeWhile
+import com.coffeepeek.core.network.disableAuthorizationReplay
 import com.coffeepeek.core.network.envelopeData
 import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.loyalty.api.*
@@ -15,8 +16,41 @@ import kotlin.time.Instant
 class LoyaltyCustomerTransport(
     private val http: HttpClient,
     private val currentAccount: () -> Pair<String, Long>?,
-) : LoyaltyGuestWallet, LoyaltyEnrollment {
+) : LoyaltyGuestWallet, LoyaltyEnrollment, LoyaltyCheckIns {
     private val owner = currentAccount()
+
+    private fun HttpRequestBuilder.checkInHeaders() {
+        authorizeWhile { owner != null && owner == currentAccount() }
+        disableAuthorizationReplay()
+        header(HttpHeaders.CacheControl, "no-cache, no-store")
+    }
+
+    override suspend fun issueCheckIn(attemptId: String, shopId: String) = read {
+        require(attemptId.validId() && shopId.validId())
+        val response = http.post("/api/loyalty/checkins") {
+            checkInHeaders()
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("checkInAttemptId" to attemptId, "coffeeShopId" to shopId))
+        }
+        if (response.status == HttpStatusCode.NotFound) LoyaltyCheckIn("inactive", null, 0)
+        else response.payload<CheckInWire>().checked(shopId, attemptId, issuing = true)
+    }
+
+    override suspend fun checkInStatus(attemptId: String, shopId: String) = read {
+        require(attemptId.validId() && shopId.validId())
+        http.get("/api/loyalty/me/checkins/$attemptId") {
+            checkInHeaders()
+        }.payload<CheckInWire>().checked(shopId, attemptId)
+    }
+
+    override suspend fun scanCheckIn(shopId: String, token: String) = read {
+        require(shopId.validId() && checkInQrToken(token) != null)
+        http.post("/api/loyalty/work/checkins/scan") {
+            checkInHeaders()
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("coffeeShopId" to shopId, "token" to token))
+        }.payload<CheckInWire>().checked(shopId, null).also { check(it.status == "credited") }
+    }
 
     override suspend fun join(
         programs: LoyaltyEntry, slug: String, programId: String, requestId: String,
@@ -111,3 +145,24 @@ private suspend inline fun <reified T> HttpResponse.payload(): T {
     val eligibleCoupons: List<RewardWire>, val registerDrinks: List<DrinkWire> = emptyList(),
 )
 @Serializable private data class DrinkWire(val id: String, val nameRu: String, val nameEn: String)
+
+@Serializable
+private class CheckInWire(
+    val checkInAttemptId: String,
+    val coffeeShopId: String,
+    val token: String? = null,
+    val serverTime: String,
+    val expiresAt: String,
+    val status: String,
+) {
+    fun checked(shop: String, attempt: String?, issuing: Boolean = false): LoyaltyCheckIn {
+        check(coffeeShopId.equals(shop, ignoreCase = true) && checkInAttemptId.validId())
+        check(attempt == null || attempt.equals(checkInAttemptId, ignoreCase = true))
+        check(status in setOf("pending", "expired", "credited"))
+        if (status != "pending") return LoyaltyCheckIn(status, null, 0)
+        val ttl = (Instant.parse(expiresAt) - Instant.parse(serverTime)).inWholeMilliseconds
+        if (ttl <= 0) return LoyaltyCheckIn("expired", null, 0)
+        val code = if (issuing) requireNotNull(token?.let(::checkInQrToken)) else null
+        return LoyaltyCheckIn(status, code, ttl)
+    }
+}

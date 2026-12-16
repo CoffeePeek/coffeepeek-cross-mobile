@@ -113,6 +113,50 @@ class LoyaltyCustomerTransportTest {
         }
     }
 
+    private val checkInCode = "CPCHK1:" + token.lowercase()
+    private fun checkInResponse(status: String) =
+        """{"checkInAttemptId":"$requestId","coffeeShopId":"$programId","status":"$status",
+           "token":"$checkInCode","serverTime":"2026-12-16T12:00:00Z","expiresAt":"2026-12-16T12:02:00Z"}"""
+
+    @Test
+    fun checkInIsIssuedWithoutEnrollmentAndStatusNeverRevealsToken() = runTest {
+        val paths = mutableListOf<String>()
+        client(checkInResponse("pending")) { paths.add(it.url.encodedPath) }.use { http ->
+            val api = transport(http)
+            val issued = api.issueCheckIn(requestId, programId).getOrThrow()
+            assertEquals(checkInCode, issued.token)
+            assertFalse(issued.toString().contains(checkInCode))
+            assertEquals(120_000L, issued.lifetimeMillis)
+            assertNull(api.checkInStatus(requestId, programId).getOrThrow().token)
+            assertEquals(listOf("/api/loyalty/checkins", "/api/loyalty/me/checkins/$requestId"), paths)
+            assertTrue(api.checkInStatus(membershipId, programId).isFailure)
+            assertTrue(api.checkInStatus(requestId, membershipId).isFailure)
+        }
+    }
+
+    @Test
+    fun checkInScanRejectsPaymentAndWrongPoint() = runTest {
+        var requests = 0
+        client(checkInResponse("credited")) {
+            requests++
+            assertEquals(HttpMethod.Post, it.method)
+            assertEquals("/api/loyalty/work/checkins/scan", it.url.encodedPath)
+        }.use { http ->
+            val api = transport(http)
+            assertTrue(api.scanCheckIn(programId, token).isFailure)
+            assertEquals(0, requests)
+            assertTrue(api.scanCheckIn(membershipId, checkInCode).isFailure)
+            assertEquals("credited", api.scanCheckIn(programId, checkInCode).getOrThrow().status)
+        }
+    }
+
+    @Test
+    fun accountSwitchDropsCheckInResponse() = runTest {
+        client(checkInResponse("pending")) { account = null }.use { http ->
+            assertFailsWith<CancellationException> { transport(http).issueCheckIn(requestId, programId) }
+        }
+    }
+
     private fun coupon(status: String) =
         """{"couponId":"reward","membershipId":"member","drinkIds":["coffee"],"status":"$status","canPresent":true}"""
 

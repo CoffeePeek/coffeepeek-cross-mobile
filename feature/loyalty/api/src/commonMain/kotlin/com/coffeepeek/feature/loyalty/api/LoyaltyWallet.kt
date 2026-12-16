@@ -26,3 +26,18 @@ fun interface LoyaltyRegisterLookup {
 /** Only Codes issued by CoffeePeek are forwarded; arbitrary scanned URLs are never opened. */
 fun loyaltyQrToken(value: String): String? =
     value.takeIf { it.length == 64 && it.all { char -> char in '0'..'9' || char in 'a'..'f' || char in 'A'..'F' } }
+
+/** A check-in is independent of payment and coupon presentations. */
+interface LoyaltyCheckIns {
+    suspend fun issueCheckIn(attemptId: String, shopId: String): Result<LoyaltyCheckIn>
+    suspend fun checkInStatus(attemptId: String, shopId: String): Result<LoyaltyCheckIn>
+    suspend fun scanCheckIn(shopId: String, token: String): Result<LoyaltyCheckIn>
+}
+
+class LoyaltyCheckIn(val status: String, val token: String?, val lifetimeMillis: Long) {
+    override fun toString() = "LoyaltyCheckIn(status=$status)"
+}
+
+fun checkInQrToken(value: String): String? =
+    value.takeIf { it.length == 71 && it.startsWith("CPCHK1:") &&
+        it.drop(7).all { c -> c in '0'..'9' || c in 'a'..'f' } }

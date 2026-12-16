@@ -14,6 +14,12 @@ class IosLoyaltyWallet internal constructor(
     private val customer: LoyaltyCustomerTransport,
     private val isCurrent: () -> Boolean,
 ) {
+    suspend fun issueCheckIn(attemptId: String, shopId: String): IosLoyaltyCheckIn? =
+        if (isCurrent()) customer.issueCheckIn(attemptId, shopId).getOrNull()?.ios()?.takeIf { isCurrent() } else null
+
+    suspend fun checkInStatus(attemptId: String, shopId: String): IosLoyaltyCheckIn? =
+        if (isCurrent()) customer.checkInStatus(attemptId, shopId).getOrNull()?.ios()?.takeIf { isCurrent() } else null
+
     fun isActive(): Boolean = isCurrent()
     suspend fun load(cursor: String?): IosLoyaltyWalletSnapshot? {
         if (!isCurrent()) return null
@@ -31,6 +37,18 @@ class IosLoyaltyWallet internal constructor(
         val qr = customer.issue(requestId, membershipId, rewardId).getOrNull() ?: return null
         return if (isCurrent()) IosLoyaltyQr(qr.token, qr.lifetimeMillis) else null
     }
+}
+
+class IosLoyaltyCheckIn(val status: String, val token: String?, val lifetimeMillis: Long) {
+    override fun toString() = "IosLoyaltyCheckIn(status=$status)"
+}
+
+private fun LoyaltyCheckIn.ios() = IosLoyaltyCheckIn(status, token, lifetimeMillis)
+
+fun openIosCheckInWallet(): IosLoyaltyWallet? {
+    val sessions = KoinPlatform.getKoin().get<SessionReader>()
+    val owner = sessions.loyaltyAccount() ?: return null
+    return makeIosLoyaltyWallet { owner == sessions.loyaltyAccount() }
 }
 
 data class IosLoyaltyCard(
@@ -75,7 +93,13 @@ class IosLoyaltyRegister internal constructor(
     suspend fun points(): List<IosLoyaltyPoint> =
         if (!isCurrent()) emptyList() else access.currentPoints().getOrNull().orEmpty()
             .filter { isCurrent() && "quote" in it.capabilities && "confirm" in it.capabilities }
-            .map { IosLoyaltyPoint(it.binding.pointId, it.displayName.orEmpty()) }
+            .map { IosLoyaltyPoint(it.binding.pointId, it.displayName.orEmpty(), it.shopId) }
+
+    suspend fun scanCheckIn(shopId: String, token: String): IosLoyaltyCheckIn? {
+        guest = null
+        if (!isCurrent()) return null
+        return customer.scanCheckIn(shopId, token).getOrNull()?.ios()?.takeIf { isCurrent() }
+    }
 
     suspend fun scan(token: String, pointId: String): List<IosLoyaltyOrderDrink> {
         guest = null
@@ -118,7 +142,7 @@ class IosLoyaltyRegister internal constructor(
     }
 }
 
-data class IosLoyaltyPoint(val id: String, val name: String)
+data class IosLoyaltyPoint(val id: String, val name: String, val shopId: String? = null)
 data class IosLoyaltyOrderDrink(val id: String, val name: String, val rewardEligible: Boolean)
 data class IosLoyaltyOrderState(
     val status: String,

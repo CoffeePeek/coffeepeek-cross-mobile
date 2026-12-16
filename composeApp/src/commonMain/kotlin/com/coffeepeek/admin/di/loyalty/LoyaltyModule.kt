@@ -2,6 +2,8 @@ package com.coffeepeek.admin.di.loyalty
 
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.session.SessionReader
+import com.coffeepeek.feature.loyalty.api.LoyaltyCheckIns
+import com.coffeepeek.feature.loyalty.data.LoyaltyCustomerTransport
 import com.coffeepeek.feature.loyalty.api.LoyaltyEntry
 import com.coffeepeek.feature.loyalty.api.LoyaltyStaffSessionProvider
 import com.coffeepeek.feature.loyalty.data.LoyaltyAccountReads
@@ -14,6 +16,10 @@ import io.ktor.client.HttpClient
 import org.koin.dsl.module
 
 internal fun loyaltyModule() = module {
+    factory<LoyaltyCheckIns> {
+        val sessions = get<SessionReader>()
+        LoyaltyCustomerTransport(get<ApiClients>().client, sessions::loyaltyAccount)
+    }
     factory {
         val sessions = get<SessionReader>()
         LoyaltyAccountReads(get<ApiClients>().client, sessions::loyaltyAccount)

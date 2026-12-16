@@ -13,7 +13,7 @@ data class PointBinding(
     }
 }
 
-data class WorkAccess(val binding: PointBinding, val capabilities: Set<String>, val displayName: String? = null) {
+data class WorkAccess(val binding: PointBinding, val capabilities: Set<String>, val displayName: String? = null, val shopId: String? = null) {
     fun permits(expected: PointBinding, capability: String): Boolean =
         binding == expected && capability.isNotBlank() && capability in capabilities
 }
