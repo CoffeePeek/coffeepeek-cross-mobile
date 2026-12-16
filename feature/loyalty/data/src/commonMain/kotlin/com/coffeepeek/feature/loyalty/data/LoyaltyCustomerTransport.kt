@@ -6,6 +6,7 @@ import com.coffeepeek.core.network.envelopeData
 import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.loyalty.api.*
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.*
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.*
@@ -28,6 +29,7 @@ class LoyaltyCustomerTransport(
     override suspend fun issueCheckIn(attemptId: String, shopId: String) = read {
         require(attemptId.validId() && shopId.validId())
         val response = http.post("/api/loyalty/checkins") {
+            expectSuccess = false // A missing active program is an ordinary check-in.
             checkInHeaders()
             contentType(ContentType.Application.Json)
             setBody(mapOf("checkInAttemptId" to attemptId, "coffeeShopId" to shopId))

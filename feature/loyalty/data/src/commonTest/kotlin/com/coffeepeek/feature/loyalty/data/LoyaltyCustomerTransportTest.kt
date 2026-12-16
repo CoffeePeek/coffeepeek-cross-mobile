@@ -113,6 +113,18 @@ class LoyaltyCustomerTransportTest {
         }
     }
 
+    @Test
+    fun inactiveShopIsAnOrdinaryCheckInEvenWithStrictHttpClient() = runTest {
+        HttpClient(MockEngine { respond("{}", status = io.ktor.http.HttpStatusCode.NotFound) }) {
+            configureApiTransport("https://test.invalid")
+            expectSuccess = true
+        }.use { http ->
+            val response = transport(http).issueCheckIn(requestId, programId).getOrThrow()
+            assertEquals("inactive", response.status)
+            assertNull(response.token)
+        }
+    }
+
     private val checkInCode = "CPCHK1:" + token.lowercase()
     private fun checkInResponse(status: String) =
         """{"checkInAttemptId":"$requestId","coffeeShopId":"$programId","status":"$status",
