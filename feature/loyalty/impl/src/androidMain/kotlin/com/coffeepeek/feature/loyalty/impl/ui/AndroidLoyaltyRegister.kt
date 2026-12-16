@@ -21,16 +21,17 @@ import java.util.UUID
 import kotlinx.coroutines.launch
 
 @Composable
-fun AndroidLoyaltyRegisterEntry(session: LoyaltyStaffSession, points: List<WorkAccess>, lookup: LoyaltyRegisterLookup) {
+fun AndroidLoyaltyRegisterEntry(session: LoyaltyStaffSession, points: List<WorkAccess>, lookup: LoyaltyRegisterLookup, checks: LoyaltyCheckIns) {
     var opened by remember(session) { mutableStateOf(false) }
     CoffeePeekOutlinedButton(onClick = { opened = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.loyalty_staff)) }
-    if (opened) RegisterSheet(session, points, lookup) { opened = false }
+    if (opened) RegisterSheet(session, points, lookup, checks) { opened = false }
 }
 
-private class RegisterState(val session: LoyaltyStaffSession, val lookup: LoyaltyRegisterLookup, points: List<WorkAccess>) {
+private class RegisterState(val session: LoyaltyStaffSession, val lookup: LoyaltyRegisterLookup, private val points: List<WorkAccess>, private val checks: LoyaltyCheckIns) {
     var point by mutableStateOf(points.first().binding.pointId)
     var scanning by mutableStateOf(false)
     var busy by mutableStateOf(true)
+    var checkInCredited by mutableStateOf(false)
     var failedScan by mutableStateOf(false)
     var confirm by mutableStateOf(false)
     var guest by mutableStateOf<LoyaltyGuestAtRegister?>(null)
@@ -47,6 +48,13 @@ private class RegisterState(val session: LoyaltyStaffSession, val lookup: Loyalt
         quantities = emptyMap()
         scanning = false
         failedScan = false
+        checkInCredited = false
+        if (checkInQrToken(token) != null) {
+            val shopId = points.firstOrNull { it.binding.pointId == point }?.shopId
+            checkInCredited = shopId != null && checks.scanCheckIn(shopId, token).getOrNull()?.status == "credited"
+            failedScan = !checkInCredited
+            return
+        }
         lookup.resolve(token, point).fold(onSuccess = {
             code = token
             guest = it
@@ -60,6 +68,7 @@ private class RegisterState(val session: LoyaltyStaffSession, val lookup: Loyalt
         guest = null
         quantities = emptyMap()
         failedScan = false
+        checkInCredited = false
     }
 
     fun basket(): StaffBasket? {
@@ -86,9 +95,9 @@ private class RegisterState(val session: LoyaltyStaffSession, val lookup: Loyalt
 
 @Composable
 private fun RegisterSheet(
-    session: LoyaltyStaffSession, points: List<WorkAccess>, lookup: LoyaltyRegisterLookup, close: () -> Unit,
+    session: LoyaltyStaffSession, points: List<WorkAccess>, lookup: LoyaltyRegisterLookup, checks: LoyaltyCheckIns, close: () -> Unit,
 ) {
-    val state = remember(session, lookup) { RegisterState(session, lookup, points) }
+    val state = remember(session, lookup, checks, points) { RegisterState(session, lookup, points, checks) }
     val scope = rememberCoroutineScope()
     val perform: (suspend () -> Unit) -> Unit = { operation ->
         if (!state.busy) {
@@ -136,6 +145,7 @@ private fun RegisterBasket(state: RegisterState, points: List<WorkAccess>, perfo
         TextButton(onClick = { state.scanning = false }) { Text(stringResource(Res.string.loyalty_close_scanner)) }
         return
     }
+    if (state.checkInCredited) Text(stringResource(Res.string.loyalty_checkin_success))
     if (state.failedScan) Text(stringResource(Res.string.loyalty_invalid))
     if (state.order.status == StaffOrderStatus.QuoteRejected) Text(stringResource(Res.string.loyalty_rejected))
     val customer = state.guest

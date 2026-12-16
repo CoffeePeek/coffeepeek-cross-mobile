@@ -84,3 +84,5 @@
 "loyalty_cancel_order" = "Отменить неоплаченный заказ";
 "loyalty_next_guest" = "Следующий гость";
 "loyalty_committed" = "Заказ подтверждён";
+
+"loyalty_checkin_success" = "Чекин засчитан";

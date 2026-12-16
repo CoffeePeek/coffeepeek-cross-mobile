@@ -228,6 +228,7 @@ private struct LoyaltyNativeRegister: View {
     @State private var drink = ""
     @State private var quantity = 1
     @State private var scanner = false
+    @State private var credited = false
     @State private var order: IosLoyaltyOrderState?
     @State private var busy = true
     @State private var failed = false
@@ -239,10 +240,11 @@ private struct LoyaltyNativeRegister: View {
                     Picker(strings.text("loyalty_point"), selection: $point) {
                         ForEach(points, id: \.id) { point in Text(point.name.isEmpty ? strings.text("loyalty_point") : point.name).tag(point.id) }
                     }
-                    .onChange(of: point) { _, _ in drinks = []; drink = "" }
+                    .onChange(of: point) { _, _ in drinks = []; drink = ""; credited = false }
                     if DataScannerViewController.isSupported && DataScannerViewController.isAvailable {
                         Button(strings.text("loyalty_scan"), systemImage: "qrcode.viewfinder") { scanner = true }
                     } else { Text(strings.text("loyalty_camera_unavailable")) }
+                    if credited { Label(strings.text("loyalty_checkin_success"), systemImage: "checkmark.circle") }
                     if !drinks.isEmpty {
                         Picker(strings.text("loyalty_drink"), selection: $drink) {
                             ForEach(drinks, id: \.id) { Text($0.name).tag($0.id) }
@@ -321,6 +323,16 @@ private struct LoyaltyNativeRegister: View {
         guard !busy else { return }
         busy = true
         defer { busy = false }
+        credited = false
+        if token.hasPrefix("CPCHK1:") {
+            drinks = []
+            drink = ""
+            guard let shopId = points.first(where: { $0.id == point })?.shopId else { failed = true; return }
+            let result = try? await register.scanCheckIn(shopId: shopId, token: token)
+            credited = result?.status == "credited"
+            failed = !credited
+            return
+        }
         drinks = (try? await register.scan(token: token, pointId: point)) ?? []
         drink = drinks.first(where: { $0.rewardEligible })?.id ?? drinks.first?.id ?? ""
         quantity = 1
@@ -368,7 +380,8 @@ private struct LoyaltyCameraScanner: UIViewControllerRepresentable {
         func dataScanner(_ scanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
             for item in addedItems {
                 guard case let .barcode(barcode) = item, let token = barcode.payloadStringValue,
-                      token.utf8.count == 64, token.utf8.allSatisfy({
+                      (token.utf8.count == 64 || (token.hasPrefix("CPCHK1:") && token.utf8.count == 71)),
+                      token.utf8.suffix(64).allSatisfy({
                           (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0)
                       }) else { continue }
                 scanner.stopScanning()

@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.coffeepeek.core.designsystem.component.CoffeePeekButton
 import com.coffeepeek.feature.loyalty.api.loyaltyQrToken
+import com.coffeepeek.feature.loyalty.api.checkInQrToken
 import com.google.zxing.*
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
@@ -105,6 +106,9 @@ private fun decodeLoyaltyFrame(frame: ImageProxy): String? {
     val source = PlanarYUVLuminanceSource(padded, plane.rowStride, frame.height, 0, 0, frame.width, frame.height, false)
     val reader = QRCodeReader()
     // Camera buffers keep sensor orientation. Finder patterns work through 90° rotations.
-    return try { loyaltyQrToken(reader.decode(BinaryBitmap(HybridBinarizer(source))).text) }
+    return try {
+        val raw = reader.decode(BinaryBitmap(HybridBinarizer(source))).text
+        checkInQrToken(raw) ?: loyaltyQrToken(raw)
+    }
     catch (_: ReaderException) { null }
 }

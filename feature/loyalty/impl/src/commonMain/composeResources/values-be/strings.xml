@@ -55,4 +55,9 @@
     <string name="loyalty_join_error">Не ўдалося дадаць картку. Паспрабуй яшчэ раз.</string>
     <string name="loyalty_join">Удзельнічаць</string>
     <string name="loyalty_login">Увайсці, каб атрымаць картку</string>
+    <string name="loyalty_checkin_show">Паказаць QR барысту</string>
+    <string name="loyalty_checkin_success">Чэкін залічаны</string>
+    <string name="loyalty_checkin_retry">Не атрымалася пацвердзіць. Паўтарыць</string>
+    <string name="loyalty_checkin_close">Закрыць</string>
+    <string name="loyalty_checkin_expired">Код састарэў. Абнавіць</string>
 </resources>

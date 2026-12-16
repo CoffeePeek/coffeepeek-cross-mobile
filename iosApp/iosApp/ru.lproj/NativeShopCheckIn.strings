@@ -77,3 +77,9 @@
 "shop_checkin_step_details" = "Детали чекина";
 "shop_checkin_step_continue" = "Далее";
 "shop_checkin_step_back" = "Назад";
+
+"loyalty_checkin_show" = "Показать QR бариста";
+"loyalty_checkin_success" = "Чекин засчитан";
+"loyalty_checkin_retry" = "Не удалось подтвердить. Повторить";
+"loyalty_checkin_close" = "Закрыть";
+"loyalty_checkin_expired" = "Код истёк. Обновить";

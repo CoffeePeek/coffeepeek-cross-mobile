@@ -55,4 +55,9 @@
     <string name="loyalty_join_error">Не удалось добавить карту. Попробуй ещё раз.</string>
     <string name="loyalty_join">Участвовать</string>
     <string name="loyalty_login">Войти, чтобы получить карту</string>
+    <string name="loyalty_checkin_show">Показать QR бариста</string>
+    <string name="loyalty_checkin_success">Чекин засчитан</string>
+    <string name="loyalty_checkin_retry">Не удалось подтвердить. Повторить</string>
+    <string name="loyalty_checkin_close">Закрыть</string>
+    <string name="loyalty_checkin_expired">Код истёк. Обновить</string>
 </resources>

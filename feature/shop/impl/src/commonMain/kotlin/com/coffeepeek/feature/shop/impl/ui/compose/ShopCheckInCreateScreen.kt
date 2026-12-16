@@ -161,6 +161,11 @@ private fun ShopCheckInFormLayout(state: ShopCheckInFormState, photosPreparing: 
             Column {
                 ShopCheckInEditorTopBar(state, step, onAction, onBack.takeIf { state.canLeaveEditor(photosPreparing) })
                 ShopCheckInStepProgress(step, shopSelectionIncluded)
+                if (!state.isLoading && !state.isSubmitting && !state.deliveryUnconfirmed) {
+                    com.coffeepeek.feature.shop.api.LocalCheckInLoyalty.current(
+                        com.coffeepeek.feature.shop.api.LocalCheckInShopId.current, state.input.shopSlug,
+                    )
+                }
             }
         },
         bottomBar = { if (!keyboardVisible && !state.isSubmitting)
