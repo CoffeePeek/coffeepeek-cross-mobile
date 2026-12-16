@@ -23,9 +23,11 @@ import java.util.UUID
 import kotlinx.coroutines.delay
 
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @Composable
-fun CheckInLoyaltyEntry(shopId: String, slug: String, programs: LoyaltyEntry, customer: LoyaltyCheckIns) {
+fun CheckInLoyaltyEntry(shopId: String, slug: String, available: Boolean, programs: LoyaltyEntry, customer: LoyaltyCheckIns) {
     val eligible by produceState(false, slug, programs) {
         val program = programs.programByShop(slug).getOrNull()
         value = program != null && !program.paused && program.stampThreshold != null
@@ -34,6 +36,9 @@ fun CheckInLoyaltyEntry(shopId: String, slug: String, programs: LoyaltyEntry, cu
     val attemptId = rememberSaveable(shopId) { UUID.randomUUID().toString() }
     var credited by rememberSaveable(shopId) { mutableStateOf(false) }
     var show by remember { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val phase by lifecycle.currentStateFlow.collectAsState()
+    if (!available || !phase.isAtLeast(Lifecycle.State.STARTED)) return
     TextButton(onClick = { show = true }, enabled = !credited, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(if (credited) Res.string.loyalty_checkin_success else Res.string.loyalty_checkin_show))
     }
