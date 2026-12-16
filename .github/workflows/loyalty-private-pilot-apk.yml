@@ -48,29 +48,29 @@ jobs:
           mkdir -p handoff
           cat > handoff-cert.pem <<'CERT'
           -----BEGIN CERTIFICATE-----
-          MIIENzCCAp+gAwIBAgIUCgAL9ArcMtyz6VXZC49jNGICRN4wDQYJKoZIhvcNAQEL
+          MIIENzCCAp+gAwIBAgIUGPaig5JrTqk6Qsb0KJpmYNnnGO8wDQYJKoZIhvcNAQEL
           BQAwKzEpMCcGA1UEAwwgQ29mZmVlUGVlayBwcml2YXRlIHBpbG90IGhhbmRvZmYw
-          HhcNMjYxMjE2MTU0MjUzWhcNMjYxMjE4MTU0MjUzWjArMSkwJwYDVQQDDCBDb2Zm
+          HhcNMjYxMjE2MTYwMTUyWhcNMjYxMjE4MTYwMTUyWjArMSkwJwYDVQQDDCBDb2Zm
           ZWVQZWVrIHByaXZhdGUgcGlsb3QgaGFuZG9mZjCCAaIwDQYJKoZIhvcNAQEBBQAD
-          ggGPADCCAYoCggGBAKhXS9cMuTQiMldqFzZtlMhQNSdpIErlya1ZomPvGefj5D0M
-          ATzyBY6TbalL7Vh5/qaWOA/qtSAkCRtzLg9+txHV2DFwctonEBq2IVWD9U4NS2yy
-          w9OZ+MGHWvHeQJwUX79+hIAioBprh3Q/hqR5untM9pEWiK7622TmK91wXqQYk+jf
-          0sRkcvfM3ZA+04gj0LUN1kGKEsSEzrfZmAlSl865nmHtGn+0uG+N0Hm3/Bxy3WGs
-          D2du619uERlSxmWkNs4vrszyvu9cexVSq1ftFs+RsgSQXk0OGvWy9Xc84O0i0jRy
-          dA0w8A07suDk3/WdudZwgXpZS0jwhDH3ne887WiAy9YgoL37Y87DKst4lMpKRXDl
-          d17HL3rGWJThn9nIZB/wKT8FP0mo5fVHxjuFOFBq85tKfi1Iq8ySlD6KUwbSmcex
-          gFFU8V8b7hWFsiXIbNlFZ1PHB/n0N84FP6Z34JgE+XZfZKUQGK/+qy5lw3+hkjLz
-          ZLgc1YNbwNSrs6IZCQIDAQABo1MwUTAdBgNVHQ4EFgQUA9GdkKPJ3gJHXhCIHZO3
-          T7k/h+4wHwYDVR0jBBgwFoAUA9GdkKPJ3gJHXhCIHZO3T7k/h+4wDwYDVR0TAQH/
-          BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEAZg65MXywhMT+D4UWFobu/ND2pBLn
-          qIqbtSmBj3HHFCl4OX9O/Ig+J2QyZsVH4BqaF1zWaO/WR5FXx+jLYEW/TRP6pP02
-          KVT+p/lI+e2QuX1CWuT/MDPpAWWvtOAdFgE8lH7a4fbHVZ6d42R258CS5rqWlecm
-          RIGzSw83yXyXJvhOXM4go+q8AaqbjBxm7M4Cv4Nq9u0zJ8g9v6s1ulJs4oL1E4dd
-          tWvK6vCkbZviJClEAIh4RqoKiRHKhLg2yyhEeBSAx/qsAA9EosMXqRt1gVW0pTgj
-          SkzbfRlWDEy99tAVaS9b5/LVTCnUg5oehs+PE4yUUHbdvrT4J/Ljis+9YBGb2biv
-          4NoIJTyn9XbGs/bymWHInm8eRbvhnSTpcIefO5n5ZjM8oeYlXCwR4QA083FeVmJA
-          lTClVOZPf2LeS7A4Uzh2iLZm6EfC1uYtbIltWrNmjoCjP/hvgGco04AuajzknCy3
-          5OXEoDXcnpGemspEs4WxOVf11dN/XNpCBQk5
+          ggGPADCCAYoCggGBANCHVkqDYYr3/ms5qSccqsIlHbgReBHjWdWnnDc4SdJ1yXim
+          Q6dNSD8c97y31HMGLBb/VLF7Vn+KOIc9qcWxMKzHzs2qJiA1FV3yiu+81lGDNDiB
+          gyPGDruBEfNjpt+JrZw01NJzT4BOj9zHjUD+fxKbJYbmziRd1NurOd6CfEeflBqI
+          0vxKDprfxwAqA+8o/yCSS2qdyjS6lFHENDM90S+4bsOvVPLqcscaip0akMLN3VHv
+          DqTDLgFmt0ripyGfHhmznX/ZaZUoguQYmWTLqbiB3fNzyVeZc8kvH0zqVnwG3LQd
+          LbWJbq7gG3NZAqoKs7EN/jJITI7BE7D86LGIgAOwaue165m+nPrpH71j9KUqll1t
+          42iZCOyL6mkgkN7IPgEzVdzp/ehC3B9J9OrZeNVASclx4oEc2AMVX42FLtkPeaD7
+          7KKisAikKWalYovESgtJhl8xqn9SqUPWdmfsEMEccQW8G18eAXY8lM6AJERkUcT8
+          UgQKt9ReiX3IPqEMXQIDAQABo1MwUTAdBgNVHQ4EFgQUmOKHMZd73HU35AelKZ7g
+          5Sd0NYEwHwYDVR0jBBgwFoAUmOKHMZd73HU35AelKZ7g5Sd0NYEwDwYDVR0TAQH/
+          BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEAqgT05InT79pOcJTuwqGJ3sFqL8Mq
+          j4SUrWvVYy7m+h2SMH0RrL9f5PpIrFMwFDAmrthdjs7CAA4HNp1wX1toSjLu+0fq
+          kB+eqE1RASdqiNgY3SFtZQ/QaeRri6kM3Po9DT9ov0oduTTtna+2E825cOB4AI2t
+          4+s/gQroUoxXhVpmR8Oh1J2cl7VZ5wy2/Ni+sXvMeanpaVHOO9ANQouSI5sZc7ug
+          98EZDPYgGiSp8cktpPAyfuXDtdUtuK1jqSEcwQch2CO+QTTeGFWb0eQN6/CIfs+K
+          69jDGf/1MaunW9nJBNbKXh3G76yZuaahegwzcc4jfMtfIavwwjaGrUVuzSHHY56Q
+          5GpDc9rFcRSS+CCptJ8CxGJd4k0pwisZmW8ceErzHS3KihhfdZOHripw0ZySU3m2
+          4xnSw7z6Kyq4mqTCD7NymtJVSSxZHUqS+77UYCxXbZTzg6LDFOfJIlb0Us0+wMvZ
+          RQi9plI79sg3B2lmlk9e+Lo22KkCBVl5FgCr
           -----END CERTIFICATE-----
           CERT
           openssl cms -encrypt -binary -stream -aes-256-cbc -in "$apk" -outform DER -out handoff/coffeepeek-loyalty-checkin.apk.cms handoff-cert.pem
