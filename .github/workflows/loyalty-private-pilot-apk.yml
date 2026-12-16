@@ -1,0 +1,81 @@
+name: Private Loyalty APK
+on:
+  push:
+    branches: ['codex/loyalty-qr-test-apk-5524df2']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: jetbrains
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Configure separate pilot package
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager 'platform-tools' 'platforms;android-37.0' 'build-tools;36.0.0'
+          printf 'API_BASE_URL=https://api.coffeepeek.by/\nGOOGLE_WEB_CLIENT_ID=\n' > local.properties
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('composeApp/build.gradle.kts')
+          source = path.read_text()
+          for old, new in (('applicationIdSuffix = ".debug"','applicationIdSuffix = ".loyalty.checkin"'),
+                           ('versionNameSuffix = "-debug"','versionNameSuffix = "-loyalty-checkin"')):
+              assert source.count(old) == 1
+              source = source.replace(old, new)
+          path.write_text(source)
+          PY
+      - name: Build and verify pilot
+        run: |
+          ./gradlew --no-daemon --max-workers=6 '-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8' :composeApp:assembleDirectDebug
+          apk=$(find composeApp/build/outputs/apk/direct/debug -maxdepth 1 -name '*.apk' -print)
+          test -f "$apk"
+          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          "$aapt" dump badging "$apk" | grep -q "^package: name='com.coffeepeek.loyalty.checkin'"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          mkdir -p handoff
+          cat > handoff-cert.pem <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIENzCCAp+gAwIBAgIUCgAL9ArcMtyz6VXZC49jNGICRN4wDQYJKoZIhvcNAQEL
+          BQAwKzEpMCcGA1UEAwwgQ29mZmVlUGVlayBwcml2YXRlIHBpbG90IGhhbmRvZmYw
+          HhcNMjYxMjE2MTU0MjUzWhcNMjYxMjE4MTU0MjUzWjArMSkwJwYDVQQDDCBDb2Zm
+          ZWVQZWVrIHByaXZhdGUgcGlsb3QgaGFuZG9mZjCCAaIwDQYJKoZIhvcNAQEBBQAD
+          ggGPADCCAYoCggGBAKhXS9cMuTQiMldqFzZtlMhQNSdpIErlya1ZomPvGefj5D0M
+          ATzyBY6TbalL7Vh5/qaWOA/qtSAkCRtzLg9+txHV2DFwctonEBq2IVWD9U4NS2yy
+          w9OZ+MGHWvHeQJwUX79+hIAioBprh3Q/hqR5untM9pEWiK7622TmK91wXqQYk+jf
+          0sRkcvfM3ZA+04gj0LUN1kGKEsSEzrfZmAlSl865nmHtGn+0uG+N0Hm3/Bxy3WGs
+          D2du619uERlSxmWkNs4vrszyvu9cexVSq1ftFs+RsgSQXk0OGvWy9Xc84O0i0jRy
+          dA0w8A07suDk3/WdudZwgXpZS0jwhDH3ne887WiAy9YgoL37Y87DKst4lMpKRXDl
+          d17HL3rGWJThn9nIZB/wKT8FP0mo5fVHxjuFOFBq85tKfi1Iq8ySlD6KUwbSmcex
+          gFFU8V8b7hWFsiXIbNlFZ1PHB/n0N84FP6Z34JgE+XZfZKUQGK/+qy5lw3+hkjLz
+          ZLgc1YNbwNSrs6IZCQIDAQABo1MwUTAdBgNVHQ4EFgQUA9GdkKPJ3gJHXhCIHZO3
+          T7k/h+4wHwYDVR0jBBgwFoAUA9GdkKPJ3gJHXhCIHZO3T7k/h+4wDwYDVR0TAQH/
+          BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAYEAZg65MXywhMT+D4UWFobu/ND2pBLn
+          qIqbtSmBj3HHFCl4OX9O/Ig+J2QyZsVH4BqaF1zWaO/WR5FXx+jLYEW/TRP6pP02
+          KVT+p/lI+e2QuX1CWuT/MDPpAWWvtOAdFgE8lH7a4fbHVZ6d42R258CS5rqWlecm
+          RIGzSw83yXyXJvhOXM4go+q8AaqbjBxm7M4Cv4Nq9u0zJ8g9v6s1ulJs4oL1E4dd
+          tWvK6vCkbZviJClEAIh4RqoKiRHKhLg2yyhEeBSAx/qsAA9EosMXqRt1gVW0pTgj
+          SkzbfRlWDEy99tAVaS9b5/LVTCnUg5oehs+PE4yUUHbdvrT4J/Ljis+9YBGb2biv
+          4NoIJTyn9XbGs/bymWHInm8eRbvhnSTpcIefO5n5ZjM8oeYlXCwR4QA083FeVmJA
+          lTClVOZPf2LeS7A4Uzh2iLZm6EfC1uYtbIltWrNmjoCjP/hvgGco04AuajzknCy3
+          5OXEoDXcnpGemspEs4WxOVf11dN/XNpCBQk5
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -binary -stream -aes-256-cbc -in "$apk" -outform DER -out handoff/coffeepeek-loyalty-checkin.apk.cms handoff-cert.pem
+          sha256sum "$apk" | cut -d' ' -f1 > handoff/apk.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: loyalty-qr-encrypted-apk
+          path: handoff/
+          if-no-files-found: error
+          retention-days: 1
