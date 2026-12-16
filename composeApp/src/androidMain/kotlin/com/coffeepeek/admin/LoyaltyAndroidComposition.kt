@@ -9,7 +9,6 @@ import com.coffeepeek.BuildConfig
 import com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots
 import com.coffeepeek.admin.di.loyalty.LoyaltyAppSlots
 import com.coffeepeek.admin.di.loyalty.loyaltyAccount
-import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.loyalty.api.LoyaltyEntry
@@ -21,8 +20,8 @@ import com.coffeepeek.feature.loyalty.domain.WorkAccess
 import com.coffeepeek.feature.loyalty.domain.WorkAccessRepository
 import com.coffeepeek.feature.loyalty.impl.ui.AndroidLoyaltyRegisterEntry
 import com.coffeepeek.feature.loyalty.impl.ui.AndroidLoyaltyWalletEntry
-import com.coffeepeek.feature.loyalty.impl.ui.ShopLoyaltyEntry
-import com.coffeepeek.feature.shop.api.LocalShopMembership
+import com.coffeepeek.feature.loyalty.impl.ui.CheckInLoyaltyEntry
+import com.coffeepeek.feature.shop.api.LocalCheckInLoyalty
 import kotlinx.coroutines.flow.map
 import org.koin.core.context.GlobalContext
 
@@ -44,11 +43,13 @@ internal fun ProvideAndroidLoyalty(content: @Composable () -> Unit) {
         if (customer == null) LoyaltyAppSlots()
         else signedInSlots(customer, graph.get(), graph.get())
     }
-    val shop: @Composable (String) -> Unit = { slug ->
-        ShopLoyaltyEntry(slug, programs, customer) { Navigator.navigate(Navigator.Screen.Auth) }
+    val checkIn: @Composable (String, String) -> Unit = { shopId, slug ->
+        if (customer != null && shopId.isNotBlank()) key(customer, shopId, slug) {
+            CheckInLoyaltyEntry(shopId, slug, programs, customer)
+        }
     }
     CompositionLocalProvider(
-        LocalLoyaltyAppSlots provides slots, LocalShopMembership provides shop, content = content,
+        LocalLoyaltyAppSlots provides slots, LocalCheckInLoyalty provides checkIn, content = content,
     )
 }
 
@@ -60,7 +61,7 @@ private fun signedInSlots(
     val lookup = customer.registerLookup()
     return LoyaltyAppSlots(
         wallet = { AndroidLoyaltyWalletEntry(customer) },
-        register = { key(customer) { StaffRegister(access, staff, lookup) } },
+        register = { key(customer) { StaffRegister(access, staff, lookup, customer) } },
     )
 }
 
@@ -69,6 +70,7 @@ private fun StaffRegister(
     access: WorkAccessRepository,
     staff: LoyaltyStaffSessionProvider,
     lookup: LoyaltyRegisterLookup,
+    customer: LoyaltyCustomerTransport,
 ) {
     val grants by produceState(emptyList<WorkAccess>(), access) {
         value = access.currentPoints().getOrNull().orEmpty().filter {
@@ -80,7 +82,7 @@ private fun StaffRegister(
     }
     session?.takeIf { grants.isNotEmpty() }?.let { active ->
         Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-            AndroidLoyaltyRegisterEntry(active, grants, lookup)
+            AndroidLoyaltyRegisterEntry(active, grants, lookup, customer)
         }
     }
 }

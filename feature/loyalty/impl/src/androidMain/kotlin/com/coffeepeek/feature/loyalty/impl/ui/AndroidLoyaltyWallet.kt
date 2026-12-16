@@ -82,7 +82,6 @@ private fun WalletCards(state: WalletState, page: LoyaltyWalletSnapshot) {
     page.cards.forEach { card ->
         Text(card.name, style = MaterialTheme.typography.titleMedium)
         Text(stringResource(Res.string.loyalty_progress, card.progress.toString(), card.threshold.toString()))
-        if (card.canAccrue) CoffeePeekButton(stringResource(Res.string.loyalty_show_qr), { state.selected = PresentationSelection(card.membershipId, null) })
         page.rewards.filter { it.membershipId == card.membershipId }.forEach { reward ->
             CoffeePeekOutlinedButton(onClick = { state.selected = PresentationSelection(card.membershipId, reward.id) }) {
                 Text(stringResource(Res.string.loyalty_reward_qr))

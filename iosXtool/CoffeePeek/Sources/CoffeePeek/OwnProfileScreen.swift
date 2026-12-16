@@ -474,11 +474,6 @@ private struct OwnProfileLoyaltyWallet: View {
                 ForEach(cards, id: \.membershipId) { card in
                     Section(card.name) {
                         Text("\(card.progress) / \(card.threshold)")
-                        if card.canAccrue {
-                            Button(strings["loyalty_earn"], systemImage: "qrcode") {
-                                qrRequest = QRRequest(membership: card.membershipId, reward: nil)
-                            }
-                        }
                         ForEach(rewards.filter { $0.membershipId == card.membershipId }, id: \.id) { reward in
                             Button(strings["loyalty_redeem"], systemImage: "gift") {
                                 qrRequest = QRRequest(membership: card.membershipId, reward: reward.id)
