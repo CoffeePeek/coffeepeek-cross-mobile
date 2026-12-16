@@ -13,6 +13,7 @@ data class PublicShopPreview(
     val isOpen: Boolean,
     val hours: PublicShopOpeningHours?,
     val coordinates: PublicShopCoordinates?,
+    val coffeeWave: Int? = null,
 )
 
 /** First available local interval, preserving the map's existing summary policy. */

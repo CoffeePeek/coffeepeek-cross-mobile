@@ -42,7 +42,7 @@ class IosDiscoveryFilters internal constructor(
         IosDiscoveryFilterObservation(scope.launch { onImage(media.loadImage(url)) })
 
     fun reset() { presentation?.onReset?.invoke() }
-    fun price(index: Int) { presentation?.onPrice?.invoke(index) }
+    fun wave(index: Int) { presentation?.onWave?.invoke(index) }
     fun toggle(section: String, id: String) { presentation?.onToggle?.invoke(section, id) }
     fun retry() { presentation?.onRetry?.invoke() }
     fun close() = finish { it.onClose() }
@@ -64,9 +64,9 @@ data class IosDiscoveryFilterState(
     val reset: String,
     val done: String,
     val close: String,
-    val priceTitle: String,
-    val prices: List<String>,
-    val priceIndex: Int,
+    val waveTitle: String,
+    val waves: List<String>,
+    val waveIndex: Int,
     val canReset: Boolean,
     val catalogStatus: String?,
     val isLoading: Boolean,
@@ -86,7 +86,7 @@ data class IosDiscoveryFilterSection(
 data class IosDiscoveryFilterChoice(val id: String, val title: String, val selected: Boolean, val photoUrl: String?, val icon: platform.UIKit.UIImage? = null)
 
 private fun DiscoveryIosFilterViewState.toIos() = IosDiscoveryFilterState(
-    title, reset, done, close, priceTitle, prices, priceIndex, canReset, catalogStatus, isLoading, retry,
+    title, reset, done, close, waveTitle, waves, waveIndex, canReset, catalogStatus, isLoading, retry,
     sections.map { section ->
         IosDiscoveryFilterSection(section.id, section.title, section.selectedLabel, section.showAll, section.collapse,
             section.choices.map { IosDiscoveryFilterChoice(it.id, it.title, it.selected, it.photoUrl, it.icon) })

@@ -3,7 +3,7 @@ package com.coffeepeek.feature.shop.impl.ui
 import com.coffeepeek.feature.shop.impl.resources.*
 import org.jetbrains.compose.resources.StringResource
 
-internal suspend fun ShopDetailIosResources.shopDetailIosLabels(): Map<String, String> = (detailLabels() + sectionLabels() + priceLabels()).mapValues { text(it.value) }
+internal suspend fun ShopDetailIosResources.shopDetailIosLabels(): Map<String, String> = (detailLabels() + sectionLabels() + waveLabels()).mapValues { text(it.value) }
 
 private fun detailLabels(): Map<String, StringResource> = mapOf(
     "back" to Res.string.shop_detail_back, "dismiss" to Res.string.shop_detail_dismiss, "retry" to Res.string.shop_detail_retry,
@@ -29,7 +29,7 @@ private fun sectionLabels(): Map<String, StringResource> = mapOf(
     "report" to Res.string.shop_report_prompt, "report-body" to Res.string.shop_report_hint,
 )
 
-private fun priceLabels(): Map<String, StringResource> = mapOf(
-    "price" to Res.string.shop_price_title, "price-dismiss" to Res.string.shop_price_dismiss,
-    "price-selected" to Res.string.shop_price_selected, "distance" to Res.string.shop_overview_distance,
+private fun waveLabels(): Map<String, StringResource> = mapOf(
+    "wave" to Res.string.shop_wave_title, "wave-dismiss" to Res.string.shop_wave_dismiss,
+    "wave-selected" to Res.string.shop_wave_selected, "distance" to Res.string.shop_overview_distance,
 )

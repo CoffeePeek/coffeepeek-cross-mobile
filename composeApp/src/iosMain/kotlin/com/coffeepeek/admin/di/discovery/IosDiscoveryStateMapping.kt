@@ -42,6 +42,6 @@ internal fun DiscoveryIosZone.toNative() = IosDiscoveryZone(
 )
 
 internal fun DiscoveryIosShopDecoration.toNative() = IosDiscoveryShopDecoration(
-    priceLevel, ratingCount, brewMethods.map { IosDiscoveryBrewMethod(it.name, it.icon) },
+    waveLabel, ratingCount, brewMethods.map { IosDiscoveryBrewMethod(it.name, it.icon) },
     roasterLogos,
 )

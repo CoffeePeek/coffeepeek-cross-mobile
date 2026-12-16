@@ -19,6 +19,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.discovery.api.MapShopDetails
 import com.coffeepeek.feature.discovery.api.MapOpeningHours
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import com.coffeepeek.feature.discovery.domain.model.MapMarker
 import com.coffeepeek.feature.discovery.impl.resources.*
@@ -60,6 +61,7 @@ private fun MapShopSummary(shop: MapMarker, details: MapShopDetails?, isLoading:
         Text(shop.title, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         distance?.let { Text(distanceLabel(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        (details?.coffeeWave ?: shop.coffeeWave)?.let { Text(stringResource(Res.string.discovery_wave_value, it.level), style = MaterialTheme.typography.labelSmall) }
         MapShopHours(details, isLoading)
     }
 }
@@ -105,7 +107,7 @@ internal fun MapOpeningHours.intervalLabel(): String? {
 }
 
 @Composable private fun MapShopCardPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    DiscoveryMapShopCard(MapMarker("shop", "Кофейня", Coordinates(53.9, 27.5)),
+    DiscoveryMapShopCard(MapMarker("shop", "Кофейня", Coordinates(53.9, 27.5), coffeeWave = CoffeeWave.Third),
         MapShopDetails(null, 4.7, 3, true, MapOpeningHours(false, "09:00", "23:00")), false, 350.0, {})
 }
 @Preview @Composable private fun DiscoveryMapShopCardLightPreview() = MapShopCardPreview(false)

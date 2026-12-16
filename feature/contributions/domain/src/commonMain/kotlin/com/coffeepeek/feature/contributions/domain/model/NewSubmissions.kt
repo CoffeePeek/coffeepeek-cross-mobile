@@ -1,6 +1,12 @@
 package com.coffeepeek.feature.contributions.domain.model
 
-enum class PriceRange { Cheap, Moderate, Expensive, Luxury }
+enum class ProposedWave(val level: Int) {
+    First(1), Second(2), Third(3), Fourth(4);
+
+    companion object {
+        fun from(level: Int?) = entries.firstOrNull { it.level == level }
+    }
+}
 
 data class TimeInterval(val open: String, val close: String)
 
@@ -14,7 +20,7 @@ data class NewShop(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val description: String? = null,
-    val priceRange: PriceRange? = null,
+    val coffeeWave: ProposedWave? = null,
     val contacts: Contacts = Contacts(),
     val equipmentIds: List<String> = emptyList(),
     val beanIds: List<String> = emptyList(),

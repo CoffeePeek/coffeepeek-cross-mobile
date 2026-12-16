@@ -5,7 +5,6 @@ import com.coffeepeek.feature.contributions.domain.rules.*
 import com.coffeepeek.feature.contributions.impl.shop.*
 import com.coffeepeek.feature.contributions.impl.roaster.*
 import com.coffeepeek.feature.contributions.impl.change.*
-import com.coffeepeek.feature.contributions.impl.ui.component.contributionPriceValue
 
 internal fun Boolean?.nativeSignIn(): Int = when (this) { true -> 1
         false -> 0
@@ -37,8 +36,8 @@ private fun AddShopState.shopFields() = listOf(
 
 private fun AddShopState.shopGroups() = listOf(
     NativeContributionGroup("city", catalogs.cities.nativeOptions(setOfNotNull(cityId))),
-    NativeContributionGroup("price", PriceRange.entries.take(3).map {
-        NativeContributionOption(it.name, contributionPriceValue(it.ordinal + 1).orEmpty(), it == priceRange)
+    NativeContributionGroup("wave", ProposedWave.entries.map {
+        NativeContributionOption(it.level.toString(), it.level.toString(), it == coffeeWave)
     }),
     NativeContributionGroup("beans", catalogs.beans.nativeOptions(beanIds)),
     NativeContributionGroup("equipment", catalogs.equipment.nativeOptions(equipmentIds)),

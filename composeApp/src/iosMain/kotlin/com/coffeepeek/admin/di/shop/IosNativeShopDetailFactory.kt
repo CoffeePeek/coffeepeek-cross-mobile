@@ -108,10 +108,10 @@ internal class IosNativeShopDetailFactory(private val accounts: SessionReader, p
         tracker.entity(Entity.Shop, binding.state.map { it?.state?.details != null && binding.core.isCurrent() })
         ShopExposure.entries.forEach { feature -> tracker.feature(feature.wire(), "shop_detail",
             combine(source.exposures, binding.state) { exposures, state ->
-                feature.name in exposures && state?.state?.priceInfoVisible == false && binding.core.isCurrent()
+                feature.name in exposures && state?.state?.waveInfoVisible == false && binding.core.isCurrent()
             }) }
-        val key = correlationId("shop-price")
-        scope.launch { try { binding.state.collect { Analytics.service?.overlay(key, it?.state?.priceInfoVisible == true) } }
+        val key = correlationId("shop-wave")
+        scope.launch { try { binding.state.collect { Analytics.service?.overlay(key, it?.state?.waveInfoVisible == true) } }
             finally { Analytics.service?.overlay(key, false) } }
     }
 

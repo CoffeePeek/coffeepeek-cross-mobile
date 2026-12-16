@@ -100,7 +100,7 @@ internal class ServerFavoriteShopsRepository(
             val shop = resolved?.getOrNull()
             FavoriteShop(id = entry.address?.slug ?: entry.id, title = entry.name.ifBlank { shop?.title.orEmpty() },
                 rating = shop?.rating, reviewCount = shop?.reviewCount ?: 0, cityName = null,
-                priceRange = shop?.priceRange, photoUrl = entry.coverPhotoUrl ?: shop?.photoUrl,
+                coffeeWave = shop?.coffeeWave, photoUrl = entry.coverPhotoUrl ?: shop?.photoUrl,
                 address = shop?.address, latitude = shop?.latitude, longitude = shop?.longitude,
                 isOpen = shop?.isOpen ?: false, tags = shop?.tags.orEmpty(),
                 brewMethods = shop?.brewMethods.orEmpty(), roasterPhotoUrls = shop?.roasterPhotoUrls.orEmpty(),

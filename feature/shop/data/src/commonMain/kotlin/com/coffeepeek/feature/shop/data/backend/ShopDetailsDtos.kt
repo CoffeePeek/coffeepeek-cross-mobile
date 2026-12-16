@@ -22,7 +22,7 @@ internal data class ShopDetailsDto(
     @SerialName("rating") val rating: Double = 0.0,
     @SerialName("checkInCount") val checkInCount: JsonElement? = null,
     @SerialName("isOpen") val isOpen: Boolean = false,
-    @SerialName("priceRange") val priceRange: JsonElement? = null,
+    @SerialName("coffeeWave") @JsonNames("CoffeeWave") val coffeeWave: Int? = null,
     @SerialName("photos") val photos: List<ShopPhotoDto> = emptyList(),
     @SerialName("menu") val menu: ShopMenuDto? = null,
     @SerialName("schedules") val schedules: List<ShopScheduleDto>? = null,
@@ -38,7 +38,9 @@ internal data class ShopDetailsDto(
     @SerialName("userCheckIns") val userCheckIns: List<ShopCheckInDto> = emptyList(),
     @SerialName("type") val type: JsonElement? = null,
     @SerialName("coffeeFocus") val coffeeFocus: JsonElement? = null,
-)
+) {
+    val validCoffeeWave: Int? get() = coffeeWave?.takeIf { it in 1..4 }
+}
 
 @Serializable
 internal data class ShopCatalogItemDto(

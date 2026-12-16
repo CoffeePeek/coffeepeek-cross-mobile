@@ -5,7 +5,7 @@ import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import com.coffeepeek.feature.discovery.domain.model.DiscoveryCatalogs
 import com.coffeepeek.feature.discovery.domain.model.DiscoveryCriteria
 import com.coffeepeek.feature.discovery.domain.model.DiscoveryFilters
-import com.coffeepeek.feature.discovery.domain.model.PriceLevel
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.ShopKind
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
 import com.coffeepeek.feature.discovery.domain.rules.showsDiscovery
@@ -96,7 +96,7 @@ internal sealed interface SearchAction {
     /** The system will not ask again; only the app settings can re-enable the permission. */
     data object LocationPermanentlyDenied : SearchAction
     data object DismissLocationFailure : SearchAction
-    data class SetPrice(val level: PriceLevel?) : SearchAction
+    data class SetWave(val level: CoffeeWave?) : SearchAction
     data class SetMinRating(val rating: Double?) : SearchAction
     data class ToggleCatalog(val kind: CatalogKind, val id: String) : SearchAction
     data object ClearFilters : SearchAction

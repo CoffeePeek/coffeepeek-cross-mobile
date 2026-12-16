@@ -110,7 +110,7 @@ internal class SearchViewModel(
             }
             is SearchAction.OpenShop -> openShop(action.shopId)
             is SearchAction.SetKind, SearchAction.ToggleOpen, SearchAction.ToggleNew,
-            SearchAction.ToggleVisited, SearchAction.ToggleFavorites, is SearchAction.SetPrice,
+            SearchAction.ToggleVisited, SearchAction.ToggleFavorites, is SearchAction.SetWave,
             is SearchAction.SetMinRating, is SearchAction.ToggleCatalog -> handleFilterAction(action)
             else -> handleSearchAction(action)
         }
@@ -142,7 +142,7 @@ internal class SearchViewModel(
             SearchAction.ToggleNew -> changeFilters { copy(newOnly = !newOnly) }
             SearchAction.ToggleVisited -> if (guarded(DiscoveryGate.VisitedFilter)) changeFilters { copy(visitedOnly = !visitedOnly) }
             SearchAction.ToggleFavorites -> if (guarded(DiscoveryGate.FavoritesFilter)) changeFilters { copy(favoritesOnly = !favoritesOnly) }
-            is SearchAction.SetPrice -> changeFilters { copy(priceLevel = action.level) }
+            is SearchAction.SetWave -> changeFilters { copy(coffeeWave = action.level) }
             is SearchAction.SetMinRating -> changeFilters { copy(minRating = action.rating) }
             is SearchAction.ToggleCatalog -> toggleCatalog(action)
             else -> error("Not a filter action: $action")

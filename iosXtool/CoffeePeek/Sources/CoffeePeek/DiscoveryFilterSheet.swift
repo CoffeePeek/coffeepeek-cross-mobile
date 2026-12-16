@@ -31,7 +31,7 @@ private struct DiscoveryFilterHost: View {
             state: state,
             actions: DiscoveryFilterActions(
                 reset: filters.reset, close: filters.apply,
-                price: { filters.price(index: $0) }, toggle: { filters.toggle(section: $0, id: $1) },
+                wave: { filters.wave(index: $0) }, toggle: { filters.toggle(section: $0, id: $1) },
                 retry: filters.retry, image: { filters.loadImage(url: $0, onImage: $1) }
             )
         )
@@ -50,7 +50,7 @@ private struct DiscoveryFilterHost: View {
 private struct DiscoveryFilterActions {
     var reset: () -> Void = {}
     var close: () -> Void = {}
-    var price: (Int32) -> Void = { _ in }
+    var wave: (Int32) -> Void = { _ in }
     var toggle: (String, String) -> Void = { _, _ in }
     var retry: () -> Void = {}
     var image: (String, @escaping (UIImage?) -> Void) -> IosDiscoveryFilterObservation? = { _, _ in nil }
@@ -66,7 +66,7 @@ private struct DiscoveryFilterSheet: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18) {
                     catalogStatus
-                    priceSection
+                    waveSection
                     ForEach(state.sections, id: \.id) { section in
                         DiscoveryFilterSectionView(section: section, actions: actions)
                     }
@@ -142,17 +142,16 @@ private struct DiscoveryFilterSheet: View {
         }
     }
 
-    private var priceSection: some View {
-        CoffeePeekNativePriceSlider(title: state.priceTitle, prices: state.prices,
-            selectedIndex: Int(state.priceIndex), select: { actions.price(Int32($0)) })
+    private var waveSection: some View {
+        CoffeePeekNativeWaveSlider(title: state.waveTitle, waves: state.waves,
+            selectedIndex: Int(state.waveIndex), select: { actions.wave(Int32($0)) })
     }
 }
 
-struct CoffeePeekNativePriceSlider: View {
+struct CoffeePeekNativeWaveSlider: View {
     let title: String
-    let prices: [String]
+    let waves: [String]
     let selectedIndex: Int
-    var showsValue = true
     let select: (Int) -> Void
 
     var body: some View {
@@ -161,20 +160,20 @@ struct CoffeePeekNativePriceSlider: View {
                 HStack {
                     Text(title).font(.headline).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    if showsValue { Text(selectedPrice).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+                    Text(selectedWave).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.headline).accessibilityAddTraits(.isHeader)
-                    if showsValue { Text(selectedPrice).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+                    Text(selectedWave).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
             }
-            if prices.count > 1 {
-                Slider(value: Binding(get: { Double(min(max(0, selectedIndex), prices.count - 1)) }, set: { select(Int($0.rounded())) }),
-                       in: 0...Double(prices.count - 1), step: 1) {
+            if waves.count > 1 {
+                Slider(value: Binding(get: { Double(min(max(0, selectedIndex), waves.count - 1)) }, set: { select(Int($0.rounded())) }),
+                       in: 0...Double(waves.count - 1), step: 1) {
                     Text(title)
                 }
                 .tint(CoffeePeekNativeStyle.accent)
-                .accessibilityValue(selectedPrice)
+                .accessibilityValue(selectedWave)
                 .frame(minHeight: 44)
             }
         }
@@ -184,8 +183,8 @@ struct CoffeePeekNativePriceSlider: View {
         .background(CoffeePeekNativeStyle.background, in: RoundedRectangle(cornerRadius: 16))
     }
 
-    private var selectedPrice: String {
-        prices.indices.contains(selectedIndex) ? prices[selectedIndex] : ""
+    private var selectedWave: String {
+        waves.indices.contains(selectedIndex) ? waves[selectedIndex] : ""
     }
 }
 
@@ -268,7 +267,7 @@ struct CoffeePeekNativeChoiceRow<Icon: View>: View {
 @MainActor
 private func nativeFilterControlsPreview() -> some View {
     VStack(spacing: 16) {
-        CoffeePeekNativePriceSlider(title: "Цена", prices: ["Любая", "< 8 BYN", "8 BYN", "> 8 BYN"],
+        CoffeePeekNativeWaveSlider(title: "Кофейная волна", waves: ["Любая", "1-я волна", "2-я волна", "3-я волна", "4-я волна"],
             selectedIndex: 2, select: { _ in })
         CoffeePeekNativeChoiceRow(title: "Обжарщик", selected: true, action: {}) {
             Image(systemName: "cup.and.saucer").frame(width: 28, height: 28)
@@ -309,8 +308,8 @@ private struct DiscoveryFilterLogo: View {
 private var discoveryFilterPreview: IosDiscoveryFilterState {
     IosDiscoveryFilterState(
         title: "Filters", reset: "Reset", done: "Done", close: "Close",
-        priceTitle: "Price", prices: ["Any", "Low", "Medium", "High"],
-        priceIndex: 2, canReset: true, catalogStatus: nil, isLoading: false, retry: nil,
+        waveTitle: "Wave", waves: ["Any", "First", "Second", "Third", "Fourth"],
+        waveIndex: 2, canReset: true, catalogStatus: nil, isLoading: false, retry: nil,
         sections: [
             IosDiscoveryFilterSection(
                 id: "BrewMethods", title: "Brew methods", selectedLabel: "Selected: 1",

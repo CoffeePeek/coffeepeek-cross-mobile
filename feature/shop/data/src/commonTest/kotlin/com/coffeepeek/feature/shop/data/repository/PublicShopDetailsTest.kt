@@ -16,7 +16,7 @@ class PublicShopDetailsTest {
             assertEquals("/api/CoffeeShops/cafe", request.url.encodedPath)
             calls++
             respond("""{"isSuccess":true,"data":{"address":{"slug":"cafe","canonicalPath":"/coffee-shop/cafe","revision":3,"isAlias":true},"name":"Cafe","rating":4.7,"checkInCount":12,"isOpen":true,
-                "priceRange":"2","location":{"address":"Main 1","latitude":53.9,"longitude":27.56},
+                "priceRange":"2","coffeeWave":3,"location":{"address":"Main 1","latitude":53.9,"longitude":27.56},
                 "brewMethods":[{"name":"V60"},{"name":" "}],"roasters":[{"photoUrl":"logo"},{"photoUrl":"logo"},{"photoUrl":""}],
                 "photos":[{"fullUrl":"full","urls":{"card":"card","detail":"detail"}}],
                 "tags":[" Фильтр ",{"name":"Зерно"}],"shopTags":[{"title":"Фильтр"},{"label":"Еда"},"Четвёртый"],
@@ -31,7 +31,7 @@ class PublicShopDetailsTest {
             assertEquals(1, calls)
             assertEquals(Triple("cafe", "/coffee-shop/cafe", 3), Triple(row.slug, row.canonicalPath, row.revision))
             assertEquals(true, row.isAlias)
-            assertEquals("Cafe", row.title); assertEquals("$$", row.priceRange)
+            assertEquals("Cafe", row.title); assertEquals(3, row.coffeeWave)
             assertEquals(53.9 to 27.56, row.latitude to row.longitude); assertEquals("Main 1", row.address)
             assertEquals(listOf("V60"), row.brewMethods); assertEquals(listOf("logo"), row.roasterPhotoUrls)
         } finally { client.close() }

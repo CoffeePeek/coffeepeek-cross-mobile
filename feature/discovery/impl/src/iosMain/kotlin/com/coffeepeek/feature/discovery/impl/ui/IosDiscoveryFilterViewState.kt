@@ -6,17 +6,17 @@ import com.coffeepeek.feature.discovery.domain.rules.amenityTags
 import com.coffeepeek.feature.discovery.impl.resources.*
 import com.coffeepeek.feature.discovery.impl.search.CatalogLoadState
 import com.coffeepeek.feature.discovery.impl.search.SearchState
-import com.coffeepeek.feature.discovery.impl.search.priceFilterStop
-import com.coffeepeek.feature.discovery.impl.search.priceFilterStops
+import com.coffeepeek.feature.discovery.impl.search.waveFilterStop
+import com.coffeepeek.feature.discovery.impl.search.waveFilterStops
 
 data class DiscoveryIosFilterViewState(
     val title: String,
     val reset: String,
     val done: String,
     val close: String,
-    val priceTitle: String,
-    val prices: List<String>,
-    val priceIndex: Int,
+    val waveTitle: String,
+    val waves: List<String>,
+    val waveIndex: Int,
     val canReset: Boolean,
     val catalogStatus: String?,
     val isLoading: Boolean,
@@ -43,9 +43,9 @@ internal suspend fun DiscoveryIosResources.discoveryIosFilterViewState(state: Se
         reset = text(Res.string.discovery_filters_reset),
         done = text(Res.string.discovery_filters_done),
         close = text(Res.string.discovery_filters_close),
-        priceTitle = text(Res.string.discovery_section_price),
-        prices = priceFilterStops.map { price(it) },
-        priceIndex = priceFilterStop(draft.priceLevel),
+        waveTitle = text(Res.string.discovery_section_wave),
+        waves = waveFilterStops.map { waveLabel(it) },
+        waveIndex = waveFilterStop(draft.coffeeWave),
         canReset = draft.activeCount > 0,
         catalogStatus = catalogStatus(state),
         isLoading = loading,

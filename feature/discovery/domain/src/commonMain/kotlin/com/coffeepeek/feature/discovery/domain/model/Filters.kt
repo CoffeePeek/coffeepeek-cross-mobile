@@ -9,7 +9,7 @@ data class DiscoveryFilters(
     val visitedOnly: Boolean = false,
     val favoritesOnly: Boolean = false,
     val nearbyOnly: Boolean = false,
-    val priceLevel: PriceLevel? = null,
+    val coffeeWave: CoffeeWave? = null,
     val minRating: Double? = null,
     val roasterIds: Set<String> = emptySet(),
     val beanIds: Set<String> = emptySet(),
@@ -19,7 +19,7 @@ data class DiscoveryFilters(
 ) {
     /** The badge of the filter button: every switch and level counts once, every selected id counts once; the city never counts. */
     val activeCount: Int
-        get() = listOf(kind != null, openOnly, newOnly, visitedOnly, favoritesOnly, nearbyOnly, priceLevel != null, minRating != null).count { it } +
+        get() = listOf(kind != null, openOnly, newOnly, visitedOnly, favoritesOnly, nearbyOnly, coffeeWave != null, minRating != null).count { it } +
             roasterIds.size + beanIds.size + equipmentIds.size + brewMethodIds.size + tagIds.size
 
     fun clearSelections(): DiscoveryFilters = DiscoveryFilters(cityId = cityId)

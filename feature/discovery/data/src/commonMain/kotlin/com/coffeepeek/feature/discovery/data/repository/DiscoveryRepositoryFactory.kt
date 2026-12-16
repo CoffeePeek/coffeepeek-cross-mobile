@@ -21,7 +21,6 @@ import com.coffeepeek.feature.discovery.domain.model.DiscoveryCriteria
 import com.coffeepeek.feature.discovery.domain.model.FailureKind
 import com.coffeepeek.feature.discovery.domain.model.MapBounds
 import com.coffeepeek.feature.discovery.domain.model.MapContent
-import com.coffeepeek.feature.discovery.domain.model.PriceLevel
 import com.coffeepeek.feature.discovery.domain.model.ShopKind
 import com.coffeepeek.feature.discovery.domain.model.Paged
 import com.coffeepeek.feature.discovery.domain.model.ShopQuery
@@ -153,20 +152,12 @@ private fun DiscoveryFilters.toRequest(origin: OriginDto?) = ShopSearchFiltersDt
     tags = tagIds.toList(), roasters = roasterIds.toList(), equipments = equipmentIds.toList(),
     beans = beanIds.toList(), brewMethods = brewMethodIds.toList(), isOpen = true.takeIf { openOnly },
     isNew = true.takeIf { newOnly }, visitedOnly = visitedOnly, favoritesOnly = favoritesOnly,
-    minRating = minRating, priceRange = priceLevel.searchValue(), type = kind.searchValue(),
+    minRating = minRating, coffeeWave = coffeeWave?.level, type = kind.searchValue(),
 )
 
 private fun ShopKind?.searchValue(): String? = when (this) {
     ShopKind.Specialty -> "specialty"
     ShopKind.CoffeeBar -> "coffee-bar"
     ShopKind.Cafe -> "cafe"
-    null -> null
-}
-
-private fun PriceLevel?.searchValue(): String? = when (this) {
-    PriceLevel.Cheap -> "cheap"
-    PriceLevel.Moderate -> "moderate"
-    // shortcut: the API has three price bands; keep previous Luxury in expensive until the fourth UI band is retired.
-    PriceLevel.Expensive, PriceLevel.Luxury -> "expensive"
     null -> null
 }

@@ -191,7 +191,7 @@ class AddShopViewModelTest {
         repository.shopSubmit = { sent += it; Result.success(Unit) }
         val vm = model()
         vm.send(
-            AddShopAction.Name("  Кофейня  "), AddShopAction.Address("  Улица, 1 "), AddShopAction.Description("   "), AddShopAction.Price(PriceRange.Moderate),
+            AddShopAction.Name("  Кофейня  "), AddShopAction.Address("  Улица, 1 "), AddShopAction.Description("   "), AddShopAction.Wave(ProposedWave.Second),
             AddShopAction.Email("shop@example.com"), AddShopAction.ToggleBean("arabica"), AddShopAction.ToggleEquipment("grinder"), AddShopAction.ToggleEquipment("grinder"),
             AddShopAction.ToggleRoaster("roast"), AddShopAction.ToggleBrewMethod("v60"), AddShopAction.AddPhotos(listOf(photo(1))), AddShopAction.AddMenuPhotos(listOf(photo(2))),
             scope = this,
@@ -199,7 +199,7 @@ class AddShopViewModelTest {
         repeat(5) { vm.send(AddShopAction.Next, scope = this) }
         val shop = sent.single()
         assertEquals("Кофейня", shop.name); assertEquals("Улица, 1", shop.address); assertEquals("minsk", shop.cityId); assertNull(shop.description)
-        assertEquals(PriceRange.Moderate, shop.priceRange); assertEquals(Contacts("", "shop@example.com", "", ""), shop.contacts)
+        assertEquals(ProposedWave.Second, shop.coffeeWave); assertEquals(Contacts("", "shop@example.com", "", ""), shop.contacts)
         assertEquals(listOf("arabica"), shop.beanIds); assertTrue(shop.equipmentIds.isEmpty()); assertEquals(listOf("roast"), shop.roasterIds); assertEquals(listOf("v60"), shop.brewMethodIds)
         assertEquals(1, shop.photos.size); assertEquals(1, shop.menuPhotos.size)
     }

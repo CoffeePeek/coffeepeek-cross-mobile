@@ -18,7 +18,7 @@ internal fun ShopDetailsDto.toPublicSummary() = PublicShopSummary(
     tags = (tags.publicTagNames() + shopTags.publicTagNames()).map(String::trim).filter(String::isNotBlank).distinct()
         .ifEmpty { (brewMethods + coffeeBeans).mapNotNull { it.name?.takeIf(String::isNotBlank) } }.take(3),
     slug = publicAddress.slug, canonicalPath = publicAddress.canonicalPath, revision = publicAddress.revision, isAlias = publicAddress.isAlias,
-    title = name.orEmpty(), priceRange = priceRange.toPriceRangeLabel(), latitude = location?.latitude, longitude = location?.longitude,
+    title = name.orEmpty(), coffeeWave = validCoffeeWave, latitude = location?.latitude, longitude = location?.longitude,
     brewMethods = brewMethods.sortedBy { brewMethodDisplayOrder(it.slug.ifBlank { it.name.orEmpty() }) }
         .mapNotNull { it.name?.takeIf(String::isNotBlank) },
     roasterPhotoUrls = roasters.mapNotNull { it.photoUrl?.takeIf(String::isNotBlank) }.distinct(),

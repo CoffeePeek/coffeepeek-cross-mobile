@@ -3,6 +3,7 @@ package com.coffeepeek.feature.discovery.impl.ui
 
 import com.coffeepeek.feature.discovery.impl.resources.Res
 import com.coffeepeek.feature.discovery.impl.resources.discovery_loading
+import com.coffeepeek.feature.discovery.impl.resources.discovery_wave_value
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_carousel_position
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_search_empty
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_search_failed
@@ -82,6 +83,9 @@ internal fun MapSuggestions(state: MapState, onSelect: (String) -> Unit) {
                         CoffeePeekIcon(CoffeePeekIcons.Location, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f)) {
                             Text(shop.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            shop.coffeeWave?.let {
+                                Text(stringResource(Res.string.discovery_wave_value, it.level), style = MaterialTheme.typography.labelSmall)
+                            }
                             shop.address?.takeIf(String::isNotBlank)?.let {
                                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }

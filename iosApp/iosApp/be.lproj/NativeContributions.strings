@@ -209,8 +209,9 @@
 "contributions_editor_status_pending" = "Дзякуй за дапамогу! Пасля праверкі змены з’явяцца ў картцы кавярні.";
 "contributions_editor_status_approved" = "Змены прынятыя і з’явяцца ў картцы кавярні.";
 "contributions_editor_status_rejected" = "Заяўка захаваная. Падрабязнасці праверкі даступныя ў заяўцы.";
-"contributions_price_title" = "Цана";
-"contributions_price_cappuccino" = "Цана (капучына за %1$@)";
+"contributions_wave_title" = "Кававая хваля";
+"contributions_wave_unset" = "Не вызначана";
+"contributions_wave_value" = "%1$@-я хваля";
 "contributions_photo_count" = "Дададзена: %1$d/%2$d";
 "contributions_map_title" = "Кропка на карце";
 "contributions_map_hint" = "Перамясціце карту да кавярні";

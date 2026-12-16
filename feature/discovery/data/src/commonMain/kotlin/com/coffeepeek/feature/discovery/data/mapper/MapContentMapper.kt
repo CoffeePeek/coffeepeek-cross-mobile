@@ -10,6 +10,7 @@ import com.coffeepeek.feature.discovery.domain.model.MapCluster
 import com.coffeepeek.feature.discovery.domain.model.MapContent
 import com.coffeepeek.feature.discovery.domain.model.MapMarker
 import com.coffeepeek.feature.discovery.domain.model.MapZone
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.ShopKind
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -23,6 +24,7 @@ internal fun MapDto.toContent(kind: ShopKind?) = MapContent(
 
 private fun MapShopDto.toMarker() = MapMarker(
     id = address.slug,
+    coffeeWave = CoffeeWave.ofLevel(coffeeWave),
     title = title?.takeIf(String::isNotBlank) ?: UNNAMED_SHOP,
     coordinates = Coordinates(latitude, longitude),
     kind = ShopKind.fromApi((type as? JsonPrimitive)?.contentOrNull?.trim()),

@@ -67,7 +67,7 @@ import com.coffeepeek.feature.discovery.impl.search.SearchState
 
 /**
  * The sheet edits a draft: «Готово» applies it with one reload, closing it without that drops the draft. The kind of the place is a quick filter,
- * not a sheet section (as in the previous sheet), and so is every switch; the sheet has the price, the roasters, the beans, the equipment, the brew methods
+ * not a sheet section (as in the previous sheet), and so is every switch; the sheet has the coffee wave, the roasters, the beans, the equipment, the brew methods
  * and the amenity tags.
  */
 @Composable
@@ -146,7 +146,7 @@ private fun FilterSheetHeader(resetEnabled: Boolean, onReset: () -> Unit, onDone
 @Composable
 private fun FilterSelections(state: SearchState, draft: DiscoveryFilterDraft) {
     val filters by draft.state.collectAsState()
-    PriceFilter(filters.priceLevel, draft::selectPrice)
+    WaveFilter(filters.coffeeWave, draft::selectWave)
     Selection(Res.string.discovery_section_roasters, state.catalogs.roasters, filters.roasterIds,
         { draft.toggle(DiscoveryFilterGroup.Roasters, it) }) { entry -> DiscoveryRoasterAvatar(entry.name, entry.photoUrl) }
     Selection(Res.string.discovery_section_beans, state.catalogs.beans, filters.beanIds,

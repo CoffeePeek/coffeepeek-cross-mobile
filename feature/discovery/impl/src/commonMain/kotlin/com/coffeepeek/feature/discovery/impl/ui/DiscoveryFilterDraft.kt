@@ -3,8 +3,8 @@ package com.coffeepeek.feature.discovery.impl.ui
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.coffeepeek.feature.discovery.domain.model.DiscoveryFilters
-import com.coffeepeek.feature.discovery.domain.model.PriceLevel
-import com.coffeepeek.feature.discovery.impl.search.priceFilterStops
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
+import com.coffeepeek.feature.discovery.impl.search.waveFilterStops
 
 internal enum class DiscoveryFilterGroup {
     Roasters, Beans, Equipment, BrewMethods, Tags;
@@ -41,12 +41,12 @@ internal class DiscoveryFilterDraft(initial: DiscoveryFilters) {
         mutable.value = group.withSelection(filters, if (id in selected) selected - id else selected + id)
     }
 
-    fun price(index: Int) {
-        if (index in priceFilterStops.indices) selectPrice(priceFilterStops[index])
+    fun wave(index: Int) {
+        if (index in waveFilterStops.indices) selectWave(waveFilterStops[index])
     }
 
-    fun selectPrice(level: PriceLevel?) {
-        mutable.value = filters.copy(priceLevel = level)
+    fun selectWave(level: CoffeeWave?) {
+        mutable.value = filters.copy(coffeeWave = level)
     }
 
     fun reset() {

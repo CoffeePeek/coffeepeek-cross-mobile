@@ -25,7 +25,7 @@ fun ProvideIosDiscoveryFilterSheet(
 class DiscoveryIosFilterPresentation internal constructor(
     val state: DiscoveryIosFilterViewState,
     val onReset: () -> Unit,
-    val onPrice: (Int) -> Unit,
+    val onWave: (Int) -> Unit,
     val onToggle: (String, String) -> Unit,
     val onApply: () -> Unit,
     val onClose: () -> Unit,
@@ -49,7 +49,7 @@ internal actual fun PlatformDiscoveryFilterSheet(state: SearchState, onAction: (
     presenter(DiscoveryIosFilterPresentation(
         state = resolved,
         onReset = draft::reset,
-        onPrice = draft::price,
+        onWave = draft::wave,
         onToggle = draft::toggle,
         onApply = {
             action(SearchAction.ApplyFilters(draft.applyTo(currentFilters)))

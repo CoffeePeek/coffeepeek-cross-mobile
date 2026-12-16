@@ -504,7 +504,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         put("description", "Тестовая кофейня. Данные и действия только локальные.")
         put("city", address("minsk", "/cities/minsk")); put("rating", 4.5); put("checkInCount", publicVisits.size)
         put("isOpen", slug == "sandbox-cafe"); put("isNew", slug == "sandbox-lab"); put("isVisited", shopVisits.isNotEmpty())
-        put("isFavorite", "coffee_shop:$slug" in favorites); put("priceRange", "Medium"); put("type", "CoffeeShop")
+        put("isFavorite", "coffee_shop:$slug" in favorites); put("coffeeWave", discoveryStore.waveFor(slug)); put("type", "CoffeeShop")
         put("addressLine", "Тестовая улица, 1"); put("distanceMeters", 250)
         putJsonObject("location") { put("address", "Тестовая улица, 1"); put("latitude", 53.9); put("longitude", 27.56) }
         putJsonArray("photos") { add(photo()) }; put("coverPhoto", photo())

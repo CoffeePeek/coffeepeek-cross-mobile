@@ -20,13 +20,9 @@ import com.coffeepeek.feature.shop.impl.resources.shop_overview_reviews_few
 import com.coffeepeek.feature.shop.impl.resources.shop_overview_no_rating
 import com.coffeepeek.feature.shop.impl.resources.shop_overview_no_rating_value
 import com.coffeepeek.feature.shop.impl.resources.shop_overview_distance
-import com.coffeepeek.feature.shop.impl.resources.shop_price_title
-import com.coffeepeek.feature.shop.impl.resources.shop_price_average_value
-import com.coffeepeek.feature.shop.impl.resources.shop_price_high_value
-import com.coffeepeek.feature.shop.impl.resources.shop_price_low_value
-import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopPriceLevel
+import com.coffeepeek.feature.shop.impl.resources.shop_wave_title
+import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopWave
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.math.round
 
@@ -35,7 +31,7 @@ import kotlin.math.round
 internal fun ShopOverviewStats(
     overview: ShopOverview,
     onOpenCheckIns: () -> Unit,
-    onOpenPriceInfo: () -> Unit,
+    onOpenWaveInfo: () -> Unit,
     modifier: Modifier = Modifier,
     distanceLabel: String? = null,
 ) {
@@ -61,10 +57,10 @@ internal fun ShopOverviewStats(
                 ShopOverviewInfoCard(label, stringResource(Res.string.shop_overview_distance),
                     CoffeePeekIcons.Distance, Modifier.weight(1f).fillMaxHeight())
             }
-            ShopPriceLevel.from(overview.priceRange)?.let { level ->
-                ShopOverviewInfoCard(stringResource(level.valueResource()),
-                    stringResource(Res.string.shop_price_title), CoffeePeekIcons.AverageCheck,
-                    Modifier.weight(1.2f).fillMaxHeight(), onClick = onOpenPriceInfo)
+            ShopWave.from(overview.coffeeWave)?.let { level ->
+                ShopOverviewInfoCard(level.numeral,
+                    stringResource(Res.string.shop_wave_title), CoffeePeekIcons.CoffeeBean,
+                    Modifier.weight(1.2f).fillMaxHeight(), onClick = onOpenWaveInfo)
             }
         }
     }
@@ -73,12 +69,6 @@ internal fun ShopOverviewStats(
 private fun formatRating(rating: Double): String {
     val tenths = round(rating * 10.0).toInt()
     return "${tenths / 10}.${tenths % 10}"
-}
-
-private fun ShopPriceLevel.valueResource(): StringResource = when (this) {
-    ShopPriceLevel.Low -> Res.string.shop_price_low_value
-    ShopPriceLevel.Average -> Res.string.shop_price_average_value
-    ShopPriceLevel.High -> Res.string.shop_price_high_value
 }
 
 @Preview @Composable private fun ShopOverviewStatsLightPreview() = CoffeePeekTheme(darkTheme = false) {
@@ -93,5 +83,5 @@ private fun previewOverview() = ShopOverview(
     id = "preview", title = "Кофейня", description = null,
     address = null, latitude = null, longitude = null,
     rating = 4.6, reviewCount = 12, isOpen = true, photos = emptyList(),
-    priceRange = "$$",
+    coffeeWave = 3,
 )

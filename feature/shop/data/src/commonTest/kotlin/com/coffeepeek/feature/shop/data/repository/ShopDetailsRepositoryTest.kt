@@ -14,6 +14,19 @@ import com.coffeepeek.feature.shop.domain.model.ShopCheckInVisibility
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInModerationState
 
 class ShopDetailsRepositoryTest {
+    @Test fun priceNeverSuppliesMissingOrInvalidCoffeeWave() = runBlocking {
+        for (extra in listOf("", ""","coffeeWave":null""", ""","coffeeWave":0""", ""","coffeeWave":5""")) {
+            val client = HttpClientFactory(MockEngine {
+                respond("""{"isSuccess":true,"data":{"address":{"slug":"cafe"},"priceRange":2$extra}}""",
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"))
+            }).api("https://example.com")
+            try {
+                val repository = createShopDetailsRepository(client, "https://example.com") { 0 }
+                assertNull(repository.getDetails("cafe").getOrThrow().overview.coffeeWave)
+            } finally { client.close() }
+        }
+    }
+
     @Test fun publicShelfUsesAnonymousBranchPathAndGroupsOnlyExactPacks() = runBlocking {
         val version = "a".repeat(64)
         val rows = listOf(500, 250, 500).joinToString(",") {
@@ -140,7 +153,7 @@ class ShopDetailsRepositoryTest {
             respond("""{
               "isSuccess":true,
               "data":{
-                  "address":{"slug":"shop-1"},
+                  "address":{"slug":"shop-1"},"coffeeWave":3,
                   "schedules":[
                     {"dayOfWeek":"monday","intervals":[{"openTime":"22:30","closeTime":"23:30"}]},
                     {"dayOfWeek":2,"isClosed":true,"intervals":[{"openTime":"09:00","closeTime":"10:00"}]}
@@ -162,6 +175,7 @@ class ShopDetailsRepositoryTest {
                 .getDetails("shop-1").getOrThrow()
             assertEquals(1, calls)
             assertEquals("BYN", details.menu?.currency)
+            assertEquals(3, details.overview.coffeeWave)
             assertEquals(5.5, details.menu?.items?.first()?.price)
             assertEquals(250, details.menu?.items?.first()?.volumeMl)
             assertEquals("BYN", details.menu?.items?.first()?.currency)
@@ -182,7 +196,7 @@ class ShopDetailsRepositoryTest {
               "data":{
                 "address":{"slug":"shop-1","canonicalPath":"/coffee-shops/shop-1"},"name":"Coffee","description":"  Fresh coffee  ",
                 "location":{"address":" Main street ","latitude":53.9,"longitude":27.5},
-                "rating":4.6,"checkInCount":12,"isOpen":true,"priceRange":2,
+                "rating":4.6,"checkInCount":12,"isOpen":true,"priceRange":2,"coffeeWave":4,
                 "photos":[
                   {"id":"first","fullUrl":"https://photo/original","urls":{"detail":"https://photo/hero","fullscreen":"https://photo/full"}},
                   {"id":"second","fullUrl":"https://photo/second"},
@@ -213,7 +227,7 @@ class ShopDetailsRepositoryTest {
             assertEquals(27.5, overview.longitude)
             assertEquals(4.6, overview.rating)
             assertEquals(12, overview.reviewCount)
-            assertEquals("$$", overview.priceRange)
+            assertEquals(4, overview.coffeeWave)
             assertTrue(overview.isOpen)
             assertEquals(listOf("first", "second"), overview.photos.map { it.id })
             assertEquals("https://photo/hero", overview.photos.first().previewUrl)

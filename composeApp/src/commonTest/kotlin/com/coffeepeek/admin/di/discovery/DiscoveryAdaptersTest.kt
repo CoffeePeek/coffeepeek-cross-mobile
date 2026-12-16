@@ -16,7 +16,7 @@ import com.coffeepeek.feature.discovery.domain.model.CatalogEntry
 import com.coffeepeek.feature.roaster.api.PublicRoasterCatalog
 import com.coffeepeek.feature.roaster.api.PublicRoasterCatalogEntry
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
-import com.coffeepeek.feature.discovery.domain.model.PriceLevel
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
 import com.coffeepeek.feature.favorites.domain.model.FavoriteShop
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
@@ -62,11 +62,11 @@ class DiscoveryAdaptersTest {
         val repository = Favorites()
         val adapter = AppDiscoveryFavorites(repository)
         val changes = async(start = CoroutineStart.UNDISPATCHED) { FavoriteSync.changes.first() }
-        val shop = ShopSummary("slug", "Shop", rating = 4.5, checkInCount = 3, address = "Street", priceLevel = PriceLevel.Moderate, isOpen = true,
+        val shop = ShopSummary("slug", "Shop", rating = 4.5, checkInCount = 3, address = "Street", coffeeWave = CoffeeWave.Second, isOpen = true,
             tags = listOf("Wi-Fi"), brewMethods = listOf("V60"), roasterLogos = listOf("logo"), coordinates = Coordinates(53.9, 27.5), photoUrl = "photo")
         assertTrue(adapter.setFavorite(shop, true).isSuccess)
         val saved = repository.saved.single()
-        assertEquals(FavoriteShop("slug", "Shop", 4.5, 3, null, "$$", "photo", "Street", 53.9, 27.5, true, listOf("Wi-Fi"), listOf("V60"), listOf("logo"), "slug"), saved)
+        assertEquals(FavoriteShop("slug", "Shop", 4.5, 3, null, 2, "photo", "Street", 53.9, 27.5, true, listOf("Wi-Fi"), listOf("V60"), listOf("logo"), "slug"), saved)
         assertEquals(FavoriteSync.FavoriteChange("slug", true), changes.await())
         assertTrue(adapter.setFavorite(shop, false).isSuccess)
         assertEquals(listOf("slug"), repository.removed)

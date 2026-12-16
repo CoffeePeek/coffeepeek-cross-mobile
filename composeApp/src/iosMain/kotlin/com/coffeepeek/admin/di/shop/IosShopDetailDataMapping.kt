@@ -9,13 +9,13 @@ import com.coffeepeek.feature.shop.impl.ui.ShopDetailIosSchedule
 import com.coffeepeek.feature.shop.impl.ui.ShopDetailIosMenu
 import com.coffeepeek.feature.shop.impl.ui.ShopDetailIosMenuItem
 import com.coffeepeek.feature.shop.impl.ui.ShopDetailIosContact
-import com.coffeepeek.feature.shop.impl.ui.ShopDetailIosPriceTier
+import com.coffeepeek.feature.shop.impl.ui.ShopDetailIosWaveTier
 
 internal fun ShopDetailIosState.toNative() = IosShopDetailData(
     generation, loading, hasError,
     loggedIn, favorite, favoriteEnabled,
     favoriteBusy, favoriteSelection, favoriteLabel,
-    scheduleExpanded, featuresExpanded, priceInfoVisible,
+    scheduleExpanded, featuresExpanded, waveInfoVisible,
     message, details?.toNative(), labels,
     checkInDates,
 )
@@ -28,7 +28,7 @@ internal fun ShopDetailIosDetails.toNative() = IosShopDetails(
     roasters.map { it.toNative() }, shelf.map { IosShopDetailCoffee(it.slug, it.name, it.roaster, it.weights) }, beans, equipment,
     scheduleStatus, schedule.map { it.toNative() }, menu?.toNative(),
     contacts.map { it.toNative() }, features.map { IosShopDetailFeature(it.name, it.icon) }, featureToggle,
-    priceValue, priceTiers.map { it.toNative() },
+    waveValue, waveTiers.map { it.toNative() },
 )
 
 internal fun ShopDetailIosPhoto.toNative() = IosShopDetailPhoto(
@@ -58,6 +58,6 @@ internal fun ShopDetailIosContact.toNative() = IosShopDetailContact(
     copyable, label,
 )
 
-internal fun ShopDetailIosPriceTier.toNative() = IosShopDetailPriceTier(
-    count, label, selected,
+internal fun ShopDetailIosWaveTier.toNative() = IosShopDetailWaveTier(
+    numeral, label, selected,
 )

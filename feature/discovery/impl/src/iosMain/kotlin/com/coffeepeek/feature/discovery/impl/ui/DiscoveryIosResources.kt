@@ -5,7 +5,8 @@ package com.coffeepeek.feature.discovery.impl.ui
 import com.coffeepeek.core.designsystem.component.coffeePeekNativeDrawableImage
 import com.coffeepeek.core.designsystem.component.coffeePeekNativeVectorImage
 import com.coffeepeek.feature.discovery.domain.model.CatalogEntry
-import com.coffeepeek.feature.discovery.domain.model.PriceLevel
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
+import com.coffeepeek.feature.discovery.impl.resources.*
 import com.coffeepeek.feature.discovery.impl.ui.compose.component.discoveryBrewArtwork
 import com.coffeepeek.feature.discovery.impl.ui.compose.component.discoveryTagArtwork
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,8 @@ internal class DiscoveryIosResources {
     private val tagImages = mutableMapOf<String, UIImage>()
     suspend fun text(resource: StringResource, vararg args: Any): String =
         if (args.isEmpty()) getString(environment, resource) else getString(environment, resource, *args)
-    suspend fun price(level: PriceLevel?) = text(priceLabelResource(level))
+    suspend fun waveLabel(wave: CoffeeWave?) = if (wave == null) text(Res.string.discovery_wave_any)
+        else text(Res.string.discovery_wave_value, wave.level)
     suspend fun distance(meters: Double): String = distanceLabelValue(meters).let { text(it.first, it.second) }
     suspend fun label(group: DiscoveryFilterGroup, entry: CatalogEntry): String {
         val key = when (group) {

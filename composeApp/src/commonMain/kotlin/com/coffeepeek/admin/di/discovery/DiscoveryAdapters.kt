@@ -13,6 +13,7 @@ import com.coffeepeek.feature.discovery.api.MapShopDetails
 import com.coffeepeek.feature.discovery.api.MapOpeningHours
 import com.coffeepeek.feature.discovery.domain.model.CatalogEntry
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
 import com.coffeepeek.feature.favorites.domain.model.FavoriteShop
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
@@ -49,7 +50,7 @@ internal fun ShopSummary.toFavoriteShop() = FavoriteShop(
     title = title,
     rating = rating,
     reviewCount = checkInCount,
-    priceRange = priceLevel?.let { "$".repeat(it.level) },
+    coffeeWave = coffeeWave?.level,
     photoUrl = photoUrl,
     address = address,
     latitude = coordinates?.latitude,
@@ -65,6 +66,7 @@ internal class ShopDiscoveryDetails(private val shops: PublicShopPreviews) : Dis
     override suspend fun details(shopId: String): Result<MapShopDetails> = shops.load(shopId).map { details ->
         MapShopDetails(
             photoUrl = details.coverPhotoUrl,
+            coffeeWave = CoffeeWave.ofLevel(details.coffeeWave),
             rating = details.rating,
             reviewCount = details.reviewCount,
             isOpen = details.isOpen,

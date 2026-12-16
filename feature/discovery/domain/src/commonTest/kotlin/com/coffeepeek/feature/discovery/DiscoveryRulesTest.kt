@@ -12,12 +12,13 @@ import kotlin.test.assertTrue
 class DiscoveryRulesTest {
     private val minsk = Coordinates(53.9, 27.56)
 
-    @Test fun kindsAndPriceLevelsReadTheServerNamesAndNumbers() {
+    @Test fun kindsAndCoffeeWavesReadTheServerNamesAndNumbers() {
         assertEquals(ShopKind.Specialty, ShopKind.fromApi(" Specialty ")); assertEquals(ShopKind.Specialty, ShopKind.fromApi("1"))
         assertEquals(ShopKind.Cafe, ShopKind.fromApi("3")); assertEquals(ShopKind.CoffeeBar, ShopKind.fromApi("unknown")); assertEquals(ShopKind.CoffeeBar, ShopKind.fromApi(null))
         assertEquals("CoffeeBar", ShopKind.CoffeeBar.apiName)
-        assertEquals(PriceLevel.Cheap, PriceLevel.fromApi("$")); assertEquals(PriceLevel.Luxury, PriceLevel.fromApi("luxury")); assertNull(PriceLevel.fromApi("free"))
-        assertEquals(PriceLevel.Moderate, PriceLevel.ofLevel(2)); assertNull(PriceLevel.ofLevel(5)); assertNull(PriceLevel.ofLevel(null))
+        assertNull(CoffeeWave.ofLevel(0))
+        assertEquals(CoffeeWave.Fourth, CoffeeWave.ofLevel(4))
+        assertEquals(CoffeeWave.Second, CoffeeWave.ofLevel(2)); assertNull(CoffeeWave.ofLevel(5)); assertNull(CoffeeWave.ofLevel(null))
     }
 
     @Test fun coordinatesMustBeAPlaceOnEarth() {
@@ -47,7 +48,7 @@ class DiscoveryRulesTest {
         assertEquals(0, DiscoveryFilters(cityId = "minsk").activeCount)
         val filters = DiscoveryFilters(
             cityId = "minsk", kind = ShopKind.Cafe, openOnly = true, newOnly = true, visitedOnly = true, favoritesOnly = true, nearbyOnly = true,
-            priceLevel = PriceLevel.Cheap, minRating = 4.0, roasterIds = setOf("a", "b"), beanIds = setOf("c"), equipmentIds = setOf("d"), brewMethodIds = setOf("e"), tagIds = setOf("f", "g"),
+            coffeeWave = CoffeeWave.First, minRating = 4.0, roasterIds = setOf("a", "b"), beanIds = setOf("c"), equipmentIds = setOf("d"), brewMethodIds = setOf("e"), tagIds = setOf("f", "g"),
         )
         assertEquals(8 + 2 + 1 + 1 + 1 + 2, filters.activeCount)
         assertEquals(DiscoveryFilters(cityId = "minsk"), filters.clearSelections())

@@ -59,6 +59,7 @@ struct DiscoveryMapControls: View {
                     Button { actions.call("suggestion", shop.id) } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(shop.title).font(CoffeePeekNativeStyle.font(15, weight: "SemiBold"))
+                            if let wave = shop.decoration?.waveLabel { Text(wave).font(.caption) }
                             if let address = shop.address { Text(address).foregroundStyle(CoffeePeekNativeStyle.secondary) }
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
                     }.buttonStyle(.plain)

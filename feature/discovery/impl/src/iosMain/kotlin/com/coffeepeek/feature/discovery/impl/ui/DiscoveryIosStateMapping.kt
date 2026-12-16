@@ -64,7 +64,7 @@ internal suspend fun DiscoveryIosResources.iosShop(shop: ShopSummary, state: Sea
             ShopKind.Cafe -> Res.string.discovery_shop_kind_cafe
         }), shop.tags, shop.isFavorite, shop.id in state.favoriteUpdates,
         text(if (shop.isFavorite) Res.string.discovery_favorite_remove else Res.string.discovery_favorite_add),
-        shop.isOpen, shop.isNew, null, DiscoveryIosShopDecoration(shop.priceLevel?.level ?: 0,
+        shop.isOpen, shop.isNew, null, DiscoveryIosShopDecoration(shop.coffeeWave?.let { waveLabel(it) },
             shop.checkInCount, shop.brewMethods.map { DiscoveryIosBrewMethod(it, brew(it)) }, shop.roasterLogos))
 }
 
@@ -87,7 +87,7 @@ private fun iosMapShops(state: MapState): List<ShopSummary> {
         val details = if (state.selectedShop?.id == marker.id) state.details ?: state.cardDetails[marker.id]
             else state.cardDetails[marker.id]
         ShopSummary(marker.id, marker.title, details?.rating, details?.reviewCount ?: 0,
-            photoUrl = details?.photoUrl, isOpen = details?.isOpen == true, kind = marker.kind, coordinates = marker.coordinates)
+            photoUrl = details?.photoUrl, isOpen = details?.isOpen == true, kind = marker.kind, coordinates = marker.coordinates, coffeeWave = details?.coffeeWave ?: marker.coffeeWave)
     }
 }
 
