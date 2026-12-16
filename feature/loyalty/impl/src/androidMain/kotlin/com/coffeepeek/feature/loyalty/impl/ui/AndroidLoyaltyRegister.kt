@@ -50,9 +50,7 @@ private class RegisterState(val session: LoyaltyStaffSession, val lookup: Loyalt
         failedScan = false
         checkInCredited = false
         if (checkInQrToken(token) != null) {
-            val shopId = points.firstOrNull { it.binding.pointId == point }?.shopId
-            checkInCredited = shopId != null && checks.scanCheckIn(shopId, token).getOrNull()?.status == "credited"
-            failedScan = !checkInCredited
+            confirmCheckIn(token)
             return
         }
         lookup.resolve(token, point).fold(onSuccess = {
@@ -60,6 +58,12 @@ private class RegisterState(val session: LoyaltyStaffSession, val lookup: Loyalt
             guest = it
             order = StaffOrderResult(StaffOrderStatus.RequiresQuote)
         }, onFailure = { failedScan = true })
+    }
+
+    private suspend fun confirmCheckIn(token: String) {
+        val shopId = points.firstOrNull { it.binding.pointId == point }?.shopId
+        checkInCredited = shopId != null && checks.scanCheckIn(shopId, token).getOrNull()?.status == "credited"
+        failedScan = !checkInCredited
     }
 
     fun moveTo(pointId: String) {
