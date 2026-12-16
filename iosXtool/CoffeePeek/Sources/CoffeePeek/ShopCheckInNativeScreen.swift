@@ -97,7 +97,7 @@ private struct ShopCheckInNativeHost: View {
     }
 
     var body: some View {
-        ShopCheckInNativeScreen(state: model.state, strings: model.strings, actions: model.actions, loyaltyEditor: model.editor)
+        ShopCheckInNativeScreen(state: model.state, strings: model.strings, actions: model.actions, loyaltyEditor: model.editor, checkInAttempt: model.checkInAttempt)
             .onAppear(perform: model.observe)
             .background(CoffeePeekLocalBackProtection(protected: true))
     }
@@ -106,6 +106,7 @@ private struct ShopCheckInNativeHost: View {
 @MainActor
 final class ShopCheckInNativeModel: ObservableObject {
     let editor: IosShopCheckInEditor
+    let checkInAttempt = UUID().uuidString
     @Published private(set) var state: IosShopCheckInState
     @Published private(set) var strings: CheckInNativeStrings
     private var observation: IosShopCheckInObservation?
@@ -145,11 +146,13 @@ struct ShopCheckInNativeScreen: View {
     let strings: CheckInNativeStrings
     let actions: ShopCheckInNativeActions
     let loyaltyEditor: IosShopCheckInEditor?
+    let checkInAttempt: String
     @State private var keyboardVisible = false
     @State private var phase: ShopCheckInNativePhase
 
     init(state: IosShopCheckInState, strings: CheckInNativeStrings, actions: ShopCheckInNativeActions,
-         initialPhase: ShopCheckInNativePhase? = nil, loyaltyEditor: IosShopCheckInEditor? = nil) {
+         initialPhase: ShopCheckInNativePhase? = nil, loyaltyEditor: IosShopCheckInEditor? = nil, checkInAttempt: String = "") {
+        self.checkInAttempt = checkInAttempt
         self.loyaltyEditor = loyaltyEditor
         self.state = state
         self.strings = strings
@@ -166,7 +169,7 @@ struct ShopCheckInNativeScreen: View {
                 header
                 if state.active { progress.padding(.horizontal, 16).padding(.bottom, 8) }
                 if let loyaltyEditor, state.active, !state.loading, !state.submitting, !state.deliveryUnconfirmed {
-                    CheckInLoyaltyButton(editor: loyaltyEditor, strings: strings).id(ObjectIdentifier(loyaltyEditor))
+                    CheckInLoyaltyButton(editor: loyaltyEditor, strings: strings, attempt: checkInAttempt).id(ObjectIdentifier(loyaltyEditor))
                 }
                 scrollContent
             }
@@ -391,7 +394,7 @@ private struct CheckInLoyaltyButton: View {
     let editor: IosShopCheckInEditor
     let strings: CheckInNativeStrings
     @Environment(\.scenePhase) private var scenePhase
-    @State private var attempt = UUID().uuidString
+    let attempt: String
     @State private var wallet: IosLoyaltyWallet?
     @State private var presented = false
     @State private var credited = false

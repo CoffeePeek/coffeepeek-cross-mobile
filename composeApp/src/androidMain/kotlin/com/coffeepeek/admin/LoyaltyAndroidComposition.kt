@@ -43,9 +43,9 @@ internal fun ProvideAndroidLoyalty(content: @Composable () -> Unit) {
         if (customer == null) LoyaltyAppSlots()
         else signedInSlots(customer, graph.get(), graph.get())
     }
-    val checkIn: @Composable (String, String) -> Unit = { shopId, slug ->
+    val checkIn: @Composable (String, String, Boolean) -> Unit = { shopId, slug, available ->
         if (customer != null && shopId.isNotBlank()) key(customer, shopId, slug) {
-            CheckInLoyaltyEntry(shopId, slug, programs, customer)
+            CheckInLoyaltyEntry(shopId, slug, available, programs, customer)
         }
     }
     CompositionLocalProvider(
