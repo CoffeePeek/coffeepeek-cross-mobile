@@ -20,9 +20,9 @@ class LoyaltyCustomerTransport(
 ) : LoyaltyGuestWallet, LoyaltyEnrollment, LoyaltyCheckIns {
     private val owner = currentAccount()
 
-    private fun HttpRequestBuilder.checkInHeaders() {
+    private fun HttpRequestBuilder.checkInHeaders(allowRefresh: Boolean = true) {
         authorizeWhile { owner != null && owner == currentAccount() }
-        disableAuthorizationReplay()
+        if (!allowRefresh) disableAuthorizationReplay()
         header(HttpHeaders.CacheControl, "no-cache, no-store")
     }
 
@@ -48,7 +48,7 @@ class LoyaltyCustomerTransport(
     override suspend fun scanCheckIn(shopId: String, token: String) = read {
         require(shopId.validId() && checkInQrToken(token) != null)
         http.post("/api/loyalty/work/checkins/scan") {
-            checkInHeaders()
+            checkInHeaders(allowRefresh = false)
             contentType(ContentType.Application.Json)
             setBody(mapOf("coffeeShopId" to shopId, "token" to token))
         }.payload<CheckInWire>().checked(shopId, null).also { check(it.status == "credited") }

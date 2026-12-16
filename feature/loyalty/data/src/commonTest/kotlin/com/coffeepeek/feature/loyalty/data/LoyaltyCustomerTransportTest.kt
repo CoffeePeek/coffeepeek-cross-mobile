@@ -1,5 +1,8 @@
 package com.coffeepeek.feature.loyalty.data
 
+import com.coffeepeek.core.network.BearerSession
+import com.coffeepeek.core.network.HttpClientFactory
+import com.coffeepeek.core.network.SessionTokens
 import com.coffeepeek.core.network.configureApiTransport
 import com.coffeepeek.feature.loyalty.api.loyaltyQrToken
 import com.coffeepeek.feature.loyalty.api.LoyaltyEntry
@@ -11,6 +14,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
@@ -167,6 +171,62 @@ class LoyaltyCustomerTransportTest {
         client(checkInResponse("pending")) { account = null }.use { http ->
             assertFailsWith<CancellationException> { transport(http).issueCheckIn(requestId, programId) }
         }
+    }
+
+    private class CheckInAuthSession : BearerSession {
+        var current: SessionTokens? = SessionTokens("stale", "refresh")
+        var refreshes = 0
+
+        override suspend fun load() = current
+        override suspend fun save(tokens: SessionTokens?) { current = tokens }
+        override suspend fun replace(expected: SessionTokens, tokens: SessionTokens?): Boolean {
+            if (current !== expected) return false
+            save(tokens)
+            return true
+        }
+        override suspend fun refresh(refreshToken: String): Result<SessionTokens> {
+            assertEquals("refresh", refreshToken)
+            refreshes++
+            return Result.success(SessionTokens("fresh", "next"))
+        }
+    }
+
+    @Test
+    fun checkInIssueRefreshesExpiredAuthAndRetriesWithSameAttempt() = runTest {
+        val session = CheckInAuthSession()
+        val attemptBodies = mutableListOf<String>()
+        val engine = MockEngine { request ->
+            assertEquals("/api/loyalty/checkins", request.url.encodedPath)
+            attemptBodies += (request.body as TextContent).text
+            if (request.headers[HttpHeaders.Authorization] == "Bearer stale") respond("", HttpStatusCode.Unauthorized)
+            else {
+                assertEquals("Bearer fresh", request.headers[HttpHeaders.Authorization])
+                respond("""{"isSuccess":true,"data":${checkInResponse("pending")}}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+            }
+        }
+        try {
+            HttpClientFactory(engine).authenticatedApi("https://test.invalid", session).use {
+                assertEquals(checkInCode, transport(it).issueCheckIn(requestId, programId).getOrThrow().token)
+            }
+        } finally { engine.close() }
+        assertEquals(1, session.refreshes)
+        assertEquals(2, attemptBodies.size)
+        assertEquals(attemptBodies[0], attemptBodies[1])
+        assertTrue(attemptBodies[0].contains(requestId))
+    }
+
+    @Test
+    fun staffScanNeverReplaysWhenAuthenticationIsRejected() = runTest {
+        val session = CheckInAuthSession()
+        var attempts = 0
+        val engine = MockEngine { attempts++; respond("", HttpStatusCode.Unauthorized) }
+        try {
+            HttpClientFactory(engine).authenticatedApi("https://test.invalid", session).use {
+                assertTrue(transport(it).scanCheckIn(programId, checkInCode).isFailure)
+            }
+        } finally { engine.close() }
+        assertEquals(1, attempts)
+        assertEquals(0, session.refreshes)
     }
 
     private fun coupon(status: String) =
