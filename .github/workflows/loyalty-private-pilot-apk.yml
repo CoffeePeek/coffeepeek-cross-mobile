@@ -22,8 +22,10 @@ jobs:
       - name: Configure separate pilot package
         shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager 'platform-tools' 'platforms;android-37.0' 'build-tools;36.0.0'
+          SDKMANAGER=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" 'platform-tools' 'platforms;android-37.0' 'build-tools;36.0.0'
           printf 'API_BASE_URL=https://api.coffeepeek.by/\nGOOGLE_WEB_CLIENT_ID=\n' > local.properties
           python3 - <<'PY'
           from pathlib import Path
