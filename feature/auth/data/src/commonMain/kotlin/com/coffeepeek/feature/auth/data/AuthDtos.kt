@@ -23,6 +23,7 @@ internal data class TokensDto(
     @SerialName("refreshToken") val refreshToken: String = "",
     val accessTokenExpiresAt: Instant? = null,
     val refreshTokenExpiresAt: Instant? = null,
+    val accountCreated: Boolean = false,
 ) {
     override fun toString(): String = "TokensDto([redacted])"
 }

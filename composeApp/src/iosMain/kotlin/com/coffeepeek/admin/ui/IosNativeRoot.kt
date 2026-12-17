@@ -295,7 +295,7 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
     }
     private fun route(entry: NativeRootEntry, tab: Int, root: Boolean): IosRootRoute {
         val screen = entry.screen
-        val page = if (root) listOf("discovery", "feed", "profile", "settings", "business_ownership")[tab] else analyticsPage(screen::class.simpleName)
+        val page = if (root) listOf("discovery", "feed", "profile", "settings", analyticsPage("BusinessTab"))[tab] else analyticsPage(screen::class.simpleName)
         return IosRootRoute(epoch, entry.key, screen, page, correlationId("screen"),
             screen is Navigator.Screen.CheckInDetail || screen is Navigator.Screen.ShopReviews,
             screen is Navigator.Screen.ShopDetail || screen is Navigator.Screen.RoasterDetail, screen is Navigator.Screen.MyBusiness)

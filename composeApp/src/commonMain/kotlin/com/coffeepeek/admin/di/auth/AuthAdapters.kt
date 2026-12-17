@@ -16,7 +16,7 @@ class UserSessionLocalUserData(private val cleaner: UserSessionCleaner) : LocalU
 
 /** The analytics side of sign-in: events, properties and consent handling. */
 class AppAuthAnalytics : AuthAnalytics {
-    override fun signedIn(userId: String?, method: SignInMethod, entry: AuthEntry, email: String?) {
+    override fun signedIn(userId: String?, method: SignInMethod, entry: AuthEntry, email: String?, accountCreated: Boolean) {
         signInAnalytics(
             userId,
             method = when (method) {
@@ -29,6 +29,7 @@ class AppAuthAnalytics : AuthAnalytics {
                 AuthEntry.Register -> "register"
             },
             email = email,
+            accountCreated = accountCreated,
         )
     }
 

@@ -1,7 +1,7 @@
 package com.coffeepeek.feature.auth.domain
 
 /** Who is signed in after a successful sign-in; the token itself never leaves the data layer. */
-data class SignedInAccount(val userId: String?)
+data class SignedInAccount(val userId: String?, val accountCreated: Boolean = false)
 
 interface AuthRepository {
     suspend fun signIn(email: String, password: String): Result<SignedInAccount>

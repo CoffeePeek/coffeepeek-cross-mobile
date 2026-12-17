@@ -6,6 +6,10 @@ internal enum class AnalyticsEvent(val required: String, val optional: String = 
     SIGN_IN_COMPLETED("method entry_point"),
     SIGN_UP_COMPLETED("method"),
     AUTH_GATE_SHOWN("feature"),
+    BUSINESS_ACTION_ATTEMPTED("business_action business_kind"),
+    BUSINESS_ACTION_COMPLETED("business_action business_kind outcome"),
+    NOTIFICATION_INBOX_OPENED(""),
+    NOTIFICATION_OPENED("open_source destination_type open_outcome"),
     CATALOG_SEARCH_STARTED(SEARCH),
     CATALOG_RESULTS_VIEWED("$SEARCH result_count is_empty duration_ms"),
     CATALOG_SEARCH_FAILED("$SEARCH duration_ms failure_category", "http_status"),
@@ -58,7 +62,8 @@ internal enum class CheckInSource(val wire: String) { Global("global_create"), S
 internal enum class CheckInStep(val wire: String) { Type("type_picker"), Shop("shop_picker"), Editor("editor"), Bean("bean_picker") }
 internal enum class CheckInStage(val wire: String) { ShopSearch("shop_search"), ShopDetail("shop_detail"), Load("load"), Photo("photo_upload"), Save("save"), Bean("bean_search") }
 
-internal val pageTypes = setOf("landing", "discovery", "shops", "map", "coffees", "roasters", "feed", "my_check_ins", "profile", "login", "register", "settings", "privacy", "terms", "error", "check_in_create", "check_in_edit", "shop_edit", "shop_detail", "roaster_detail", "coffee_detail", "user_profile", "contributions", "editorial_collections", "editorial_collection", "other")
+internal const val BUSINESS_OWNERSHIP_PAGE = "business_ownership"
+internal val pageTypes = setOf("landing", "discovery", "shops", "map", "coffees", "roasters", "feed", "my_check_ins", "profile", "login", "register", "settings", "privacy", "terms", "error", "check_in_create", "check_in_edit", "shop_edit", "shop_detail", "roaster_detail", "coffee_detail", "user_profile", "contributions", "editorial_collections", "editorial_collection", BUSINESS_OWNERSHIP_PAGE, "other")
 internal val filterKeys = setOf("city", "tags", "excludeTags", "roasters", "isOpen", "minRating", "isNew", "equipments", "beans", "brewMethods", "coffeeWave", "type", "visitedOnly", "favoritesOnly", "nearby", "radiusKm", "countries", "productKind", "productForm", "brew", "caffeine", "roast", "acidity", "processing", "fermentation", "taste", "composition", "weightGrams", "currency", "minPrice", "maxPrice", "availabilityScope", "availableOnly", "menu.brew", "menu.currency", "menu.minPrice", "menu.maxPrice", "menu.volumeMl", "budget.currency", "budget.minDrinkPrice", "budget.maxDrinkPrice", "budget.drinkVolumeMl", "budget.minCoffeePrice", "budget.maxCoffeePrice", "budget.coffeeWeightGrams")
 internal val checkInFields = setOf("note", "rating_coffee", "rating_service", "rating_place", "rating", "date", "shop", "drink", "visibility", "photos", "brew_method", "bean", "dose", "brew_duration", "rating_taste", "form")
 internal val errorCategories = setOf("validation", "authentication", "permission", "not_found", "rate_limited", "server", "network", "cancelled", "unknown")
@@ -80,6 +85,11 @@ internal object AnalyticsSchema {
         "channel" to setOf("google-play", "app-store", "apk"),
         "field" to checkInFields, "reason" to setOf("close", "back", "map"),
         "favorite_storage" to setOf("local", "server"),
+        "business_action" to setOf("submit_claim", "save_profile"),
+        "business_kind" to setOf("coffee_shop", "roaster"),
+        "open_source" to setOf("push", "inbox"),
+        "destination_type" to setOf("shop", "shop_change", "shop_submission", "roaster_submissions", "check_in", "check_ins", "unknown"),
+        "open_outcome" to setOf("opened", "fallback", "failed"),
     )
     private val features = setOf("search", "filters", "shop_catalog", "roaster_catalog", "coffee_catalog", "map", "favorites", "favorites_filter", "visited_filter", "check_in", "home_check_in", "directions", "share", "shop_roasters", "shop_hours", "shop_contacts", "shop_photos", "shop_menu", "coffee_offers", "similar_coffees", "coffee_photos", "coffee_roaster", "roaster_assortment", "roaster_shops", "roaster_photos", "roaster_contacts", "feed", "feed_shop_check_in", "feed_home_check_in", "edit_shop", "unspecified", "feed_like", "report_issue", "editorial_collections")
     private val placements = pageTypes + setOf("catalog", "home", "coffee_shop_card", "roaster_card", "catalog_card", "global_create", "check_in_type_picker")
@@ -120,7 +130,7 @@ internal object AnalyticsSchema {
     }
 
     private fun validPropertyKeys(event: AnalyticsEvent, keys: Set<String>): Boolean {
-        val required = event.required.split(' ').toSet()
+        val required = event.required.split(' ').filter(String::isNotEmpty).toSet()
         val optional = event.optional.split(' ').filter(String::isNotEmpty).toSet() +
             if (event in searchEvents) setOf("city_slug") else emptySet()
         return keys.containsAll(required) && (keys - required - optional).isEmpty()
@@ -134,7 +144,7 @@ internal object AnalyticsSchema {
             else -> placements
         }
         "method" -> if (event in setOf(AnalyticsEvent.SIGN_IN_COMPLETED, AnalyticsEvent.SIGN_UP_COMPLETED))
-            if (event == AnalyticsEvent.SIGN_UP_COMPLETED) setOf("password") else setOf("password", "google", "apple") else commonEnums[key]
+            setOf("password", "google", "apple") else commonEnums[key]
         "entity_type" -> when (event) {
             AnalyticsEvent.FAVORITE_ATTEMPTED, AnalyticsEvent.FAVORITE_CHANGED, AnalyticsEvent.FAVORITE_FAILED -> setOf("coffee_shop", "roaster")
             AnalyticsEvent.ENTITY_CONTENT_INTERACTED -> setOf("coffee", "roaster")

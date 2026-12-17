@@ -42,7 +42,7 @@ internal class AppleAuthBackend(private val client: HttpClient) {
         val access = data.accessToken?.takeIf(String::isNotBlank)
         val refresh = data.refreshToken?.takeIf(String::isNotBlank)
         if (access == null || refresh == null) throw AuthApiException("Missing Apple session [ASI-I]")
-        return TokensDto(access, refresh, data.accessTokenExpiresAt, data.refreshTokenExpiresAt)
+        return TokensDto(access, refresh, data.accessTokenExpiresAt, data.refreshTokenExpiresAt, data.accountCreated)
     }
 
     private suspend fun loginResponse(request: AppleLoginRequest): HttpResponse = try {
@@ -74,6 +74,7 @@ private data class AppleTokensDto(
     val refreshToken: String? = null,
     val accessTokenExpiresAt: Instant? = null,
     val refreshTokenExpiresAt: Instant? = null,
+    val accountCreated: Boolean = false,
 ) {
     override fun toString(): String = "AppleTokensDto([redacted])"
 }

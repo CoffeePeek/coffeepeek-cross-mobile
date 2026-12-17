@@ -38,7 +38,7 @@ internal fun analyticsPage(route: String?): String = when (route?.substringBefor
     "EditorialCollections", "EditorialCollection" -> editorialAnalyticsPage(route)
     "EditProfile", "DeleteAccountPending", "Favorites" -> "profile"
     "MyContributions", "ShopChangeRequestDetail" -> "contributions"
-    "MyBusiness" -> "business_ownership"
+    "MyBusiness", "BusinessTab", "BusinessGraph" -> BUSINESS_OWNERSHIP_PAGE
     "SuggestShopChange", "ShopChangeEditor", "AddShop" -> "shop_edit"
     else -> "other"
 }

@@ -20,7 +20,13 @@ import org.koin.dsl.module
 internal fun businessOwnershipModule() = module {
     single<OwnershipAccount> { SessionOwnershipAccount(get()) }
     single<BusinessPhotoUploader> { get<ApiClients>().let { createBusinessPhotoUploader(it.client, it.uploadClient, get()) } }
-    single<BusinessOwnershipRepository> { createBusinessOwnershipRepository(get<ApiClients>().client, get(), get(), get<CoffeePicker>()::packPage) }
+    single<BusinessOwnershipRepository> {
+        val account = get<OwnershipAccount>()
+        BusinessOwnershipAnalyticsRepository(
+            createBusinessOwnershipRepository(get<ApiClients>().client, get(), get(), get<CoffeePicker>()::packPage),
+            account::current,
+        )
+    }
     single<BusinessOwnershipEntry> {
         createBusinessOwnershipEntry(get(), get(), ownershipImage, ownershipPicker,
             backHandler = { back -> NativeNavigationBar("", back, customBack = true, action = null) },

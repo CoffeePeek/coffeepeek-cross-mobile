@@ -10,12 +10,22 @@ class AnalyticsSchemaTest {
     }
 
     @Test fun exactWireNamesAndNoArbitraryProperties() {
-        assertEquals(41, AnalyticsEvent.entries.size)
+        assertEquals(45, AnalyticsEvent.entries.size)
         assertEquals("catalog_search_failed", AnalyticsEvent.CATALOG_SEARCH_FAILED.wire)
         assertNull(AnalyticsSchema.validate(AnalyticsEvent.FAVORITE_CHANGED, mapOf("entity_type" to "coffee_shop", "is_favorite" to true, "shop_id" to "private")))
         assertNull(AnalyticsSchema.validate(AnalyticsEvent.FAVORITE_ATTEMPTED, mapOf("entity_type" to "coffee")))
         assertNull(AnalyticsSchema.validate(AnalyticsEvent.SIGN_IN_COMPLETED, mapOf("method" to "email", "entry_point" to "login")))
         assertNotNull(AnalyticsSchema.validate(AnalyticsEvent.SIGN_IN_COMPLETED, mapOf("method" to "apple", "entry_point" to "login")))
+    }
+
+    @Test fun businessAndNotificationEventsRejectPrivateData() {
+        val open = mapOf("open_source" to "push", "destination_type" to "shop", "open_outcome" to "opened")
+        val business = mapOf("business_action" to "submit_claim", "business_kind" to "roaster", "outcome" to "success")
+        assertEquals(open, AnalyticsSchema.validate(AnalyticsEvent.NOTIFICATION_OPENED, open))
+        assertNull(AnalyticsSchema.validate(AnalyticsEvent.NOTIFICATION_OPENED, open + ("notification_id" to "private")))
+        assertNotNull(AnalyticsSchema.validate(AnalyticsEvent.NOTIFICATION_INBOX_OPENED, emptyMap()))
+        assertEquals(business, AnalyticsSchema.validate(AnalyticsEvent.BUSINESS_ACTION_COMPLETED, business))
+        assertNull(AnalyticsSchema.validate(AnalyticsEvent.BUSINESS_ACTION_COMPLETED, business + ("contact" to "private")))
     }
 
     @Test fun fieldAndFilterAllowlistsSortAndRejectUnknownNames() {

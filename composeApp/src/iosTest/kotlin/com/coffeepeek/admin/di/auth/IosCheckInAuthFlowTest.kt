@@ -152,7 +152,7 @@ class IosCheckInAuthFlowTest {
     }
 
     private object Analytics : AuthAnalytics {
-        override fun signedIn(userId: String?, method: SignInMethod, entry: AuthEntry, email: String?) = Unit
+        override fun signedIn(userId: String?, method: SignInMethod, entry: AuthEntry, email: String?, accountCreated: Boolean) = Unit
         override suspend fun saveAnalyticsConsent(accepted: Boolean) = Unit
         override fun passwordSignUpCompleted(email: String) = Unit
     }

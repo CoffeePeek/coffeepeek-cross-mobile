@@ -130,6 +130,6 @@ internal class AuthRepositoryImpl(
             accessTokenExpiresAt = tokens.accessTokenExpiresAt, refreshTokenExpiresAt = tokens.refreshTokenExpiresAt)
         if (sessions.getSession()?.userId != next.userId) localUserData.clear()
         sessions.saveSession(next)
-        return SignedInAccount(next.userId)
+        return SignedInAccount(next.userId, tokens.accountCreated)
     }
 }

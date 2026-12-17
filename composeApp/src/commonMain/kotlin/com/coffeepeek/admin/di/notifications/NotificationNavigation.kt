@@ -1,5 +1,8 @@
 package com.coffeepeek.admin.di.notifications
 
+import com.coffeepeek.admin.analytics.Analytics
+import com.coffeepeek.admin.analytics.AnalyticsEvent
+import com.coffeepeek.admin.analytics.AnalyticsService
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.ui.screen.contributions.ContributionKind
 import com.coffeepeek.feature.contributions.domain.model.ModerationStatus
@@ -26,23 +29,44 @@ internal class NotificationNavigation(
     private val currentUserId: () -> String?,
     private val navigate: (Navigator.Screen) -> Unit,
     private val onError: suspend () -> Unit,
+    private val analytics: () -> AnalyticsService? = { Analytics.service },
 ) {
     private val opening = Mutex()
 
-    suspend fun open(id: String, accountId: String, generation: Long): Boolean = opening.withLock {
-        if (!current(accountId, generation)) return@withLock false
+    suspend fun open(id: String, accountId: String, generation: Long,
+        source: NotificationOpenSource = NotificationOpenSource.Inbox): Boolean = opening.withLock {
+        val isCurrent = { current(accountId, generation) }
+        if (!isCurrent()) return@withLock false
+        val service = analytics()?.takeIf { it.state.value.userId == accountId }
+        val scope = service?.operationScope()
+        resolveAndOpen(id, isCurrent) { type, outcome ->
+            if (service != null && scope != null) {
+                service.track(AnalyticsEvent.NOTIFICATION_OPENED, mapOf(
+                    "open_source" to source.wire, "destination_type" to type, "open_outcome" to outcome,
+                ), scope)
+            }
+        }
+    }
+
+    private suspend fun resolveAndOpen(id: String, isCurrent: () -> Boolean,
+        record: (String, String) -> Unit): Boolean {
+        var target: NotificationDestination? = null
         try {
-            val destination = screen(notifications.destination(id)) { current(accountId, generation) }
+            target = notifications.destination(id)
+            val destination = screen(target, isCurrent)
             currentCoroutineContext().ensureActive()
-            if (!current(accountId, generation)) return@withLock false
+            if (!isCurrent()) return false
             notifications.markRead(id)
             navigate(destination)
-            true
+            record(target.analyticsType(), if (target == null) "fallback" else "opened")
+            return true
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            if (current(accountId, generation)) onError()
-            false
+            if (!isCurrent()) return false
+            record(target.analyticsType(), "failed")
+            onError()
+            return false
         }
     }
 
@@ -90,4 +114,16 @@ internal class NotificationNavigation(
         }
         return null
     }
+}
+
+internal enum class NotificationOpenSource(val wire: String) { Push("push"), Inbox("inbox") }
+
+private fun NotificationDestination?.analyticsType() = when (this) {
+    is NotificationDestination.Shop -> "shop"
+    is NotificationDestination.ShopChange -> "shop_change"
+    is NotificationDestination.ShopSubmission -> "shop_submission"
+    NotificationDestination.RoasterSubmissions -> "roaster_submissions"
+    is NotificationDestination.CheckIn -> "check_in"
+    NotificationDestination.CheckIns -> "check_ins"
+    null -> "unknown"
 }
