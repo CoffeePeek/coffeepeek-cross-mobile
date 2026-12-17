@@ -5,6 +5,7 @@ import com.coffeepeek.feature.roaster.api.PublicRoasterCatalogEntry
 import com.coffeepeek.feature.roaster.data.repository.RoasterCatalogStore
 import com.coffeepeek.feature.roaster.data.repository.createPublicRoasterCatalog
 import com.coffeepeek.feature.roaster.data.repository.createRoasterRepository
+import com.coffeepeek.feature.roaster.domain.model.RoasterAddress
 import com.coffeepeek.feature.roaster.domain.model.RoasterDetails
 import com.coffeepeek.feature.roaster.domain.model.RoasterSummary
 import com.coffeepeek.feature.roaster.domain.repository.RoasterRepository
@@ -56,6 +57,36 @@ class PublicRoasterCatalogTest {
             createPublicRoasterCatalog(repository { Result.failure(CancellationException("cancel")) }).load()
         }
     }
+
+    @Test fun referenceCatalogSortsLatinBeforeCyrillicCaseInsensitivelyWithYoNextToYe() = runTest {
+        val raw = listOf(
+            summary("sova", "Сова"),
+            summary("digits", "1984 Coffee"),
+            summary("welder", "Welder Catherine"),
+            summary("yolka", "Ёлка"),
+            summary("aroma", "арома"),
+            summary("beta", "beta"),
+            summary("alpha", "Alpha"),
+            summary("zhar", "Жаровня"),
+            summary("yel", "Ель"),
+            summary("yagoda", "Ягода"),
+        )
+        val sorted = createPublicRoasterCatalog(repository { Result.success(raw) }).load().getOrThrow().map { it.name }
+        assertEquals(
+            listOf("Alpha", "beta", "Welder Catherine", "арома", "Ёлка", "Ель", "Жаровня", "Сова", "Ягода", "1984 Coffee"),
+            sorted,
+        )
+    }
+
+    private fun summary(slug: String, name: String) = RoasterSummary(
+        address = RoasterAddress(slug, "/roasters/$slug", 1, false),
+        name = name,
+        photoUrl = null,
+        tags = emptyList(),
+        coffeeShopsCount = 0,
+        coffeeProductsCount = 0,
+        availableCoffeeProducts = 0,
+    )
 
     private fun repository(read: suspend () -> Result<List<RoasterSummary>>) = object : RoasterRepository {
         override suspend fun getRoasters() = read()
