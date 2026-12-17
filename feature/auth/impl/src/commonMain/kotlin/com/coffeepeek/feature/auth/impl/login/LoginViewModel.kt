@@ -77,7 +77,7 @@ internal class LoginViewModel(
         try {
             request().fold(
                 onSuccess = { account ->
-                    analytics.signedIn(account.userId, method, AuthEntry.Login)
+                    analytics.signedIn(account.userId, method, AuthEntry.Login, accountCreated = account.accountCreated)
                     sendEvent(LoginEvent.SignedIn)
                 },
                 onFailure = { error -> updateState { copy(socialFailure = classifySocialFailure(provider, error.message)) } },

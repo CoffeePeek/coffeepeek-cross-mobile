@@ -95,9 +95,17 @@ class AuthRepositoryImplTest {
 
     @Test fun googleSignInUsesItsEndpointAndPersistsTheSameWay() = runBlocking {
         val f = Fixture(Session("old", "r", "user-b")) { _, _ -> ok(success(tokenA)) }
-        f.repository.signInWithGoogle("google-id-token").getOrThrow()
+        assertFalse(f.repository.signInWithGoogle("google-id-token").getOrThrow().accountCreated)
         assertEquals(listOf("remote:plain:POST /api/tokens/google/login", "clear", "save:user-a"), f.log)
         assertEquals("""{"idToken":"google-id-token"}""", f.requests.single().body)
+        f.close()
+    }
+
+    @Test fun bothSocialEndpointsForwardServerConfirmedAccountCreation() = runBlocking {
+        val payload = """{"isSuccess":true,"data":{"accessToken":"$tokenA","refreshToken":"refresh","accountCreated":true}}"""
+        val f = Fixture(null) { _, _ -> ok(payload) }
+        assertTrue(f.repository.signInWithGoogle("google-id-token").getOrThrow().accountCreated)
+        assertTrue(f.repository.signInWithApple("challenge", "identity").getOrThrow().accountCreated)
         f.close()
     }
 

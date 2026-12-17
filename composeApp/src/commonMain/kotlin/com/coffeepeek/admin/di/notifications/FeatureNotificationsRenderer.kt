@@ -24,7 +24,7 @@ internal class FeatureNotificationsRenderer(
     private val currentUserId: () -> String?,
 ) : NotificationsRenderer {
     private val pending = PendingNotificationOpens(feature.state, currentUserId,
-        { request, generation -> navigation.open(request.id, request.accountId, generation) })
+        { request, generation -> navigation.open(request.id, request.accountId, generation, NotificationOpenSource.Push) })
     override suspend fun open(id: String, accountId: String, generation: Long): Boolean =
         navigation.open(id, accountId, generation)
     override suspend fun observePendingOpen(loggedIn: Flow<Boolean>) = pending.observe(loggedIn)
@@ -45,9 +45,10 @@ internal fun featureNotificationsRenderer(
     feature: NotificationFeature, contributions: ContributionsRepository, sessions: SessionReader,
 ): NotificationsRenderer {
     val currentUser = { sessions.peekSession()?.takeIf(sessions::isActiveSession)?.userId }
-    val navigation = NotificationNavigation(feature, contributions, currentUser, { openNotificationDestination(it) }) {
+    val navigation = NotificationNavigation(feature, contributions, currentUser, { openNotificationDestination(it) }, onError = {
         ErrorHandler.showError(getString(Res.string.notifications_open_error))
-    }
-    val entry = createNotificationsEntry(feature, { Navigator.navigate(Navigator.Screen.Auth) }, navigation::open)
+    })
+    val entry = createNotificationsEntry(feature, { Navigator.navigate(Navigator.Screen.Auth) },
+        { id, accountId, generation -> navigation.open(id, accountId, generation) })
     return FeatureNotificationsRenderer(entry, feature, navigation, currentUser)
 }

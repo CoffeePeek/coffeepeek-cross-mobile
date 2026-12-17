@@ -118,7 +118,7 @@ internal class RegisterViewModel(
         try {
             request().fold(
                 onSuccess = { account ->
-                    analytics.signedIn(account.userId, method, AuthEntry.Register)
+                    analytics.signedIn(account.userId, method, AuthEntry.Register, accountCreated = account.accountCreated)
                     sendEvent(RegisterEvent.SignedIn)
                 },
                 onFailure = { error -> updateState { copy(socialFailure = classifySocialFailure(provider, error.message)) } },

@@ -14,8 +14,8 @@ enum class SignInMethod { Password, Google, Apple }
 enum class AuthEntry { Login, Register }
 
 interface AuthAnalytics {
-    /** A sign-in finished: identity sync, completion of a pending password sign-up and the `sign_in_completed` event. */
-    fun signedIn(userId: String?, method: SignInMethod, entry: AuthEntry, email: String? = null)
+    /** A sign-in finished. [accountCreated] is the server's result for social sign-in. */
+    fun signedIn(userId: String?, method: SignInMethod, entry: AuthEntry, email: String? = null, accountCreated: Boolean = false)
 
     /** The optional analytics choice of the registration form; stored before the account is created and never blocks it. */
     suspend fun saveAnalyticsConsent(accepted: Boolean)

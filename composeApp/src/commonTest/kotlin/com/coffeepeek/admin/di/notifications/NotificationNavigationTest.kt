@@ -1,5 +1,9 @@
 package com.coffeepeek.admin.di.notifications
 
+import com.coffeepeek.admin.analytics.AnalyticsConsent
+import com.coffeepeek.admin.analytics.MemoryConsent
+import com.coffeepeek.admin.analytics.RecordingTransport
+import com.coffeepeek.admin.analytics.analytics
 import com.coffeepeek.admin.ui.NativeRootNavigationModel
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.core.network.HttpClientFactory
@@ -19,6 +23,27 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NotificationNavigationTest {
+    @Test fun measuresPushAndInboxResultsWithoutNotificationIds() = runTest {
+        val sdk = RecordingTransport()
+        val service = analytics(MemoryConsent(AnalyticsConsent.Accepted), sdk)
+        service.setForeground(true)
+        service.syncIdentity("alice")
+        val feature = Feature().apply { target = { NotificationDestination.CheckIn("private-post") } }
+        val navigation = NotificationNavigation(feature, Contributions(), { "alice" }, {}, {}, { service })
+        assertTrue(navigation.open("private-notice", "alice", 4, NotificationOpenSource.Push))
+        feature.target = { null }
+        assertTrue(navigation.open("private-notice", "alice", 4))
+        feature.target = { error("private error text") }
+        assertFalse(navigation.open("private-notice", "alice", 4))
+        assertFalse(navigation.open("stale-notice", "bob", 4, NotificationOpenSource.Push))
+        runCurrent()
+        val events = sdk.events.filter { it.first == "notification_opened" }.map { it.second }
+        assertEquals(listOf<Any?>("push", "inbox", "inbox"), events.map { it["open_source"] })
+        assertEquals(listOf<Any?>("opened", "fallback", "failed"), events.map { it["open_outcome"] })
+        assertEquals(listOf<Any?>("check_in", "unknown", "unknown"), events.map { it["destination_type"] })
+        assertTrue(events.none { "private" in it.toString() })
+    }
+
     @Test fun historyNotificationRequestsAllCheckInsWithoutRestoringCollectionsOrADateFilter() = runTest {
         val feature = Feature().apply { target = { NotificationDestination.CheckIns } }
         var historyRequests = 0

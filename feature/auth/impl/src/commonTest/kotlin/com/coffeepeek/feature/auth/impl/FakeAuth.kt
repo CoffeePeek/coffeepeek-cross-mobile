@@ -79,7 +79,7 @@ internal class FakeAnalytics : AuthAnalytics {
     val consents = mutableListOf<Boolean>()
     val signUps = mutableListOf<String>()
     val calls = mutableListOf<String>()
-    override fun signedIn(userId: String?, method: SignInMethod, entry: AuthEntry, email: String?) {
+    override fun signedIn(userId: String?, method: SignInMethod, entry: AuthEntry, email: String?, accountCreated: Boolean) {
         signedIn += listOf(userId, method, entry, email)
     }
 

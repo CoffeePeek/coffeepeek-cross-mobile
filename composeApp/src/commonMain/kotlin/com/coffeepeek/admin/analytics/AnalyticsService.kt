@@ -223,15 +223,19 @@ internal class AnalyticsService(
 
     fun operationScope(page: String = state.value.page) = AnalyticsScope(state.value.generation, page.takeIf { it in pageTypes } ?: "other")
 
-    fun signedIn(userId: String, method: String, entry: String, email: String?) {
+    fun signedIn(userId: String, method: String, entry: String, email: String?, accountCreated: Boolean = false) {
         syncIdentityNow(userId)
-        commands.trySend(Command.SignIn(userId, method, entry, email, state.value.generation))
+        commands.trySend(Command.SignIn(userId, method, entry, email, state.value.generation, accountCreated))
     }
 
     private suspend fun completeSignIn(command: Command.SignIn) {
         if (command.userId != state.value.userId || command.generation != state.value.generation) return
         reconcile()
+        if (command.userId != state.value.userId || command.generation != state.value.generation) return
         completePasswordSignUp(command.email.takeIf { command.method == "password" })
+        if (command.accountCreated && command.method in setOf("google", "apple")) {
+            track(AnalyticsEvent.SIGN_UP_COMPLETED, mapOf("method" to command.method))
+        }
         track(AnalyticsEvent.SIGN_IN_COMPLETED, mapOf("method" to command.method, "entry_point" to command.entry))
     }
 
@@ -327,7 +331,8 @@ internal class AnalyticsService(
     }
 
     private sealed class Command(open val done: CompletableDeferred<Unit>? = null) {
-        data class SignIn(val userId: String, val method: String, val entry: String, val email: String?, val generation: Long) : Command()
+        data class SignIn(val userId: String, val method: String, val entry: String, val email: String?, val generation: Long,
+            val accountCreated: Boolean) : Command()
         data object Expire : Command()
         data class Pause(val resetIdentity: Boolean) : Command()
         data class Reconcile(override val done: CompletableDeferred<Unit>? = null) : Command(done)
