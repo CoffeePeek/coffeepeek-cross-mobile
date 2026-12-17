@@ -17,8 +17,8 @@ import com.coffeepeek.feature.auth.domain.validatePassword
 import kotlinx.coroutines.CancellationException
 
 /**
- * Validates the form, checks e-mail availability and creates the account before showing email confirmation.
- * The analytics choice is stored before account creation and the password sign-up is remembered after it.
+ * Validates the form, checks e-mail availability, creates the account and immediately signs the user in.
+ * The analytics choice is stored before account creation and the password sign-up is recorded right before sign-in.
  */
 internal class RegisterViewModel(
     private val repository: AuthRepository,
@@ -27,8 +27,8 @@ internal class RegisterViewModel(
 ) : MviViewModel<RegisterState, RegisterAction, RegisterEvent>(RegisterState()) {
 
     override suspend fun handleActionInternal(action: RegisterAction) {
-        // While a request is running the form is frozen: edits, consent and "change e-mail" must not change what is being sent or move the step.
-        if (currentState.busy || currentState.step == RegisterStep.Success) return
+        // While a request is running or after registration succeeded, the form is frozen.
+        if (currentState.busy || currentState.completed) return
         when (action) {
             is RegisterAction.NameChanged -> updateState { copy(name = action.value, reported = null, failure = null, socialFailure = null) }
             is RegisterAction.EmailChanged -> changeEmail(action.value)
@@ -99,9 +99,11 @@ internal class RegisterViewModel(
     private suspend fun register(name: String, email: String, form: RegisterState) {
         analytics.saveAnalyticsConsent(form.analyticsAccepted)
         repository.register(name, email, form.password, form.analyticsAccepted, form.newsletterConsent).fold(
-            onSuccess = {
+            onSuccess = { account ->
                 analytics.passwordSignUpCompleted(email)
-                updateState { copy(step = RegisterStep.Success, email = email, password = "") }
+                analytics.signedIn(account.userId, SignInMethod.Password, AuthEntry.Register, email = email)
+                updateState { copy(completed = true, email = email, password = "") }
+                sendEvent(RegisterEvent.SignedIn)
             },
             onFailure = { error -> updateState { copy(failure = failureOf(error)) } },
         )

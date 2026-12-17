@@ -12,7 +12,6 @@ import com.coffeepeek.feature.auth.domain.SocialFailure
 import com.coffeepeek.feature.auth.domain.canSubmitRegistration
 import com.coffeepeek.feature.auth.impl.register.RegisterAction
 import com.coffeepeek.feature.auth.impl.register.RegisterState
-import com.coffeepeek.feature.auth.impl.register.RegisterStep
 import com.coffeepeek.feature.auth.impl.register.RegisterViewModel
 import kotlinx.coroutines.flow.map
 
@@ -78,8 +77,8 @@ private fun RegisterState.snapshot() = NativeRegisterState(
     checkingEmail = failure?.checkingEmail == true,
     socialFailure = socialFailure,
     busy = busy,
-    success = step == RegisterStep.Success,
-    canSubmit = canSubmitRegistration(name, password, termsAccepted) && email.isNotBlank(),
+    success = completed,
+    canSubmit = !completed && canSubmitRegistration(name, password, termsAccepted) && email.isNotBlank(),
 )
 
 private fun RegisterState.nativeNameIssue() = when {

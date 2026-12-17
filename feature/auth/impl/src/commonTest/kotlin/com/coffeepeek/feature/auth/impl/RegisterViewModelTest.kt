@@ -10,7 +10,6 @@ import kotlinx.coroutines.launch
 import com.coffeepeek.feature.auth.domain.PasswordIssue
 import com.coffeepeek.feature.auth.domain.RegistrationIssue
 import com.coffeepeek.feature.auth.impl.register.RegisterAction
-import com.coffeepeek.feature.auth.impl.register.RegisterStep
 import com.coffeepeek.feature.auth.impl.register.RegisterViewModel
 import com.coffeepeek.feature.auth.impl.register.RequestFailure
 import kotlinx.coroutines.CancellationException
@@ -72,7 +71,7 @@ class RegisterViewModelTest {
         vm.onAction(RegisterAction.EmailChanged("nope")); vm.onAction(RegisterAction.Submit); runCurrent()
         assertEquals(EmailIssue.Invalid, vm.state.value.emailIssue)
         assertTrue(auth.emailChecks.isEmpty())
-        assertEquals(RegisterStep.Form, vm.state.value.step)
+        assertFalse(vm.state.value.completed)
     }
 
     @Test fun aTakenEmailPreservesTheFormAndDoesNotRegisterOrSaveConsent() = runTest(dispatcher) {
@@ -81,7 +80,7 @@ class RegisterViewModelTest {
         val vm = model(auth, analytics)
         vm.fill()
         vm.onAction(RegisterAction.Submit); runCurrent()
-        assertEquals(RegisterStep.Form, vm.state.value.step)
+        assertFalse(vm.state.value.completed)
         assertTrue(vm.state.value.emailTaken)
         assertEquals("Анна", vm.state.value.name)
         assertEquals("password1", vm.state.value.password)
@@ -98,7 +97,7 @@ class RegisterViewModelTest {
         val auth = FakeAuthRepository().apply { emailTaken = Result.failure(IllegalStateException("Service down")) }; val vm = model(auth)
         vm.fill()
         vm.onAction(RegisterAction.Submit); runCurrent()
-        assertEquals(RegisterStep.Form, vm.state.value.step)
+        assertFalse(vm.state.value.completed)
         assertEquals(RequestFailure("Service down", checkingEmail = true), vm.state.value.failure)
         assertFalse(vm.state.value.busy)
         assertTrue(auth.registrations.isEmpty())
@@ -106,7 +105,7 @@ class RegisterViewModelTest {
         vm.onAction(RegisterAction.Submit); runCurrent()
         assertEquals(listOf("new@example.com", "new@example.com"), auth.emailChecks)
         assertEquals(1, auth.registrations.size)
-        assertEquals(RegisterStep.Success, vm.state.value.step)
+        assertTrue(vm.state.value.completed)
     }
 
     @Test fun changingTheEmailLeavesThePasswordErrorOnTheSameForm() = runTest(dispatcher) {
@@ -115,15 +114,16 @@ class RegisterViewModelTest {
         vm.onAction(RegisterAction.Submit); runCurrent()
         assertEquals(PasswordIssue.TooShort(8), vm.state.value.passwordIssue)
         vm.onAction(RegisterAction.EmailChanged("other@example.com")); runCurrent()
-        assertEquals(RegisterStep.Form, vm.state.value.step)
+        assertFalse(vm.state.value.completed)
         assertEquals(PasswordIssue.TooShort(8), vm.state.value.passwordIssue)
     }
 
-    @Test fun aValidSubmitChecksTheEmailThenStoresConsentRegistersAndRemembersTheSignUp() = runTest(dispatcher) {
+    @Test fun aValidSubmitChecksTheEmailThenStoresConsentRegistersAndSignsInImmediately() = runTest(dispatcher) {
         val auth = FakeAuthRepository(); val analytics = FakeAnalytics()
         auth.emailCheckGate = CompletableDeferred()
         auth.onRegister = { analytics.calls += "register" }
         val vm = model(auth, analytics)
+        val events = mutableListOf<RegisterEvent>().also { list -> backgroundScope.launch { vm.events.collect { list += it } } }
         vm.fill(name = "  Анна ", password = " pass word1 ", email = "  new@example.com ")
         vm.onAction(RegisterAction.AnalyticsChanged(true))
         vm.onAction(RegisterAction.Submit); runCurrent()
@@ -133,10 +133,12 @@ class RegisterViewModelTest {
         assertTrue(vm.state.value.busy)
         auth.emailCheckGate!!.complete(Unit); runCurrent()
         assertEquals(listOf(listOf("Анна", "new@example.com", " pass word1 ")), auth.registrations)
-        assertEquals(listOf("consent", "register", "signup"), analytics.calls)
+        assertEquals(listOf("consent", "register", "signup", "signedIn"), analytics.calls)
         assertEquals(listOf(true), analytics.consents)
         assertEquals(listOf("new@example.com"), analytics.signUps)
-        assertEquals(RegisterStep.Success, vm.state.value.step)
+        assertEquals<List<List<Any?>>>(listOf(listOf("registered-user", SignInMethod.Password, AuthEntry.Register, "new@example.com")), analytics.signedIn)
+        assertEquals(listOf<RegisterEvent>(RegisterEvent.SignedIn), events)
+        assertTrue(vm.state.value.completed)
     }
 
     @Test fun theFormIsFrozenWhileTheRegistrationIsBeingSent() = runTest(dispatcher) {
@@ -151,13 +153,13 @@ class RegisterViewModelTest {
         vm.onAction(RegisterAction.NameChanged("Другое")); vm.onAction(RegisterAction.EmailChanged("other@example.com")); vm.onAction(RegisterAction.PasswordChanged("changed password"))
         runCurrent()
         with(vm.state.value) {
-            assertEquals(RegisterStep.Form, step); assertTrue(termsAccepted); assertTrue(analyticsAccepted)
+            assertFalse(completed); assertTrue(termsAccepted); assertTrue(analyticsAccepted)
             assertEquals("Анна", name); assertEquals("new@example.com", email); assertEquals("password1", password)
         }
         auth.gate!!.complete(Unit); runCurrent()
         assertEquals(listOf(listOf("Анна", "new@example.com", "password1")), auth.registrations)
         assertEquals(listOf(true), analytics.consents)
-        assertEquals(RegisterStep.Success, vm.state.value.step)
+        assertTrue(vm.state.value.completed)
         assertFalse(vm.state.value.busy)
     }
 
@@ -182,9 +184,10 @@ class RegisterViewModelTest {
         val auth = FakeAuthRepository().apply { register = Result.failure(IllegalStateException("Registration rejected")) }
         val analytics = FakeAnalytics(); val vm = model(auth, analytics)
         vm.fill(); vm.onAction(RegisterAction.Submit); runCurrent()
-        assertEquals(RegisterStep.Form, vm.state.value.step)
+        assertFalse(vm.state.value.completed)
         assertEquals(RequestFailure("Registration rejected"), vm.state.value.failure)
         assertTrue(analytics.signUps.isEmpty())
+        assertTrue(analytics.signedIn.isEmpty())
         assertFalse(vm.state.value.busy)
         vm.onAction(RegisterAction.NameChanged("Анна К")); runCurrent()
         assertNull(vm.state.value.failure)
@@ -239,7 +242,7 @@ class RegisterViewModelTest {
         val vm = model(auth, analytics)
         vm.fill()
         vm.onAction(RegisterAction.Submit); runCurrent()
-        assertEquals(RegisterStep.Form, vm.state.value.step)
+        assertFalse(vm.state.value.completed)
         assertFalse(vm.state.value.busy)
         assertNull(vm.state.value.failure)
         assertTrue(auth.registrations.isEmpty())
@@ -270,6 +273,6 @@ class RegisterViewModelTest {
         val vm = model(auth)
         vm.onAction(RegisterAction.GoogleToken("t")); runCurrent()
         assertEquals(SocialFailureKind.Network, vm.state.value.socialFailure?.kind)
-        assertEquals(RegisterStep.Form, vm.state.value.step)
+        assertFalse(vm.state.value.completed)
     }
 }

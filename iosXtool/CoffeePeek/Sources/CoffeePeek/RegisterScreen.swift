@@ -40,7 +40,7 @@ struct RegisterScreen: View {
     var body: some View {
         NativeAuthPage(title: strings.text("auth_register_title"), subtitle: nil,
                        strings: strings, back: actions.back) {
-            if state.success { successContent } else { form }
+            form
         }
         .onChange(of: state.success) { _, success in
             if success {
@@ -51,8 +51,9 @@ struct RegisterScreen: View {
     }
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            fields.disabled(state.busy)
+        let frozen = state.busy || state.success
+        return VStack(alignment: .leading, spacing: 20) {
+            fields.disabled(frozen)
             RegisterConsent(
                 strings: strings,
                 termsAccepted: Binding(get: { state.termsAccepted }, set: { actions.termsChanged($0) }),
@@ -61,17 +62,17 @@ struct RegisterScreen: View {
                 termsError: state.termsError.map(strings.message),
                 openTerms: actions.openTerms, openPrivacy: actions.openPrivacy
             )
-            .disabled(state.busy)
+            .disabled(frozen)
             if let error = state.failureText {
                 NativeAuthError(text: error)
             } else if let error = state.failure {
                 NativeAuthError(text: strings.message(error))
             }
             NativeAuthSubmit(title: strings.text(state.newsletterConsent ? "auth_register_submit_newsletter" : "auth_register_submit"), busy: state.busy,
-                             enabled: state.canSubmit, action: submit)
+                             enabled: state.canSubmit && !state.success, action: submit)
             NativeAuthFooter(prompt: strings.text("auth_already_have_account"),
                              actionTitle: strings.text("auth_login"), accented: true,
-                             enabled: !state.busy, action: actions.login)
+                             enabled: !frozen, action: actions.login)
             if actions.apple != nil || actions.google != nil { socialOptions }
         }
     }
@@ -137,18 +138,6 @@ struct RegisterScreen: View {
         .buttonStyle(.plain)
     }
 
-    private var successContent: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text(strings.text("auth_register_success_title"))
-                .font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
-                .accessibilityAddTraits(.isHeader)
-            Text(strings.registrationSuccess(email: state.email))
-                .foregroundStyle(CoffeePeekNativeStyle.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            NativeAuthSubmit(title: strings.text("auth_go_to_login"), action: actions.login)
-        }
-    }
-
     private var socialOptions: some View {
         VStack(spacing: 10) {
             Text(strings.text("auth_or"))
@@ -160,7 +149,7 @@ struct RegisterScreen: View {
                 CoffeePeekGoogleSignInButton(title: strings.text("auth_sign_in_google"), action: google)
             }
         }
-        .disabled(state.busy)
+        .disabled(state.busy || state.success)
     }
 
     private var emailBinding: Binding<String> {

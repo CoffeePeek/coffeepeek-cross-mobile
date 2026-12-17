@@ -725,8 +725,8 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private fun authRoute(path: String, method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? = when {
         path == "/api/tokens/native" -> nativeTokens(method, input)
         path.startsWith("/api/tokens/") -> HttpStatusCode.ServiceUnavailable to failure("OAuth is disabled in offline Sandbox")
-        path == "/api/users" && method == HttpMethod.Post ->
-            if (authPolicy == SandboxAuthPolicy.RegistrationFailure) HttpStatusCode.BadRequest to failure("Registration rejected") else ok(JsonNull)
+        (path == "/api/users" || path == "/api/users/native") && method == HttpMethod.Post ->
+            if (authPolicy == SandboxAuthPolicy.RegistrationFailure) HttpStatusCode.BadRequest to failure("Registration rejected") else issueNativeTokens()
         path == "/api/users/exists" && method == HttpMethod.Get -> ok(JsonPrimitive(authPolicy == SandboxAuthPolicy.EmailTaken))
         path == "/api/users/password/forgot" && method == HttpMethod.Post ->
             if (authPolicy == SandboxAuthPolicy.RecoveryFailure) HttpStatusCode.InternalServerError to failure("Recovery unavailable") else ok(JsonNull)

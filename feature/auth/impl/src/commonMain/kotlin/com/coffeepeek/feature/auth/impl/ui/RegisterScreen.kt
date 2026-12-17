@@ -24,7 +24,6 @@ import com.coffeepeek.feature.auth.impl.resources.auth_check_failed
 import com.coffeepeek.feature.auth.impl.resources.auth_email_label
 import com.coffeepeek.feature.auth.impl.resources.auth_email_placeholder
 import com.coffeepeek.feature.auth.impl.resources.auth_email_taken
-import com.coffeepeek.feature.auth.impl.resources.auth_go_to_login
 import com.coffeepeek.feature.auth.impl.resources.auth_login
 import com.coffeepeek.feature.auth.impl.resources.auth_name_label
 import com.coffeepeek.feature.auth.impl.resources.auth_name_placeholder
@@ -36,8 +35,6 @@ import com.coffeepeek.feature.auth.impl.resources.auth_register_failed
 import com.coffeepeek.feature.auth.impl.resources.auth_register_password_placeholder
 import com.coffeepeek.feature.auth.impl.resources.auth_register_submit
 import com.coffeepeek.feature.auth.impl.resources.auth_register_submit_newsletter
-import com.coffeepeek.feature.auth.impl.resources.auth_register_success_subtitle
-import com.coffeepeek.feature.auth.impl.resources.auth_register_success_title
 import com.coffeepeek.feature.auth.impl.resources.auth_register_title
 import com.coffeepeek.feature.auth.impl.resources.auth_terms_and
 import com.coffeepeek.feature.auth.impl.resources.auth_terms_link
@@ -49,7 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,7 +83,6 @@ import com.coffeepeek.feature.auth.domain.RegistrationIssue
 import com.coffeepeek.feature.auth.domain.canSubmitRegistration
 import com.coffeepeek.feature.auth.impl.register.RegisterAction
 import com.coffeepeek.feature.auth.impl.register.RegisterState
-import com.coffeepeek.feature.auth.impl.register.RegisterStep
 import com.coffeepeek.feature.auth.impl.register.RegisterViewModel
 
 private const val TermsUrl = "https://coffeepeek.by/terms"
@@ -136,17 +131,12 @@ internal fun RegisterContent(
     modifier: Modifier = Modifier,
     onApple: (() -> Unit)? = null,
 ) {
-    key(state.step) {
-        AuthScaffold(
-            title = stringResource(Res.string.auth_register_title),
-            onClose = onClose,
-            modifier = modifier,
-        ) {
-            when (state.step) {
-                RegisterStep.Form -> RegisterForm(state, onAction, onGoToLogin, onGoogle, onApple)
-                RegisterStep.Success -> SuccessStep(state.email, onGoToLogin)
-            }
-        }
+    AuthScaffold(
+        title = stringResource(Res.string.auth_register_title),
+        onClose = onClose,
+        modifier = modifier,
+    ) {
+        RegisterForm(state, onAction, onGoToLogin, onGoogle, onApple)
     }
 }
 
@@ -158,7 +148,8 @@ private fun RegisterForm(
     onGoogle: (() -> Unit)?,
     onApple: (() -> Unit)?,
 ) {
-    val canSubmit = state.email.isNotBlank() && canSubmitRegistration(state.name, state.password, state.termsAccepted)
+    val frozen = state.busy || state.completed
+    val canSubmit = !state.completed && state.email.isNotBlank() && canSubmitRegistration(state.name, state.password, state.termsAccepted)
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val email = remember { BringIntoViewRequester() }
@@ -193,10 +184,10 @@ private fun RegisterForm(
         enabled = canSubmit,
         loading = state.busy,
     )
-    RegisterLoginLink(onGoToLogin, enabled = !state.busy)
+    RegisterLoginLink(onGoToLogin, enabled = !frozen)
     if (onGoogle != null || onApple != null) {
         AuthOrDivider()
-        SocialSignInButtons(onGoogle, onApple, !state.busy)
+        SocialSignInButtons(onGoogle, onApple, !frozen)
         SocialFailureText(state.socialFailure)
     }
 }
@@ -227,7 +218,7 @@ private fun RegisterEmailField(
             state.emailIssue != null -> emailError(state.emailIssue)
             else -> null
         },
-        enabled = !state.busy,
+        enabled = !state.busy && !state.completed,
         next = true,
         onNext = onNext,
     )
@@ -248,7 +239,7 @@ private fun RegisterNameField(
         placeholder = stringResource(Res.string.auth_name_placeholder),
         text = true,
         next = true,
-        enabled = !state.busy,
+        enabled = !state.busy && !state.completed,
         onNext = onNext,
         fieldModifier = fieldModifier,
         errorText = if (nameLength in 1 until MIN_REGISTRATION_NAME_LENGTH) {
@@ -274,7 +265,7 @@ private fun RegisterPasswordField(
             isPassword = true,
             newPassword = true,
             errorText = state.passwordIssue?.let { passwordError(it) },
-            enabled = !state.busy,
+            enabled = !state.busy && !state.completed,
             fieldModifier = fieldModifier,
             onDone = onDone,
         )
@@ -290,7 +281,8 @@ private fun RegisterPasswordField(
 
 @Composable
 private fun RegisterConsent(state: RegisterState, onAction: (RegisterAction) -> Unit, termsModifier: Modifier) {
-    CheckRow(state.termsAccepted, { onAction(RegisterAction.TermsChanged(it)) }, enabled = !state.busy,
+    val enabled = !state.busy && !state.completed
+    CheckRow(state.termsAccepted, { onAction(RegisterAction.TermsChanged(it)) }, enabled = enabled,
         modifier = termsModifier) {
         Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
             TermsText()
@@ -303,7 +295,7 @@ private fun RegisterConsent(state: RegisterState, onAction: (RegisterAction) -> 
             }
         }
     }
-    CheckRow(state.analyticsAccepted, { onAction(RegisterAction.AnalyticsChanged(it)) }, enabled = !state.busy) {
+    CheckRow(state.analyticsAccepted, { onAction(RegisterAction.AnalyticsChanged(it)) }, enabled = enabled) {
         Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
             Text(
                 text = stringResource(Res.string.auth_analytics_title),
@@ -317,7 +309,7 @@ private fun RegisterConsent(state: RegisterState, onAction: (RegisterAction) -> 
             )
         }
     }
-    CheckRow(state.newsletterConsent, { onAction(RegisterAction.NewsletterChanged(it)) }, enabled = !state.busy) {
+    CheckRow(state.newsletterConsent, { onAction(RegisterAction.NewsletterChanged(it)) }, enabled = enabled) {
         Text(
             text = stringResource(Res.string.auth_newsletter_title),
             style = MaterialTheme.typography.bodyMedium,
@@ -334,23 +326,6 @@ private fun RegisterLoginLink(onGoToLogin: () -> Unit, enabled: Boolean) {
         onClick = onGoToLogin,
         enabled = enabled,
     )
-}
-
-@Composable
-private fun SuccessStep(email: String, onGoToLogin: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-        Text(
-            text = stringResource(Res.string.auth_register_success_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = stringResource(Res.string.auth_register_success_subtitle, email),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    AuthPrimaryButton(text = stringResource(Res.string.auth_go_to_login), onClick = onGoToLogin)
 }
 
 /** The request error: the server's own message as the previous dialog showed it, or the generic text of the step. */
@@ -434,5 +409,3 @@ private fun RegisterPreview(state: RegisterState, dark: Boolean) = CoffeePeekThe
 @Preview @Composable private fun RegisterFormDarkPreview() = RegisterPreview(RegisterState(), true)
 @Preview @Composable private fun RegisterTakenEmailLightPreview() = RegisterPreview(RegisterState(email = "taken@example.com", emailTaken = true), false)
 @Preview @Composable private fun RegisterTakenEmailDarkPreview() = RegisterPreview(RegisterState(email = "taken@example.com", emailTaken = true), true)
-@Preview @Composable private fun RegisterSuccessLightPreview() = RegisterPreview(RegisterState(step = RegisterStep.Success, email = "new@example.com"), false)
-@Preview @Composable private fun RegisterSuccessDarkPreview() = RegisterPreview(RegisterState(step = RegisterStep.Success, email = "new@example.com"), true)
