@@ -29,5 +29,5 @@ internal class ShelfCatalogSearch(private val picker: CoffeePicker, private val 
 
     override suspend fun roasters(query: String): Result<List<String>> =
         catalog?.load()?.map { items -> items.filter { it.name.contains(query.trim(), ignoreCase = true) }
-            .map { it.name }.distinct().sorted() } ?: Result.success(emptyList())
+            .map { it.name }.distinct() } ?: Result.success(emptyList())
 }

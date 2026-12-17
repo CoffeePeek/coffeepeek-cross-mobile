@@ -65,7 +65,10 @@ class RoasterModuleTest {
             assertEquals(listOf("sandbox-roaster", "sandbox-light", "sandbox-decaf"), slugs)
             assertEquals(setOf(roasterCatalogCacheKey(SandboxBackend.BASE_URL)), fixture.settings.values.keys)
             assertEquals("Sandbox Roaster", repository.getRoaster("sandbox-roaster").getOrThrow().name)
-            assertEquals(slugs, koin.get<PublicRoasterCatalog>().load().getOrThrow().map { it.slug })
+            assertEquals(
+                listOf("sandbox-decaf", "sandbox-light", "sandbox-roaster"),
+                koin.get<PublicRoasterCatalog>().load().getOrThrow().map { it.slug },
+            )
             val photo = koin.get<PublicShopPreviews>().load("sandbox-cafe").getOrThrow().detailPhotoUrl
             assertNotNull(photo)
             assertEquals(photo, koin.get<RoasterShopPhotos>().firstPhoto("sandbox-cafe"))
