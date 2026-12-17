@@ -31,7 +31,7 @@
     <string name="discovery_quick_favorites">Избранное</string>
     <string name="discovery_quick_nearby">Рядом</string>
 
-    <string name="discovery_section_price">Цена</string>
+    <string name="discovery_section_wave">Кофейная волна</string>
     <string name="discovery_section_shops">Кофейни</string>
     <string name="discovery_show_all">Показать все</string>
     <string name="discovery_section_roasters">Обжарщики</string>
@@ -41,7 +41,7 @@
     <string name="discovery_section_tags">Особенности</string>
     <string name="discovery_kind_specialty">Specialty</string>
     <string name="discovery_kind_coffee_bar">Кофейня</string>
-    <string name="discovery_price_any">Любая</string>
+    <string name="discovery_wave_any">Любая</string>
     <string name="discovery_kind_cafe">Кафе</string>
 
     <string name="discovery_shop_kind_coffee_bar">Кофейня</string>
@@ -94,4 +94,5 @@
     <string name="discovery_refresh_error">Не удалось обновить. Показаны предыдущие результаты.</string>
     <string name="discovery_favorite_failed">Не удалось изменить избранное. Попробуйте ещё раз.</string>
     <string name="discovery_message_dismiss">Скрыть сообщение</string>
+    <string name="discovery_wave_value">%1$d-я волна</string>
 </resources>

@@ -47,6 +47,7 @@ struct DiscoveryShopCard: View {
     }
 
     @ViewBuilder private var pickerDetails: some View {
+        if let wave = shop.decoration?.waveLabel { Text(wave).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary) }
         if let address = shop.address, !address.isEmpty {
             Text(address).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
@@ -81,10 +82,9 @@ struct DiscoveryShopCard: View {
                 details
                 HStack(spacing: 6) {
                     Text(shop.kind)
-                    if let decoration = shop.decoration, decoration.priceLevel > 0 {
+                    if let wave = shop.decoration?.waveLabel {
                         Text("·")
-                        Text(Array(repeating: "Br", count: min(3, Int(decoration.priceLevel))).joined(separator: " "))
-                            .font(CoffeePeekNativeStyle.font(9, weight: "Bold"))
+                        Text(wave).fontWeight(.semibold)
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -157,8 +157,8 @@ struct DiscoveryShopCard: View {
         VStack(alignment: .leading, spacing: 6) {
             title
             locationDetails(onPhoto: true)
-            if let decoration = shop.decoration, decoration.priceLevel > 0 {
-                Text(Array(repeating: "Br", count: min(3, Int(decoration.priceLevel))).joined(separator: " "))
+            if let wave = shop.decoration?.waveLabel {
+                Text(wave)
                     .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(.white.opacity(0.9))
             }
         }
@@ -274,6 +274,7 @@ struct DiscoveryShopCard: View {
             Text(locationSummary).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(foreground)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
         }
+        if compact, let wave = shop.decoration?.waveLabel { Text(wave).font(.caption).foregroundStyle(foreground) }
         if let hours = shop.hours {
             Text(hours).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(foreground).lineLimit(1)
         }

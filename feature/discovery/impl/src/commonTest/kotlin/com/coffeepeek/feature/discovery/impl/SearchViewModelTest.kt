@@ -105,7 +105,7 @@ class SearchViewModelTest {
     @Test fun everyFilterReachesTheQueryAndNearbyDropsTheCityAndCarriesTheOrigin() = runTest(dispatcher) {
         val vm = model()
         val filters = DiscoveryFilters(
-            cityId = "brest", kind = ShopKind.Specialty, openOnly = true, newOnly = true, priceLevel = PriceLevel.Moderate, minRating = 4.5,
+            cityId = "brest", kind = ShopKind.Specialty, openOnly = true, newOnly = true, coffeeWave = CoffeeWave.Second, minRating = 4.5,
             roasterIds = setOf("r"), beanIds = setOf("b"), equipmentIds = setOf("e"), brewMethodIds = setOf("m"), tagIds = setOf("t"),
         )
         vm.send(SearchAction.ApplyFilters(filters), scope = this)
@@ -126,8 +126,8 @@ class SearchViewModelTest {
         assertEquals(6, repository.queries.size); assertEquals(5, vm.now.activeFilterCount)
         vm.send(SearchAction.ToggleCatalog(CatalogKind.Tag, "x"), scope = this)
         assertTrue(vm.now.filters.tagIds.isEmpty())
-        vm.send(SearchAction.SetKind(ShopKind.Cafe), SearchAction.SetPrice(PriceLevel.Cheap), SearchAction.SetMinRating(4.0), scope = this)
-        assertEquals(ShopKind.Cafe, repository.queries.last().filters.kind); assertEquals(PriceLevel.Cheap, repository.queries.last().filters.priceLevel); assertEquals(4.0, repository.queries.last().filters.minRating)
+        vm.send(SearchAction.SetKind(ShopKind.Cafe), SearchAction.SetWave(CoffeeWave.First), SearchAction.SetMinRating(4.0), scope = this)
+        assertEquals(ShopKind.Cafe, repository.queries.last().filters.kind); assertEquals(CoffeeWave.First, repository.queries.last().filters.coffeeWave); assertEquals(4.0, repository.queries.last().filters.minRating)
     }
 
     @Test fun aGuestCanSearchWithQuickChipsButNeedsSignInForAdvancedFilters() = runTest(dispatcher) {
@@ -602,11 +602,11 @@ class SearchViewModelTest {
     @Test fun theAnalyticsValuesFollowThePreviousKeys() {
         assertEquals(setOf("isOpen", "isNew", "visitedOnly", "favoritesOnly"), DiscoveryFilters().analyticsValues().keys)
         val all = DiscoveryFilters(
-            cityId = "minsk", kind = ShopKind.CoffeeBar, openOnly = true, nearbyOnly = true, priceLevel = PriceLevel.Expensive, minRating = 4.0,
+            cityId = "minsk", kind = ShopKind.CoffeeBar, openOnly = true, nearbyOnly = true, coffeeWave = CoffeeWave.Third, minRating = 4.0,
             roasterIds = setOf("r"), beanIds = setOf("b"), equipmentIds = setOf("e"), brewMethodIds = setOf("m"), tagIds = setOf("t"),
         ).analyticsValues()
-        assertEquals(setOf("type", "isOpen", "isNew", "visitedOnly", "favoritesOnly", "nearby", "priceRange", "minRating", "roasters", "beans", "equipments", "brewMethods", "tags"), all.keys)
-        assertEquals("coffee_bar", all["type"]); assertEquals(3, all["priceRange"])
+        assertEquals(setOf("type", "isOpen", "isNew", "visitedOnly", "favoritesOnly", "nearby", "coffeeWave", "minRating", "roasters", "beans", "equipments", "brewMethods", "tags"), all.keys)
+        assertEquals("coffee_bar", all["type"]); assertEquals(3, all["coffeeWave"])
         assertEquals("minsk", DiscoveryFilters(cityId = "minsk").analyticsValues()["city"])
         assertEquals(listOf("isNew", "type"), changedFilterKeys(DiscoveryFilters().analyticsValues(), DiscoveryFilters(newOnly = true, kind = ShopKind.Cafe).analyticsValues()))
     }

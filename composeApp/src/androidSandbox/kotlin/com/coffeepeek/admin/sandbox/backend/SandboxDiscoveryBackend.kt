@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 internal enum class SandboxDiscovery { Seeded, Paged, Truncated, Empty, SearchFailure, PageFailure, RefreshFailure, MapFailure, CatalogFailure, CatalogEmpty, LongText }
 
 private data class Spot(
-    val slug: String, val name: String, val city: String, val type: String, val price: String, val rating: Double,
+    val slug: String, val name: String, val city: String, val type: String, val coffeeWave: Int, val rating: Double,
     val open: Boolean, val new: Boolean, val visited: Boolean, val lat: Double, val lon: Double,
     val tags: Set<String>, val roasters: Set<String>, val brewMethods: Set<String>, val equipment: Set<String>, val beans: Set<String>,
 )
@@ -27,7 +27,7 @@ private data class Spot(
 private data class Zone(val slug: String, val name: String, val color: String, val lat: Double, val lon: Double, val radius: Double)
 
 private class Query(
-    val text: String?, val city: String?, val type: String?, val price: String?, val minRating: Double?,
+    val text: String?, val city: String?, val type: String?, val coffeeWave: Int?, val minRating: Double?,
     val tags: Set<String>, val roasters: Set<String>, val brewMethods: Set<String>, val equipment: Set<String>, val beans: Set<String>,
     val open: Boolean? = null, val new: Boolean? = null, val visitedOnly: Boolean = false, val favoritesOnly: Boolean = false,
 )
@@ -53,7 +53,6 @@ internal class SandboxDiscoveryBackend(
             "sandbox-roaster" to "Sandbox Roaster", "sandbox-light" to "Sandbox Light Lab", "sandbox-decaf" to "Sandbox Decaf",
         )
         private val types = listOf("Specialty", "CoffeeBar", "Cafe")
-        private val prices = listOf("Cheap", "Moderate", "Expensive")
         private val roasterSlugs = listOf("sandbox-roaster", "sandbox-light", "sandbox-decaf")
     }
 
@@ -68,9 +67,9 @@ internal class SandboxDiscoveryBackend(
     private var pageFailureSent = false
 
     private val core = listOf(
-        Spot("sandbox-cafe", "Sandbox Cafe", "minsk", "CoffeeBar", "Moderate", 4.5, open = true, new = false, visited = true, 53.9, 27.56,
+        Spot("sandbox-cafe", "Sandbox Cafe", "minsk", "CoffeeBar", 2, 4.5, open = true, new = false, visited = true, 53.9, 27.56,
             setOf("wifi"), setOf("sandbox-roaster"), setOf("hario-v60"), setOf("espresso-machine"), setOf("arabica")),
-        Spot("sandbox-lab", "Sandbox Lab", "minsk", "Specialty", "Moderate", 4.5, open = false, new = true, visited = false, 53.9, 27.56,
+        Spot("sandbox-lab", "Sandbox Lab", "minsk", "Specialty", 3, 4.5, open = false, new = true, visited = false, 53.9, 27.56,
             setOf("wifi", "pets"), setOf("sandbox-roaster"), setOf("aeropress"), setOf("grinder"), setOf("robusta")),
     )
 
@@ -78,7 +77,7 @@ internal class SandboxDiscoveryBackend(
         val (centerLat, centerLon) = if (i % 5 == 4) BREST else MINSK
         Spot(
             slug = "discovery-${i + 1}", name = "Discovery Shop ${i + 1}", city = if (i % 5 == 4) "brest" else "minsk",
-            type = types[i % 3], price = prices[(i / 3) % 3], rating = 3.0 + (i % 21) / 10.0,
+            type = types[i % 3], coffeeWave = i % 4 + 1, rating = 3.0 + (i % 21) / 10.0,
             open = i % 2 == 0, new = i % 7 == 0, visited = i % 5 == 0,
             lat = centerLat + ((i % 9) - 4) * 0.004, lon = centerLon + ((i / 9) - 2) * 0.006,
             tags = buildSet { add(if (i % 2 == 0) "wifi" else "pets"); if (i % 6 == 0) add("pets") },
@@ -93,6 +92,8 @@ internal class SandboxDiscoveryBackend(
     )
 
     fun reset() { mode = SandboxDiscovery.Seeded }
+
+    fun waveFor(slug: String): Int? = spots().firstOrNull { it.slug == slug }?.coffeeWave
 
     private fun spots(): List<Spot> = when {
         !populated() || mode == SandboxDiscovery.Empty -> emptyList()
@@ -198,7 +199,7 @@ internal class SandboxDiscoveryBackend(
         fun ids(key: String) = (filters[key] as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }.toSet()
         return Query(
             text = input["q"]?.jsonPrimitive?.contentOrNull, city = filters["city"]?.jsonPrimitive?.contentOrNull, type = filters["type"]?.jsonPrimitive?.contentOrNull,
-            price = filters["priceRange"]?.jsonPrimitive?.contentOrNull, minRating = filters["minRating"]?.jsonPrimitive?.doubleOrNull,
+            coffeeWave = filters["coffeeWave"]?.jsonPrimitive?.intOrNull, minRating = filters["minRating"]?.jsonPrimitive?.doubleOrNull,
             tags = ids("tags"), roasters = ids("roasters"), brewMethods = ids("brewMethods"), equipment = ids("equipments"), beans = ids("beans"),
             open = filters["isOpen"]?.jsonPrimitive?.booleanOrNull, new = filters["isNew"]?.jsonPrimitive?.booleanOrNull,
             visitedOnly = filters["visitedOnly"]?.jsonPrimitive?.booleanOrNull == true, favoritesOnly = filters["favoritesOnly"]?.jsonPrimitive?.booleanOrNull == true,
@@ -222,7 +223,7 @@ internal class SandboxDiscoveryBackend(
         val minLon = params["minLon"]?.toDoubleOrNull(); val maxLon = params["maxLon"]?.toDoubleOrNull()
         if (minLat == null || maxLat == null || minLon == null || maxLon == null) return HttpStatusCode.BadRequest to failure("Укажите границы карты")
         val query = Query(
-            text = null, city = params["city"], type = params["type"], price = params["priceRange"], minRating = params["minRating"]?.toDoubleOrNull(),
+            text = null, city = params["city"], type = params["type"], coffeeWave = params["coffeeWave"]?.toIntOrNull(), minRating = params["minRating"]?.toDoubleOrNull(),
             tags = params.getAll("tags").orEmpty().toSet(), roasters = params.getAll("roasters").orEmpty().toSet(),
             brewMethods = params.getAll("brewMethods").orEmpty().toSet(), equipment = params.getAll("equipments").orEmpty().toSet(),
             beans = params.getAll("beans").orEmpty().toSet(),
@@ -256,6 +257,7 @@ internal class SandboxDiscoveryBackend(
         put("longitude", spot.lon)
         put("title", spot.name)
         put("type", spot.type)
+        put("coffeeWave", spot.coffeeWave)
     }
 
     private fun mapCluster(group: List<Spot>) = buildJsonObject {
@@ -275,7 +277,7 @@ internal class SandboxDiscoveryBackend(
         (query.text.isNullOrBlank() || spot.name.contains(query.text.trim(), ignoreCase = true)) &&
             (query.city == null || spot.city == query.city) &&
             (query.type == null || spot.type.equals(query.type.replace("-", ""), ignoreCase = true)) &&
-            (query.price == null || spot.price.equals(query.price, ignoreCase = true)) &&
+            (query.coffeeWave == null || spot.coffeeWave == query.coffeeWave) &&
             (query.minRating == null || spot.rating >= query.minRating) &&
             (query.tags.isEmpty() || spot.tags.any(query.tags::contains)) &&
             (query.roasters.isEmpty() || spot.roasters.any(query.roasters::contains)) &&
@@ -299,6 +301,7 @@ internal class SandboxDiscoveryBackend(
     private fun searchItem(spot: Spot, distance: Double?) = buildJsonObject {
         put("address", address(spot.slug, "/coffee-shops/${spot.slug}")); put("name", spot.name)
         put("addressLine", if (mode == SandboxDiscovery.LongText) "Проспект Независимости, 123, вход со стороны внутреннего двора" else "Тестовая улица"); put("coverPhoto", photo()); put("rating", spot.rating); put("checkInCount", 3)
+        put("coffeeWave", spot.coffeeWave)
         put("isOpen", spot.open); put("isVisited", spot.visited); put("isFavorite", isFavorite(spot))
         distance?.let { put("distanceMeters", it) }
         put("tags", JsonArray(spot.tags.map { catalog(it, names.getValue(it)) }))

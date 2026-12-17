@@ -103,7 +103,7 @@ class NativeDiscoverySession internal constructor(internal val search: SearchVie
         } else if (filterDraft.value == null && !filterClosing) filterDraft.value = DiscoveryFilterDraft(state.filters)
     }
     fun resetFilterDraft() { if (allowed() && !filterClosing) filterDraft.value?.reset() }
-    fun filterPrice(index: Int) { if (allowed() && !filterClosing) filterDraft.value?.price(index) }
+    fun filterWave(index: Int) { if (allowed() && !filterClosing) filterDraft.value?.wave(index) }
     fun filterToggle(group: String, id: String) { if (allowed() && !filterClosing) filterDraft.value?.toggle(group, id) }
     fun applyFilters() {
         val draft = filterDraft.value ?: return

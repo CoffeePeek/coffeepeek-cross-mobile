@@ -19,9 +19,13 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekCard
 import com.coffeepeek.core.designsystem.component.CoffeePeekImagePlaceholder
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
 import com.coffeepeek.feature.discovery.domain.rules.distanceMeters
+import com.coffeepeek.feature.discovery.impl.resources.Res
+import com.coffeepeek.feature.discovery.impl.resources.discovery_wave_value
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** A choice of place, with only the details needed to identify its branch. */
@@ -41,6 +45,7 @@ internal fun CheckInShopPickerRow(shop: ShopSummary, location: Coordinates?, mod
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(shop.title, style = MaterialTheme.typography.titleSmall,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                shop.coffeeWave?.let { Text(stringResource(Res.string.discovery_wave_value, it.level), style = MaterialTheme.typography.labelSmall) }
                 shop.address?.takeIf(String::isNotBlank)?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -57,10 +62,10 @@ internal fun CheckInShopPickerRow(shop: ShopSummary, location: Coordinates?, mod
 
 @Preview @Composable private fun CheckInShopPickerRowLightPreview() = CoffeePeekTheme(darkTheme = false) {
     CheckInShopPickerRow(ShopSummary("shop", "The Coffee Room", address = "ул. Петра Мстиславца, 20",
-        distanceMeters = 850.0), null, onClick = {})
+        coffeeWave = CoffeeWave.Third, distanceMeters = 850.0), null, onClick = {})
 }
 
 @Preview @Composable private fun CheckInShopPickerRowDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     CheckInShopPickerRow(ShopSummary("shop", "The Coffee Room", address = "ул. Петра Мстиславца, 20",
-        distanceMeters = 850.0), null, onClick = {})
+        coffeeWave = CoffeeWave.Third, distanceMeters = 850.0), null, onClick = {})
 }

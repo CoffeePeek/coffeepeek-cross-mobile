@@ -58,6 +58,7 @@ internal data class CityDto(@SerialName("address") val address: AddressDto, @Ser
 
 @Serializable
 internal data class ShopSearchRowDto(
+    @SerialName("coffeeWave") @JsonNames("CoffeeWave") val coffeeWave: Int? = null,
     @SerialName("address") val address: AddressDto,
     @SerialName("name") val name: String = "",
     @SerialName("addressLine") val addressLine: String? = null,
@@ -104,7 +105,7 @@ internal data class ShopSearchFiltersDto(
     @SerialName("visitedOnly") val visitedOnly: Boolean = false,
     @SerialName("favoritesOnly") val favoritesOnly: Boolean = false,
     @SerialName("minRating") val minRating: Double? = null,
-    @SerialName("priceRange") val priceRange: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("coffeeWave") val coffeeWave: Int? = null,
     @SerialName("type") val type: String? = null,
 )
 
@@ -114,6 +115,7 @@ internal data class OriginDto(@SerialName("latitude") val latitude: Double, @Ser
 /** The map answers with PascalCase names on some deployments. */
 @Serializable
 internal data class MapShopDto(
+    @SerialName("coffeeWave") @JsonNames("CoffeeWave") val coffeeWave: Int? = null,
     @SerialName("address") val address: AddressDto,
     @SerialName("latitude") @JsonNames("Latitude") val latitude: Double,
     @SerialName("longitude") @JsonNames("Longitude") val longitude: Double,

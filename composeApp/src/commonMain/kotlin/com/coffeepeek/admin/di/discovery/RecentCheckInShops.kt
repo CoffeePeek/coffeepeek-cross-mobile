@@ -2,6 +2,7 @@ package com.coffeepeek.admin.di.discovery
 
 import com.coffeepeek.feature.checkinhistory.domain.repository.CheckInHistoryRepository
 import com.coffeepeek.feature.discovery.api.DiscoveryRecentShops
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
 import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
@@ -34,6 +35,7 @@ internal class RecentCheckInShops(
         detail.exceptionOrNull()?.let { if (it is CancellationException) throw it }
         val overview = detail.getOrNull()?.overview
         return ShopSummary(id = slug, title = overview?.title ?: historyTitle.ifBlank { slug },
+            coffeeWave = CoffeeWave.ofLevel(overview?.coffeeWave),
             address = overview?.address, photoUrl = overview?.photos?.firstOrNull()?.previewUrl,
             coordinates = overview?.latitude?.let { lat -> overview.longitude?.let { lon ->
                 Coordinates(lat, lon).takeIf(Coordinates::isValid)

@@ -20,20 +20,11 @@ enum class ShopKind {
     val apiName: String get() = when (this) { Specialty -> "Specialty"; CoffeeBar -> "CoffeeBar"; Cafe -> "Cafe" }
 }
 
-/** Previous read model has four levels; current search groups Expensive and Luxury into its highest band. */
-enum class PriceLevel(val level: Int) {
-    Cheap(1), Moderate(2), Expensive(3), Luxury(4);
+enum class CoffeeWave(val level: Int) {
+    First(1), Second(2), Third(3), Fourth(4);
 
     companion object {
-        fun fromApi(raw: String?): PriceLevel? = when (raw?.trim()?.lowercase()) {
-            "1", "cheap", "$" -> Cheap
-            "2", "moderate", "$$" -> Moderate
-            "3", "expensive", "$$$" -> Expensive
-            "4", "luxury", "$$$$" -> Luxury
-            else -> null
-        }
-
-        fun ofLevel(level: Int?): PriceLevel? = entries.firstOrNull { it.level == level }
+        fun ofLevel(level: Int?): CoffeeWave? = entries.firstOrNull { it.level == level }
     }
 }
 
@@ -44,7 +35,7 @@ data class ShopSummary(
     val rating: Double? = null,
     val checkInCount: Int = 0,
     val address: String? = null,
-    val priceLevel: PriceLevel? = null,
+    val coffeeWave: CoffeeWave? = null,
     val photoUrl: String? = null,
     val isOpen: Boolean = false,
     val isNew: Boolean = false,

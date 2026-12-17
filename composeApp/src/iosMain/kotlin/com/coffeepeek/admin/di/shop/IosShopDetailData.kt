@@ -5,7 +5,7 @@ data class IosShopDetailData(
     val generation: Int, val loading: Boolean, val hasError: Boolean, val loggedIn: Boolean,
     val favorite: Boolean, val favoriteEnabled: Boolean, val favoriteBusy: Boolean,
     val favoriteSelection: Boolean, val favoriteLabel: String,
-    val scheduleExpanded: Boolean, val featuresExpanded: Boolean, val priceInfoVisible: Boolean,
+    val scheduleExpanded: Boolean, val featuresExpanded: Boolean, val waveInfoVisible: Boolean,
     val message: String?, val details: IosShopDetails?,
     val labels: Map<String, String>, val checkInDates: Map<String, String>,
 )
@@ -17,7 +17,7 @@ data class IosShopDetails(
     val shelf: List<IosShopDetailCoffee>,
     val beans: List<String>, val equipment: List<String>, val scheduleStatus: String,
     val schedule: List<IosShopDetailSchedule>, val menu: IosShopDetailMenu?, val contacts: List<IosShopDetailContact>,
-    val features: List<IosShopDetailFeature>, val featureToggle: String, val priceValue: String?, val priceTiers: List<IosShopDetailPriceTier>,
+    val features: List<IosShopDetailFeature>, val featureToggle: String, val waveValue: String?, val waveTiers: List<IosShopDetailWaveTier>,
 )
 
 data class IosShopDetailFeature(val name: String, val icon: platform.UIKit.UIImage?)
@@ -29,4 +29,4 @@ data class IosShopDetailSchedule(val day: String, val hours: String, val today: 
 data class IosShopDetailMenu(val groups: List<List<IosShopDetailMenuItem>>, val photos: List<IosShopDetailPhoto>, val freshness: List<String>)
 data class IosShopDetailMenuItem(val id: String, val title: String, val amount: String?, val currency: String, val priceLabel: String?)
 data class IosShopDetailContact(val kind: String, val title: String, val target: String, val copyable: Boolean, val label: String)
-data class IosShopDetailPriceTier(val count: Int, val label: String, val selected: Boolean)
+data class IosShopDetailWaveTier(val numeral: String, val label: String, val selected: Boolean)

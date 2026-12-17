@@ -53,6 +53,22 @@ class SandboxDiscoveryMapTest {
         } finally { backend.close() }
     }
 
+    @Test fun eachWaveSelectsOnlyMatchingShopsOnBothSurfaces() = runTest {
+        val backend = SandboxBackend(byteArrayOf(1))
+        try {
+            backend.discovery = SandboxDiscovery.Paged
+            val repository = repository(backend)
+            for (wave in CoffeeWave.entries) {
+                val criteria = DiscoveryCriteria(filters = DiscoveryFilters(coffeeWave = wave))
+                val list = repository.search(criteria.searchQuery(pageSize = 100)).getOrThrow().items
+                val markers = repository.mapContent(bounds, 22f, criteria).getOrThrow().markers
+                assertEquals(setOf(wave), list.map { it.coffeeWave }.toSet())
+                assertEquals(setOf(wave), markers.map { it.coffeeWave }.toSet())
+                assertEquals(list.map { it.id }.toSet(), markers.map { it.id }.toSet())
+            }
+        } finally { backend.close() }
+    }
+
     private fun selections(): List<DiscoveryCriteria> = listOf(
         DiscoveryFilters(), DiscoveryFilters(openOnly = true), DiscoveryFilters(newOnly = true),
         DiscoveryFilters(visitedOnly = true), DiscoveryFilters(favoritesOnly = true),
@@ -60,7 +76,7 @@ class SandboxDiscoveryMapTest {
         DiscoveryFilters(tagIds = setOf("wifi", "pets")), DiscoveryFilters(roasterIds = setOf("sandbox-light")),
         DiscoveryFilters(beanIds = setOf("arabica")), DiscoveryFilters(equipmentIds = setOf("grinder")),
         DiscoveryFilters(brewMethodIds = setOf("aeropress")), DiscoveryFilters(minRating = 4.2),
-        DiscoveryFilters(priceLevel = PriceLevel.Cheap), DiscoveryFilters(nearbyOnly = true, cityId = "minsk"),
+        DiscoveryFilters(coffeeWave = CoffeeWave.First), DiscoveryFilters(nearbyOnly = true, cityId = "minsk"),
     ).map { DiscoveryCriteria(filters = it, origin = Coordinates(52.0976, 23.7341)) } +
         DiscoveryCriteria("Lab", DiscoveryFilters(tagIds = setOf("wifi")))
 

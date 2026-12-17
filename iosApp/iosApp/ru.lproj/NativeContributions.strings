@@ -209,8 +209,9 @@
 "contributions_editor_status_pending" = "Спасибо за помощь! После проверки изменения появятся в карточке кофейни.";
 "contributions_editor_status_approved" = "Изменения приняты и появятся в карточке кофейни.";
 "contributions_editor_status_rejected" = "Заявка сохранена. Подробности проверки доступны в заявке.";
-"contributions_price_title" = "Цена";
-"contributions_price_cappuccino" = "Цена (капучино за %1$@)";
+"contributions_wave_title" = "Кофейная волна";
+"contributions_wave_unset" = "Не указана";
+"contributions_wave_value" = "%1$@-я волна";
 "contributions_photo_count" = "Добавлено: %1$d/%2$d";
 "contributions_map_title" = "Точка на карте";
 "contributions_map_hint" = "Переместите карту к кофейне";

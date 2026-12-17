@@ -21,7 +21,7 @@ class PublicShopPreviewsTest {
     private val headers = headersOf(HttpHeaders.ContentType, "application/json")
 
     @Test fun publicPreviewKeepsDistinctCardAndDetailVariantsAndDoesNotLoadMenuCatalog() = read(
-        """"rating":4.7,"checkInCount":"12","isOpen":true,
+        """"rating":4.7,"coffeeWave":3,"checkInCount":"12","isOpen":true,
             "location":{"latitude":53.9,"longitude":27.5},
             "photos":[{"fullUrl":"full","urls":{"card":"card","detail":"detail"}}],
             "menu":{"items":[{"slug":"coffee"}]},"userCheckIns":[]""",
@@ -30,6 +30,7 @@ class PublicShopPreviewsTest {
         assertEquals("card", row.coverPhotoUrl)
         assertEquals("detail", row.detailPhotoUrl)
         assertEquals(4.7, row.rating)
+        assertEquals(3, row.coffeeWave)
         assertEquals(12, row.reviewCount)
         assertEquals(true, row.isOpen)
         assertEquals(PublicShopCoordinates(53.9, 27.5), row.coordinates)

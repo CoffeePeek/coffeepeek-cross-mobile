@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.coffeepeek.feature.discovery.impl.resources.discovery_wave_value
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekLikeButton
@@ -30,6 +31,7 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekShopCard
 import com.coffeepeek.core.designsystem.component.CoffeePeekShopInfoChip
 import com.coffeepeek.feature.discovery.api.DiscoveryExposure
 import com.coffeepeek.feature.discovery.api.DiscoveryHost
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import com.coffeepeek.feature.discovery.domain.model.ShopKind
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
@@ -67,7 +69,7 @@ internal fun ShopRow(
         statusLabel = if (statusKnown) stringResource(if (shop.isOpen) Res.string.discovery_shop_open else Res.string.discovery_shop_closed) else null,
         isOpen = shop.isOpen,
         locationSummary = listOfNotNull(shop.address?.takeIf { it.isNotBlank() }, distance).joinToString(" • ").ifEmpty { null },
-        priceLevel = shop.priceLevel?.level,
+        waveLabel = shop.coffeeWave?.let { stringResource(Res.string.discovery_wave_value, it.level) },
         supportingText = supportingText,
         detailsOnPhoto = detailsOnPhoto,
         tag = shop.tags.takeIf { showCatalogDetails }.orEmpty().firstOrNull { it !in shop.brewMethods },
@@ -142,7 +144,7 @@ internal fun oneDecimal(value: Double): String {
 }
 
 @Composable private fun ShopRowPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    ShopRow(ShopSummary("shop", "Кофейня", rating = 4.7, checkInCount = 12, brewMethods = listOf("V60", "Эспрессо")),
+    ShopRow(ShopSummary("shop", "Кофейня", rating = 4.7, coffeeWave = CoffeeWave.Third, checkInCount = 12, brewMethods = listOf("V60", "Эспрессо")),
         DiscoveryHost(), false, null, {}, {})
 }
 @Preview @Composable private fun ShopRowLightPreview() = ShopRowPreview(false)

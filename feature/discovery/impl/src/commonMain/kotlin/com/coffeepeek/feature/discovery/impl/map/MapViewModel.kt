@@ -453,7 +453,7 @@ internal class MapViewModel(
             return
         }
         updateState { copy(cardDetails = cardDetails + (shop.id to details)) }
-        showSuggestion(MapMarker(shop.id, shop.title, coordinates, shop.kind))
+        showSuggestion(MapMarker(shop.id, shop.title, coordinates, shop.kind, coffeeWave = shop.coffeeWave))
     }
 
     private fun showSuggestion(marker: MapMarker) {
@@ -557,4 +557,4 @@ internal class MapViewModel(
 private const val PLACEMENT = "map"
 private const val CAROUSEL_ZOOM = 22f
 
-private fun ShopSummary.toMarker(): MapMarker? = coordinates?.let { MapMarker(id, title, it, kind) }
+private fun ShopSummary.toMarker(): MapMarker? = coordinates?.let { MapMarker(id, title, it, kind, coffeeWave = coffeeWave) }

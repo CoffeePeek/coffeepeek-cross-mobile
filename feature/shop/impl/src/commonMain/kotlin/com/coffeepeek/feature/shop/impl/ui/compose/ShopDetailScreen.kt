@@ -71,7 +71,7 @@ import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopBusinessIdentit
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopDetailLoading
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopDetailRefreshStatus
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopDetailBottomBar
-import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopPriceInfoSheet
+import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopWaveInfoSheet
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopReportIssueSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopMenuSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopOverviewHero
@@ -81,7 +81,7 @@ import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopScheduleSection
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailAction
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailEvent
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailState
-import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopPriceLevel
+import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopWave
 import com.coffeepeek.feature.shop.impl.ui.ShopDetailViewModel
 import com.coffeepeek.feature.shop.impl.ui.data.formatShopMenuDate
 import com.coffeepeek.feature.shop.impl.resources.Res
@@ -187,9 +187,9 @@ internal fun ShopDetailScreenContent(
     formatMenuDate: (String) -> String = ::formatShopMenuDate,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    val priceLevel = ShopPriceLevel.from(state.details?.overview?.priceRange)
-    if (state.priceInfoVisible && priceLevel != null) {
-        ShopPriceInfoSheet(priceLevel, onDismiss = { onAction(ShopDetailAction.DismissPriceInfo) })
+    val waveLevel = ShopWave.from(state.details?.overview?.coffeeWave)
+    if (state.waveInfoVisible && waveLevel != null) {
+        ShopWaveInfoSheet(waveLevel, onDismiss = { onAction(ShopDetailAction.DismissWaveInfo) })
     }
     val hazeState = rememberHazeState()
     val listState = rememberLazyListState()
@@ -388,7 +388,7 @@ private fun ShopDetailHeader(
                 onOpenMap = { onAction(ShopDetailAction.OpenMap) })
             ShopOverviewStats(overview,
                 onOpenCheckIns = { onAction(ShopDetailAction.OpenCheckIns) },
-                onOpenPriceInfo = { onAction(ShopDetailAction.OpenPriceInfo) },
+                onOpenWaveInfo = { onAction(ShopDetailAction.OpenWaveInfo) },
                 distanceLabel = distanceLabel,
                 modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing3))
         }
@@ -425,7 +425,7 @@ private fun ShopDetailHeader(
 
 private fun previewState(): ShopDetailState {
     val overview = ShopOverview("shop-1", "Кофейня", "Уютная кофейня с собственной обжаркой.",
-        "Минск, улица Ленина, 1", 53.9, 27.5, 4.6, 12, true, emptyList(), priceRange = "$$")
+        "Минск, улица Ленина, 1", 53.9, 27.5, 4.6, 12, true, emptyList(), coffeeWave = 3)
     return ShopDetailState(
         details = ShopDetails(
             overview = overview,

@@ -47,7 +47,7 @@ class DiscoveryRepositoryTest {
     @Test fun ordinarySearchPostsTextCityFiltersAndPaginationWithoutGeolocation() = runBlocking {
         reply = { ok("""{"items":[],"currentPage":2,"totalItems":45,"totalPages":3}""") }
         val filters = DiscoveryFilters(
-            cityId = "minsk", kind = ShopKind.Specialty, priceLevel = PriceLevel.Moderate, minRating = 4.5,
+            cityId = "minsk", kind = ShopKind.Specialty, coffeeWave = CoffeeWave.Second, minRating = 4.5,
             openOnly = true, newOnly = true, visitedOnly = true, favoritesOnly = true,
             roasterIds = setOf("r1"), beanIds = setOf("b1"), equipmentIds = setOf("e1"), brewMethodIds = setOf("m1"), tagIds = setOf("t1", "t2"),
         )
@@ -71,7 +71,7 @@ class DiscoveryRepositoryTest {
         assertFalse("radiusKm" in filters)
         assertEquals("minsk", filters["city"]!!.jsonPrimitive.content)
         assertEquals("specialty", filters["type"]!!.jsonPrimitive.content)
-        assertEquals("moderate", filters["priceRange"]!!.jsonPrimitive.content)
+        assertEquals(JsonPrimitive(2), filters["coffeeWave"]!!)
         assertEquals(4.5, filters["minRating"]!!.jsonPrimitive.double)
         for ((key, ids) in mapOf("roasters" to listOf("r1"), "beans" to listOf("b1"), "equipments" to listOf("e1"), "brewMethods" to listOf("m1"), "tags" to listOf("t1", "t2"))) {
             assertEquals(ids, filters[key]!!.jsonArray.map { it.jsonPrimitive.content })
@@ -89,10 +89,11 @@ class DiscoveryRepositoryTest {
         assertFalse("sort" in sent)
         assertFalse("origin" in sent["filters"]!!.jsonObject)
         assertFalse("radiusKm" in sent["filters"]!!.jsonObject)
+        assertFalse("coffeeWave" in sent["filters"]!!.jsonObject)
     }
 
     private val ordinaryCards = """{"items":[
-            {"address":{"slug":"cafe"},"name":"Cafe","rating":4.5,"checkInCount":"12","isOpen":true,"isVisited":true,
+            {"address":{"slug":"cafe"},"name":"Cafe","coffeeWave":4,"rating":4.5,"checkInCount":"12","isOpen":true,"isVisited":true,
              "addressLine":"Street 1","coverPhoto":{"fullUrl":"https://img/full","urls":{"card":"https://img/card"}},
              "tags":[{"name":"Wi-Fi"},{"name":"Pets"},{"name":"Quiet"},{"name":"Garden"}]},
             {"address":{"slug":"bare"},"name":"Bare","rating":0,"isFavorite":true}],"totalItems":2,"totalPages":1}"""
@@ -109,7 +110,8 @@ class DiscoveryRepositoryTest {
         assertTrue(full.isOpen && full.isVisited && full.isFavorite)
         assertEquals(listOf("Wi-Fi", "Pets", "Quiet"), full.tags)
         assertNull(full.coordinates)
-        assertNull(full.priceLevel)
+        assertEquals(CoffeeWave.Fourth, full.coffeeWave)
+        assertNull(bare.coffeeWave)
         assertNull(bare.rating)
         assertTrue(bare.isFavorite)
     }
@@ -124,7 +126,7 @@ class DiscoveryRepositoryTest {
 
     @Test fun theNearbySearchPostsTheOriginAndTheSwitchesAndLeavesTheTextOutWhenThereIsNone() = runBlocking {
         reply = { ok("""{"items":[],"totalItems":0,"totalPages":0,"currentPage":1}""") }
-        val filters = DiscoveryFilters(kind = ShopKind.Cafe, openOnly = true, visitedOnly = true, priceLevel = PriceLevel.Luxury, minRating = 3.0, tagIds = setOf("wifi"), roasterIds = setOf("r"))
+        val filters = DiscoveryFilters(kind = ShopKind.Cafe, openOnly = true, visitedOnly = true, coffeeWave = CoffeeWave.Fourth, minRating = 3.0, tagIds = setOf("wifi"), roasterIds = setOf("r"))
         repository().search(ShopQuery(filters = filters, origin = origin, page = 3, pageSize = 10)).getOrThrow()
         val request = requests.single()
         assertEquals("/api/v1/coffee-shops/search", request.url.encodedPath); assertEquals(HttpMethod.Post, request.method)
@@ -134,7 +136,8 @@ class DiscoveryRepositoryTest {
         val sentFilters = sent["filters"]!!.jsonObject
         assertEquals(53.9, sentFilters["origin"]!!.jsonObject["latitude"]!!.jsonPrimitive.double); assertEquals(3, sentFilters["radiusKm"]!!.jsonPrimitive.int)
         assertTrue(sentFilters["isOpen"]!!.jsonPrimitive.boolean); assertTrue(sentFilters["visitedOnly"]!!.jsonPrimitive.boolean); assertFalse(sentFilters["favoritesOnly"]!!.jsonPrimitive.boolean)
-        assertEquals("cafe", sentFilters["type"]!!.jsonPrimitive.content); assertEquals("expensive", sentFilters["priceRange"]!!.jsonPrimitive.content)
+        assertEquals("cafe", sentFilters["type"]!!.jsonPrimitive.content)
+        assertEquals(JsonPrimitive(4), sentFilters["coffeeWave"]!!)
         assertEquals(listOf("wifi"), sentFilters["tags"]!!.jsonArray.map { it.jsonPrimitive.content }); assertEquals(3.0, sentFilters["minRating"]!!.jsonPrimitive.double)
     }
 
@@ -192,9 +195,9 @@ class DiscoveryRepositoryTest {
     private val bounds = MapBounds(53.8, 27.5, 54.0, 27.7)
 
     @Test fun theMapUsesBoundsWithoutTheListCityAndRetainsServerClustersAndFilters() = runBlocking {
-        reply = { mapAnswer("""{"address":{"slug":"s1"},"latitude":53.9,"longitude":27.56,"title":"Cafe","type":"Specialty","primaryZone":{"slug":"z"}}""",
+        reply = { mapAnswer("""{"address":{"slug":"s1"},"latitude":53.9,"longitude":27.56,"title":"Cafe","coffeeWave":1,"type":"Specialty","primaryZone":{"slug":"z"}}""",
             """{"address":{"slug":"zone"},"name":"Centre","latitude":53.9,"longitude":27.56,"radiusMeters":800,"shopCount":7}""", truncated = true) }
-        val filters = DiscoveryFilters(cityId = "minsk", priceLevel = PriceLevel.Cheap, minRating = 4.0, roasterIds = setOf("r"), tagIds = setOf("t"))
+        val filters = DiscoveryFilters(cityId = "minsk", coffeeWave = CoffeeWave.First, minRating = 4.0, roasterIds = setOf("r"), tagIds = setOf("t"))
         val content = repository().mapContent(bounds, 14.7f, DiscoveryCriteria(filters = filters)).getOrThrow()
         val request = requests.single()
         val sent = body(request)
@@ -203,7 +206,7 @@ class DiscoveryRepositoryTest {
         assertEquals("/api/v1/coffee-shops/map", request.url.encodedPath)
         assertEquals(53.8, sent["bounds"]!!.jsonObject["minLat"]!!.jsonPrimitive.double)
         assertEquals(JsonNull, sent["filters"]!!.jsonObject["city"])
-        assertEquals("cheap", sent["filters"]!!.jsonObject["priceRange"]!!.jsonPrimitive.content)
+        assertEquals(JsonPrimitive(1), sent["filters"]!!.jsonObject["coffeeWave"]!!)
         assertEquals(listOf("r"), sent["filters"]!!.jsonObject["roasters"]!!.jsonArray.map { it.jsonPrimitive.content })
         assertMapContent(content)
     }
@@ -212,6 +215,7 @@ class DiscoveryRepositoryTest {
         assertEquals(listOf("s1"), content.markers.map { it.id })
         assertEquals(ShopKind.Specialty, content.markers.single().kind)
         assertEquals("z", content.markers.single().zoneId)
+        assertEquals(CoffeeWave.First, content.markers.single().coffeeWave)
         assertEquals(listOf("zone"), content.zones.map { it.id })
         assertEquals(MapCluster("c", Coordinates(1.0, 1.0), 3, MapBounds(0.0, 0.0, 2.0, 2.0)), content.clusters.single())
         assertTrue(content.isTruncated)
@@ -241,7 +245,7 @@ class DiscoveryRepositoryTest {
     @Test fun mapCarriesEveryAdvancedSelectionIncludingMultipleAmenityTags() = runBlocking {
         reply = { ok("""{"shops":[],"clusters":[],"zones":[]}""") }
         val filters = DiscoveryFilters(
-            cityId = "minsk", kind = ShopKind.Specialty, priceLevel = PriceLevel.Moderate, minRating = 4.5,
+            cityId = "minsk", kind = ShopKind.Specialty, coffeeWave = CoffeeWave.Second, minRating = 4.5,
             roasterIds = setOf("r1", "r2"), beanIds = setOf("arabica"), equipmentIds = setOf("grinder"),
             brewMethodIds = setOf("v60", "espresso"), tagIds = setOf("laptop-friendly", "wifi"),
         )
@@ -250,7 +254,7 @@ class DiscoveryRepositoryTest {
         val sent = body(request)["filters"]!!.jsonObject
         assertEquals(JsonNull, sent["city"])
         assertEquals("specialty", sent["type"]!!.jsonPrimitive.content)
-        assertEquals("moderate", sent["priceRange"]!!.jsonPrimitive.content)
+        assertEquals(JsonPrimitive(2), sent["coffeeWave"]!!)
         assertEquals(4.5, sent["minRating"]!!.jsonPrimitive.double)
         val selections = mapOf(
             "roasters" to filters.roasterIds, "beans" to filters.beanIds, "equipments" to filters.equipmentIds,
@@ -304,7 +308,7 @@ class DiscoveryRepositoryTest {
     @Test fun listAndMapSerializeExactlyTheSameSelectionAndNearbyOrigin() = runBlocking {
         val filters = DiscoveryFilters(cityId = "minsk", kind = ShopKind.CoffeeBar, nearbyOnly = true,
             openOnly = true, newOnly = true, visitedOnly = true, favoritesOnly = true,
-            tagIds = setOf("laptop-friendly", "wifi"), priceLevel = PriceLevel.Luxury)
+            tagIds = setOf("laptop-friendly", "wifi"), coffeeWave = CoffeeWave.Fourth)
         val criteria = DiscoveryCriteria("  coffee  ", filters, origin)
         val repository = repository()
         reply = { ok("""{"items":[],"currentPage":1,"totalItems":0,"totalPages":0}""") }

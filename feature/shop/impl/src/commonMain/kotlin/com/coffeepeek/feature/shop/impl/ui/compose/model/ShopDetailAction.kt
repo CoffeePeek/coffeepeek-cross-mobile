@@ -19,8 +19,8 @@ internal sealed interface ShopDetailAction {
     data object OpenCheckIn : ShopDetailAction
     data object OpenCheckIns : ShopDetailAction
     data object ReportShop : ShopDetailAction
-    data object OpenPriceInfo : ShopDetailAction
-    data object DismissPriceInfo : ShopDetailAction
+    data object OpenWaveInfo : ShopDetailAction
+    data object DismissWaveInfo : ShopDetailAction
     data class VoteCheckInHelpful(val checkInId: String) : ShopDetailAction
     data class ReportCheckIn(val checkInId: String) : ShopDetailAction
     data class OpenAuthor(val checkInId: String) : ShopDetailAction

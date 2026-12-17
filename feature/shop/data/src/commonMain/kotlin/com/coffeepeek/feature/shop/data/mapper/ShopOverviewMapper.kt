@@ -26,7 +26,7 @@ internal fun ShopDetailsDto.toOverview(): ShopOverview = ShopOverview(
             fullUrl = fullUrl,
         )
     },
-    priceRange = priceRange.toPriceRangeLabel(),
+    coffeeWave = validCoffeeWave,
     canonicalPath = publicAddress.canonicalPath,
     type = when (((type.takeUnless { it == null || it is JsonNull } ?: coffeeFocus)
         as? JsonPrimitive)?.contentOrNull?.trim()?.lowercase()) {
@@ -35,12 +35,3 @@ internal fun ShopDetailsDto.toOverview(): ShopOverview = ShopOverview(
         else -> ShopType.CoffeeBar
     },
 )
-
-internal fun kotlinx.serialization.json.JsonElement?.toPriceRangeLabel(): String? =
-    when ((this as? JsonPrimitive)?.contentOrNull?.trim()?.lowercase()) {
-        "1", "cheap", "$" -> "$"
-        "2", "moderate", "$$" -> "$$"
-        "3", "expensive", "$$$" -> "$$$"
-        "4", "luxury", "$$$$" -> "$$$$"
-        else -> null
-    }

@@ -16,7 +16,7 @@
     <string name="discovery_quick_visited">Ужо быў</string>
     <string name="discovery_quick_favorites">Абранае</string>
     <string name="discovery_quick_nearby">Побач</string>
-    <string name="discovery_section_price">Цана</string>
+    <string name="discovery_section_wave">Кававая хваля</string>
     <string name="discovery_section_shops">Кавярні</string>
     <string name="discovery_show_all">Паказаць усе</string>
     <string name="discovery_section_roasters">Абсмажчыкі</string>
@@ -26,7 +26,7 @@
     <string name="discovery_section_tags">Асаблівасці</string>
     <string name="discovery_kind_specialty">Спешалці</string>
     <string name="discovery_kind_coffee_bar">Кавярня</string>
-    <string name="discovery_price_any">Любая</string>
+    <string name="discovery_wave_any">Любая</string>
     <string name="discovery_kind_cafe">Кафэ</string>
     <string name="discovery_shop_kind_coffee_bar">Кавярня</string>
     <string name="discovery_shop_kind_cafe">Кафэ</string>
@@ -88,4 +88,5 @@
     <string name="discovery_picker_retry">Паспрабаваць зноў</string>
     <string name="discovery_picker_empty">Кавярні не знойдзены</string>
     <string name="discovery_picker_failed">Не ўдалося загрузіць кавярні</string>
+    <string name="discovery_wave_value">%1$d-я хваля</string>
 </resources>

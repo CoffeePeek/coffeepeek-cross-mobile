@@ -61,6 +61,24 @@ class ShopDetailViewModelTest {
         }
     }
 
+    @Test fun waveExplanationRequiresAClassifiedShopAndCanBeDismissed() = runTest(dispatcher) {
+        val repository = DetailsRepository()
+        val model = viewModel(repository)
+        runCurrent()
+        model.onAction(ShopDetailAction.OpenWaveInfo)
+        runCurrent()
+        assertTrue(model.state.value.waveInfoVisible)
+        model.onAction(ShopDetailAction.DismissWaveInfo)
+        runCurrent()
+        assertFalse(model.state.value.waveInfoVisible)
+        repository.result = Result.success(details().copy(overview = details().overview.copy(coffeeWave = null)))
+        model.onAction(ShopDetailAction.SessionChanged(1))
+        runCurrent()
+        model.onAction(ShopDetailAction.OpenWaveInfo)
+        runCurrent()
+        assertFalse(model.state.value.waveInfoVisible)
+    }
+
     @Test fun guestsCanOnlyOpenCoffeesOnTheCurrentShelf() = runTest(dispatcher) {
         val repository = DetailsRepository()
         val shelf = BranchShelf("a".repeat(64), listOf(BranchCoffee("ethiopia", "Ethiopia", "Roast", listOf(250))))
@@ -758,7 +776,7 @@ private fun checkIn() = ShopCheckIn("visit", "author", "shop-1", "Coffee", "2026
 
 private fun details() = ShopDetails(
     overview = ShopOverview("shop-1", "Coffee", null, null, 53.9, 27.5,
-        null, 0, true, emptyList(), priceRange = "$", canonicalPath = "/shops/coffee"),
+        null, 0, true, emptyList(), coffeeWave = 1, canonicalPath = "/shops/coffee"),
     menu = null,
     schedules = emptyList(),
     coffee = ShopCoffeeDetails(roasters = listOf(ShopRoaster("roaster-1", "Roaster", "https://photo/roaster"))),

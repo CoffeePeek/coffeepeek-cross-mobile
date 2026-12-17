@@ -33,7 +33,7 @@ class NativeDiscoveryIosSession(val session: NativeDiscoverySession, languages: 
             .collectLatest { (resources, state) ->
                 mutableFilters.value = state?.let {
                     DiscoveryIosFilterPresentation(resources.discoveryIosFilterViewState(it.search, it.filters),
-                        session::resetFilterDraft, session::filterPrice, session::filterToggle, session::applyFilters,
+                        session::resetFilterDraft, session::filterWave, session::filterToggle, session::applyFilters,
                         session::dismissFilters, session::retryFilterCatalogs)
                 }
             } }

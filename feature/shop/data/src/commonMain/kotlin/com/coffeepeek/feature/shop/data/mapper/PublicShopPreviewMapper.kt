@@ -14,6 +14,7 @@ internal fun ShopDetailsDto.toPublicPreview(utcOffsetMinutes: Int): PublicShopPr
     return PublicShopPreview(
         coverPhotoUrl = cover ?: detail,
         detailPhotoUrl = detail ?: cover,
+        coffeeWave = validCoffeeWave,
         rating = rating.takeIf { it > 0 },
         reviewCount = checkInCount.toFlexibleInt(),
         isOpen = isOpen,

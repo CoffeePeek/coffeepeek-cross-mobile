@@ -290,7 +290,7 @@ struct ShopDetailNativeData {
     var favoriteLabel = ""
     var scheduleExpanded = false
     var featuresExpanded = false
-    var priceVisible = false
+    var waveVisible = false
     var message: String?
     var details: IosShopDetails?
     var labels: [String: String] = [:]
@@ -317,7 +317,7 @@ struct ShopDetailNativeData {
         favoriteLabel = data.favoriteLabel
         scheduleExpanded = data.scheduleExpanded
         featuresExpanded = data.featuresExpanded
-        priceVisible = data.priceInfoVisible
+        waveVisible = data.waveInfoVisible
         message = data.message
         details = data.details
         labels = data.labels

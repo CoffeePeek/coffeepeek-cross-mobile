@@ -58,7 +58,7 @@ private const val CaptionedPhotoAspectRatio = 1.7f
  *
  * @param rating a badge at the top start of the cover with the value and, when [ratingCount] is above zero, the count; none without a rating.
  * @param statusLabel the open/closed pill (null hides it), green when [isOpen], red otherwise.
- * @param kindLabel the kind of the place, followed by the price marks ([priceLevel]) and the first [tag] when there are any.
+ * @param kindLabel the kind of the place, followed by the coffee wave ([waveLabel]) and the first [tag] when there are any.
  * @param roasterLogoCount at most three overlapping logos on the cover or in the lower content; [roasterLogo] draws the one of an index.
  * @param favorite placed at the top end of the cover, opposite the rating.
  * @param supportingText optional full-length context rendered inside the card below its metadata.
@@ -78,7 +78,7 @@ fun CoffeePeekShopCard(
     statusLabel: String? = null,
     isOpen: Boolean = false,
     locationSummary: String? = null,
-    priceLevel: Int? = null,
+    waveLabel: String? = null,
     tag: String? = null,
     supportingText: String? = null,
     detailsOnPhoto: Boolean = false,
@@ -102,8 +102,8 @@ fun CoffeePeekShopCard(
         Column {
             val hasLowerContent = !supportingText.isNullOrBlank() || brewMethods != null || roasterLogoCount > 0
             val details: @Composable () -> Unit = {
-                if (detailsOnPhoto) ShopCardPhotoDetails(title, statusLabel, isOpen, locationSummary, priceLevel, tag)
-                else ShopCardDetails(title, statusLabel, isOpen, locationSummary, kindLabel, priceLevel, tag, brewMethods, supportingText)
+                if (detailsOnPhoto) ShopCardPhotoDetails(title, statusLabel, isOpen, locationSummary, waveLabel, tag)
+                else ShopCardDetails(title, statusLabel, isOpen, locationSummary, kindLabel, waveLabel, tag, brewMethods, supportingText)
             }
             ShopCardCover(rating, ratingText, ratingCount, isNew, newLabel, cover, roasterLogoCount, roasterLogo, favorite,
                 caption = details.takeIf { detailsOnPhoto })
@@ -168,7 +168,7 @@ private fun ShopCardLogoStack(roasterLogoCount: Int, roasterLogo: @Composable Bo
 @Composable
 private fun ShopCardDetails(
     title: String, statusLabel: String?, isOpen: Boolean, locationSummary: String?,
-    kindLabel: String, priceLevel: Int?, tag: String?, brewMethods: (@Composable () -> Unit)?, supportingText: String?,
+    kindLabel: String, waveLabel: String?, tag: String?, brewMethods: (@Composable () -> Unit)?, supportingText: String?,
 ) {
     Column(
         Modifier.padding(start = CoffeePeekDimens.spacing4, top = CoffeePeekDimens.spacing3, end = CoffeePeekDimens.spacing4, bottom = CoffeePeekDimens.spacing4),
@@ -177,7 +177,7 @@ private fun ShopCardDetails(
         ShopCardTitle(title, statusLabel, isOpen)
         brewMethods?.invoke()
         ShopCardLocation(locationSummary, onPhoto = false)
-        ShopCardSummary(kindLabel, priceLevel, tag)
+        ShopCardSummary(kindLabel, waveLabel, tag)
         if (!supportingText.isNullOrBlank()) {
             Text(supportingText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         }
@@ -199,29 +199,29 @@ private fun ShopCardLocation(locationSummary: String?, onPhoto: Boolean) {
 
 @Composable
 private fun ShopCardPhotoDetails(
-    title: String, statusLabel: String?, isOpen: Boolean, locationSummary: String?, priceLevel: Int?, tag: String?,
+    title: String, statusLabel: String?, isOpen: Boolean, locationSummary: String?, waveLabel: String?, tag: String?,
 ) {
     val padding = Modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing3)
     if (LocalDensity.current.fontScale > 1.2f) {
         Column(padding, verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-            ShopCardPhotoMainInfo(title, locationSummary, priceLevel, tag, Modifier)
+            ShopCardPhotoMainInfo(title, locationSummary, waveLabel, tag, Modifier)
             if (statusLabel != null) StatusBadge(statusLabel, isOpen, Modifier.align(Alignment.End), onPhoto = true)
         }
     } else Row(padding, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-        ShopCardPhotoMainInfo(title, locationSummary, priceLevel, tag, Modifier.weight(1f))
+        ShopCardPhotoMainInfo(title, locationSummary, waveLabel, tag, Modifier.weight(1f))
         if (statusLabel != null) StatusBadge(statusLabel, isOpen, Modifier, onPhoto = true)
     }
 }
 
 @Composable
-private fun ShopCardPhotoMainInfo(title: String, locationSummary: String?, priceLevel: Int?, tag: String?, modifier: Modifier) {
+private fun ShopCardPhotoMainInfo(title: String, locationSummary: String?, waveLabel: String?, tag: String?, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
         ShopCardTitle(title, null, false, onPhoto = true)
         ShopCardLocation(locationSummary, onPhoto = true)
-        if (priceLevel != null && priceLevel > 0 || !tag.isNullOrBlank()) {
+        if (!waveLabel.isNullOrBlank() || !tag.isNullOrBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (priceLevel != null && priceLevel > 0) {
-                    CoffeePeekBynPriceIndicators(priceLevel, iconWidth = 8.dp, tint = Color.White, spacing = 2.dp)
+                if (!waveLabel.isNullOrBlank()) {
+                    Text(waveLabel, style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1)
                 }
                 if (!tag.isNullOrBlank()) Text(tag, style = MaterialTheme.typography.labelSmall,
                     color = Color.White.copy(alpha = 0.9f), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -251,15 +251,15 @@ private fun ShopCardTitle(title: String, statusLabel: String?, isOpen: Boolean, 
 }
 
 @Composable
-private fun ShopCardSummary(kindLabel: String, priceLevel: Int?, tag: String?) {
+private fun ShopCardSummary(kindLabel: String, waveLabel: String?, tag: String?) {
     val foreground = MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(kindLabel, style = MaterialTheme.typography.labelSmall, color = foreground, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (priceLevel != null && priceLevel > 0) {
+            if (!waveLabel.isNullOrBlank()) {
                 Separator(foreground)
                 // Prod proportions: the symbol drawn at 90% of 8 dp, one dp apart.
-                CoffeePeekBynPriceIndicators(priceLevel, iconWidth = 8.dp, tint = foreground, spacing = 2.dp)
+                Text(waveLabel, style = MaterialTheme.typography.labelSmall, color = foreground, maxLines = 1)
             }
             if (!tag.isNullOrBlank()) {
                 Separator(foreground)
@@ -393,7 +393,7 @@ private fun ShopCardPreviewContent(darkTheme: Boolean) = CoffeePeekTheme(darkThe
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CoffeePeekShopCard(
                 title = "Sandbox Cafe", kindLabel = "Specialty", rating = 4.5, ratingText = "4.5", ratingCount = 12, isNew = true, newLabel = "Новое",
-                statusLabel = "ОТКРЫТО", isOpen = true, locationSummary = "Тестовая улица, 1 • 250 м от вас", priceLevel = 2, tag = "Wi-Fi", onClick = {},
+                statusLabel = "ОТКРЫТО", isOpen = true, locationSummary = "Тестовая улица, 1 • 250 м от вас", waveLabel = "2-я волна", tag = "Wi-Fi", onClick = {},
                 cover = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) }, roasterLogoCount = 2,
                 roasterLogo = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.outline)) },
                 brewMethods = { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { CoffeePeekShopInfoChip("V60"); CoffeePeekShopInfoChip("+1") } },

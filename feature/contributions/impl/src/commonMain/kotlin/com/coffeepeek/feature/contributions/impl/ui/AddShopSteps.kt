@@ -1,6 +1,6 @@
 package com.coffeepeek.feature.contributions.impl.ui
 
-import com.coffeepeek.feature.contributions.impl.ui.component.ContributionPriceSelector
+import com.coffeepeek.feature.contributions.impl.ui.component.ContributionWaveSelector
 import androidx.compose.foundation.layout.Arrangement
 import com.coffeepeek.feature.contributions.impl.resources.Res
 import com.coffeepeek.feature.contributions.impl.resources.contributions_loading
@@ -82,7 +82,7 @@ internal fun StepBasic(state: AddShopState, onAction: (AddShopAction) -> Unit) {
     Spacer(Modifier.height(CoffeePeekDimens.spacing4))
     FormField(stringResource(Res.string.contributions_shop_address_label), required = true) { AddressRow(state, onAction) }
     Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-    ContributionPriceSelector(state.priceRange) { onAction(AddShopAction.Price(it)) }
+    ContributionWaveSelector(state.coffeeWave) { onAction(AddShopAction.Wave(it)) }
 }
 
 @Composable

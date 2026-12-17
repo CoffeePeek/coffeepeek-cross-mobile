@@ -7,7 +7,7 @@ data class FavoriteShop(
     val rating: Double? = null,
     val reviewCount: Int = 0,
     val cityName: String? = null,
-    val priceRange: String? = null,
+    val coffeeWave: Int? = null,
     val photoUrl: String? = null,
     val address: String? = null,
     val latitude: Double? = null,

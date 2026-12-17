@@ -19,7 +19,7 @@ import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailAction
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailEvent
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailEventEnvelope
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailState
-import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopPriceLevel
+import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopWave
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -98,12 +98,12 @@ internal class ShopDetailViewModel(
                     emitEvent(ShopDetailEvent.ReportShop(context))
                 } else emitEvent(ShopDetailEvent.SignIn)
             }
-            ShopDetailAction.OpenPriceInfo -> {
-                if (ShopPriceLevel.from(currentState.details?.overview?.priceRange) != null) {
-                    updateState { copy(priceInfoVisible = true) }
+            ShopDetailAction.OpenWaveInfo -> {
+                if (ShopWave.from(currentState.details?.overview?.coffeeWave) != null) {
+                    updateState { copy(waveInfoVisible = true) }
                 }
             }
-            ShopDetailAction.DismissPriceInfo -> updateState { copy(priceInfoVisible = false) }
+            ShopDetailAction.DismissWaveInfo -> updateState { copy(waveInfoVisible = false) }
             ShopDetailAction.OpenMap -> {
                 val overview = currentState.details?.overview ?: return
                 val latitude = overview.latitude ?: return

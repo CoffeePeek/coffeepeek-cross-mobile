@@ -10,6 +10,6 @@ data class PublicShopSummary(
     val reviewCount: Int, val isOpen: Boolean, val tags: List<String>,
     /** The public address the server knows the shop by; empty when the answer carries none. */
     val slug: String = "", val canonicalPath: String? = null, val revision: Int = 1, val isAlias: Boolean = false,
-    val title: String = "", val priceRange: String? = null, val latitude: Double? = null, val longitude: Double? = null,
+    val title: String = "", val coffeeWave: Int? = null, val latitude: Double? = null, val longitude: Double? = null,
     val brewMethods: List<String> = emptyList(), val roasterPhotoUrls: List<String> = emptyList(),
 )

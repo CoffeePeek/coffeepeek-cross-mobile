@@ -6,6 +6,7 @@ import com.coffeepeek.feature.discovery.data.backend.ShopSearchRowDto
 import com.coffeepeek.feature.discovery.data.backend.PhotoDto
 import com.coffeepeek.feature.discovery.domain.model.CatalogEntry
 import com.coffeepeek.feature.discovery.domain.model.CityEntry
+import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.ShopKind
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
 
@@ -17,6 +18,7 @@ private const val TAG_LIMIT = 3
  */
 internal fun ShopSearchRowDto.toDomain(favorites: Set<String>, requestedKind: ShopKind?, visitedAsked: Boolean, newAsked: Boolean) = ShopSummary(
     id = address.slug,
+    coffeeWave = CoffeeWave.ofLevel(coffeeWave),
     title = name,
     rating = rating?.takeIf { it > 0 },
     checkInCount = checkInCount,
