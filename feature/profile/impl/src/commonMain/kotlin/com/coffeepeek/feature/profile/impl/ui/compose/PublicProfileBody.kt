@@ -122,10 +122,7 @@ private fun PublicProfileLoadedContent(state: PublicProfileState, profile: Publi
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Spacer(Modifier.height(2.dp))
             PublicProfileIdentity(state, profile, viewingOwn, slots, callbacks, own, onFollow)
-            if (own != null) {
-                own.membership()
-                own.history.calendar()
-            }
+            if (own != null) own.history.calendar()
             else ProfileCheckInCalendar(state, profile, slots.image, callbacks.onAction) { date ->
                 callbacks.onAction(PublicProfileAction.SelectCheckInDate(date))
                 if (date != null) selectCheckIns()

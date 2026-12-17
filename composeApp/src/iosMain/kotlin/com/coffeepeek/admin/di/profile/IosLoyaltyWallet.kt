@@ -169,13 +169,13 @@ suspend fun openIosLoyaltyRegister(): IosLoyaltyRegister? {
     ) { identity() == owner }
 }
 
-data class IosLoyaltyProgram(val id: String, val name: String, val threshold: Int)
+data class IosLoyaltyProgram(val id: String, val name: String, val threshold: Int, val shopId: String? = null)
 
 suspend fun findIosLoyaltyProgram(slug: String): IosLoyaltyProgram? {
     val graph = KoinPlatform.getKoin()
     val program = graph.get<LoyaltyEntry>().programByShop(slug).getOrNull() ?: return null
     val threshold = program.stampThreshold ?: return null
-    return if (program.paused) null else IosLoyaltyProgram(program.id, program.name, threshold)
+    return if (program.paused) null else IosLoyaltyProgram(program.id, program.name, threshold, program.shopId)
 }
 
 enum class IosLoyaltyJoinResult { Joined, RequiresLogin, Failed }

@@ -58,14 +58,19 @@ internal fun OwnProfileScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var showLogout by remember { mutableStateOf(false) }
+    var showLoyalty by remember { mutableStateOf(false) }
+    val loyaltyAvailable = state.isLoggedIn && slots.membership.available()
     val callbacks = OwnProfileCallbacks(onEditProfile, onOpenShop, onOpenRoaster, onLogin, onOpenUser,
         onOpenFavorites, onOpenContributions, onOpenBlockedAuthors)
     val actions: @Composable () -> Unit = {
-        OwnProfileActions(callbacks.editProfile, callbacks.openContributions, callbacks.openBlockedAuthors) { showLogout = true }
+        OwnProfileActions(callbacks.editProfile, callbacks.openContributions, callbacks.openBlockedAuthors,
+            onLogout = { showLogout = true }, onLoyalty = if (loyaltyAvailable) ({ showLoyalty = true }) else null)
     }
     val bottomPadding = 20.dp + bottomClearance
     if (showLogout) OwnProfileLogoutConfirmation(
         onConfirm = { showLogout = false; vm.onAction(OwnProfileAction.Logout) }, onDismiss = { showLogout = false })
+    if (!loyaltyAvailable && showLoyalty) showLoyalty = false
+    slots.membership.sheet(showLoyalty && loyaltyAvailable) { showLoyalty = false }
     val slug = state.publicSlug
     val profile = state.profile
     if (state.isLoggedIn && slug != null && profile != null) {
@@ -94,7 +99,6 @@ private fun OwnPublicProfileContent(
         onOpenShop = callbacks.openShop, onOpenRoaster = callbacks.openRoaster, onLogin = callbacks.login,
         onOpenUser = callbacks.openUser, onShare = {},
         own = OwnProfileExtras(
-            membership = slots.membership,
             onOpenFavorites = callbacks.openFavorites,
             onOpenContributions = callbacks.openContributions, topBarActions = actions,
             favoritesPreview = { header -> slots.favoritesPreview(callbacks.openShop, callbacks.openRoaster, header) },

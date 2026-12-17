@@ -31,18 +31,22 @@ private data class ProgramDto(
     val rule: RuleDto,
     val points: List<PointDto>,
 ) {
-    fun toDomain(slug: String) = PublicProgram(
-        id = programId,
-        name = name,
-        status = ProgramStatus.valueOf(status),
-        threshold = rule.threshold,
-        stampPointIds = rule.pointIds.toSet(),
-        shopPointId = points.single { it.slug.equals(slug, ignoreCase = true) }.pointId,
-    )
+    fun toDomain(slug: String): PublicProgram {
+        val point = points.single { it.slug.equals(slug, ignoreCase = true) }
+        return PublicProgram(
+            id = programId,
+            name = name,
+            status = ProgramStatus.valueOf(status),
+            threshold = rule.threshold,
+            stampPointIds = rule.pointIds.toSet(),
+            shopPointId = point.pointId,
+            shopId = point.shopId?.takeIf(String::isNotBlank),
+        )
+    }
 }
 
 @Serializable
 private data class RuleDto(val threshold: Int, val pointIds: List<String>)
 
 @Serializable
-private data class PointDto(val pointId: String, val slug: String? = null)
+private data class PointDto(val pointId: String, val shopId: String? = null, val slug: String? = null)

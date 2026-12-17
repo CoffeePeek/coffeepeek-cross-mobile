@@ -25,13 +25,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @Composable
 fun CheckInLoyaltyEntry(shopId: String, slug: String, available: Boolean, programs: LoyaltyEntry, customer: LoyaltyCheckIns) {
-    val eligible by produceState(false, slug, programs) {
+    val resolvedShopId by produceState<String?>(null, shopId, slug, programs) {
         val program = programs.programByShop(slug).getOrNull()
-        value = program != null && !program.paused && program.stampThreshold != null
+        value = if (program != null && !program.paused && program.stampThreshold != null) {
+            program.shopId?.takeIf(String::isNotBlank) ?: shopId.takeIf(String::isNotBlank)
+        } else null
     }
-    if (!eligible) return
-    val attemptId = rememberSaveable(shopId) { UUID.randomUUID().toString() }
-    var credited by rememberSaveable(shopId) { mutableStateOf(false) }
+    val activeShopId = resolvedShopId ?: return
+    val attemptId = rememberSaveable(activeShopId) { UUID.randomUUID().toString() }
+    var credited by rememberSaveable(activeShopId) { mutableStateOf(false) }
     var show by remember { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val phase by lifecycle.currentStateFlow.collectAsState()
@@ -39,7 +41,7 @@ fun CheckInLoyaltyEntry(shopId: String, slug: String, available: Boolean, progra
     TextButton(onClick = { show = true }, enabled = !credited, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(if (credited) Res.string.loyalty_checkin_success else Res.string.loyalty_checkin_show))
     }
-    if (show) CheckInQrSheet(customer, attemptId, shopId, credited, { credited = true }) { show = false }
+    if (show) CheckInQrSheet(customer, attemptId, activeShopId, credited, { credited = true }) { show = false }
 }
 
 @Composable

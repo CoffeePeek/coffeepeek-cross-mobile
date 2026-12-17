@@ -23,22 +23,26 @@ import com.coffeepeek.feature.profile.impl.resources.*
 @Composable
 internal fun OwnProfileActions(
     onEditProfile: () -> Unit, onContributions: (ProfileContribution) -> Unit,
-    onBlockedAuthors: () -> Unit, onLogout: () -> Unit,
+    onBlockedAuthors: () -> Unit, onLogout: () -> Unit, onLoyalty: (() -> Unit)? = null,
 ) {
-    val actions = listOf(
-        CoffeePeekMenuAction(stringResource(Res.string.profile_edit), CoffeePeekIcons.Edit,
-            onClick = onEditProfile),
-        CoffeePeekMenuAction(stringResource(Res.string.profile_menu_shop_changes), CoffeePeekIcons.NoteEdit,
-            nativeIcon = CoffeePeekMenuIcon.NoteEdit, onClick = { onContributions(ProfileContribution.Changes) }),
-        CoffeePeekMenuAction(stringResource(Res.string.profile_menu_submitted_shops), CoffeePeekIcons.Add,
-            nativeIcon = CoffeePeekMenuIcon.Add, onClick = { onContributions(ProfileContribution.Shops) }),
-        CoffeePeekMenuAction(stringResource(Res.string.profile_menu_submitted_roasters), CoffeePeekIcons.CoffeeBean,
-            nativeIcon = CoffeePeekMenuIcon.CoffeeBean, onClick = { onContributions(ProfileContribution.Roasters) }),
-        CoffeePeekMenuAction(stringResource(Res.string.profile_menu_blocked_authors), CoffeePeekIcons.VisibilityOff,
-            nativeIcon = CoffeePeekMenuIcon.Hide, onClick = onBlockedAuthors),
-        CoffeePeekMenuAction(stringResource(Res.string.profile_menu_logout), CoffeePeekIcons.Logout,
-            destructive = true, nativeIcon = CoffeePeekMenuIcon.Logout, onClick = onLogout),
-    )
+    val actions = buildList {
+        add(CoffeePeekMenuAction(stringResource(Res.string.profile_edit), CoffeePeekIcons.Edit,
+            onClick = onEditProfile))
+        if (onLoyalty != null) {
+            add(CoffeePeekMenuAction(stringResource(Res.string.profile_menu_loyalty_wallet), CoffeePeekIcons.Star,
+                onClick = onLoyalty))
+        }
+        add(CoffeePeekMenuAction(stringResource(Res.string.profile_menu_shop_changes), CoffeePeekIcons.NoteEdit,
+            nativeIcon = CoffeePeekMenuIcon.NoteEdit, onClick = { onContributions(ProfileContribution.Changes) }))
+        add(CoffeePeekMenuAction(stringResource(Res.string.profile_menu_submitted_shops), CoffeePeekIcons.Add,
+            nativeIcon = CoffeePeekMenuIcon.Add, onClick = { onContributions(ProfileContribution.Shops) }))
+        add(CoffeePeekMenuAction(stringResource(Res.string.profile_menu_submitted_roasters), CoffeePeekIcons.CoffeeBean,
+            nativeIcon = CoffeePeekMenuIcon.CoffeeBean, onClick = { onContributions(ProfileContribution.Roasters) }))
+        add(CoffeePeekMenuAction(stringResource(Res.string.profile_menu_blocked_authors), CoffeePeekIcons.VisibilityOff,
+            nativeIcon = CoffeePeekMenuIcon.Hide, onClick = onBlockedAuthors))
+        add(CoffeePeekMenuAction(stringResource(Res.string.profile_menu_logout), CoffeePeekIcons.Logout,
+            destructive = true, nativeIcon = CoffeePeekMenuIcon.Logout, onClick = onLogout))
+    }
     CoffeePeekActionMenu(actions) { open ->
         IconButton(onClick = open) {
             CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, stringResource(Res.string.profile_actions))

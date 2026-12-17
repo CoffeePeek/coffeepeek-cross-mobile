@@ -15,6 +15,6 @@ fun createLoyaltyEntry(repository: LoyaltyRepository, accountGeneration: () -> L
     currentCoroutineContext().ensureActive()
     if (generation != accountGeneration()) throw CancellationException("Session changed")
     result.map { program ->
-        program?.let { ShopProgram(it.id, it.name, it.status == ProgramStatus.Paused, it.localThreshold) }
+        program?.let { ShopProgram(it.id, it.name, it.status == ProgramStatus.Paused, it.localThreshold, it.shopId) }
     }
 }
