@@ -101,7 +101,7 @@ internal class RegisterViewModel(
         repository.register(name, email, form.password, form.analyticsAccepted, form.newsletterConsent).fold(
             onSuccess = { account ->
                 analytics.passwordSignUpCompleted(email)
-                analytics.signedIn(account.userId, SignInMethod.Password, AuthEntry.Register, email = email)
+                analytics.signedIn(account.userId, SignInMethod.Password, AuthEntry.Register, email = email, accountCreated = true)
                 updateState { copy(completed = true, email = email, password = "") }
                 sendEvent(RegisterEvent.SignedIn)
             },
