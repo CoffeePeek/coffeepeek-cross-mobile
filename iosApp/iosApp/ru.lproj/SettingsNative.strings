@@ -69,3 +69,20 @@
 "settings_update_failed" = "Не удалось проверить обновления. Попробуйте позже.";
 "settings_update_up_to_date" = "У вас установлена актуальная версия";
 "settings_version" = "Версия %@";
+"loyalty_register" = "Касса лояльности";
+"loyalty_guest_order" = "Заказ гостя";
+"loyalty_point" = "Точка";
+"loyalty_scan" = "Сканировать QR гостя";
+"loyalty_camera_unavailable" = "Камера недоступна";
+"loyalty_drink" = "Напиток";
+"loyalty_quote" = "Рассчитать заказ";
+"loyalty_retry" = "Не удалось загрузить данные";
+"loyalty_check_order" = "Проверить заказ";
+"loyalty_progress" = "Отметок после оплаты";
+"loyalty_free" = "Бесплатные напитки";
+"loyalty_paid" = "Подтвердить полученную оплату";
+"loyalty_cancel_order" = "Отменить неоплаченный заказ";
+"loyalty_next_guest" = "Следующий гость";
+"loyalty_committed" = "Заказ подтверждён";
+
+"loyalty_checkin_success" = "Чекин засчитан";

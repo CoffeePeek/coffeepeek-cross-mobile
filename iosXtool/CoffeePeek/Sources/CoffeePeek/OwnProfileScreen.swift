@@ -1,4 +1,5 @@
 import ComposeApp
+import CoreImage
 import SwiftUI
 import UIKit
 
@@ -46,6 +47,7 @@ private struct OwnProfileHost: View {
 
 private struct OwnProfileScreen: View {
     @ObservedObject var model: OwnProfileModel
+    @State private var loyaltyPresented = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -74,6 +76,14 @@ private struct OwnProfileScreen: View {
             Button(model.strings["profile_cancel"], role: .cancel) {}
         } message: {
             Text(model.strings["profile_logout_message"])
+        }
+        .sheet(isPresented: $loyaltyPresented) {
+            if let wallet = model.profile.loyaltyWallet() {
+                OwnProfileLoyaltyWallet(wallet: wallet, strings: model.strings)
+            }
+        }
+        .onChange(of: model.state.active) { _, active in
+            if !active { loyaltyPresented = false }
         }
         .sheet(isPresented: model.connectionsPresented) {
             OwnProfileConnectionsSheet(model: model)
@@ -105,6 +115,11 @@ private struct OwnProfileScreen: View {
             if model.state.active {
                 Menu {
                     ownProfileEditButton(title: model.strings["profile_edit"], action: model.profile.edit)
+                    if model.state.identity != nil {
+                        Button(model.strings["loyalty_wallet"], systemImage: "wallet.bifold") {
+                            loyaltyPresented = true
+                        }
+                    }
                     ForEach(OwnProfileContribution.allCases) { contribution in
                         Button(model.strings[contribution.resource], systemImage: contribution.symbol) {
                             model.profile.openContribution(kind: contribution.rawValue)
@@ -437,4 +452,112 @@ private func ownProfileActionIconsPreview() -> some View {
 struct OwnProfileSlot: Identifiable {
     let controller: UIViewController
     var id: ObjectIdentifier { ObjectIdentifier(controller) }
+}
+
+private struct OwnProfileLoyaltyWallet: View {
+    let wallet: IosLoyaltyWallet
+    let strings: OwnProfileStrings
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var cards: [IosLoyaltyCard] = []
+    @State private var rewards: [IosLoyaltyReward] = []
+    @State private var cursor: String?
+    @State private var loaded = false
+    @State private var failed = false
+    @State private var busy = false
+    @State private var qrRequest: QRRequest?
+    @State private var code: UIImage?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(cards, id: \.membershipId) { card in
+                    Section(card.name) {
+                        Text("\(card.progress) / \(card.threshold)")
+                        ForEach(rewards.filter { $0.membershipId == card.membershipId }, id: \.id) { reward in
+                            Button(strings["loyalty_redeem"], systemImage: "gift") {
+                                qrRequest = QRRequest(membership: card.membershipId, reward: reward.id)
+                            }
+                        }
+                    }
+                }
+                if let cursor, !busy {
+                    Button(strings["loyalty_more"]) { Task { await load(cursor) } }
+                }
+                if busy { ProgressView() }
+                if failed {
+                    Button(strings["loyalty_retry"]) { Task { await load(nil) } }
+                } else if loaded && cards.isEmpty {
+                    Text(strings["loyalty_empty"])
+                }
+            }
+            .navigationTitle(strings["loyalty_wallet"])
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) {
+                Button(strings["profile_cancel"], systemImage: "xmark", action: { dismiss() }).labelStyle(.iconOnly)
+            } }
+            .refreshable { await load(nil) }
+            .task { await load(nil) }
+            .sheet(item: $qrRequest, onDismiss: { code = nil; Task { await load(nil) } }) { request in
+                VStack(spacing: 20) {
+                    if let code {
+                        Image(uiImage: code).interpolation(.none).resizable().scaledToFit()
+                            .frame(maxWidth: 250).padding(20).background(.white, in: RoundedRectangle(cornerRadius: 16))
+                            .accessibilityLabel(strings["loyalty_qr"])
+                    } else { ProgressView() }
+                    Button(strings["profile_cancel"]) { qrRequest = nil }
+                }
+                .presentationDetents([.medium])
+                .task { await issue(request) }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { code = nil; qrRequest = nil }
+            }
+        }
+    }
+
+    private func load(_ next: String?) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            guard let page = try await wallet.load(cursor: next), !Task.isCancelled else { failed = true; return }
+            cards = next == nil ? page.cards : cards + page.cards.filter { candidate in
+                !cards.contains { $0.membershipId == candidate.membershipId }
+            }
+            rewards = next == nil ? page.rewards : rewards + page.rewards.filter { candidate in
+                !rewards.contains { $0.id == candidate.id }
+            }
+            cursor = page.nextCursor
+            loaded = true
+            failed = false
+        } catch { failed = !Task.isCancelled }
+    }
+
+    private func issue(_ request: QRRequest) async {
+        let start = ContinuousClock.now
+        guard let qr = try? await wallet.issue(requestId: request.id.uuidString,
+                                               membershipId: request.membership, rewardId: request.reward),
+              !Task.isCancelled, qrRequest?.id == request.id,
+              let filter = CIFilter(name: "CIQRCodeGenerator") else {
+            if qrRequest?.id == request.id { qrRequest = nil; failed = true }
+            return
+        }
+        let deadline = start + .milliseconds(qr.lifetimeMillis)
+        guard ContinuousClock.now < deadline else { qrRequest = nil; return }
+        filter.setValue(Data(qr.token.utf8), forKey: "inputMessage")
+        if let output = filter.outputImage, let image = CIContext().createCGImage(output, from: output.extent) {
+            code = UIImage(cgImage: image)
+        } else { qrRequest = nil; failed = true; return }
+        while wallet.isActive(), ContinuousClock.now < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        if qrRequest?.id == request.id { code = nil; qrRequest = nil }
+    }
+
+    private struct QRRequest: Identifiable {
+        let id = UUID()
+        let membership: String
+        let reward: String?
+    }
 }

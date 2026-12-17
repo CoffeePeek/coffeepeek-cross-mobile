@@ -33,6 +33,8 @@ class IosShopCheckInEditor internal constructor(
     private val picker: () -> ShopCheckInPhotoPickerController?,
     private val callbacks: () -> ShopCheckInNativeCallbacks,
 ) {
+    val loyaltyShopId: String get() = form.shopId
+    val loyaltyShopSlug: String get() = form.shopSlug
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var presenter: () -> platform.UIKit.UIViewController? = { null }
     private var release: () -> Unit = {}

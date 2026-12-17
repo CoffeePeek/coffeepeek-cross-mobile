@@ -92,17 +92,23 @@ fun initKoin(
         com.coffeepeek.admin.session.sessionCleanupModule(Locator.cacheFolderPath, Locator.appCacheRootPath),
         imageModule(),
         com.coffeepeek.admin.di.settings.appLanguageModule(database.settingRepository),
-        roasterModule(),
-        com.coffeepeek.admin.di.leaderboard.leaderboardModule(),
-        com.coffeepeek.admin.di.ownership.businessOwnershipModule(),
-        updateInstallerModule(),
-    )
+    ) + featureModules()
     val application = startKoin { modules(commonModules + platformModules) }
     application.koin.get<com.coffeepeek.feature.notifications.api.NotificationFeature>()
     if (analyticsEnabled) com.coffeepeek.admin.analytics.installAnalytics(database.settingRepository, application.koin.get(), application.koin.get())
     com.coffeepeek.core.media.installImageAccess(
         application.koin.get(), application.koin.get<ApiClients>().client,
         application.koin.get<com.coffeepeek.feature.authorblocking.api.AuthorVisibility>().visibility,
+    )
+}
+
+private fun featureModules(): List<Module> {
+    return listOf(
+        roasterModule(),
+        com.coffeepeek.admin.di.leaderboard.leaderboardModule(),
+        com.coffeepeek.admin.di.loyalty.loyaltyModule(),
+        com.coffeepeek.admin.di.ownership.businessOwnershipModule(),
+        updateInstallerModule(),
     )
 }
 

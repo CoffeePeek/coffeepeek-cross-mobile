@@ -77,13 +77,7 @@ internal fun featureSettingsScreenRenderer(
         tab = createSettingsEntry(
             account = AppSettingsAccountPort(sessions), theme = theme, language = language, cities = cities, updates = AppUpdateCheckPort(updates),
             external = external, appInfo = SettingsAppInfo(AppConfig.versionName, updates.checksEnabled),
-            slots = SettingsSlots(
-                notify = notify,
-                notificationPreference = { label, description ->
-                    org.koin.compose.koinInject<com.coffeepeek.admin.ui.screen.notifications.NotificationsRenderer>().Preference(label, description)
-                },
-                accountSwitch = { org.koin.compose.koinInject<com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry>().AccountSwitch() },
-            ),
+            slots = accountSlots(notify),
         ),
         theme = createThemeEntry(theme),
         language = createLanguageEntry(language),
@@ -91,3 +85,14 @@ internal fun featureSettingsScreenRenderer(
         policy = createUsagePolicyEntry(AppUsageConsentPort(), external),
     )
 }
+
+private fun accountSlots(notify: (String) -> Unit) = SettingsSlots(
+    notify = notify,
+    notificationPreference = { label, description ->
+        org.koin.compose.koinInject<com.coffeepeek.admin.ui.screen.notifications.NotificationsRenderer>().Preference(label, description)
+    },
+    accountSwitch = {
+        org.koin.compose.koinInject<com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry>().AccountSwitch()
+        com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.register()
+    },
+)

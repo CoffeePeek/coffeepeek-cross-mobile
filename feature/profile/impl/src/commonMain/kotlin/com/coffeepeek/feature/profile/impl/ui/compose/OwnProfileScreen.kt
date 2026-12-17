@@ -94,6 +94,7 @@ private fun OwnPublicProfileContent(
         onOpenShop = callbacks.openShop, onOpenRoaster = callbacks.openRoaster, onLogin = callbacks.login,
         onOpenUser = callbacks.openUser, onShare = {},
         own = OwnProfileExtras(
+            membership = slots.membership,
             onOpenFavorites = callbacks.openFavorites,
             onOpenContributions = callbacks.openContributions, topBarActions = actions,
             favoritesPreview = { header -> slots.favoritesPreview(callbacks.openShop, callbacks.openRoaster, header) },

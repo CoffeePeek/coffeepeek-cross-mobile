@@ -106,6 +106,7 @@ internal fun featureOwnProfileScreenRenderer(
 
 private fun ownProfileSlots(activity: FeatureProfileActivityRenderer) = OwnProfileSlots(
     shared = profileSlots(),
+    membership = { com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.wallet() },
     favoritesPreview = { _, _, header ->
         Column {
             header()

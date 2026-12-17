@@ -22,6 +22,30 @@ class CurlInterceptorTest {
         assertTrue(curl.contains("<redacted>"))
     }
 
+    @Test fun loyaltyQuoteOmitsEveryFieldIncludingThePresentationQr() {
+        val request = HttpRequestBuilder().apply {
+            url("https://api.example.test/api/loyalty/work/orders/quotes")
+            setBody(TextContent("""{"presentationToken":"qr-safe","clientOrderId":"order-safe"}""", ContentType.Application.Json))
+        }
+        val curl = request.asCurlString()
+        assertFalse(curl.contains("qr-safe"))
+        assertFalse(curl.contains("order-safe"))
+        assertTrue(curl.contains("<redacted>"))
+    }
+
+    @Test fun loyaltyPresentationRequestsNeverLogMemberOrQrDetails() {
+        for (path in listOf("presentations", "work/presentations/resolve")) {
+            val request = HttpRequestBuilder().apply {
+                url("https://api.example.test/api/loyalty/$path")
+                setBody(TextContent("""{"membershipId":"private-member","token":"private-code"}""", ContentType.Application.Json))
+            }
+            val curl = request.asCurlString()
+            assertFalse(curl.contains("private-member"))
+            assertFalse(curl.contains("private-code"))
+            assertTrue(curl.contains("<redacted>"))
+        }
+    }
+
     @Test fun omitsQueryFragmentAndUserinfo() {
         val request = HttpRequestBuilder().apply {
             url("https://secret-user:secret-pass@example.com/photo?signature=signed-secret&token=query-secret#fragment-secret")

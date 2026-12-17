@@ -77,3 +77,9 @@
 "shop_checkin_step_details" = "Дэталі чэкіна";
 "shop_checkin_step_continue" = "Далей";
 "shop_checkin_step_back" = "Назад";
+
+"loyalty_checkin_show" = "Паказаць QR барысту";
+"loyalty_checkin_success" = "Чэкін залічаны";
+"loyalty_checkin_retry" = "Не атрымалася пацвердзіць. Паўтарыць";
+"loyalty_checkin_close" = "Закрыць";
+"loyalty_checkin_expired" = "Код састарэў. Абнавіць";
