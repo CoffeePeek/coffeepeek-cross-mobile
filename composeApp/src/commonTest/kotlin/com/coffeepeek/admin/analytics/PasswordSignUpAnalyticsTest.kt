@@ -74,4 +74,21 @@ class PasswordSignUpAnalyticsTest {
         runCurrent()
         assertTrue(sdk.events.none { it.first == "sign_up_completed" })
     }
+
+    @Test fun instantPasswordRegistrationTracksSignUpEvenAfterSessionObserverSyncsIdentityFirst() = runTest {
+        val sdk = RecordingTransport()
+        val service = analytics(MemoryConsent(AnalyticsConsent.Unknown), sdk)
+        service.setForeground(true); service.restoreConsent(); service.syncIdentity(null)
+        Analytics.install(service)
+
+        service.setConsent(AnalyticsConsent.Accepted)
+        // SessionStore emits the new userId during repository.register() before rememberPasswordSignUp runs.
+        service.syncIdentityNow("backend-id")
+        service.rememberPasswordSignUp("person@example.invalid")
+        signInAnalytics("backend-id", "password", "register", "person@example.invalid", accountCreated = true)
+        runCurrent()
+
+        assertEquals(1, sdk.events.count { it.first == "sign_up_completed" && it.second["method"] == "password" })
+        assertEquals(1, sdk.events.count { it.first == "sign_in_completed" && it.second["entry_point"] == "register" })
+    }
 }

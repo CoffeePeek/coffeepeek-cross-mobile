@@ -232,9 +232,11 @@ internal class AnalyticsService(
         if (command.userId != state.value.userId || command.generation != state.value.generation) return
         reconcile()
         if (command.userId != state.value.userId || command.generation != state.value.generation) return
-        completePasswordSignUp(command.email.takeIf { command.method == "password" })
-        if (command.accountCreated && command.method in setOf("google", "apple")) {
+        if (command.accountCreated && command.method in setOf("password", "google", "apple")) {
+            if (command.method == "password") passwordSignUp.value = null
             track(AnalyticsEvent.SIGN_UP_COMPLETED, mapOf("method" to command.method))
+        } else {
+            completePasswordSignUp(command.email.takeIf { command.method == "password" })
         }
         track(AnalyticsEvent.SIGN_IN_COMPLETED, mapOf("method" to command.method, "entry_point" to command.entry))
     }
