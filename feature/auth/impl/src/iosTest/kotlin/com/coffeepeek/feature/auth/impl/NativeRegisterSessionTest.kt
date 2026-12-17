@@ -42,7 +42,7 @@ class NativeRegisterSessionTest {
     }
 
     @Test
-    fun passwordRegistrationShowsConfirmationEmailWithoutReportingSignedIn() = runTest(dispatcher) {
+    fun passwordRegistrationSignsInImmediatelyAndEmitsSignedIn() = runTest(dispatcher) {
         val repository = FakeAuthRepository()
         val analytics = FakeAnalytics()
         val registration = NativeRegisterSession(repository, analytics, apple = null)
@@ -55,11 +55,13 @@ class NativeRegisterSessionTest {
         registration.submit()
         runCurrent()
         assertTrue(registration.current().success)
+        assertFalse(registration.current().canSubmit)
         assertEquals("name@example.com", registration.current().email)
         assertEquals(listOf(false), analytics.consents)
         assertEquals(listOf("name@example.com"), analytics.signUps)
+        assertEquals(1, analytics.signedIn.size)
         assertEquals(1, repository.registrations.size)
-        assertFalse(signedIn)
+        assertTrue(signedIn)
         registration.close()
     }
 

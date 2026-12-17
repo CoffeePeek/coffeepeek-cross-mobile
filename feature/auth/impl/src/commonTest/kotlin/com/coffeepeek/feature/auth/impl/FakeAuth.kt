@@ -28,7 +28,7 @@ internal class FakeAuthRepository : AuthRepository {
     val resets = mutableListOf<String>()
     val registrations = mutableListOf<List<String>>()
     val emailChecks = mutableListOf<String>()
-    var register: Result<Unit> = Result.success(Unit)
+    var register: Result<SignedInAccount> = Result.success(SignedInAccount("registered-user"))
     var emailTaken: Result<Boolean> = Result.success(false)
     var emailCheckGate: CompletableDeferred<Unit>? = null
     var onRegister: () -> Unit = {}
@@ -57,7 +57,7 @@ internal class FakeAuthRepository : AuthRepository {
         return google
     }
     val newsletterChoices = mutableListOf<Boolean>()
-    override suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean, newsletterConsent: Boolean): Result<Unit> {
+    override suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean, newsletterConsent: Boolean): Result<SignedInAccount> {
         newsletterChoices += newsletterConsent
         registrations += listOf(userName, email, password)
         onRegister()
@@ -81,6 +81,7 @@ internal class FakeAnalytics : AuthAnalytics {
     val calls = mutableListOf<String>()
     override fun signedIn(userId: String?, method: SignInMethod, entry: AuthEntry, email: String?, accountCreated: Boolean) {
         signedIn += listOf(userId, method, entry, email)
+        calls += "signedIn"
     }
 
     override suspend fun saveAnalyticsConsent(accepted: Boolean) {

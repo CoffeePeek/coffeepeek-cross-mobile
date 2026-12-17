@@ -5,13 +5,11 @@ import com.coffeepeek.feature.auth.domain.PasswordIssue
 import com.coffeepeek.feature.auth.domain.RegistrationIssue
 import com.coffeepeek.feature.auth.domain.SocialFailure
 
-internal enum class RegisterStep { Form, Success }
-
 /** A failed request: the server's own message when there was one, otherwise the screen shows its generic text. */
 internal data class RequestFailure(val message: String?, val checkingEmail: Boolean = false)
 
 internal data class RegisterState(
-    val step: RegisterStep = RegisterStep.Form,
+    val completed: Boolean = false,
     val name: String = "",
     val email: String = "",
     val password: String = "",

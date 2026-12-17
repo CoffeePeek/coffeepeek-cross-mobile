@@ -199,22 +199,30 @@ class AuthRepositoryImplTest {
     }
 
     @Test fun explicitNewsletterConsentDoesNotDependOnAnalytics() = runBlocking {
-        val f = Fixture(null) { _, _ -> ok("""{"isSuccess":true,"data":null}""") }
+        val f = Fixture(null) { _, _ -> ok(success(tokenA)) }
         try {
-            f.repository.register("Coffee User", "user@example.com", "password1", analyticsEnabled = false, newsletterConsent = true).getOrThrow()
+            val account = f.repository.register("Coffee User", "user@example.com", "password1", analyticsEnabled = false, newsletterConsent = true).getOrThrow()
+            assertEquals("user-a", account.userId)
+            assertEquals(listOf("remote:plain:POST /api/Users/native", "clear", "save:user-a"), f.log)
             assertEquals("""{"email":"user@example.com","password":"password1","userName":"Coffee User","analyticsEnabled":false,"newsletterConsent":true}""", f.requests.single().body)
         } finally { f.close() }
     }
 
-    @Test fun registrationNormalizesTheEmailAndReportsARejection() = runBlocking {
+    @Test fun registrationNormalizesTheEmailPersistsTheSessionAndReportsARejection() = runBlocking {
         for (enabled in listOf(true, false)) {
-            val f = Fixture(null) { _, _ -> ok("""{"isSuccess":true,"data":null}""") }
-            assertTrue(f.repository.register("Coffee User", " USER@Example.com ", "password1", enabled).isSuccess)
+            val f = Fixture(Session("old", "r", "user-b")) { _, _ -> ok(success(tokenA)) }
+            val account = f.repository.register("Coffee User", " USER@Example.com ", "password1", enabled).getOrThrow()
+            assertEquals("user-a", account.userId)
+            assertEquals(listOf("remote:plain:POST /api/Users/native", "clear", "save:user-a"), f.log)
             assertEquals("""{"email":"user@example.com","password":"password1","userName":"Coffee User","analyticsEnabled":$enabled}""", f.requests.single().body)
+            assertEquals(Session(tokenA, "refresh", "user-a", Instant.parse("2030-01-02T03:04:05Z"),
+                Instant.parse("2030-02-02T03:04:05Z")), f.store.peekSession())
             f.close()
         }
-        val rejected = Fixture(null) { _, _ -> ok("""{"isSuccess":false,"message":"Email already registered"}""") }
+        val rejected = Fixture(Session("old", "r", "user-b")) { _, _ -> ok("""{"isSuccess":false,"message":"Email already registered"}""") }
         assertEquals("Email already registered", rejected.repository.register("Coffee User", "user@example.com", "password1").exceptionOrNull()?.message)
+        assertEquals(listOf("remote:plain:POST /api/Users/native"), rejected.log)
+        assertEquals("old", rejected.store.peekSession()?.accessToken)
         rejected.close()
     }
 

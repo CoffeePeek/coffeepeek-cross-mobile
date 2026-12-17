@@ -8,7 +8,7 @@ interface AuthRepository {
     suspend fun signInWithGoogle(idToken: String, analyticsEnabled: Boolean? = null): Result<SignedInAccount>
     suspend fun beginAppleSignIn(): Result<AppleSignInChallenge>
     suspend fun signInWithApple(challengeId: String, idToken: String, analyticsEnabled: Boolean? = null): Result<SignedInAccount>
-    suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean = true, newsletterConsent: Boolean = false): Result<Unit>
+    suspend fun register(userName: String, email: String, password: String, analyticsEnabled: Boolean = true, newsletterConsent: Boolean = false): Result<SignedInAccount>
     suspend fun isEmailTaken(email: String): Result<Boolean>
     suspend fun requestPasswordReset(email: String): Result<Unit>
 
