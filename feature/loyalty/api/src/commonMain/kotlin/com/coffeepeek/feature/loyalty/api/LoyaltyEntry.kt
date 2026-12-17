@@ -11,4 +11,5 @@ data class ShopProgram(
     val paused: Boolean,
     /** No stamp rule at this point when only campaigns include the shop. */
     val stampThreshold: Int?,
+    val shopId: String? = null,
 )

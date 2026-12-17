@@ -19,7 +19,7 @@ import com.coffeepeek.feature.loyalty.data.LoyaltyCustomerTransport
 import com.coffeepeek.feature.loyalty.domain.WorkAccess
 import com.coffeepeek.feature.loyalty.domain.WorkAccessRepository
 import com.coffeepeek.feature.loyalty.impl.ui.AndroidLoyaltyRegisterEntry
-import com.coffeepeek.feature.loyalty.impl.ui.AndroidLoyaltyWalletEntry
+import com.coffeepeek.feature.loyalty.impl.ui.AndroidLoyaltyWalletSheet
 import com.coffeepeek.feature.loyalty.impl.ui.CheckInLoyaltyEntry
 import com.coffeepeek.feature.shop.api.LocalCheckInLoyalty
 import kotlinx.coroutines.flow.map
@@ -44,7 +44,7 @@ internal fun ProvideAndroidLoyalty(content: @Composable () -> Unit) {
         else signedInSlots(customer, graph.get(), graph.get())
     }
     val checkIn: @Composable (String, String, Boolean) -> Unit = { shopId, slug, available ->
-        if (customer != null && shopId.isNotBlank()) key(customer, shopId, slug) {
+        if (customer != null && slug.isNotBlank()) key(customer, shopId, slug) {
             CheckInLoyaltyEntry(shopId, slug, available, programs, customer)
         }
     }
@@ -60,7 +60,8 @@ private fun signedInSlots(
 ): LoyaltyAppSlots {
     val lookup = customer.registerLookup()
     return LoyaltyAppSlots(
-        wallet = { AndroidLoyaltyWalletEntry(customer) },
+        walletAvailable = true,
+        walletSheet = { opened, onDismiss -> AndroidLoyaltyWalletSheet(customer, opened, onDismiss) },
         register = { key(customer) { StaffRegister(access, staff, lookup, customer) } },
     )
 }

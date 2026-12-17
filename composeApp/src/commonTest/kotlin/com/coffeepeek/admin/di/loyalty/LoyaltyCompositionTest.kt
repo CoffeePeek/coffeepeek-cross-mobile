@@ -25,7 +25,7 @@ class LoyaltyCompositionTest {
             val entry = assembleLoyalty(http) { 0L }
             repeat(2) {
                 val result = entry.programByShop("test-shop").getOrThrow()
-                assertEquals(ShopProgram(PROGRAM_ID, "Test", false, 6), result)
+                assertEquals(ShopProgram(PROGRAM_ID, "Test", false, 6, SHOP_ID), result)
             }
         }
         assertEquals(2, calls)
@@ -36,7 +36,7 @@ class LoyaltyCompositionTest {
         client(payload("Paused", "campaign-shop")).use { http ->
             val entry = assembleLoyalty(http) { 0L }
             val result = entry.programByShop("test-shop").getOrThrow()
-            assertEquals(ShopProgram(PROGRAM_ID, "Test", true, null), result)
+            assertEquals(ShopProgram(PROGRAM_ID, "Test", true, null, OTHER_SHOP_ID), result)
         }
     }
 
@@ -101,14 +101,16 @@ class LoyaltyCompositionTest {
 }
 
 private const val PROGRAM_ID = "00000000-0000-0000-0000-000000000001"
+private const val SHOP_ID = "00000000-0000-0000-0000-000000000010"
+private const val OTHER_SHOP_ID = "00000000-0000-0000-0000-000000000011"
 
 private fun payload(status: String = "Active", stampSlug: String = "test-shop"): String = """
     {"isSuccess":true,"data":{
       "programId":"$PROGRAM_ID","name":"Test","status":"$status",
       "rule":{"threshold":6,"pointIds":["00000000-0000-0000-0000-000000000002"]},
       "points":[
-        {"pointId":"00000000-0000-0000-0000-000000000002","slug":"$stampSlug"},
-        {"pointId":"00000000-0000-0000-0000-000000000003","slug":"${if (stampSlug == "test-shop") "other" else "test-shop"}"}
+        {"pointId":"00000000-0000-0000-0000-000000000002","shopId":"$SHOP_ID","slug":"$stampSlug"},
+        {"pointId":"00000000-0000-0000-0000-000000000003","shopId":"$OTHER_SHOP_ID","slug":"${if (stampSlug == "test-shop") "other" else "test-shop"}"}
       ],
       "campaigns":[{"pointIds":["00000000-0000-0000-0000-000000000003"]}]
     }}

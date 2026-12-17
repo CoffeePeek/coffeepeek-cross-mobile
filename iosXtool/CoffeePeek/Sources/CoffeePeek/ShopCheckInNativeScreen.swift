@@ -396,6 +396,7 @@ private struct CheckInLoyaltyButton: View {
     @Environment(\.scenePhase) private var scenePhase
     let attempt: String
     @State private var wallet: IosLoyaltyWallet?
+    @State private var programShopId: String?
     @State private var presented = false
     @State private var credited = false
     @State private var image: UIImage?
@@ -435,8 +436,9 @@ private struct CheckInLoyaltyButton: View {
         }
         .task {
             guard let active = IosLoyaltyWalletKt.openIosCheckInWallet(),
-                  (try? await IosLoyaltyWalletKt.findIosLoyaltyProgram(slug: editor.loyaltyShopSlug)) != nil,
+                  let program = try? await IosLoyaltyWalletKt.findIosLoyaltyProgram(slug: editor.loyaltyShopSlug),
                   !Task.isCancelled, active.isActive() else { return }
+            programShopId = program.shopId
             wallet = active
         }
         .onChange(of: scenePhase) { _, phase in
@@ -448,7 +450,7 @@ private struct CheckInLoyaltyButton: View {
         guard !credited else { return }
         errorKey = nil
         image = nil
-        let shopId = editor.loyaltyShopId
+        let shopId = programShopId ?? editor.loyaltyShopId
         let start = ContinuousClock.now
         guard let qr = try? await wallet.issueCheckIn(attemptId: attempt, shopId: shopId),
               !Task.isCancelled, wallet.isActive() else { errorKey = "loyalty_checkin_retry"; return }

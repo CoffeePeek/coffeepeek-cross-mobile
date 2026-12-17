@@ -23,10 +23,8 @@ import java.util.UUID
 import kotlinx.coroutines.delay
 
 @Composable
-fun AndroidLoyaltyWalletEntry(wallet: LoyaltyGuestWallet) {
-    var opened by remember(wallet) { mutableStateOf(false) }
-    CoffeePeekOutlinedButton(onClick = { opened = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.loyalty_wallet)) }
-    if (opened) CoffeePeekSwipeDismissModalBottomSheet({ opened = false }, stringResource(Res.string.loyalty_close)) {
+fun AndroidLoyaltyWalletSheet(wallet: LoyaltyGuestWallet, opened: Boolean, onDismiss: () -> Unit) {
+    if (opened) CoffeePeekSwipeDismissModalBottomSheet(onDismiss, stringResource(Res.string.loyalty_close)) {
         WalletContent(wallet)
     }
 }
