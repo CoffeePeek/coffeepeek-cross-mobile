@@ -62,7 +62,6 @@ private struct UsernameSelectionNativeContent: View {
             VStack(alignment: .leading, spacing: 22) {
                 Text(strings.text("auth_username_title"))
                     .font(CoffeePeekNativeStyle.font(28, weight: "Bold")).accessibilityAddTraits(.isHeader)
-                Text(strings.text("auth_username_description")).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 editor
                 Button(strings.text("auth_username_sign_out"), action: signOut)
                     .buttonStyle(.plain).frame(minHeight: 44)
