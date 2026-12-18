@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-SCREEN = (ROOT / "iosXtool/CoffeePeek/Sources/CoffeePeek/DiscoveryNativeScreen.swift").read_text()
+SCREEN = (ROOT / "iosXtool/CoffeePeek/Sources/CoffeePeek/DiscoveryNativeScreen.swift").read_text(encoding="utf-8")
 
 
 class EditorialLayoutTests(unittest.TestCase):
@@ -32,15 +32,15 @@ class EditorialLayoutTests(unittest.TestCase):
 
     def test_profile_library_and_featured_keep_full_width_photo_cards(self):
         sources = ROOT / "iosXtool/CoffeePeek/Sources/CoffeePeek"
-        workspace = (sources / "CollectionsWorkspaceScreen.swift").read_text()
+        workspace = (sources / "CollectionsWorkspaceScreen.swift").read_text(encoding="utf-8")
         owner_and_featured = workspace.split("private var owner: some View", 1)[1].split("private var publicCollection:", 1)[0]
         self.assertIn(r"ForEach(state.lists, id: \.id)", owner_and_featured)
         self.assertIn("model.workspace.openCollection(id: item.id)", owner_and_featured)
         self.assertIn("model.workspace.openCollection(id: id)", owner_and_featured)
         self.assertNotIn("LazyVGrid", owner_and_featured)
-        library = (sources / "CollectionsLibraryScreen.swift").read_text()
+        library = (sources / "CollectionsLibraryScreen.swift").read_text(encoding="utf-8")
         self.assertIn("LazyVStack(spacing: 16)", library)
         self.assertNotIn("LazyVGrid", library)
-        card = (sources / "CollectionEditorContent.swift").read_text()
+        card = (sources / "CollectionEditorContent.swift").read_text(encoding="utf-8")
         self.assertIn("coffeePeekCollectionPhotoRatio: CGFloat = 3.0 / 2.0", card)
         self.assertIn("aspectRatio ?? coffeePeekCollectionPhotoRatio", card)
