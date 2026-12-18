@@ -21,7 +21,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.autoreleasepool
+import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.round
+import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSData
 import platform.PhotosUI.PHPickerConfiguration
 import platform.PhotosUI.PHPickerConfigurationSelectionOrdered
@@ -29,8 +36,9 @@ import platform.PhotosUI.PHPickerFilter
 import platform.PhotosUI.PHPickerResult
 import platform.PhotosUI.PHPickerViewController
 import platform.PhotosUI.PHPickerViewControllerDelegateProtocol
+import platform.UIKit.UIGraphicsImageRenderer
+import platform.UIKit.UIGraphicsImageRendererFormat
 import platform.UIKit.UIImage
-import platform.UIKit.UIImageJPEGRepresentation
 import platform.UIKit.UIImagePickerController
 import platform.UIKit.UIImagePickerControllerDelegateProtocol
 import platform.UIKit.UIImagePickerControllerOriginalImage
@@ -243,7 +251,7 @@ private class IosImagePickerDelegate(
 
     private fun deliverCameraImage(image: UIImage) {
         imports.start {
-            val bytes = withContext(Dispatchers.Default) { UIImageJPEGRepresentation(image, JPEG_QUALITY)?.toByteArray() }
+            val bytes = withContext(Dispatchers.Default) { uploadJpeg(image) }
             bytes?.let { listOf(PickedImage(it, "photo_${currentEpochMillis()}.jpg")) }.orEmpty()
         }
     }
@@ -256,14 +264,30 @@ private class IosImagePickerDelegate(
     fun cancel() = imports.cancelSelection()
 }
 
-private fun imageDataAsJpeg(data: NSData): ByteArray? {
-    val image = UIImage(data = data)
-    return UIImageJPEGRepresentation(image, JPEG_QUALITY)?.toByteArray()
+private fun imageDataAsJpeg(data: NSData): ByteArray? = uploadJpeg(UIImage(data = data))
+
+internal fun uploadJpeg(image: UIImage): ByteArray? {
+    val (width, height) = image.size.useContents { width to height }
+    if (width <= 0.0 || height <= 0.0) return null
+    var side = min(max(width, height), UPLOAD_MAX_SIDE)
+    while (true) {
+        val jpeg = scaledJpeg(image, width, height, side) ?: return null
+        if (jpeg.size <= UPLOAD_MAX_BYTES || side <= UPLOAD_MIN_SIDE) return jpeg
+        side = max(side * 0.85, UPLOAD_MIN_SIDE)
+    }
+}
+
+private fun scaledJpeg(image: UIImage, width: Double, height: Double, side: Double): ByteArray? = autoreleasepool {
+    val scale = side / max(width, height)
+    val targetWidth = round(width * scale).coerceAtLeast(1.0)
+    val targetHeight = round(height * scale).coerceAtLeast(1.0)
+    val format = UIGraphicsImageRendererFormat().apply { this.scale = 1.0; opaque = true }
+    UIGraphicsImageRenderer(size = CGSizeMake(targetWidth, targetHeight), format = format)
+        .JPEGDataWithCompressionQuality(JPEG_QUALITY) { image.drawInRect(CGRectMake(0.0, 0.0, targetWidth, targetHeight)) }
+        .toByteArray().takeIf { it.isNotEmpty() }
 }
 
 private suspend fun awaitPhotoPickerHost(host: UIViewController): UIViewController? {
-    // The source sheet is removed from Compose before its UIKit dismissal finishes.
-    // Presenting from that outgoing sheet silently loses the picker request.
     delay(16)
     val closing = host.presentedViewController
     while (host.view.window != null && !host.isBeingDismissed()) {
@@ -286,3 +310,6 @@ private fun NSData.toByteArray(): ByteArray {
 
 private const val IMAGE_TYPE_IDENTIFIER = "public.image"
 private const val JPEG_QUALITY = 0.9
+private const val UPLOAD_MAX_SIDE = 2_560.0
+private const val UPLOAD_MIN_SIDE = 960.0
+private const val UPLOAD_MAX_BYTES = 4 * 1024 * 1024
