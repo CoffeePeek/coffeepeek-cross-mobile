@@ -155,16 +155,12 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
         if !items.isEmpty {
             Text(strings.text(isPublic ? "library.public" : "library.private"))
                 .font(.headline).accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: columns, spacing: 16) {
+            LazyVStack(spacing: 16) {
                 ForEach(items, id: \.id) { item in
                     Button { onEditor(item.id) } label: { card(item) }.buttonStyle(.plain)
                 }
             }
         }
-    }
-
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(minimum: 0), spacing: 16, alignment: .top), count: 2)
     }
 
     private var filteredItems: [IosCollectionsLibraryItem] {

@@ -23,18 +23,23 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
+const val CoffeePeekCollectionPhotoRatio = 3f / 2f
+
 /** Shared photo treatment for personal/editorial collections. Callers own text, images and actions. */
 @Composable
 fun CoffeePeekCollectionCard(
     title: String, subtitle: String, modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null, enabled: Boolean = true, aspectRatio: Float = 1f,
+    onClick: (() -> Unit)? = null, enabled: Boolean = true, aspectRatio: Float? = null,
     prominent: Boolean = false, shape: Shape = RoundedCornerShape(CoffeePeekDimens.radiusLg),
     image: @Composable (Modifier) -> Unit = { CoffeePeekImagePlaceholder(it) },
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val minimumHeight = (if (prominent) 280.dp else 128.dp) * LocalDensity.current.fontScale.coerceAtLeast(1f)
     val action = if (onClick == null) Modifier else Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-    CoffeePeekPhotoBackdrop(modifier.fillMaxWidth().heightIn(min = minimumHeight).aspectRatio(aspectRatio)
+    // List photos keep their frame even with large text; explicit rail and hero sizes retain their caption minimum.
+    val frame = if (aspectRatio == null) Modifier.aspectRatio(CoffeePeekCollectionPhotoRatio)
+        else Modifier.heightIn(min = minimumHeight).aspectRatio(aspectRatio)
+    CoffeePeekPhotoBackdrop(modifier.fillMaxWidth().then(frame)
         .clip(shape).then(action).semantics(mergeDescendants = true) {},
         photo = { image(Modifier.matchParentSize().clearAndSetSemantics {}) },
         overlay = {

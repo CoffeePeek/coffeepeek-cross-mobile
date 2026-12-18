@@ -61,7 +61,7 @@ private fun EditorialFeedSkeleton(modifier: Modifier = Modifier) {
 @Composable
 private fun EditorialFeedPreview(dark: Boolean, loading: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     EditorialFeedSectionContent(EditorialState(EditorialPlacement.Feed, isLoading = loading,
-        collections = if (loading) emptyList() else listOf(editorialPreviewSummary(), editorialPreviewSummary("На завтрак"))),
+        collections = if (loading) emptyList() else listOf(editorialPreviewSummary(), editorialPreviewSummary("На завтрак", "breakfast"))),
         EditorialCollectionsHost(), {}, Modifier.width(380.dp))
 }
 @Preview @Composable private fun EditorialFeedLightPreview() = EditorialFeedPreview(false)

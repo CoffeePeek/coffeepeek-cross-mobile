@@ -17,7 +17,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun EditorialCollectionCard(
     item: EditorialCollectionSummary, onOpen: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
-    aspectRatio: Float = 1f,
+    aspectRatio: Float? = null,
 ) {
     CoffeePeekCollectionCard(item.title, editorialCollectionSubtitle(item), modifier,
         onClick = onOpen, enabled = enabled, aspectRatio = aspectRatio,
@@ -40,8 +40,8 @@ internal fun editorialGeography(item: EditorialCollectionSummary): String =
     item.cityName?.takeIf { item.scope == EditorialCollectionScope.City && it.isNotBlank() }
         ?: stringResource(Res.string.discovery_editorial_global)
 
-internal fun editorialPreviewSummary(title: String = "За фильтром и неспешным завтраком в любимом городе") =
-    EditorialCollectionSummary("filter", "filter", "/picks/filter", title, "revision", visibleShopCount = 6)
+internal fun editorialPreviewSummary(title: String = "За фильтром и неспешным завтраком в любимом городе", slug: String = "filter") =
+    EditorialCollectionSummary(slug, slug, "/picks/$slug", title, "revision", visibleShopCount = 6)
 
 @Composable
 private fun EditorialCardPreview(dark: Boolean, fontScale: Float = 1f) = CoffeePeekTheme(darkTheme = dark) {

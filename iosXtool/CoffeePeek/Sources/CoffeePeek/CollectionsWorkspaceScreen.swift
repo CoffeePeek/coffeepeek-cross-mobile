@@ -518,21 +518,15 @@ private struct CollectionsWorkspaceHost: View {
 
     private var owner: some View {
         VStack(alignment: .leading, spacing: 16) {
-            LazyVGrid(columns: collectionColumns, spacing: 16) {
-                ForEach(state.lists, id: \.id) { item in
-                    Button { model.workspace.openCollection(id: item.id) } label: {
-                        collectionCard(item)
-                    }.buttonStyle(.plain)
-                }
+            ForEach(state.lists, id: \.id) { item in
+                Button { model.workspace.openCollection(id: item.id) } label: {
+                    collectionCard(item)
+                }.buttonStyle(.plain)
             }
             if state.signedIn && !state.loading && state.lists.isEmpty && state.failure == nil {
                 Text(strings["collections_library_empty"])
             }
         }
-    }
-
-    private var collectionColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible(minimum: 0), spacing: 16, alignment: .top), count: 2)
     }
 
     private func collectionCard(_ item: IosCollectionsWorkspaceList) -> some View {
@@ -544,13 +538,11 @@ private struct CollectionsWorkspaceHost: View {
     @ViewBuilder private var featured: some View {
         if let id = state.id {
             Text(state.title).font(.title2)
-            LazyVGrid(columns: collectionColumns, spacing: 16) {
-                Button { model.workspace.openCollection(id: id) } label: {
-                    CoffeePeekCollectionCard(title: state.title, subtitle: strings.count(Int32(state.places.count))) {
-                        WorkspaceCover(workspace: model.workspace, id: id, version: state.accountVersion).id(state.coverKey)
-                    }
-                }.buttonStyle(.plain)
-            }
+            Button { model.workspace.openCollection(id: id) } label: {
+                CoffeePeekCollectionCard(title: state.title, subtitle: strings.count(Int32(state.places.count))) {
+                    WorkspaceCover(workspace: model.workspace, id: id, version: state.accountVersion).id(state.coverKey)
+                }
+            }.buttonStyle(.plain)
         }
     }
 

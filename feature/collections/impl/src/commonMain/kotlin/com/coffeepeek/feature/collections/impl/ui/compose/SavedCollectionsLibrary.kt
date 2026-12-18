@@ -1,7 +1,8 @@
 package com.coffeepeek.feature.collections.impl.ui.compose
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -35,21 +36,21 @@ internal fun SavedCollectionsLibrary(state: SavedCollectionsState, action: (Save
                 return@Column
             }
             SavedCollectionsStatus(state, action)
-            LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                item(span = { GridItemSpan(maxLineSpan) }) { SavedCollectionsSearch(state, action) }
+            LazyColumn(contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                item { SavedCollectionsSearch(state, action) }
                 SavedCollectionVisibility.entries.reversed().forEach { visibility ->
                     val lists = state.lists.filter { it.visibility == visibility && matchesCollectionQuery(it.title, state.query) }
-                    if (lists.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { SavedCollectionSectionTitle(visibility) }
+                    if (lists.isNotEmpty()) item { SavedCollectionSectionTitle(visibility) }
                     items(lists, key = { it.id }) { value ->
                         SavedCollectionCard(value, { action(SavedCollectionsAction.OpenEditor(value.id)) }) { image(value, it) }
                     }
                 }
-                if (!state.loading && state.signedIn && state.failure != SavedCollectionsFailure.Load && state.lists.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                if (!state.loading && state.signedIn && state.failure != SavedCollectionsFailure.Load && state.lists.isEmpty()) item {
                     Text(stringResource(Res.string.collections_library_empty))
                 }
                 if (state.lists.isNotEmpty() && state.lists.none { matchesCollectionQuery(it.title, state.query) })
-                    item(span = { GridItemSpan(maxLineSpan) }) { Text(stringResource(Res.string.collections_no_matches)) }
+                    item { Text(stringResource(Res.string.collections_no_matches)) }
             }
         }
     }
@@ -58,17 +59,17 @@ internal fun SavedCollectionsLibrary(state: SavedCollectionsState, action: (Save
 @Composable
 private fun SavedCollectionsLibraryShimmer() {
     val loading = stringResource(Res.string.collections_loading)
-    LazyVerticalGrid(GridCells.Fixed(2), modifier = Modifier.semantics { contentDescription = loading },
+    LazyColumn(modifier = Modifier.semantics { contentDescription = loading },
         contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item {
             CoffeePeekShimmer(Modifier.fillMaxWidth().height(48.dp))
         }
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        item {
             CoffeePeekShimmer(Modifier.width(112.dp).height(24.dp))
         }
         items(4) {
-            CoffeePeekShimmer(Modifier.fillMaxWidth().aspectRatio(1f))
+            CoffeePeekShimmer(Modifier.fillMaxWidth().aspectRatio(CoffeePeekCollectionPhotoRatio))
         }
     }
 }

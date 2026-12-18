@@ -956,7 +956,7 @@ private struct EditorialCollectionCard: View {
     let item: IosEditorialCollection
     let actions: DiscoveryNativeActions
     var action = "collection"
-    var aspectRatio: CGFloat = 1
+    var aspectRatio: CGFloat? = nil
     var body: some View {
         Button { actions.call(action, item.slug) } label: {
             CoffeePeekCollectionCard(title: item.title, subtitle: "\(item.geography) · \(item.count)", aspectRatio: aspectRatio) {
@@ -967,40 +967,6 @@ private struct EditorialCollectionCard: View {
     }
 }
 
-/// At most two columns, falling back to one when width or Dynamic Type requires it.
-private struct EditorialCardsLayout: Layout {
-    var minimumWidth: CGFloat
-    private let gap: CGFloat = 12
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? minimumWidth * 2 + gap
-        let rows = metrics(width: width, subviews: subviews)
-        return CGSize(width: width, height: rows.heights.reduce(0, +) + gap * CGFloat(max(0, rows.heights.count - 1)))
-    }
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let rows = metrics(width: bounds.width, subviews: subviews)
-        var y = bounds.minY
-        for row in rows.heights.indices {
-            for column in 0..<rows.columns {
-                let index = row * rows.columns + column
-                guard index < subviews.count else { continue }
-                subviews[index].place(at: CGPoint(x: bounds.minX + CGFloat(column) * (rows.width + gap), y: y),
-                    proposal: ProposedViewSize(width: rows.width, height: rows.heights[row]))
-            }
-            y += rows.heights[row] + gap
-        }
-    }
-    private func metrics(width: CGFloat, subviews: Subviews) -> (columns: Int, width: CGFloat, heights: [CGFloat]) {
-        let columns = width >= minimumWidth * 2 + gap ? 2 : 1
-        let itemWidth = max(0, (width - gap * CGFloat(columns - 1)) / CGFloat(columns))
-        var heights: [CGFloat] = []
-        for index in subviews.indices {
-            let height = subviews[index].sizeThatFits(ProposedViewSize(width: itemWidth, height: nil)).height
-            if index % columns == 0 { heights.append(height) } else { heights[heights.count - 1] = max(heights.last ?? 0, height) }
-        }
-        return (columns, itemWidth, heights)
-    }
-}
-
 struct EditorialCollectionsNativeScreen: View {
     let state: IosEditorialCollectionsState
     let actions: DiscoveryNativeActions
@@ -1008,7 +974,6 @@ struct EditorialCollectionsNativeScreen: View {
     var bottomClearance: CGFloat = 0
     @State private var viewport: CGRect = .zero
     @State private var cityPickerShown = false
-    @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 154
     var body: some View {
         VStack(spacing: 0) {
             if !state.detailMode { header }
@@ -1050,7 +1015,7 @@ struct EditorialCollectionsNativeScreen: View {
         VStack(alignment: .leading, spacing: 16) {
             cityPicker
             if state.collections.isEmpty && !state.failed { message(text("editorial-empty"), symbol: "rectangle.stack") }
-            EditorialCardsLayout(minimumWidth: minimumWidth) {
+            LazyVStack(spacing: 12) {
                 ForEach(Array(state.collections.enumerated()), id: \.element.slug) { index, item in
                     EditorialCollectionCard(item: item, actions: actions)
                         .modifier(EditorialCatalogExposure(actions: actions, enabled: index == 0, viewport: viewport))
