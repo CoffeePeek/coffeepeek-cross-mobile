@@ -8,7 +8,7 @@ import com.coffeepeek.feature.discovery.domain.model.CatalogEntry
 import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.impl.resources.*
 import com.coffeepeek.feature.discovery.impl.ui.compose.component.discoveryBrewArtwork
-import com.coffeepeek.feature.discovery.impl.ui.compose.component.discoveryTagArtwork
+import com.coffeepeek.core.designsystem.icons.CoffeePeekShopTagIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.*
@@ -51,7 +51,7 @@ internal class DiscoveryIosResources {
     }
     private suspend fun tag(id: String): UIImage {
         tagImages[id]?.let { return it }
-        val image = withContext(Dispatchers.Default) { coffeePeekNativeVectorImage(discoveryTagArtwork(id), 28f, scale) }
+        val image = withContext(Dispatchers.Default) { coffeePeekNativeVectorImage(CoffeePeekShopTagIcons.forSlug(id), 28f, scale) }
         tagImages[id] = image
         return image
     }

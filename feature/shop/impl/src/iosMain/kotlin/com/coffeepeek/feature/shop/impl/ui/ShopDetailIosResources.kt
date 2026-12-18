@@ -8,7 +8,7 @@ import com.coffeepeek.feature.shop.domain.model.ShopFeature
 import com.coffeepeek.feature.shop.domain.model.ShopSchedule
 import com.coffeepeek.feature.shop.impl.resources.*
 import com.coffeepeek.feature.shop.impl.ui.compose.component.shopBrewArtwork
-import com.coffeepeek.feature.shop.impl.ui.compose.component.shopTagArtwork
+import com.coffeepeek.core.designsystem.icons.CoffeePeekShopTagIcons
 import com.coffeepeek.feature.shop.impl.ui.compose.component.shortDayName
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopScheduleStatus
 import com.coffeepeek.feature.shop.impl.ui.data.formatShopScheduleTime
@@ -30,7 +30,7 @@ internal class ShopDetailIosResources(val language: String) {
             withContext(Dispatchers.Default) {
                 if (feature.isBrewMethod) coffeePeekNativeDrawableImage(
                     getDrawableResourceBytes(environment, shopBrewArtwork(feature.name)), 28f, scale)
-                else coffeePeekNativeVectorImage(shopTagArtwork(feature.slug), 28f, scale)
+                else coffeePeekNativeVectorImage(CoffeePeekShopTagIcons.forSlug(feature.slug ?: feature.name), 28f, scale)
             }.also { images[feature] = it }
         }
         return ShopDetailIosFeature(feature.name, image)

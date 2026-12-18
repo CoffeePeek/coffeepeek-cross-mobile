@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.icons.CoffeePeekBrewIcons
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
-import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.icons.CoffeePeekShopTagIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.shop.domain.model.ShopFeature
 import org.jetbrains.compose.resources.painterResource
@@ -23,29 +23,10 @@ internal fun ShopFeatureIcon(feature: ShopFeature, modifier: Modifier = Modifier
 @Composable
 internal fun shopFeaturePainter(feature: ShopFeature): Painter = if (feature.isBrewMethod) {
     painterResource(shopBrewArtwork(feature.name))
-} else rememberVectorPainter(shopTagArtwork(feature.slug))
+} else rememberVectorPainter(CoffeePeekShopTagIcons.forSlug(feature.slug ?: feature.name))
 
 internal fun shopBrewArtwork(value: String): org.jetbrains.compose.resources.DrawableResource =
     CoffeePeekBrewIcons.forCatalogName(value)
-
-internal fun shopTagArtwork(slug: String?): androidx.compose.ui.graphics.vector.ImageVector {
-    return when (slug?.trim()?.lowercase()) {
-        "roastery" -> CoffeePeekIcons.Factory
-        "beans-for-sale" -> CoffeePeekIcons.ShoppingBag
-        "decaf" -> CoffeePeekIcons.CoffeeBean
-        "to_go" -> CoffeePeekIcons.Footprints
-        "plan-based-milk", "plant-based-milk" -> CoffeePeekIcons.Leaf
-        "laptop_friendly" -> CoffeePeekIcons.Laptop
-        "outside-seating" -> CoffeePeekIcons.ThemeLight
-        "breakfasts" -> CoffeePeekIcons.Egg
-        "bakery" -> CoffeePeekIcons.Bread
-        "confectionery" -> CoffeePeekIcons.Cake
-        "pet_friendly" -> CoffeePeekIcons.PawPrint
-        "vegan" -> CoffeePeekIcons.Avocado
-        "gluten-free" -> CoffeePeekIcons.GrainsSlash
-        else -> CoffeePeekIcons.ListStar
-    }
-}
 
 @Preview @Composable private fun ShopFeatureIconLightPreview() = CoffeePeekTheme(darkTheme = false) {
     ShopFeatureIcon(ShopFeature("V60", "v60", true), Modifier.size(28.dp))
