@@ -33,9 +33,11 @@ internal class FileShopCheckInDraftStorage(
     private val root: Path,
     private val files: FileSystem,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    private val sha256: (ByteArray) -> String = { it.toByteString().sha256().hex() },
 ) : ShopCheckInDraftStorage {
     private val changes = MutableStateFlow(0L)
     private val json = Json { ignoreUnknownKeys = true }
+    private var digests = emptyList<Pair<ByteArray, String>>()
 
     override suspend fun read(accountId: String, shopId: String): SavedShopCheckInDraft? = withContext(Dispatchers.IO) {
         val folder = shopFolder(accountId, shopId)
@@ -52,6 +54,7 @@ internal class FileShopCheckInDraftStorage(
         val folder = shopFolder(accountId, draft.shopId)
         files.createDirectories(folder)
         val photos = draft.input.photos.map { storePhoto(folder, it) }
+        digests = draft.input.photos.zip(photos) { photo, stored -> photo.bytes to stored.digest }
         val manifest = DraftManifest.from(draft, photos, now())
         files.write(folder / MANIFEST_TEMP) { writeUtf8(json.encodeToString(manifest)) }
         // Until this rename, the previous manifest and all of its photos are still valid.
@@ -62,6 +65,7 @@ internal class FileShopCheckInDraftStorage(
 
     override suspend fun delete(accountId: String, shopId: String) = withContext(Dispatchers.IO) {
         val folder = shopFolder(accountId, shopId)
+        digests = emptyList()
         files.delete(folder / MANIFEST)
         changes.update { it + 1 }
         // A cleanup failure after unlinking the manifest cannot restore a submitted draft.
@@ -78,7 +82,7 @@ internal class FileShopCheckInDraftStorage(
     }.distinctUntilChanged()
 
     private fun storePhoto(folder: Path, photo: ShopCheckInPhoto): DraftPhoto {
-        val digest = photo.bytes.toByteString().sha256().hex()
+        val digest = digests.firstOrNull { it.first === photo.bytes }?.second ?: sha256(photo.bytes)
         val path = folder / digest
         if (!files.exists(path)) {
             val temporary = folder / PHOTO_TEMP

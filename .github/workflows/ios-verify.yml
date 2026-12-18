@@ -259,6 +259,7 @@ jobs:
             --tests 'com.coffeepeek.admin.di.shelf.IosShelfModuleTest' \
             --tests 'com.coffeepeek.admin.ui.NativeTabBarVisibilityTest' \
             --tests 'com.coffeepeek.admin.ui.component.GlassIconConfigurationTest' \
+            --tests 'com.coffeepeek.admin.utils.IosUploadJpegTest' \
             > "$RUNNER_TEMP/ios-native-tests.log" 2>&1 || {
               tail -n 150 "$RUNNER_TEMP/ios-native-tests.log"
               exit 1
