@@ -30,11 +30,13 @@ struct CollectionEditorContent<Cover: View>: View {
     }
 }
 
+let coffeePeekCollectionPhotoRatio: CGFloat = 3.0 / 2.0
+
 /// The same cover/caption treatment for personal and editorial collections, including their hero.
 struct CoffeePeekCollectionCard<Cover: View>: View {
     let title: String
     let subtitle: String
-    var aspectRatio: CGFloat = 1
+    var aspectRatio: CGFloat? = nil
     var prominent = false
     var bottomCornersOnly = false
     @ViewBuilder let cover: () -> Cover
@@ -42,8 +44,8 @@ struct CoffeePeekCollectionCard<Cover: View>: View {
     @ScaledMetric(relativeTo: .body) private var heroMinimumHeight: CGFloat = 280
 
     var body: some View {
-        Color.clear.aspectRatio(aspectRatio, contentMode: .fit)
-            .frame(minHeight: prominent ? heroMinimumHeight : minimumHeight)
+        Color.clear.aspectRatio(aspectRatio ?? coffeePeekCollectionPhotoRatio, contentMode: .fit)
+            .frame(minHeight: aspectRatio == nil ? nil : (prominent ? heroMinimumHeight : minimumHeight))
             .overlay {
                 GeometryReader { geometry in
                     ZStack(alignment: .bottomLeading) {
@@ -79,7 +81,7 @@ private func collectionContentSample() -> some View {
                 onTitle: { _ in }, onDescription: { _ in }, onVisibility: { _ in }) {
                     CoffeePeekPhotoPlaceholder().frame(width: 108, height: 108).clipShape(RoundedRectangle(cornerRadius: 16))
                 }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 16), count: 2), spacing: 16) {
+            LazyVStack(spacing: 16) {
                 ForEach(0..<5) { index in
                     CoffeePeekCollectionCard(title: index == 0 ? "Кофейные выходные с друзьями" : "Коллекция \(index + 1)",
                         subtitle: CollectionsWorkspaceStrings(languageTag: "ru").count(7)) { CoffeePeekPhotoPlaceholder() }

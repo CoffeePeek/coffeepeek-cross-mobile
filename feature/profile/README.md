@@ -43,7 +43,7 @@ week/month, selected day, type filters, paging и списком; Profile лиш
 его slot. Дата в calendar и список должны использовать одно выбранное значение.
 Pending like защищает row от повторной записи; reload учитывает pending work.
 
-Collections показываются квадратным grid в две колонки прямо под tab strip,
+Collections показываются вертикальным списком: по одной горизонтальной фотокарточке 3:2 на строку прямо под tab strip,
 без второго заголовка «Подборки». Один floating glass entry над navigation
 открывает полный список. Shelf settings размещены аналогично; shelf content,
 archive и visibility принадлежат [Shelf](../shelf/README.md), коллекции —

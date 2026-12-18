@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.key
 import androidx.compose.material3.Text
@@ -29,23 +27,18 @@ internal fun SavedCollectionOwnerProfile(state: SavedCollectionsState, action: (
     when (val content = savedOwnerProfileContent(state)) {
         SavedOwnerProfileContent.Status -> SavedCollectionsStatus(state, action)
         SavedOwnerProfileContent.Empty -> Text(stringResource(Res.string.collections_library_empty), modifier.padding(horizontal = 16.dp))
-        is SavedOwnerProfileContent.Lists -> SavedOwnerProfileGrid(content.values, open, modifier, image)
+        is SavedOwnerProfileContent.Lists -> SavedOwnerProfileList(content.values, open, modifier, image)
     }
 }
 
-/** The profile owns vertical scrolling, so the embedded grid must not introduce a second scroll container. */
+/** The profile owns vertical scrolling, so the embedded list must not introduce a second scroll container. */
 @Composable
-private fun SavedOwnerProfileGrid(values: List<SavedCollectionSummary>, open: (String) -> Unit, modifier: Modifier,
+private fun SavedOwnerProfileList(values: List<SavedCollectionSummary>, open: (String) -> Unit, modifier: Modifier,
     image: @Composable (SavedCollectionSummary, Modifier) -> Unit) {
     Column(modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        values.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                row.forEach { value ->
-                    key(value.id) {
-                        SavedCollectionCard(value, { open(value.id) }, Modifier.weight(1f)) { image(value, it) }
-                    }
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+        values.forEach { value ->
+            key(value.id) {
+                SavedCollectionCard(value, { open(value.id) }, Modifier.fillMaxWidth()) { image(value, it) }
             }
         }
     }

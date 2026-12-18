@@ -23,7 +23,7 @@ internal fun SavedCollectionCard(value: SavedCollectionSummary, onClick: () -> U
 }
 
 @Composable private fun SavedCollectionCardSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    SavedCollectionCard(SavedCollectionSummary("sample", "Кофейни выходного дня", itemCount = 7), {}, Modifier.width(180.dp)) {
+    SavedCollectionCard(SavedCollectionSummary("sample", "Кофейни выходного дня", itemCount = 7), {}, Modifier.width(360.dp)) {
         Box(it.background(Brush.horizontalGradient(listOf(Color(0xFFF1D5A9), Color(0xFF669A91), Color(0xFFEDDCC5)))))
     }
 }

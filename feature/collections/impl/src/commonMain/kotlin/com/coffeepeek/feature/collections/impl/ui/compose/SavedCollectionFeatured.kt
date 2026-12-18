@@ -16,9 +16,9 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun SavedCollectionFeatured(value: SavedCollectionSummary?, open: (String) -> Unit, modifier: Modifier = Modifier,
     image: @Composable (Modifier) -> Unit = { CoffeePeekImagePlaceholder(it) }) {
     if (value == null || value.visibility != SavedCollectionVisibility.Public) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(value.title, style = MaterialTheme.typography.titleLarge)
-        SavedCollectionCard(value, { open(value.id) }, Modifier.widthIn(max = 220.dp), image)
+        SavedCollectionCard(value, { open(value.id) }, Modifier.fillMaxWidth(), image)
     }
 }
 

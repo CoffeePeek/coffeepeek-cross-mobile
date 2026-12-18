@@ -226,9 +226,9 @@ private func ownProfileFloatingControlsPreview(barHeight: CGFloat) -> some View 
 private func ownProfileCollectionsPreview(strings: OwnProfileStrings) -> some View {
     VStack(spacing: 12) {
         OwnProfileTabs(selection: .collections, strings: strings, select: { _ in }, equalWidth: true)
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
+        LazyVStack(spacing: 16) {
             ForEach(0..<4) { _ in
-                RoundedRectangle(cornerRadius: 16).fill(CoffeePeekNativeStyle.surfaceVariant).aspectRatio(1, contentMode: .fit)
+                RoundedRectangle(cornerRadius: 16).fill(CoffeePeekNativeStyle.surfaceVariant).aspectRatio(coffeePeekCollectionPhotoRatio, contentMode: .fit)
             }
         }
     }
