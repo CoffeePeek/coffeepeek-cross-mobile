@@ -44,6 +44,9 @@ package, so install only the preferred one. Normal debug/release IDs are unchang
 - Tap the movable **SANDBOX** handle for normal/delayed/offline/500, write/upload
   errors, empty/populated reset, theme and local-account/guest controls. Drag the
   handle out of the way of real UI controls. Close a form before changing fixtures.
+- Open **Лояльность · сотрудник** from the handle to rehearse a purchase, coupon
+  redemption, lost response recovery and the next guest using the shared staff
+  client and an isolated in-process fixture. See [Loyalty](../feature/loyalty/README.md).
 - Main content and session are in memory; process death/reset restores fixtures.
   Preferences use Sandbox's own Android storage, isolated by its package ID.
 
