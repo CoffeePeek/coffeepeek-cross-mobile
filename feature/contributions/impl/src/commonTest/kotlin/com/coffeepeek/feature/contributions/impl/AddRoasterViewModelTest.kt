@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.contributions.impl
 
 import androidx.lifecycle.ViewModelStore
+import com.coffeepeek.feature.contributions.api.ContributionCurrentCity
 import com.coffeepeek.feature.contributions.domain.model.*
 import com.coffeepeek.feature.contributions.domain.rules.ContributionLimits
 import com.coffeepeek.feature.contributions.domain.rules.RoasterIssue
@@ -28,8 +29,9 @@ class AddRoasterViewModelTest {
     private val repository = FakeRepository()
     private val catalogs = FakeCatalogs()
 
-    private fun TestScope.model(account: FakeAccount = FakeAccount()) =
-        AddRoasterViewModel(repository, catalogs, account).also { store.put("roaster", it); runCurrent() }
+    private fun TestScope.model(account: FakeAccount = FakeAccount(), cityId: String? = null) =
+        AddRoasterViewModel(repository, catalogs, account, ContributionCurrentCity { cityId })
+            .also { store.put("roaster", it); runCurrent() }
 
     private fun AddRoasterViewModel.send(vararg actions: AddRoasterAction, scope: TestScope) { actions.forEach { onAction(it); scope.runCurrent() } }
     private fun photo(n: Int) = PendingPhoto("p$n.jpg", "image/jpeg", byteArrayOf(n.toByte()))
@@ -72,6 +74,16 @@ class AddRoasterViewModelTest {
         assertTrue(vm.state.value.valid)
     }
 
+    @Test fun currentCityIsVisibleAndSentWithAnAddress() = runTest(dispatcher) {
+        withCities(minsk, brest)
+        val sent = mutableListOf<NewRoaster>()
+        repository.roasterSubmit = { sent += it; Result.success(RoasterSubmitted("r1", "Pending", true, "")) }
+        val vm = model(cityId = "brest")
+        assertEquals("brest", vm.state.value.selectedCityId)
+        vm.send(AddRoasterAction.Name("Roast"), AddRoasterAction.Address("Улица, 5"), AddRoasterAction.Submit, scope = this)
+        assertEquals("brest", sent.single().cityId)
+    }
+
     @Test fun contactsAreChecked() = runTest(dispatcher) {
         val vm = model()
         vm.send(AddRoasterAction.Name("Roast"), AddRoasterAction.Instagram("bad handle!"), AddRoasterAction.Website("not a site"), scope = this)
@@ -97,7 +109,7 @@ class AddRoasterViewModelTest {
         withCities(minsk, brest)
         var sent: NewRoaster? = null
         repository.roasterSubmit = { sent = it; Result.success(RoasterSubmitted("r1", "Pending", true, "Принято")) }
-        val vm = model()
+        val vm = model(cityId = "brest")
         vm.send(
             AddRoasterAction.Name("  Roast  "), AddRoasterAction.About("   "), AddRoasterAction.Instagram("@roast"), AddRoasterAction.Website(" roast.by "),
             AddRoasterAction.AddPhotos(listOf(photo(1))), AddRoasterAction.Submit, scope = this,
@@ -127,7 +139,7 @@ class AddRoasterViewModelTest {
         withCities(minsk, brest)
         var sent: NewRoaster? = null
         repository.roasterSubmit = { sent = it; Result.success(RoasterSubmitted("r1", "Pending", true, "")) }
-        val vm = model()
+        val vm = model(cityId = "minsk")
         vm.send(AddRoasterAction.Name("Roast"), AddRoasterAction.City("brest"), AddRoasterAction.Address("Улица, 5"), AddRoasterAction.Submit, scope = this)
         assertEquals("brest", sent?.cityId); assertEquals("Улица, 5", sent?.address)
     }

@@ -21,7 +21,12 @@ private func contributionFormSample(_ kind: String, step: Int = 0, section: Stri
     let groups = [
         ContributionOptionGroup(key: "wave", options: waveOptions),
         ContributionOptionGroup(key: "city", options: [ContributionOption(id: "minsk", name: "Минск", selected: true, photoUrl: nil)]),
-        ContributionOptionGroup(key: "brewMethods", options: [ContributionOption(id: "v60", name: "V60", selected: true, photoUrl: nil)])
+        ContributionOptionGroup(key: "brewMethods", options: ["V60", "AeroPress", "Chemex", "Kalita", "French press", "Siphon"].map {
+            ContributionOption(id: $0, name: $0, selected: $0 == "V60", photoUrl: nil)
+        }),
+        ContributionOptionGroup(key: "roasters", options: (1...7).map {
+            ContributionOption(id: String($0), name: "Roaster \($0)", selected: false, photoUrl: nil)
+        })
     ]
     let snapshot = ContributionFormSnapshot(kind: kind, accountVersion: 1, signedIn: 1, loading: false,
         submit: submit, step: step, canSubmit: true, title: "Sandbox Cafe", section: section, fields: fields, groups: groups,
@@ -233,10 +238,9 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             photos(menu: true)
         case 3:
             Text(strings.text("shop_features_intro")).foregroundStyle(CoffeePeekNativeStyle.secondary)
-            choices("brewMethods")
+            compactChoices("roasters", onAddRoaster: onAddRoaster)
+            compactChoices("brewMethods")
             choices("beans")
-            choices("roasters")
-            Button(strings.text("shop_add_roaster"), action: onAddRoaster)
             choices("equipment")
         default:
             ContributionScheduleContent(state: state, strings: strings, onAction: onSchedule)
@@ -376,6 +380,12 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
     private func choices(_ key: String) -> some View {
         ContributionChoices(title: strings.groupTitle(key), options: state.group(key),
             select: { onToggle(key, $0) }, optionImage: optionImage)
+    }
+
+    private func compactChoices(_ key: String, onAddRoaster: (() -> Void)? = nil) -> some View {
+        CompactContributionChoices(title: strings.groupTitle(key), options: state.group(key), strings: strings,
+            onAddRoaster: onAddRoaster, select: { onToggle(key, $0) }, optionImage: optionImage)
+            .id(state.accountVersion)
     }
 
     private var sections: some View {
@@ -558,6 +568,61 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
     }
 }
 
+private struct CompactContributionChoices<OptionImage: View>: View {
+    let title: String
+    let options: [ContributionOption]
+    let strings: ContributionsStrings
+    let onAddRoaster: (() -> Void)?
+    let select: (String) -> Void
+    @ViewBuilder let optionImage: (String) -> OptionImage
+    @State private var expanded = false
+    @State private var query = ""
+
+    var body: some View {
+        if !options.isEmpty || onAddRoaster != nil {
+            let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            let collapsed = options.enumerated().filter { $0.offset < 5 || $0.element.selected }.map(\.element)
+            let visible = term.isEmpty ? (expanded ? options : collapsed) :
+                options.filter { $0.name.range(of: term, options: .caseInsensitive) != nil }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title).font(.headline)
+                if onAddRoaster != nil && !options.isEmpty { searchField }
+                ContributionChoiceRows(options: visible, select: select, optionImage: optionImage)
+                if !term.isEmpty && visible.isEmpty {
+                    Text(strings.text("shop_roaster_no_matches")).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                }
+                if term.isEmpty && (expanded || collapsed.count < options.count) {
+                    action(expanded ? strings.text("editor_collapse") : strings.format("shop_show_all", options.count)) {
+                        expanded.toggle()
+                    }
+                }
+                if let onAddRoaster {
+                    action(strings.text("shop_add_roaster"), onAddRoaster)
+                    Text(strings.text("shop_roasters_footer")).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                }
+            }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").accessibilityHidden(true)
+            TextField(strings.text("shop_roaster_search"), text: $query).submitLabel(.search)
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
+                }.buttonStyle(.plain).accessibilityLabel(strings.text("shop_roaster_clear_search"))
+            }
+        }.contributionInputSurface()
+    }
+
+    private func action(_ label: String, _ onAction: @escaping () -> Void) -> some View {
+        Button(action: onAction) {
+            Text(label).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+}
+
 private struct ContributionChoices<OptionImage: View>: View {
     let title: String
     let options: [ContributionOption]
@@ -569,15 +634,7 @@ private struct ContributionChoices<OptionImage: View>: View {
     var body: some View {
         if !options.isEmpty {
             DisclosureGroup(isExpanded: $expanded) {
-                ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
-                    if index > 0 { Divider().overlay(CoffeePeekNativeStyle.border) }
-                    CoffeePeekNativeChoiceRow(title: option.name, selected: option.selected, action: { select(option.id) }) {
-                        if let url = option.photoUrl {
-                            optionImage(url).frame(width: 28, height: 28).clipped().clipShape(Circle())
-                                .accessibilityHidden(true)
-                        }
-                    }
-                }
+                ContributionChoiceRows(options: options, select: select, optionImage: optionImage)
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.headline)
@@ -586,6 +643,24 @@ private struct ContributionChoices<OptionImage: View>: View {
                 }.frame(minHeight: 44)
             }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
                 .animation(reducedMotion ? nil : .smooth(duration: 0.25), value: expanded)
+        }
+    }
+}
+
+private struct ContributionChoiceRows<OptionImage: View>: View {
+    let options: [ContributionOption]
+    let select: (String) -> Void
+    @ViewBuilder let optionImage: (String) -> OptionImage
+
+    var body: some View {
+        ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
+            if index > 0 { Divider().overlay(CoffeePeekNativeStyle.border) }
+            CoffeePeekNativeChoiceRow(title: option.name, selected: option.selected, action: { select(option.id) }) {
+                if let url = option.photoUrl {
+                    optionImage(url).frame(width: 28, height: 28).clipped().clipShape(Circle())
+                        .accessibilityHidden(true)
+                }
+            }
         }
     }
 }

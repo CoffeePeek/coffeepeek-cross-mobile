@@ -126,6 +126,10 @@
 "contributions_shop_roasters" = "Абсмажчыкі";
 "contributions_shop_equipment" = "Абсталяванне";
 "contributions_shop_roasters_footer" = "Не знайшлі абсмажчыка? Дадайце яго — ён з’явіцца ў спісе пасля праверкі.";
+"contributions_shop_show_all" = "Паказаць усе (%1$d)";
+"contributions_shop_roaster_search" = "Пошук абсмажчыкаў…";
+"contributions_shop_roaster_clear_search" = "Ачысціць пошук";
+"contributions_shop_roaster_no_matches" = "Нічога не знойдзена";
 "contributions_shop_add_roaster" = "Дадаць абсмажчыка";
 "contributions_shop_schedule_intro" = "Па змаўчанні кавярня адкрытая кожны дзень.";
 "contributions_shop_mode" = "Рэжым";

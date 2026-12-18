@@ -212,7 +212,7 @@ private fun CityFieldOrState(state: AddRoasterState, onAction: (AddRoasterAction
             CoffeePeekButton(stringResource(Res.string.contributions_retry), { onAction(AddRoasterAction.RetryCities) })
         }
         state.cities.size == 1 -> ReadOnlyField(state.cities.first().name)
-        else -> CityField(state.cities, state.cityId, { onAction(AddRoasterAction.City(it)) }, stringResource(Res.string.contributions_shop_error_city_missing).takeIf { missing })
+        else -> CityField(state.cities, state.selectedCityId, { onAction(AddRoasterAction.City(it)) }, stringResource(Res.string.contributions_shop_error_city_missing).takeIf { missing })
     }
 }
 

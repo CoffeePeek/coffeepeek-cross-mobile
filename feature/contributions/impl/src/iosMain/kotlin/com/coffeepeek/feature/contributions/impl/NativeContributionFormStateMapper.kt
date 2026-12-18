@@ -55,7 +55,7 @@ internal fun AddRoasterState.nativeForm(version: Int): NativeContributionFormSta
     resultStatus = (submit as? RoasterSubmitState.Done)?.result?.status,
     addressValidated = (submit as? RoasterSubmitState.Done)?.result?.isAddressValidated,
     canSubmit = signedIn == true && ready && !busy, fields = roasterFields(),
-    groups = listOf(NativeContributionGroup("city", cities.nativeOptions(setOfNotNull(cityId)))),
+    groups = listOf(NativeContributionGroup("city", cities.nativeOptions(setOfNotNull(selectedCityId)))),
     photos = photos.nativePhotos(false), photoLimit = ContributionLimits.ROASTER_PHOTOS,
 )
 

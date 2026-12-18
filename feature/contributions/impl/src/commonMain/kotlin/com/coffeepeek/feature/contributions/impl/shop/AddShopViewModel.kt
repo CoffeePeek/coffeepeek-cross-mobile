@@ -3,6 +3,7 @@ package com.coffeepeek.feature.contributions.impl.shop
 import androidx.lifecycle.viewModelScope
 import com.coffeepeek.core.presentation.MviViewModel
 import com.coffeepeek.feature.contributions.api.ContributionCatalogs
+import com.coffeepeek.feature.contributions.api.ContributionCurrentCity
 import com.coffeepeek.feature.contributions.api.ContributionLocation
 import com.coffeepeek.feature.contributions.api.ContributionsAccount
 import com.coffeepeek.feature.contributions.api.GeoPoint
@@ -28,6 +29,7 @@ internal class AddShopViewModel(
     private val catalogs: ContributionCatalogs,
     private val location: ContributionLocation,
     private val account: ContributionsAccount,
+    private val currentCity: ContributionCurrentCity,
 ) : MviViewModel<AddShopState, AddShopAction, AddShopEvent>(AddShopState()) {
     private var key: String? = null
     private var generation = 0L
@@ -87,7 +89,7 @@ internal class AddShopViewModel(
                 takeLocationByHand()
                 updateState {
                     copy(address = action.address, latitude = action.latitude, longitude = action.longitude, mapPickerOpen = false, locationHint = null,
-                        resolvingAddress = false, cityId = cityId ?: matchCity(action.address, catalogs.cities))
+                        resolvingAddress = false, cityId = cityId ?: defaultCity(action.address, catalogs.cities))
                 }
             }
             AddShopAction.LocationGranted -> fillFromLocation()
@@ -108,7 +110,7 @@ internal class AddShopViewModel(
             result.onSuccess { loaded ->
                 updateState {
                     copy(catalogs = loaded, catalogsLoading = false, catalogsFailed = false,
-                        cityId = cityId ?: loaded.cities.singleOrNull()?.id ?: matchCity(address, loaded.cities))
+                        cityId = cityId ?: defaultCity(address, loaded.cities))
                 }
             }.onFailure { updateState { copy(catalogsLoading = false, catalogsFailed = true) } }
         }
@@ -144,7 +146,12 @@ internal class AddShopViewModel(
         address == null -> copy(resolvingAddress = false)
         this.address.isNotBlank() -> copy(resolvingAddress = false)
         else -> copy(address = address, latitude = point.latitude, longitude = point.longitude, resolvingAddress = false, locationHint = null,
-            cityId = cityId ?: matchCity(address, catalogs.cities))
+            cityId = cityId ?: defaultCity(address, catalogs.cities))
+    }
+
+    private fun defaultCity(address: String, cities: List<CatalogOption>): String? {
+        val preferred = currentCity.currentCityId()
+        return cities.firstOrNull { it.id == preferred }?.id ?: cities.singleOrNull()?.id ?: matchCity(address, cities)
     }
 
     private fun setPerDay(enabled: Boolean) = updateState {

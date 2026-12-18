@@ -1,13 +1,8 @@
 package com.coffeepeek.feature.contributions.impl.ui
 
-import com.coffeepeek.feature.contributions.impl.ui.component.ContributionRoasterLogo
-import com.coffeepeek.feature.contributions.impl.ui.component.ContributionBrewMethodIcon
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionPhotos
 import androidx.compose.foundation.layout.Arrangement
 import com.coffeepeek.feature.contributions.impl.resources.Res
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_add_roaster
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_beans
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_brew_methods
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_closing
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_day_0
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_day_1
@@ -17,8 +12,6 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_da
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_day_5
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_day_6
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_earlier
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_equipment
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_features_intro
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_hours
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_later
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_menu_photos_hint
@@ -30,18 +23,14 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_op
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_per_day
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_photos_hint
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_photos_title
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_roasters
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_roasters_footer
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_schedule_intro
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_work_days
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_work_days_count
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_work_days_footer
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,13 +40,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
-import com.coffeepeek.core.designsystem.component.CoffeePeekActionRow
 import com.coffeepeek.core.designsystem.component.CoffeePeekCheckmarkRow
 import com.coffeepeek.core.designsystem.component.CoffeePeekGroupSection
 import com.coffeepeek.core.designsystem.component.CoffeePeekRowSeparator
 import com.coffeepeek.core.designsystem.component.CoffeePeekStepperRow
 import com.coffeepeek.core.designsystem.component.CoffeePeekSwitchRow
-import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.contributions.api.AddShopHost
@@ -85,27 +72,6 @@ internal fun StepPhotos(state: AddShopState, host: AddShopHost, onAction: (AddSh
 }
 
 @Composable
-internal fun StepFeatures(state: AddShopState, onAddRoaster: () -> Unit, onAction: (AddShopAction) -> Unit) {
-    OptionalLegend()
-    Text(
-        stringResource(Res.string.contributions_shop_features_intro), style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = CoffeePeekDimens.spacing4),
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing6)) {
-        val catalogs = state.catalogs
-        CheckmarkSection(stringResource(Res.string.contributions_shop_brew_methods), catalogs.brewMethods, state.brewMethodIds, { onAction(AddShopAction.ToggleBrewMethod(it)) },
-            leading = { item -> Box(Modifier.size(22.dp)) { ContributionBrewMethodIcon(item.name) } })
-        CheckmarkSection(stringResource(Res.string.contributions_shop_beans), catalogs.beans, state.beanIds, { onAction(AddShopAction.ToggleBean(it)) })
-        CheckmarkSection(
-            stringResource(Res.string.contributions_shop_roasters), catalogs.roasters, state.roasterIds, { onAction(AddShopAction.ToggleRoaster(it)) },
-            footer = stringResource(Res.string.contributions_shop_roasters_footer), leading = { item -> ContributionRoasterLogo(item) },
-            extraRows = { CoffeePeekActionRow(stringResource(Res.string.contributions_shop_add_roaster), onAddRoaster, CoffeePeekIcons.Add) },
-        )
-        CheckmarkSection(stringResource(Res.string.contributions_shop_equipment), catalogs.equipment, state.equipmentIds, { onAction(AddShopAction.ToggleEquipment(it)) })
-    }
-}
-
-@Composable
 internal fun CheckmarkSection(
     title: String,
     items: List<CatalogOption>,
@@ -114,9 +80,14 @@ internal fun CheckmarkSection(
     footer: String? = null,
     leading: (@Composable (CatalogOption) -> Unit)? = null,
     extraRows: (@Composable () -> Unit)? = null,
+    headerRow: (@Composable () -> Unit)? = null,
 ) {
     if (items.isEmpty() && extraRows == null) return
     CoffeePeekGroupSection(title = title, footer = footer) {
+        if (headerRow != null) {
+            headerRow()
+            if (items.isNotEmpty() || extraRows != null) CoffeePeekRowSeparator()
+        }
         items.forEachIndexed { index, item ->
             if (index > 0) CoffeePeekRowSeparator()
             CoffeePeekCheckmarkRow(item.name, item.id in selected, { onToggle(item.id) }, leading?.let { { it(item) } })

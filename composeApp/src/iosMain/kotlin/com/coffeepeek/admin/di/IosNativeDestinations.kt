@@ -139,7 +139,8 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
         dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(),
         dependencies.get(), dependencies.get<ShopCheckInCreateEntry>() as SessionShopCheckInEntry, language, dependencies.get(), dependencies.get())
     private fun contributions() = iosContributionsContent(ui.makeContributionsController, ::languageTag, dependencies.get(), dependencies.get(),
-        iosContributionFormsContent(ui.makeContributionsController, ::languageTag, dependencies.get(), dependencies.get(), dependencies.get(), media))
+        iosContributionFormsContent(ui.makeContributionsController, ::languageTag,
+            dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(), media))
     private fun ownProfile() = iosOwnProfileContent(
         factory = ui.makeOwnProfileController,
         shelf = shelf,

@@ -18,13 +18,14 @@ enum class NativeContributionFormKind { AddShop, AddRoaster, Suggest, Editor }
 class NativeContributionFormSession(
     private val kind: NativeContributionFormKind, repository: ContributionsRepository,
     catalogs: ContributionCatalogs, private val account: ContributionsAccount,
-    private val location: ContributionLocation, slug: String = "", section: ChangeSection = ChangeSection.Description,
+    private val location: ContributionLocation, currentCity: ContributionCurrentCity,
+    slug: String = "", section: ChangeSection = ChangeSection.Description,
     private val requestId: String? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val store = ViewModelStore()
-    private val shop = if (kind == NativeContributionFormKind.AddShop) AddShopViewModel(repository, catalogs, location, account) else null
-    private val roaster = if (kind == NativeContributionFormKind.AddRoaster) AddRoasterViewModel(repository, catalogs, account) else null
+    private val shop = if (kind == NativeContributionFormKind.AddShop) AddShopViewModel(repository, catalogs, location, account, currentCity) else null
+    private val roaster = if (kind == NativeContributionFormKind.AddRoaster) AddRoasterViewModel(repository, catalogs, account, currentCity) else null
     private val suggest = if (kind == NativeContributionFormKind.Suggest) SuggestChangeViewModel(slug, catalogs, account) else null
     private val editor = if (kind == NativeContributionFormKind.Editor) ChangeEditorViewModel(slug, section, requestId, repository, catalogs, account) else null
     private var owner = account.currentAccountKey()

@@ -96,7 +96,7 @@ internal fun initAndroidKoin(extraModules: List<org.koin.core.module.Module> = e
         authRendererFactory = { androidAuthScreenRenderer(get(), get()) },
         checkInDetailRendererFactory = { featureCheckInDetailScreenRenderer(get(), get(), get(), get(), get(), get(), get()) },
         communityRendererFactory = { featureCommunityScreenRenderer(get(), get(), get(), get(), get(), get(), get()) },
-        contributionsRendererFactory = { featureContributionsScreenRenderer(get(), get(), get()) },
+        contributionsRendererFactory = { featureContributionsScreenRenderer(get(), get(), get(), get()) },
         discoveryRendererFactory = { featureDiscoveryScreenRenderer(get<ApiClients>().client, get(), get(), get(), get(), get(), get(), get(), get(), get()) },
     )
 }
