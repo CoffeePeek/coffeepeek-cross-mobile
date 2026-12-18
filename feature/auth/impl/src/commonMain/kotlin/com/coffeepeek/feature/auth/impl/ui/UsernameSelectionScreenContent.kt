@@ -61,7 +61,6 @@ private fun UsernameSelectionHeading(state: UsernameSelectionState) {
     if (!selecting) return
     Text(stringResource(Res.string.auth_username_title),
         Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-    Text(stringResource(Res.string.auth_username_description), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
