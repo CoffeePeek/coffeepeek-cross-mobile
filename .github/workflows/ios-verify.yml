@@ -48,6 +48,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -136,12 +138,31 @@ jobs:
           python3 tools/ios/fix_onnx_framework.py "$APP_PATH/Frameworks/onnxruntime.framework" \
             --deployment-target "$MINIMUM_OS" --check
           bash tools/ios/verify_liquid_glass_imports.sh "$APP_PATH"
+      - name: Compile opt-in loyalty rehearsal for changed fixture sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet HEAD^1 HEAD -- \
+            iosApp/iosApp.xcodeproj/project.pbxproj iosApp/iosApp/CoffeePeekApp.swift \
+            iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekApp.swift \
+            'iosXtool/CoffeePeek/Sources/CoffeePeek/LoyaltyStaffPreview*.swift'; then
+            exit 0
+          fi
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-verify" \
+            -clonedSourcePackagesDirPath "$HOME/SourcePackages" \
+            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG COFFEEPEEK_LOYALTY_PREVIEW' \
+            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/ios-verify-loyalty.log" 2>&1 || {
+              tail -n 150 "$RUNNER_TEMP/ios-verify-loyalty.log"
+              exit 1
+            }
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios-build-log
           path: |
-            ${{ runner.temp }}/ios-verify.log
+            ${{ runner.temp }}/ios-verify*.log
             iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
           retention-days: 7
 
