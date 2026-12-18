@@ -3,8 +3,10 @@ package com.coffeepeek.feature.contributions.impl.roaster
 import androidx.lifecycle.viewModelScope
 import com.coffeepeek.core.presentation.MviViewModel
 import com.coffeepeek.feature.contributions.api.ContributionCatalogs
+import com.coffeepeek.feature.contributions.api.ContributionCurrentCity
 import com.coffeepeek.feature.contributions.api.ContributionsAccount
 import com.coffeepeek.feature.contributions.domain.model.ContributionFailure
+import com.coffeepeek.feature.contributions.domain.model.CatalogOption
 import com.coffeepeek.feature.contributions.domain.model.NewRoaster
 import com.coffeepeek.feature.contributions.domain.repository.ContributionsRepository
 import com.coffeepeek.feature.contributions.domain.rules.ContributionLimits
@@ -21,6 +23,7 @@ internal class AddRoasterViewModel(
     private val repository: ContributionsRepository,
     private val catalogs: ContributionCatalogs,
     private val account: ContributionsAccount,
+    private val currentCity: ContributionCurrentCity,
 ) : MviViewModel<AddRoasterState, AddRoasterAction, AddRoasterEvent>(AddRoasterState()) {
     private var generation = 0L
     private var work: Job? = null
@@ -42,7 +45,7 @@ internal class AddRoasterViewModel(
             is AddRoasterAction.Name -> updateState { copy(name = action.value.take(ContributionLimits.ROASTER_NAME)) }
             is AddRoasterAction.About -> updateState { copy(about = action.value) }
             is AddRoasterAction.City -> updateState { copy(cityId = action.id) }
-            is AddRoasterAction.Address -> updateState { copy(address = action.value, cityId = cityId ?: cities.singleOrNull()?.id.takeIf { action.value.isNotBlank() }) }
+            is AddRoasterAction.Address -> updateState { copy(address = action.value, cityId = cityId ?: singleCityFor(action.value)) }
             is AddRoasterAction.Instagram -> updateState { copy(instagram = action.value) }
             is AddRoasterAction.Website -> updateState { copy(website = action.value) }
             is AddRoasterAction.AddPhotos -> updateState { copy(photos = photos + action.photos.take((ContributionLimits.ROASTER_PHOTOS - photos.size).coerceAtLeast(0))) }
@@ -59,10 +62,22 @@ internal class AddRoasterViewModel(
         viewModelScope.launch {
             val result = catalogs.catalogs()
             if (mine != generation) return@launch
-            result.onSuccess { loaded -> updateState { copy(cities = loaded.cities, citiesLoading = false, citiesFailed = false) } }
+            result.onSuccess { loaded -> applyCities(loaded.cities) }
                 .onFailure { updateState { copy(citiesLoading = false, citiesFailed = true) } }
         }
     }
+
+    private fun applyCities(cities: List<CatalogOption>) {
+        val preferred = currentCity.currentCityId()
+        updateState {
+            val loaded = copy(cities = cities, citiesLoading = false, citiesFailed = false,
+                preferredCityId = cities.firstOrNull { it.id == preferred }?.id)
+            loaded.copy(cityId = cityId ?: loaded.singleCityFor(address))
+        }
+    }
+
+    private fun AddRoasterState.singleCityFor(address: String): String? =
+        cities.singleOrNull()?.id.takeIf { preferredCityId == null && address.isNotBlank() }
 
     private fun submit() {
         val state = currentState
@@ -83,7 +98,7 @@ private fun AddRoasterState.toNewRoaster(): NewRoaster {
     return NewRoaster(
         name = name.trim(),
         about = about.trim().takeIf(String::isNotEmpty),
-        cityId = cityId.takeIf { address != null },
+        cityId = addressCityId.takeIf { address != null },
         address = address,
         instagramLink = instagramLinkOf(instagram),
         siteLink = website.trim().takeIf(String::isNotEmpty),

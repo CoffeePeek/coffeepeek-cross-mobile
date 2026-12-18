@@ -11,6 +11,7 @@ import com.coffeepeek.feature.contributions.api.AddShopEntry
 import com.coffeepeek.feature.contributions.api.ChangeEditorEntry
 import com.coffeepeek.feature.contributions.api.ChangeRequestEntry
 import com.coffeepeek.feature.contributions.api.ContributionCatalogs
+import com.coffeepeek.feature.contributions.api.ContributionCurrentCity
 import com.coffeepeek.feature.contributions.api.ContributionsListEntry
 import com.coffeepeek.feature.contributions.api.SuggestChangeEntry
 import com.coffeepeek.feature.contributions.domain.model.ChangeSection
@@ -65,13 +66,13 @@ internal class FeatureContributionsScreenRenderer(
 }
 
 internal fun featureContributionsScreenRenderer(
-    repository: ContributionsRepository, sessions: SessionReader, catalogs: ContributionCatalogs,
+    repository: ContributionsRepository, sessions: SessionReader, catalogs: ContributionCatalogs, currentCity: ContributionCurrentCity,
 ): ContributionsScreenRenderer {
     val account = SessionContributionsAccount(sessions)
     return FeatureContributionsScreenRenderer(
         list = createContributionsListEntry(repository, account),
-        addShop = createAddShopEntry(repository, catalogs, AppContributionLocation(), account, addShopHost()),
-        addRoaster = createAddRoasterEntry(repository, catalogs, account, addRoasterHost()),
+        addShop = createAddShopEntry(repository, catalogs, AppContributionLocation(), account, currentCity, addShopHost()),
+        addRoaster = createAddRoasterEntry(repository, catalogs, account, currentCity, addRoasterHost()),
         suggest = createSuggestChangeEntry(catalogs, account),
         editor = createChangeEditorEntry(repository, catalogs, account, changeEditorHost()),
         detail = createChangeRequestEntry(repository, account),

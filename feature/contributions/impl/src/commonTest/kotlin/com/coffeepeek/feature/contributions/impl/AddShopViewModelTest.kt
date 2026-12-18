@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.contributions.impl
 
 import androidx.lifecycle.ViewModelStore
+import com.coffeepeek.feature.contributions.api.ContributionCurrentCity
 import com.coffeepeek.feature.contributions.api.GeoPoint
 import com.coffeepeek.feature.contributions.domain.model.*
 import com.coffeepeek.feature.contributions.domain.rules.ContributionLimits
@@ -30,8 +31,9 @@ class AddShopViewModelTest {
     private val catalogs = FakeCatalogs()
     private val location = FakeLocation()
 
-    private fun TestScope.model(account: FakeAccount = FakeAccount()) =
-        AddShopViewModel(repository, catalogs, location, account).also { store.put("shop", it); runCurrent() }
+    private fun TestScope.model(account: FakeAccount = FakeAccount(), cityId: String? = null) =
+        AddShopViewModel(repository, catalogs, location, account, ContributionCurrentCity { cityId })
+            .also { store.put("shop", it); runCurrent() }
 
     private fun AddShopViewModel.send(vararg actions: AddShopAction, scope: TestScope) { actions.forEach { onAction(it); scope.runCurrent() } }
     private fun photo(n: Int) = PendingPhoto("p$n.jpg", "image/jpeg", byteArrayOf(n.toByte()))
@@ -74,6 +76,23 @@ class AddShopViewModelTest {
         assertEquals("minsk", model().state.value.cityId)
         withCities(minsk, brest)
         assertNull(model().state.value.cityId)
+    }
+
+    @Test fun currentCityIsSuggestedAndManualSelectionWins() = runTest(dispatcher) {
+        withCities(minsk, brest)
+        val vm = model(cityId = "brest")
+        assertEquals("brest", vm.state.value.cityId)
+        vm.send(AddShopAction.City("minsk"), AddShopAction.MapPicked(52.09, 23.69, "Брест, ул. Мира, 5"),
+            AddShopAction.RetryCatalogs, scope = this)
+        assertEquals("minsk", vm.state.value.cityId)
+    }
+
+    @Test fun currentCityOutsideTheCatalogFallsBackToAddressMatching() = runTest(dispatcher) {
+        withCities(minsk, brest)
+        val vm = model(cityId = "unknown")
+        assertNull(vm.state.value.cityId)
+        vm.send(AddShopAction.MapPicked(52.09, 23.69, "Брест, ул. Мира, 5"), scope = this)
+        assertEquals("brest", vm.state.value.cityId)
     }
 
     @Test fun catalogFailureAllowsARetry() = runTest(dispatcher) {

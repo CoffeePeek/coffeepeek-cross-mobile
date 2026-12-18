@@ -24,13 +24,17 @@ internal data class AddRoasterState(
     val name: String = "",
     val about: String = "",
     val cityId: String? = null,
+    val preferredCityId: String? = null,
     val address: String = "",
     val instagram: String = "",
     val website: String = "",
     val photos: List<PendingPhoto> = emptyList(),
     val submit: RoasterSubmitState = RoasterSubmitState.Idle,
 ) {
-    val issues: Set<RoasterIssue> get() = validateRoaster(name, cityId, address, instagram, website)
+    val selectedCityId: String? get() = cityId ?: preferredCityId
+    // A suggested city on its own must not turn the optional address into a required field.
+    val addressCityId: String? get() = cityId ?: preferredCityId.takeIf { address.isNotBlank() }
+    val issues: Set<RoasterIssue> get() = validateRoaster(name, addressCityId, address, instagram, website)
     val valid: Boolean get() = issues.isEmpty()
 
     /** The roaster can be sent once the form is valid and the city list has answered; a failed list does not block it. */

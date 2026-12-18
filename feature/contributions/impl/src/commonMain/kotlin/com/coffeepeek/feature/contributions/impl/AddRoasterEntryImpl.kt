@@ -13,12 +13,13 @@ import com.coffeepeek.feature.contributions.impl.ui.AddRoasterCallbacks
 import com.coffeepeek.feature.contributions.impl.ui.AddRoasterScreen
 
 fun createAddRoasterEntry(
-    repository: ContributionsRepository, catalogs: ContributionCatalogs, account: ContributionsAccount, host: AddRoasterHost,
-): AddRoasterEntry = AddRoasterEntryImpl(repository, catalogs, account, host)
+    repository: ContributionsRepository, catalogs: ContributionCatalogs, account: ContributionsAccount,
+    currentCity: ContributionCurrentCity, host: AddRoasterHost,
+): AddRoasterEntry = AddRoasterEntryImpl(repository, catalogs, account, currentCity, host)
 
 private class AddRoasterEntryImpl(
     private val repository: ContributionsRepository, private val catalogs: ContributionCatalogs,
-    private val account: ContributionsAccount, host: AddRoasterHost,
+    private val account: ContributionsAccount, private val currentCity: ContributionCurrentCity, host: AddRoasterHost,
 ) : AddRoasterEntry {
     private val boundHost = host.forAccount(account)
 
@@ -26,7 +27,7 @@ private class AddRoasterEntryImpl(
     override fun Content(onBack: () -> Unit, onSignIn: () -> Unit, modifier: Modifier) {
         val owner by account.accountKey.collectAsStateWithLifecycle(initialValue = account.currentAccountKey())
         key(owner) {
-            AddRoasterScreen(viewModel(key = "contributions-add-roaster") { AddRoasterViewModel(repository, catalogs, account) },
+            AddRoasterScreen(viewModel(key = "contributions-add-roaster") { AddRoasterViewModel(repository, catalogs, account, currentCity) },
                 boundHost, AddRoasterCallbacks(onBack, onSignIn), modifier)
         }
     }

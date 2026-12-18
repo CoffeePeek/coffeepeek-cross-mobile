@@ -14,12 +14,13 @@ import com.coffeepeek.feature.contributions.impl.ui.AddShopScreen
 
 fun createAddShopEntry(
     repository: ContributionsRepository, catalogs: ContributionCatalogs, location: ContributionLocation,
-    account: ContributionsAccount, host: AddShopHost,
-): AddShopEntry = AddShopEntryImpl(repository, catalogs, location, account, host)
+    account: ContributionsAccount, currentCity: ContributionCurrentCity, host: AddShopHost,
+): AddShopEntry = AddShopEntryImpl(repository, catalogs, location, account, currentCity, host)
 
 private class AddShopEntryImpl(
     private val repository: ContributionsRepository, private val catalogs: ContributionCatalogs,
-    private val location: ContributionLocation, private val account: ContributionsAccount, host: AddShopHost,
+    private val location: ContributionLocation, private val account: ContributionsAccount,
+    private val currentCity: ContributionCurrentCity, host: AddShopHost,
 ) : AddShopEntry {
     private val boundHost = host.forAccount(account)
 
@@ -27,7 +28,7 @@ private class AddShopEntryImpl(
     override fun Content(onBack: () -> Unit, onSignIn: () -> Unit, onAddRoaster: () -> Unit, modifier: Modifier) {
         val owner by account.accountKey.collectAsStateWithLifecycle(initialValue = account.currentAccountKey())
         key(owner) {
-            AddShopScreen(viewModel(key = "contributions-add-shop") { AddShopViewModel(repository, catalogs, location, account) },
+            AddShopScreen(viewModel(key = "contributions-add-shop") { AddShopViewModel(repository, catalogs, location, account, currentCity) },
                 boundHost, AddShopCallbacks(onBack, onSignIn, onAddRoaster), location, modifier)
         }
     }

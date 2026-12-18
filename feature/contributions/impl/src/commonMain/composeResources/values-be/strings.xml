@@ -132,6 +132,10 @@
     <string name="contributions_shop_roasters">Абсмажчыкі</string>
     <string name="contributions_shop_equipment">Абсталяванне</string>
     <string name="contributions_shop_roasters_footer">Не знайшлі абсмажчыка? Дадайце яго — ён з’явіцца ў спісе пасля праверкі.</string>
+    <string name="contributions_shop_show_all">Паказаць усе (%1$d)</string>
+    <string name="contributions_shop_roaster_search">Пошук абсмажчыкаў…</string>
+    <string name="contributions_shop_roaster_clear_search">Ачысціць пошук</string>
+    <string name="contributions_shop_roaster_no_matches">Нічога не знойдзена</string>
     <string name="contributions_shop_add_roaster">Дадаць абсмажчыка</string>
     <string name="contributions_shop_schedule_intro">Па змаўчанні кавярня адкрытая кожны дзень.</string>
     <string name="contributions_shop_mode">Рэжым</string>

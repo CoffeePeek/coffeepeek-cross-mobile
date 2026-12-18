@@ -271,7 +271,7 @@ class NativeContributionFormSessionTest {
     }
 
     private fun session(kind: NativeContributionFormKind, section: ChangeSection = ChangeSection.Description) =
-        NativeContributionFormSession(kind, repository, catalogs, account, location, "cafe", section, null).also(sessions::add)
+        NativeContributionFormSession(kind, repository, catalogs, account, location, { null }, "cafe", section, null).also(sessions::add)
 
     private fun photo(value: Int) = PendingPhoto("photo-$value.jpg", "image/jpeg", byteArrayOf(value.toByte()))
 }

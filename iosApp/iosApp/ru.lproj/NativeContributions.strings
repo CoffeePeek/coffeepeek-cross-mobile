@@ -126,6 +126,10 @@
 "contributions_shop_roasters" = "Обжарщики";
 "contributions_shop_equipment" = "Оборудование";
 "contributions_shop_roasters_footer" = "Не нашли обжарщика? Добавьте его — он появится в списке после проверки.";
+"contributions_shop_show_all" = "Показать все (%1$d)";
+"contributions_shop_roaster_search" = "Поиск обжарщиков…";
+"contributions_shop_roaster_clear_search" = "Очистить поиск";
+"contributions_shop_roaster_no_matches" = "Ничего не найдено";
 "contributions_shop_add_roaster" = "Добавить обжарщика";
 "contributions_shop_schedule_intro" = "По умолчанию кофейня открыта каждый день.";
 "contributions_shop_mode" = "Режим";

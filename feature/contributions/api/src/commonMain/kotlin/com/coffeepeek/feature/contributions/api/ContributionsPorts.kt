@@ -16,6 +16,11 @@ interface ContributionsAccount {
     fun currentAccountKey(): String?
 }
 
+/** The city currently selected in the app, if one has been resolved. */
+fun interface ContributionCurrentCity {
+    fun currentCityId(): String?
+}
+
 /** The catalogs and the shop data the forms read; the application owns them (they are shared with Discovery, Shop and Settings). */
 interface ContributionCatalogs {
     /** Public branch availability, not personal stock or web store inventory. */
