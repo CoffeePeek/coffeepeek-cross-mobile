@@ -82,7 +82,7 @@ private object PreviewEditorialEntry : EditorialCollectionsEntry {
         active: Boolean, bottomClearance: Dp) {
         EditorialCatalogScreenContent(
             EditorialState(EditorialPlacement.Catalog,
-                citySlug = citySlug, active = active, cities = listOf(CityEntry("minsk", "Минск")),
+                citySlug = citySlug, active = active, cities = listOf(CityEntry("minsk", "Minsk")),
                 collections = listOf(editorialPreviewSummary())),
             EditorialCollectionsHost(), onBack, {}, modifier, bottomClearance)
     }

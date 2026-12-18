@@ -5,13 +5,13 @@ import kotlin.test.*
 
 class HomeCheckInDetailDrinkTest {
     @Test fun savedCatalogueDrinkRemainsVisibleInHomeDetails() {
-        assertEquals("Фильтр", previewHomePreparation().detailDrinkName())
+        assertEquals("Filter", previewHomePreparation().detailDrinkName())
     }
 
     @Test fun customDrinkTakesPrecedenceAndBlankCustomFallsBackToSavedDrink() {
         val entry = previewHomePreparation()
         assertEquals("Мой V60", entry.copy(customDrinkName = "Мой V60").detailDrinkName())
-        assertEquals("Фильтр", entry.copy(customDrinkName = " ").detailDrinkName())
+        assertEquals("Filter", entry.copy(customDrinkName = " ").detailDrinkName())
     }
 
     @Test fun anAbsentDrinkDoesNotProduceAnEmptyBadge() {

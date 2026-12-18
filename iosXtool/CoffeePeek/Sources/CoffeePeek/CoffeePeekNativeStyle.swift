@@ -234,27 +234,27 @@ private func nativeContactControlsPreview() -> some View {
     VStack(spacing: 16) {
         CoffeePeekNativeContactButton(title: "@coffeepeek", kind: "instagram", action: {})
         CoffeePeekNativeContactButton(title: "+375 00 000-00-00", kind: "phone", action: {})
-        CoffeePeekNativeChevronButton(label: "Все чекины", action: {})
+        CoffeePeekNativeChevronButton(label: "All check-ins", action: {})
     }.padding().background(CoffeePeekNativeStyle.background)
 }
 #Preview("Contacts and disclosure light") { nativeContactControlsPreview().preferredColorScheme(.light) }
 #Preview("Contacts and disclosure dark") { nativeContactControlsPreview().preferredColorScheme(.dark) }
 
 #Preview("Native navigation light") {
-    CoffeePeekNativeNavigationHeader(title: "Добавить кофейню", backLabel: "Назад", back: {}).preferredColorScheme(.light)
+    CoffeePeekNativeNavigationHeader(title: "Add coffee shop", backLabel: "Back", back: {}).preferredColorScheme(.light)
 }
 #Preview("Native navigation dark") {
-    CoffeePeekNativeNavigationHeader(title: "Добавить обжарщика", backLabel: "Назад", back: {}).preferredColorScheme(.dark)
+    CoffeePeekNativeNavigationHeader(title: "Add roaster", backLabel: "Back", back: {}).preferredColorScheme(.dark)
 }
 
 @MainActor
 private func nativeRootHeadingPreview() -> some View {
     VStack(alignment: .leading, spacing: 0) {
-        CoffeePeekNativeRootHeader(title: "Профиль") {
+        CoffeePeekNativeRootHeader(title: "Profile") {
             Image(systemName: "ellipsis").font(.system(size: 20)).frame(width: 48, height: 48)
         }
-        CoffeePeekNativeRootHeader(title: "Лента") { Color.clear.frame(width: 56, height: 48) }
-        CoffeePeekNativeRootHeader(title: "Настройки") { EmptyView() }
+        CoffeePeekNativeRootHeader(title: "Feed") { Color.clear.frame(width: 56, height: 48) }
+        CoffeePeekNativeRootHeader(title: "Settings") { EmptyView() }
     }
     .padding(.horizontal, 16)
     .background(CoffeePeekNativeStyle.background)
@@ -285,10 +285,10 @@ extension View {
 @MainActor
 private func nativeInputPreview() -> some View {
     VStack(alignment: .leading, spacing: 8) {
-        Text("Обжарщик").font(CoffeePeekNativeStyle.font(14, weight: "Medium")).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        Text("Roaster").font(CoffeePeekNativeStyle.font(14, weight: "Medium")).foregroundStyle(CoffeePeekNativeStyle.secondary)
         HStack {
             Image(systemName: "magnifyingglass")
-            TextField("Название или поиск обжарщика", text: .constant(""))
+            TextField("Name or roaster search", text: .constant(""))
         }.coffeePeekNativeInputSurface()
     }.padding().background(CoffeePeekNativeStyle.background)
 }

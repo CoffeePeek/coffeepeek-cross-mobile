@@ -28,8 +28,8 @@ internal fun CommunityStoryPoster(painter: Painter, description: String, modifie
 @Composable
 private fun CommunityStoryPosterPreview(dark: Boolean, home: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     val labels = CommunityStoryLabels("", "", "", "", "", "", "", "", "", "", "", "", "", "", "")
-    val story = CommunityStory("preview", "CoffeePeek", null, "28 ноября", if (home) "Эфиопия Иргачеффе" else "Кофейня у дома",
-        "Яркая воронка с нотами ягод", 4.7, "V60 / воронка", emptyList(), "", labels,
+    val story = CommunityStory("preview", "CoffeePeek", null, "November 28", if (home) "Ethiopia Yirgacheffe" else "Corner Coffee Shop",
+        "Bright pour-over with berry notes", 4.7, "V60 / pour-over", emptyList(), "", labels,
         coffeeBag = if (home) CommunityStoryCoffeeBag("preview-bag", "Sibaristica") else null)
     val type = CommunityStoryType(rememberTextMeasurer(), MaterialTheme.typography.bodyLarge)
     val images = if (home) mapOf("preview-bag" to coffeePeekIconPainter(CoffeePeekIcons.ShoppingBag)) else emptyMap()

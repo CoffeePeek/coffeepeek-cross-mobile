@@ -21,7 +21,8 @@ struct LoyaltyStaffPreviewScreen: View {
     }
 
     private func copy(_ key: String) -> String {
-        let language = locale.language.languageCode?.identifier == "be" ? "be" : "ru"
+        let code = locale.language.languageCode?.identifier ?? "en"
+        let language = code == "ru" || code == "be" ? code : "en"
         let bundle = Bundle.main.url(forResource: language, withExtension: "lproj").flatMap { Bundle(url: $0) }
         return (bundle ?? .main).localizedString(forKey: key, value: nil, table: "LoyaltyStaffPreview")
     }

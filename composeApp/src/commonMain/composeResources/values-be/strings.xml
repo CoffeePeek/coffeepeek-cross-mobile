@@ -20,4 +20,11 @@
     <string name="local_data_cleanup_error">Не ўдалося цалкам ачысціць лакальныя даныя</string>
     <string name="photo_pick_failed">Не ўдалося дадаць фота: %1$d</string>
     <string name="business_tab_title">Бізнес</string>
+    <string name="session_end_revoked">Бягучая сесія адклікана. Увайдзіце зноў.</string>
+    <string name="session_end_all_revoked">Усе сесіі адкліканы. Увайдзіце зноў.</string>
+    <string name="session_end_user_blocked">Акаўнт заблакаваны.</string>
+    <string name="session_end_user_deleted">Акаўнт выдалены.</string>
+    <string name="session_end_password_changed">Пароль зменены. Увайдзіце зноў.</string>
+    <string name="session_end_password_reset">Пароль скінуты. Увайдзіце зноў.</string>
+    <string name="session_end_default">Сесія завершана на серверы. Увайдзіце зноў.</string>
 </resources>

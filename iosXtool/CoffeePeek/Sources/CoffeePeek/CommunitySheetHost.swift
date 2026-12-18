@@ -127,7 +127,7 @@ private struct CommunityOverlaysModifier: ViewModifier {
         content
             .onAppear(perform: model.observe)
             .sheet(item: model.sheetBinding) { item in CommunitySheetContainer(sheet: item.source, model: model) }
-            .coffeePeekPhotoViewer(photo?.viewer, languageTag: photo?.languageTag ?? "ru") {
+            .coffeePeekPhotoViewer(photo?.viewer, languageTag: photo?.languageTag ?? "en") {
                 if let photo { model.source.dismissPhoto(photo: photo) }
             }
             .overlay(alignment: .bottom) {
@@ -319,9 +319,9 @@ private struct CommunityDeleteContent: View {
 
 @MainActor
 private func communityDeletePreview(busy: Bool = false) -> some View {
-    CommunityDeleteContent(state: CommunitySheetSnapshot(active: true, kind: "delete", title: "Удалить чекин?", busy: busy,
-        submitLabel: busy ? "Удаление…" : "Удалить", cancelLabel: "Отмена"),
-        warning: "Чекин исчезнет из истории и публикаций. Это действие нельзя отменить.", perform: { _, _ in })
+    CommunityDeleteContent(state: CommunitySheetSnapshot(active: true, kind: "delete", title: "Delete check-in?", busy: busy,
+        submitLabel: busy ? "Deleting…" : "Delete", cancelLabel: "Cancel"),
+        warning: "The check-in will be removed from your history and posts. This can’t be undone.", perform: { _, _ in })
         .padding(16).foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
 }
 

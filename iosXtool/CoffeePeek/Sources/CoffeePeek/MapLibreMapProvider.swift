@@ -31,7 +31,7 @@ final class MapLibreMapProvider: NSObject, @MainActor IosNativeMapProvider, @Mai
         map.delegate = self
         map.showsCompassView = false
         map.showsLogoView = false
-        map.showsAttributionButton = true
+        map.showsAttributionButton = false
         map.setCenter(CLLocationCoordinate2D(latitude: 53.9045, longitude: 27.5615), zoomLevel: 12, animated: false)
         let tap = UITapGestureRecognizer(target: self, action: #selector(didTapZone(_:)))
         tap.delegate = self
@@ -55,7 +55,6 @@ final class MapLibreMapProvider: NSObject, @MainActor IosNativeMapProvider, @Mai
         if map.showsUserLocation != showsUserLocation {
             map.showsUserLocation = showsUserLocation
         }
-        map.showsAttributionButton = state.showAttribution
         let desiredStyle = state.dark ? Self.darkStyle : Self.lightStyle
         if map.styleURL != desiredStyle {
             map.styleURL = desiredStyle
@@ -759,7 +758,6 @@ private struct MarkerTransition {
 
 private struct MapState: Decodable {
     let dark: Bool
-    let showAttribution: Bool
     let shops: [ShopState]
     let clusters: [ClusterState]
     let zones: [ZoneState]

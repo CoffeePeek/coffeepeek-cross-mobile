@@ -172,10 +172,10 @@ private fun previewTab(vararg items: ContributionItem) = TabState(items.toList()
                 isLoading = false,
                 tabs = mapOf(
                     ModerationStatus.Approved to previewTab(
-                        ContributionItem("a", title = "Sandbox Cafe", subtitle = "Тестовая улица, 1", target = ContributionTarget.Shop("cafe")),
-                        ContributionItem("b", title = "Sandbox Point", subtitle = "Тестовая улица, 7"),
+                        ContributionItem("a", title = "Sandbox Cafe", subtitle = "1 Test Street", target = ContributionTarget.Shop("cafe")),
+                        ContributionItem("b", title = "Sandbox Point", subtitle = "7 Test Street"),
                     ),
-                    ModerationStatus.Rejected to previewTab(ContributionItem("c", title = "Без адреса", rejectedReason = "Адрес не найден на карте")),
+                    ModerationStatus.Rejected to previewTab(ContributionItem("c", title = "No address", rejectedReason = "Address not found on the map")),
                 ),
             ),
             ContributionKind.Shops, noCallbacks, {},

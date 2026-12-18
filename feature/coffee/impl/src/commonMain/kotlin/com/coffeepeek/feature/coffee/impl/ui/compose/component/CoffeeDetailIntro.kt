@@ -55,5 +55,5 @@ internal fun CoffeeDetailIntro(
 @Preview @Composable private fun CoffeeDetailIntroLightPreview() = CoffeeDetailIntroPreview(false)
 @Preview @Composable private fun CoffeeDetailIntroDarkPreview() = CoffeeDetailIntroPreview(true)
 
-internal fun previewCoffeeDetails() = CoffeeDetails(previewCoffee(), "/coffees/fixture-coffee", "Сладкий кофе с ягодным послевкусием",
-    emptyList(), "fixture-roaster", "roasted_beans", "whole_beans", null, null, listOf("Ягоды"), null)
+internal fun previewCoffeeDetails() = CoffeeDetails(previewCoffee(), "/coffees/fixture-coffee", "Sweet coffee with a berry finish",
+    emptyList(), "fixture-roaster", "roasted_beans", "whole_beans", null, null, listOf("Berries"), null)

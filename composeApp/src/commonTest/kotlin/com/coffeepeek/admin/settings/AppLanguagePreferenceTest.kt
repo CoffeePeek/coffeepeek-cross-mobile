@@ -60,15 +60,15 @@ class AppLanguagePreferenceTest {
     }
 
     @Test
-    fun missingAndUnsupportedSavedValuesRestoreRussianWithoutRewritingStorage() = runTest {
-        listOf(null, "", "en", "BE", "be-BY").forEach { tag ->
+    fun missingAndUnsupportedSavedValuesRestoreEnglishWithoutRewritingStorage() = runTest {
+        listOf(null, "", "fr", "EN", "BE", "be-BY").forEach { tag ->
             val values = tag?.let { mapOf(AppLanguagePreference.LANGUAGE_KEY to it) }.orEmpty()
             val fixture = Fixture(this, FakeSettingRepository(values))
             assertNull(fixture.preference.selection.value)
             runCurrent()
-            assertEquals(AppLanguage.RUSSIAN, fixture.preference.current())
-            assertEquals(AppLanguage.RUSSIAN, fixture.preference.selection.value)
-            assertEquals(listOf("ru"), fixture.applied)
+            assertEquals(AppLanguage.ENGLISH, fixture.preference.current())
+            assertEquals(AppLanguage.ENGLISH, fixture.preference.selection.value)
+            assertEquals(listOf("en"), fixture.applied)
             assertTrue(fixture.stored.saves.isEmpty())
         }
     }
@@ -108,7 +108,7 @@ class AppLanguagePreferenceTest {
         val change = async { fixture.preference.set(AppLanguage.BELARUSIAN) }
         runCurrent()
         assertFalse(change.isCompleted)
-        assertEquals(AppLanguage.RUSSIAN, fixture.preference.selection.value)
+        assertEquals(AppLanguage.ENGLISH, fixture.preference.selection.value)
         assertNull(fixture.stored.valueOf(AppLanguagePreference.LANGUAGE_KEY))
         assertTrue(fixture.events.isEmpty())
         gate.complete(Unit)
@@ -124,8 +124,8 @@ class AppLanguagePreferenceTest {
         val error = IllegalStateException("storage unavailable")
         fixture.repository.saveFailure = error
         assertSame(error, fixture.preference.set(AppLanguage.BELARUSIAN).exceptionOrNull())
-        assertEquals(AppLanguage.RUSSIAN, fixture.preference.selection.value)
-        assertEquals(listOf("ru"), fixture.applied)
+        assertEquals(AppLanguage.ENGLISH, fixture.preference.selection.value)
+        assertEquals(listOf("en"), fixture.applied)
         assertNull(fixture.stored.valueOf(AppLanguagePreference.LANGUAGE_KEY))
         fixture.repository.saveFailure = null
         assertTrue(fixture.preference.set(AppLanguage.BELARUSIAN).isSuccess)
@@ -144,8 +144,8 @@ class AppLanguagePreferenceTest {
         change.cancel(CancellationException("screen left"))
         runCurrent()
         assertFailsWith<CancellationException> { change.await() }
-        assertEquals(AppLanguage.RUSSIAN, fixture.preference.selection.value)
-        assertEquals(listOf("ru"), fixture.applied)
+        assertEquals(AppLanguage.ENGLISH, fixture.preference.selection.value)
+        assertEquals(listOf("en"), fixture.applied)
         assertNull(fixture.stored.valueOf(AppLanguagePreference.LANGUAGE_KEY))
         fixture.repository.saveGate = null
         assertTrue(fixture.preference.set(AppLanguage.BELARUSIAN).isSuccess)
@@ -157,8 +157,8 @@ class AppLanguagePreferenceTest {
         runCurrent()
         fixture.repository.saveFailure = CancellationException("save cancelled")
         assertFailsWith<CancellationException> { fixture.preference.set(AppLanguage.BELARUSIAN) }
-        assertEquals(AppLanguage.RUSSIAN, fixture.preference.selection.value)
-        assertEquals(listOf("ru"), fixture.applied)
+        assertEquals(AppLanguage.ENGLISH, fixture.preference.selection.value)
+        assertEquals(listOf("en"), fixture.applied)
     }
 
     @Test
@@ -176,7 +176,7 @@ class AppLanguagePreferenceTest {
         runCurrent()
         assertTrue(first.await().isSuccess && second.await().isSuccess && duplicate.await().isSuccess)
         assertEquals(listOf("be", "ru"), fixture.repository.attempts.map { it.value })
-        assertEquals(listOf("ru", "be", "ru"), fixture.applied)
+        assertEquals(listOf("en", "be", "ru"), fixture.applied)
         assertEquals(AppLanguage.RUSSIAN, fixture.preference.selection.value)
         assertEquals("ru", fixture.stored.valueOf(AppLanguagePreference.LANGUAGE_KEY))
     }
@@ -185,17 +185,17 @@ class AppLanguagePreferenceTest {
     fun choosingTheCurrentLanguageDoesNotWriteOrReapplyIt() = runTest {
         val fixture = Fixture(this)
         runCurrent()
-        assertTrue(fixture.preference.set(AppLanguage.RUSSIAN).isSuccess)
+        assertTrue(fixture.preference.set(AppLanguage.ENGLISH).isSuccess)
         assertTrue(fixture.repository.attempts.isEmpty())
-        assertEquals(listOf("ru"), fixture.applied)
+        assertEquals(listOf("en"), fixture.applied)
     }
 
     @Test
-    fun aReadFailureRestoresRussianWithoutErasingTheSavedSetting() = runTest {
+    fun aReadFailureRestoresEnglishWithoutErasingTheSavedSetting() = runTest {
         val fixture = Fixture(this, FakeSettingRepository(mapOf(AppLanguagePreference.LANGUAGE_KEY to "be")))
         fixture.repository.readFailure = IllegalStateException("storage unavailable")
         runCurrent()
-        assertEquals(AppLanguage.RUSSIAN, fixture.preference.selection.value)
+        assertEquals(AppLanguage.ENGLISH, fixture.preference.selection.value)
         assertEquals("be", fixture.stored.valueOf(AppLanguagePreference.LANGUAGE_KEY))
         assertTrue(fixture.stored.saves.isEmpty())
     }

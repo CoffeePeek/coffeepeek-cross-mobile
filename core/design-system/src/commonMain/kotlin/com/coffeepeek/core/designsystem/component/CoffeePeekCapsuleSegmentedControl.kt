@@ -151,9 +151,9 @@ private fun CoffeePeekCapsuleSegmentedControlPreviewContent(darkTheme: Boolean, 
 
 @Composable
 private fun CoffeePeekScrollableSegmentedControlPreviewContent(darkTheme: Boolean) = CoffeePeekTheme(darkTheme = darkTheme) {
-    var selected by remember { mutableStateOf("Опубликовано · 5") }
+    var selected by remember { mutableStateOf("Published · 5") }
     Surface {
-        CoffeePeekCapsuleSegmentedControl(listOf("Опубликовано · 5", "На модерации · 1", "Отклонено · 1"), selected, { it }, { selected = it },
+        CoffeePeekCapsuleSegmentedControl(listOf("Published · 5", "In review · 1", "Rejected · 1"), selected, { it }, { selected = it },
             modifier = Modifier.padding(16.dp), scrollable = true)
     }
 }

@@ -62,7 +62,8 @@ private fun LazyListScope.authorListItems(state: AuthorBlockingListState, workin
             CoffeePeekLoader(stringResource(Res.string.author_blocking_loading))
         }
     }
-    state.error?.let { error -> item { BlockedAuthorsError(error, onRefresh) } }
+    // The repository reports a fixed failure text; show the localized copy instead.
+    if (state.error != null) item { BlockedAuthorsError(onRefresh) }
     if (state.ready && !state.loading && state.error == null && state.items.isEmpty()) item {
         CoffeePeekEmptyState(stringResource(Res.string.author_blocking_empty_title),
             stringResource(Res.string.author_blocking_empty_message), CoffeePeekIcons.VisibilityOff,
@@ -84,12 +85,12 @@ private fun BlockedAuthorsHeading() {
 }
 
 @Composable
-private fun BlockedAuthorsError(message: String, onRefresh: () -> Unit) {
+private fun BlockedAuthorsError(onRefresh: () -> Unit) {
     CoffeePeekCard(shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), elevation = 0.dp) {
         BasicText(stringResource(Res.string.author_blocking_list_failed), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(CoffeePeekDimens.spacing2))
-        BasicText(message, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+        BasicText(stringResource(Res.string.author_blocking_list_failed_message), style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
         Spacer(Modifier.height(CoffeePeekDimens.spacing2))
         CoffeePeekTextAction(stringResource(Res.string.author_blocking_retry), onRefresh,
             Modifier.align(Alignment.Start), emphasized = true)
@@ -98,7 +99,7 @@ private fun BlockedAuthorsError(message: String, onRefresh: () -> Unit) {
 
 @Composable private fun BlockedAuthorsPreview(dark: Boolean, guest: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     BlockedAuthorsScreenContent(AuthorBlockingListState(signedIn = !guest, ready = true,
-        items = if (guest) emptyList() else listOf(BlockedAuthorItem("a", "Анна", "anna", null))),
+        items = if (guest) emptyList() else listOf(BlockedAuthorItem("a", "Anna", "anna", null))),
         false, {}, {}, {}, {}, {})
 }
 @Preview @Composable private fun BlockedAuthorsLightPreview() = BlockedAuthorsPreview(false)

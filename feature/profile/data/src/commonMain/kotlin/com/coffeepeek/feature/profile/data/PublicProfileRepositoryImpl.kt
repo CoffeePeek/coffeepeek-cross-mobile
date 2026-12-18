@@ -41,9 +41,9 @@ internal class PublicProfileRepositoryImpl(
             url { appendPathSegments(slug, encodeSlash = true) }
             header(HttpHeaders.CacheControl, "no-store")
         }
-        response.requireSuccess("Не удалось загрузить профиль")
+        response.requireSuccess("Couldn’t load profile")
         val envelope = response.body<PublicProfileResponseDto>()
-        val dto = checkNotNull(envelope.data) { "Профиль не найден" }
+        val dto = checkNotNull(envelope.data) { "Profile not found" }
         val canonicalSlug = envelope.address?.slug?.takeIf(String::isNotBlank) ?: slug
         PublicProfile(
             slug = canonicalSlug,
@@ -71,7 +71,7 @@ internal class PublicProfileRepositoryImpl(
             url { appendPathSegments(slug, "follow", encodeSlash = true) }
             header(HttpHeaders.CacheControl, "no-store")
         }
-        response.requireSuccess("Не удалось изменить подписку")
+        response.requireSuccess("Couldn’t update follow status")
         val dto = response.body<PublicFollowDto>()
         PublicProfileFollowState(dto.isFollowing, dto.followersCount)
     }
@@ -83,7 +83,7 @@ internal class PublicProfileRepositoryImpl(
             url { appendPathSegments(slug, "favorites", encodeSlash = true) }
             header(HttpHeaders.CacheControl, "no-store")
         }
-        response.requireSuccess("Не удалось загрузить избранное")
+        response.requireSuccess("Couldn’t load favorites")
         val items = response.body<ProfileEnvelopeDto<List<PublicFavoriteDto>>>().requireData()
         val roasterCatalog = if (items.any { it.kind == "roaster" }) loadRoasterCatalog() else emptyMap()
         val permits = Semaphore(4)
@@ -158,7 +158,7 @@ internal class PublicProfileRepositoryImpl(
             parameter("timeZone", timeZone)
             header(HttpHeaders.CacheControl, "no-store")
         }
-        response.requireSuccess("Не удалось загрузить активность")
+        response.requireSuccess("Couldn’t load activity")
         val dto = response.body<ProfileEnvelopeDto<PublicActivityDto>>().requireData()
         val period = "${dto.year.toString().padStart(4, '0')}-${dto.month.toString().padStart(2, '0')}"
         val counts = dto.days.filter { it.date.startsWith("$period-") }.associate {
@@ -177,7 +177,7 @@ internal class PublicProfileRepositoryImpl(
             parameter("pageSize", pageSize)
             header(HttpHeaders.CacheControl, "no-store")
         }
-        response.requireSuccess("Не удалось загрузить пользователей")
+        response.requireSuccess("Couldn’t load users")
         val dto = response.body<PublicConnectionsDto>()
         PublicProfileConnectionsPage(dto.items.map { person ->
             PublicProfileConnection(person.userName, person.avatarUrl?.resolveAgainst(response.call.request.url), person.address.slug, person.address.canonicalPath)
@@ -191,7 +191,7 @@ private fun HttpResponse.requireSuccess(message: String) {
     check(status.isSuccess()) { message }
 }
 
-private fun validateSlug(slug: String) { require(slug.isNotBlank() && slug.length <= 100) { "Некорректный адрес профиля" } }
+private fun validateSlug(slug: String) { require(slug.isNotBlank() && slug.length <= 100) { "Invalid profile address" } }
 
 private fun String.resolveAgainst(base: Url): String? = takeIf(String::isNotBlank)?.let { reference ->
     URLBuilder(base).apply {
@@ -212,7 +212,7 @@ private fun String.resolveAgainst(base: Url): String? = takeIf(String::isNotBlan
     fun toDomain() = ProfileAddress(slug, canonicalPath, revision, isAlias)
 }
 @Serializable private data class ProfileEnvelopeDto<T>(val data: T? = null, val isSuccess: Boolean? = null, val message: String? = null) {
-    fun requireData(): T { check(isSuccess != false) { message ?: "Не удалось загрузить данные" }; return checkNotNull(data) { message ?: "Ответ сервера не содержит данных" } }
+    fun requireData(): T { check(isSuccess != false) { message ?: "Couldn’t load data" }; return checkNotNull(data) { message ?: "The server response contains no data" } }
 }
 @Serializable private data class PublicFollowDto(val followersCount: Int, val isFollowing: Boolean)
 @Serializable private data class PublicFavoriteDto(val kind: String, val name: String, val createdAtUtc: String, val coverPhoto: PublicFavoritePhotoDto? = null, val address: ProfileAddressDto? = null, val drink: PublicDrinkDto? = null)

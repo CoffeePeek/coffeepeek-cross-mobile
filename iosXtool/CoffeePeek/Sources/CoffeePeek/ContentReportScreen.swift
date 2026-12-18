@@ -198,7 +198,7 @@ private struct ContentReportStrings {
 
     init(languageTag: String) {
         let localization = Bundle.main.url(forResource: languageTag, withExtension: "lproj")
-            ?? Bundle.main.url(forResource: "ru", withExtension: "lproj")
+            ?? Bundle.main.url(forResource: "en", withExtension: "lproj")
         bundle = localization.flatMap { Bundle(url: $0) } ?? .main
     }
 
@@ -226,6 +226,6 @@ private struct ContentReportStrings {
 #Preview("Content report delivery unconfirmed") {
     ContentReportScreen(
         state: ContentReportViewState(canEdit: false, deliveryUnconfirmed: true),
-        strings: ContentReportStrings(languageTag: "ru"), changeText: { _ in }, submit: {}, retryAccess: {}, back: {}
+        strings: ContentReportStrings(languageTag: "en"), changeText: { _ in }, submit: {}, retryAccess: {}, back: {}
     )
 }

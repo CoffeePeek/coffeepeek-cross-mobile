@@ -153,11 +153,11 @@ internal fun StatusPill(status: ModerationStatus, modifier: Modifier = Modifier)
 @Preview @Composable private fun ContributionCardPreview() = CoffeePeekTheme {
     androidx.compose.material3.Surface {
         Column(Modifier.padding(CoffeePeekDimens.spacing4), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
-            ContributionCard(ContributionItem("a", title = "Sandbox Cafe", subtitle = "Тестовая улица, 1", target = ContributionTarget.Shop("cafe")), ContributionKind.Shops, ModerationStatus.Approved, {})
-            ContributionCard(ContributionItem("b", title = "Sandbox Point", subtitle = "Тестовая улица, 7", note = ContributionNote.WaitingForCatalog), ContributionKind.Shops, ModerationStatus.Approved, {})
+            ContributionCard(ContributionItem("a", title = "Sandbox Cafe", subtitle = "1 Test Street", target = ContributionTarget.Shop("cafe")), ContributionKind.Shops, ModerationStatus.Approved, {})
+            ContributionCard(ContributionItem("b", title = "Sandbox Point", subtitle = "7 Test Street", note = ContributionNote.WaitingForCatalog), ContributionKind.Shops, ModerationStatus.Approved, {})
             ContributionCard(
                 ContributionItem("c", section = ChangeSection.Photos, summary = ChangeSummary.Photos(2, 1), createdAtUtc = "2026-10-21T07:00:00Z",
-                    rejectedReason = "Фото не подходят", target = ContributionTarget.Request("c")),
+                    rejectedReason = "The photos don’t meet the guidelines", target = ContributionTarget.Request("c")),
                 ContributionKind.Changes, ModerationStatus.Rejected, {},
             )
         }

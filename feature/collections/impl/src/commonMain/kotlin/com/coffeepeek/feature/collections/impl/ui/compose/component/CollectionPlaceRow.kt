@@ -80,8 +80,8 @@ private fun CollectionPhotoFallback(modifier: Modifier) {
 
 @Composable
 private fun CollectionPlaceRowPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CollectionPlaceRow(CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Любимая кофейня", city = "Минск",
-        address = "Кофейная улица, 1"), true, true, onClick = {})
+    CollectionPlaceRow(CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Favorite coffee shop", city = "Minsk",
+        address = "1 Coffee St"), true, true, onClick = {})
 }
 @Preview @Composable private fun CollectionPlaceRowLightPreview() = CollectionPlaceRowPreview(false)
 @Preview @Composable private fun CollectionPlaceRowDarkPreview() = CollectionPlaceRowPreview(true)

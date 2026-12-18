@@ -45,8 +45,8 @@ fun CoffeePeekEmptyState(
 }
 
 @Preview @Composable private fun CoffeePeekEmptyStateLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    CoffeePeekEmptyState("Список пуст", "Здесь появятся записи.", CoffeePeekIcons.VisibilityOff)
+    CoffeePeekEmptyState("The list is empty", "Entries will appear here.", CoffeePeekIcons.VisibilityOff)
 }
 @Preview @Composable private fun CoffeePeekEmptyStateDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    CoffeePeekEmptyState("Список пуст", "Здесь появятся записи.", CoffeePeekIcons.VisibilityOff)
+    CoffeePeekEmptyState("The list is empty", "Entries will appear here.", CoffeePeekIcons.VisibilityOff)
 }

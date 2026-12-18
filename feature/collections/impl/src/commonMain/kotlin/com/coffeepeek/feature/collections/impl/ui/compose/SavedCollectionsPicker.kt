@@ -129,16 +129,16 @@ private fun savedPickerMaximumHeight(): Dp {
 @Composable private fun SavedPickerSample(dark: Boolean, empty: Boolean = false,
     failure: SavedCollectionsFailure? = null, loading: Boolean = false, count: Int = 1) = CoffeePeekTheme(darkTheme = dark) {
     SavedPickerContent(SavedCollectionsState(SavedCollectionsMode.Picker, signedIn = true, loading = loading, failure = failure,
-        lists = if (empty) emptyList() else List(count) { SavedCollectionSummary("list-$it", "Выходные с кофе ${it + 1}", itemCount = 4) },
+        lists = if (empty) emptyList() else List(count) { SavedCollectionSummary("list-$it", "Coffee weekends ${it + 1}", itemCount = 4) },
         memberships = setOf("list-0"), membershipsLoaded = !loading && failure != SavedCollectionsFailure.Load), {}, 560.dp)
 }
 @Preview @Composable private fun SavedQuickCreateLightPreview() = CoffeePeekTheme(darkTheme = false) {
     SavedQuickCreateContent(SavedCollectionsState(SavedCollectionsMode.Picker, signedIn = true, loading = false,
-        quickTitle = "Выходные с кофе", membershipsLoaded = true), {}, 560.dp)
+        quickTitle = "Coffee weekends", membershipsLoaded = true), {}, 560.dp)
 }
 @Preview @Composable private fun SavedQuickCreateDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     SavedQuickCreateContent(SavedCollectionsState(SavedCollectionsMode.Picker, signedIn = true, loading = false,
-        quickTitle = "Выходные с кофе", membershipsLoaded = true), {}, 560.dp)
+        quickTitle = "Coffee weekends", membershipsLoaded = true), {}, 560.dp)
 }
 @Preview @Composable private fun SavedPickerLightPreview() = SavedPickerSample(false)
 @Preview @Composable private fun SavedPickerDarkPreview() = SavedPickerSample(true)

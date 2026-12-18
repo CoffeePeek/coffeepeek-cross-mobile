@@ -14,6 +14,7 @@ import com.coffeepeek.core.designsystem.component.coffeePeekImagePlaceholderPain
 import com.coffeepeek.feature.collections.domain.model.SharedCollection
 import com.coffeepeek.feature.collections.impl.resources.*
 import com.coffeepeek.feature.collections.impl.ui.model.*
+import com.coffeepeek.core.designsystem.resources.LocalCoffeePeekLanguageTag
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 
 internal data class CollectionPosterLabels(val brand: String,
@@ -58,8 +59,11 @@ internal fun measureCollectionPosterText(measurer: TextMeasurer, typography: Tex
         constraints = Constraints(minWidth = if (align == TextAlign.End) pixels else 0, maxWidth = pixels), density = Density(1f))
 }
 
+/** Russian and Belarusian pick one/few/many by the last digits; every other language (English) only singles out 1. */
 @Composable
 private fun collectionCheckInLabel(count: Int): String = stringResource(when {
+    LocalCoffeePeekLanguageTag.current.let { !it.startsWith("ru") && !it.startsWith("be") } ->
+        if (count == 1) Res.string.collections_checkins_one else Res.string.collections_checkins_many
     count % 100 in 11..14 -> Res.string.collections_checkins_many
     count % 10 == 1 -> Res.string.collections_checkins_one
     count % 10 in 2..4 -> Res.string.collections_checkins_few

@@ -11,6 +11,7 @@ import com.coffeepeek.feature.settings.impl.resources.settings_city_not_selected
 import com.coffeepeek.feature.settings.impl.resources.settings_city_row
 import com.coffeepeek.feature.settings.impl.resources.settings_city_row_description
 import com.coffeepeek.feature.settings.impl.resources.settings_language_belarusian
+import com.coffeepeek.feature.settings.impl.resources.settings_language_english
 import com.coffeepeek.feature.settings.impl.resources.settings_language_row_description
 import com.coffeepeek.feature.settings.impl.resources.settings_language_russian
 import com.coffeepeek.feature.settings.impl.resources.settings_language_title
@@ -269,6 +270,7 @@ private fun ThemeMode.valueLabel() = when (this) {
 }
 
 private fun AppLanguage.labelResource() = when (this) {
+    AppLanguage.ENGLISH -> Res.string.settings_language_english
     AppLanguage.RUSSIAN -> Res.string.settings_language_russian
     AppLanguage.BELARUSIAN -> Res.string.settings_language_belarusian
 }
@@ -313,7 +315,7 @@ private val previewSlots = SettingsSlots(
 @Composable
 private fun SettingsSignedInPreview() = CoffeePeekTheme {
     Surface {
-        SettingsContent(SettingsState(true, ThemeMode.DARK, "Минск"), previewNavigation, previewExternal, previewSlots, SettingsAppInfo("1.0"), Dp.Hairline, {})
+        SettingsContent(SettingsState(true, ThemeMode.DARK, "Minsk"), previewNavigation, previewExternal, previewSlots, SettingsAppInfo("1.0"), Dp.Hairline, {})
     }
 }
 

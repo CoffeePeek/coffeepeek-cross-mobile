@@ -110,7 +110,7 @@ private fun ShopOverviewPhotoPager(
 }
 
 private fun previewOverview() = ShopOverview(
-    id = "preview", title = "Кофейня", description = null,
-    address = "Минск, улица Ленина, 1", latitude = 53.9, longitude = 27.5,
+    id = "preview", title = "Coffee shop", description = null,
+    address = "1 Lenina St, Minsk", latitude = 53.9, longitude = 27.5,
     rating = 4.6, reviewCount = 12, isOpen = true, photos = emptyList(),
 )

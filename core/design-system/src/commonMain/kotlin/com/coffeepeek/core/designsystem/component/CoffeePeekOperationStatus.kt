@@ -49,8 +49,8 @@ private fun OperationStatusContent(message: String) {
 }
 
 @Preview @Composable private fun CoffeePeekOperationStatusLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    OperationStatusContent("Сохраняем изменения…")
+    OperationStatusContent("Saving changes…")
 }
 @Preview @Composable private fun CoffeePeekOperationStatusDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    OperationStatusContent("Сохраняем изменения…")
+    OperationStatusContent("Saving changes…")
 }

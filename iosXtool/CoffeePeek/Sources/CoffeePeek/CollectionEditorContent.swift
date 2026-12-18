@@ -76,15 +76,15 @@ struct CoffeePeekCollectionCard<Cover: View>: View {
 private func collectionContentSample() -> some View {
     ScrollView {
         VStack(alignment: .leading, spacing: 24) {
-            CollectionEditorContent(title: "Кофейные выходные", description: "Любимые места", isPublic: true,
-                enabled: true, strings: CollectionsWorkspaceStrings(languageTag: "ru"),
+            CollectionEditorContent(title: "Coffee weekend", description: "Favorite places", isPublic: true,
+                enabled: true, strings: CollectionsWorkspaceStrings(languageTag: "en"),
                 onTitle: { _ in }, onDescription: { _ in }, onVisibility: { _ in }) {
                     CoffeePeekPhotoPlaceholder().frame(width: 108, height: 108).clipShape(RoundedRectangle(cornerRadius: 16))
                 }
             LazyVStack(spacing: 16) {
                 ForEach(0..<5) { index in
-                    CoffeePeekCollectionCard(title: index == 0 ? "Кофейные выходные с друзьями" : "Коллекция \(index + 1)",
-                        subtitle: CollectionsWorkspaceStrings(languageTag: "ru").count(7)) { CoffeePeekPhotoPlaceholder() }
+                    CoffeePeekCollectionCard(title: index == 0 ? "Coffee weekend with friends" : "Collection \(index + 1)",
+                        subtitle: CollectionsWorkspaceStrings(languageTag: "en").count(7)) { CoffeePeekPhotoPlaceholder() }
                 }
             }
         }.padding(16)

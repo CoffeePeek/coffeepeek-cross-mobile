@@ -39,13 +39,13 @@ internal fun HistoryHomeTimelineCard(entry: HomeHistoryEntry, dateLabel: String,
 }
 
 internal fun previewHomeHistoryEntry() = HomeHistoryEntry("home", "2026-10-14", "2026-10-14T08:00:00Z",
-    "2026-10-14T08:00:00Z", "Сладкий и сбалансированный кофе.",
-    HomeHistoryRecipe("hario-v60", null, "Эфиопия", "18.00", 180, 4), null, null, null, emptyList(),
+    "2026-10-14T08:00:00Z", "Sweet and balanced coffee.",
+    HomeHistoryRecipe("hario-v60", null, "Ethiopia", "18.00", 180, 4), null, null, null, emptyList(),
     HistoryVisibility.Private, HistoryModeration.NotSubmitted)
 
 @Composable private fun HomeTimelinePreview(dark: Boolean, bag: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     val entry = previewHomeHistoryEntry().copy(shelfBagCard = if (bag) HomeHistoryPhoto("bag", "preview-bag") else null)
-    HistoryHomeTimelineCard(entry, "14 октября 2026", {}, {}, null, ProfileHistoryAuthor("Анна", "preview-avatar"),
+    HistoryHomeTimelineCard(entry, "October 14, 2026", {}, {}, null, ProfileHistoryAuthor("Anna", "preview-avatar"),
         actions = { Text("…", Modifier.padding(12.dp)) })
 }
 @Preview @Composable private fun HomeTimelineLightPreview() = HomeTimelinePreview(false)

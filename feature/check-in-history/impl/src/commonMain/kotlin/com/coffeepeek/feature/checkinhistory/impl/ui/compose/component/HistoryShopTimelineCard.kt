@@ -59,15 +59,15 @@ private fun HistoryTimelineShopHeading(entry: PersonalCheckIn, onClick: () -> Un
 }
 
 @Composable private fun ShopTimelinePreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    HistoryShopTimelineCard(previewHistoryCheckIn(), "14 октября 2026", {}, {}, null,
-        ProfileHistoryAuthor("Анна", "preview-avatar"), actions = { Text("…", Modifier.padding(12.dp)) })
+    HistoryShopTimelineCard(previewHistoryCheckIn(), "October 14, 2026", {}, {}, null,
+        ProfileHistoryAuthor("Anna", "preview-avatar"), actions = { Text("…", Modifier.padding(12.dp)) })
 }
 @Preview @Composable private fun ShopTimelineLightPreview() = ShopTimelinePreview(false)
 @Preview @Composable private fun ShopTimelineDarkPreview() = ShopTimelinePreview(true)
 
 internal fun previewHistoryCheckIn() = PersonalCheckIn(
-    id = "preview", shop = HistoryAddress("coffee", "/coffee-shop/coffee"), shopName = "Кофейня",
-    author = null, username = "Анна", note = "Уютное место и отличный кофе.",
+    id = "preview", shop = HistoryAddress("coffee", "/coffee-shop/coffee"), shopName = "Coffee shop",
+    author = null, username = "Anna", note = "Cozy place and great coffee.",
     createdAt = "2026-10-14T10:00:00Z", visitedAt = "2026-10-14T10:00:00Z", rating = HistoryRating(4, 4, 5),
     photoUrls = emptyList(), drink = HistoryDrink("cappuccino", null, "Капучино", "Cappuccino"),
     visibility = HistoryVisibility.Private, moderation = HistoryModeration.NotSubmitted, contentRevision = 0,

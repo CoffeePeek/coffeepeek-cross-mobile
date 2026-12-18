@@ -110,10 +110,10 @@ struct CheckInNativeInput: View {
 
 @MainActor
 private func homeInputsPreview() -> some View {
-    let strings = CheckInNativeStrings(languageTag: "ru", table: "NativeHomeCheckIn")
+    let strings = CheckInNativeStrings(languageTag: "en", table: "NativeHomeCheckIn")
     return VStack(spacing: 20) {
         CheckInNativeField(title: strings["home_check_in_drink"], style: .home) {
-            CoffeePeekNativeDrinkChips(options: [.init(id: "filter", title: "Фильтр-кофе")],
+            CoffeePeekNativeDrinkChips(options: [.init(id: "filter", title: "Filter coffee")],
                 selected: "filter", changed: { _ in })
         }
         CheckInNativeField(title: strings["home_check_in_editor_note"], style: .home) {
@@ -177,32 +177,32 @@ struct CheckInNativePrimaryButton: View {
 
 #Preview("Check-in fields light") {
     VStack(spacing: 24) {
-        CheckInNativeField(title: "Напиток") {
-            CheckInNativeInput(title: "Напиток", placeholder: "Название", value: .constant(""))
+        CheckInNativeField(title: "Drink") {
+            CheckInNativeInput(title: "Drink", placeholder: "Name", value: .constant(""))
         }
-        CheckInNativeRating(title: "Оценка", value: 3, label: { "\($0) / 5" }, select: { _ in })
-        CheckInNativePrimaryButton(title: "Продолжить", action: {})
-        CheckInNativePrimaryButton(title: "Опубликовать", enabled: false, action: {})
+        CheckInNativeRating(title: "Rating", value: 3, label: { "\($0) / 5" }, select: { _ in })
+        CheckInNativePrimaryButton(title: "Continue", action: {})
+        CheckInNativePrimaryButton(title: "Publish", enabled: false, action: {})
     }.padding().background(CoffeePeekNativeStyle.background).preferredColorScheme(.light)
 }
 
 #Preview("Check-in fields dark") {
     VStack(spacing: 24) {
-        CheckInNativeField(title: "Напиток") {
-            CheckInNativeInput(title: "Напиток", placeholder: "Название", value: .constant(""))
+        CheckInNativeField(title: "Drink") {
+            CheckInNativeInput(title: "Drink", placeholder: "Name", value: .constant(""))
         }
-        CheckInNativeRating(title: "Оценка", value: nil, label: { "\($0) / 5" }, select: { _ in })
-        CheckInNativePrimaryButton(title: "Продолжить", action: {})
-        CheckInNativePrimaryButton(title: "Опубликовать", enabled: false, action: {})
+        CheckInNativeRating(title: "Rating", value: nil, label: { "\($0) / 5" }, select: { _ in })
+        CheckInNativePrimaryButton(title: "Continue", action: {})
+        CheckInNativePrimaryButton(title: "Publish", enabled: false, action: {})
     }.padding().background(CoffeePeekNativeStyle.background).preferredColorScheme(.dark)
 }
 
 #Preview("Check-in continue narrow large light") {
-    CheckInNativePrimaryButton(title: "Продолжить", action: {}).padding().frame(width: 320)
+    CheckInNativePrimaryButton(title: "Continue", action: {}).padding().frame(width: 320)
         .environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.light)
 }
 #Preview("Check-in continue narrow large dark") {
-    CheckInNativePrimaryButton(title: "Продолжить", action: {}).padding().frame(width: 320)
+    CheckInNativePrimaryButton(title: "Continue", action: {}).padding().frame(width: 320)
         .environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.dark)
 }
 
@@ -374,8 +374,8 @@ private struct CoffeePeekNativeDrinkChipsPreview: View {
     @State private var selected: String? = "flat-white"
     var body: some View {
         CoffeePeekNativeDrinkChips(options: [
-            .init(id: "espresso", title: "Эспрессо"), .init(id: "cappuccino", title: "Капучино"),
-            .init(id: "flat-white", title: "Флэт уайт"), .init(id: "filter", title: "Фильтр-кофе")
+            .init(id: "espresso", title: "Espresso"), .init(id: "cappuccino", title: "Cappuccino"),
+            .init(id: "flat-white", title: "Flat white"), .init(id: "filter", title: "Filter coffee")
         ], selected: selected, changed: { selected = $0 })
         .padding(16).background(CoffeePeekNativeStyle.background)
     }

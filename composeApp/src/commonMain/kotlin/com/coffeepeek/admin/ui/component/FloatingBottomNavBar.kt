@@ -368,11 +368,11 @@ private fun FloatingBottomNavBarPreview(dark: Boolean, scale: Float = 1f, width:
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
             Surface {
                 FloatingBottomNavBar(listOf(
-                    FloatingNavItem("Поиск", CoffeePeekIcons.Search, selected == 0, { selected = 0 }),
-                    FloatingNavItem("Лента", CoffeePeekIcons.Community, selected == 1, { selected = 1 }),
-                    FloatingNavItem("Добавить", CoffeePeekIcons.Add, false, {}, isAction = true),
-                    FloatingNavItem("Профиль", CoffeePeekIcons.Profile, selected == 3, { selected = 3 }),
-                    FloatingNavItem("Настройки", CoffeePeekIcons.Settings, selected == 4, { selected = 4 }),
+                    FloatingNavItem("Search", CoffeePeekIcons.Search, selected == 0, { selected = 0 }),
+                    FloatingNavItem("Feed", CoffeePeekIcons.Community, selected == 1, { selected = 1 }),
+                    FloatingNavItem("Add", CoffeePeekIcons.Add, false, {}, isAction = true),
+                    FloatingNavItem("Profile", CoffeePeekIcons.Profile, selected == 3, { selected = 3 }),
+                    FloatingNavItem("Settings", CoffeePeekIcons.Settings, selected == 4, { selected = 4 }),
                 ), Modifier.width(width))
             }
         }

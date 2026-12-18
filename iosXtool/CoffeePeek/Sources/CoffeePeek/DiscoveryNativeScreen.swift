@@ -764,38 +764,38 @@ func discoveryPreviewState(picker: Bool = false, expanded: Bool = false, canCont
         showSuggestions: false, searchFailed: false, searchLoading: false, selectedZone: nil, zonesVisible: true,
         heatmapVisible: false, heatmapLoading: false, heatmapFailed: false, viewportFailed: false, truncated: false,
         chips: discoveryPreviewChips(selected: picker ? (pickerNearby ? "nearby" : "") : "open-only"), activeFilterCount: 1,
-        labels: ["title": "Выбор кофейни", "step-label": "Шаг 1 из 3", "search": "Поиск кофеен и обжарщиков…", "shops": "Кофейни",
-            "roasters": "Обжарщики", "all": "Все", "show-all": "Показать все", "open": "ОТКРЫТО", "new": "Новая",
-            "nearby": "Рядом со мной", "map": "На карте", "list": "Списком", "filters": "Фильтры",
-            "continue": "Продолжить чекин"].merging(discoveryEmptyPreviewLabels) { _, next in next },
+        labels: ["title": "Choose a coffee shop", "step-label": "Step 1 of 3", "search": "Search coffee shops and roasters…", "shops": "Coffee shops",
+            "roasters": "Roasters", "all": "All", "show-all": "Show all", "open": "OPEN", "new": "New",
+            "nearby": "Near me", "map": "Map", "list": "List", "filters": "Filters",
+            "continue": "Continue check-in"].merging(discoveryEmptyPreviewLabels) { _, next in next },
         pickerResultQuery: nil, pickerResultNearby: picker && pickerNearby, allResultsEmpty: allResultsEmpty, editorial: nil, editorialExpanded: false)
 }
 
 private var discoveryEmptyPreviewLabels: [String: String] {
-    ["add-title": "Не нашли нужную кофейню?",
-     "add-body": "Предложите добавить её в CoffeePeek — после проверки она появится в каталоге.",
-     "add": "Добавить кофейню", "add-roaster-title": "Не нашли нужного обжарщика?",
-     "add-roaster-body": "Предложите добавить его в CoffeePeek — после проверки он появится в каталоге.",
-     "add-roaster": "Добавить обжарщика", "empty-title-Catalog": "Кофеен пока нет",
-     "empty-Catalog": "В выбранном городе пока нет кофеен в каталоге.", "empty-title-Query": "Кофейни не найдены",
-     "empty-Query": "Попробуйте другое название или проверьте запрос.",
-     "empty-title-Filters": "Нет кофеен с такими фильтрами",
-     "empty-Filters": "Снимите фильтры или измените запрос, чтобы расширить поиск.",
-     "edit-query": "Изменить запрос", "reset": "Сбросить фильтры"]
+    ["add-title": "Can’t find a coffee shop?",
+     "add-body": "Suggest adding it to CoffeePeek — it will appear in the catalog once reviewed.",
+     "add": "Add a coffee shop", "add-roaster-title": "Can’t find a roaster?",
+     "add-roaster-body": "Suggest adding it to CoffeePeek — it will appear in the catalog once reviewed.",
+     "add-roaster": "Add a roaster", "empty-title-Catalog": "No coffee shops yet",
+     "empty-Catalog": "There are no coffee shops in the catalog for this city yet.", "empty-title-Query": "No coffee shops found",
+     "empty-Query": "Try a different name or check your search.",
+     "empty-title-Filters": "No coffee shops match these filters",
+     "empty-Filters": "Clear filters or change your search to see more results.",
+     "edit-query": "Edit search", "reset": "Reset filters"]
 }
 
 private func discoveryPreviewShop(id: String = "preview", title: String = "CoffeePeek Specialty",
-                                  distance: String = "350 м") -> IosDiscoveryShop {
+                                  distance: String = "350 m") -> IosDiscoveryShop {
     IosDiscoveryShop(id: id, title: title, photoUrl: nil,
-        address: "Тихая улица, 12", rating: "4.8", detail: nil, distance: distance, kind: "Specialty",
-        tags: ["V60", "Эспрессо"], favorite: true, favoriteBusy: false,
-        favoriteLabel: "Убрать из избранного", open: true, isNew: true, hours: "Открыто · 09:00 – 22:00", decoration: nil)
+        address: "12 Quiet Street", rating: "4.8", detail: nil, distance: distance, kind: "Specialty",
+        tags: ["V60", "Espresso"], favorite: true, favoriteBusy: false,
+        favoriteLabel: "Remove from favorites", open: true, isNew: true, hours: "Open · 09:00 – 22:00", decoration: nil)
 }
 
 private func discoveryPickerPreviewShops(nearby: Bool) -> [IosDiscoveryShop] {
     let first = discoveryPreviewShop()
-    let second = discoveryPreviewShop(id: "second", title: "Coffee Room", distance: "500 м")
-    let third = discoveryPreviewShop(id: "third", title: "Puffin", distance: "800 м")
+    let second = discoveryPreviewShop(id: "second", title: "Coffee Room", distance: "500 m")
+    let third = discoveryPreviewShop(id: "third", title: "Puffin", distance: "800 m")
     return nearby ? [first, second, third] : [third, first]
 }
 
@@ -807,11 +807,11 @@ private func discoveryCataloguePreviewShops() -> [IosDiscoveryShop] {
 private func discoveryRoasterTransitionPreview(_ expanded: Bool) -> AnyView {
     let cards = (0..<8).map {
         IosRoasterCard(slug: "roaster-\($0)", name: "CoffeePeek \($0 + 1)", photo: nil,
-            about: "Кофе каждый день", shops: 7, products: 21, favorite: false)
+            about: "Coffee every day", shops: 7, products: 21, favorite: false)
     }
     return AnyView(RoasterDiscoveryNativeScreen(state: IosRoasterDiscoveryState(active: true, loading: false,
         failed: false, query: "", bottomClearance: 84, cards: cards, tags: [], messageKey: nil, message: nil),
-        search: expanded, strings: OwnProfileStrings(languageTag: "ru", table: "NativeRoaster"),
+        search: expanded, strings: OwnProfileStrings(languageTag: "en", table: "NativeRoaster"),
         source: nil, loader: { _, receive in receive(nil); return nil }))
 }
 
@@ -845,8 +845,8 @@ private struct DiscoveryInteractionPreview: View {
 
 private func discoveryPreviewChips(selected: String) -> [IosDiscoveryChip] {
     [
-        ("nearby", "Рядом"), ("open-only", "Открыто"), ("new", "Новые"), ("visited", "Уже был"),
-        ("favorites", "Избранное"), ("Specialty", "Specialty"), ("CoffeeBar", "Кофейня"), ("Cafe", "Кафе"),
+        ("nearby", "Nearby"), ("open-only", "Open"), ("new", "New"), ("visited", "Visited"),
+        ("favorites", "Favorites"), ("Specialty", "Specialty"), ("CoffeeBar", "Coffee shop"), ("Cafe", "Café"),
     ].map { IosDiscoveryChip(id: $0.0, title: $0.1, selected: $0.0 == selected) }
 }
 
@@ -1102,16 +1102,16 @@ struct EditorialCollectionsNativeScreen: View {
 }
 
 private func editorialPreviewState(detail: Bool = false) -> IosEditorialCollectionsState {
-    let item = IosEditorialCollection(slug: "filter", title: "За фильтром", descriptionText: "Кофейни, где стоит попробовать фильтр-кофе.",
-        coverUrl: nil, count: "Кофеен: 6", geography: "Минск", accessibility: "За фильтром. Кофеен: 6. Минск")
+    let item = IosEditorialCollection(slug: "filter", title: "For filter lovers", descriptionText: "Coffee shops where filter coffee is worth a try.",
+        coverUrl: nil, count: "Coffee shops: 6", geography: "Minsk", accessibility: "For filter lovers. Coffee shops: 6. Minsk")
     return IosEditorialCollectionsState(detailMode: detail, active: true, citySlug: "minsk",
-        collections: [item, IosEditorialCollection(slug: "breakfast", title: "На завтрак", descriptionText: nil,
-            coverUrl: nil, count: "Кофеен: 8", geography: "Все города", accessibility: "На завтрак. Кофеен: 8. Все города")],
-        detail: detail ? item : nil, places: detail ? [IosEditorialPlace(shop: discoveryPreviewState().shops[0], cityName: "Минск", note: "Ручной фильтр и свежая выпечка", openKnown: false)] : [],
-        cities: [IosEditorialCity(slug: "minsk", title: "Минск")], loading: false, refreshing: false, loadingMore: false,
+        collections: [item, IosEditorialCollection(slug: "breakfast", title: "For breakfast", descriptionText: nil,
+            coverUrl: nil, count: "Coffee shops: 8", geography: "All cities", accessibility: "For breakfast. Coffee shops: 8. All cities")],
+        detail: detail ? item : nil, places: detail ? [IosEditorialPlace(shop: discoveryPreviewState().shops[0], cityName: "Minsk", note: "Pour-over and fresh pastries", openKnown: false)] : [],
+        cities: [IosEditorialCity(slug: "minsk", title: "Minsk")], loading: false, refreshing: false, loadingMore: false,
         canLoadMore: false, failed: false, loadMoreFailed: false, unavailable: false, favoriteFailure: false,
-        labels: discoveryPreviewState().labels.merging(["editorial-title": "Подборки CoffeePeek", "all": "Все", "from": "От CoffeePeek",
-            "global": "Все города", "back": "Назад", "share": "Поделиться", "city": "Город"]) { _, next in next })
+        labels: discoveryPreviewState().labels.merging(["editorial-title": "CoffeePeek collections", "all": "All", "from": "From CoffeePeek",
+            "global": "All cities", "back": "Back", "share": "Share", "city": "City"]) { _, next in next })
 }
 
 #Preview("Editorial feed light") { EditorialCollectionsFeed(state: editorialPreviewState(), actions: DiscoveryNativeActions()).padding().preferredColorScheme(.light) }

@@ -21,7 +21,7 @@ interface ThemePort {
 
 /** The app owns persistence and applies this language to its Compose and native presentation. */
 interface LanguagePort {
-    /** The restored choice, or Russian when no choice has been saved. */
+    /** The restored choice, or English when no choice has been saved. */
     fun current(): AppLanguage
 
     /** Replays the current choice, then every change. */

@@ -30,7 +30,7 @@ internal fun CollectionPosterThumbnail(collection: SharedCollection, format: Col
 
 @Composable
 private fun CollectionPosterThumbnailSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    val collection = SharedCollection("sample", "Мои любимые места", "https://coffeepeek.by", emptyList())
+    val collection = SharedCollection("sample", "My favorite places", "https://coffeepeek.by", emptyList())
     val resources = collectionPosterResources(collection, CollectionPosterFormat.Story)
     CollectionPosterThumbnail(collection, CollectionPosterFormat.Story, 0, 300.dp, {}, { value, format, page ->
         Image(CollectionPosterPainter(value, format, page, resources), value.title,

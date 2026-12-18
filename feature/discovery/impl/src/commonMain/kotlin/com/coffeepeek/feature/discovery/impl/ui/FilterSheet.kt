@@ -211,7 +211,7 @@ private fun FilterSheetHeaderLargePreview() = CoffeePeekTheme {
 @Preview
 @Composable
 private fun FilterSheetCompactLargePreview() = CoffeePeekTheme {
-    val choices = List(8) { CatalogEntry("preview-$it", "Вариант фильтра ${it + 1}") }
+    val choices = List(8) { CatalogEntry("preview-$it", "Filter option ${it + 1}") }
     val state = SearchState(catalogs = DiscoveryCatalogs(beans = choices, equipment = choices),
         catalogLoadState = com.coffeepeek.feature.discovery.impl.search.CatalogLoadState.Ready)
     CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(LocalDensity.current.density, 2f)) {

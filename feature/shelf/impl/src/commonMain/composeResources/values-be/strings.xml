@@ -254,4 +254,5 @@
     <string name="shelf_flash_suggest">Цёмна — уключыць успышку</string>
     <string name="shelf_auto_enhance">Рыхтуем фатаграфію…</string>
     <string name="shelf_form_roaster_hint">Назва ці пошук абсмажвальніка</string>
+    <string name="shelf_decimal_separator">,</string>
 </resources>

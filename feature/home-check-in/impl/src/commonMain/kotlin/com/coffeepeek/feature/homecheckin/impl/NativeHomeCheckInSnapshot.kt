@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.homecheckin.impl
 
+import androidx.compose.ui.text.intl.Locale
 import com.coffeepeek.feature.homecheckin.domain.model.*
 import com.coffeepeek.feature.homecheckin.impl.ui.compose.model.HomeCheckInEditorState
 import com.coffeepeek.feature.homecheckin.impl.ui.data.HomeCheckInEditorDates
@@ -39,7 +40,7 @@ private fun HomeCheckInEditorState.nativeCatalog() = NativeHomeCheckInCatalog(
     shelfBags = shelfBags.matching(beanQuery).map { NativeHomeCheckInOption(it.id, it.name, it.roasterName, it.imageUrl) },
     methodsLoading = methodsLoading, beansLoading = beansLoading,
     methodsIssueKey = nativeHomeIssueKey(methodsIssue), beansIssueKey = nativeHomeIssueKey(beansIssue),
-    drinks = drinks.map { NativeHomeCheckInOption(it.slug, it.displayName(), null, null) },
+    drinks = drinks.map { NativeHomeCheckInOption(it.slug, it.displayName(Locale.current.language), null, null) },
     drinksLoading = drinksLoading, drinksIssueKey = "home_check_in_drinks_error".takeIf { drinksFailed },
 )
 

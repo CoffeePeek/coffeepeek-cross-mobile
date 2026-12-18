@@ -88,7 +88,7 @@ private fun releaseSegments(container: UIView, target: SegmentedControlTarget) {
 @Composable
 private fun NativeSegmentedControlPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     var selected by remember { mutableIntStateOf(0) }
-    NativeSegmentedControl(listOf("250 г", "1000 г"), selected, { selected = it }, Modifier.padding(16.dp))
+    NativeSegmentedControl(listOf("250 g", "1000 g"), selected, { selected = it }, Modifier.padding(16.dp))
 }
 
 @Preview @Composable private fun NativeSegmentedControlLightPreview() = NativeSegmentedControlPreview(false)

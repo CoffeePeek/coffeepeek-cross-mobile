@@ -41,9 +41,9 @@ fun CoffeePeekTextAction(text: String, onClick: () -> Unit, modifier: Modifier =
 
 @Composable private fun TextActionPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Column {
-        CoffeePeekTextAction("Повторить", {})
-        CoffeePeekTextAction("Удалить", {}, destructive = true)
-        CoffeePeekTextAction("Недоступно", {}, enabled = false)
+        CoffeePeekTextAction("Retry", {})
+        CoffeePeekTextAction("Delete", {}, destructive = true)
+        CoffeePeekTextAction("Unavailable", {}, enabled = false)
     }
 }
 @Preview @Composable private fun CoffeePeekTextActionLightPreview() = TextActionPreview(false)

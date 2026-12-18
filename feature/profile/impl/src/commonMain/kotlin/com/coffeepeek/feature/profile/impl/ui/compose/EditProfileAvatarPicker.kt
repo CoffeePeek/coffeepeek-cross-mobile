@@ -92,7 +92,7 @@ private fun EditProfileAvatarPickerPreview(dark: Boolean) {
     CoffeePeekTheme(darkTheme = dark) {
         Box(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp)) {
             EditProfileAvatarPicker(
-                state = EditProfileState(username = "Андрэй", originalUsername = "Андрэй", isLoading = false),
+                state = EditProfileState(username = "Andrei", originalUsername = "Andrei", isLoading = false),
                 slots = EditProfileSlots(image = { _, _, _ -> }, pickedAvatar = { _, _ -> }, photoPicker = { _, _, _, _, _ -> }),
                 loading = false, onClick = {},
             )

@@ -55,7 +55,7 @@ internal fun ContributionPhotosContent(photos: List<PendingPhoto>, max: Int, tit
 }
 
 @Composable private fun ContributionPhotosPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    ContributionPhotosContent(emptyList(), 5, "Фотографии", "Добавьте до 5 фото.", false, {}, {})
+    ContributionPhotosContent(emptyList(), 5, "Photos", "Add up to 5 photos.", false, {}, {})
 }
 @Preview @Composable private fun ContributionPhotosLightPreview() = ContributionPhotosPreview(false)
 @Preview @Composable private fun ContributionPhotosDarkPreview() = ContributionPhotosPreview(true)

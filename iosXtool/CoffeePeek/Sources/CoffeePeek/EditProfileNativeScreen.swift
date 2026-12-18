@@ -92,7 +92,7 @@ struct EditProfileNativeContent: View {
 }
 
 var editProfilePreviewState: IosEditProfileState {
-    IosEditProfileState(username: "coffee_lover", about: "Люблю кофе и новые места", avatarUrl: nil, avatar: nil,
+    IosEditProfileState(username: "coffee_lover", about: "I love coffee and new places", avatarUrl: nil, avatar: nil,
         loading: false, saving: false, canSave: true, revoked: false, photoLoading: false,
         usernameErrorKey: nil, aboutErrorKey: nil, usernameToConfirm: nil,
         errorTitleKey: nil, errorMessageKey: nil, retryAtUtc: nil, loadFailed: false)

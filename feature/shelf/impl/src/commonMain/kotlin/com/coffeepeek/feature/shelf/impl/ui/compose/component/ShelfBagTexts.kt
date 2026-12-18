@@ -55,10 +55,14 @@ internal fun ShelfDay.text(today: ShelfDay): String {
 @Composable
 internal fun shelfWeightText(grams: Int): String {
     if (grams < 1000) return stringResource(Res.string.shelf_weight_g, grams)
-    val tenths = (grams + 50) / 100
-    val kilograms = if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10},${tenths % 10}"
-    return stringResource(Res.string.shelf_weight_kg, kilograms)
+    return stringResource(Res.string.shelf_weight_kg, shelfTenthsText((grams + 50) / 100))
 }
+
+/** "15" or "15.5" ("15,5" in Russian): whole numbers without a fraction, otherwise one decimal. */
+@Composable
+internal fun shelfTenthsText(tenths: Int): String =
+    if (tenths % 10 == 0) "${tenths / 10}"
+    else "${tenths / 10}${stringResource(Res.string.shelf_decimal_separator)}${tenths % 10}"
 
 /** Weight, grind, what it was roasted for and whether the bag is a catalog coffee, for the bag's screen. */
 @Composable

@@ -7,7 +7,7 @@ class ShareHelperTest {
     @Test
     fun appShareTextMatchesProductCopy() {
         assertEquals(
-            "Делюсь отличным приложением, которое объединяет кофейни и любителей кофе — загляни: https://coffeepeek.by",
+            "Sharing a great app that brings together coffee shops and coffee lovers — check it out: https://coffeepeek.by",
             COFFEEPEEK_SHARE_TEXT,
         )
     }

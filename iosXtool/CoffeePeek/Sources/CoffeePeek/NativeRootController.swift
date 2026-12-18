@@ -388,5 +388,5 @@ private struct CoffeePeekRootStatus: View {
     }
 }
 
-#Preview("Root retry light") { CoffeePeekRootStatus(failed: true, message: "Не удалось загрузить приложение", retry: "Повторить", onRetry: {}).preferredColorScheme(.light) }
-#Preview("Root retry dark") { CoffeePeekRootStatus(failed: true, message: "Не удалось загрузить приложение", retry: "Повторить", onRetry: {}).preferredColorScheme(.dark) }
+#Preview("Root retry light") { CoffeePeekRootStatus(failed: true, message: "Couldn’t load the app", retry: "Retry", onRetry: {}).preferredColorScheme(.light) }
+#Preview("Root retry dark") { CoffeePeekRootStatus(failed: true, message: "Couldn’t load the app", retry: "Retry", onRetry: {}).preferredColorScheme(.dark) }

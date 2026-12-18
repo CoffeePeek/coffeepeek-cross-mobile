@@ -49,7 +49,7 @@ internal class ServerRoasterFavorites(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun rows(account: String?): Flow<List<CatalogItem>> = observeLoadedServerFavorites(favorites, sessions, account).mapLatest { result ->
-        errors.value = if (result.isFailure) "Не удалось загрузить избранных обжарщиков" else null
+        errors.value = if (result.isFailure) "Couldn’t load favorite roasters" else null
         val entries = result.getOrDefault(emptyList()).filter { it.kind == FavoriteKind.Roaster }
         if (entries.isEmpty()) return@mapLatest emptyList()
         mappedRoasters(entries, account)
@@ -89,7 +89,7 @@ internal class ServerRoasterFavorites(
         return CatalogItem(
             id = slug ?: entry.id,
             slug = slug.orEmpty(),
-            name = entry.name.ifBlank { details?.name?.takeIf(String::isNotBlank) ?: slug ?: "Обжарщик" },
+            name = entry.name.ifBlank { details?.name?.takeIf(String::isNotBlank) ?: slug ?: "Roaster" },
             photoUrl = entry.coverPhotoUrl ?: details?.photoUrl,
             address = entry.address?.toPublicAddress(),
             description = details?.about,
@@ -98,7 +98,7 @@ internal class ServerRoasterFavorites(
 
     override suspend fun setFavorite(roaster: CatalogItem, isFavorite: Boolean): Result<Unit> {
         val address = roaster.address
-            ?: return Result.failure(IllegalArgumentException("У обжарщика нет публичного адреса"))
+            ?: return Result.failure(IllegalArgumentException("The roaster has no public address"))
         return favorites.setFavorite(FavoriteEntry(FavoriteKind.Roaster, address.toFavoriteAddress(),
             name = roaster.name, coverPhotoUrl = roaster.photoUrl), isFavorite)
     }

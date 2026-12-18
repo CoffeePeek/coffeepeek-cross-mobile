@@ -24,9 +24,9 @@ struct CommunityStoryCardData {
         drink = source.drink
         authorRating = source.label(key: "authorRating")
     }
-    init(author: String, title: String, rating: Double?, drink: String?, authorRating: String = "Оценка автора",
+    init(author: String, title: String, rating: Double?, drink: String?, authorRating: String = "Author’s rating",
          bagUrl: String? = nil, roaster: String? = nil) {
-        self.author = author; avatar = nil; date = "28 нояб. 2026"
+        self.author = author; avatar = nil; date = "Nov 28, 2026"
         self.title = title; self.rating = rating; self.drink = drink
         self.authorRating = authorRating
         self.bagUrl = bagUrl; self.roaster = roaster
@@ -239,25 +239,25 @@ private struct CommunityStoryBrewPattern: View {
 }
 
 #Preview("Story light") {
-    CommunityStoryCanvas(data: .init(author: "Матвей", title: "LoveCoffee", rating: 4.7, drink: "V60 / воронка"),
-        note: "Яркая воронка с нотами ягод", photoUrls: [], images: [:], dark: false)
+    CommunityStoryCanvas(data: .init(author: "Matvey", title: "LoveCoffee", rating: 4.7, drink: "V60 / pour-over"),
+        note: "A bright pour-over with berry notes", photoUrls: [], images: [:], dark: false)
         .scaleEffect(0.3, anchor: .topLeading).frame(width: 324, height: 576)
 }
 #Preview("Story dark") {
-    CommunityStoryCanvas(data: .init(author: "CoffeePeek", title: "River", rating: 5, drink: "V60 / воронка"),
+    CommunityStoryCanvas(data: .init(author: "CoffeePeek", title: "River", rating: 5, drink: "V60 / pour-over"),
         note: "", photoUrls: [], images: [:], dark: true)
         .scaleEffect(0.3, anchor: .topLeading).frame(width: 324, height: 576)
 }
 
 #Preview("Home story light") {
-    CommunityStoryCanvas(data: .init(author: "Матвей", title: "Эфиопия Иргачеффе", rating: nil, drink: "V60 / воронка",
-        bagUrl: "preview-bag", roaster: "Sibaristica"), note: "Яркая воронка с нотами ягод", photoUrls: [],
+    CommunityStoryCanvas(data: .init(author: "Matvey", title: "Ethiopia Yirgacheffe", rating: nil, drink: "V60 / pour-over",
+        bagUrl: "preview-bag", roaster: "Sibaristica"), note: "A bright pour-over with berry notes", photoUrls: [],
         images: UIImage(systemName: "bag.fill").map { ["preview-bag": $0] } ?? [:], dark: false)
         .scaleEffect(0.3, anchor: .topLeading).frame(width: 324, height: 576)
 }
 #Preview("Home story dark") {
-    CommunityStoryCanvas(data: .init(author: "Матвей", title: "Эфиопия Иргачеффе", rating: nil, drink: "V60 / воронка",
-        bagUrl: "preview-bag", roaster: "Sibaristica"), note: "Яркая воронка с нотами ягод", photoUrls: [],
+    CommunityStoryCanvas(data: .init(author: "Matvey", title: "Ethiopia Yirgacheffe", rating: nil, drink: "V60 / pour-over",
+        bagUrl: "preview-bag", roaster: "Sibaristica"), note: "A bright pour-over with berry notes", photoUrls: [],
         images: UIImage(systemName: "bag.fill").map { ["preview-bag": $0] } ?? [:], dark: true)
         .scaleEffect(0.3, anchor: .topLeading).frame(width: 324, height: 576)
 }

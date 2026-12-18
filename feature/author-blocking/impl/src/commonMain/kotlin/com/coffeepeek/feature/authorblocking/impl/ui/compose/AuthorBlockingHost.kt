@@ -72,7 +72,7 @@ private fun AuthorBlockingFailure(error: String, onConfirm: () -> Unit, onDismis
 
 // Modal previews may require Interactive Preview; no repository or application DI is used.
 @Composable private fun AuthorBlockingHostPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    AuthorBlockingHostContent(AuthorBlockPrompt(AuthorReference("a", "anna", "Анна"), true),
+    AuthorBlockingHostContent(AuthorBlockPrompt(AuthorReference("a", "anna", "Anna"), true),
         false, 0f, {}, {}, {}, {})
 }
 @Preview @Composable private fun AuthorBlockingHostLightPreview() = AuthorBlockingHostPreview(false)

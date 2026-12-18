@@ -56,7 +56,7 @@ internal actual fun applyPlatformAppLanguage(languageTag: String) {
 private fun languageConfiguration(base: Configuration, tag: String) = Configuration(base).apply {
     val locale = appLocale(tag)
     if (Build.VERSION.SDK_INT >= 24) {
-        setLocales(if (tag == "ru") LocaleList(locale) else LocaleList(locale, appLocale("ru")))
+        setLocales(if (tag == "en") LocaleList(locale) else LocaleList(locale, appLocale("en")))
     } else setLocale(locale)
 }
 

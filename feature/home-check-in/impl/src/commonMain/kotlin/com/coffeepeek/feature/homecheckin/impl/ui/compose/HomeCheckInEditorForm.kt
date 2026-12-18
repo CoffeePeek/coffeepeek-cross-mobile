@@ -177,7 +177,7 @@ internal fun HomeCheckInEditorVisibilityField(state: HomeCheckInEditorState, ena
 private fun HomeEditorStepPreview(dark: Boolean, step: HomeCheckInEditorStep) =
     com.coffeepeek.core.designsystem.theme.CoffeePeekTheme(darkTheme = dark) {
         androidx.compose.material3.Surface {
-            HomeCheckInEditorForm(previewHomeEditorState(), {}, "2026-10-17", { "17 октября 2026" },
+            HomeCheckInEditorForm(previewHomeEditorState(), {}, "2026-10-17", { "October 17, 2026" },
                 { it + "T00:00:00Z" }, { it }, previewHomeEditorMedia(), false, {}, Modifier, {}, step)
         }
     }

@@ -88,10 +88,10 @@ class CpSnackbarHostInteractionTest {
             for ((index, theme) in listOf("dark", "light").withIndex()) {
                 compose.onNodeWithText("Показать сообщение").performClick()
                 compose.onNodeWithText(MESSAGE).assertIsDisplayed()
-                compose.onNodeWithContentDescription("Скрыть сообщение").assertIsDisplayed()
+                compose.onNodeWithContentDescription("Dismiss message").assertIsDisplayed()
                 compose.onNodeWithText("Повторить").assertIsDisplayed()
                 saveScreenshot("update-notice-$theme.png")
-                compose.onNodeWithContentDescription("Скрыть сообщение").performClick()
+                compose.onNodeWithContentDescription("Dismiss message").performClick()
                 compose.waitUntil(5_000) { result.get() == SnackbarResult.Dismissed }
                 compose.onNodeWithText(MESSAGE).assertDoesNotExist()
                 compose.onNodeWithText("Проверить экран").performClick()
@@ -137,13 +137,13 @@ class CpSnackbarHostInteractionTest {
             for ((index, theme) in listOf("dark", "light").withIndex()) {
                 compose.onNodeWithText("Показать сообщение").performClick()
                 compose.onNodeWithText("Повторить").performClick()
-                compose.onNodeWithText("Повторяем…").assertIsDisplayed().assertIsNotEnabled()
-                compose.onNodeWithText("Повторяем…").performClick()
+                compose.onNodeWithText("Retrying…").assertIsDisplayed().assertIsNotEnabled()
+                compose.onNodeWithText("Retrying…").performClick()
                 assertEquals(index + 1, taps.get())
                 compose.onNodeWithText(MESSAGE).assertIsDisplayed()
                 compose.mainClock.advanceTimeBy(600)
                 saveScreenshot("update-notice-progress-$theme.png")
-                compose.onNodeWithContentDescription("Скрыть сообщение").performClick()
+                compose.onNodeWithContentDescription("Dismiss message").performClick()
                 compose.waitUntil(5_000) { result.get() == SnackbarResult.Dismissed }
                 compose.onNodeWithText(MESSAGE).assertDoesNotExist()
                 compose.onNodeWithText("Завершить повтор").performClick()

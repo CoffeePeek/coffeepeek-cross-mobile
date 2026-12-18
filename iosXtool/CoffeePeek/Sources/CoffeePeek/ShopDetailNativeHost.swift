@@ -75,11 +75,11 @@ struct CoffeePeekNativeRouteStatus: View {
 }
 
 #Preview("Shop session failure light") {
-    CoffeePeekNativeRouteStatus(failed: true, title: "Не удалось проверить сессию.", retry: "Повторить", back: "Назад",
+    CoffeePeekNativeRouteStatus(failed: true, title: "Couldn’t verify your session.", retry: "Retry", back: "Back",
         onRetry: {}, onBack: {}).preferredColorScheme(.light)
 }
 #Preview("Shop session failure dark") {
-    CoffeePeekNativeRouteStatus(failed: true, title: "Не удалось проверить сессию.", retry: "Повторить", back: "Назад",
+    CoffeePeekNativeRouteStatus(failed: true, title: "Couldn’t verify your session.", retry: "Retry", back: "Back",
         onRetry: {}, onBack: {}).preferredColorScheme(.dark)
 }
 
@@ -171,7 +171,7 @@ private struct ShopDetailOverlaysModifier: ViewModifier {
             .fullScreenCover(item: model.editorBinding, onDismiss: model.source.editorDismissed) { item in
                 ShopDetailEditorContent(editor: item.editor).interactiveDismissDisabled(true)
             }
-            .coffeePeekPhotoViewer(photo?.viewer, languageTag: photo?.languageTag ?? "ru") {
+            .coffeePeekPhotoViewer(photo?.viewer, languageTag: photo?.languageTag ?? "en") {
                 if let photo { model.source.dismissPhoto(photo: photo) }
             }
             .confirmationDialog(model.state.route?.title ?? "", isPresented: model.routeBinding, titleVisibility: .visible) {
@@ -278,7 +278,7 @@ struct ShopDetailNativeActions {
 }
 
 struct ShopDetailNativeData {
-    var languageTag = "ru"
+    var languageTag = "en"
     var active = true
     var loading = false
     var failed = false

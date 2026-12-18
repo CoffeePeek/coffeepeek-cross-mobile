@@ -12,8 +12,8 @@ internal fun ShopCheckInDrinkBadge(name: String, modifier: Modifier = Modifier) 
     CoffeePeekDrinkLabel(name, modifier)
 
 @Preview @Composable private fun ShopCheckInDrinkLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopCheckInDrinkBadge("Фильтр")
+    ShopCheckInDrinkBadge("Filter")
 }
 @Preview @Composable private fun ShopCheckInDrinkDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopCheckInDrinkBadge("Фильтр")
+    ShopCheckInDrinkBadge("Filter")
 }

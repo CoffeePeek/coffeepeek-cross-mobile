@@ -22,7 +22,7 @@ internal class ProfileAvatarUploadBackend(private val api: HttpClient, private v
             contentType(ContentType.Application.Json)
             setBody(AvatarUploadRequest(image.bytes.size, image.fileName, image.contentType))
         }
-        check(response.status.isSuccess()) { "Не удалось получить URL для аватара (${response.status.value})" }
+        check(response.status.isSuccess()) { "Couldn’t get the avatar upload URL (${response.status.value})" }
         val target = response.envelopeData<AvatarUploadTarget> { IllegalStateException(it) }
         ensureOwner()
         requirePublicUploadUrl(target.uploadUrl)
@@ -41,6 +41,6 @@ internal class ProfileAvatarUploadBackend(private val api: HttpClient, private v
             }
             setBody(image.bytes)
         }
-        check(response.status.isSuccess()) { "Ошибка загрузки фото (${response.status.value})" }
+        check(response.status.isSuccess()) { "Photo upload failed (${response.status.value})" }
     }
 }

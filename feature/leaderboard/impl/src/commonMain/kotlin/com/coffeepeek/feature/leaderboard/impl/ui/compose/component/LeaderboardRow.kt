@@ -94,7 +94,7 @@ private fun LeaderboardPoints(points: Int) {
 @Composable
 private fun LeaderboardLargeFontPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.7f)) {
-        LeaderboardRow(LeaderboardEntry(123, "preview", "Очень длинное имя участника", null, null, 123456, 0, 0, 0),
+        LeaderboardRow(LeaderboardEntry(123, "preview", "A very long participant name", null, null, 123456, 0, 0, 0),
             { _, _ -> }, {}, true)
     }
 }

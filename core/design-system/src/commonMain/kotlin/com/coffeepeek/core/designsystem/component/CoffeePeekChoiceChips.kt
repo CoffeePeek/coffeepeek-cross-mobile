@@ -58,10 +58,10 @@ fun CoffeePeekChoiceChips(
 private fun ChoiceChipsPreviewContent(darkTheme: Boolean) = CoffeePeekTheme(darkTheme = darkTheme) {
     var selected by remember { mutableStateOf<String?>("espresso") }
     val options = listOf(
-        CoffeePeekChipOption("espresso", "Эспрессо"),
-        CoffeePeekChipOption("filter", "Фильтр"),
-        CoffeePeekChipOption("long", "Напиток с очень длинным названием для узкого экрана"),
-        CoffeePeekChipOption("other", "Другое"),
+        CoffeePeekChipOption("espresso", "Espresso"),
+        CoffeePeekChipOption("filter", "Filter"),
+        CoffeePeekChipOption("long", "A drink with a very long name for a narrow screen"),
+        CoffeePeekChipOption("other", "Other"),
     )
     Surface {
         Column(Modifier.width(320.dp).padding(CoffeePeekDimens.spacing4),

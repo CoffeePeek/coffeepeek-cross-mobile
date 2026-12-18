@@ -19,7 +19,7 @@ internal fun HistoryDrink?.displayName(language: String): String? = this?.let {
     } else it.nameRu?.takeIf(String::isNotBlank) ?: it.nameEn?.takeIf(String::isNotBlank)
 }
 
-/** The actual UI catalog is Russian-only; do not apply an English device's plural rule to it. */
+/** The Russian and Belarusian three-form count rule (one, few, many); English labels choose their own form. */
 internal fun historyCountForm(count: Int): Int = when {
     count % 100 in 11..14 -> 2
     count % 10 == 1 -> 0

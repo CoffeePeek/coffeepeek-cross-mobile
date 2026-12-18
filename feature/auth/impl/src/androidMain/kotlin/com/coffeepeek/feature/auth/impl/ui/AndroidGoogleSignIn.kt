@@ -36,23 +36,23 @@ internal fun rememberGoogleSignIn(webClientId: String, onToken: (String) -> Unit
         try {
             val account = GoogleSignIn.getSignedInAccountFromIntent(result.data).getResult(ApiException::class.java)
             val token = account.idToken
-            if (token.isNullOrBlank()) currentOnFailure.value("Не удалось получить Google token") else currentOnToken.value(token)
+            if (token.isNullOrBlank()) currentOnFailure.value("Couldn’t get the Google token") else currentOnToken.value(token)
         } catch (e: ApiException) {
             Log.w(Tag, "signIn failed: status=${e.statusCode}", e)
             when (e.statusCode) {
                 GoogleSignInStatusCodes.SIGN_IN_CANCELLED -> Unit
-                CommonStatusCodes.DEVELOPER_ERROR -> currentOnFailure.value("Google Sign-In: неверная конфигурация. Добавьте SHA-1 debug/release keystore и Android OAuth client (com.coffeepeek) в Google Cloud Console.")
-                GoogleSignInStatusCodes.SIGN_IN_FAILED -> currentOnFailure.value("Google Sign-In отклонён. Проверьте GOOGLE_WEB_CLIENT_ID и OAuth-клиенты в Google Cloud Console.")
-                else -> currentOnFailure.value("Google Sign-In ошибка ${e.statusCode}: ${e.message ?: "неизвестная"}")
+                CommonStatusCodes.DEVELOPER_ERROR -> currentOnFailure.value("Google Sign-In: invalid configuration. Add the debug/release keystore SHA-1 and the Android OAuth client (com.coffeepeek) in Google Cloud Console.")
+                GoogleSignInStatusCodes.SIGN_IN_FAILED -> currentOnFailure.value("Google Sign-In rejected. Check GOOGLE_WEB_CLIENT_ID and the OAuth clients in Google Cloud Console.")
+                else -> currentOnFailure.value("Google Sign-In error ${e.statusCode}: ${e.message ?: "unknown"}")
             }
         } catch (e: Exception) {
             Log.w(Tag, "signIn failed", e)
-            currentOnFailure.value(e.message ?: "Не удалось войти через Google")
+            currentOnFailure.value(e.message ?: "Couldn’t sign in with Google")
         }
     }
     val activity = LocalActivity.current
     return {
-        if (activity == null) currentOnFailure.value("Activity недоступна") else launcher.launch(client.signInIntent)
+        if (activity == null) currentOnFailure.value("Activity unavailable") else launcher.launch(client.signInIntent)
     }
 }
 

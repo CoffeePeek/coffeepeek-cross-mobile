@@ -172,7 +172,7 @@ private fun ProfileHeaderPreview(dark: Boolean, own: Boolean = true, width: Dp =
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
         Surface(Modifier.width(width), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.padding(16.dp)) {
-                PublicProfileHeader("Arsen", null, "Фоткаю, пью, варю… Ладно, шучу, не варю", { _, _, _ -> },
+                PublicProfileHeader("Arsen", null, "I snap, sip, brew… Okay, kidding, I don’t brew", { _, _, _ -> },
                     isFollowing = following,
                     stats = PublicProfileStats(19, 27, roasters, 1),
                     onShopsClick = if (own) ({}) else null, onRoastersClick = if (own) ({}) else null,

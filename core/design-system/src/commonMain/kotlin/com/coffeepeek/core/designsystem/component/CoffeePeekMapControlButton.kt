@@ -26,7 +26,7 @@ fun CoffeePeekMapControlButton(icon: CoffeePeekGlassIcon, onClick: () -> Unit, c
 }
 
 @Composable private fun MapControlPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekMapControlButton(CoffeePeekGlassIcon.Location, {}, "Моё местоположение") { CoffeePeekIcon(CoffeePeekIcons.Navigation, null) }
+    CoffeePeekMapControlButton(CoffeePeekGlassIcon.Location, {}, "My location") { CoffeePeekIcon(CoffeePeekIcons.Navigation, null) }
 }
 @Preview @Composable private fun CoffeePeekMapControlLightPreview() = MapControlPreview(false)
 @Preview @Composable private fun CoffeePeekMapControlDarkPreview() = MapControlPreview(true)

@@ -105,11 +105,9 @@ private fun ShelfBrewItem.title(): String {
     return doseGrams?.let { "$name · ${stringResource(Res.string.shelf_brew_dose, shelfDoseText(it))}" } ?: name
 }
 
-/** "15" or "15,5": whole grams without a fraction, otherwise one decimal. */
-internal fun shelfDoseText(grams: Double): String {
-    val tenths = (grams * 10).roundToInt()
-    return if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10},${tenths % 10}"
-}
+/** "15" or "15.5": whole grams without a fraction, otherwise one decimal. */
+@Composable
+internal fun shelfDoseText(grams: Double): String = shelfTenthsText((grams * 10).roundToInt())
 
 @Composable
 private fun shelfBrewDayText(day: ShelfDay, today: ShelfDay): String = when (today.epochDay - day.epochDay) {

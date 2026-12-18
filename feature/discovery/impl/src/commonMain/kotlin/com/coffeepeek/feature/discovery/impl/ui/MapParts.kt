@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.discovery.impl.ui
 
 
+import com.coffeepeek.core.designsystem.resources.LocalCoffeePeekLanguageTag
 import com.coffeepeek.feature.discovery.impl.resources.Res
 import com.coffeepeek.feature.discovery.impl.resources.discovery_loading
 import com.coffeepeek.feature.discovery.impl.resources.discovery_wave_value
@@ -128,12 +129,15 @@ internal fun MapZoneCard(zone: MapZone, onShowShops: () -> Unit, onDismiss: () -
     }
 }
 
+/** Russian and Belarusian pick one/few/many by the last digits; every other language (English) only singles out 1. */
 @Composable
 private fun zoneShopCount(count: Int): String {
     val mod100 = count % 100
     val mod10 = count % 10
+    val slavic = LocalCoffeePeekLanguageTag.current.let { it.startsWith("ru") || it.startsWith("be") }
     return stringResource(
         when {
+            !slavic -> if (count == 1) Res.string.discovery_map_zone_shops_one else Res.string.discovery_map_zone_shops_many
             mod100 in 11..14 -> Res.string.discovery_map_zone_shops_many
             mod10 == 1 -> Res.string.discovery_map_zone_shops_one
             mod10 in 2..4 -> Res.string.discovery_map_zone_shops_few

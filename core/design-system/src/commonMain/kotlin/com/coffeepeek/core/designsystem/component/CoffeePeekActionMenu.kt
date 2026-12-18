@@ -135,8 +135,8 @@ private fun CoffeePeekActionMenuContent(
 @Composable
 private fun CoffeePeekActionMenuPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     CoffeePeekActionMenuContent(listOf(
-        CoffeePeekMenuAction("Поделиться профилем", CoffeePeekIcons.Share) {},
-        CoffeePeekMenuAction("Заблокировать автора", CoffeePeekIcons.Block, destructive = true) {},
+        CoffeePeekMenuAction("Share profile", CoffeePeekIcons.Share) {},
+        CoffeePeekMenuAction("Block author", CoffeePeekIcons.Block, destructive = true) {},
     )) {}
 }
 

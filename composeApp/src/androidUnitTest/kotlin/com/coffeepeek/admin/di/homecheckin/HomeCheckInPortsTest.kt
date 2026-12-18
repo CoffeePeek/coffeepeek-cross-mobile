@@ -77,8 +77,10 @@ class HomeCheckInPortsTest {
         val instant = dates.currentInstant()
         assertTrue(Regex("""\.\d{1,3}Z$|:\d{2}Z$""").containsMatchIn(instant))
         assertEquals("2026-10-16", dates.localDate(dates.civilDateToInstant("2026-10-16")))
-        assertEquals("16 октября 2026", dates.formatDate("2026-10-16"))
-        assertEquals("Пуровер", dates.formatMethod("pour_over"))
+        val previous = java.util.Locale.getDefault()
+        java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ru"))
+        try { assertEquals("16 октября 2026", dates.formatDate("2026-10-16")) } finally { java.util.Locale.setDefault(previous) }
+        assertEquals("Pour over", dates.formatMethod("pour_over"))
     }
 
     @Test fun anUnreadableServerDateDoesNotBreakTheForm() {

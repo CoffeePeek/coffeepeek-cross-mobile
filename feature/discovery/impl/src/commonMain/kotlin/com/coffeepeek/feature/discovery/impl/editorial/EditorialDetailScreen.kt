@@ -78,7 +78,7 @@ private fun EditorialDetailPreview(dark: Boolean, fontScale: Float = 1f) = Coffe
     CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
         EditorialDetailScreenContent(EditorialState(EditorialPlacement.Detail,
             detail = EditorialCollectionDetail(editorialPreviewSummary(), listOf(EditorialCollectionPlace(ShopSummary("coffee", "Why Knot?"),
-                note = "Здесь варят отличный фильтр.")))), DiscoveryHost(), {}, {}, Modifier.width(380.dp).height(900.dp))
+                note = "They brew great filter coffee here.")))), DiscoveryHost(), {}, {}, Modifier.width(380.dp).height(900.dp))
     }
 }
 @Preview @Composable private fun EditorialDetailLightPreview() = EditorialDetailPreview(false)

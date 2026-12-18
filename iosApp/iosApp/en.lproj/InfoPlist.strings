@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSCameraUsageDescription</key>
+    <string>CoffeePeek uses the camera so you can add photos of coffee shops and reviews and photograph coffee bags for your shelf.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>CoffeePeek uses your location to find coffee shops near you.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>CoffeePeek needs access to your photos so you can attach images of coffee shops and reviews and add coffee bags to your shelf.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Save your check-in cards to Photos</string>
+</dict>
+</plist>

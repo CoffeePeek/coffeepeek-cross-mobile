@@ -124,11 +124,11 @@ internal fun ShopPhotoAttachments(
 }
 
 @Preview @Composable private fun ShopPhotoAttachmentsLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopPhotoAttachments(emptyList(), false, true, "Фотографии", "Добавьте до 5 фото", 5, {}, {}, {})
+    ShopPhotoAttachments(emptyList(), false, true, "Photos", "Add up to 5 photos", 5, {}, {}, {})
 }
 
 @Preview @Composable private fun ShopPhotoAttachmentsDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopPhotoAttachments(listOf(byteArrayOf()), false, true, "Фотографии", "Добавьте до 5 фото", 5, {}, {}, {})
+    ShopPhotoAttachments(listOf(byteArrayOf()), false, true, "Photos", "Add up to 5 photos", 5, {}, {}, {})
 }
 
 @Composable

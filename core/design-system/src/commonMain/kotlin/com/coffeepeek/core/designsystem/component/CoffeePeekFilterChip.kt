@@ -88,14 +88,14 @@ private fun FilterChipPreviewContent(darkTheme: Boolean) = CoffeePeekTheme(darkT
     androidx.compose.material3.Surface {
         Column {
             Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CoffeePeekFilterChip("Открыто", selected = false, onClick = {}, leadingIcon = CoffeePeekIcons.Time)
-                CoffeePeekFilterChip("Новые", selected = true, onClick = {}, leadingIcon = CoffeePeekIcons.Sparkle)
-                CoffeePeekFilterChip("Рядом", selected = false, onClick = {}, leadingIcon = CoffeePeekIcons.Distance)
+                CoffeePeekFilterChip("Open", selected = false, onClick = {}, leadingIcon = CoffeePeekIcons.Time)
+                CoffeePeekFilterChip("New", selected = true, onClick = {}, leadingIcon = CoffeePeekIcons.Sparkle)
+                CoffeePeekFilterChip("Nearby", selected = false, onClick = {}, leadingIcon = CoffeePeekIcons.Distance)
             }
             Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CoffeePeekFilterChip("Specialty", false, {}, leadingPainter = coffeePeekMapIconPainter(CoffeePeekMapIcon.Specialty))
-                CoffeePeekFilterChip("Кофейня", true, {}, leadingPainter = coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop))
-                CoffeePeekFilterChip("Кафе", false, {}, leadingPainter = coffeePeekMapIconPainter(CoffeePeekMapIcon.Cafe))
+                CoffeePeekFilterChip("Coffee shop", true, {}, leadingPainter = coffeePeekMapIconPainter(CoffeePeekMapIcon.CoffeeShop))
+                CoffeePeekFilterChip("Cafe", false, {}, leadingPainter = coffeePeekMapIconPainter(CoffeePeekMapIcon.Cafe))
             }
         }
     }

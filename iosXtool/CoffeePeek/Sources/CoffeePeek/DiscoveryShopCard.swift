@@ -328,7 +328,7 @@ private struct DiscoveryShopPhotoLayout: Layout {
 #Preview("Editorial shop note light") {
     DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
         labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(),
-        supportingText: "Здесь варят сезонный фильтр и подают завтраки. Вход со стороны внутреннего двора.", detailsOnPhoto: true)
+        supportingText: "Seasonal filter coffee and breakfast all day. The entrance is from the courtyard.", detailsOnPhoto: true)
         .padding().preferredColorScheme(.light)
 }
 
@@ -336,14 +336,14 @@ private struct DiscoveryShopPhotoLayout: Layout {
     ScrollView {
         DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
             labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(),
-            supportingText: "Здесь варят сезонный фильтр и подают завтраки. Вход со стороны внутреннего двора.", detailsOnPhoto: true).padding()
+            supportingText: "Seasonal filter coffee and breakfast all day. The entrance is from the courtyard.", detailsOnPhoto: true).padding()
     }.frame(width: 320).environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.dark)
 }
 
 #Preview("Editorial shop note dark") {
     DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
         labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(),
-        supportingText: "Здесь варят сезонный фильтр и подают завтраки. Вход со стороны внутреннего двора.", detailsOnPhoto: true)
+        supportingText: "Seasonal filter coffee and breakfast all day. The entrance is from the courtyard.", detailsOnPhoto: true)
         .padding().preferredColorScheme(.dark)
 }
 
@@ -351,7 +351,7 @@ private struct DiscoveryShopPhotoLayout: Layout {
     ScrollView {
         DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,
             labels: discoveryPreviewState().labels, actions: DiscoveryNativeActions(),
-            supportingText: "Здесь варят сезонный фильтр и подают завтраки. Вход со стороны внутреннего двора.", detailsOnPhoto: true).padding()
+            supportingText: "Seasonal filter coffee and breakfast all day. The entrance is from the courtyard.", detailsOnPhoto: true).padding()
     }.frame(width: 320).environment(\.dynamicTypeSize, .accessibility2).preferredColorScheme(.light)
 }
 

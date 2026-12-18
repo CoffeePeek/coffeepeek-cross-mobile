@@ -198,7 +198,7 @@ private fun AddShopStep.title() = stringResource(
 
 private val noCallbacks = AddShopCallbacks({}, {}, {})
 private val previewCatalogs = Catalogs(
-    cities = listOf(CatalogOption("minsk", "Минск"), CatalogOption("brest", "Брест")),
+    cities = listOf(CatalogOption("minsk", "Minsk"), CatalogOption("brest", "Brest")),
     brewMethods = listOf(CatalogOption("v60", "Hario V60"), CatalogOption("aero", "AeroPress")),
     roasters = listOf(CatalogOption("roast", "Sandbox Roaster")),
 )

@@ -9,13 +9,13 @@ internal fun interface BrewMethodCatalog {
 
 /** [otherLabel] is prepared by UI; non-rendering adapters pass the original code through. */
 internal fun String.methodLabel(otherLabel: String): String = when (this) {
-    "espresso" -> "Эспрессо"
-    "pour_over" -> "Пуровер"
-    "batch_drip" -> "Фильтр batch"
-    "moka_pot" -> "Гейзерная кофеварка"
-    "cezve" -> "Турка"
-    "aeropress" -> "Аэропресс"
-    "french_press" -> "Френч-пресс"
+    "espresso" -> "Espresso"
+    "pour_over" -> "Pour over"
+    "batch_drip" -> "Batch filter"
+    "moka_pot" -> "Moka pot"
+    "cezve" -> "Cezve"
+    "aeropress" -> "AeroPress"
+    "french_press" -> "French press"
     "other" -> otherLabel
     "hario-v60" -> "Hario V60"
     "chemex" -> "Chemex"

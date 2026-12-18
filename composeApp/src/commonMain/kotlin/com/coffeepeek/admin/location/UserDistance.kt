@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.intl.Locale
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.currentCoroutineContext
@@ -61,14 +62,17 @@ internal fun distanceToShopMeters(userLocation: GeoPoint?, latitude: Double?, lo
     return 2 * EARTH_RADIUS_METERS * asin(sqrt(haversine.coerceIn(0.0, 1.0)))
 }
 
-internal fun formatDistance(distanceMeters: Double?): String? {
+/** Units follow the language the resources are shown in: Russian and Belarusian "м"/"км" with a decimal comma. */
+internal fun formatDistance(distanceMeters: Double?, language: String = Locale.current.language): String? {
     val distance = distanceMeters?.takeIf { it.isFinite() && it >= 0 } ?: return null
-    if (distance < 1_000) return "${distance.roundToInt()} м"
+    val slavic = language == "ru" || language == "be"
+    if (distance < 1_000) return "${distance.roundToInt()} ${if (slavic) "м" else "m"}"
 
     val tenthsOfKilometer = (distance / 100).roundToInt()
     val kilometers = tenthsOfKilometer / 10
     val tenths = tenthsOfKilometer % 10
-    return if (tenths == 0) "$kilometers км" else "$kilometers,$tenths км"
+    val unit = if (slavic) "км" else "km"
+    return if (tenths == 0) "$kilometers $unit" else "$kilometers${if (slavic) ',' else '.'}$tenths $unit"
 }
 
 private fun Double.toRadians(): Double = this * PI / 180.0

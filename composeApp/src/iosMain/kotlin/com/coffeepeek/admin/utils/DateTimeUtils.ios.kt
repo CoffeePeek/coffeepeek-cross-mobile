@@ -73,7 +73,7 @@ internal actual fun utcIsoToLocalDateTime(value: String): String =
 
 internal actual fun formatVisitDate(millis: Long): String = NSDateFormatter().run {
     val language = (NSLocale.preferredLanguages.firstOrNull() as? String)?.substringBefore('-')
-    locale = NSLocale(localeIdentifier = if (language == "be") "be" else "ru")
+    locale = NSLocale(localeIdentifier = language?.takeIf { it == "ru" || it == "be" } ?: "en")
     dateFormat = "d MMMM yyyy"
     timeZone = NSTimeZone.timeZoneForSecondsFromGMT(0)
     stringFromDate(dateFromEpochMillis(millis))

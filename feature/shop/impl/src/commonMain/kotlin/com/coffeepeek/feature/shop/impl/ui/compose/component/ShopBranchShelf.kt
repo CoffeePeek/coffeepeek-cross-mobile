@@ -46,7 +46,7 @@ internal fun ShopBranchShelf(coffees: List<BranchCoffee>, onOpen: (String) -> Un
     }
 }
 
-private val sampleShelf = listOf(BranchCoffee("sample", "Эфиопия", "Местная обжарка", listOf(250, 500)))
+private val sampleShelf = listOf(BranchCoffee("sample", "Ethiopia", "Local roaster", listOf(250, 500)))
 @Preview @Composable private fun ShopBranchShelfLightPreview() = CoffeePeekTheme(darkTheme = false) {
     ShopBranchShelf(sampleShelf) {}
 }

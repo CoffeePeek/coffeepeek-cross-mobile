@@ -121,13 +121,13 @@ private fun ShelfProfileBagRow(items: List<PublicShelfItem>, onOpen: (PublicShel
 @Composable
 private fun ShelfProfilePreviewSample(dark: Boolean, bagCount: Int = 3) = CoffeePeekTheme(darkTheme = dark) {
     val bags = listOf(
-        PublicShelfItem("one", "Эфиопия", "Sense", "ethiopia", null),
-        PublicShelfItem("two", "Бразилия", "Coffee roaster", null, null),
-        PublicShelfItem("three", "Колумбия", null, null, null),
-        PublicShelfItem("four", "Кения", null, null, null),
-        PublicShelfItem("five", "Гватемала", "Coffee roaster", "guatemala", null),
-        PublicShelfItem("six", "Руанда", null, "rwanda", null),
-        PublicShelfItem("seven", "Коста-Рика", "Sense", "costa-rica", null),
+        PublicShelfItem("one", "Ethiopia", "Sense", "ethiopia", null),
+        PublicShelfItem("two", "Brazil", "Coffee roaster", null, null),
+        PublicShelfItem("three", "Colombia", null, null, null),
+        PublicShelfItem("four", "Kenya", null, null, null),
+        PublicShelfItem("five", "Guatemala", "Coffee roaster", "guatemala", null),
+        PublicShelfItem("six", "Rwanda", null, "rwanda", null),
+        PublicShelfItem("seven", "Costa Rica", "Sense", "costa-rica", null),
     )
     ShelfProfilePreviewContent(PublicShelf(bags.take(bagCount), bagCount), {})
 }

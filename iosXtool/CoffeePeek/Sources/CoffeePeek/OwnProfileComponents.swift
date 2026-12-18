@@ -40,9 +40,9 @@ struct CoffeePeekProfilePersonRow: View {
 @MainActor
 private func profileConnectionsPreview() -> some View {
     VStack(spacing: 16) {
-        CoffeePeekProfileSheetHeader(title: "Подписчики", closeLabel: "Закрыть", close: {})
+        CoffeePeekProfileSheetHeader(title: "Followers", closeLabel: "Close", close: {})
         CoffeePeekProfilePersonRow(person: IosOwnProfileFollower(slug: "preview", name: "CoffeePeek", avatar: nil),
-            hint: "Открыть профиль", loadImage: { _, _ in nil }, open: {})
+            hint: "Open profile", loadImage: { _, _ in nil }, open: {})
     }.padding().background(CoffeePeekNativeStyle.background)
 }
 #Preview("Profile connections light") { profileConnectionsPreview().preferredColorScheme(.light) }

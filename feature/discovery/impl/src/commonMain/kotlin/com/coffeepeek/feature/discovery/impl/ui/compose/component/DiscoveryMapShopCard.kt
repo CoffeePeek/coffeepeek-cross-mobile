@@ -107,7 +107,7 @@ internal fun MapOpeningHours.intervalLabel(): String? {
 }
 
 @Composable private fun MapShopCardPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    DiscoveryMapShopCard(MapMarker("shop", "Кофейня", Coordinates(53.9, 27.5), coffeeWave = CoffeeWave.Third),
+    DiscoveryMapShopCard(MapMarker("shop", "Coffee shop", Coordinates(53.9, 27.5), coffeeWave = CoffeeWave.Third),
         MapShopDetails(null, 4.7, 3, true, MapOpeningHours(false, "09:00", "23:00")), false, 350.0, {})
 }
 @Preview @Composable private fun DiscoveryMapShopCardLightPreview() = MapShopCardPreview(false)

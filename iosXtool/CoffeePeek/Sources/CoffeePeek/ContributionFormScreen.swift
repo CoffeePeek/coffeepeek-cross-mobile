@@ -11,7 +11,7 @@ func makeContributionFormController(form: IosContributionForm, strings: Contribu
 private func contributionFormSample(_ kind: String, step: Int = 0, section: String = "Description", submit: String = "idle") -> some View {
     let fields = [
         ContributionInput(key: "name", value: "Sandbox Cafe", issues: []),
-        ContributionInput(key: "description", value: "Кофейня для спокойного утра", issues: []),
+        ContributionInput(key: "description", value: "A coffee shop for slow mornings", issues: []),
         ContributionInput(key: "address", value: "Sandbox street, 1", issues: []),
         ContributionInput(key: "website", value: "coffeepeek.by", issues: [])
     ]
@@ -20,7 +20,7 @@ private func contributionFormSample(_ kind: String, step: Int = 0, section: Stri
     }
     let groups = [
         ContributionOptionGroup(key: "wave", options: waveOptions),
-        ContributionOptionGroup(key: "city", options: [ContributionOption(id: "minsk", name: "Минск", selected: true, photoUrl: nil)]),
+        ContributionOptionGroup(key: "city", options: [ContributionOption(id: "minsk", name: "Minsk", selected: true, photoUrl: nil)]),
         ContributionOptionGroup(key: "brewMethods", options: ["V60", "AeroPress", "Chemex", "Kalita", "French press", "Siphon"].map {
             ContributionOption(id: $0, name: $0, selected: $0 == "V60", photoUrl: nil)
         }),
@@ -31,9 +31,9 @@ private func contributionFormSample(_ kind: String, step: Int = 0, section: Stri
     let snapshot = ContributionFormSnapshot(kind: kind, accountVersion: 1, signedIn: 1, loading: false,
         submit: submit, step: step, canSubmit: true, title: "Sandbox Cafe", section: section, fields: fields, groups: groups,
         sections: ["Photos", "Contacts", "Description", "Tags", "Roasters", "Menu", "BrewMethods"],
-        photos: [], menu: [ContributionMenuInput(slug: "flat-white", name: "Флэт уайт", availability: "Present", price: "8")],
+        photos: [], menu: [ContributionMenuInput(slug: "flat-white", name: "Flat white", availability: "Present", price: "8")],
         photoLimit: 5, menuPhotoLimit: 5, open: "09:00", close: "21:00")
-    return ContributionFormContent(state: snapshot, strings: ContributionsStrings(languageTag: "ru"), preparingPhotos: false,
+    return ContributionFormContent(state: snapshot, strings: ContributionsStrings(languageTag: "en"), preparingPhotos: false,
         onBack: {}, onSignIn: {}, onEdit: { _, _ in }, onToggle: { _, _ in }, onAction: { _ in },
         onSchedule: { _, _, _ in }, onMenu: { _, _, _ in }, onAddPhoto: { _ in }, onRemovePhoto: { _ in },
         onSection: { _ in }, onAddRoaster: {}, onOpenRequest: {},

@@ -30,9 +30,9 @@ struct CommunityReportContent: View {
 
 @MainActor
 private func communityReportPreview(busy: Bool = false) -> some View {
-    CommunityReportContent(state: CommunitySheetSnapshot(active: true, title: "Пожаловаться", busy: busy,
-        submitLabel: busy ? "Отправка…" : "Отправить", cancelLabel: "Отмена", error: busy ? nil : "Проверьте текст жалобы"),
-        report: CommunityReportSnapshot(text: "", placeholder: "Причина", limit: 2000), perform: { _, _ in })
+    CommunityReportContent(state: CommunitySheetSnapshot(active: true, title: "Report", busy: busy,
+        submitLabel: busy ? "Sending…" : "Send", cancelLabel: "Cancel", error: busy ? nil : "Check the report text"),
+        report: CommunityReportSnapshot(text: "", placeholder: "Reason", limit: 2000), perform: { _, _ in })
     .padding(16).foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.surface)
 }
 

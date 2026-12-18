@@ -32,7 +32,7 @@ internal fun ShelfSecondaryButton(text: String, onClick: () -> Unit, modifier: M
 
 @Composable
 private fun ShelfSecondaryButtonPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    ShelfSecondaryButton("Выбрать другое фото", {}, Modifier.background(MaterialTheme.colorScheme.background).padding(CoffeePeekDimens.spacing4))
+    ShelfSecondaryButton("Choose another photo", {}, Modifier.background(MaterialTheme.colorScheme.background).padding(CoffeePeekDimens.spacing4))
 }
 
 @Preview @Composable private fun ShelfSecondaryButtonLightPreview() = ShelfSecondaryButtonPreview(false)

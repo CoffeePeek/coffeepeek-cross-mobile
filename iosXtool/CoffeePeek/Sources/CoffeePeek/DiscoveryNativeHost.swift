@@ -190,8 +190,8 @@ private struct CheckInShopPickerStatus: View {
 }
 
 #Preview("Picker unavailable light") {
-    CheckInShopPickerStatus(title: "Выбор кофейни", stepLabel: "Шаг 1 из 3", failure: "Не удалось проверить сессию.",
-        retry: "Повторить", close: "Закрыть", failed: true, onRetry: {}, onClose: {})
+    CheckInShopPickerStatus(title: "Choose a coffee shop", stepLabel: "Step 1 of 3", failure: "Couldn’t verify your session.",
+        retry: "Retry", close: "Close", failed: true, onRetry: {}, onClose: {})
         .preferredColorScheme(.light)
 }
 #Preview("Picker unavailable dark") {

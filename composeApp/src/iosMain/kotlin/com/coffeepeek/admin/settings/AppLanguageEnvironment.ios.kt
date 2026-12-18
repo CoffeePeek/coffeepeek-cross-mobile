@@ -13,7 +13,7 @@ internal actual fun persistPlatformLanguageTag(languageTag: String) {
 }
 
 internal actual fun applyPlatformAppLanguage(languageTag: String) {
-    NSUserDefaults.standardUserDefaults.setObject(listOf(languageTag, "ru").distinct(), forKey = "AppleLanguages")
+    NSUserDefaults.standardUserDefaults.setObject(listOf(languageTag, "en").distinct(), forKey = "AppleLanguages")
 }
 
 @Composable

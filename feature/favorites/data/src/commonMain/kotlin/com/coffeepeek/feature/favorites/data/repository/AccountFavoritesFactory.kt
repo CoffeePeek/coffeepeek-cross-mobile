@@ -72,8 +72,8 @@ internal class RemoteAccountFavorites(
     }
 
     override suspend fun setFavorite(entry: FavoriteEntry, favorite: Boolean): Result<Unit> = result {
-        val account = checkNotNull(activeOwner()) { "Войдите в аккаунт, чтобы сохранять избранное" }
-        val slug = requireNotNull(entry.slug?.takeIf(String::isNotBlank)) { "У объекта нет идентификатора избранного" }
+        val account = checkNotNull(activeOwner()) { "Sign in to save favorites" }
+        val slug = requireNotNull(entry.slug?.takeIf(String::isNotBlank)) { "The item has no favorite identifier" }
         mutex.withLock {
             load(account, refresh = false)
             requireAccount(account)

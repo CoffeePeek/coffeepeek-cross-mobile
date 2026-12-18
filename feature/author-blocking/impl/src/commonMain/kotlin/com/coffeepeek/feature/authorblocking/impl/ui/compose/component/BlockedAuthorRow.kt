@@ -50,8 +50,8 @@ private fun BlockedAuthorIdentity(author: BlockedAuthorItem, modifier: Modifier)
 }
 
 @Preview @Composable private fun BlockedAuthorRowLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    BlockedAuthorRow(BlockedAuthorItem("a", "Анна", "anna", null), true, {})
+    BlockedAuthorRow(BlockedAuthorItem("a", "Anna", "anna", null), true, {})
 }
 @Preview @Composable private fun BlockedAuthorRowDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    BlockedAuthorRow(BlockedAuthorItem("a", "Анна", "anna", null), false, {})
+    BlockedAuthorRow(BlockedAuthorItem("a", "Anna", "anna", null), false, {})
 }

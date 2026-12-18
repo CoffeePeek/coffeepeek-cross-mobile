@@ -31,7 +31,7 @@ internal object AndroidPush {
         context = application.applicationContext
         configured = FirebaseApp.initializeApp(context) != null
         if (Build.VERSION.SDK_INT >= 26) context.getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, "Уведомления CoffeePeek", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            .createNotificationChannel(NotificationChannel(CHANNEL, context.getString(com.coffeepeek.R.string.notification_channel_name), NotificationManager.IMPORTANCE_DEFAULT).apply {
                 setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())

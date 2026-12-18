@@ -65,9 +65,9 @@ internal fun ShopOverviewInfoCard(
 }
 
 @Preview @Composable private fun ShopOverviewInfoCardLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopOverviewInfoCard("4.6", "Чекинов: 12", CoffeePeekIcons.StarFilled, onClick = {}, showChevron = true)
+    ShopOverviewInfoCard("4.6", "12 check-ins", CoffeePeekIcons.StarFilled, onClick = {}, showChevron = true)
 }
 
 @Preview @Composable private fun ShopOverviewInfoCardDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopOverviewInfoCard("4.6", "Чекинов: 12", CoffeePeekIcons.StarFilled, onClick = {}, showChevron = true)
+    ShopOverviewInfoCard("4.6", "12 check-ins", CoffeePeekIcons.StarFilled, onClick = {}, showChevron = true)
 }

@@ -53,11 +53,11 @@ struct CoffeePeekNativeMessage: View {
 }
 
 #Preview("Message light") {
-    CoffeePeekNativeMessage(text: "Изменения сохранены", actionLabel: nil, dismissLabel: "Закрыть", dismiss: {}, performAction: {})
+    CoffeePeekNativeMessage(text: "Changes saved", actionLabel: nil, dismissLabel: "Close", dismiss: {}, performAction: {})
         .preferredColorScheme(.light)
 }
 
 #Preview("Message dark, large text") {
-    CoffeePeekNativeMessage(text: "Не удалось сохранить изменения. Попробуйте ещё раз.", actionLabel: "Повторить", dismissLabel: "Закрыть", dismiss: {}, performAction: {})
+    CoffeePeekNativeMessage(text: "Couldn’t save changes. Try again.", actionLabel: "Retry", dismissLabel: "Close", dismiss: {}, performAction: {})
         .preferredColorScheme(.dark).environment(\.dynamicTypeSize, .accessibility3)
 }

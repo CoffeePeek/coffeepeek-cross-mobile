@@ -125,18 +125,18 @@ private struct CommunityEditorRatingCard: View {
 
 @MainActor
 private func communityEditorPreview() -> some View {
-    let editor = CommunityEditorSnapshot(shopName: "CoffeePeek", keptText: "Фотографии и дата сохранятся",
-        ratingsTitle: "Оценки", ratingsHint: "Выберите оценку", ratings: [
-            CommunityRatingSnapshot(key: "coffee", label: "Кофе", value: 4, imageUri: "", descriptions: []),
-            CommunityRatingSnapshot(key: "service", label: "Сервис", value: 5, imageUri: "", descriptions: []),
-            CommunityRatingSnapshot(key: "atmosphere", label: "Атмосфера", value: 4, imageUri: "", descriptions: [])
-        ], noteLabel: "Заметка", notePlaceholder: "Впечатления", text: "Очень яркая чашка", limit: 1000,
-        drink: CommunityDrinkSnapshot(label: "Напиток", selected: "drink:other", custom: "Фильтр",
-            customLabel: "Название", customLimit: 100, catalogError: "Каталог недоступен",
-            retryLabel: "Повторить", options: [CommunityDrinkOption(key: "drink:other", label: "Другой")]))
+    let editor = CommunityEditorSnapshot(shopName: "CoffeePeek", keptText: "Photos and date will be kept",
+        ratingsTitle: "Ratings", ratingsHint: "Choose a rating", ratings: [
+            CommunityRatingSnapshot(key: "coffee", label: "Coffee", value: 4, imageUri: "", descriptions: []),
+            CommunityRatingSnapshot(key: "service", label: "Service", value: 5, imageUri: "", descriptions: []),
+            CommunityRatingSnapshot(key: "atmosphere", label: "Atmosphere", value: 4, imageUri: "", descriptions: [])
+        ], noteLabel: "Note", notePlaceholder: "Impressions", text: "A very bright cup", limit: 1000,
+        drink: CommunityDrinkSnapshot(label: "Drink", selected: "drink:other", custom: "Filter",
+            customLabel: "Name", customLimit: 100, catalogError: "Catalog unavailable",
+            retryLabel: "Retry", options: [CommunityDrinkOption(key: "drink:other", label: "Other")]))
     return ScrollView {
-        CommunityEditorContent(state: CommunitySheetSnapshot(active: true, title: "Редактировать чекин",
-            submitLabel: "Сохранить", cancelLabel: "Отмена"), editor: editor, perform: { _, _ in }).padding(16)
+        CommunityEditorContent(state: CommunitySheetSnapshot(active: true, title: "Edit check-in",
+            submitLabel: "Save", cancelLabel: "Cancel"), editor: editor, perform: { _, _ in }).padding(16)
     }
     .foregroundStyle(CoffeePeekNativeStyle.foreground)
     .background(CoffeePeekNativeStyle.surface)

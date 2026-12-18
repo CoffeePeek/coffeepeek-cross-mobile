@@ -23,7 +23,7 @@ fun interface TokenRefresh {
  */
 fun createTokenRefresh(plain: HttpClient): TokenRefresh = TokenRefresh { refreshToken ->
     requestResult {
-        val token = refreshToken.takeIf { it.isNotBlank() } ?: throw AuthApiException("Refresh token отсутствует")
+        val token = refreshToken.takeIf { it.isNotBlank() } ?: throw AuthApiException("Refresh token is missing")
         val response = plain.put("/api/tokens/native") {
             expectSuccess = false
             timeout { requestTimeoutMillis = 15_000 }

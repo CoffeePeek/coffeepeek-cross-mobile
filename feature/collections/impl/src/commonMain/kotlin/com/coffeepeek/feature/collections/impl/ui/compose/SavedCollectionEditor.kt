@@ -108,10 +108,10 @@ private fun editorPlaceAction(value: CollectionsAction, action: (SavedCollection
 }
 
 @Composable private fun SavedEditorSample(dark: Boolean, existing: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
-    val shop = CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Любимая кофейня")
-    val collection = SavedCollection(SavedCollectionSummary("sample", "Мои места", itemCount = 1), listOf(shop))
+    val shop = CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Favorite coffee shop")
+    val collection = SavedCollection(SavedCollectionSummary("sample", "My places", itemCount = 1), listOf(shop))
     SavedCollectionEditor(SavedCollectionsState(SavedCollectionsMode.Editor, signedIn = true, loading = false,
-        title = if (existing) "Мои места" else "", collection = collection.takeIf { existing },
+        title = if (existing) "My places" else "", collection = collection.takeIf { existing },
         places = listOf(shop).takeIf { existing }.orEmpty(), selectedPlaces = setOf(shop.key).takeIf { existing }.orEmpty()), {}, {}, {})
 }
 @Preview @Composable private fun SavedEditorLightPreview() = SavedEditorSample(false)
@@ -128,7 +128,7 @@ private fun editorPlaceAction(value: CollectionsAction, action: (SavedCollection
             }
         }, overlay = {
             SavedEditorSaveButton(SavedCollectionsState(SavedCollectionsMode.Editor, signedIn = true,
-                loading = false, title = "Любимые места"), {}, Modifier.align(Alignment.BottomCenter))
+                loading = false, title = "Favorite places"), {}, Modifier.align(Alignment.BottomCenter))
         })
     }
 }

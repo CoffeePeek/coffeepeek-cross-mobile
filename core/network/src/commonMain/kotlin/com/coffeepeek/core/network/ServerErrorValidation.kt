@@ -5,7 +5,7 @@ import io.ktor.client.plugins.HttpResponseValidator
 
 /** A server error (5xx) shown to the user as a temporary outage; the status stays available for diagnostics. */
 class ServiceUnavailableException(override val statusCode: Int) :
-    Exception("Сервис временно недоступен. Попробуйте чуть позже."), HttpStatusFailure
+    Exception("The service is temporarily unavailable. Please try again a bit later."), HttpStatusFailure
 
 /** Server errors fail with [ServiceUnavailableException]; client errors (4xx) stay ordinary responses for business handling. */
 internal fun HttpClientConfig<*>.installServerErrorValidation() {

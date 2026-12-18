@@ -29,6 +29,7 @@
 "settings_guest_register" = "Зарэгістравацца";
 "settings_language_belarusian" = "Беларуская";
 "settings_language_description" = "Абярыце мову інтэрфейсу. Выбар захаваецца пасля перазапуску.";
+"settings_language_english" = "English";
 "settings_language_heading" = "Мова праграмы";
 "settings_language_row_description" = "Абярыце мову інтэрфейсу праграмы";
 "settings_language_russian" = "Русский";

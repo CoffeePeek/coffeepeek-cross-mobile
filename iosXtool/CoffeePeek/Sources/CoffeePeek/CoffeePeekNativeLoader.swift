@@ -98,10 +98,10 @@ private struct CoffeePeekLoaderContour: Shape {
     }
 }
 
-#Preview("Native loader light") { CoffeePeekNativeLoader(label: "Загрузка", animated: false).padding().preferredColorScheme(.light) }
-#Preview("Native loader dark") { CoffeePeekNativeLoader(label: "Загрузка", animated: false).padding().preferredColorScheme(.dark) }
-#Preview("Inline loader light") { CoffeePeekNativeLoader(label: "Загрузка", animated: false, color: .black, size: 20, showsLabel: true).padding().preferredColorScheme(.light) }
-#Preview("Inline loader dark") { CoffeePeekNativeLoader(label: "Загрузка", animated: false, size: 20, showsLabel: true).padding().preferredColorScheme(.dark) }
+#Preview("Native loader light") { CoffeePeekNativeLoader(label: "Loading", animated: false).padding().preferredColorScheme(.light) }
+#Preview("Native loader dark") { CoffeePeekNativeLoader(label: "Loading", animated: false).padding().preferredColorScheme(.dark) }
+#Preview("Inline loader light") { CoffeePeekNativeLoader(label: "Loading", animated: false, color: .black, size: 20, showsLabel: true).padding().preferredColorScheme(.light) }
+#Preview("Inline loader dark") { CoffeePeekNativeLoader(label: "Loading", animated: false, size: 20, showsLabel: true).padding().preferredColorScheme(.dark) }
 
 @MainActor
 extension View {
@@ -234,12 +234,12 @@ private final class CoffeePeekNativeRefreshAttachment: UIViewController {
 #Preview("Pull loader light") {
     ScrollView {
         Text("CoffeePeek").frame(maxWidth: .infinity, minHeight: 600)
-            .coffeePeekRefreshable(isRefreshing: false, label: "Загрузка") {}
+            .coffeePeekRefreshable(isRefreshing: false, label: "Loading") {}
     }.preferredColorScheme(.light)
 }
 #Preview("Pull loader dark") {
     ScrollView {
         Text("CoffeePeek").frame(maxWidth: .infinity, minHeight: 600)
-            .coffeePeekRefreshable(isRefreshing: false, label: "Загрузка") {}
+            .coffeePeekRefreshable(isRefreshing: false, label: "Loading") {}
     }.preferredColorScheme(.dark)
 }

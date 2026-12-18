@@ -182,7 +182,7 @@ private fun ShopCheckInListCard(state: ShopCheckInListState, checkIn: ShopCheckI
 
 private fun previewCheckInListState(guest: Boolean = false): ShopCheckInListState {
     val checkIns = listOf(previewCheckIn(), previewCheckIn().copy(id = "check-in-2", userId = "user-2"))
-    return ShopCheckInListState(isLoading = false, hasLoaded = true, shopTitle = "Кофейня",
+    return ShopCheckInListState(isLoading = false, hasLoaded = true, shopTitle = "Coffee shop",
         checkIns = if (guest) checkIns.take(1) else checkIns, hiddenCheckInCount = if (guest) 1 else 0,
         checkInCount = 2, ratingSampleSize = 2, ratingSummary = checkIns.ratingSummary(),
         isLoggedIn = !guest, currentUserId = if (guest) null else "user-2")
@@ -201,10 +201,10 @@ private fun previewCheckInListState(guest: Boolean = false): ShopCheckInListStat
     ShopCheckInListScreenContent(previewCheckInListState(guest = true), {})
 }
 @Preview @Composable private fun ShopCheckInListEmptyLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopCheckInListScreenContent(ShopCheckInListState(isLoading = false, hasLoaded = true, shopTitle = "Кофейня"), {})
+    ShopCheckInListScreenContent(ShopCheckInListState(isLoading = false, hasLoaded = true, shopTitle = "Coffee shop"), {})
 }
 @Preview @Composable private fun ShopCheckInListEmptyDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopCheckInListScreenContent(ShopCheckInListState(isLoading = false, hasLoaded = true, shopTitle = "Кофейня"), {})
+    ShopCheckInListScreenContent(ShopCheckInListState(isLoading = false, hasLoaded = true, shopTitle = "Coffee shop"), {})
 }
 @Preview @Composable private fun ShopCheckInListErrorLightPreview() = CoffeePeekTheme(darkTheme = false) {
     ShopCheckInListScreenContent(ShopCheckInListState(isLoading = false, hasLoadError = true), {})

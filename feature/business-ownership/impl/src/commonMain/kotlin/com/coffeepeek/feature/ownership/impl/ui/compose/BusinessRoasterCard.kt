@@ -26,7 +26,7 @@ internal fun BusinessRoasterCard(business: OwnedBusiness, profile: BusinessProfi
 
 @Composable private fun BusinessRoasterCardPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     BusinessRoasterCard(OwnedBusiness("preview", BusinessKind.Roaster, "CoffeePeek Roasters"),
-        BusinessProfile("preview", BusinessKind.Roaster, 1, "CoffeePeek Roasters", about = "Свежая обжарка",
+        BusinessProfile("preview", BusinessKind.Roaster, 1, "CoffeePeek Roasters", about = "Fresh roast",
             photos = listOf(BusinessPhoto("cover", fileName = "cover.jpg", url = "preview"))),
         { _, _, modifier, _ -> CoffeePeekImagePlaceholder(modifier) }, {})
 }

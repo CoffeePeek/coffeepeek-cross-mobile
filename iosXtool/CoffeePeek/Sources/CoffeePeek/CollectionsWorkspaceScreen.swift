@@ -242,26 +242,26 @@ private struct CollectionsQuickCreateContent: View {
 }
 
 #Preview("Membership picker light") {
-    CollectionsMembershipContent(strings: CollectionsWorkspaceStrings(languageTag: "ru"),
-        items: [CollectionMembershipItem(id: "weekend", title: "Выходные с кофе", isPublic: true, count: 5, selected: true)],
+    CollectionsMembershipContent(strings: CollectionsWorkspaceStrings(languageTag: "en"),
+        items: [CollectionMembershipItem(id: "weekend", title: "Weekend coffee", isPublic: true, count: 5, selected: true)],
         hasLists: true,
         query: .constant(""), loading: false, busy: false, failure: nil, signedIn: true, enabled: true,
         back: {}, add: {}, toggle: { _ in }, commit: {}, reload: {}, signIn: {}) { _ in CoffeePeekPhotoPlaceholder() }
         .preferredColorScheme(.light)
 }
 #Preview("Membership picker dark") {
-    CollectionsMembershipContent(strings: CollectionsWorkspaceStrings(languageTag: "ru"), items: [],
+    CollectionsMembershipContent(strings: CollectionsWorkspaceStrings(languageTag: "en"), items: [],
         hasLists: false,
         query: .constant(""), loading: false, busy: false, failure: "Load", signedIn: true, enabled: false,
         back: {}, add: {}, toggle: { _ in }, commit: {}, reload: {}, signIn: {}) { _ in CoffeePeekPhotoPlaceholder() }
         .preferredColorScheme(.dark)
 }
 #Preview("Quick collection light") {
-    CollectionsQuickCreateContent(strings: CollectionsWorkspaceStrings(languageTag: "ru"), title: .constant("Выходные"),
+    CollectionsQuickCreateContent(strings: CollectionsWorkspaceStrings(languageTag: "en"), title: .constant("Weekend"),
         busy: false, enabled: true, failure: nil, cancel: {}, create: {}).preferredColorScheme(.light)
 }
 #Preview("Quick collection dark") {
-    CollectionsQuickCreateContent(strings: CollectionsWorkspaceStrings(languageTag: "ru"), title: .constant(""),
+    CollectionsQuickCreateContent(strings: CollectionsWorkspaceStrings(languageTag: "en"), title: .constant(""),
         busy: false, enabled: false, failure: "Save", cancel: {}, create: {}).preferredColorScheme(.dark)
 }
 
@@ -599,25 +599,28 @@ private struct CollectionsWorkspaceHeader<Actions: View>: View {
 }
 
 #Preview("Collection header light") {
-    CollectionsWorkspaceHeader(title: "Новая подборка", backLabel: "Назад", back: {}) { EmptyView() }
+    CollectionsWorkspaceHeader(title: "New collection", backLabel: "Back", back: {}) { EmptyView() }
         .preferredColorScheme(.light)
 }
 #Preview("Collection header dark") {
-    CollectionsWorkspaceHeader(title: "Подборка", backLabel: "Назад", back: {}) {
+    CollectionsWorkspaceHeader(title: "Collection", backLabel: "Back", back: {}) {
         Image(systemName: "ellipsis").frame(width: 44, height: 44)
     }.preferredColorScheme(.dark)
 }
 
 struct CollectionsWorkspaceStrings {
     private let bundle: Bundle
+    private let slavicPlurals: Bool
     init(languageTag: String) {
         let url = Bundle.main.url(forResource: languageTag, withExtension: "lproj")
         bundle = url.flatMap(Bundle.init(url:)) ?? .main
+        slavicPlurals = languageTag.hasPrefix("ru") || languageTag.hasPrefix("be")
     }
     subscript(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: "CollectionsWorkspace") }
     func count(_ value: Int32) -> String { String(format: self["collections_saved_count"], value) }
     func checkIns(_ value: Int32) -> String {
-        let suffix = (11...14).contains(value % 100) ? "many" :
+        let suffix = !slavicPlurals ? (value == 1 ? "one" : "many") :
+            (11...14).contains(value % 100) ? "many" :
             value % 10 == 1 ? "one" : (2...4).contains(value % 10) ? "few" : "many"
         return String(format: self["collections_checkins_\(suffix)"], value)
     }

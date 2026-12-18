@@ -23,7 +23,7 @@ internal suspend fun <T> retryOnPhotoTimeout(attempt: suspend () -> T): T {
     return attempt()
 }
 
-internal class PhotoAccessDenied : IllegalStateException("Фото недоступно")
+internal class PhotoAccessDenied : IllegalStateException("Photo unavailable")
 
 internal fun requirePhotoAccess(status: Int) {
     if (status in setOf(401, 403, 404, 410)) throw PhotoAccessDenied()

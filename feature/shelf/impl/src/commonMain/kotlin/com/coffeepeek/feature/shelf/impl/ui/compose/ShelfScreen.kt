@@ -273,16 +273,16 @@ internal fun previewBag(id: String, name: String?, roaster: String?, grams: Int?
 )
 
 internal fun previewShelfItems(): List<ShelfBagItem> = listOf(
-    previewBag("a", "Эфиопия Гуджи", "River Roasters", 250),
-    previewBag("b", "Колумбия P!X", "P!X", 250),
-    previewBag("c", "Бразилия", "Sibaristica", 1000),
-    previewBag("d", "Кения Ньери", null, null, photo = false),
+    previewBag("a", "Ethiopia Guji", "River Roasters", 250),
+    previewBag("b", "Colombia P!X", "P!X", 250),
+    previewBag("c", "Brazil", "Sibaristica", 1000),
+    previewBag("d", "Kenya Nyeri", null, null, photo = false),
 ).map { ShelfBagItem(it, ShelfDay(2026, 10, 18), null, ShelfDay(2026, 10, 6)) }
 
 /** Three home check-ins with the open bag's coffee; 250 g less 47 g brewed. */
 internal fun previewBrews(): ShelfBagBrews = ShelfBagBrews.Loaded(listOf(
     ShelfBrewItem("1", ShelfDay(2026, 10, 26), "Hario V60", 15.0, 4),
-    ShelfBrewItem("2", ShelfDay(2026, 10, 24), "Аэропресс", 17.0, 3),
+    ShelfBrewItem("2", ShelfDay(2026, 10, 24), "AeroPress", 17.0, 3),
     ShelfBrewItem("3", ShelfDay(2026, 10, 19), null, 15.0, null),
 ), leftGrams = 203)
 

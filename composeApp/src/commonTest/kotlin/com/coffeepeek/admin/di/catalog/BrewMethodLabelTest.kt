@@ -11,8 +11,8 @@ class BrewMethodLabelTest {
     }
 
     @Test
-    fun previousCodesUseTheirRussianFallbackNames() {
+    fun previousCodesUseTheirFallbackNames() {
         assertEquals("Другое", "other".methodLabel("Другое"))
-        assertEquals("Пуровер", "pour_over".methodLabel("Другое"))
+        assertEquals("Pour over", "pour_over".methodLabel("Другое"))
     }
 }

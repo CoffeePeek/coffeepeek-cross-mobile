@@ -331,7 +331,7 @@ private fun sample(section: ChangeSection, payload: ChangePayload, status: Moder
     Surface {
         ChangeRequestContent(
             sample(ChangeSection.Menu, ChangePayload(menu = ChangeMenu(listOf(MenuEntry("latte", Availability.Present, 6.5), MenuEntry("tea", Availability.Absent)), listOf("m1"))),
-                ModerationStatus.Rejected, "Фото не подходят"),
+                ModerationStatus.Rejected, "The photos don’t meet the guidelines"),
             noCallbacks, {},
         )
     }

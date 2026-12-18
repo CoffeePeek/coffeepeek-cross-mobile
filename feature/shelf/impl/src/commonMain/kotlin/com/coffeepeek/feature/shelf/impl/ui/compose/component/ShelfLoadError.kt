@@ -30,7 +30,7 @@ internal fun ShelfLoadError(message: String, onRetry: () -> Unit, modifier: Modi
 
 @Composable
 private fun ShelfLoadErrorPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    ShelfLoadError("Не удалось загрузить полку", {}, Modifier.background(MaterialTheme.colorScheme.background))
+    ShelfLoadError("Couldn’t load the shelf", {}, Modifier.background(MaterialTheme.colorScheme.background))
 }
 
 @Preview @Composable private fun ShelfLoadErrorLightPreview() = ShelfLoadErrorPreview(false)

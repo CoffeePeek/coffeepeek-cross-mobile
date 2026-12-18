@@ -46,11 +46,11 @@ fun CoffeePeekCheckInProgress(
 @Preview
 @Composable
 private fun CoffeePeekCheckInProgressLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    CoffeePeekCheckInProgress(2, 3, "Шаг 2 из 3")
+    CoffeePeekCheckInProgress(2, 3, "Step 2 of 3")
 }
 
 @Preview
 @Composable
 private fun CoffeePeekCheckInProgressDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    CoffeePeekCheckInProgress(1, 2, "Шаг 1 из 2")
+    CoffeePeekCheckInProgress(1, 2, "Step 1 of 2")
 }

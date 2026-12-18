@@ -26,6 +26,6 @@ private fun completeAppleAuth(response: CompletableDeferred<Result<String>>, tok
     when {
         error == "APPLE_SIGN_IN_CANCELLED" -> response.cancel(CancellationException("Apple Sign-In cancelled"))
         !token.isNullOrBlank() -> response.complete(Result.success(token))
-        else -> response.complete(Result.failure(IllegalStateException(error ?: "Не удалось войти через Apple")))
+        else -> response.complete(Result.failure(IllegalStateException(error ?: "Couldn’t sign in with Apple")))
     }
 }

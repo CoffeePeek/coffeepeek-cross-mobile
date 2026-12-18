@@ -194,7 +194,7 @@ private struct HomeRecipeDisclosurePreview: View {
             VStack(alignment: .leading, spacing: 24) {
                 HomeCheckInNativeRecipe(state: homeRecipeDisclosurePreviewState(showError: showError),
                     strings: homeCheckInNativePreviewStrings("ru"), actions: .init())
-                Button("Показать ошибку дозы") { showError = true }
+                Button("Show dose error") { showError = true }
             }.padding(16)
         }
         .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)

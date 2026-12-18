@@ -126,14 +126,14 @@ internal fun RoasterDiscoverySectionContent(
 
 @Preview @Composable private fun RoasterDiscoverySectionLightPreview() = CoffeePeekTheme(darkTheme = false) {
     RoasterDiscoverySectionContent(
-        RoasterListState(items = listOf(previewRoasterItem("a", tags = listOf(RoasterTag("light", "Светлая", null, 1))),
+        RoasterListState(items = listOf(previewRoasterItem("a", tags = listOf(RoasterTag("light", "Light", null, 1))),
             previewRoasterItem("b"), previewRoasterItem("c")), isLoading = false, favoriteKeys = setOf("b")),
         {}, { _, _, _, _, _ -> }, {})
 }
 
 @Preview @Composable private fun RoasterDiscoverySectionDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     RoasterDiscoverySectionContent(
-        RoasterListState(items = listOf(previewRoasterItem("a", tags = listOf(RoasterTag("light", "Светлая", null, 1))),
+        RoasterListState(items = listOf(previewRoasterItem("a", tags = listOf(RoasterTag("light", "Light", null, 1))),
             previewRoasterItem("b"), previewRoasterItem("c")), isLoading = false, favoriteKeys = setOf("b")),
         {}, { _, _, _, _, _ -> }, {})
 }

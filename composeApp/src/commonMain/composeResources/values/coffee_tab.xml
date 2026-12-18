@@ -1,4 +1,4 @@
 <resources>
-    <string name="coffee_tab_shelf">Моя полка</string>
-    <string name="coffee_tab_catalog">Каталог</string>
+    <string name="coffee_tab_shelf">My shelf</string>
+    <string name="coffee_tab_catalog">Catalog</string>
 </resources>

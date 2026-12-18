@@ -213,10 +213,10 @@ private fun ShopPublicCheckInItem(
 
 @Preview @Composable private fun ShopPublicCheckInsSectionLightPreview() = CoffeePeekTheme(darkTheme = false) {
     ShopPublicCheckInsSection(listOf(previewCheckIn(), previewCheckIn().copy(id = "visit-2")),
-        "Кофейня", false, null, emptySet(), null, { _, _ -> }, {}, {}, {}, {}, {})
+        "Coffee shop", false, null, emptySet(), null, { _, _ -> }, {}, {}, {}, {}, {})
 }
 
 @Preview @Composable private fun ShopPublicCheckInsSectionDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopPublicCheckInsSection(listOf(previewCheckIn()), "Кофейня", true, "user-2",
+    ShopPublicCheckInsSection(listOf(previewCheckIn()), "Coffee shop", true, "user-2",
         emptySet(), null, { _, _ -> }, {}, {}, {}, {}, {})
 }

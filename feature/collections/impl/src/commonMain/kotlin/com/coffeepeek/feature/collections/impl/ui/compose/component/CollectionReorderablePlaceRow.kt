@@ -64,8 +64,8 @@ private fun collectionMoveActions(places: List<CollectionPlace>, index: Int, ena
 
 @Composable
 private fun CollectionReorderablePlaceRowSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    val places = listOf(CollectionPlace(CollectionPlaceKind.CoffeeShop, "one", "Первая кофейня"),
-        CollectionPlace(CollectionPlaceKind.CoffeeShop, "two", "Вторая кофейня"))
+    val places = listOf(CollectionPlace(CollectionPlaceKind.CoffeeShop, "one", "First coffee shop"),
+        CollectionPlace(CollectionPlaceKind.CoffeeShop, "two", "Second coffee shop"))
     val lazy = rememberLazyListState()
     val reorder = rememberReorderableLazyListState(lazy) { _, _ -> }
     LazyColumn(state = lazy) {

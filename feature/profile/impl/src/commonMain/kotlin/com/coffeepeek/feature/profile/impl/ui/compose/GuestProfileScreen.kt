@@ -44,7 +44,7 @@ internal fun GuestProfileScreen(bottomClearance: Dp, accountPrompt: @Composable 
 @Composable
 private fun GuestProfilePreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     GuestProfileScreen(bottomClearance = 64.dp) {
-        CoffeePeekFilledButton(onClick = {}) { Text("Войти") }
+        CoffeePeekFilledButton(onClick = {}) { Text("Sign in") }
     }
 }
 

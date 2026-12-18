@@ -129,7 +129,7 @@ struct RoasterDiscoveryNativeScreen: View {
 @MainActor
 private func roasterDiscoveryPreview(_ search: Bool, language: String) -> some View {
     RoasterDiscoveryNativeScreen(state: IosRoasterDiscoveryState(active: true, loading: false, failed: false,
-        query: "", bottomClearance: 0, cards: [IosRoasterCard(slug: "fixture", name: "CoffeePeek", photo: nil, about: "Кофе каждый день",
+        query: "", bottomClearance: 0, cards: [IosRoasterCard(slug: "fixture", name: "CoffeePeek", photo: nil, about: "Coffee every day",
         shops: 7, products: 21, favorite: false)], tags: [], messageKey: nil, message: nil), search: search,
         strings: OwnProfileStrings(languageTag: language, table: "NativeRoaster"), source: nil,
         loader: { _, receive in receive(nil); return nil })

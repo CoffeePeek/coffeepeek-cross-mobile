@@ -36,7 +36,7 @@ internal fun EditorialCityChoices(cities: List<CityEntry>, selectedCity: String?
 private fun EditorialCityChoicesPreview(dark: Boolean, fontScale: Float = 1f) = CoffeePeekTheme(darkTheme = dark) {
     CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
         Box(Modifier.width(320.dp).heightIn(max = 600.dp)) {
-            EditorialCityChoices(listOf(CityEntry("minsk", "Минск"), CityEntry("long", "Город с очень длинным названием")), "minsk", {})
+            EditorialCityChoices(listOf(CityEntry("minsk", "Minsk"), CityEntry("long", "A city with a very long name")), "minsk", {})
         }
     }
 }

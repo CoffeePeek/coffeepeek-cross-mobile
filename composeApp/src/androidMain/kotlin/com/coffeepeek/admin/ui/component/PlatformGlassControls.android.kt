@@ -1,5 +1,7 @@
 package com.coffeepeek.admin.ui.component
 
+import coffeepeek.composeapp.generated.resources.Res
+import coffeepeek.composeapp.generated.resources.navigation_back
 import com.coffeepeek.core.designsystem.modifier.CoffeePeekGlassIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import dev.chrisbanes.haze.HazeState
 
 @Composable
@@ -49,7 +52,7 @@ actual fun PlatformFloatingBottomNavBar(
 actual fun PlatformGlassBackButton(onClick: () -> Unit, modifier: Modifier) {
     com.coffeepeek.core.designsystem.component.CoffeePeekTonalButton(onClick, modifier) {
         Icon(CoffeePeekIcons.ChevronLeft, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text("Назад", Modifier.padding(start = 4.dp))
+        Text(stringResource(Res.string.navigation_back), Modifier.padding(start = 4.dp))
     }
 }
 

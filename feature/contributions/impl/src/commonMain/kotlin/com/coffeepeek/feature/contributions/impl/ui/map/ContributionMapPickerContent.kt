@@ -68,7 +68,7 @@ private fun MapPickerViewport(state: ContributionMapUiState, canvas: Contributio
 }
 
 @Composable private fun MapPickerPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    ContributionMapPickerContent(ContributionMapUiState(point = GeoPoint(53.9, 27.5), address = "Тестовый адрес", resolvedPoint = GeoPoint(53.9, 27.5)),
+    ContributionMapPickerContent(ContributionMapUiState(point = GeoPoint(53.9, 27.5), address = "Test address", resolvedPoint = GeoPoint(53.9, 27.5)),
         ContributionMapCanvas { _, _, _ -> }, {}, {}, {}, {}, {})
 }
 @Preview @Composable private fun ContributionMapLightPreview() = MapPickerPreview(false)

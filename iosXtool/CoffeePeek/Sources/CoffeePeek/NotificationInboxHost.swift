@@ -138,9 +138,9 @@ struct NotificationInboxStrings {
     private let bundle: Bundle
 
     init(languageTag: String) {
-        let code = languageTag.split(separator: "-").first.map(String.init) ?? "ru"
+        let code = languageTag.split(separator: "-").first.map(String.init) ?? "en"
         let path = Bundle.main.path(forResource: code, ofType: "lproj")
-            ?? Bundle.main.path(forResource: "ru", ofType: "lproj")
+            ?? Bundle.main.path(forResource: "en", ofType: "lproj")
         bundle = path.flatMap { Bundle(path: $0) } ?? .main
     }
 

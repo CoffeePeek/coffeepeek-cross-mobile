@@ -66,7 +66,7 @@ private fun ShopCheckInDrinkInput(
 private fun ShopCheckInFieldsPreview(dark: Boolean, step: ShopCheckInEditorStep = ShopCheckInEditorStep.Ratings) = CoffeePeekTheme(darkTheme = dark) {
     ShopCheckInFormFields(
         ShopCheckInFormState(ShopCheckInCreateInput("coffee-room", "", ShopRating(4, 4, 4), "2026-10-09T09:00:00Z"),
-            isLoading = false), "The Coffee Room", "ул. Петра Мстиславца, 20", "Сегодня",
+            isLoading = false), "The Coffee Room", "20 Petra Mstislavtsa St", "Today",
         null, 1791547200000, true, false, {}, {}, {}, {}, step)
 }
 

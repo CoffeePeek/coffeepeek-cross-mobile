@@ -53,4 +53,13 @@ class ReviewDateTest {
         assertEquals("2 гадзіны таму", formatReviewDisplayDate(createdAt, translated, createdMillis + 2 * 3_600_000L))
         assertEquals("8 кастр. 2026", formatReviewDisplayDate(createdAt, translated, createdMillis + 86_400_000L))
     }
+
+    @Test
+    fun englishTwoFormListsUseOneAndOther() {
+        val english = ReviewDateLabels("just now", "ago", listOf("minute", "minutes"), listOf("hour", "hours"), listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"))
+        assertEquals("1 minute ago", formatReviewDisplayDate(createdAt, english, createdMillis + 60_000L))
+        assertEquals("21 minutes ago", formatReviewDisplayDate(createdAt, english, createdMillis + 21 * 60_000L))
+        assertEquals("1 hour ago", formatReviewDisplayDate(createdAt, english, createdMillis + 3_600_000L))
+        assertEquals("8 Oct 2026", formatReviewDisplayDate(createdAt, english, createdMillis + 86_400_000L))
+    }
 }

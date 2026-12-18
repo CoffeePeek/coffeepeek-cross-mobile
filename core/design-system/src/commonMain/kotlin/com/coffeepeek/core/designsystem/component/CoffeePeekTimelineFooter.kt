@@ -28,9 +28,9 @@ fun CoffeePeekTimelineFooter(
 
 @Composable private fun TimelineFooterPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Column {
-        CoffeePeekTimelineFooter(3, true, "Лайки: 3", "Капучино")
-        CoffeePeekTimelineFooter(3, true, "Убрать лайк: 3", "Капучино", onLike = {},
-            actions = { CoffeePeekTextButton(onClick = {}) { Text("Опубликовать") } })
+        CoffeePeekTimelineFooter(3, true, "Likes: 3", "Cappuccino")
+        CoffeePeekTimelineFooter(3, true, "Unlike: 3", "Cappuccino", onLike = {},
+            actions = { CoffeePeekTextButton(onClick = {}) { Text("Publish") } })
     }
 }
 @Preview @Composable private fun TimelineFooterLightPreview() = TimelineFooterPreview(false)

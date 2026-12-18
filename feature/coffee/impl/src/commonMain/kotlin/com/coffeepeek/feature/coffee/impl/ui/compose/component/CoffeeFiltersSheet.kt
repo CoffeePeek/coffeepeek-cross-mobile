@@ -126,8 +126,8 @@ private fun CoffeeFilterGroups(groups: List<CoffeeFilterGroup>, draft: CoffeeFil
 private fun CoffeeFiltersPreview(dark: Boolean, compact: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     val density = LocalDensity.current
     val state = CoffeeListState(filterDraft = CoffeeFilters(), filtersLoading = false,
-        filterGroups = listOf(CoffeeFilterGroup("preview", "Варианты фильтра",
-            List(8) { CoffeeFilterOption("option-$it", "Вариант ${it + 1}") })))
+        filterGroups = listOf(CoffeeFilterGroup("preview", "Filter options",
+            List(8) { CoffeeFilterOption("option-$it", "Option ${it + 1}") })))
     CompositionLocalProvider(LocalDensity provides Density(density.density, if (compact) 2f else 1f)) {
         Surface(Modifier.width(if (compact) 320.dp else 390.dp).height(if (compact) 300.dp else 500.dp)) {
             CoffeeFiltersContent(state, {})

@@ -88,10 +88,10 @@ private fun ProfileCheckInPhotos(row: PublicProfileCheckIn, slots: ProfileSlots,
 
 @Composable private fun ProfileCheckInPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     val slots = ProfileSlots({ _, _, _ -> }, { _, _, _, _ -> }, { _, _ -> })
-    PublicProfileCheckInCard(PublicProfileCheckIn("demo", "coffee", "CoffeePeek", "Кофе", null, 4.5,
-        "Сбалансированный кофе с ягодными нотами.", "14 октября 2026", emptyList(),
+    PublicProfileCheckInCard(PublicProfileCheckIn("demo", "coffee", "CoffeePeek", "Coffee", null, 4.5,
+        "Balanced coffee with berry notes.", "October 14, 2026", emptyList(),
         helpfulCount = 3, isHelpfulByCurrentUser = true),
-        ProfileAuthor("author", "anna", "Анна"), slots, {}, { _, _, _ -> }, {})
+        ProfileAuthor("author", "anna", "Anna"), slots, {}, { _, _, _ -> }, {})
 }
 @Preview @Composable private fun ProfileCheckInLightPreview() = ProfileCheckInPreview(false)
 @Preview @Composable private fun ProfileCheckInDarkPreview() = ProfileCheckInPreview(true)

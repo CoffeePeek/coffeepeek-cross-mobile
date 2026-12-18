@@ -67,12 +67,12 @@ struct CheckInNativeDateField: View {
 }
 
 #Preview("Check-in date light") {
-    CheckInNativeDateField(title: "Дата", value: "2026-11-17", today: "2026-11-17", label: "17 ноября", done: "Готово", cancel: "Отмена", changed: { _ in })
+    CheckInNativeDateField(title: "Date", value: "2026-11-17", today: "2026-11-17", label: "November 17", done: "Done", cancel: "Cancel", changed: { _ in })
         .padding().preferredColorScheme(.light)
 }
 
 #Preview("Check-in date dark") {
-    CheckInNativeDateField(title: "Дата", value: "2026-11-17", today: "2026-11-17", label: "17 ноября", done: "Готово", cancel: "Отмена", changed: { _ in })
+    CheckInNativeDateField(title: "Date", value: "2026-11-17", today: "2026-11-17", label: "November 17", done: "Done", cancel: "Cancel", changed: { _ in })
         .padding().preferredColorScheme(.dark)
 }
 
@@ -81,10 +81,10 @@ struct CheckInNativeDateField: View {
 
 @MainActor
 private func homeDatePreview() -> some View {
-    let strings = CheckInNativeStrings(languageTag: "ru", table: "NativeHomeCheckIn")
+    let strings = CheckInNativeStrings(languageTag: "en", table: "NativeHomeCheckIn")
     return CheckInNativeField(title: strings["home_check_in_prepared_date"], style: .home) {
         CheckInNativeDateField(title: strings["home_check_in_choose_date"], value: "2026-11-17", today: "2026-11-17",
-            label: "17 ноября 2026", done: strings["home_check_in_done"], cancel: strings["home_check_in_cancel"],
+            label: "November 17, 2026", done: strings["home_check_in_done"], cancel: strings["home_check_in_cancel"],
             changed: { _ in }, style: .home)
     }.padding(16).background(CoffeePeekNativeStyle.background)
 }

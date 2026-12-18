@@ -26,9 +26,9 @@ internal expect fun CoffeePeekNativeDeferredMenu(
 ): Boolean
 
 @Composable private fun DeferredActionMenuPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekDeferredActionMenu(listOf(CoffeePeekMenuAction("Поделиться", CoffeePeekIcons.Share) {}),
-        CoffeePeekMenuAction("Загрузка", null) {}, {}) { open ->
-        CoffeePeekPlainIconButton(open) { CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, "Действия") }
+    CoffeePeekDeferredActionMenu(listOf(CoffeePeekMenuAction("Share", CoffeePeekIcons.Share) {}),
+        CoffeePeekMenuAction("Loading", null) {}, {}) { open ->
+        CoffeePeekPlainIconButton(open) { CoffeePeekIcon(CoffeePeekIcons.MoreHorizontal, "Actions") }
     }
 }
 @Preview @Composable private fun DeferredActionMenuLightPreview() = DeferredActionMenuPreview(false)

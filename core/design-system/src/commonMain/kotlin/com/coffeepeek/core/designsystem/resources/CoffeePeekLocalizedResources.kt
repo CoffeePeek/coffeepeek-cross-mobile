@@ -14,7 +14,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** The host applies the platform locale before publishing this tag to every Compose root. */
-val LocalCoffeePeekLanguageTag = staticCompositionLocalOf { "ru" }
+val LocalCoffeePeekLanguageTag = staticCompositionLocalOf { "en" }
 
 /** Recreates only the resource environment on a language change, preserving callers' remembered state. */
 @Composable

@@ -23,4 +23,4 @@ internal fun DiscoveryBrewMethodIcon(name: String, size: Dp) {
 }
 
 @Preview @Composable private fun DiscoveryBrewMethodIconLightPreview() = CoffeePeekTheme(darkTheme = false) { DiscoveryBrewMethodIcon("V60", 22.dp) }
-@Preview @Composable private fun DiscoveryBrewMethodIconDarkPreview() = CoffeePeekTheme(darkTheme = true) { DiscoveryBrewMethodIcon("Эспрессо", 22.dp) }
+@Preview @Composable private fun DiscoveryBrewMethodIconDarkPreview() = CoffeePeekTheme(darkTheme = true) { DiscoveryBrewMethodIcon("Espresso", 22.dp) }

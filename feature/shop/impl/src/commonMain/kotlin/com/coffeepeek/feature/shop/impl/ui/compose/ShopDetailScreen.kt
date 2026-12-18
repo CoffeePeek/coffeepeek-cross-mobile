@@ -400,12 +400,12 @@ private fun ShopDetailHeader(
 }
 
 @Preview @Composable private fun ShopDetailScreenLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopDetailScreenContent(previewState(), onAction = {}, distanceLabel = "350 м")
+    ShopDetailScreenContent(previewState(), onAction = {}, distanceLabel = "350 m")
 }
 
 @Preview @Composable private fun ShopDetailScreenDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     ShopDetailScreenContent(previewState().copy(scheduleExpanded = true, featuresExpanded = true),
-        onAction = {}, distanceLabel = "350 м")
+        onAction = {}, distanceLabel = "350 m")
 }
 
 @Preview @Composable private fun ShopDetailLoadingLightPreview() = CoffeePeekTheme(darkTheme = false) {
@@ -421,34 +421,34 @@ private fun ShopDetailHeader(
     ShopDetailScreenContent(ShopDetailState(isLoading = false, hasError = true), {})
 }
 @Preview @Composable private fun ShopDetailRefreshErrorLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopDetailScreenContent(previewState().copy(hasError = true), {}, distanceLabel = "350 м")
+    ShopDetailScreenContent(previewState().copy(hasError = true), {}, distanceLabel = "350 m")
 }
 @Preview @Composable private fun ShopDetailRefreshErrorDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopDetailScreenContent(previewState().copy(hasError = true), {}, distanceLabel = "350 м")
+    ShopDetailScreenContent(previewState().copy(hasError = true), {}, distanceLabel = "350 m")
 }
 
 private fun previewState(): ShopDetailState {
-    val overview = ShopOverview("shop-1", "Кофейня", "Уютная кофейня с собственной обжаркой.",
-        "Минск, улица Ленина, 1", 53.9, 27.5, 4.6, 12, true, emptyList(), coffeeWave = 3)
+    val overview = ShopOverview("shop-1", "Coffee shop", "A cozy coffee shop with its own roastery.",
+        "1 Lenina St, Minsk", 53.9, 27.5, 4.6, 12, true, emptyList(), coffeeWave = 3)
     return ShopDetailState(
         details = ShopDetails(
             overview = overview,
             menu = ShopMenu(items = listOf(ShopMenuItem("flat-white", "Флэт уайт", "Flat white",
                 "Espresso", "Present", 5.5, "BYN", 250))),
             schedules = listOf(ShopSchedule(1, false, listOf(ScheduleInterval("09:00", "21:00")))),
-            coffee = ShopCoffeeDetails(beans = listOf("Эфиопия"),
-                roasters = listOf(ShopRoaster("roaster-1", "Местная обжарка", null)),
+            coffee = ShopCoffeeDetails(beans = listOf("Ethiopia"),
+                roasters = listOf(ShopRoaster("roaster-1", "Local roaster", null)),
                 equipment = listOf("V60")),
             contact = ShopContact(phone = "+375 29 123 45 67", website = "coffeepeek.app"),
             features = listOf(ShopFeature("Wi-Fi", "wifi", false)),
-            reviews = listOf(ShopReview("review-1", null, "user-1", "shop-1", "Алексей",
-                "Отличный кофе", "Хорошая атмосфера", ShopRating(5, 4, 5),
+            reviews = listOf(ShopReview("review-1", null, "user-1", "shop-1", "Alexey",
+                "Great coffee", "Nice atmosphere", ShopRating(5, 4, 5),
                 "2026-10-01T12:00:00Z", emptyList(), 3, false)),
-            userCheckIns = listOf(ShopCheckIn("check-in-1", "user-1", "shop-1", "Вкусный фильтр",
+            userCheckIns = listOf(ShopCheckIn("check-in-1", "user-1", "shop-1", "Tasty filter coffee",
                 "2026-10-01", "2026-10-01", null, emptyList(), emptyList(), null)),
-            checkIns = listOf(ShopCheckIn("public-check-in", "user-1", "shop-1", "Хорошая атмосфера",
+            checkIns = listOf(ShopCheckIn("public-check-in", "user-1", "shop-1", "Nice atmosphere",
                 "2026-10-01", "2026-10-01", null, emptyList(), emptyList(), ShopRating(5, 4, 5),
-                username = "Алексей", helpfulCount = 3)),
+                username = "Alexey", helpfulCount = 3)),
         ),
         isLoading = false,
         isLoggedIn = true,

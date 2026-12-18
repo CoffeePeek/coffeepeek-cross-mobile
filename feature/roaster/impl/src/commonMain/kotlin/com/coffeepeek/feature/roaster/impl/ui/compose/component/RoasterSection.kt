@@ -20,9 +20,9 @@ internal fun RoasterSection(title: String, modifier: Modifier = Modifier, conten
 }
 
 @Preview @Composable private fun RoasterSectionLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    RoasterSection("Об обжарщике") { Text("Локальный обжарщик для тестирования", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    RoasterSection("About the roaster") { Text("Local roaster for testing", color = MaterialTheme.colorScheme.onSurfaceVariant) }
 }
 
 @Preview @Composable private fun RoasterSectionDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    RoasterSection("Об обжарщике") { Text("Локальный обжарщик для тестирования", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    RoasterSection("About the roaster") { Text("Local roaster for testing", color = MaterialTheme.colorScheme.onSurfaceVariant) }
 }

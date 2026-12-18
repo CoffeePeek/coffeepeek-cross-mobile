@@ -191,7 +191,7 @@ private func contributionsListPreview() -> some View {
                                        date: nil, waiting: false, reason: nil, canOpen: true)],
             hasMore: false, loadingMore: false, moreFailed: false
         ),
-        strings: ContributionsStrings(languageTag: "ru"), back: {}, signIn: {}, refresh: {},
+        strings: ContributionsStrings(languageTag: "en"), back: {}, signIn: {}, refresh: {},
         select: { _ in }, loadMore: { _ in }, open: { _ in }
     )
 }

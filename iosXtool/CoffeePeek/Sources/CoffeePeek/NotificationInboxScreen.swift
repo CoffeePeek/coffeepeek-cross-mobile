@@ -255,11 +255,11 @@ private func previewInbox(signedIn: Bool, languageTag: String) -> some View {
 
 private var inboxPreviewItems: [IosNotificationInboxRow] {
     [
-        IosNotificationInboxRow(id: "shop", kind: "NewShop", title: "Новая кофейня на карте",
-            body: "На карте появилась новая кофейня. Загляните за чашкой кофе!",
+        IosNotificationInboxRow(id: "shop", kind: "NewShop", title: "New coffee shop on the map",
+            body: "A new coffee shop has appeared on the map. Drop by for a cup of coffee!",
             date: "25.11.2026 10:45", today: true, read: false, rejected: false, canOpen: true),
-        IosNotificationInboxRow(id: "moderation", kind: "CheckInModeration", title: "Результат модерации изменился",
-            body: "Откройте приложение, чтобы посмотреть подробности.",
+        IosNotificationInboxRow(id: "moderation", kind: "CheckInModeration", title: "Moderation result updated",
+            body: "Open the app to see the details.",
             date: "25.11.2026 09:30", today: true, read: true, rejected: false, canOpen: true),
         IosNotificationInboxRow(id: "earlier", kind: "General", title: "CoffeePeek", body: "",
             date: "24.11.2026 10:45", today: false, read: true, rejected: false, canOpen: false)

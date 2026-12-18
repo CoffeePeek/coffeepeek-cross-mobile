@@ -30,7 +30,7 @@ class ServerRoasterFavoritesTest {
         }
         try {
             assertTrue(withTimeout(2_000) { updates.receive() }.isEmpty())
-            assertEquals("Не удалось загрузить избранных обжарщиков", favorites.observeErrors().first())
+            assertEquals("Couldn’t load favorite roasters", favorites.observeErrors().first())
             state.value.value = Result.success(listOf(FavoriteEntry(FavoriteKind.Roaster, address.toFavoriteAddress())))
             assertEquals("Roast", withTimeout(2_000) { updates.receive() }.single().name)
             assertEquals(null, favorites.observeErrors().first())

@@ -54,5 +54,5 @@ internal data class ForgotPasswordRequest(@SerialName("email") val email: String
 
 /** The server answered, but not with something that signs the user in or registers them. */
 internal class AuthApiException(message: String?, val statusCode: Int? = null) : Exception() {
-    override val message: String = message?.takeIf { it.isNotBlank() } ?: "Сервер вернул некорректный ответ"
+    override val message: String = message?.takeIf { it.isNotBlank() } ?: "The server returned an invalid response"
 }

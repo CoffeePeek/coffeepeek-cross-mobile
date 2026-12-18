@@ -172,7 +172,11 @@ struct SettingsNativeTab: View {
     }
 
     private var languageValue: String {
-        state.languageTag == "be" ? "settings_language_belarusian" : "settings_language_russian"
+        switch state.languageTag {
+        case "be": "settings_language_belarusian"
+        case "ru": "settings_language_russian"
+        default: "settings_language_english"
+        }
     }
 
     private var themeValue: String {
@@ -189,7 +193,7 @@ struct SettingsNativeTab: View {
 private func settingsPreview(guest: Bool, languageTag: String) -> some View {
     SettingsNativeTab(
         state: IosSettingsTabState(
-            showGuestCard: guest, showAddRows: true, city: guest ? nil : "Мінск", theme: guest ? .system : .dark,
+            showGuestCard: guest, showAddRows: true, city: guest ? nil : "Minsk", theme: guest ? .system : .dark,
             languageTag: languageTag, checkingUpdates: false, updateAvailable: false, updateChecksEnabled: true,
             version: "1.0", canRateApp: true, hasBusinesses: !guest, businessMode: false,
             notifications: IosNotificationSettingsState(

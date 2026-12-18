@@ -61,11 +61,11 @@ internal fun CheckInShopPickerRow(shop: ShopSummary, location: Coordinates?, mod
 }
 
 @Preview @Composable private fun CheckInShopPickerRowLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    CheckInShopPickerRow(ShopSummary("shop", "The Coffee Room", address = "ул. Петра Мстиславца, 20",
+    CheckInShopPickerRow(ShopSummary("shop", "The Coffee Room", address = "20 Petra Mstislavtsa St",
         coffeeWave = CoffeeWave.Third, distanceMeters = 850.0), null, onClick = {})
 }
 
 @Preview @Composable private fun CheckInShopPickerRowDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    CheckInShopPickerRow(ShopSummary("shop", "The Coffee Room", address = "ул. Петра Мстиславца, 20",
+    CheckInShopPickerRow(ShopSummary("shop", "The Coffee Room", address = "20 Petra Mstislavtsa St",
         coffeeWave = CoffeeWave.Third, distanceMeters = 850.0), null, onClick = {})
 }

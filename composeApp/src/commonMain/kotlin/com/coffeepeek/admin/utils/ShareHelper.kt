@@ -1,7 +1,7 @@
 package com.coffeepeek.admin.utils
 
 const val COFFEEPEEK_SHARE_TEXT =
-    "Делюсь отличным приложением, которое объединяет кофейни и любителей кофе — загляни: https://coffeepeek.by"
+    "Sharing a great app that brings together coffee shops and coffee lovers — check it out: https://coffeepeek.by"
 
 expect object ShareHelper {
     fun shareText(text: String)

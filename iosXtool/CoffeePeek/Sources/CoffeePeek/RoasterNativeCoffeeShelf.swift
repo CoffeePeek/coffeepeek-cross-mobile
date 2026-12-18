@@ -115,7 +115,7 @@ private struct RoasterNativeShelfBagImage: View {
 @MainActor
 private func roasterCoffeeShelfPreview(_ language: String, loading: Bool = false, failed: Bool = false) -> some View {
     let bags = (0..<12).map { index in
-        IosRoasterShelfBag(slug: "coffee-\(index)", name: ["Эфиопия Гуджи", "Колумбия Уила", "Кения АА"][index % 3],
+        IosRoasterShelfBag(slug: "coffee-\(index)", name: ["Ethiopia Guji", "Colombia Huila", "Kenya AA"][index % 3],
             price: "\(32 + index)", currency: "BYN", weight: index % 4 == 3 ? nil : "250",
             cutout: index % 2 == 0 ? "preview-cutout" : nil, photo: nil)
     }

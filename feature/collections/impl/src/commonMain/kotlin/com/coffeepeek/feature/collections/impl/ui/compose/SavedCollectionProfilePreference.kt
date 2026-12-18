@@ -105,7 +105,7 @@ private fun SavedProfileChoiceContent(state: SavedCollectionsState, choose: (Str
 
 @Composable private fun SavedProfilePreferenceSample(dark: Boolean, selected: Boolean = true) = CoffeePeekTheme(darkTheme = dark) {
     SavedCollectionProfilePreference(SavedCollectionsState(SavedCollectionsMode.Preference, signedIn = true, loading = false,
-        lists = listOf(SavedCollectionSummary("sample", "Кофейные выходные", visibility = SavedCollectionVisibility.Public)),
+        lists = listOf(SavedCollectionSummary("sample", "Coffee weekend", visibility = SavedCollectionVisibility.Public)),
         featuredId = "sample".takeIf { selected }), {})
 }
 @Preview @Composable private fun SavedPreferenceLightPreview() = SavedProfilePreferenceSample(false)

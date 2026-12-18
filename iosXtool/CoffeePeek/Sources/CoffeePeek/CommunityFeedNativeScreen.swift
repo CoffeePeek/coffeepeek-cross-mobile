@@ -163,19 +163,19 @@ private struct CommunityFeedSignInHeight: PreferenceKey {
 }
 
 func communityFeedPreview(error: Bool = false, guest: Bool = false) -> CommunityFeedNativePresentation {
-    var state = CommunityFeedNativePresentation(title: "Лента", guest: guest)
-    state.labels = .init(loading: "Загрузка", errorTitle: "Что-то пошло не так", errorText: error ? "Попробуйте ещё раз." : "",
-        retry: "Повторить", empty: "Здесь пока нет записей", signIn: "Войдите, чтобы читать ленту", refresh: "Обновить",
-        confirmedTitle: "Чек-ин сохранён", confirmedBody: "Он скоро появится в ленте.", confirmedOpen: "Открыть")
+    var state = CommunityFeedNativePresentation(title: "Feed", guest: guest)
+    state.labels = .init(loading: "Loading", errorTitle: "Something went wrong", errorText: error ? "Try again." : "",
+        retry: "Retry", empty: "No posts here yet", signIn: "Sign in to read the feed", refresh: "Refresh",
+        confirmedTitle: "Check-in saved", confirmedBody: "It will appear in the feed soon.", confirmedOpen: "Open")
     if !error {
         state.rows = (0..<2).map { index in
-            var card = CoffeePeekCheckInCardData(id: "preview-\(index)", name: "CoffeePeek", avatar: nil, date: "18 ноября")
+            var card = CoffeePeekCheckInCardData(id: "preview-\(index)", name: "CoffeePeek", avatar: nil, date: "November 18")
             card.title = "CoffeePeek"
-            card.note = "Ягодная кислотность и сладкое послевкусие."
+            card.note = "Berry acidity and a sweet finish."
             card.rating = 4.5
-            card.ratingLabel = "4,5 из 5"
+            card.ratingLabel = "4.5 out of 5"
             card.likes = 12
-            card.drink = "Фильтр"
+            card.drink = "Filter"
             return .init(id: card.id, key: card.id, preview: card, teaser: guest && index == 1)
         }
     }

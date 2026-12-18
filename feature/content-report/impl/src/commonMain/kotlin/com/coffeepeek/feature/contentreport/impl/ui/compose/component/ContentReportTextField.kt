@@ -31,7 +31,7 @@ internal fun ContentReportTextField(state: ContentReportState, onText: (String) 
 }
 
 @Composable private fun ReportFieldPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    ContentReportTextField(ContentReportState(text = "Пример причины жалобы"), {})
+    ContentReportTextField(ContentReportState(text = "Sample report reason"), {})
 }
 @Preview @Composable private fun ReportFieldLightPreview() = ReportFieldPreview(false)
 @Preview @Composable private fun ReportFieldDarkPreview() = ReportFieldPreview(true)

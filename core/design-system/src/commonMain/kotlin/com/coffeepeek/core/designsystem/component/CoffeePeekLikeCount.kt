@@ -57,7 +57,7 @@ fun CoffeePeekLikeCount(
 private fun CoffeePeekLikeCountPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     var selected by remember { mutableStateOf(dark) }
     val count = if (selected) 13 else 12
-    CoffeePeekLikeCount(count, selected, "Лайки: $count", onClick = { selected = !selected })
+    CoffeePeekLikeCount(count, selected, "Likes: $count", onClick = { selected = !selected })
 }
 
 @Preview @Composable private fun CoffeePeekLikeCountLightPreview() = CoffeePeekLikeCountPreview(false)

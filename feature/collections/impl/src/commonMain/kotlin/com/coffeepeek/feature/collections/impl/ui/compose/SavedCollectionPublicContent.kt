@@ -54,8 +54,8 @@ private fun SavedPublicActions(value: SavedCollection, busy: Boolean, action: (S
 
 @Composable private fun SavedPublicSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     SavedCollectionPublicContent(SavedCollectionsState(SavedCollectionsMode.Public, loading = false,
-        collection = SavedCollection(SavedCollectionSummary("sample", "Кофейный маршрут", "Для прогулки по городу", SavedCollectionVisibility.Public,
-            itemCount = 1), listOf(CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Любимая кофейня")))), {})
+        collection = SavedCollection(SavedCollectionSummary("sample", "Coffee route", "For a walk around the city", SavedCollectionVisibility.Public,
+            itemCount = 1), listOf(CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Favorite coffee shop")))), {})
 }
 @Preview @Composable private fun SavedPublicLightPreview() = SavedPublicSample(false)
 @Preview @Composable private fun SavedPublicDarkPreview() = SavedPublicSample(true)

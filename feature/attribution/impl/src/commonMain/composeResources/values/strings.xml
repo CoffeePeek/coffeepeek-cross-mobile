@@ -1,6 +1,6 @@
 <resources>
-    <string name="attribution_link_failed">Не удалось открыть ссылку</string>
-    <string name="attribution_link_failed_body">Проверьте подключение и повторите попытку. Возможно, ссылка больше недоступна.</string>
-    <string name="attribution_retry">Повторить</string>
-    <string name="attribution_close">Закрыть</string>
+    <string name="attribution_link_failed">Couldn’t open the link</string>
+    <string name="attribution_link_failed_body">Check your connection and try again. The link may no longer be available.</string>
+    <string name="attribution_retry">Retry</string>
+    <string name="attribution_close">Close</string>
 </resources>

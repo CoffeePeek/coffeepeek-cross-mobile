@@ -25,9 +25,16 @@ class UserDistanceTest {
 
     @Test
     fun formatsMetersAndKilometersForRussianUi() {
-        assertEquals("850 м", formatDistance(850.4))
-        assertEquals("1,2 км", formatDistance(1_249.0))
-        assertEquals("2 км", formatDistance(1_999.0))
-        assertNull(formatDistance(null))
+        assertEquals("850 м", formatDistance(850.4, "ru"))
+        assertEquals("1,2 км", formatDistance(1_249.0, "ru"))
+        assertEquals("2 км", formatDistance(1_999.0, "be"))
+        assertNull(formatDistance(null, "ru"))
+    }
+
+    @Test
+    fun formatsMetersAndKilometersForEnglishUi() {
+        assertEquals("850 m", formatDistance(850.4, "en"))
+        assertEquals("1.2 km", formatDistance(1_249.0, "en"))
+        assertEquals("2 km", formatDistance(1_999.0, "en"))
     }
 }

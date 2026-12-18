@@ -48,8 +48,8 @@ internal fun ShopCoffeeCatalogGroup(title: String, items: List<String>, modifier
 }
 
 @Preview @Composable private fun ShopCoffeeCatalogGroupLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopCoffeeCatalogGroup(stringResource(Res.string.shop_coffee_beans), listOf("Эфиопия", "Бразилия"))
+    ShopCoffeeCatalogGroup(stringResource(Res.string.shop_coffee_beans), listOf("Ethiopia", "Brazil"))
 }
 @Preview @Composable private fun ShopCoffeeCatalogGroupDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopCoffeeCatalogGroup(stringResource(Res.string.shop_coffee_beans), listOf("Эфиопия", "Бразилия"))
+    ShopCoffeeCatalogGroup(stringResource(Res.string.shop_coffee_beans), listOf("Ethiopia", "Brazil"))
 }

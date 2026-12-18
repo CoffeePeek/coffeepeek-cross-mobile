@@ -23,7 +23,7 @@ internal fun SavedCollectionFeatured(value: SavedCollectionSummary?, open: (Stri
 }
 
 @Composable private fun SavedFeaturedSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    SavedCollectionFeatured(SavedCollectionSummary("sample", "Кофейный маршрут", visibility = SavedCollectionVisibility.Public, itemCount = 5), {})
+    SavedCollectionFeatured(SavedCollectionSummary("sample", "Coffee route", visibility = SavedCollectionVisibility.Public, itemCount = 5), {})
 }
 @Preview @Composable private fun SavedFeaturedLightPreview() = SavedFeaturedSample(false)
 @Preview @Composable private fun SavedFeaturedDarkPreview() = SavedFeaturedSample(true)

@@ -74,8 +74,8 @@ private fun NotificationRowPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = 
     Surface {
         Column(Modifier.padding(horizontal = CoffeePeekDimens.spacing5)) {
             listOf(false, true).forEachIndexed { index, read ->
-                NotificationRow(NotificationItem("preview", NotificationKind.NewShop, "Новая кофейня на карте",
-                    "На карте появилась новая кофейня. Откройте приложение, чтобы узнать подробности и заглянуть за чашкой кофе!",
+                NotificationRow(NotificationItem("preview", NotificationKind.NewShop, "New coffee shop on the map",
+                    "A new coffee shop has appeared on the map. Open the app to learn more and drop by for a cup of coffee!",
                     "2026-10-21T08:00:00Z", read, canOpen = true), true, {})
                 if (index == 0) CoffeePeekRowSeparator(Modifier)
             }

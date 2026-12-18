@@ -173,15 +173,15 @@ private struct CommunityStoryInstagramMark: View {
 }
 
 private func storyPreviewLabel(_ key: String) -> String {
-    ["title": "Поделиться чекином", "light": "Светлая", "dark": "Тёмная", "instagram": "В сторис",
-     "save": "Сохранить", "more": "Ещё", "lightPattern": "Светлая с узором", "darkPattern": "Тёмная с узором",
-     "saved": "Изображение сохранено", "close": "Закрыть"][key] ?? key
+    ["title": "Share check-in", "light": "Light", "dark": "Dark", "instagram": "To Stories",
+     "save": "Save", "more": "More", "lightPattern": "Light with pattern", "darkPattern": "Dark with pattern",
+     "saved": "Image saved", "close": "Close"][key] ?? key
 }
 
 @MainActor private func storySheetPreview(_ dark: Bool, feedback: Bool = false) -> some View {
     let posters = (0..<4).map { style in
-        CommunityStoryCanvas(data: .init(author: "Матвей", title: "LoveCoffee", rating: 4.7, drink: "V60 / воронка"),
-            note: "Рекомендую однозначно.", photoUrls: [], images: [:], dark: style >= 2, patterned: style % 2 == 1)
+        CommunityStoryCanvas(data: .init(author: "Matvey", title: "LoveCoffee", rating: 4.7, drink: "V60 / pour-over"),
+            note: "Definitely recommend.", photoUrls: [], images: [:], dark: style >= 2, patterned: style % 2 == 1)
     }
     let state = CommunityStorySheetState(busy: false, ready: true, formats: [0, 1, 2, 3],
         format: dark ? 2 : 0, message: feedback ? storyPreviewLabel("saved") : nil, description: "LoveCoffee")

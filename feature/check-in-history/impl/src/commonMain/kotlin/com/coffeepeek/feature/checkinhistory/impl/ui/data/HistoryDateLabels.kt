@@ -10,6 +10,7 @@ import com.coffeepeek.feature.checkinhistory.impl.resources.history_months_genit
 import com.coffeepeek.feature.checkinhistory.impl.resources.history_count_label
 import com.coffeepeek.feature.checkinhistory.impl.resources.history_visit_forms
 import com.coffeepeek.feature.checkinhistory.impl.resources.history_shop_forms
+import com.coffeepeek.core.designsystem.resources.LocalCoffeePeekLanguageTag
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringArrayResource as stringArrayResource
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import com.coffeepeek.feature.checkinhistory.impl.resources.history_date_without_year
@@ -28,8 +29,15 @@ internal fun historyDateTitle(date: String, includeYear: Boolean = true): String
 
 @Composable
 internal fun historyVisitCountLabel(count: Long): String = stringResource(Res.string.history_count_label,
-    count, stringArrayResource(Res.array.history_visit_forms)[historyCountForm((count % 100).toInt())])
+    count, stringArrayResource(Res.array.history_visit_forms)[localizedCountForm(count)])
 
 @Composable
 internal fun historyShopCountLabel(count: Int): String = stringResource(Res.string.history_count_label,
-    count, stringArrayResource(Res.array.history_shop_forms)[historyCountForm(count)])
+    count, stringArrayResource(Res.array.history_shop_forms)[localizedCountForm(count.toLong())])
+
+/** Russian and Belarusian pick one of three forms; English uses the first form for one and the last otherwise. */
+@Composable
+private fun localizedCountForm(count: Long): Int = when (LocalCoffeePeekLanguageTag.current) {
+    "ru", "be" -> historyCountForm((count % 100).toInt())
+    else -> if (count == 1L) 0 else 2
+}

@@ -74,8 +74,8 @@ private fun ActionSheetContent(title: String, message: String, actions: List<Cof
 }
 
 @Composable private fun ActionSheetPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    ActionSheetContent("Подтверждение", "Это действие изменит видимость публикаций.",
-        listOf(CoffeePeekDialogAction("Подтвердить", {}, destructive = true)), {}, "Отмена")
+    ActionSheetContent("Confirmation", "This action will change the visibility of posts.",
+        listOf(CoffeePeekDialogAction("Confirm", {}, destructive = true)), {}, "Cancel")
 }
 @Preview @Composable private fun CoffeePeekActionSheetLightPreview() = ActionSheetPreview(false)
 @Preview @Composable private fun CoffeePeekActionSheetDarkPreview() = ActionSheetPreview(true)

@@ -1,0 +1,17 @@
+"profile_deletion_status_failed" = "Couldn’t load status";
+"profile_deletion_send_failed" = "Couldn’t send the email";
+"profile_loading" = "Loading";
+"profile_back" = "Back";
+"profile_close" = "Close";
+"profile_error_title" = "Error";
+"profile_ok" = "OK";
+"profile_deletion_title" = "Delete account";
+"profile_deletion_confirm_title" = "Confirm deletion";
+"profile_deletion_confirm_subtitle" = "We’ll send a confirmation link to %@. Your account stays active until you confirm the deletion in the email.";
+"profile_deletion_confirm_no_email" = "your email";
+"profile_deletion_send" = "Send email";
+"profile_deletion_sent_title" = "Email sent";
+"profile_deletion_sent_subtitle" = "We sent a link to %@. Open the email in a browser and confirm the account deletion.";
+"profile_deletion_wait_hint" = "After you confirm, you’ll be signed out of the app automatically.";
+"profile_deletion_resend" = "Resend email";
+"profile_deletion_resend_wait" = "You can’t resend the email yet";

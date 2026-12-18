@@ -123,9 +123,9 @@ internal fun HomeCheckInDetailScreenContent(
 
 internal fun previewHomePreparation() = HomePreparation(
     id = "fixture-home", preparedOn = "2026-10-17", preparedAtUtc = "2026-10-17T07:30:00Z", createdAtUtc = "2026-10-17T07:30:00Z",
-    text = "Ягодная кислотность и сладкое послевкусие", brewMethodCode = "hario-v60", coffeeProductId = null,
-    beanName = "Эфиопия", doseGrams = "18.00", brewDurationSeconds = 180, tasteScore = 4,
-    drinkName = "Фильтр", drinkSlug = "filter", customDrinkName = null, photos = emptyList(),
+    text = "Berry acidity and a sweet finish", brewMethodCode = "hario-v60", coffeeProductId = null,
+    beanName = "Ethiopia", doseGrams = "18.00", brewDurationSeconds = 180, tasteScore = 4,
+    drinkName = "Filter", drinkSlug = "filter", customDrinkName = null, photos = emptyList(),
     visibility = HomePreparationVisibility.Private, moderation = HomePreparationModeration.NotSubmitted,
 )
 

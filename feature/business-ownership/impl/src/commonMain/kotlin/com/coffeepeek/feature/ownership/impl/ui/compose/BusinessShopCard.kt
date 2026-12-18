@@ -30,7 +30,7 @@ internal fun BusinessShopCard(business: OwnedBusiness, profile: BusinessProfile?
 
 @Composable private fun BusinessShopCardPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     BusinessShopCard(OwnedBusiness("preview", BusinessKind.CoffeeShop, "Why Knot?"),
-        BusinessProfile("preview", BusinessKind.CoffeeShop, 1, "Why Knot?", address = "ул. Володарского, 21"),
+        BusinessProfile("preview", BusinessKind.CoffeeShop, 1, "Why Knot?", address = "21 Volodarskogo St"),
         { _, _, modifier, _ -> CoffeePeekImagePlaceholder(modifier) }, {})
 }
 

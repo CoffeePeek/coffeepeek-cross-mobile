@@ -7,12 +7,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
+import coffeepeek.composeapp.generated.resources.Res
+import coffeepeek.composeapp.generated.resources.route_choose_app
+import coffeepeek.composeapp.generated.resources.route_open_failed
 import com.coffeepeek.admin.utils.ErrorHandler
+import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 
 @Composable
 internal actual fun ShopRoutePicker(latitude: Double, longitude: Double, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val dismiss = rememberUpdatedState(onDismiss)
+    val chooserTitle = stringResource(Res.string.route_choose_app)
+    val openFailed = stringResource(Res.string.route_open_failed)
     LaunchedEffect(latitude, longitude, context) {
         val destination = Intent(Intent.ACTION_VIEW, "geo:0,0?q=$latitude,$longitude".toUri())
         val webRoute = Intent(Intent.ACTION_VIEW, buildGoogleMapsRouteUrl(latitude, longitude).toUri())
@@ -21,7 +27,7 @@ internal actual fun ShopRoutePicker(latitude: Double, longitude: Double, onDismi
             // Android merges matches for the same target component, preferring earlier payloads.
             Intent.createChooser(
                 Intent(webRoute).setPackage("com.google.android.apps.maps"),
-                "Построить маршрут",
+                chooserTitle,
             ).putExtra(
                 Intent.EXTRA_ALTERNATE_INTENTS,
                 arrayOf(
@@ -31,14 +37,14 @@ internal actual fun ShopRoutePicker(latitude: Double, longitude: Double, onDismi
                 ),
             )
         } else {
-            Intent.createChooser(webRoute, "Построить маршрут")
+            Intent.createChooser(webRoute, chooserTitle)
         }
         try {
             context.startActivity(chooser)
         } catch (_: ActivityNotFoundException) {
-            ErrorHandler.showError("Не удалось открыть приложение для маршрута")
+            ErrorHandler.showError(openFailed)
         } catch (_: SecurityException) {
-            ErrorHandler.showError("Не удалось открыть приложение для маршрута")
+            ErrorHandler.showError(openFailed)
         } finally {
             dismiss.value()
         }

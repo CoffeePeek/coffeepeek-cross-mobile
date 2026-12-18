@@ -76,7 +76,7 @@ internal fun HomeCheckInEditorExperienceFields(state: HomeCheckInEditorState, en
 
 @Composable private fun HomeEditorPrimaryPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Surface { Column(Modifier.padding(16.dp)) {
-        HomeCheckInEditorPrimaryFields(previewHomeEditorState(), true, { "17 октября 2026" },
+        HomeCheckInEditorPrimaryFields(previewHomeEditorState(), true, { "October 17, 2026" },
             previewHomeEditorMedia(), false, {}, {}, {})
     } }
 }

@@ -67,9 +67,9 @@ internal fun CoffeePeekActionMenuRow(action: CoffeePeekMenuAction, onClick: () -
 @Composable
 private fun CoffeePeekActionListPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     CoffeePeekActionList(listOf(
-        listOf(CoffeePeekMenuAction("Чекин в кофейне", CoffeePeekIcons.Location) {},
-            CoffeePeekMenuAction("Чекин дома", CoffeePeekMapIcon.CoffeeShop) {}),
-        listOf(CoffeePeekMenuAction("Пачку на полку", CoffeePeekIcons.Archive) {}),
+        listOf(CoffeePeekMenuAction("Check in at a coffee shop", CoffeePeekIcons.Location) {},
+            CoffeePeekMenuAction("Check in at home", CoffeePeekMapIcon.CoffeeShop) {}),
+        listOf(CoffeePeekMenuAction("Add a bag to the shelf", CoffeePeekIcons.Archive) {}),
     ), Modifier.background(MaterialTheme.colorScheme.surface).padding(vertical = 16.dp))
 }
 

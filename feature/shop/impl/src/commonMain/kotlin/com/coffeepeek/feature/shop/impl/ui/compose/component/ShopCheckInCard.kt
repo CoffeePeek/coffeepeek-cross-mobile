@@ -88,23 +88,23 @@ internal fun ShopCheckInCard(
 
 @Preview @Composable private fun ShopCheckInCardDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     ShopCheckInCard(previewCheckIn(), onOpenPhoto = { _, _ -> }, showAuthor = true, showHelpful = true,
-        isOwn = true, onVote = {}, shopTitle = "Кофейня", dateLabel = "1 окт. 2026")
+        isOwn = true, onVote = {}, shopTitle = "Coffee shop", dateLabel = "Oct 1, 2026")
 }
 
 @Preview @Composable private fun ShopCheckInPhotoCardLightPreview() = CoffeePeekTheme(darkTheme = false) {
     ShopCheckInCard(previewCheckIn().copy(photoUrls = List(4) { "" }), { _, _ -> }, showAuthor = true,
-        showHelpful = true, shopTitle = "Кофейня", dateLabel = "1 окт. 2026")
+        showHelpful = true, shopTitle = "Coffee shop", dateLabel = "Oct 1, 2026")
 }
 
 @Preview @Composable private fun ShopCheckInPhotoCardDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     ShopCheckInCard(previewCheckIn().copy(photoUrls = List(4) { "" }), { _, _ -> }, showAuthor = true,
-        showHelpful = true, shopTitle = "Кофейня", dateLabel = "1 окт. 2026")
+        showHelpful = true, shopTitle = "Coffee shop", dateLabel = "Oct 1, 2026")
 }
 
 internal fun previewCheckIn() = ShopCheckIn(
     id = "check-in-1", userId = "user-1", shopId = "shop-1",
-    note = "Вкусный кофе и приятная атмосфера.", createdAt = "2026-10-01T12:00:00Z",
+    note = "Tasty coffee and a cozy atmosphere.", createdAt = "2026-10-01T12:00:00Z",
     visitedAt = "2026-10-01T11:00:00Z", reviewId = null,
     photoUrls = emptyList(), photoThumbnailUrls = emptyList(), rating = ShopRating(5, 5, 4),
-    username = "Алексей", drinkNameRu = "Фильтр", helpfulCount = 3,
+    username = "Alexey", drinkNameRu = "Фильтр", drinkNameEn = "Filter", helpfulCount = 3,
 )

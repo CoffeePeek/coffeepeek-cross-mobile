@@ -59,7 +59,7 @@ internal fun ShopCoffeeDetailsSection(
     ShopCoffeeDetailsSection(previewCoffee(), onOpenRoaster = {})
 }
 private fun previewCoffee() = ShopCoffeeDetails(
-    beans = listOf("Эфиопия", "Бразилия"),
-    roasters = listOf(ShopRoaster("roaster-1", "Местная обжарка", null)),
-    equipment = listOf("V60", "Аэропресс"),
+    beans = listOf("Ethiopia", "Brazil"),
+    roasters = listOf(ShopRoaster("roaster-1", "Local roaster", null)),
+    equipment = listOf("V60", "AeroPress"),
 )

@@ -105,7 +105,7 @@ class FullScreenImageDialogTest {
             compose.waitForIdle()
             assertEquals("Only current and adjacent previews may be fetched", urls.subList(1, 4).toSet(), loader.requested.toSet())
 
-            compose.onNodeWithContentDescription("Фото 3 из 5").performTouchInput { swipeLeft() }
+            compose.onNodeWithContentDescription("Photo 3 of 5").performTouchInput { swipeLeft() }
             compose.waitUntil(10_000) { urls[4] in loader.requested }
             compose.onNodeWithText("4 / 5").assertIsDisplayed()
             compose.onNodeWithContentDescription(CLOSE).performClick()
@@ -121,7 +121,7 @@ class FullScreenImageDialogTest {
         withViewer(loader, urls, initialIndex = 1) {
             compose.onNodeWithText(OPEN).performClick()
             compose.waitUntil(10_000) { loader.requested.containsAll(urls.take(3)) && loader.active.get() == 0 }
-            val current = compose.onNodeWithContentDescription("Фото 2 из 4")
+            val current = compose.onNodeWithContentDescription("Photo 2 of 4")
             current.performTouchInput {
                 down(center)
                 moveTo(Offset(center.x - width * 0.3f, center.y), delayMillis = 500)
@@ -218,7 +218,7 @@ class FullScreenImageDialogTest {
             compose.onNodeWithText("Открыть оригинал").assertDoesNotExist()
             assertEquals(openingRequests, loader.requested.toSet())
 
-            compose.onNodeWithContentDescription("Фото 3 из 5").performTouchInput { swipeLeft() }
+            compose.onNodeWithContentDescription("Photo 3 of 5").performTouchInput { swipeLeft() }
             compose.waitUntil(10_000) { previews[4] in loader.requested && originals[3] in loader.requested }
             compose.onNodeWithText("4 / 5").assertIsDisplayed()
             assertEquals("Only selected photos may request originals", originals.subList(2, 4).toSet(),
@@ -262,7 +262,7 @@ class FullScreenImageDialogTest {
             compose.waitForIdle()
             assertEquals("A pending neighbor must not prefetch its original", setOf(previews[0], originals[0]), loader.requested.toSet())
 
-            compose.onNodeWithContentDescription("Фото 1 из 3").performTouchInput { swipeLeft() }
+            compose.onNodeWithContentDescription("Photo 1 of 3").performTouchInput { swipeLeft() }
             compose.waitUntil(10_000) { originals[1] in loader.requested }
             compose.onNodeWithText("2 / 3").assertIsDisplayed()
             assertEquals(originals.take(2).toSet(), loader.requested.filter { it in originals }.toSet())
@@ -371,7 +371,7 @@ class FullScreenImageDialogTest {
     }
 
     private fun viewerCenterColor(): Int {
-        val image = compose.onNodeWithContentDescription("Фото 1 из 1").captureToImage().asAndroidBitmap()
+        val image = compose.onNodeWithContentDescription("Photo 1 of 1").captureToImage().asAndroidBitmap()
         return image.getPixel(image.width / 2, image.height / 2)
     }
 
@@ -451,7 +451,7 @@ class FullScreenImageDialogTest {
     private companion object {
         const val OPEN = "Открыть фото"
         const val PROBE = "Проверить ленту"
-        const val CLOSE = "Закрыть"
+        const val CLOSE = "Close"
         const val SCROLL = "viewer-underlying-feed"
     }
 }

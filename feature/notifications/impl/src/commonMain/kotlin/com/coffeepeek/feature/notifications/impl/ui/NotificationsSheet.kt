@@ -223,8 +223,8 @@ private fun NotificationsStatus(state: NotificationInboxState, onRefresh: () -> 
 private fun NotificationsPreview(dark: Boolean, count: Int, fontScale: Float = 1f) = CoffeePeekTheme(darkTheme = dark) {
     val state = NotificationInboxState(accountId = "preview", settingsLoaded = true, deviceAvailable = true,
         unreadCount = (count + 1) / 2, items = List(count) { index ->
-            NotificationItem("preview-$index", NotificationKind.ShopApproved, "Кофейня добавлена",
-                "Спасибо! Новая кофейня уже появилась на карте.", "2026-10-21T08:00:00Z", read = index % 2 == 1, canOpen = true)
+            NotificationItem("preview-$index", NotificationKind.ShopApproved, "Coffee shop added",
+                "Thanks! The new coffee shop is already on the map.", "2026-10-21T08:00:00Z", read = index % 2 == 1, canOpen = true)
         })
     CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
         Surface(Modifier.width(360.dp).heightIn(max = 640.dp)) {

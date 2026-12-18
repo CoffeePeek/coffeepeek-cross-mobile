@@ -272,7 +272,7 @@ private struct ShopReportStrings {
 
     init(languageTag: String) {
         let localization = Bundle.main.url(forResource: languageTag, withExtension: "lproj")
-            ?? Bundle.main.url(forResource: "ru", withExtension: "lproj")
+            ?? Bundle.main.url(forResource: "en", withExtension: "lproj")
         bundle = localization.flatMap { Bundle(url: $0) } ?? .main
     }
 
@@ -282,7 +282,7 @@ private struct ShopReportStrings {
 }
 
 @MainActor
-private func shopReportPreview(_ state: ShopReportViewState = ShopReportViewState(), languageTag: String = "ru") -> some View {
+private func shopReportPreview(_ state: ShopReportViewState = ShopReportViewState(), languageTag: String = "en") -> some View {
     ShopReportScreen(state: state, strings: ShopReportStrings(languageTag: languageTag), shopTitle: "CoffeePeek",
                      selectCategory: { _ in }, changeDescription: { _ in }, submit: {}, onBack: {})
 }
@@ -290,10 +290,10 @@ private func shopReportPreview(_ state: ShopReportViewState = ShopReportViewStat
 #Preview("Report · Light") { shopReportPreview().preferredColorScheme(.light) }
 #Preview("Report · Dark") { shopReportPreview().preferredColorScheme(.dark) }
 #Preview("Other · Light") {
-    shopReportPreview(ShopReportViewState(category: "Other", description: "Неверный адрес")).preferredColorScheme(.light)
+    shopReportPreview(ShopReportViewState(category: "Other", description: "Wrong address")).preferredColorScheme(.light)
 }
 #Preview("Other · Dark") {
-    shopReportPreview(ShopReportViewState(category: "Other", description: "Неверный адрес")).preferredColorScheme(.dark)
+    shopReportPreview(ShopReportViewState(category: "Other", description: "Wrong address")).preferredColorScheme(.dark)
 }
 #Preview("Error · Belarusian") {
     shopReportPreview(ShopReportViewState(category: "ShopClosed", error: "SubmissionFailed"), languageTag: "be")

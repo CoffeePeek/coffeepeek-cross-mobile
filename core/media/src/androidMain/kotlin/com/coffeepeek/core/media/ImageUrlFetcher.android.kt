@@ -49,7 +49,7 @@ actual class ImageUrlFetcher(
                 if (isProtectedCheckInPhoto(data.url)) headers.append(HttpHeaders.CacheControl, "no-cache, no-store")
             }
             if (isProtectedCheckInPhoto(data.url)) requirePhotoAccess(response.status.value)
-            check(response.status.value == 200) { "Фото недоступно" }
+            check(response.status.value == 200) { "Photo unavailable" }
             val bytes = response.body<ByteArray>()
             if (isProtectedCheckInPhoto(data.url)) grantOnlinePhoto(data, start)
             // Vector/animated assets and bounded server variants must reach their own decoders unchanged.

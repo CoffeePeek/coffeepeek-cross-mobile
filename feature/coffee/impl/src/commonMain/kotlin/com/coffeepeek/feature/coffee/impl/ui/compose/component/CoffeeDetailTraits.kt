@@ -52,7 +52,7 @@ private fun Trait(value: String, caption: String, icon: ImageVector) {
 }
 
 @Composable private fun CoffeeDetailTraitsPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    Surface { CoffeeDetailTraits("Средняя", "Ягоды", "Высокая") }
+    Surface { CoffeeDetailTraits("Medium", "Berries", "High") }
 }
 @Preview @Composable private fun CoffeeDetailTraitsLightPreview() = CoffeeDetailTraitsPreview(false)
 @Preview @Composable private fun CoffeeDetailTraitsDarkPreview() = CoffeeDetailTraitsPreview(true)

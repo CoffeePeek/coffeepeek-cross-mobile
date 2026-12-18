@@ -283,7 +283,7 @@ private func settingsNavigationPreview(strings: SettingsNativeStrings, languageT
         SettingsNativeRow(
             title: strings.text("settings_city_row"),
             description: strings.text("settings_city_row_description"),
-            systemImage: "location", value: languageTag == "be" ? "Мінск" : "Минск", navigates: true
+            systemImage: "location", value: ["be": "Мінск", "ru": "Минск"][languageTag] ?? "Minsk", navigates: true
         ) {}
         SettingsNativeStyle.divider
         SettingsNativeRow(
@@ -295,6 +295,10 @@ private func settingsNavigationPreview(strings: SettingsNativeStrings, languageT
 @MainActor
 private func settingsLanguagePreview(strings: SettingsNativeStrings, languageTag: String) -> some View {
     SettingsNativeStyle.section(strings.text("settings_language_title")) {
+        SettingsSelectionRow(
+            title: strings.text("settings_language_english"), selected: languageTag == "en"
+        ) {}
+        SettingsNativeStyle.divider
         SettingsSelectionRow(
             title: strings.text("settings_language_russian"), selected: languageTag == "ru"
         ) {}

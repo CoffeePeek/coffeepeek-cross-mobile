@@ -392,17 +392,17 @@ private fun ShopCardPreviewContent(darkTheme: Boolean) = CoffeePeekTheme(darkThe
     androidx.compose.material3.Surface {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CoffeePeekShopCard(
-                title = "Sandbox Cafe", kindLabel = "Specialty", rating = 4.5, ratingText = "4.5", ratingCount = 12, isNew = true, newLabel = "Новое",
-                statusLabel = "ОТКРЫТО", isOpen = true, locationSummary = "Тестовая улица, 1 • 250 м от вас", waveLabel = "2-я волна", tag = "Wi-Fi", onClick = {},
+                title = "Sandbox Cafe", kindLabel = "Specialty", rating = 4.5, ratingText = "4.5", ratingCount = 12, isNew = true, newLabel = "New",
+                statusLabel = "OPEN", isOpen = true, locationSummary = "1 Test Street • 250 m away", waveLabel = "2nd wave", tag = "Wi-Fi", onClick = {},
                 cover = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) }, roasterLogoCount = 2,
                 roasterLogo = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.outline)) },
                 brewMethods = { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { CoffeePeekShopInfoChip("V60"); CoffeePeekShopInfoChip("+1") } },
-                favorite = { CoffeePeekLikeButton(selected = true, contentDescription = "В избранном", onClick = {}, overImage = true) },
-                supportingText = "Попробуйте сезонный фильтр и свежую выпечку — здесь удобно начать прогулку по городу.",
+                favorite = { CoffeePeekLikeButton(selected = true, contentDescription = "In favorites", onClick = {}, overImage = true) },
+                supportingText = "Try the seasonal filter and fresh pastries — a great place to start a walk around the city.",
                 detailsOnPhoto = true,
             )
             CoffeePeekShopCard(
-                title = "Закрытая кофейня с очень длинным названием для проверки обрезки", kindLabel = "Кофейня", statusLabel = "ЗАКРЫТО",
+                title = "A closed coffee shop with a very long name to check truncation", kindLabel = "Coffee shop", statusLabel = "CLOSED",
                 cover = { Box(Modifier.fillMaxSize()) },
             )
         }
@@ -416,11 +416,11 @@ private fun ShopCardPreviewContent(darkTheme: Boolean) = CoffeePeekTheme(darkThe
 private fun ShopCardLargePreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
         CoffeePeekShopCard(
-            title = "Кофейня с собственной обжаркой на длинной улице", kindLabel = "Кофейня",
-            statusLabel = "ОТКРЫТО", isOpen = true, modifier = Modifier.width(280.dp),
-            rating = 4.8, ratingText = "4.8", ratingCount = 128, isNew = true, newLabel = "Новое",
-            locationSummary = "Проспект Независимости, 123, вход со стороны внутреннего двора",
-            supportingText = "Неспешный завтрак, фильтр и десерты. Вход во внутреннем дворе рядом с книжным магазином.",
+            title = "A coffee shop with its own roastery on a long street", kindLabel = "Coffee shop",
+            statusLabel = "OPEN", isOpen = true, modifier = Modifier.width(280.dp),
+            rating = 4.8, ratingText = "4.8", ratingCount = 128, isNew = true, newLabel = "New",
+            locationSummary = "123 Independence Avenue, entrance from the courtyard",
+            supportingText = "A slow breakfast, filter coffee, and desserts. Courtyard entrance next to the bookstore.",
             detailsOnPhoto = true,
             cover = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) },
         )
@@ -432,8 +432,8 @@ private fun ShopCardLargePreview(dark: Boolean) = CoffeePeekTheme(darkTheme = da
 
 @Composable
 private fun ShopCardNoDescriptionPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekShopCard("Why Knot?", "Кофейня", Modifier.width(380.dp), rating = 4.9, ratingText = "4.9", ratingCount = 8,
-        statusLabel = "ОТКРЫТО", isOpen = true, locationSummary = "ул. Володарского, 21", detailsOnPhoto = true,
+    CoffeePeekShopCard("Why Knot?", "Coffee shop", Modifier.width(380.dp), rating = 4.9, ratingText = "4.9", ratingCount = 8,
+        statusLabel = "OPEN", isOpen = true, locationSummary = "21 Volodarskogo St", detailsOnPhoto = true,
         cover = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) })
 }
 @Preview @Composable private fun CoffeePeekShopCardNoDescriptionLightPreview() = ShopCardNoDescriptionPreview(false)

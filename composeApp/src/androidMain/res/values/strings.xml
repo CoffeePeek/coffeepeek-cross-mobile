@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">CoffeePeek</string>
-    <string name="map_cluster_description">Кофеен в группе: %1$d. Приблизить карту</string>
-    <string name="map_accessibility_description">Карта кофеен. Перемещайте карту двумя пальцами. Сведите или разведите два пальца, чтобы изменить масштаб.</string>
+    <string name="map_cluster_description">Coffee shops in group: %1$d. Zoom in on the map</string>
+    <string name="map_accessibility_description">Coffee shop map. Move the map with two fingers. Pinch or spread two fingers to zoom.</string>
+    <string name="notification_channel_name">CoffeePeek notifications</string>
 </resources>

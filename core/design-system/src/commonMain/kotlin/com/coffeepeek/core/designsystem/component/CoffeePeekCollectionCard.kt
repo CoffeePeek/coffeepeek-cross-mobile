@@ -70,8 +70,8 @@ private fun CollectionCardCaption(title: String, subtitle: String, prominent: Bo
 private fun CollectionCardPreview(dark: Boolean, large: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, if (large) 2f else 1f)) {
         Column(Modifier.width(360.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            CoffeePeekCollectionCard("Кофейные выходные", "Минск · Кофеен: 4", onClick = {})
-            CoffeePeekCollectionCard("Кофейные выходные", "Минск · Кофеен: 4", prominent = true, aspectRatio = 1.5f,
+            CoffeePeekCollectionCard("Coffee weekend", "Minsk · Coffee shops: 4", onClick = {})
+            CoffeePeekCollectionCard("Coffee weekend", "Minsk · Coffee shops: 4", prominent = true, aspectRatio = 1.5f,
                 shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
         }
     }

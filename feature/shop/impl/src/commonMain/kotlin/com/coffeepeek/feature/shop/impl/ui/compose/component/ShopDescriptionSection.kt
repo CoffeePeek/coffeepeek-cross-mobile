@@ -26,9 +26,9 @@ internal fun ShopDescriptionSection(description: String, modifier: Modifier = Mo
 }
 
 @Preview @Composable private fun ShopDescriptionSectionLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopDescriptionSection("Небольшая кофейня со свежей обжаркой и спокойной атмосферой.")
+    ShopDescriptionSection("A small coffee shop with freshly roasted beans and a calm atmosphere.")
 }
 
 @Preview @Composable private fun ShopDescriptionSectionDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopDescriptionSection("Небольшая кофейня со свежей обжаркой и спокойной атмосферой.")
+    ShopDescriptionSection("A small coffee shop with freshly roasted beans and a calm atmosphere.")
 }

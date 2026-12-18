@@ -31,7 +31,7 @@ extension ContributionsStrings {
     }
 
     func media(_ suffix: String) -> String {
-        let language = languageTag.split(separator: "-").first.map(String.init) ?? "ru"
+        let language = languageTag.split(separator: "-").first.map(String.init) ?? "en"
         let bundle = Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
         return bundle.localizedString(forKey: "coffeepeek_photo_source_\(suffix)", value: nil, table: "NativeContributions")
     }
@@ -86,7 +86,7 @@ struct ContributionScheduleContent: View {
 private func scheduleSample() -> some View {
     ContributionScheduleContent(state: ContributionFormSnapshot(kind: "AddShop", signedIn: 1, loading: false,
         open: "09:00", close: "21:00", days: [], closedDays: [0]),
-        strings: ContributionsStrings(languageTag: "ru"), onAction: { _, _, _ in })
+        strings: ContributionsStrings(languageTag: "en"), onAction: { _, _, _ in })
         .padding(16).background(CoffeePeekNativeStyle.background)
 }
 #Preview("Contribution schedule light") { scheduleSample().preferredColorScheme(.light) }

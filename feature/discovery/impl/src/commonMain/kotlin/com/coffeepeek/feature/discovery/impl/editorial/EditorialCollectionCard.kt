@@ -40,7 +40,7 @@ internal fun editorialGeography(item: EditorialCollectionSummary): String =
     item.cityName?.takeIf { item.scope == EditorialCollectionScope.City && it.isNotBlank() }
         ?: stringResource(Res.string.discovery_editorial_global)
 
-internal fun editorialPreviewSummary(title: String = "За фильтром и неспешным завтраком в любимом городе", slug: String = "filter") =
+internal fun editorialPreviewSummary(title: String = "Filter coffee and a slow breakfast in your favorite city", slug: String = "filter") =
     EditorialCollectionSummary(slug, slug, "/picks/$slug", title, "revision", visibleShopCount = 6)
 
 @Composable

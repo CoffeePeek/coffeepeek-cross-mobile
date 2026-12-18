@@ -93,7 +93,7 @@ private fun SavedCollectionDescription(state: SavedCollectionsState, action: (Sa
 
 @Composable private fun SavedMetadataSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     SavedCollectionMetadataForm(SavedCollectionsState(SavedCollectionsMode.Editor, signedIn = true, loading = false,
-        title = "Любимые места", description = "Для хорошего начала дня"), {}, {})
+        title = "Favorite places", description = "For a good start to the day"), {}, {})
 }
 @Preview @Composable private fun SavedMetadataLightPreview() = SavedMetadataSample(false)
 @Preview @Composable private fun SavedMetadataDarkPreview() = SavedMetadataSample(true)

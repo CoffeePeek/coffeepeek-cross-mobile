@@ -27,5 +27,5 @@ fun CoffeePeekAvatar(name: String, modifier: Modifier = Modifier, image: @Compos
     }
 }
 
-@Preview @Composable private fun CoffeePeekAvatarLightPreview() = CoffeePeekTheme(darkTheme = false) { CoffeePeekAvatar("Анна") }
-@Preview @Composable private fun CoffeePeekAvatarDarkPreview() = CoffeePeekTheme(darkTheme = true) { CoffeePeekAvatar("Анна") }
+@Preview @Composable private fun CoffeePeekAvatarLightPreview() = CoffeePeekTheme(darkTheme = false) { CoffeePeekAvatar("Anna") }
+@Preview @Composable private fun CoffeePeekAvatarDarkPreview() = CoffeePeekTheme(darkTheme = true) { CoffeePeekAvatar("Anna") }

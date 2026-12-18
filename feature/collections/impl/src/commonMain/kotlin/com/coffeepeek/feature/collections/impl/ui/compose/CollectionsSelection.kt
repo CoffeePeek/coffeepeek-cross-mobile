@@ -59,9 +59,9 @@ internal fun CollectionsSelection(state: CollectionsState, onAction: (Collection
 private fun CollectionsSelectionPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     CollectionsSelection(CollectionsState(signedIn = true, loading = false,
         selected = setOf("CoffeeShop:sample", "Roaster:roaster"), places = listOf(
-            CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Любимая кофейня"),
-            CollectionPlace(CollectionPlaceKind.CoffeeShop, "second", "Кофейная лаборатория"),
-            CollectionPlace(CollectionPlaceKind.Roaster, "roaster", "Любимый обжарщик"))), {})
+            CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Favorite coffee shop"),
+            CollectionPlace(CollectionPlaceKind.CoffeeShop, "second", "Coffee Lab"),
+            CollectionPlace(CollectionPlaceKind.Roaster, "roaster", "Favorite roaster"))), {})
 }
 @Preview @Composable private fun CollectionsSelectionLightPreview() = CollectionsSelectionPreview(false)
 @Preview @Composable private fun CollectionsSelectionDarkPreview() = CollectionsSelectionPreview(true)

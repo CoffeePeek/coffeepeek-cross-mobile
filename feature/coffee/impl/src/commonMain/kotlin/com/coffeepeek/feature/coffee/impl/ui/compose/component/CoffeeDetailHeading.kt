@@ -31,7 +31,7 @@ internal fun CoffeeDetailHeading(name: String, countries: List<String>, productL
 }
 
 @Composable private fun CoffeeDetailHeadingPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    Surface { CoffeeDetailHeading("Эфиопия", listOf("Эфиопия"), "Обжаренный кофе · В зёрнах") }
+    Surface { CoffeeDetailHeading("Ethiopia", listOf("Ethiopia"), "Roasted coffee · Whole beans") }
 }
 @Preview @Composable private fun CoffeeDetailHeadingLightPreview() = CoffeeDetailHeadingPreview(false)
 @Preview @Composable private fun CoffeeDetailHeadingDarkPreview() = CoffeeDetailHeadingPreview(true)

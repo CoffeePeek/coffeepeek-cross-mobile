@@ -106,7 +106,7 @@ private fun CityOption(city: SettingsCity, selected: Boolean, onClick: () -> Uni
     }
 }
 
-private val previewCities = listOf(SettingsCity("minsk", "Минск"), SettingsCity("brest", "Брест"))
+private val previewCities = listOf(SettingsCity("minsk", "Minsk"), SettingsCity("brest", "Brest"))
 
 @Preview
 @Composable

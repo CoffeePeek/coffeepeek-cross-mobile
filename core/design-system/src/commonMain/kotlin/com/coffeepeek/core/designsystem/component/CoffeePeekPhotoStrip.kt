@@ -58,7 +58,7 @@ private fun CoffeePeekPhotoStripTile(index: Int, count: Int, description: String
 }
 
 @Composable private fun PhotoStripPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekPhotoStrip(4, { "Фото ${it + 1} из 4" }, {}) { _, modifier ->
+    CoffeePeekPhotoStrip(4, { "Photo ${it + 1} of 4" }, {}) { _, modifier ->
         Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
     }
 }

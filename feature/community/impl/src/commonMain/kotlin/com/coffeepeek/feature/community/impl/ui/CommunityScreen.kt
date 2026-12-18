@@ -176,7 +176,7 @@ internal fun ErrorBlock(onRetry: () -> Unit, retryLabel: String, modifier: Modif
     val first = previewPost().let { if (pendingLike) it.copy(isHelpfulByCurrentUser = true, helpfulCount = it.helpfulCount + 1) else it }
     CommunityContent(
         CommunityState(isLoggedIn = true, helpfulIds = if (pendingLike) setOf(first.id) else emptySet(),
-            items = listOf(first, previewPost().copy(id = "second", note = "Вторая запись", photos = com.coffeepeek.feature.community.domain.model.PostPhotos.None))),
+            items = listOf(first, previewPost().copy(id = "second", note = "Second post", photos = com.coffeepeek.feature.community.domain.model.PostPhotos.None))),
         {}, CommunityHost(leaders = { _, _, _ -> }), object : AuthorBlockActions { override fun requestBlock(author: AuthorReference) {}; override fun requestUnblock(author: AuthorReference) {} },
         CommunityCallbacks({}, { _, _, _ -> }, {}, {}, {}, {}), SnackbarHostState(),
     )

@@ -167,7 +167,7 @@ private struct CheckInCreatePickerStrings {
 }
 
 #Preview("Small viewport and large text") {
-    CheckInCreatePickerView(strings: CheckInCreatePickerStrings(languageTag: "ru"),
+    CheckInCreatePickerView(strings: CheckInCreatePickerStrings(languageTag: "en"),
         dismiss: {}, shop: {}, home: {}, shelfBag: {})
         .dynamicTypeSize(.accessibility3)
         .frame(width: 320, height: 480)

@@ -1,0 +1,9 @@
+"gallery.title" = "Menu photos";
+"gallery.back" = "Back";
+"gallery.loading" = "Loading menu photos";
+"gallery.empty" = "No menu photos yet";
+"gallery.error" = "Couldn’t load menu photos";
+"gallery.retry" = "Retry";
+"gallery.photo" = "Menu photo %1$d of %2$d";
+"gallery.counter" = "%1$d / %2$d";
+"gallery.photoUnavailable" = "Photo unavailable";

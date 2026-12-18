@@ -32,8 +32,8 @@ internal fun ShopCheckInsEmptyState(shopTitle: String, modifier: Modifier = Modi
 }
 
 @Preview @Composable private fun ShopCheckInsEmptyLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopCheckInsEmptyState("Кофейня")
+    ShopCheckInsEmptyState("Coffee shop")
 }
 @Preview @Composable private fun ShopCheckInsEmptyDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopCheckInsEmptyState("Кофейня")
+    ShopCheckInsEmptyState("Coffee shop")
 }

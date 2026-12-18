@@ -277,9 +277,9 @@ internal fun com.coffeepeek.feature.community.domain.model.PostDrink.displayName
     else nameRu?.takeIf(String::isNotBlank) ?: nameEn?.takeIf(String::isNotBlank)
 
 internal fun previewPost() = CommunityPost(
-    "preview", "cafe", "Sandbox Cafe", PostAuthor("a", "anna", "РђРЅРЅР°", null), "РЈСЋС‚РЅРѕРµ РјРµСЃС‚Рѕ Рё РѕС‚Р»РёС‡РЅС‹Р№ РєРѕС„Рµ.", "2026-10-07T10:00:00Z", "2026-10-07T09:00:00Z",
+    "preview", "cafe", "Sandbox Cafe", PostAuthor("a", "anna", "Anna", null), "Cozy place and great coffee.", "2026-10-07T10:00:00Z", "2026-10-07T09:00:00Z",
     PostPhotos(listOf("o1", "o2", "o3", "o4"), listOf("t1", "t2", "t3", "t4"), listOf("d1", "d2", "d3", "d4")), PostRating(4, 4, 5),
-    com.coffeepeek.feature.community.domain.model.PostDrink("cappuccino", null, "РљР°РїСѓС‡РёРЅРѕ", "Cappuccino"), PostVisibility.Public, PostModeration.Approved,
+    com.coffeepeek.feature.community.domain.model.PostDrink("cappuccino", null, "Капучино", "Cappuccino"), PostVisibility.Public, PostModeration.Approved,
     1, null, 3, true, false, null,
 )
 
@@ -292,7 +292,7 @@ internal fun previewPost() = CommunityPost(
 @Preview @Composable private fun PostCardDarkPreview() = PostCardPreview(true)
 
 @Composable private fun HomePostCardPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    PostCard(previewPost().copy(isHome = true, home = HomePreparation("2026-10-07", "hario-v60", "Р­С„РёРѕРїРёСЏ", 18.0, 150, 4), photos = PostPhotos.None, rating = null),
+    PostCard(previewPost().copy(isHome = true, home = HomePreparation("2026-10-07", "hario-v60", "Ethiopia", 18.0, 150, 4), photos = PostPhotos.None, rating = null),
         isOwn = true, publicTimeline = false, showHelpfulCount = false, enabled = true,
         PostCardActions(null, null, null, null, {}, onEdit = {}, onPublish = {}), CommunityHost())
 }

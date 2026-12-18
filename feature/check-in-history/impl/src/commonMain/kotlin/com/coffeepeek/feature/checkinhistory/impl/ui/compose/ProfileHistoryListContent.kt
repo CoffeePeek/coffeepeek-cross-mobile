@@ -166,7 +166,7 @@ private fun ProfileHistoryListPreview(dark: Boolean, failed: Boolean = false) = 
     val state = CombinedHistoryState("2026-11-17", HistoryMonth(2026, 11), true, 0,
         shops = CombinedHistoryPageState(listOf(shop), hasLoaded = true, hasMore = false),
         homes = CombinedHistoryPageState(listOf(home), hasLoaded = true, hasMore = false, hasError = failed))
-    ProfileHistoryListContent(state, {}, rememberLazyListState(), {}, null, { "17 ноября" })
+    ProfileHistoryListContent(state, {}, rememberLazyListState(), {}, null, { "November 17" })
 }
 
 @Preview @Composable private fun ProfileHistoryListLightPreview() = ProfileHistoryListPreview(false)

@@ -30,7 +30,7 @@ object IosGoogleAuthBridge {
     private suspend fun awaitToken(): Result<String> = suspendCancellableCoroutine { continuation ->
         val handler = signInHandler
         if (!configured || handler == null) {
-            continuation.resume(Result.failure(IllegalStateException("Google Sign-In не настроен")))
+            continuation.resume(Result.failure(IllegalStateException("Google Sign-In isn’t configured")))
             return@suspendCancellableCoroutine
         }
         handler { token, error ->
@@ -38,7 +38,7 @@ object IosGoogleAuthBridge {
             val result = when {
                 !token.isNullOrBlank() -> Result.success(token)
                 !error.isNullOrBlank() -> Result.failure(IllegalStateException(error))
-                else -> Result.failure(IllegalStateException("Не удалось получить Google token"))
+                else -> Result.failure(IllegalStateException("Couldn’t get the Google token"))
             }
             continuation.resume(result)
         }

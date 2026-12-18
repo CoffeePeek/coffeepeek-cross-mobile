@@ -29,6 +29,7 @@
 "settings_guest_register" = "Зарегистрироваться";
 "settings_language_belarusian" = "Беларуская";
 "settings_language_description" = "Выберите язык интерфейса. Выбор сохранится после перезапуска.";
+"settings_language_english" = "English";
 "settings_language_heading" = "Язык приложения";
 "settings_language_row_description" = "Выберите язык интерфейса приложения";
 "settings_language_russian" = "Русский";

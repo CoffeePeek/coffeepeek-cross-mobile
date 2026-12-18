@@ -40,7 +40,7 @@ internal fun OwnershipClaimDetails(claim: OwnershipClaim, image: OwnershipImage 
         claim.reviewedAt?.let { formatOwnershipClaimDate(it) }?.let { Text(it) }
     }
 }
-private fun previewClaim() = OwnershipClaim("claim", BusinessKind.Roaster, "business", "Пример обжарщика", "example",
-    "owner@example.test", "Представитель бизнеса", ClaimStatus.Approved, "2026-11-06T09:42:55.0752117Z", null, "2026-11-06T11:30:00Z", false)
+private fun previewClaim() = OwnershipClaim("claim", BusinessKind.Roaster, "business", "Sample roaster", "example",
+    "owner@example.test", "Business representative", ClaimStatus.Approved, "2026-11-06T09:42:55.0752117Z", null, "2026-11-06T11:30:00Z", false)
 @Preview @Composable private fun OwnershipClaimDetailsLightPreview() = CoffeePeekTheme(darkTheme = false) { OwnershipClaimDetails(previewClaim()) }
 @Preview @Composable private fun OwnershipClaimDetailsDarkPreview() = CoffeePeekTheme(darkTheme = true) { OwnershipClaimDetails(previewClaim()) }

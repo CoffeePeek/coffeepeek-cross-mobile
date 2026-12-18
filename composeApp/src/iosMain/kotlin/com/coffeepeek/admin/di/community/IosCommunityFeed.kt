@@ -29,7 +29,7 @@ class IosCommunityFeed internal constructor(
         private set
     var notifications: IosNotificationInbox? = null
         private set
-    var notificationLanguageTag: String = "ru"
+    var notificationLanguageTag: String = "en"
         private set
     internal val screenVisible = MutableStateFlow(false)
     private val state = MutableStateFlow(IosCommunityFeedState(null, emptyList(), 0))

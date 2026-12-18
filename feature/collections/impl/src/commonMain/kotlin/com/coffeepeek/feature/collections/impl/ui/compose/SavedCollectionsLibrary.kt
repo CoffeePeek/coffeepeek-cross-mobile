@@ -89,8 +89,8 @@ internal fun SavedCollectionSectionTitle(visibility: SavedCollectionVisibility) 
 
 @Composable private fun SavedCollectionsLibrarySample(dark: Boolean, includePublic: Boolean = true) = CoffeePeekTheme(darkTheme = dark) {
     SavedCollectionsLibrary(SavedCollectionsState(SavedCollectionsMode.Library, signedIn = true, loading = false,
-        lists = listOfNotNull(SavedCollectionSummary("one", "Любимые кофейни", visibility = SavedCollectionVisibility.Public,
-            itemCount = 8).takeIf { includePublic }, SavedCollectionSummary("two", "Избранное", itemCount = 3))), {})
+        lists = listOfNotNull(SavedCollectionSummary("one", "Favorite coffee shops", visibility = SavedCollectionVisibility.Public,
+            itemCount = 8).takeIf { includePublic }, SavedCollectionSummary("two", "Favorites", itemCount = 3))), {})
 }
 @Preview @Composable private fun SavedCollectionsLibraryLightPreview() = SavedCollectionsLibrarySample(false)
 @Preview @Composable private fun SavedCollectionsLibraryDarkPreview() = SavedCollectionsLibrarySample(true)
@@ -104,7 +104,7 @@ internal fun SavedCollectionSectionTitle(visibility: SavedCollectionVisibility) 
 @Composable private fun SavedCollectionsRefreshingSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     SavedCollectionsLibrary(SavedCollectionsState(SavedCollectionsMode.Library, signedIn = true,
         loading = false, listsLoaded = true, refreshing = true,
-        lists = listOf(SavedCollectionSummary("cached", "Избранное", itemCount = 2))), {})
+        lists = listOf(SavedCollectionSummary("cached", "Favorites", itemCount = 2))), {})
 }
 @Preview @Composable private fun SavedCollectionsRefreshingLightPreview() = SavedCollectionsRefreshingSample(false)
 @Preview @Composable private fun SavedCollectionsRefreshingDarkPreview() = SavedCollectionsRefreshingSample(true)

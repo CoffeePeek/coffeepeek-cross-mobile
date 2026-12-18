@@ -345,8 +345,8 @@ private func shopDetailCheckInsHeader(title: String, label: String, showAll: Boo
 @MainActor
 private func shopDetailCheckInsHeaderPreview() -> some View {
     VStack(spacing: 16) {
-        shopDetailCheckInsHeader(title: "Чекины", label: "Все чекины", showAll: true, onOpen: {})
-        shopDetailCheckInsHeader(title: "Чекины", label: "Все чекины", showAll: false, onOpen: {})
+        shopDetailCheckInsHeader(title: "Check-ins", label: "All check-ins", showAll: true, onOpen: {})
+        shopDetailCheckInsHeader(title: "Check-ins", label: "All check-ins", showAll: false, onOpen: {})
     }.padding(16).background(CoffeePeekNativeStyle.background)
 }
 
@@ -383,31 +383,31 @@ extension View {
 func shopDetailPreviewData() -> ShopDetailNativeData {
     var state = ShopDetailNativeData()
     state.details = IosShopDetails(id: "preview", slug: "preview", title: "CoffeePeek Specialty",
-        summary: "Кофе, свежая выпечка и спокойная атмосфера.", address: "Тихая улица, 12", distance: "350 м",
-        kind: "SPECIALTY", rating: "4.8", reviews: "24 чекина", isOpen: true, canRoute: true, photos: [],
-        roasters: [IosShopDetailRoaster(id: "preview-roaster", name: "Местная обжарка", photo: nil, label: "Открыть обжарщика")],
-        shelf: [IosShopDetailCoffee(slug: "ethiopia", name: "Эфиопия", roaster: "Местная обжарка", weights: "250 · 500 г")],
-        beans: ["Эфиопия", "Бразилия"], equipment: ["V60", "Аэропресс"], scheduleStatus: "Открыто до 22:00",
-        schedule: ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"].enumerated().map {
+        summary: "Coffee, fresh pastries, and a calm atmosphere.", address: "12 Quiet Street", distance: "350 m",
+        kind: "SPECIALTY", rating: "4.8", reviews: "24 check-ins", isOpen: true, canRoute: true, photos: [],
+        roasters: [IosShopDetailRoaster(id: "preview-roaster", name: "Local Roastery", photo: nil, label: "Open roaster")],
+        shelf: [IosShopDetailCoffee(slug: "ethiopia", name: "Ethiopia", roaster: "Local Roastery", weights: "250 · 500 g")],
+        beans: ["Ethiopia", "Brazil"], equipment: ["V60", "AeroPress"], scheduleStatus: "Open until 22:00",
+        schedule: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].enumerated().map {
             IosShopDetailSchedule(day: $0.element, hours: "09:00 – 22:00", today: $0.offset == 0)
         },
-        menu: IosShopDetailMenu(groups: [[IosShopDetailMenuItem(id: "flat-white", title: "Флэт уайт", amount: "5,50", currency: "BYN", priceLabel: "5,50 белорусских рублей")]], photos: [], freshness: ["Актуально на 18.11.2026"]),
-        contacts: [IosShopDetailContact(kind: "website", title: "coffeepeek.app", target: "https://coffeepeek.app", copyable: false, label: "Открыть сайт")],
+        menu: IosShopDetailMenu(groups: [[IosShopDetailMenuItem(id: "flat-white", title: "Flat white", amount: "5.50", currency: "BYN", priceLabel: "5.50 Belarusian rubles")]], photos: [], freshness: ["Up to date as of 11/18/2026"]),
+        contacts: [IosShopDetailContact(kind: "website", title: "coffeepeek.app", target: "https://coffeepeek.app", copyable: false, label: "Open website")],
         features: [IosShopDetailFeature(name: "Wi-Fi", icon: nil),
-            IosShopDetailFeature(name: "Велопарковка", icon: nil)],
-        featureToggle: "Показать все", waveValue: "II",
-        waveTiers: [IosShopDetailWaveTier(numeral: "II", label: "Эспрессо и молочные напитки", selected: true)])
+            IosShopDetailFeature(name: "Bike parking", icon: nil)],
+        featureToggle: "Show all", waveValue: "II",
+        waveTiers: [IosShopDetailWaveTier(numeral: "II", label: "Espresso and milk drinks", selected: true)])
     state.labels = shopDetailPreviewLabels
     return state
 }
 
 private var shopDetailPreviewLabels: [String: String] {
-    ["back": "Назад", "share": "Поделиться", "description": "Описание", "roasters": "Обжарщики", "branchShelf": "Зерно в наличии",
-        "beans": "Кофе", "equipment": "Оборудование", "hours": "Часы работы", "menu": "Меню", "contacts": "Контакты",
-        "features": "Особенности", "route": "Маршрут", "check-in": "Чекин", "check-ins": "Чекины", "wave": "Кофейная волна",
-        "all-check-ins": "Все чекины", "hours-expand": "Показать часы работы", "hours-collapse": "Скрыть часы работы",
-        "distance": "От вас", "checkins-empty": "Станьте первым, кто оставит чекин", "report": "Заметили ошибку?",
-        "report-body": "Помогите нам сделать CoffeePeek лучше"]
+    ["back": "Back", "share": "Share", "description": "Description", "roasters": "Roasters", "branchShelf": "Beans in stock",
+        "beans": "Coffee", "equipment": "Equipment", "hours": "Opening hours", "menu": "Menu", "contacts": "Contacts",
+        "features": "Features", "route": "Directions", "check-in": "Check in", "check-ins": "Check-ins", "wave": "Coffee wave",
+        "all-check-ins": "All check-ins", "hours-expand": "Show opening hours", "hours-collapse": "Hide opening hours",
+        "distance": "From you", "checkins-empty": "Be the first to check in", "report": "Spotted a mistake?",
+        "report-body": "Help us make CoffeePeek better"]
 }
 
 @MainActor

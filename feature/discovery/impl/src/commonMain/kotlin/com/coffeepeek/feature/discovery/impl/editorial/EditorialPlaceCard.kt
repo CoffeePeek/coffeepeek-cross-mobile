@@ -25,8 +25,8 @@ internal fun EditorialPlaceCard(
 
 @Composable
 private fun EditorialPlacePreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    EditorialPlaceCard(EditorialCollectionPlace(ShopSummary("coffee", "Кофейня с длинным названием", rating = 4.9,
-        checkInCount = 8, address = "ул. Володарского, 21"), "Минск", "Попробуйте сезонный фильтр."),
+    EditorialPlaceCard(EditorialCollectionPlace(ShopSummary("coffee", "Coffee shop with a very long name", rating = 4.9,
+        checkInCount = 8, address = "21 Volodarskogo St"), "Minsk", "Try the seasonal filter."),
         EditorialState(EditorialPlacement.Detail, detail = EditorialCollectionDetail(editorialPreviewSummary(), emptyList())),
         DiscoveryHost(), {}, Modifier.width(380.dp).padding(16.dp))
 }

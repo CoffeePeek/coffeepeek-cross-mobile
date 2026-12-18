@@ -252,7 +252,7 @@ private val noCallbacks = EditorCallbacks({}, {}, {})
 @Composable private fun EditorDescriptionPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Surface {
         ChangeEditorContent(
-            ChangeEditorState(ChangeSection.Description, signedIn = true, isLoading = false, shopTitle = "Sandbox Cafe", description = "Новое описание кофейни"),
+            ChangeEditorState(ChangeSection.Description, signedIn = true, isLoading = false, shopTitle = "Sandbox Cafe", description = "New coffee shop description"),
             editing = false, ChangeEditorHost(), noCallbacks, {},
         )
     }

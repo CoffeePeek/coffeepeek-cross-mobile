@@ -170,7 +170,7 @@ private fun HomeCheckInCustomBean(name: String, onName: (String) -> Unit, onActi
 
 @Composable private fun HomeCheckInBeanPickerShelfPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Surface { HomeCheckInBeanPicker(HomeCheckInEditorState(isBeanPickerOpen = true,
-        shelfBags = listOf(HomeCheckInShelfBag("1", "Эфиопия Иргачеффе", "Sibaristica", "https://preview.invalid/card"), HomeCheckInShelfBag("2", null, null)),
+        shelfBags = listOf(HomeCheckInShelfBag("1", "Ethiopia Yirgacheffe", "Sibaristica", "https://preview.invalid/card"), HomeCheckInShelfBag("2", null, null)),
         beans = listOf(HomeCheckInBeanOption("honey-bloom", "Honey Bloom", "Tasty Coffee"))), {},
         { CoffeePeekIcon(CoffeePeekIcons.Search, null, it) }, { _, modifier -> Box(modifier.size(40.dp, 48.dp).background(MaterialTheme.colorScheme.tertiary)) }) }
 }

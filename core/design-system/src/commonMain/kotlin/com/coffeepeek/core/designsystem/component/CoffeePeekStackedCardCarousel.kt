@@ -80,7 +80,7 @@ private fun Placeable.PlacementScope.placeCarouselColumns(columns: List<List<Pla
 
 @Composable
 private fun StackedCardCarouselPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekStackedCardCarousel(listOf("Большая карточка"), listOf("Первая", "Вторая"), listOf("Последняя"), { it }) { text, modifier ->
+    CoffeePeekStackedCardCarousel(listOf("Large card"), listOf("First", "Second"), listOf("Last"), { it }) { text, modifier ->
         Box(modifier.height(160.dp).padding(1.dp).background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center) { Text(text) }
     }

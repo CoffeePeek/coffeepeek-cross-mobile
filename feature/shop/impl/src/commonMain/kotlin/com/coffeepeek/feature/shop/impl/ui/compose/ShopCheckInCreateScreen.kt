@@ -321,13 +321,13 @@ private fun ShopCheckInFormPreview(dark: Boolean, uncertain: Boolean = false,
     photosPreparing: Boolean = false, submitted: Boolean = false, loading: Boolean = false,
     submitting: Boolean = false, step: ShopCheckInEditorStep = ShopCheckInEditorStep.Ratings) = CoffeePeekTheme(darkTheme = dark) {
     val state = ShopCheckInFormState(
-        input = ShopCheckInCreateInput("preview-shop", "Понравился фильтр", ShopRating(4, 4, 4), "2026-10-09T09:00:00Z"),
+        input = ShopCheckInCreateInput("preview-shop", "Loved the filter coffee", ShopRating(4, 4, 4), "2026-10-09T09:00:00Z"),
         isLoading = loading, isSubmitting = submitting, deliveryUnconfirmed = uncertain,
         submitted = submitted, hasDraft = !loading && !submitted,
     )
     ShopCheckInFormLayout(state, photosPreparing, step, true, {}, {}, {}) { modifier ->
-        ShopCheckInCreateScreenContent(state, "The Coffee Room", "ул. Петра Мстиславца, 20",
-            "9 октября 2026", 1791504000000, 1791547200000, {}, {}, {}, {},
+        ShopCheckInCreateScreenContent(state, "The Coffee Room", "20 Petra Mstislavtsa St",
+            "October 9, 2026", 1791504000000, 1791547200000, {}, {}, {}, {},
             modifier = modifier, photosPreparing = photosPreparing, step = step)
     }
 }

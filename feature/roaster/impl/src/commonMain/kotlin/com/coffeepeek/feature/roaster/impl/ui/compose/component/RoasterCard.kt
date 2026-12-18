@@ -58,11 +58,11 @@ internal fun RoasterCard(
 }
 
 @Preview @Composable private fun RoasterCardEmptyStatsLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    RoasterCard("Очень длинное название обжарщика для проверки обрезки строки", "https://x", null, 0, 0, isFavorite = false,
+    RoasterCard("A very long roaster name to check text truncation", "https://x", null, 0, 0, isFavorite = false,
         onOpen = null, onToggleFavorite = null, image = { _, _, _, _, _ -> })
 }
 
 @Preview @Composable private fun RoasterCardEmptyStatsDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    RoasterCard("Очень длинное название обжарщика для проверки обрезки строки", "https://x", null, 0, 0, isFavorite = false,
+    RoasterCard("A very long roaster name to check text truncation", "https://x", null, 0, 0, isFavorite = false,
         onOpen = null, onToggleFavorite = null, image = { _, _, _, _, _ -> })
 }

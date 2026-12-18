@@ -50,13 +50,13 @@ fun CoffeePeekDrinkLabel(
 
 @Preview @Composable private fun CoffeePeekDrinkLabelLightPreview() = CoffeePeekTheme(darkTheme = false) {
     Column {
-        CoffeePeekDrinkLabel("Капучино")
-        CoffeePeekDrinkLabel("Капучино", size = CoffeePeekDrinkLabelSize.Compact)
+        CoffeePeekDrinkLabel("Cappuccino")
+        CoffeePeekDrinkLabel("Cappuccino", size = CoffeePeekDrinkLabelSize.Compact)
     }
 }
 @Preview @Composable private fun CoffeePeekDrinkLabelDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     Column {
-        CoffeePeekDrinkLabel("Капучино")
-        CoffeePeekDrinkLabel("Капучино", size = CoffeePeekDrinkLabelSize.Compact)
+        CoffeePeekDrinkLabel("Cappuccino")
+        CoffeePeekDrinkLabel("Cappuccino", size = CoffeePeekDrinkLabelSize.Compact)
     }
 }

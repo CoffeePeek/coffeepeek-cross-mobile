@@ -2,6 +2,13 @@ package com.coffeepeek.admin.auth
 
 import coffeepeek.composeapp.generated.resources.Res
 import coffeepeek.composeapp.generated.resources.local_data_cleanup_error
+import coffeepeek.composeapp.generated.resources.session_end_all_revoked
+import coffeepeek.composeapp.generated.resources.session_end_default
+import coffeepeek.composeapp.generated.resources.session_end_password_changed
+import coffeepeek.composeapp.generated.resources.session_end_password_reset
+import coffeepeek.composeapp.generated.resources.session_end_revoked
+import coffeepeek.composeapp.generated.resources.session_end_user_blocked
+import coffeepeek.composeapp.generated.resources.session_end_user_deleted
 import com.coffeepeek.admin.utils.ErrorHandler
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.session.UserSessionCleaner
@@ -42,6 +49,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 
 private const val DEFAULT_REALTIME_SESSION_URL = "https://api.coffeepeek.by/realtime/session"
@@ -160,7 +168,7 @@ class SessionRealtimeManager(
             GoogleAuth.signOut()
             Navigator.openLoginAfterSessionEnd()
         }
-        val message = forceLogoutMessage(reason)
+        val message = getString(forceLogoutMessage(reason))
         ErrorHandler.showError(
             if (cleanupFailure == null) message
             else "$message ${getString(Res.string.local_data_cleanup_error)}.",
@@ -174,14 +182,14 @@ class SessionRealtimeManager(
     }
 }
 
-private fun forceLogoutMessage(reason: String?): String = when (reason?.trim()) {
-    "session_revoked" -> "Текущая сессия отозвана. Войдите снова."
-    "all_sessions_revoked" -> "Все сессии отозваны. Войдите снова."
-    "user_blocked" -> "Аккаунт заблокирован."
-    "user_deleted" -> "Аккаунт удалён."
-    "password_changed" -> "Пароль изменён. Войдите снова."
-    "password_reset" -> "Пароль сброшен. Войдите снова."
-    else -> "Сессия завершена на сервере. Войдите снова."
+private fun forceLogoutMessage(reason: String?): StringResource = when (reason?.trim()) {
+    "session_revoked" -> Res.string.session_end_revoked
+    "all_sessions_revoked" -> Res.string.session_end_all_revoked
+    "user_blocked" -> Res.string.session_end_user_blocked
+    "user_deleted" -> Res.string.session_end_user_deleted
+    "password_changed" -> Res.string.session_end_password_changed
+    "password_reset" -> Res.string.session_end_password_reset
+    else -> Res.string.session_end_default
 }
 
 private fun resolveRealtimeSessionUrl(baseUrl: String): String {

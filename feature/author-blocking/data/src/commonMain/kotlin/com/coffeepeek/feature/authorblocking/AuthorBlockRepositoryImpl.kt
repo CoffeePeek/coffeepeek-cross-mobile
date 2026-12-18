@@ -60,7 +60,7 @@ internal class AuthorBlockRepositoryImpl(
                 throw cancelled
             } catch (e: Exception) {
                 requireCurrent(generation)
-                _state.update { if (it.sessionVersion == generation) it.copy(loading = false, error = "Не удалось загрузить блокировки. Повторите попытку.") else it }
+                _state.update { if (it.sessionVersion == generation) it.copy(loading = false, error = "Couldn’t load blocked authors. Please try again.") else it }
                 throw e
             }
         }
@@ -70,7 +70,7 @@ internal class AuthorBlockRepositoryImpl(
         val generation = epoch.value
         lock.withLock {
             requireCurrent(generation)
-            check(account != null) { "Войдите в аккаунт" }
+            check(account != null) { "Sign in to your account" }
             if (!state.value.ready) {
                 val existing = readAll()
                 requireCurrent(generation)
@@ -116,7 +116,7 @@ internal class AuthorBlockRepositoryImpl(
     }
 
     private suspend fun resolveId(slug: String?): String {
-        require(!slug.isNullOrBlank()) { "Автор недоступен" }
+        require(!slug.isNullOrBlank()) { "Author unavailable" }
         val response = client.get("/api/Users") {
             expectSuccess = false
             url { appendPathSegments(slug, encodeSlash = true) }
@@ -124,7 +124,7 @@ internal class AuthorBlockRepositoryImpl(
         }
         response.requireSuccess()
         return response.body<Envelope<IdentityDto>>().value().authorId?.takeIf(String::isNotBlank)
-            ?: error("Обновите приложение после обновления сервера")
+            ?: error("Update the app after the server update")
     }
 
     private suspend fun readAll(): List<BlockedAuthor> {
@@ -141,7 +141,7 @@ internal class AuthorBlockRepositoryImpl(
             }
             response.requireSuccess()
             val page = response.body<Envelope<BlockPageDto>>().value()
-            check(revision == null || revision == page.revision) { "Список изменился. Повторите загрузку." }
+            check(revision == null || revision == page.revision) { "The list changed. Load it again." }
             revision = page.revision
             page.items.forEach { dto ->
                 check(dto.authorId.isNotBlank())
@@ -153,7 +153,7 @@ internal class AuthorBlockRepositoryImpl(
                     }.buildString() })
             }
             cursor = page.nextCursor
-            check(cursor == null || cursors.add(cursor)) { "Некорректный ответ сервера" }
+            check(cursor == null || cursors.add(cursor)) { "Invalid server response" }
         } while (cursor != null)
         return items.values.toList()
     }
@@ -181,9 +181,9 @@ internal class AuthorBlockRepositoryImpl(
 
 private suspend fun <T> attempt(block: suspend () -> T): Result<T> = try { Result.success(block()) }
     catch (cancelled: CancellationException) { throw cancelled } catch (e: Exception) { Result.failure(e) }
-private fun HttpResponse.requireSuccess() { check(status.isSuccess()) { "Не удалось изменить блокировку. Повторите попытку." } }
+private fun HttpResponse.requireSuccess() { check(status.isSuccess()) { "Couldn’t change the block. Please try again." } }
 @Serializable private data class Envelope<T>(val data: T? = null, val isSuccess: Boolean = true) {
-    fun value(): T = checkNotNull(data.takeIf { isSuccess }) { "Некорректный ответ сервера" }
+    fun value(): T = checkNotNull(data.takeIf { isSuccess }) { "Invalid server response" }
 }
 @Serializable private data class AddressDto(val slug: String? = null)
 @Serializable private data class BlockDto(val authorId: String, val userName: String, val avatarUrl: String? = null, val address: AddressDto? = null)

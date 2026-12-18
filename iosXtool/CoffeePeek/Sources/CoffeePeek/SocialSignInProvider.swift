@@ -60,7 +60,7 @@ private final class SocialSignInUI: NSObject,
         }
         IosGoogleAuthBridge.shared.configure(isConfigured: valid, signIn: { [weak self] completion in
             guard let self else {
-                _ = completion(nil, "Не удалось открыть окно Google")
+                _ = completion(nil, "Couldn’t open Google sign-in")
                 return
             }
             self.signInWithGoogle(SocialSignInCompletion(completion))
@@ -74,11 +74,11 @@ private final class SocialSignInUI: NSObject,
 
     func signIn(nonce: String, state: String, completion: SocialSignInCompletion<Void>) {
         guard appleController == nil, !googleInProgress else {
-            completion.finish(token: nil, error: "Вход уже выполняется [ASI-B]")
+            completion.finish(token: nil, error: "Sign-in is already in progress [ASI-B]")
             return
         }
         guard let window = Self.presentationWindow else {
-            completion.finish(token: nil, error: "Не удалось открыть окно Apple [ASI-W]")
+            completion.finish(token: nil, error: "Couldn’t open Apple sign-in [ASI-W]")
             return
         }
         appleCompletion = completion
@@ -109,16 +109,16 @@ private final class SocialSignInUI: NSObject,
     func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
         guard controller === appleController else { return }
         guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else {
-            finishApple(token: nil, error: "Apple не вернул данные для входа. Попробуйте ещё раз. [ASI-C]")
+            finishApple(token: nil, error: "Apple didn’t return sign-in details. Try again. [ASI-C]")
             return
         }
         guard credential.state == expectedState else {
-            finishApple(token: nil, error: "Не удалось проверить ответ Apple. Попробуйте ещё раз. [ASI-S]")
+            finishApple(token: nil, error: "Couldn’t verify Apple’s response. Try again. [ASI-S]")
             return
         }
         guard let data = credential.identityToken,
               let token = String(data: data, encoding: .utf8), !token.isEmpty else {
-            finishApple(token: nil, error: "Apple не вернул данные для входа. Попробуйте ещё раз. [ASI-T]")
+            finishApple(token: nil, error: "Apple didn’t return sign-in details. Try again. [ASI-T]")
             return
         }
         finishApple(token: token, error: nil)
@@ -135,7 +135,7 @@ private final class SocialSignInUI: NSObject,
         let domain = Self.safeErrorDomain(nativeError.domain)
         NSLog("Apple Sign-In failed: domain=%@ code=%ld", domain ?? "<invalid>", nativeError.code)
         let domainSuffix = domain.map { " D:\($0)" } ?? ""
-        finishApple(token: nil, error: "Не удалось войти через Apple. Попробуйте ещё раз. [ASI-E\(nativeError.code)\(domainSuffix)]")
+        finishApple(token: nil, error: "Couldn’t sign in with Apple. Try again. [ASI-E\(nativeError.code)\(domainSuffix)]")
     }
 
     private func finishApple(token: String?, error: String?) {
@@ -158,18 +158,18 @@ private final class SocialSignInUI: NSObject,
                 self?.googleInProgress = false
                 if let error { completion.finish(token: nil, error: Self.googleFailure(error as NSError)) }
                 else if receivedResult { self?.completeGoogle(token, completion: completion) }
-                else { completion.finish(token: nil, error: "Не удалось войти через Google. Попробуйте ещё раз. [GSI-R]") }
+                else { completion.finish(token: nil, error: "Couldn’t sign in with Google. Try again. [GSI-R]") }
             }
         }
     }
 
     private func beginGoogle(_ completion: SocialSignInCompletion<KotlinUnit>) -> UIViewController? {
         guard !googleInProgress, appleController == nil else {
-            completion.finish(token: nil, error: "Вход уже выполняется")
+            completion.finish(token: nil, error: "Sign-in is already in progress")
             return nil
         }
         guard var presenter = Self.presentationWindow?.rootViewController else {
-            completion.finish(token: nil, error: "Не удалось открыть окно Google")
+            completion.finish(token: nil, error: "Couldn’t open Google sign-in")
             return nil
         }
         while let presented = presenter.presentedViewController { presenter = presented }
@@ -182,19 +182,20 @@ private final class SocialSignInUI: NSObject,
             completion.finish(token: token, error: nil)
         } else {
             NSLog("Google Sign-In failed: missing ID token")
-            completion.finish(token: nil, error: "Не удалось войти через Google. Попробуйте ещё раз. [GSI-T]")
+            completion.finish(token: nil, error: "Couldn’t sign in with Google. Try again. [GSI-T]")
         }
     }
 
     private static func googleFailure(_ error: NSError) -> String {
         if error.domain == kGIDSignInErrorDomain && error.code == googleCancellationCode {
+            // Cancellation sentinel matched verbatim by IosGoogleSignInLauncher; it is never shown to the user.
             return "Вход через Google отменён"
         }
         let domain = safeErrorDomain(error.domain)
         NSLog("Google Sign-In failed: domain=%@ code=%ld", domain ?? "<invalid>", error.code)
         let domainSuffix = domain.map { " D:\($0)" } ?? ""
         let oauthSuffix = safeOAuthErrorIdentifier(error).map { " O:\($0)" } ?? ""
-        return "Не удалось войти через Google. Попробуйте ещё раз. [GSI-E\(error.code)\(domainSuffix)\(oauthSuffix)]"
+        return "Couldn’t sign in with Google. Try again. [GSI-E\(error.code)\(domainSuffix)\(oauthSuffix)]"
     }
 
     private static func safeErrorDomain(_ domain: String) -> String? {

@@ -16,7 +16,7 @@ actual object AppleAuth {
     actual fun isSupported(): Boolean = IosAppleAuthRegistry.provider != null
 
     actual suspend fun signIn(challenge: AppleLoginChallenge): String = withContext(Dispatchers.Main) {
-        val provider = checkNotNull(IosAppleAuthRegistry.provider) { "Apple Sign-In не настроен" }
+        val provider = checkNotNull(IosAppleAuthRegistry.provider) { "Apple Sign-In isn’t configured" }
         awaitNativeAppleAuth(challenge, provider::signIn, provider::cancel)
     }
 }

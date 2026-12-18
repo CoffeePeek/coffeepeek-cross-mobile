@@ -36,7 +36,7 @@ struct ContributionsStrings {
     let languageTag: String
 
     private var bundle: Bundle {
-        let language = languageTag.split(separator: "-").first.map(String.init) ?? "ru"
+        let language = languageTag.split(separator: "-").first.map(String.init) ?? "en"
         return Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
     }
 
@@ -129,8 +129,8 @@ extension View {
 
 @MainActor
 private func contributionsSendingPreview() -> some View {
-    ContributionsScaffold(title: "Отправка", backLabel: "Назад", onBack: nil) {
-        CoffeePeekNativeLoader(label: "Сохраняем заявку…", size: 32, showsLabel: true)
+    ContributionsScaffold(title: "Sending", backLabel: "Back", onBack: nil) {
+        CoffeePeekNativeLoader(label: "Saving request…", size: 32, showsLabel: true)
     }
 }
 #Preview("Contributions sending light") { contributionsSendingPreview().preferredColorScheme(.light) }

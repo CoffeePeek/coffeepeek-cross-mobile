@@ -35,10 +35,10 @@ fun CoffeePeekTimelineContent(
 
 @Composable
 private fun TimelineContentPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekTimelineContent("Сбалансированный кофе с ягодными нотами.",
-        header = { CoffeePeekTimelineHeader("Анна", "14 октября 2026", avatar = {}) },
+    CoffeePeekTimelineContent("Balanced coffee with berry notes.",
+        header = { CoffeePeekTimelineHeader("Anna", "October 14, 2026", avatar = {}) },
         heading = { Text("CoffeePeek", style = MaterialTheme.typography.titleLarge) },
-        photos = {}, footer = { CoffeePeekTimelineFooter(3, true, "Лайки: 3", "Капучино") })
+        photos = {}, footer = { CoffeePeekTimelineFooter(3, true, "Likes: 3", "Cappuccino") })
 }
 
 @Preview @Composable private fun TimelineContentLightPreview() = TimelineContentPreview(false)

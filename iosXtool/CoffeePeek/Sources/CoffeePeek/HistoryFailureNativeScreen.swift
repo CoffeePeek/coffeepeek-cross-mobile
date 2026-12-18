@@ -33,11 +33,11 @@ struct HistoryFailureNativeContent: View {
 }
 
 #Preview("History failure light") {
-    HistoryFailureNativeContent(message: "Не удалось загрузить данные", retryLabel: "Повторить", backLabel: "Назад", retry: {}, back: {})
+    HistoryFailureNativeContent(message: "Couldn’t load data", retryLabel: "Retry", backLabel: "Back", retry: {}, back: {})
         .preferredColorScheme(.light)
 }
 
 #Preview("History failure dark, large text") {
-    HistoryFailureNativeContent(message: "Не удалось загрузить данные", retryLabel: "Повторить", backLabel: "Назад", retry: {}, back: {})
+    HistoryFailureNativeContent(message: "Couldn’t load data", retryLabel: "Retry", backLabel: "Back", retry: {}, back: {})
         .preferredColorScheme(.dark).environment(\.dynamicTypeSize, .accessibility3)
 }

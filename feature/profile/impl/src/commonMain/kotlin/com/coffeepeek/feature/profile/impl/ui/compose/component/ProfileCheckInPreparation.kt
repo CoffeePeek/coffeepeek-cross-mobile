@@ -60,7 +60,7 @@ private fun profileBrewMethodLabel(code: String): String = when (code) {
 @Composable private fun PreparationPreview(dark: Boolean, bag: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     val slots = ProfileSlots(image = { _, _, modifier -> Box(modifier.background(MaterialTheme.colorScheme.tertiary)) },
         photoViewer = { _, _, _, _ -> }, photoPrefetch = { _, _ -> })
-    ProfileCheckInPreparation(PublicCheckInPreparation("Эфиопия", "hario-v60", 18.0, 180, 4,
+    ProfileCheckInPreparation(PublicCheckInPreparation("Ethiopia", "hario-v60", 18.0, 180, 4,
         roasterName = "Sibaristica", coffeeProductSlug = if (bag) "ethiopia" else null,
         shelfBagCardUrl = if (bag) "preview-bag" else null), slots)
 }

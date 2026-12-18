@@ -35,10 +35,10 @@ internal class ProtectedPhotoCache(
         revalidate: Boolean = false,
         transfer: suspend (String?) -> PhotoTransfer,
     ): AuthorizedPhoto {
-        check(current()) { "Фото недоступно" }
+        check(current()) { "Photo unavailable" }
         val work = mutex.withLock {
             stored[key]?.takeIf { !revalidate && it.permission.remaining(clock) > 0 && (jwtDeadline == null || jwtDeadline > clock.wallMillis()) }?.let {
-                check(current()) { "Фото недоступно" }
+                check(current()) { "Photo unavailable" }
                 stored.remove(key); stored[key] = it
                 return AuthorizedPhoto(it.bytes, it.permission, it.permission)
             }
@@ -62,7 +62,7 @@ internal class ProtectedPhotoCache(
         work.job.start()
         try {
             val result = work.result.await()
-            check(current() && result.permission.remaining(clock) > 0) { "Фото недоступно" }
+            check(current() && result.permission.remaining(clock) > 0) { "Photo unavailable" }
             return result
         } finally { withContext(NonCancellable) { mutex.withLock {
             if (--work.users == 0) {
@@ -74,26 +74,26 @@ internal class ProtectedPhotoCache(
 
     private suspend fun load(key: PhotoCacheKey, jwtDeadline: Long?, current: () -> Boolean, transfer: suspend (String?) -> PhotoTransfer, owner: CompletableDeferred<AuthorizedPhoto>): AuthorizedPhoto {
         val previous = mutex.withLock { stored[key] }
-        check(current() && (jwtDeadline == null || jwtDeadline > clock.wallMillis())) { "Фото недоступно" }
+        check(current() && (jwtDeadline == null || jwtDeadline > clock.wallMillis())) { "Photo unavailable" }
         val start = clock.monotonicMillis()
         val response = transfer(previous?.etag)
         currentCoroutineContext().ensureActive()
         val received = clock.monotonicMillis()
         val wall = clock.wallMillis()
-        check(current() && (jwtDeadline == null || jwtDeadline > wall)) { "Фото недоступно" }
+        check(current() && (jwtDeadline == null || jwtDeadline > wall)) { "Photo unavailable" }
         requirePhotoAccess(response.status)
         val maxFresh = if (isShelfBagPhoto(key.url)) 300_000L else 20_000L
         val policy = PhotoCachePolicy.read(response.headers, start, received, wall, maxFresh)
-        check(policy.allowsOnlineDisplay) { "Фото недоступно" }
+        check(policy.allowsOnlineDisplay) { "Photo unavailable" }
         val responseTag = response.headers.getAll(HttpHeaders.ETag)?.singleOrNull()?.takeIf(::validPhotoEtag)
         val bytes = when (response.status) {
-            200 -> response.bytes.also { check(it.isNotEmpty()) { "Фото недоступно" } }
+            200 -> response.bytes.also { check(it.isNotEmpty()) { "Photo unavailable" } }
             304 -> {
-                check(previous != null && responseTag == previous.etag && policy.stores) { "Фото недоступно" }
+                check(previous != null && responseTag == previous.etag && policy.stores) { "Photo unavailable" }
                 // This is the exact retained representation bound to the conditional request.
                 previous.bytes
             }
-            else -> error("Фото недоступно")
+            else -> error("Photo unavailable")
         }
         // A 304 has its own current authorization headers. Never infer a new lease
         // from old metadata, and never carry an old max-age forward when absent.
@@ -107,12 +107,12 @@ internal class ProtectedPhotoCache(
             (20_000 - (received - start).coerceAtLeast(0)).coerceAtLeast(0),
             jwtDeadline?.let { (it - wall).coerceAtLeast(0) } ?: 20_000,
         )
-        check(displayMillis > 0) { "Фото недоступно" }
+        check(displayMillis > 0) { "Photo unavailable" }
         mutex.withLock {
             currentCoroutineContext().ensureActive()
-            check(current()) { "Фото недоступно" }
-            check(pending[key]?.result === owner) { "Фото недоступно" }
-            if (response.status == 304) check(stored[key] === previous) { "Фото недоступно" }
+            check(current()) { "Photo unavailable" }
+            check(pending[key]?.result === owner) { "Photo unavailable" }
+            if (response.status == 304) check(stored[key] === previous) { "Photo unavailable" }
             evict(key)
             if (policy.stores && responseTag != null && bytes.size <= maxBytes && maxEntries > 0) {
                 stored[key] = Stored(bytes, responseTag, freshness)

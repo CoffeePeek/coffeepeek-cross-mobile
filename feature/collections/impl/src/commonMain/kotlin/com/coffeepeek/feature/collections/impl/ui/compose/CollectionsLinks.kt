@@ -56,7 +56,7 @@ private fun CollectionLink(link: CollectionSummary, busy: Boolean, onOpen: () ->
 @Composable
 private fun CollectionsLinksPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     CollectionsLinks(CollectionsState(signedIn = true, loading = false, page = CollectionsPage.Links,
-        links = listOf(CollectionSummary("sample", "Кофейный Минск", "https://coffeepeek.by", 8))), {})
+        links = listOf(CollectionSummary("sample", "Coffee Minsk", "https://coffeepeek.by", 8))), {})
 }
 @Preview @Composable private fun CollectionsLinksLightPreview() = CollectionsLinksPreview(false)
 @Preview @Composable private fun CollectionsLinksDarkPreview() = CollectionsLinksPreview(true)

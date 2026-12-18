@@ -33,8 +33,8 @@ fun CoffeePeekPhotoRemoveButton(
 @Composable
 private fun CoffeePeekPhotoRemoveButtonPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Row(Modifier.background(Color.White)) {
-        CoffeePeekPhotoRemoveButton("Удалить фото", {})
-        CoffeePeekPhotoRemoveButton("Удалить фото", {}, enabled = false)
+        CoffeePeekPhotoRemoveButton("Remove photo", {})
+        CoffeePeekPhotoRemoveButton("Remove photo", {}, enabled = false)
     }
 }
 

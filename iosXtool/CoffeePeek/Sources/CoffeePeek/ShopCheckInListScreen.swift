@@ -251,7 +251,7 @@ struct ShopCheckInListStrings {
     let languageTag: String
 
     func text(_ key: String) -> String {
-        let language = languageTag.hasPrefix("be") ? "be" : "ru"
+        let language = ["be", "ru"].first { languageTag.hasPrefix($0) } ?? "en"
         let bundle = Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
         return bundle.localizedString(forKey: key, value: nil, table: "NativeShopCheckIns")
     }

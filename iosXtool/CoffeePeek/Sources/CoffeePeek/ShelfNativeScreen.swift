@@ -104,24 +104,28 @@ private struct ShelfNativeHost: View {
 
 struct ShelfNativeStrings {
     private let bundle: Bundle
+    private let slavic: Bool
     init(_ language: String) {
-        // The existing shelf resources are Russian only; retain that fallback for other app languages.
+        // Belarusian has no shelf table yet and keeps the Russian copy; other missing languages fall back to English.
         let url = Bundle.main.url(forResource: language, withExtension: "lproj")
         let translated = url.flatMap { Bundle(url: $0) }
-        let ru = Bundle.main.url(forResource: "ru", withExtension: "lproj").flatMap { Bundle(url: $0) }
-        bundle = translated?.url(forResource: "NativeShelf", withExtension: "strings") != nil ? translated! : (ru ?? .main)
+        let fallbackTag = language.hasPrefix("be") ? "ru" : "en"
+        let fallback = Bundle.main.url(forResource: fallbackTag, withExtension: "lproj").flatMap { Bundle(url: $0) }
+        bundle = translated?.url(forResource: "NativeShelf", withExtension: "strings") != nil ? translated! : (fallback ?? .main)
+        slavic = language.hasPrefix("ru") || language.hasPrefix("be")
     }
     subscript(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: "NativeShelf") }
     func count(_ stem: String, _ value: Int) -> String {
         let tail = value % 100
-        let form = (11...14).contains(tail) ? "many" : value % 10 == 1 ? "one" : (2...4).contains(value % 10) ? "few" : "many"
+        let form = !slavic ? (value == 1 ? "one" : "many")
+            : (11...14).contains(tail) ? "many" : value % 10 == 1 ? "one" : (2...4).contains(value % 10) ? "few" : "many"
         return String(format: self["shelf_\(stem)_\(form)"], value)
     }
     func age(_ days: Int) -> String { days < 14 ? count("days", days) : count("weeks", days / 7) }
     func weight(_ grams: Int) -> String {
         guard grams >= 1000 else { return String(format: self["shelf_weight_g"], grams) }
         let tenths = (grams + 50) / 100
-        let value = tenths % 10 == 0 ? "\(tenths / 10)" : "\(tenths / 10),\(tenths % 10)"
+        let value = tenths % 10 == 0 ? "\(tenths / 10)" : "\(tenths / 10)\(slavic ? "," : ".")\(tenths % 10)"
         return String(format: self["shelf_weight_kg"], value)
     }
     func date(_ value: String) -> String {
@@ -202,10 +206,10 @@ struct ShelfNativeHeader: View {
 }
 
 #Preview("Shelf header light") {
-    ShelfNativeHeader(title: "Полка", back: "Назад", onBack: {}).preferredColorScheme(.light)
+    ShelfNativeHeader(title: "Shelf", back: "Back", onBack: {}).preferredColorScheme(.light)
 }
 #Preview("Shelf header dark") {
-    ShelfNativeHeader(title: "Полка", back: "Назад", onBack: {}).preferredColorScheme(.dark)
+    ShelfNativeHeader(title: "Shelf", back: "Back", onBack: {}).preferredColorScheme(.dark)
 }
 
 struct ShelfNativeStatus: View {

@@ -97,9 +97,9 @@ private fun ShelfCoffeeOptionRow(option: ShelfCoffeeOption, onClick: () -> Unit)
 private fun ShelfCoffeeFieldPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Column(Modifier.background(MaterialTheme.colorScheme.background).padding(CoffeePeekDimens.spacing4),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
-        ShelfCoffeeField("Эфи", null, listOf(ShelfCoffeeOption("a", "Эфиопия Гуджи", "River Roasters"),
-            ShelfCoffeeOption("b", "Эфиопия Сидамо", "Sibaristica")), {}, {})
-        ShelfCoffeeField("Кения Ньери", ShelfCoffeeOption("k", "Кения Ньери", "River Roasters"), emptyList(), {}, {})
+        ShelfCoffeeField("Ethi", null, listOf(ShelfCoffeeOption("a", "Ethiopia Guji", "River Roasters"),
+            ShelfCoffeeOption("b", "Ethiopia Sidamo", "Sibaristica")), {}, {})
+        ShelfCoffeeField("Kenya Nyeri", ShelfCoffeeOption("k", "Kenya Nyeri", "River Roasters"), emptyList(), {}, {})
     }
 }
 

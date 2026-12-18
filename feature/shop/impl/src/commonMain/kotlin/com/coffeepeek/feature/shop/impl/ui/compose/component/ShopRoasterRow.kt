@@ -66,8 +66,8 @@ private fun RoasterPlaceholder() {
 }
 
 @Preview @Composable private fun ShopRoasterRowLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopRoasterRow(ShopRoaster("roaster", "Местная обжарка", null), {})
+    ShopRoasterRow(ShopRoaster("roaster", "Local roaster", null), {})
 }
 @Preview @Composable private fun ShopRoasterRowDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopRoasterRow(ShopRoaster("roaster", "Местная обжарка", null), {})
+    ShopRoasterRow(ShopRoaster("roaster", "Local roaster", null), {})
 }

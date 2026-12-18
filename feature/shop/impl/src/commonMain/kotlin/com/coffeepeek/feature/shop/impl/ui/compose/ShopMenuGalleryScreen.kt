@@ -112,12 +112,12 @@ internal fun ShopMenuGalleryScreenContent(
 }
 
 @Preview @Composable private fun ShopMenuGalleryScreenLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopMenuGalleryScreenContent(ShopMenuGalleryState(shopTitle = "Кофейня", isLoading = false,
+    ShopMenuGalleryScreenContent(ShopMenuGalleryState(shopTitle = "Coffee shop", isLoading = false,
         photos = listOf(MenuPhoto("1", ""), MenuPhoto("2", ""))), {})
 }
 
 @Preview @Composable private fun ShopMenuGalleryScreenDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopMenuGalleryScreenContent(ShopMenuGalleryState(shopTitle = "Кофейня", isLoading = false,
+    ShopMenuGalleryScreenContent(ShopMenuGalleryState(shopTitle = "Coffee shop", isLoading = false,
         photos = listOf(MenuPhoto("1", ""), MenuPhoto("2", ""))), {})
 }
 

@@ -24,7 +24,7 @@ internal fun CoffeeLabel(text: String) {
 }
 
 @Composable private fun CoffeeLabelPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    Surface { CoffeeLabel("Ягоды") }
+    Surface { CoffeeLabel("Berries") }
 }
 @Preview @Composable private fun CoffeeLabelLightPreview() = CoffeeLabelPreview(false)
 @Preview @Composable private fun CoffeeLabelDarkPreview() = CoffeeLabelPreview(true)

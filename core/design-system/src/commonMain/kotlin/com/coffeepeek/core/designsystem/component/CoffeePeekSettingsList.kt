@@ -159,9 +159,9 @@ private fun CoffeePeekSettingsLargeTextPreview(dark: Boolean) = CoffeePeekTheme(
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
         Surface(Modifier.width(320.dp)) {
-            CoffeePeekSettingsSection("Настройки") {
-                CoffeePeekSettingsRow(CoffeePeekIcons.Settings, "Оформление приложения",
-                    description = "Выберите светлую, тёмную или системную тему", onClick = {})
+            CoffeePeekSettingsSection("Settings") {
+                CoffeePeekSettingsRow(CoffeePeekIcons.Settings, "App appearance",
+                    description = "Choose a light, dark, or system theme", onClick = {})
             }
         }
     }

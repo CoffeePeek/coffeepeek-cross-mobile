@@ -1,4 +1,4 @@
 <resources>
-    <string name="snackbar_dismiss">Скрыть сообщение</string>
-    <string name="snackbar_retrying">Повторяем…</string>
+    <string name="snackbar_dismiss">Dismiss message</string>
+    <string name="snackbar_retrying">Retrying…</string>
 </resources>

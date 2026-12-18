@@ -30,7 +30,7 @@ private struct HomeCheckInRouteHost: View {
         .fullScreenCover(item: model.editorBinding) { item in
             HomeCheckInRouteEditor(editor: item.editor).interactiveDismissDisabled(!model.state.dismissAllowed)
         }
-        .coffeePeekPhotoViewer(photo?.viewer, languageTag: photo?.languageTag ?? "ru") {
+        .coffeePeekPhotoViewer(photo?.viewer, languageTag: photo?.languageTag ?? "en") {
             if let photo { model.route.dismissPhoto(photo: photo) }
         }
         .background(CoffeePeekLocalBackProtection(protected: model.state.editor != nil || !model.state.dismissAllowed))

@@ -69,8 +69,8 @@ internal fun ShopCheckInDateField(
 }
 
 @Preview @Composable private fun ShopCheckInDateFieldLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopCheckInDateField("9 октября 2026", 1791504000000, 1791547200000, true, {})
+    ShopCheckInDateField("October 9, 2026", 1791504000000, 1791547200000, true, {})
 }
 @Preview @Composable private fun ShopCheckInDateFieldDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopCheckInDateField("9 октября 2026", 1791504000000, 1791547200000, true, {})
+    ShopCheckInDateField("October 9, 2026", 1791504000000, 1791547200000, true, {})
 }

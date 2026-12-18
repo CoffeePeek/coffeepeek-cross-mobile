@@ -61,7 +61,7 @@ internal fun utcIsoToLocalDate(value: String, zoneId: ZoneId): String =
     parseServerJavaInstant(value)?.atZone(zoneId)?.toLocalDate()?.toString()
         ?: value.substringBefore('T').ifBlank { value }
 
-private val visitDateFormatters = listOf("ru", "be").associateWith {
+private val visitDateFormatters = listOf("en", "ru", "be").associateWith {
     DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag(it))
 }
 
@@ -72,4 +72,4 @@ internal fun formatVisitDate(millis: Long, languageTag: String): String =
     Instant.ofEpochMilli(millis)
         .atZone(ZoneOffset.UTC)
         .toLocalDate()
-        .format(visitDateFormatters[languageTag] ?: visitDateFormatters.getValue("ru"))
+        .format(visitDateFormatters[languageTag] ?: visitDateFormatters.getValue("en"))

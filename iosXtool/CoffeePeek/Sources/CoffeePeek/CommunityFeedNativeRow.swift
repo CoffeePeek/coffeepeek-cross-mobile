@@ -36,29 +36,29 @@ struct CommunityFeedNativeRowView: View {
 }
 
 private func communityFeedRowPreview(teaser: Bool) -> CommunityFeedNativeRow {
-    var data = CoffeePeekCheckInCardData(id: "preview", name: "CoffeePeek", avatar: nil, date: "18 ноября")
+    var data = CoffeePeekCheckInCardData(id: "preview", name: "CoffeePeek", avatar: nil, date: "November 18")
     data.title = "CoffeePeek"
-    data.note = "Кофе с ягодными нотами и сладким послевкусием."
+    data.note = "Coffee with berry notes and a sweet finish."
     data.rating = 4.5
-    data.ratingLabel = "4,5 из 5"
-    data.drink = "Фильтр"
+    data.ratingLabel = "4.5 out of 5"
+    data.drink = "Filter"
     data.likes = 12
     return CommunityFeedNativeRow(id: "preview", key: "preview", preview: data, teaser: teaser)
 }
 
 #Preview("Feed row light") {
-    CommunityFeedNativeRowView(row: communityFeedRowPreview(teaser: false), signInLabel: "Войти", signIn: {})
+    CommunityFeedNativeRowView(row: communityFeedRowPreview(teaser: false), signInLabel: "Sign in", signIn: {})
         .preferredColorScheme(.light)
 }
 #Preview("Feed row dark") {
-    CommunityFeedNativeRowView(row: communityFeedRowPreview(teaser: false), signInLabel: "Войти", signIn: {})
+    CommunityFeedNativeRowView(row: communityFeedRowPreview(teaser: false), signInLabel: "Sign in", signIn: {})
         .preferredColorScheme(.dark)
 }
 #Preview("Feed guest teaser light") {
-    CommunityFeedNativeRowView(row: communityFeedRowPreview(teaser: true), signInLabel: "Войдите, чтобы читать ленту", signIn: {})
+    CommunityFeedNativeRowView(row: communityFeedRowPreview(teaser: true), signInLabel: "Sign in to read the feed", signIn: {})
         .preferredColorScheme(.light)
 }
 #Preview("Feed guest teaser dark") {
-    CommunityFeedNativeRowView(row: communityFeedRowPreview(teaser: true), signInLabel: "Войдите, чтобы читать ленту", signIn: {})
+    CommunityFeedNativeRowView(row: communityFeedRowPreview(teaser: true), signInLabel: "Sign in to read the feed", signIn: {})
         .preferredColorScheme(.dark)
 }

@@ -1,0 +1,15 @@
+"library.title" = "Collections";
+"library.back" = "Back";
+"library.new" = "New collection";
+"library.public" = "Public";
+"library.private" = "Private";
+"library.loading" = "Loading collections";
+"library.signInHint" = "Sign in to pick places from your favorites.";
+"library.signIn" = "Sign in";
+"library.error" = "Couldn’t load collections. Try again.";
+"library.retry" = "Retry";
+"library.search" = "Search collections";
+"library.clearSearch" = "Clear search";
+"library.empty" = "You don’t have any collections yet.";
+"library.noMatches" = "No results";
+"library.count" = "Places: %d";

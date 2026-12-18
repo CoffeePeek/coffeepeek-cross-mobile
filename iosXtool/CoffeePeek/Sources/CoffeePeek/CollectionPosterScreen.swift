@@ -254,19 +254,19 @@ private final class CollectionPosterPhotoRequest {
 }
 
 private var collectionPosterSample: IosCollectionsPoster {
-    let place = IosCollectionsWorkspacePlace(key: "shop", title: "Любимая кофейня", address: "Минск · Кофейная, 1",
+    let place = IosCollectionsWorkspacePlace(key: "shop", title: "Favorite coffee shop", address: "Minsk · Coffee St, 1",
         roaster: false, photoUrl: nil, selected: true, rating: nil, checkIns: nil)
     let card = IosCollectionsPosterCard(place: place, left: 32, top: 178, width: 1016, height: 216)
-    return IosCollectionsPoster(id: "preview", title: "Кофейные выходные", url: "https://coffeepeek.by", width: 1080,
+    return IosCollectionsPoster(id: "preview", title: "Coffee weekend", url: "https://coffeepeek.by", width: 1080,
         height: 1350, pages: [IosCollectionsPosterPage(cards: [card])])
 }
 
 #Preview("Collection poster light") {
-    CollectionPosterCanvas(poster: collectionPosterSample, page: 0, photos: [:], strings: CollectionsWorkspaceStrings(languageTag: "ru"))
+    CollectionPosterCanvas(poster: collectionPosterSample, page: 0, photos: [:], strings: CollectionsWorkspaceStrings(languageTag: "en"))
         .frame(width: 1080, height: 1350).scaleEffect(0.3, anchor: .topLeading).preferredColorScheme(.light)
 }
 #Preview("Collection poster dark") {
-    CollectionPosterCanvas(poster: collectionPosterSample, page: 0, photos: [:], strings: CollectionsWorkspaceStrings(languageTag: "ru"))
+    CollectionPosterCanvas(poster: collectionPosterSample, page: 0, photos: [:], strings: CollectionsWorkspaceStrings(languageTag: "en"))
         .frame(width: 1080, height: 1350).scaleEffect(0.3, anchor: .topLeading).preferredColorScheme(.dark)
 }
 

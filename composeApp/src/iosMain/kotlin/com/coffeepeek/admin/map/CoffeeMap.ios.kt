@@ -52,7 +52,6 @@ actual fun CoffeeMap(
     onMyLocationFound: (Double, Double) -> Unit,
     onLocationPermissionDenied: () -> Unit,
     requestLocationPermissionOnLoad: Boolean,
-    showAttribution: Boolean,
     onCameraCenterChanged: (Double, Double) -> Unit,
     heatmap: List<MapHeatPoint>,
 ) {
@@ -81,7 +80,6 @@ actual fun CoffeeMap(
         onMyLocationFound = onMyLocationFound,
         onLocationPermissionDenied = onLocationPermissionDenied,
         requestLocationPermissionOnLoad = requestLocationPermissionOnLoad,
-        showAttribution = showAttribution,
         onCameraCenterChanged = onCameraCenterChanged,
         heatmap = heatmap,
     )
@@ -106,7 +104,6 @@ private fun NativeMapContent(
     onMyLocationFound: (Double, Double) -> Unit,
     onLocationPermissionDenied: () -> Unit,
     requestLocationPermissionOnLoad: Boolean,
-    showAttribution: Boolean,
     onCameraCenterChanged: (Double, Double) -> Unit,
     heatmap: List<MapHeatPoint>,
 ) {
@@ -189,7 +186,7 @@ private fun NativeMapContent(
                 mapView.overrideUserInterfaceStyle = colors.uiKitStyle
                 session.attach(mapView)
                 session.updateContent(
-                    shops, clusters, zones, selectedShopId, isDarkTheme, showAttribution, showsUserLocation, heatmap,
+                    shops, clusters, zones, selectedShopId, isDarkTheme, showsUserLocation, heatmap,
                 )
             },
         )
@@ -224,14 +221,13 @@ internal class NativeMapSession(
         zones: List<MapCoffeeZone>,
         selectedShopId: String?,
         isDarkTheme: Boolean,
-        showAttribution: Boolean,
         showsUserLocation: Boolean,
         heatmap: List<MapHeatPoint>,
     ) {
         mapView?.let { view ->
             provider.updateMapView(
                 mapView = view,
-                stateJson = nativeMapStateJson(shops, clusters, zones, selectedShopId, isDarkTheme, showAttribution, heatmap),
+                stateJson = nativeMapStateJson(shops, clusters, zones, selectedShopId, isDarkTheme, heatmap),
                 showsUserLocation = showsUserLocation,
                 callbacks = this,
             )

@@ -38,7 +38,7 @@ class LanguageViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private class SavedLanguage(var value: AppLanguage = AppLanguage.RUSSIAN)
+    private class SavedLanguage(var value: AppLanguage = AppLanguage.ENGLISH)
 
     private class FakeLanguage(private val saved: SavedLanguage = SavedLanguage()) : LanguagePort {
         val selected = MutableStateFlow(saved.value)
@@ -84,7 +84,7 @@ class LanguageViewModelTest {
     fun repeatedTapsDoNotWriteTheSameLanguageAgain() = runTest(dispatcher) {
         val port = FakeLanguage()
         val vm = model(port)
-        vm.onAction(LanguageAction.Select(AppLanguage.RUSSIAN))
+        vm.onAction(LanguageAction.Select(AppLanguage.ENGLISH))
         vm.onAction(LanguageAction.Select(AppLanguage.BELARUSIAN))
         vm.onAction(LanguageAction.Select(AppLanguage.BELARUSIAN))
         runCurrent()
@@ -98,8 +98,8 @@ class LanguageViewModelTest {
         vm.onAction(LanguageAction.Select(AppLanguage.BELARUSIAN))
         runCurrent()
         assertTrue(vm.state.value.isSaving)
-        assertEquals(AppLanguage.RUSSIAN, vm.state.value.selected)
-        vm.onAction(LanguageAction.Select(AppLanguage.RUSSIAN))
+        assertEquals(AppLanguage.ENGLISH, vm.state.value.selected)
+        vm.onAction(LanguageAction.Select(AppLanguage.ENGLISH))
         vm.onAction(LanguageAction.Select(AppLanguage.BELARUSIAN))
         vm.onAction(LanguageAction.RetrySave)
         runCurrent()
@@ -117,8 +117,8 @@ class LanguageViewModelTest {
         val vm = model(port)
         vm.onAction(LanguageAction.Select(AppLanguage.BELARUSIAN))
         runCurrent()
-        assertEquals(AppLanguage.RUSSIAN, vm.state.value.selected)
-        assertEquals(AppLanguage.RUSSIAN, saved.value)
+        assertEquals(AppLanguage.ENGLISH, vm.state.value.selected)
+        assertEquals(AppLanguage.ENGLISH, saved.value)
         assertTrue(vm.state.value.hasSaveError)
         assertFalse(vm.state.value.isSaving)
         port.result = Result.success(Unit)
@@ -136,7 +136,7 @@ class LanguageViewModelTest {
         val vm = model(port)
         vm.onAction(LanguageAction.Select(AppLanguage.BELARUSIAN))
         runCurrent()
-        vm.onAction(LanguageAction.Select(AppLanguage.RUSSIAN))
+        vm.onAction(LanguageAction.Select(AppLanguage.ENGLISH))
         runCurrent()
         assertEquals(listOf(AppLanguage.BELARUSIAN), port.writes)
         assertFalse(vm.state.value.hasSaveError)
@@ -148,7 +148,7 @@ class LanguageViewModelTest {
         val vm = model(port)
         vm.onAction(LanguageAction.Select(AppLanguage.BELARUSIAN))
         runCurrent()
-        assertEquals(AppLanguage.RUSSIAN, vm.state.value.selected)
+        assertEquals(AppLanguage.ENGLISH, vm.state.value.selected)
         assertTrue(vm.state.value.hasSaveError)
         assertFalse(vm.state.value.isSaving)
     }
@@ -167,7 +167,7 @@ class LanguageViewModelTest {
         val vm = model(port)
         vm.onAction(LanguageAction.Select(AppLanguage.BELARUSIAN))
         runCurrent()
-        assertEquals(AppLanguage.RUSSIAN, vm.state.value.selected)
+        assertEquals(AppLanguage.ENGLISH, vm.state.value.selected)
         assertFalse(vm.state.value.hasSaveError)
         assertFalse(vm.state.value.isSaving)
         port.result = Result.success(Unit)
@@ -207,6 +207,6 @@ class LanguageViewModelTest {
         store.clear()
         port.selected.value = AppLanguage.BELARUSIAN
         runCurrent()
-        assertEquals(AppLanguage.RUSSIAN, vm.state.value.selected)
+        assertEquals(AppLanguage.ENGLISH, vm.state.value.selected)
     }
 }

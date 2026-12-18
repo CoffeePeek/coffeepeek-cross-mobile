@@ -59,7 +59,7 @@ internal expect fun CoffeePeekNativeMultilineTextField(
 
 @Composable
 private fun CoffeePeekMultilineTextFieldPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekMultilineTextField(if (dark) "Понравился фильтр." else "", {}, "Описание", "Что понравилось?", 1000)
+    CoffeePeekMultilineTextField(if (dark) "Loved the filter." else "", {}, "Description", "What did you like?", 1000)
 }
 
 @Preview @Composable private fun CoffeePeekMultilineTextFieldLightPreview() = CoffeePeekMultilineTextFieldPreview(false)

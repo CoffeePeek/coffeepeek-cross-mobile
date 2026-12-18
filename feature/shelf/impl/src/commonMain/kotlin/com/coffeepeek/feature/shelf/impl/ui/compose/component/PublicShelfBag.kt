@@ -33,7 +33,7 @@ internal fun PublicShelfBag(value: PublicShelfItem, onOpen: () -> Unit, modifier
 
 @Composable
 private fun PublicShelfBagSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    PublicShelfBag(PublicShelfItem("sample", "Бразилия", "Coffee roaster", "brazil", null), {})
+    PublicShelfBag(PublicShelfItem("sample", "Brazil", "Coffee roaster", "brazil", null), {})
 }
 
 @Preview @Composable private fun PublicShelfBagLightPreview() = PublicShelfBagSample(false)

@@ -35,8 +35,8 @@ internal fun shopBrewArtwork(value: String): org.jetbrains.compose.resources.Dra
     ShopFeatureIcon(ShopFeature("V60", "v60", true), Modifier.size(28.dp))
 }
 @Preview @Composable private fun ShopTagIconLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopFeatureIcon(ShopFeature("Можно с животными", "pet_friendly", false), Modifier.size(28.dp))
+    ShopFeatureIcon(ShopFeature("Pet friendly", "pet_friendly", false), Modifier.size(28.dp))
 }
 @Preview @Composable private fun ShopTagIconDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopFeatureIcon(ShopFeature("Можно с животными", "pet_friendly", false), Modifier.size(28.dp))
+    ShopFeatureIcon(ShopFeature("Pet friendly", "pet_friendly", false), Modifier.size(28.dp))
 }

@@ -205,7 +205,7 @@ internal fun previewHomeEditorState() = HomeCheckInEditorState(isReady = true,
 @Preview @Composable private fun HomeCheckInEditorPreviewDark() = HomeCheckInEditorPreview(true)
 
 @Composable private fun HomeCheckInEditorPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    Surface { HomeCheckInEditorScreenContent(previewHomeEditorState(), {}, "2026-10-17", { "17 октября 2026" },
+    Surface { HomeCheckInEditorScreenContent(previewHomeEditorState(), {}, "2026-10-17", { "October 17, 2026" },
         { it + "T00:00:00Z" }, { it }, previewHomeEditorMedia(), false, {}) }
 }
 @Preview @Composable private fun HomeCheckInEditorLightPreview() = HomeCheckInEditorPreview(false)

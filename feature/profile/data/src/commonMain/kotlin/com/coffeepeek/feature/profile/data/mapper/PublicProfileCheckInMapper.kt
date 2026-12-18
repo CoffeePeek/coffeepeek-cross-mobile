@@ -13,8 +13,8 @@ internal fun PublicAuthorPost.toPublicProfileCheckIn(): PublicProfileCheckIn {
         ?: it.nameRu?.takeIf(String::isNotBlank) ?: it.nameEn?.takeIf(String::isNotBlank) }
     return PublicProfileCheckIn(
         id = id, coffeeShopSlug = shopSlug.takeIf { it.isNotBlank() && !isHome },
-        venue = if (isHome) "Дома" else shopName.ifBlank { "Кофейня" },
-        title = if (isHome) recipe?.beanName?.takeIf(String::isNotBlank) ?: "Кофе дома" else drinkName ?: "Чекин в кофейне",
+        venue = if (isHome) "At home" else shopName, // A blank shop name falls back to the localized UI label.
+        title = if (isHome) recipe?.beanName?.takeIf(String::isNotBlank) ?: "Coffee at home" else drinkName ?: "Coffee shop check-in",
         details = if (isHome) homeSummary() else drinkName,
         rating = if (isHome) recipe?.tasteScore?.toDouble() else rating,
         note = note, occurredAt = recipe?.preparedOn?.takeIf(String::isNotBlank) ?: visitedAt.ifBlank { createdAt },
@@ -33,6 +33,6 @@ private fun PublicProfileCheckIn.withContent(post: PublicAuthorPost) = copy(
 )
 
 private fun PublicAuthorPost.homeSummary(): String? = home?.takeIf { isHome }?.let {
-    listOfNotNull(it.brewMethodCode, it.doseGrams?.let { dose -> "$dose г" },
-        it.brewDurationSeconds?.let { seconds -> "$seconds с" }).joinToString(" · ").takeIf(String::isNotBlank)
+    listOfNotNull(it.brewMethodCode, it.doseGrams?.let { dose -> "$dose g" },
+        it.brewDurationSeconds?.let { seconds -> "$seconds s" }).joinToString(" · ").takeIf(String::isNotBlank)
 }

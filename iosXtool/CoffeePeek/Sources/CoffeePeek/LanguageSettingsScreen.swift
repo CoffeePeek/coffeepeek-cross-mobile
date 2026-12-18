@@ -13,6 +13,8 @@ struct LanguageSettingsScreen: View {
             SettingsNativeStyle.heading(strings.text("settings_language_heading"),
                                         description: strings.text("settings_language_description"))
             SettingsNativeStyle.section {
+                languageOption("en", label: "settings_language_english")
+                SettingsNativeStyle.divider
                 languageOption("ru", label: "settings_language_russian")
                 SettingsNativeStyle.divider
                 languageOption("be", label: "settings_language_belarusian")

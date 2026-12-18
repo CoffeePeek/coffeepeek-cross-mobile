@@ -29,7 +29,7 @@ internal fun EditorialDetailHeader(item: EditorialCollectionSummary, onBack: () 
 
 @Composable
 private fun EditorialDetailHeaderPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    Box(Modifier.width(380.dp)) { EditorialDetailHeader(editorialPreviewSummary().copy(description = "Места для неспешного утра.")) }
+    Box(Modifier.width(380.dp)) { EditorialDetailHeader(editorialPreviewSummary().copy(description = "Places for a slow morning.")) }
 }
 @Preview @Composable private fun EditorialHeaderLightPreview() = EditorialDetailHeaderPreview(false)
 @Preview @Composable private fun EditorialHeaderDarkPreview() = EditorialDetailHeaderPreview(true)

@@ -124,7 +124,7 @@ class AuthRepositoryImplTest {
         assertEquals(listOf("remote:plain:POST /api/tokens/native"), f.log)
         assertEquals("old", f.store.peekSession()?.accessToken)
         val blank = Fixture(null) { _, _ -> ok("""{"isSuccess":false}""") }
-        assertEquals("Сервер вернул некорректный ответ", blank.repository.signIn("a@example.com", "bad").exceptionOrNull()?.message)
+        assertEquals("The server returned an invalid response", blank.repository.signIn("a@example.com", "bad").exceptionOrNull()?.message)
         f.close(); blank.close()
     }
 

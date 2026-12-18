@@ -1,6 +1,7 @@
 <resources>
-    <string name="route_choose_app">Построить маршрут</string>
-    <string name="route_apple_maps">Apple Карты</string>
-    <string name="route_google_maps">Google Карты</string>
-    <string name="route_yandex_maps">Яндекс Карты</string>
+    <string name="route_choose_app">Get directions</string>
+    <string name="route_apple_maps">Apple Maps</string>
+    <string name="route_google_maps">Google Maps</string>
+    <string name="route_yandex_maps">Yandex Maps</string>
+    <string name="route_open_failed">Couldn’t open a maps app for directions</string>
 </resources>

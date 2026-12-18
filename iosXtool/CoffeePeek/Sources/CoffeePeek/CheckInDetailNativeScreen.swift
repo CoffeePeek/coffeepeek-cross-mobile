@@ -82,16 +82,16 @@ struct CheckInDetailNativeContent: View {
 }
 
 private func checkInDetailPreview(home: Bool) -> CheckInDetailNativePresentation {
-    var card = CoffeePeekCheckInCardData(id: "preview", name: "CoffeePeek", avatar: nil, date: "17 ноября · 10:30")
+    var card = CoffeePeekCheckInCardData(id: "preview", name: "CoffeePeek", avatar: nil, date: "November 17 · 10:30")
     card.home = home
     card.title = home ? "" : "CoffeePeek"
-    card.bean = home ? "Эфиопия" : ""
-    card.recipe = home ? "V60 · 18 г · 3 мин" : ""
-    card.note = "Ягодные ноты и сладкое послевкусие."
+    card.bean = home ? "Ethiopia" : ""
+    card.recipe = home ? "V60 · 18 g · 3 min" : ""
+    card.note = "Berry notes and a sweet finish."
     card.rating = 4
-    card.ratingLabel = "4 из 5"
-    card.drink = "Фильтр"
-    card.menu = [.init(id: "edit", label: "Редактировать"), .init(id: "delete", label: "Удалить", destructive: true)]
+    card.ratingLabel = "4 out of 5"
+    card.drink = "Filter"
+    card.menu = [.init(id: "edit", label: "Edit"), .init(id: "delete", label: "Delete", destructive: true)]
     card.actions = ["edit", "delete"]
     return CheckInDetailNativePresentation(card: card)
 }

@@ -98,7 +98,11 @@ private fun LanguageOptions(state: LanguageState, copy: LanguageCopy, onSelect: 
         elevation = 0.dp, contentPadding = PaddingValues(0.dp),
     ) {
         AppLanguage.entries.forEachIndexed { index, language ->
-            val name = if (language == AppLanguage.RUSSIAN) copy.russian else copy.belarusian
+            val name = when (language) {
+                AppLanguage.ENGLISH -> copy.english
+                AppLanguage.RUSSIAN -> copy.russian
+                AppLanguage.BELARUSIAN -> copy.belarusian
+            }
             LanguageOption(name, language == state.selected, !state.isSaving) { onSelect(language) }
             if (index != AppLanguage.entries.lastIndex) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
@@ -125,7 +129,7 @@ private fun LanguageOption(name: String, selected: Boolean, enabled: Boolean, on
 
 internal data class LanguageCopy(
     val title: String, val heading: String, val description: String, val back: String, val retry: String,
-    val saving: String, val saveError: String, val russian: String, val belarusian: String,
+    val saving: String, val saveError: String, val english: String, val russian: String, val belarusian: String,
 )
 
 @Composable
@@ -137,37 +141,49 @@ private fun languageCopy() = LanguageCopy(
     retry = stringResource(Res.string.settings_retry),
     saving = stringResource(Res.string.settings_language_saving),
     saveError = stringResource(Res.string.settings_language_save_error),
+    english = stringResource(Res.string.settings_language_english),
     russian = stringResource(Res.string.settings_language_russian),
     belarusian = stringResource(Res.string.settings_language_belarusian),
 )
 
+private val englishPreviewCopy = LanguageCopy(
+    title = "Language", heading = "App language", description = "Choose the interface language. Your choice is kept after restart.",
+    back = "Back", retry = "Retry", saving = "Saving language…",
+    saveError = "Couldn’t save the language. Try again.", english = "English", russian = "Русский", belarusian = "Беларуская",
+)
 private val russianPreviewCopy = LanguageCopy(
     title = "Язык", heading = "Язык приложения", description = "Выберите язык интерфейса. Выбор сохранится после перезапуска.",
     back = "Назад", retry = "Повторить", saving = "Сохраняем язык…",
-    saveError = "Не удалось сохранить язык. Попробуйте ещё раз.", russian = "Русский", belarusian = "Беларуская",
+    saveError = "Не удалось сохранить язык. Попробуйте ещё раз.", english = "English", russian = "Русский", belarusian = "Беларуская",
 )
 private val belarusianPreviewCopy = LanguageCopy(
     title = "Мова", heading = "Мова праграмы", description = "Абярыце мову інтэрфейсу. Выбар захаваецца пасля перазапуску.",
     back = "Назад", retry = "Паўтарыць", saving = "Захоўваем мову…",
-    saveError = "Не ўдалося захаваць мову. Паспрабуйце яшчэ раз.", russian = "Русский", belarusian = "Беларуская",
+    saveError = "Не ўдалося захаваць мову. Паспрабуйце яшчэ раз.", english = "English", russian = "Русский", belarusian = "Беларуская",
 )
 
 @Composable
-private fun LanguagePreview(dark: Boolean, belarusian: Boolean = false, saving: Boolean = false, error: Boolean = false) =
-    CoffeePeekTheme(darkTheme = dark) {
-        val selected = if (belarusian) AppLanguage.BELARUSIAN else AppLanguage.RUSSIAN
-        val failed = AppLanguage.entries.firstOrNull { error && it != selected }
-        Surface {
-            LanguageContent(LanguageState(selected, saving, failed), {}, {}, {},
-                copy = if (belarusian) belarusianPreviewCopy else russianPreviewCopy)
-        }
+private fun LanguagePreview(
+    dark: Boolean, selected: AppLanguage = AppLanguage.ENGLISH, saving: Boolean = false, error: Boolean = false,
+) = CoffeePeekTheme(darkTheme = dark) {
+    val failed = AppLanguage.entries.firstOrNull { error && it != selected }
+    val copy = when (selected) {
+        AppLanguage.ENGLISH -> englishPreviewCopy
+        AppLanguage.RUSSIAN -> russianPreviewCopy
+        AppLanguage.BELARUSIAN -> belarusianPreviewCopy
     }
+    Surface {
+        LanguageContent(LanguageState(selected, saving, failed), {}, {}, {}, copy = copy)
+    }
+}
 
-@Preview @Composable private fun LanguageRussianLightPreview() = LanguagePreview(false)
-@Preview @Composable private fun LanguageRussianDarkPreview() = LanguagePreview(true)
-@Preview @Composable private fun LanguageBelarusianLightPreview() = LanguagePreview(false, belarusian = true)
-@Preview @Composable private fun LanguageBelarusianDarkPreview() = LanguagePreview(true, belarusian = true)
+@Preview @Composable private fun LanguageEnglishLightPreview() = LanguagePreview(false)
+@Preview @Composable private fun LanguageEnglishDarkPreview() = LanguagePreview(true)
+@Preview @Composable private fun LanguageRussianLightPreview() = LanguagePreview(false, AppLanguage.RUSSIAN)
+@Preview @Composable private fun LanguageRussianDarkPreview() = LanguagePreview(true, AppLanguage.RUSSIAN)
+@Preview @Composable private fun LanguageBelarusianLightPreview() = LanguagePreview(false, AppLanguage.BELARUSIAN)
+@Preview @Composable private fun LanguageBelarusianDarkPreview() = LanguagePreview(true, AppLanguage.BELARUSIAN)
 @Preview @Composable private fun LanguageSavingLightPreview() = LanguagePreview(false, saving = true)
 @Preview @Composable private fun LanguageSavingDarkPreview() = LanguagePreview(true, saving = true)
-@Preview @Composable private fun LanguageErrorLightPreview() = LanguagePreview(false, belarusian = true, error = true)
-@Preview @Composable private fun LanguageErrorDarkPreview() = LanguagePreview(true, belarusian = true, error = true)
+@Preview @Composable private fun LanguageErrorLightPreview() = LanguagePreview(false, AppLanguage.BELARUSIAN, error = true)
+@Preview @Composable private fun LanguageErrorDarkPreview() = LanguagePreview(true, AppLanguage.BELARUSIAN, error = true)

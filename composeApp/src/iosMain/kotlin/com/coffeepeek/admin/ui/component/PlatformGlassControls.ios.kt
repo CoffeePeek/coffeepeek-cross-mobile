@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
+import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.admin.theme.toUIColor
 import com.coffeepeek.admin.theme.uiKitStyle
@@ -251,14 +252,15 @@ actual fun PlatformFloatingBottomNavBar(
     )
 }
 
+/** Matched by icon, not by the localized title. */
 private val FloatingNavItem.iconSymbol: String
-    get() = if (isAction) "plus" else when (title) {
-        "Поиск" -> "magnifyingglass"
-        "Кофе" -> "leaf"
-        "Лента" -> "person.2"
-        "Карта" -> "map.fill"
-        "Профиль" -> "person.crop.circle.fill"
-        "Настройки" -> "gearshape.fill"
+    get() = if (isAction) "plus" else when (icon) {
+        CoffeePeekIcons.Search -> "magnifyingglass"
+        CoffeePeekIcons.CoffeeBean -> "leaf"
+        CoffeePeekIcons.Community -> "person.2"
+        CoffeePeekIcons.Map -> "map.fill"
+        CoffeePeekIcons.Profile -> "person.crop.circle.fill"
+        CoffeePeekIcons.Settings -> "gearshape.fill"
         else -> "circle.fill"
     }
 

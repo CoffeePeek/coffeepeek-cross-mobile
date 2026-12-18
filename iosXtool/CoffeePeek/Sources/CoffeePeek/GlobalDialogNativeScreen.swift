@@ -84,10 +84,10 @@ struct GlobalDialogNativeContent: View {
 }
 
 #Preview("Global error light") {
-    GlobalDialogNativeContent(error: true, title: "Что-то пошло не так", message: "Повторите позже", closeLabel: "Понятно",
+    GlobalDialogNativeContent(error: true, title: "Something went wrong", message: "Try again later", closeLabel: "Got it",
         illustration: nil, dismiss: {}).preferredColorScheme(.light)
 }
 #Preview("Global error dark") {
-    GlobalDialogNativeContent(error: true, title: "Что-то пошло не так", message: "Повторите позже", closeLabel: "Понятно",
+    GlobalDialogNativeContent(error: true, title: "Something went wrong", message: "Try again later", closeLabel: "Got it",
         illustration: nil, dismiss: {}).preferredColorScheme(.dark)
 }

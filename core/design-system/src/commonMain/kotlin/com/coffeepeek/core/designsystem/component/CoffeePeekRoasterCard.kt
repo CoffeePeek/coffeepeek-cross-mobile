@@ -160,11 +160,11 @@ fun coffeePeekCountLabel(count: Int): String = if (count > 0) count.toString() e
 @Composable
 private fun RoasterCardPreviewContent(darkTheme: Boolean) = CoffeePeekTheme(darkTheme = darkTheme) {
     Column(Modifier.padding(CoffeePeekDimens.spacing4), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
-        CoffeePeekRoasterCard("Sandbox Roaster", "Локальный обжарщик для тестирования", 7, "Кофейни", 21, "Каталог", onClick = {}, favorite = {
-            CoffeePeekLikeButton(true, "В избранном", {}, modifier = Modifier.size(48.dp))
+        CoffeePeekRoasterCard("Sandbox Roaster", "Local roaster for testing", 7, "Coffee shops", 21, "Catalog", onClick = {}, favorite = {
+            CoffeePeekLikeButton(true, "In favorites", {}, modifier = Modifier.size(48.dp))
         })
-        CoffeePeekRoasterCard("Очень длинное название обжарщика для проверки обрезки строки", null, 0, "Кофейни", 0, "Каталог")
-        CoffeePeekRoasterCard("Мой обжарщик", "Описание профиля", 0, "", 0, "", showCounters = false, onClick = {})
+        CoffeePeekRoasterCard("A very long roaster name to check text truncation", null, 0, "Coffee shops", 0, "Catalog")
+        CoffeePeekRoasterCard("My roaster", "Profile description", 0, "", 0, "", showCounters = false, onClick = {})
     }
 }
 

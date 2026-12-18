@@ -115,7 +115,7 @@ final class ContributionLocationPermission: NSObject, @MainActor CLLocationManag
 private func contributionMapSample() -> some View {
     ContributionMapContent(state: ContributionMapSnapshot(latitude: 53.9, longitude: 27.5,
         cameraLatitude: nil, cameraLongitude: nil, address: "Sandbox street, 1",
-        resolving: false, failed: false, canConfirm: true), strings: ContributionsStrings(languageTag: "ru"),
+        resolving: false, failed: false, canConfirm: true), strings: ContributionsStrings(languageTag: "en"),
         onCancel: {}, onLocate: {}, onConfirm: {}) {
             LinearGradient(colors: [.gray.opacity(0.2), .green.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing)
         }

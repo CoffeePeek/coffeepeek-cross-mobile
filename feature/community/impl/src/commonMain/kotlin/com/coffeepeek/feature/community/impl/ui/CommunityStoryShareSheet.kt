@@ -183,8 +183,8 @@ private fun StoryDeliveryButton(label: String, icon: androidx.compose.ui.graphic
 
 @Composable
 private fun StoryShareSheetPreview(dark: Boolean, showFeedback: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
-    val story = CommunityStory("preview", "Матвей", null, "28 ноября 2026", "LoveCoffee", "Рекомендую однозначно.",
-        4.7, "V60 / воронка", listOf("preview-photo"), "", communityStoryLabels())
+    val story = CommunityStory("preview", "Matvey", null, "November 28, 2026", "LoveCoffee", "Definitely recommend it.",
+        4.7, "V60 / pour-over", listOf("preview-photo"), "", communityStoryLabels())
     val type = CommunityStoryType(rememberTextMeasurer(), MaterialTheme.typography.bodyLarge)
     val pager = rememberPagerState(initialPage = if (dark) 2 else 0) { 4 }
     val feedback = remember { SnackbarHostState() }

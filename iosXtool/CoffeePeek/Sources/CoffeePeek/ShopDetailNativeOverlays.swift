@@ -62,19 +62,19 @@ private struct ShopDetailSessionErrorView: View {
 }
 
 #Preview("Shop session error light") {
-    ShopDetailSessionErrorView(title: "Не удалось загрузить кофейню", retry: "Повторить", back: "Назад", onRetry: {}, onBack: {})
+    ShopDetailSessionErrorView(title: "Couldn’t load the coffee shop", retry: "Retry", back: "Back", onRetry: {}, onBack: {})
         .preferredColorScheme(.light)
 }
 #Preview("Shop session error dark") {
-    ShopDetailSessionErrorView(title: "Не удалось загрузить кофейню", retry: "Повторить", back: "Назад", onRetry: {}, onBack: {})
+    ShopDetailSessionErrorView(title: "Couldn’t load the coffee shop", retry: "Retry", back: "Back", onRetry: {}, onBack: {})
         .preferredColorScheme(.dark)
 }
 
 #Preview("Shop message light") {
-    ShopDetailToastView(message: "Номер скопирован", dismissLabel: "Закрыть", dismiss: {}).preferredColorScheme(.light)
+    ShopDetailToastView(message: "Number copied", dismissLabel: "Close", dismiss: {}).preferredColorScheme(.light)
 }
 #Preview("Shop message dark") {
-    ShopDetailToastView(message: "Номер скопирован", dismissLabel: "Закрыть", dismiss: {}).preferredColorScheme(.dark)
+    ShopDetailToastView(message: "Number copied", dismissLabel: "Close", dismiss: {}).preferredColorScheme(.dark)
 }
 
 /** Native Liquid Glass for shop photo controls; earlier iOS versions use system material. */

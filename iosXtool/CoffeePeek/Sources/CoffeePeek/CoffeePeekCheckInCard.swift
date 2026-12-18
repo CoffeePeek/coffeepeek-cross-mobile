@@ -177,15 +177,15 @@ private struct CoffeePeekCheckInOpenAction: ViewModifier {
 }
 
 private func coffeePeekCardPreview() -> CoffeePeekCheckInCardData {
-    var data = CoffeePeekCheckInCardData(id: "fixture", name: "CoffeePeek", avatar: nil, date: "17 ноября")
+    var data = CoffeePeekCheckInCardData(id: "fixture", name: "CoffeePeek", avatar: nil, date: "November 17")
     data.title = "CoffeePeek"
-    data.note = "Кофе с ягодными нотами."
+    data.note = "Coffee with berry notes."
     data.rating = 4.5
-    data.ratingLabel = "4,5 из 5"
+    data.ratingLabel = "4.5 out of 5"
     data.likes = 3
     data.liked = true
-    data.likesLabel = "Лайки: 3"
-    data.drink = "Капучино"
+    data.likesLabel = "Likes: 3"
+    data.drink = "Cappuccino"
     return data
 }
 
@@ -202,9 +202,9 @@ private func coffeePeekCardPreview() -> CoffeePeekCheckInCardData {
 private func coffeePeekRejectedCardPreview() -> CoffeePeekCheckInCardData {
     var data = coffeePeekCardPreview()
     data.home = true
-    data.publication = "Виден только вам"
-    data.rejectedTitle = "Публикация отклонена"
-    data.rejectedReason = "Проверьте описание перед повторной отправкой."
+    data.publication = "Only visible to you"
+    data.rejectedTitle = "Post rejected"
+    data.rejectedReason = "Check the description before resubmitting."
     return data
 }
 
@@ -252,10 +252,10 @@ func coffeePeekCheckInMenuSymbol(_ action: String) -> String {
 
 @MainActor
 private func coffeePeekCheckInToolbarPreview() -> some View {
-    CoffeePeekNativeNavigationHeader(title: "Чекин", backLabel: "Назад", back: {},
+    CoffeePeekNativeNavigationHeader(title: "Check-in", backLabel: "Back", back: {},
         trailing: AnyView(CoffeePeekCheckInMenu(items: [
-            .init(id: "share", label: "Поделиться"), .init(id: "edit", label: "Редактировать")
-        ], label: "Действия", perform: { _ in }).shopDetailGlassCircle()))
+            .init(id: "share", label: "Share"), .init(id: "edit", label: "Edit")
+        ], label: "Actions", perform: { _ in }).shopDetailGlassCircle()))
 }
 #Preview("Check-in toolbar menu light") { coffeePeekCheckInToolbarPreview().preferredColorScheme(.light) }
 #Preview("Check-in toolbar menu dark") { coffeePeekCheckInToolbarPreview().preferredColorScheme(.dark) }

@@ -22,9 +22,9 @@ internal fun CollectionPosterViewer(collection: SharedCollection, format: Collec
 
 @Composable
 private fun CollectionPosterViewerSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    val collection = SharedCollection("sample", "Мои любимые места", "https://coffeepeek.by", listOf(
+    val collection = SharedCollection("sample", "My favorite places", "https://coffeepeek.by", listOf(
         com.coffeepeek.feature.collections.domain.model.CollectionPlace(
-            com.coffeepeek.feature.collections.domain.model.CollectionPlaceKind.CoffeeShop, "sample", "Кофейня")))
+            com.coffeepeek.feature.collections.domain.model.CollectionPlaceKind.CoffeeShop, "sample", "Coffee shop")))
     val resources = collectionPosterResources(collection, CollectionPosterFormat.Story)
     CollectionPosterViewer(collection, CollectionPosterFormat.Story, 0, {}) { value, format, page ->
         Image(CollectionPosterPainter(value, format, page, resources), value.title,

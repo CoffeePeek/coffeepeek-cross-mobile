@@ -50,9 +50,9 @@ private fun PhotoUnavailable() {
 }
 
 @Preview @Composable private fun ShopPhotoTileLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopPhotoTile(null, "Фото кофейни", onClick = {})
+    ShopPhotoTile(null, "Coffee shop photo", onClick = {})
 }
 
 @Preview @Composable private fun ShopPhotoTileDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopPhotoTile(null, "Фото кофейни", onClick = {})
+    ShopPhotoTile(null, "Coffee shop photo", onClick = {})
 }

@@ -25,7 +25,7 @@ internal class DiscoveryIosResources {
         if (args.isEmpty()) getString(environment, resource) else getString(environment, resource, *args)
     suspend fun waveLabel(wave: CoffeeWave?) = if (wave == null) text(Res.string.discovery_wave_any)
         else text(Res.string.discovery_wave_value, wave.level)
-    suspend fun distance(meters: Double): String = distanceLabelValue(meters).let { text(it.first, it.second) }
+    suspend fun distance(meters: Double): String = distanceLabelValue(meters).let { text(it.first, *it.second) }
     suspend fun label(group: DiscoveryFilterGroup, entry: CatalogEntry): String {
         val key = when (group) {
             DiscoveryFilterGroup.BrewMethods -> brewMethodLabelResource(entry.id)

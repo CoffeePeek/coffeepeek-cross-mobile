@@ -42,7 +42,7 @@ internal class FavoritesBackend(private val client: HttpClient) {
         val response = client.get(FAVORITES)
         val envelope = response.body<ApiEnvelope<List<FavoriteEntryDto>>>()
         if (!response.status.isSuccess() || !envelope.isSuccess || envelope.data == null) {
-            throw FavoritesApiException(envelope.message ?: "Не удалось загрузить избранное")
+            throw FavoritesApiException(envelope.message ?: "Couldn’t load favorites")
         }
         envelope.data!!
     }
@@ -58,7 +58,7 @@ internal class FavoritesBackend(private val client: HttpClient) {
         // The contract returns 204 with no JSON body for both idempotent mutations.
         if (!response.status.isSuccess()) {
             val message = runCatching { response.body<ApiEnvelope<Unit>>().message }.getOrNull()
-            throw FavoritesApiException(message ?: "Не удалось изменить избранное (${response.status.value})")
+            throw FavoritesApiException(message ?: "Couldn’t update favorites (${response.status.value})")
         }
     }
 }

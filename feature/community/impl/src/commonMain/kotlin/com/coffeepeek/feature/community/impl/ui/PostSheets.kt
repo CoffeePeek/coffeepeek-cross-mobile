@@ -296,7 +296,7 @@ private fun TextArea(value: String, onChange: (String) -> Unit, placeholder: Str
 
 @Composable private fun ReportSheetPreview(dark: Boolean, sending: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     androidx.compose.material3.Surface {
-        ReportSheetContent(ReportForm("Нарушение", if (sending) null else ReportIssue.Empty,
+        ReportSheetContent(ReportForm("Inappropriate content", if (sending) null else ReportIssue.Empty,
             failed = false, failure = null, isSending = sending), ReportCallbacks({}, {}, {}))
     }
 }

@@ -184,8 +184,8 @@ private fun RoasterShelfPaginationFooter(nextOffset: Int, loading: Boolean, fail
 }
 
 private fun previewBag(index: Int, cutout: Boolean = index % 2 == 0) = RoasterShelfBag(
-    id = "bag-$index", slug = "coffee-$index", name = listOf("Эфиопия Гуджи", "Колумбия Уила", "Кения АА")[index % 3],
-    subtitle = "Эфиопия · Мытая",
+    id = "bag-$index", slug = "coffee-$index", name = listOf("Ethiopia Guji", "Colombia Huila", "Kenya AA")[index % 3],
+    subtitle = "Ethiopia · Washed",
     image = if (cutout) RoasterShelfBagImage.Cutout("https://preview.invalid/$index.webp", null, .72f) else RoasterShelfBagImage.Card(null),
     minPrice = 32.0 + index, currency = "BYN", weightGrams = if (index % 4 == 3) null else 250,
 )

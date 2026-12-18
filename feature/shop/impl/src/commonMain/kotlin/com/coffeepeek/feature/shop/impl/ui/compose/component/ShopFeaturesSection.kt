@@ -121,11 +121,11 @@ private fun ShopFeaturesSectionPreview(dark: Boolean, expanded: Boolean) = Coffe
 @Preview @Composable private fun ShopFeaturesExpandedDarkPreview() = ShopFeaturesSectionPreview(true, true)
 
 private fun previewFeatures() = listOf(
-    ShopFeature("Эспрессо", "espresso", true),
-    ShopFeature("Фильтр", "filter", true),
+    ShopFeature("Espresso", "espresso", true),
+    ShopFeature("Filter", "filter", true),
     ShopFeature("Wi-Fi", "wifi", false),
-    ShopFeature("Можно с животными", "pet_friendly", false),
-    ShopFeature("Зерно с собой", "beans-for-sale", false),
-    ShopFeature("Растительное молоко", "plant-based-milk", false),
-    ShopFeature("Выпечка", "bakery", false),
+    ShopFeature("Pet friendly", "pet_friendly", false),
+    ShopFeature("Beans to go", "beans-for-sale", false),
+    ShopFeature("Plant-based milk", "plant-based-milk", false),
+    ShopFeature("Pastries", "bakery", false),
 )

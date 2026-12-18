@@ -50,7 +50,7 @@ internal fun ShopReportCategoryOption(
 }
 
 @Preview @Composable private fun ShopReportCategoryOptionLightPreview() =
-    CoffeePeekTheme(darkTheme = false) { Surface { ShopReportCategoryOption("Кофейня закрылась", true, {}) } }
+    CoffeePeekTheme(darkTheme = false) { Surface { ShopReportCategoryOption("The coffee shop has closed", true, {}) } }
 
 @Preview @Composable private fun ShopReportCategoryOptionDarkPreview() =
-    CoffeePeekTheme(darkTheme = true) { Surface { ShopReportCategoryOption("Кофейня закрылась", false, {}) } }
+    CoffeePeekTheme(darkTheme = true) { Surface { ShopReportCategoryOption("The coffee shop has closed", false, {}) } }

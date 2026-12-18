@@ -57,7 +57,7 @@ class SettingsViewModelTest {
         override fun set(mode: ThemeMode) { this.mode.value = mode }
     }
 
-    private class Language(initial: AppLanguage = AppLanguage.RUSSIAN) : LanguagePort {
+    private class Language(initial: AppLanguage = AppLanguage.ENGLISH) : LanguagePort {
         val selected = MutableStateFlow(initial)
         override fun current() = selected.value
         override fun observe(): Flow<AppLanguage> = selected

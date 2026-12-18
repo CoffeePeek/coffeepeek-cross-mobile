@@ -60,7 +60,7 @@ internal fun ShopCheckInNoteField(value: String, enabled: Boolean, hasError: Boo
 }
 
 @Preview @Composable private fun ShopCheckInNoteFieldLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopCheckInNoteField("Хороший фильтр и приятная атмосфера", true, false, {})
+    ShopCheckInNoteField("Good filter coffee and a cozy atmosphere", true, false, {})
 }
 @Preview @Composable private fun ShopCheckInNoteFieldDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     ShopCheckInNoteField("", true, true, {})

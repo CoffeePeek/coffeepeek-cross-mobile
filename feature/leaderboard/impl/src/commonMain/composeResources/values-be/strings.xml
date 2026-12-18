@@ -1,4 +1,6 @@
 <resources>
+    <string name="leaderboard_refresh">Абнавіць рэйтынг</string>
+    <string name="leaderboard_rules_summary">Балы за ўхваленыя дзеянні: даданне — 3, прынятая праўка — 1, публічны чэкін у кавярні з пацверджанай геалакацыяй — 2. Пад вынікам — даданні / праўкі / чэкіны.</string>
     <string name="leaderboard_title">Табліца лідараў</string>
     <string name="leaderboard_loading">Загружаем табліцу лідараў</string>
     <string name="leaderboard_all">Усе</string>

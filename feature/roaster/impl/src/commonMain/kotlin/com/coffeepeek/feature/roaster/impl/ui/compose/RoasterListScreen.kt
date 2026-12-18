@@ -155,16 +155,16 @@ internal fun previewRoasterItem(slug: String, name: String = "Roaster $slug", ta
 
 @Preview @Composable private fun RoasterListLightPreview() = CoffeePeekTheme(darkTheme = false) {
     RoasterListScreenContent(
-        RoasterListState(items = listOf(previewRoasterItem("a", tags = listOf(RoasterTag("light", "Светлая", null, 1))),
+        RoasterListState(items = listOf(previewRoasterItem("a", tags = listOf(RoasterTag("light", "Light", null, 1))),
             previewRoasterItem("b")), isLoading = false, favoriteKeys = setOf("a")),
-        {}, { _, _, _, _, _ -> }, { onRetry -> androidx.compose.material3.TextButton(onRetry) { androidx.compose.material3.Text("Повторить") } })
+        {}, { _, _, _, _, _ -> }, { onRetry -> androidx.compose.material3.TextButton(onRetry) { androidx.compose.material3.Text("Retry") } })
 }
 
 @Preview @Composable private fun RoasterListDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     RoasterListScreenContent(
-        RoasterListState(items = listOf(previewRoasterItem("a", tags = listOf(RoasterTag("light", "Светлая", null, 1))),
+        RoasterListState(items = listOf(previewRoasterItem("a", tags = listOf(RoasterTag("light", "Light", null, 1))),
             previewRoasterItem("b")), isLoading = false, favoriteKeys = setOf("a")),
-        {}, { _, _, _, _, _ -> }, { onRetry -> androidx.compose.material3.TextButton(onRetry) { androidx.compose.material3.Text("Повторить") } })
+        {}, { _, _, _, _, _ -> }, { onRetry -> androidx.compose.material3.TextButton(onRetry) { androidx.compose.material3.Text("Retry") } })
 }
 
 @Preview @Composable private fun RoasterListEmptyLightPreview() = CoffeePeekTheme(darkTheme = false) {
@@ -177,10 +177,10 @@ internal fun previewRoasterItem(slug: String, name: String = "Roaster $slug", ta
 
 @Preview @Composable private fun RoasterListErrorLightPreview() = CoffeePeekTheme(darkTheme = false) {
     RoasterListScreenContent(RoasterListState(isLoading = false, loadFailed = true), {}, { _, _, _, _, _ -> },
-        { onRetry -> androidx.compose.material3.TextButton(onRetry) { androidx.compose.material3.Text("Попробовать снова") } })
+        { onRetry -> androidx.compose.material3.TextButton(onRetry) { androidx.compose.material3.Text("Try again") } })
 }
 
 @Preview @Composable private fun RoasterListErrorDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     RoasterListScreenContent(RoasterListState(isLoading = false, loadFailed = true), {}, { _, _, _, _, _ -> },
-        { onRetry -> androidx.compose.material3.TextButton(onRetry) { androidx.compose.material3.Text("Попробовать снова") } })
+        { onRetry -> androidx.compose.material3.TextButton(onRetry) { androidx.compose.material3.Text("Try again") } })
 }

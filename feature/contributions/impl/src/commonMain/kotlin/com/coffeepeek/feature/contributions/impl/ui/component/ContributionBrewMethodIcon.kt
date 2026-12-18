@@ -23,4 +23,4 @@ internal fun ContributionBrewMethodIcon(name: String, size: Dp = 22.dp) {
 }
 
 @Preview @Composable private fun ContributionBrewMethodIconLightPreview() = CoffeePeekTheme(darkTheme = false) { ContributionBrewMethodIcon("V60", 22.dp) }
-@Preview @Composable private fun ContributionBrewMethodIconDarkPreview() = CoffeePeekTheme(darkTheme = true) { ContributionBrewMethodIcon("Эспрессо", 22.dp) }
+@Preview @Composable private fun ContributionBrewMethodIconDarkPreview() = CoffeePeekTheme(darkTheme = true) { ContributionBrewMethodIcon("Espresso", 22.dp) }

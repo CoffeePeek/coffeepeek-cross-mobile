@@ -33,9 +33,9 @@ fun CoffeePeekLabeledSlider(title: String, value: String, selected: Int, stops: 
 }
 
 @Preview @Composable private fun LabeledSliderLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    CoffeePeekLabeledSlider("Кофейная волна", "Любая", 0, listOf("Любая", "1", "2", "3", "4")) {}
+    CoffeePeekLabeledSlider("Coffee wave", "Any", 0, listOf("Any", "1", "2", "3", "4")) {}
 }
 
 @Preview @Composable private fun LabeledSliderDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    CoffeePeekLabeledSlider("Кофейная волна", "4-я волна", 4, listOf("Любая", "1", "2", "3", "4")) {}
+    CoffeePeekLabeledSlider("Coffee wave", "4th wave", 4, listOf("Any", "1", "2", "3", "4")) {}
 }

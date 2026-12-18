@@ -151,24 +151,24 @@ private fun ShopReportError.label() = when (this) {
 }
 
 @Preview @Composable private fun ShopReportUnconfirmedLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopReportScreenContent(ShopReportState(deliveryUnconfirmed = true), "Кофейня", {})
+    ShopReportScreenContent(ShopReportState(deliveryUnconfirmed = true), "Coffee shop", {})
 }
 
 @Preview @Composable private fun ShopReportUnconfirmedDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopReportScreenContent(ShopReportState(deliveryUnconfirmed = true), "Кофейня", {})
+    ShopReportScreenContent(ShopReportState(deliveryUnconfirmed = true), "Coffee shop", {})
 }
 
 @Preview @Composable private fun ShopReportScreenLightPreview() = CoffeePeekTheme(darkTheme = false) {
     ShopReportScreenContent(
-        ShopReportState(selectedCategory = ShopIssueCategory.Other, description = "Неверный адрес"),
-        "Кофейня на углу", {},
+        ShopReportState(selectedCategory = ShopIssueCategory.Other, description = "Wrong address"),
+        "Corner coffee shop", {},
     )
 }
 
 @Preview @Composable private fun ShopReportScreenDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     ShopReportScreenContent(
         ShopReportState(selectedCategory = ShopIssueCategory.ShopClosed, error = ShopReportError.SubmissionFailed),
-        "Кофейня на углу", {},
+        "Corner coffee shop", {},
     )
 }
 

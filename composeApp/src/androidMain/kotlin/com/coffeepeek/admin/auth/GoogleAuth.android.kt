@@ -14,13 +14,13 @@ import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
 
-private const val GOOGLE_SIGN_IN_CANCELLED = "Вход через Google отменён"
+private const val GOOGLE_SIGN_IN_CANCELLED = "Google sign-in cancelled"
 
 actual object GoogleAuth {
     actual fun isSupported(): Boolean = true
 
     actual suspend fun signIn(): Result<String> =
-        Result.failure(UnsupportedOperationException("Используйте rememberGoogleSignInLauncher()"))
+        Result.failure(UnsupportedOperationException("Use rememberGoogleSignInLauncher()"))
 
     actual suspend fun signOut() {
         if (com.coffeepeek.BuildConfig.GOOGLE_WEB_CLIENT_ID.isBlank()) return
@@ -41,7 +41,7 @@ actual object GoogleAuth {
         onResult: (Result<String>) -> Unit,
     ): () -> Unit {
         if (webClientId.isBlank()) {
-            return { onResult(Result.failure(Exception("GOOGLE_WEB_CLIENT_ID не настроен"))) }
+            return { onResult(Result.failure(Exception("GOOGLE_WEB_CLIENT_ID isn’t configured"))) }
         }
 
         val context = LocalContext.current
@@ -63,7 +63,7 @@ actual object GoogleAuth {
                 val account = task.getResult(ApiException::class.java)
                 val token = account.idToken
                 if (token.isNullOrBlank()) {
-                    onResult(Result.failure(Exception("Не удалось получить Google token")))
+                    onResult(Result.failure(Exception("Couldn’t get the Google token")))
                 } else {
                     onResult(Result.success(token))
                 }
@@ -73,11 +73,11 @@ actual object GoogleAuth {
                     GoogleSignInStatusCodes.SIGN_IN_CANCELLED ->
                         GOOGLE_SIGN_IN_CANCELLED
                     CommonStatusCodes.DEVELOPER_ERROR ->
-                        "Google Sign-In: неверная конфигурация. Добавьте SHA-1 debug/release keystore и Android OAuth client (com.coffeepeek) в Google Cloud Console."
+                        "Google Sign-In: invalid configuration. Add the debug/release keystore SHA-1 and the Android OAuth client (com.coffeepeek) in Google Cloud Console."
                     GoogleSignInStatusCodes.SIGN_IN_FAILED ->
-                        "Google Sign-In отклонён. Проверьте GOOGLE_WEB_CLIENT_ID и OAuth-клиенты в Google Cloud Console."
+                        "Google Sign-In was rejected. Check GOOGLE_WEB_CLIENT_ID and the OAuth clients in Google Cloud Console."
                     else ->
-                        "Google Sign-In ошибка ${e.statusCode}: ${e.message ?: "неизвестная"}"
+                        "Google Sign-In error ${e.statusCode}: ${e.message ?: "unknown"}"
                 }
                 onResult(Result.failure(Exception(message)))
             } catch (e: Exception) {
@@ -88,7 +88,7 @@ actual object GoogleAuth {
 
         return {
             if (activity == null) {
-                onResult(Result.failure(Exception("Activity недоступна")))
+                onResult(Result.failure(Exception("Activity unavailable")))
             } else {
                 launcher.launch(client.signInIntent)
             }

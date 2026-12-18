@@ -19,7 +19,7 @@ class ServerErrorValidationTest {
             }
             try {
                 val error = assertFailsWith<ServiceUnavailableException> { client.get("https://example.test/api/shops") }
-                assertEquals("Сервис временно недоступен. Попробуйте чуть позже.", error.message)
+                assertEquals("The service is temporarily unavailable. Please try again a bit later.", error.message)
             } finally {
                 client.close()
             }

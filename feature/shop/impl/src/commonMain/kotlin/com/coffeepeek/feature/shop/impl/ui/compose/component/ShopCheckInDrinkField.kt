@@ -65,7 +65,7 @@ private fun ShopCheckInDrinkFieldPreview(dark: Boolean) = CoffeePeekTheme(darkTh
     ShopCheckInDrinkField(
         listOf(ShopConsumedDrinkOption("filter", "Фильтр", "Filter"),
             ShopConsumedDrinkOption("cappuccino", "Капучино", "Cappuccino")),
-        if (dark) "other" else "filter", "Тоник из старого черновика",
+        if (dark) "other" else "filter", "Tonic from an old draft",
         loading = false, failed = false, enabled = true, invalid = false, onRetry = {}, onSelect = {},
     )
 }

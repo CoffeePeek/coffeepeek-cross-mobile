@@ -243,7 +243,7 @@ private fun RoasterSuccessContent(result: RoasterSubmitted, hadAddress: Boolean,
 }
 
 private val noCallbacks = AddRoasterCallbacks({}, {})
-private val cities = listOf(CatalogOption("minsk", "Минск"), CatalogOption("brest", "Брест"))
+private val cities = listOf(CatalogOption("minsk", "Minsk"), CatalogOption("brest", "Brest"))
 
 @Preview @Composable private fun AddRoasterFormPreviewLight() = AddRoasterFormPreview(false)
 @Preview @Composable private fun AddRoasterFormPreviewDark() = AddRoasterFormPreview(true)
@@ -264,7 +264,7 @@ private val cities = listOf(CatalogOption("minsk", "Минск"), CatalogOption(
 
 @Composable private fun AddRoasterSuccessPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     RoasterSuccessContent(
-        RoasterSubmitted("id", "Pending", isAddressValidated = false, message = "Обжарщик отправлен на модерацию"),
+        RoasterSubmitted("id", "Pending", isAddressValidated = false, message = "Roaster sent for review"),
         hadAddress = true, onDone = {},
     )
 }

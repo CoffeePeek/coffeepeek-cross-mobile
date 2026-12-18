@@ -21,8 +21,8 @@ internal fun ShopCheckInFormHeader(shopName: String, shopAddress: String?) {
     }
 }
 @Preview @Composable private fun ShopCheckInFormHeaderLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopCheckInFormHeader("The Coffee Room", "ул. Петра Мстиславца, 20")
+    ShopCheckInFormHeader("The Coffee Room", "20 Petra Mstislavtsa St")
 }
 @Preview @Composable private fun ShopCheckInFormHeaderDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopCheckInFormHeader("The Coffee Room", "ул. Петра Мстиславца, 20")
+    ShopCheckInFormHeader("The Coffee Room", "20 Petra Mstislavtsa St")
 }

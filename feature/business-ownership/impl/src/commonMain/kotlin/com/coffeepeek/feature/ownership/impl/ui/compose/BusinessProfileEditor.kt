@@ -41,8 +41,8 @@ private fun ProfileInput(field: ProfileField, label: org.jetbrains.compose.resou
     CoffeePeekTextField(title, value, { action(OwnershipAction.ProfileText(field, it)) }, title, enabled = !busy)
 }
 @Preview @Composable private fun BusinessProfileEditorLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    BusinessProfileFields(ProfileDraft(name = "Пример кофейни"), BusinessKind.CoffeeShop, false, {})
+    BusinessProfileFields(ProfileDraft(name = "Sample coffee shop"), BusinessKind.CoffeeShop, false, {})
 }
 @Preview @Composable private fun BusinessProfileEditorDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    BusinessProfileFields(ProfileDraft(name = "Пример кофейни"), BusinessKind.CoffeeShop, false, {})
+    BusinessProfileFields(ProfileDraft(name = "Sample coffee shop"), BusinessKind.CoffeeShop, false, {})
 }

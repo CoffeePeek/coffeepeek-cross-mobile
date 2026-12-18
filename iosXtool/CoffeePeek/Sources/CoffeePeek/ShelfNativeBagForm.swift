@@ -253,9 +253,9 @@ private func shelfFormPreview(suggestions: Bool = false) -> some View {
     let state = IosShelfAddState(step: "Form", scanner: "Ready", downloadBytes: 0, downloadDone: 0,
         downloadTotal: 0, frame: [], stages: [], failure: nil, query: "Santa Rosa", roaster: "Coffee Roaster",
         grams: KotlinInt(int: 250), grind: "Beans", purpose: "Filter", roastedOn: nil, today: "2026-11-18",
-        searching: false, searchFailed: false, options: suggestions ? [IosShelfCoffee(slug: "preview", title: "Колумбия Санта Роса", roaster: "Coffee Roaster")] : [], saving: false, duplicate: false, landing: false, hints: [], message: nil, catalogMatch: !suggestions,
+        searching: false, searchFailed: false, options: suggestions ? [IosShelfCoffee(slug: "preview", title: "Colombia Santa Rosa", roaster: "Coffee Roaster")] : [], saving: false, duplicate: false, landing: false, hints: [], message: nil, catalogMatch: !suggestions,
         cropFrame: [], cropValid: true, scanMode: "Automatic", repaired: false, canUndoRepair: false, canRepair: true,
-        repair: nil, repairBytes: 0, repairDone: 0, repairTotal: 0, confirmDiscard: false, moreCoffees: false, roasterOptions: suggestions ? ["Coffee Roaster", "Другой обжарщик"] : [], roasterSearching: false, roasterSearchFailed: false,
+        repair: nil, repairBytes: 0, repairDone: 0, repairTotal: 0, confirmDiscard: false, moreCoffees: false, roasterOptions: suggestions ? ["Coffee Roaster", "Another Roaster"] : [], roasterSearching: false, roasterSearchFailed: false,
         readingLabel: false, labelFailed: false, labelName: nil, labelRoaster: nil, labelWeight: nil, labelGrind: nil, labelPurpose: nil)
     return ScrollView { ShelfNativeBagForm(add: state, strings: ShelfNativeStrings("ru"), card: nil, original: nil, send: { _ in }).padding() }
         .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)

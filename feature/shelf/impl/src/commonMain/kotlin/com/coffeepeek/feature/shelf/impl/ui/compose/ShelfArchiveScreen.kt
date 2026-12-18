@@ -143,9 +143,9 @@ private fun ShelfArchiveEmpty(searching: Boolean) {
 }
 
 internal fun previewArchiveItems(): List<ShelfBagItem> = listOf(
-    previewBag("k", "Эспрессо Кения", "River Roasters", 250, finished = true),
-    previewBag("h", "Гондурас Мойзес", "Welder Catherine", 200, finished = true),
-    previewBag("p", "Перу Санта Роса", null, 250, photo = false, finished = true),
+    previewBag("k", "Kenya Espresso", "River Roasters", 250, finished = true),
+    previewBag("h", "Honduras Moises", "Welder Catherine", 200, finished = true),
+    previewBag("p", "Peru Santa Rosa", null, 250, photo = false, finished = true),
 ).mapIndexed { index, bag ->
     ShelfBagItem(bag, ShelfDay(2026, 9, 1 + index), ShelfDay(2026, 10 - index, 20), ShelfDay(2026, 8, 25))
 }

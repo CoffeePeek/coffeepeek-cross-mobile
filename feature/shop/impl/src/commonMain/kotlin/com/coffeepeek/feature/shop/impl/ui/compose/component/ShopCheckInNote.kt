@@ -45,8 +45,8 @@ internal fun ShopCheckInNote(checkInId: String, note: String, modifier: Modifier
 }
 
 @Preview @Composable private fun ShopCheckInNoteLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopCheckInNote("preview", "Вкусный кофе и приятная атмосфера. ".repeat(10))
+    ShopCheckInNote("preview", "Tasty coffee and a cozy atmosphere. ".repeat(10))
 }
 @Preview @Composable private fun ShopCheckInNoteDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopCheckInNote("preview", "Вкусный кофе и приятная атмосфера. ".repeat(10))
+    ShopCheckInNote("preview", "Tasty coffee and a cozy atmosphere. ".repeat(10))
 }

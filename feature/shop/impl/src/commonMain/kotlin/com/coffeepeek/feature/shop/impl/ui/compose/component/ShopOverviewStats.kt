@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.text.coffeePeekPluralForm
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.shop.domain.model.ShopOverview
@@ -43,12 +44,8 @@ internal fun ShopOverviewStats(
                 // and the label stays as the spoken name.
                 title = overview.rating?.let(::formatRating) ?: stringResource(Res.string.shop_overview_no_rating_value),
                 titleDescription = if (overview.rating == null) stringResource(Res.string.shop_overview_no_rating) else null,
-                subtitle = stringResource(when {
-                    overview.reviewCount % 100 in 11..14 -> Res.string.shop_overview_reviews
-                    overview.reviewCount % 10 == 1 -> Res.string.shop_overview_reviews_one
-                    overview.reviewCount % 10 in 2..4 -> Res.string.shop_overview_reviews_few
-                    else -> Res.string.shop_overview_reviews
-                }, overview.reviewCount),
+                subtitle = stringResource(coffeePeekPluralForm(overview.reviewCount, Res.string.shop_overview_reviews_one,
+                    Res.string.shop_overview_reviews_few, Res.string.shop_overview_reviews), overview.reviewCount),
                 icon = CoffeePeekIcons.StarFilled,
                 modifier = Modifier.weight(1.3f).fillMaxHeight(),
                 onClick = onOpenCheckIns, showChevron = true,
@@ -72,15 +69,15 @@ private fun formatRating(rating: Double): String {
 }
 
 @Preview @Composable private fun ShopOverviewStatsLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopOverviewStats(previewOverview(), {}, {}, distanceLabel = "350 м")
+    ShopOverviewStats(previewOverview(), {}, {}, distanceLabel = "350 m")
 }
 
 @Preview @Composable private fun ShopOverviewStatsDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopOverviewStats(previewOverview().copy(isOpen = false), {}, {}, distanceLabel = "350 м")
+    ShopOverviewStats(previewOverview().copy(isOpen = false), {}, {}, distanceLabel = "350 m")
 }
 
 private fun previewOverview() = ShopOverview(
-    id = "preview", title = "Кофейня", description = null,
+    id = "preview", title = "Coffee shop", description = null,
     address = null, latitude = null, longitude = null,
     rating = 4.6, reviewCount = 12, isOpen = true, photos = emptyList(),
     coffeeWave = 3,

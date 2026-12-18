@@ -401,6 +401,36 @@
 		F07A11400000000000000005 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/NativePhotoViewer.strings; sourceTree = "<group>"; };
 		F35E4494F2133912E05680DB /* CheckInNativeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CheckInNativeComponents.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CheckInNativeComponents.swift; sourceTree = "<group>"; };
 		FF4F52DD93D3B86EF63361AB /* ShelfNativeCameraChrome.swift */ = {isa = PBXFileReference; explicitFileType = sourcecode.swift; lastKnownFileType = sourcecode.swift; name = ShelfNativeCameraChrome.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/ShelfNativeCameraChrome.swift; sourceTree = "<group>"; };
+		CB78A750E66F9086E1D74438 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeHomeCheckIn.strings; sourceTree = "<group>"; };
+		36D5F5ADDEC957B208C17B99 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeAccountDeletion.strings; sourceTree = "<group>"; };
+		877CD77C186C62E1F16084BA /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E09985DFFBB9C1178985EA87 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/SettingsNative.strings; sourceTree = "<group>"; };
+		511192FB184C3BF322945A6C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeShopCheckIns.strings; sourceTree = "<group>"; };
+		10F397CE12378D209B621625 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeShelfArchive.strings; sourceTree = "<group>"; };
+		CE0B07C7499D638DA0CF5D6B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeShelf.strings; sourceTree = "<group>"; };
+		CFC46E7E6B55D803B0217D6F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ContentReport.strings; sourceTree = "<group>"; };
+		C04674F75F90778C31C21860 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeEditProfile.strings; sourceTree = "<group>"; };
+		C9BF00FD5CB7EA05219F6F92 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativePublicProfile.strings; sourceTree = "<group>"; };
+		EA18D5C6B75688381D3745A6 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/CollectionsWorkspace.strings; sourceTree = "<group>"; };
+		C4074BEA8E8E32DD7D537287 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeRoaster.strings; sourceTree = "<group>"; };
+		6826209B7E11808A6D7743DE /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeAuth.strings; sourceTree = "<group>"; };
+		1F9FC83E54849AF7BF5BCF73 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeProfile.strings; sourceTree = "<group>"; };
+		04661730AE03D6927109F593 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeOwnProfile.strings; sourceTree = "<group>"; };
+		AEC656BDE0595AE9DFF8C92B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ShopMenuGallery.strings; sourceTree = "<group>"; };
+		F48F6B3A94447DC99E4D7779 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeOwnership.strings; sourceTree = "<group>"; };
+		953CEC757DD657E4CA6D1EC0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/LoyaltyStaffPreview.strings; sourceTree = "<group>"; };
+		41DFAEA2087888F3969B95E5 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/BlockedAuthors.strings; sourceTree = "<group>"; };
+		42B2B7E0D2F4DC098BCED8B7 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/CollectionsLibrary.strings; sourceTree = "<group>"; };
+		8FC2989DBFE55448AC2B0F6E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeContributions.strings; sourceTree = "<group>"; };
+		823FF09C0CCD56E504CBF12C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ShopReport.strings; sourceTree = "<group>"; };
+		15F2E7A48A8F59236209FF1A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/CoffeeDetail.strings; sourceTree = "<group>"; };
+		389A9060BF42A46828097B84 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeCheckInCreate.strings; sourceTree = "<group>"; };
+		D26F1F033CC0C0AEBD6F820C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeGuestOnboarding.strings; sourceTree = "<group>"; };
+		174FCDEC5CB3FD5EACF68929 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeNotificationInbox.strings; sourceTree = "<group>"; };
+		1B90F9BD384818950A89220D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ThemeSettings.strings; sourceTree = "<group>"; };
+		7AF96CB92188E164D2EC4053 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeAppUpdate.strings; sourceTree = "<group>"; };
+		63EFF60C294CAD1026D67E8A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeShopCheckIn.strings; sourceTree = "<group>"; };
+		A9F5F6601DC050D357F6CA07 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativePhotoViewer.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -686,7 +716,7 @@
 			};
 			buildConfigurationList = A80000000000000000000001 /* Build configuration list for PBXProject "iosApp" */;
 			compatibilityVersion = "Xcode 15.0";
-			developmentRegion = ru;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
@@ -968,6 +998,7 @@
 		0C1A750256D49685CBF6D16F /* NativeHomeCheckIn.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				CB78A750E66F9086E1D74438 /* en */,
 				3D2DD99281245D969A9C04BC /* ru */,
 				2A139ABC193D775C51577878 /* be */,
 			);
@@ -977,6 +1008,7 @@
 		29AA5120F89FEC550C685CBE /* NativeAccountDeletion.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				36D5F5ADDEC957B208C17B99 /* en */,
 				D47404F9E2F7C880C6AFDCA0 /* ru */,
 				07C3A68E7563BFECB15E5D10 /* be */,
 			);
@@ -986,6 +1018,7 @@
 		37A6BA4C5AAF06904D9C889E /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				877CD77C186C62E1F16084BA /* en */,
 				699B07C40BD723F87323A277 /* ru */,
 				63F9FA5248F9B32DFB6EE1B8 /* be */,
 			);
@@ -995,6 +1028,7 @@
 		53E771650000000000000010 /* SettingsNative.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				E09985DFFBB9C1178985EA87 /* en */,
 				53E77165000000000000000E /* ru */,
 				53E77165000000000000000F /* be */,
 			);
@@ -1004,6 +1038,7 @@
 		5C13B3110000000000000008 /* NativeShopCheckIns.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				511192FB184C3BF322945A6C /* en */,
 				5C13B3110000000000000006 /* ru */,
 				5C13B3110000000000000007 /* be */,
 			);
@@ -1013,6 +1048,7 @@
 		5E1FA2200000000000000006 /* NativeShelfArchive.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				10F397CE12378D209B621625 /* en */,
 				5E1FA2200000000000000004 /* ru */,
 				5E1FA2200000000000000005 /* be */,
 			);
@@ -1022,6 +1058,7 @@
 		5E1FA2500000000000000003 /* NativeShelf.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				CE0B07C7499D638DA0CF5D6B /* en */,
 				5E1FA2500000000000000002 /* ru */,
 			);
 			name = NativeShelf.strings;
@@ -1030,6 +1067,7 @@
 		71C04E5D0000000000000006 /* ContentReport.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				CFC46E7E6B55D803B0217D6F /* en */,
 				71C04E5D0000000000000004 /* ru */,
 				71C04E5D0000000000000005 /* be */,
 			);
@@ -1039,6 +1077,7 @@
 		7E8B5C6A8BD94EDCB3E12F53 /* NativeEditProfile.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				C04674F75F90778C31C21860 /* en */,
 				B901C8723E094C91B01145A3 /* ru */,
 				AE837BE2E3AD45E6A8F139A0 /* be */,
 			);
@@ -1048,6 +1087,7 @@
 		817EAB94000000000000000C /* NativePublicProfile.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				C9BF00FD5CB7EA05219F6F92 /* en */,
 				817EAB94000000000000000A /* ru */,
 				817EAB94000000000000000B /* be */,
 			);
@@ -1057,6 +1097,7 @@
 		86C051CE0000000000000006 /* CollectionsWorkspace.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				EA18D5C6B75688381D3745A6 /* en */,
 				86C051CE0000000000000004 /* ru */,
 				86C051CE0000000000000005 /* be */,
 			);
@@ -1066,6 +1107,7 @@
 		9EFAA51590745D5526C255B5 /* NativeRoaster.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				C4074BEA8E8E32DD7D537287 /* en */,
 				7358E39742738F1AF7508555 /* ru */,
 				93392B65F66B89565E0DF9D8 /* be */,
 			);
@@ -1075,6 +1117,7 @@
 		A0871E7A000000000000000C /* NativeAuth.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				6826209B7E11808A6D7743DE /* en */,
 				A0871E7A000000000000000A /* ru */,
 				A0871E7A000000000000000B /* be */,
 			);
@@ -1084,6 +1127,7 @@
 		A0871E7B0000000000000008 /* NativeProfile.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				1F9FC83E54849AF7BF5BCF73 /* en */,
 				A0871E7B0000000000000009 /* ru */,
 				A0871E7B000000000000000A /* be */,
 			);
@@ -1093,6 +1137,7 @@
 		A0871E7C000000000000000C /* NativeOwnProfile.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				04661730AE03D6927109F593 /* en */,
 				A0871E7C000000000000000A /* ru */,
 				A0871E7C000000000000000B /* be */,
 			);
@@ -1102,6 +1147,7 @@
 		A6C011E60000000000000006 /* ShopMenuGallery.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				AEC656BDE0595AE9DFF8C92B /* en */,
 				A6C011E60000000000000004 /* ru */,
 				A6C011E60000000000000005 /* be */,
 			);
@@ -1111,6 +1157,7 @@
 		B0510A300000000000000004 /* NativeOwnership.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				F48F6B3A94447DC99E4D7779 /* en */,
 				B0510A300000000000000002 /* ru */,
 				B0510A300000000000000003 /* be */,
 			);
@@ -1120,6 +1167,7 @@
 		C0FFEE889000000000000004 /* LoyaltyStaffPreview.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				953CEC757DD657E4CA6D1EC0 /* en */,
 				C0FFEE889000000000000002 /* ru */,
 				C0FFEE889000000000000003 /* be */,
 			);
@@ -1129,6 +1177,7 @@
 		B10000000000000000000006 /* BlockedAuthors.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				41DFAEA2087888F3969B95E5 /* en */,
 				B10000000000000000000004 /* ru */,
 				B10000000000000000000005 /* be */,
 			);
@@ -1138,6 +1187,7 @@
 		B20000000000000000000006 /* CollectionsLibrary.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				42B2B7E0D2F4DC098BCED8B7 /* en */,
 				B20000000000000000000004 /* ru */,
 				B20000000000000000000005 /* be */,
 			);
@@ -1147,6 +1197,7 @@
 		B251C0510000000000000009 /* NativeContributions.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				8FC2989DBFE55448AC2B0F6E /* en */,
 				B251C0510000000000000007 /* ru */,
 				B251C0510000000000000008 /* be */,
 			);
@@ -1156,6 +1207,7 @@
 		B30000000000000000000006 /* ShopReport.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				823FF09C0CCD56E504CBF12C /* en */,
 				B30000000000000000000004 /* ru */,
 				B30000000000000000000005 /* be */,
 			);
@@ -1165,6 +1217,7 @@
 		C0FFEE500000000000000008 /* CoffeeDetail.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				15F2E7A48A8F59236209FF1A /* en */,
 				C0FFEE500000000000000006 /* ru */,
 				C0FFEE500000000000000007 /* be */,
 			);
@@ -1174,6 +1227,7 @@
 		C1E6A50B0000000000000006 /* NativeCheckInCreate.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				389A9060BF42A46828097B84 /* en */,
 				C1E6A50B0000000000000004 /* ru */,
 				C1E6A50B0000000000000005 /* be */,
 			);
@@ -1183,6 +1237,7 @@
 		C94B40E17EA121EFC3D9632D /* NativeGuestOnboarding.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				D26F1F033CC0C0AEBD6F820C /* en */,
 				0769FE21141D267C9A925D7F /* ru */,
 				D4CE6039F8E15828368F22A6 /* be */,
 			);
@@ -1192,6 +1247,7 @@
 		CD184B270000000000000008 /* NativeNotificationInbox.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				174FCDEC5CB3FD5EACF68929 /* en */,
 				CD184B270000000000000006 /* ru */,
 				CD184B270000000000000007 /* be */,
 			);
@@ -1201,6 +1257,7 @@
 		DAD91A913BF64AB1A801759B /* ThemeSettings.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				1B90F9BD384818950A89220D /* en */,
 				A20000000000000000000017 /* ru */,
 				A20000000000000000000018 /* be */,
 			);
@@ -1210,6 +1267,7 @@
 		EA778DBEF66FD480C275D198 /* NativeAppUpdate.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				7AF96CB92188E164D2EC4053 /* en */,
 				168991BEEC11C0CB322F684C /* ru */,
 				C4E9615DA2EF35A243B7C779 /* be */,
 			);
@@ -1219,6 +1277,7 @@
 		EC640EEA5E659199A22C4935 /* NativeShopCheckIn.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				63EFF60C294CAD1026D67E8A /* en */,
 				38A0271F3F63C5C4D0439D14 /* ru */,
 				C8F6F7C0AED4F7CAC866D33C /* be */,
 			);
@@ -1228,6 +1287,7 @@
 		F07A11400000000000000006 /* NativePhotoViewer.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				A9F5F6601DC050D357F6CA07 /* en */,
 				F07A11400000000000000004 /* ru */,
 				F07A11400000000000000005 /* be */,
 			);

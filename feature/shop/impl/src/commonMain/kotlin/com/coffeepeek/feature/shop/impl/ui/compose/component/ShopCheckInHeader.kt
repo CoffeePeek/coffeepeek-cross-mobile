@@ -69,8 +69,8 @@ internal fun ShopCheckInHeader(author: String, dateLabel: String, onReport: (() 
 }
 
 @Preview @Composable private fun ShopCheckInHeaderLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopCheckInHeader("Алексей", "1 окт. 2026", {}, onOpenAuthor = {})
+    ShopCheckInHeader("Alexey", "Oct 1, 2026", {}, onOpenAuthor = {})
 }
 @Preview @Composable private fun ShopCheckInHeaderDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopCheckInHeader("Алексей", "1 окт. 2026", null)
+    ShopCheckInHeader("Alexey", "Oct 1, 2026", null)
 }

@@ -36,11 +36,11 @@ internal fun RoasterTagFilters(
 }
 
 @Preview @Composable private fun RoasterTagFiltersLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    RoasterTagFilters(listOf(RoasterTag("light", "Светлая обжарка", null, 1), RoasterTag("decaf", "Декаф", null, 2)),
+    RoasterTagFilters(listOf(RoasterTag("light", "Light roast", null, 1), RoasterTag("decaf", "Decaf", null, 2)),
         setOf("decaf"), {}, {})
 }
 
 @Preview @Composable private fun RoasterTagFiltersDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    RoasterTagFilters(listOf(RoasterTag("light", "Светлая обжарка", null, 1), RoasterTag("decaf", "Декаф", null, 2)),
+    RoasterTagFilters(listOf(RoasterTag("light", "Light roast", null, 1), RoasterTag("decaf", "Decaf", null, 2)),
         setOf("decaf"), {}, {})
 }

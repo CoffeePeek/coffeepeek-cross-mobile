@@ -61,11 +61,11 @@ internal class OwnProfileBackend(private val client: HttpClient) {
         val result = response.body<ApiEnvelope<DeletionResponse>>()
         if (result.isSuccess && result.data != null) return result.data
         if (result.message.orEmpty().contains("not found", ignoreCase = true)) return null
-        error(result.message ?: "Не удалось загрузить запрос удаления")
+        error(result.message ?: "Couldn’t load the deletion request")
     }
 }
 
 private suspend fun HttpResponse.requireSuccess(): HttpResponse {
-    check(status.isSuccess()) { errorMessage() ?: "Ошибка профиля (${status.value})" }
+    check(status.isSuccess()) { errorMessage() ?: "Profile error (${status.value})" }
     return this
 }

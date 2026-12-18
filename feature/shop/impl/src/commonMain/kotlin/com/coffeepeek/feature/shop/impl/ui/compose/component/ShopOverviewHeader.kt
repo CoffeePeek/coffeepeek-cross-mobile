@@ -116,5 +116,5 @@ private fun ShopOverviewHeaderPreview(dark: Boolean, largeText: Boolean = false)
 @Preview @Composable private fun ShopOverviewHeaderLargeTextLightPreview() = ShopOverviewHeaderPreview(false, largeText = true)
 @Preview @Composable private fun ShopOverviewHeaderLargeTextDarkPreview() = ShopOverviewHeaderPreview(true, largeText = true)
 
-private fun previewOverview() = ShopOverview("preview", "Кофейня", null,
-    "Минск, улица Ленина, 1", 53.9, 27.5, 4.6, 12, true, emptyList())
+private fun previewOverview() = ShopOverview("preview", "Coffee shop", null,
+    "1 Lenina St, Minsk", 53.9, 27.5, 4.6, 12, true, emptyList())

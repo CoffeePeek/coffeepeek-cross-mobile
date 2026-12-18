@@ -247,7 +247,7 @@ private fun LazyListScope.roasterShopTab(
 
 private fun previewDetails(shops: List<RoasterShop> = emptyList()) = RoasterDetails(
     id = "sandbox", address = RoasterAddress("sandbox", "/roasters/sandbox", 1, false), name = "Sandbox Roaster",
-    about = "Локальный обжарщик для тестирования", location = RoasterLocation("Минск, Тестовая улица, 1", null, null),
+    about = "Local roaster for testing", location = RoasterLocation("1 Test Street, Minsk", null, null),
     contact = RoasterContact("@sandbox.roaster", "sandbox.example/roaster"),
     photos = listOf(RoasterPhoto("1", "https://x/1", 1), RoasterPhoto("2", "https://x/2", 2)), shops = shops,
     coffeeShelf = RoasterCoffeeShelf(2, false, "preview", listOf(previewBag("ethiopia", 250), previewBag("kenya", null)), emptyList(), 2))

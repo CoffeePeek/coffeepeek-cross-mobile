@@ -80,15 +80,15 @@ private suspend fun loadPosterPhotos(places: List<CollectionPlace>, repository: 
 
 @Composable
 private fun CollectionPosterPreview(dark: Boolean, format: CollectionPosterFormat = CollectionPosterFormat.Chat) = CoffeePeekTheme(darkTheme = dark) {
-    val collection = SharedCollection("sample", "Мой кофейный Минск", "https://coffeepeek.by", listOf(
-        CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Любимая кофейня", city = "Минск", address = "Кофейная улица, 1", rating = 4.6, checkInCount = 124),
-        CollectionPlace(CollectionPlaceKind.Roaster, "roaster", "Любимый обжарщик"),
-        CollectionPlace(CollectionPlaceKind.CoffeeShop, "second", "Кофейная лаборатория", address = "Кофейная улица, 6", rating = 4.5, checkInCount = 89),
-        CollectionPlace(CollectionPlaceKind.Roaster, "second-roaster", "Обжарщики Минска", city = "Минск"),
-        CollectionPlace(CollectionPlaceKind.CoffeeShop, "third", "Территория кофе", city = "Минск", address = "Калинина, 16", rating = 4.7, checkInCount = 5),
-        CollectionPlace(CollectionPlaceKind.CoffeeShop, "fourth", "Кофеёк", address = "Партизанский проспект, 49", rating = 4.7, checkInCount = 1),
-        CollectionPlace(CollectionPlaceKind.Roaster, "third-roaster", "Sense*", city = "Минск"),
-        CollectionPlace(CollectionPlaceKind.Roaster, "fourth-roaster", "Абсмажчыкі з доўгай назвай", city = "Минск")))
+    val collection = SharedCollection("sample", "My Coffee Minsk", "https://coffeepeek.by", listOf(
+        CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Favorite coffee shop", city = "Minsk", address = "1 Coffee St", rating = 4.6, checkInCount = 124),
+        CollectionPlace(CollectionPlaceKind.Roaster, "roaster", "Favorite roaster"),
+        CollectionPlace(CollectionPlaceKind.CoffeeShop, "second", "Coffee Lab", address = "6 Coffee St", rating = 4.5, checkInCount = 89),
+        CollectionPlace(CollectionPlaceKind.Roaster, "second-roaster", "Minsk Roasters", city = "Minsk"),
+        CollectionPlace(CollectionPlaceKind.CoffeeShop, "third", "Coffee Territory", city = "Minsk", address = "16 Kalinina St", rating = 4.7, checkInCount = 5),
+        CollectionPlace(CollectionPlaceKind.CoffeeShop, "fourth", "Little Coffee", address = "49 Partizansky Ave", rating = 4.7, checkInCount = 1),
+        CollectionPlace(CollectionPlaceKind.Roaster, "third-roaster", "Sense*", city = "Minsk"),
+        CollectionPlace(CollectionPlaceKind.Roaster, "fourth-roaster", "Roasters with a really long name", city = "Minsk")))
     val painter = CollectionPosterPainter(collection, format, 0, collectionPosterResources(collection, format))
     Image(painter, collection.title, Modifier.width(360.dp).aspectRatio(format.width.toFloat() / format.height))
 }

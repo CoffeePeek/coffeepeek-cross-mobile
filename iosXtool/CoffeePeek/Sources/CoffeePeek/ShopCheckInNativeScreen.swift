@@ -333,10 +333,10 @@ struct ShopCheckInNativeOutcome: View {
 }
 
 func shopCheckInPreviewState(uncertain: Bool = false, submitted: Bool = false, shopSelectionIncluded: Bool = false) -> IosShopCheckInState {
-    IosShopCheckInState(shopName: "CoffeePeek", shopAddress: "ул. Кофейная, 12", note: "Ягодный фильтр",
+    IosShopCheckInState(shopName: "CoffeePeek", shopAddress: "12 Coffee Street", note: "Berry-forward filter",
         placeRating: 4, serviceRating: 5, coffeeRating: 4, visitDate: "2026-11-17", today: "2026-11-17",
-        dateLabel: "17 ноября", isPublic: true, drinkSlug: "other", customDrink: "Авторский фильтр",
-        drinks: [IosShopCheckInDrink(slug: "filter", name: "Фильтр"), IosShopCheckInDrink(slug: "other", name: "Другое")],
+        dateLabel: "November 17", isPublic: true, drinkSlug: "other", customDrink: "Signature filter",
+        drinks: [IosShopCheckInDrink(slug: "filter", name: "Filter"), IosShopCheckInDrink(slug: "other", name: "Other")],
         photos: [], active: true, loading: false, editable: !uncertain && !submitted, photosPreparing: false,
         draftFailed: false, hasDraft: true, confirmDiscard: false, discarding: false,
         drinksLoading: false, drinksFailed: false, submitting: false, submitted: submitted,

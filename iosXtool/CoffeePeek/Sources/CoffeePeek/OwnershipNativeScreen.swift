@@ -178,7 +178,7 @@ struct OwnershipNativeStrings {
     let language: String
     init(_ language: String) {
         self.language = language
-        let url = Bundle.main.url(forResource: language, withExtension: "lproj") ?? Bundle.main.url(forResource: "ru", withExtension: "lproj")
+        let url = Bundle.main.url(forResource: language, withExtension: "lproj") ?? Bundle.main.url(forResource: "en", withExtension: "lproj")
         bundle = url.flatMap { Bundle(url: $0) } ?? .main
     }
     subscript(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: "NativeOwnership") }

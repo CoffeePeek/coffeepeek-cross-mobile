@@ -74,8 +74,8 @@ private fun CollectionPosterPages(page: Int, total: Int, enabled: Boolean, onPag
 @Composable
 private fun CollectionsPreviewSample(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     CollectionsPreview(CollectionsState(loading = false, publicView = true, page = CollectionsPage.Preview,
-        collection = SharedCollection("sample", "Мой кофейный Минск", "https://coffeepeek.by",
-            listOf(CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Любимая кофейня")))), {}, { _, _, _ -> })
+        collection = SharedCollection("sample", "My Coffee Minsk", "https://coffeepeek.by",
+            listOf(CollectionPlace(CollectionPlaceKind.CoffeeShop, "sample", "Favorite coffee shop")))), {}, { _, _, _ -> })
 }
 @Preview @Composable private fun CollectionsPreviewLightPreview() = CollectionsPreviewSample(false)
 @Preview @Composable private fun CollectionsPreviewDarkPreview() = CollectionsPreviewSample(true)

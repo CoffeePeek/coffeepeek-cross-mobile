@@ -287,11 +287,11 @@ private struct ShopMenuNativeFreshness: View {
 @MainActor
 private func shopMenuNativePreview(photos: Bool = true) -> some View {
     let menu = IosShopDetailMenu(groups: [
-        [IosShopDetailMenuItem(id: "espresso", title: "Эспрессо", amount: "4,00", currency: "BYN", priceLabel: nil),
-         IosShopDetailMenuItem(id: "flat-white", title: "Флэт уайт", amount: "5,50", currency: "BYN", priceLabel: nil)],
-        [IosShopDetailMenuItem(id: "filter", title: "Фильтр-кофе", amount: nil, currency: "BYN", priceLabel: nil)]
-    ], photos: photos ? (0..<3).map { IosShopDetailPhoto(id: "photo-\($0)", url: "", label: "Фото \($0 + 1)") } : [],
-        freshness: ["Снято 18.11.2026", "Обновлено 19.11.2026"])
+        [IosShopDetailMenuItem(id: "espresso", title: "Espresso", amount: "4.00", currency: "BYN", priceLabel: nil),
+         IosShopDetailMenuItem(id: "flat-white", title: "Flat white", amount: "5.50", currency: "BYN", priceLabel: nil)],
+        [IosShopDetailMenuItem(id: "filter", title: "Filter coffee", amount: nil, currency: "BYN", priceLabel: nil)]
+    ], photos: photos ? (0..<3).map { IosShopDetailPhoto(id: "photo-\($0)", url: "", label: "Photo \($0 + 1)") } : [],
+        freshness: ["Photographed 11/18/2026", "Updated 11/19/2026"])
     return ShopMenuNativeContent(menu: menu, actions: ShopDetailNativeActions())
         .padding(16).shopDetailPanel().padding(16).background(CoffeePeekNativeStyle.background)
         .font(CoffeePeekNativeStyle.font(15)).foregroundStyle(CoffeePeekNativeStyle.foreground)

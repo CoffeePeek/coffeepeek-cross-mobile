@@ -235,10 +235,12 @@ private struct ShelfArchiveCover: View {
 
 private struct ShelfArchiveStrings {
     private let bundle: Bundle
+    private let slavic: Bool
 
     init(_ languageTag: String) {
         let url = Bundle.main.url(forResource: languageTag, withExtension: "lproj")
         bundle = url.flatMap { Bundle(url: $0) } ?? .main
+        slavic = languageTag.hasPrefix("ru") || languageTag.hasPrefix("be")
     }
 
     func text(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: "NativeShelfArchive") }
@@ -251,7 +253,11 @@ private struct ShelfArchiveStrings {
 
     func subtitle(_ item: IosShelfArchiveRow) -> String? {
         let days = item.days.flatMap { days in
-            item.daysKey.map { String(format: text($0), Int(days.intValue)) }
+            // The shared key follows Slavic plural rules; English only distinguishes one from other.
+            item.daysKey.map { key in
+                let count = Int(days.intValue)
+                return String(format: text(slavic ? key : "archive.days.\(count == 1 ? "one" : "many")"), count)
+            }
         }
         let values = [item.roaster, days].compactMap { $0 }.filter { !$0.isEmpty }
         return values.isEmpty ? nil : values.joined(separator: " · ")

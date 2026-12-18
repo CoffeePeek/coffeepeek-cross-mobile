@@ -1,4 +1,4 @@
 <resources>
-    <string name="check_in_create_actions">Добавить</string>
-    <string name="check_in_shop_unavailable">Не удалось открыть кофейню. Попробуйте ещё раз.</string>
+    <string name="check_in_create_actions">Add</string>
+    <string name="check_in_shop_unavailable">Couldn’t open the coffee shop. Try again.</string>
 </resources>

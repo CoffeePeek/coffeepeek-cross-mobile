@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import com.coffeepeek.feature.discovery.impl.resources.Res
 import com.coffeepeek.feature.discovery.impl.resources.discovery_distance_from_you
 import com.coffeepeek.feature.discovery.impl.resources.discovery_distance_km
+import com.coffeepeek.feature.discovery.impl.resources.discovery_distance_km_decimal
 import com.coffeepeek.feature.discovery.impl.resources.discovery_distance_meters
 import com.coffeepeek.feature.discovery.impl.resources.discovery_favorite_add
 import com.coffeepeek.feature.discovery.impl.resources.discovery_favorite_remove
@@ -126,14 +127,15 @@ private fun ShopFavorite(selected: Boolean, enabled: Boolean, host: DiscoveryHos
 @Composable
 internal fun distanceLabel(meters: Double): String {
     val value = distanceLabelValue(meters)
-    return stringResource(value.first, value.second)
+    return stringResource(value.first, *value.second)
 }
 
-internal fun distanceLabelValue(meters: Double): Pair<org.jetbrains.compose.resources.StringResource, Any> {
-    if (meters < 1000) return Res.string.discovery_distance_meters to meters.roundToInt()
+/** The decimal separator lives in the resource: "1.2 km" in English, "1,2 км" in Russian/Belarusian. */
+internal fun distanceLabelValue(meters: Double): Pair<org.jetbrains.compose.resources.StringResource, Array<Any>> {
+    if (meters < 1000) return Res.string.discovery_distance_meters to arrayOf(meters.roundToInt())
     val tenths = (meters / 100).roundToInt()
-    val text = if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10},${tenths % 10}"
-    return Res.string.discovery_distance_km to text
+    return if (tenths % 10 == 0) Res.string.discovery_distance_km to arrayOf("${tenths / 10}")
+    else Res.string.discovery_distance_km_decimal to arrayOf(tenths / 10, tenths % 10)
 }
 
 /** One decimal with a dot in every locale, as in prod (the rating badge never shows a decimal comma). */
@@ -144,7 +146,7 @@ internal fun oneDecimal(value: Double): String {
 }
 
 @Composable private fun ShopRowPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    ShopRow(ShopSummary("shop", "Кофейня", rating = 4.7, coffeeWave = CoffeeWave.Third, checkInCount = 12, brewMethods = listOf("V60", "Эспрессо")),
+    ShopRow(ShopSummary("shop", "Coffee shop", rating = 4.7, coffeeWave = CoffeeWave.Third, checkInCount = 12, brewMethods = listOf("V60", "Espresso")),
         DiscoveryHost(), false, null, {}, {})
 }
 @Preview @Composable private fun ShopRowLightPreview() = ShopRowPreview(false)

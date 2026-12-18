@@ -32,7 +32,7 @@ internal class AppLanguagePreference(
         scope.launch { load() }
     }
 
-    override fun current() = selected.value ?: AppLanguage.RUSSIAN
+    override fun current() = selected.value ?: AppLanguage.ENGLISH
     override fun observe() = selection.filterNotNull()
 
     override suspend fun set(language: AppLanguage): Result<Unit> = mutex.withLock {
@@ -51,11 +51,11 @@ internal class AppLanguagePreference(
     private suspend fun load() = mutex.withLock {
         val language = try {
             val tag = repository.read(LANGUAGE_KEY)?.value
-            AppLanguage.entries.firstOrNull { it.languageTag == tag } ?: AppLanguage.RUSSIAN
+            AppLanguage.entries.firstOrNull { it.languageTag == tag } ?: AppLanguage.ENGLISH
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            AppLanguage.RUSSIAN
+            AppLanguage.ENGLISH
         }
         publish(language)
     }

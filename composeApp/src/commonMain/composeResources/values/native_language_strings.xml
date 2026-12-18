@@ -1,7 +1,7 @@
 <resources>
-    <string name="native_date_cancel">Отмена</string>
-    <string name="native_done">Готово</string>
-    <string name="native_link_invalid">Некорректная ссылка</string>
-    <string name="native_link_open_failed">Не удалось открыть ссылку</string>
-    <string name="native_store_open_failed">Не удалось открыть App Store.</string>
+    <string name="native_date_cancel">Cancel</string>
+    <string name="native_done">Done</string>
+    <string name="native_link_invalid">Invalid link</string>
+    <string name="native_link_open_failed">Couldn’t open the link</string>
+    <string name="native_store_open_failed">Couldn’t open the App Store.</string>
 </resources>

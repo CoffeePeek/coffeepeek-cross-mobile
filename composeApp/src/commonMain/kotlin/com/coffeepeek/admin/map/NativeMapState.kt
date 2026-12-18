@@ -17,12 +17,10 @@ internal fun nativeMapStateJson(
     zones: List<MapCoffeeZone>,
     selectedShopId: String?,
     isDarkTheme: Boolean,
-    showAttribution: Boolean,
     heatmap: List<MapHeatPoint> = emptyList(),
 ): String = buildJsonObject {
     put("selectedShopId", selectedShopId?.let(::JsonPrimitive) ?: JsonNull)
     put("dark", isDarkTheme)
-    put("showAttribution", showAttribution)
     put("heatmap", heatmapJson(heatmap))
     put("shops", shopsJson(shops, selectedShopId))
     put("clusters", clustersJson(clusters))

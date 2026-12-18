@@ -290,11 +290,11 @@ struct RoasterDetailNativeScreen: View {
 @MainActor
 private func roasterDetailPreview(_ language: String, stage: String = "content") -> some View {
     RoasterDetailNativeScreen(state: IosRoasterDetailState(active: true, loading: stage == "loading", failed: stage == "failed", id: "fixture",
-        name: stage == "content" ? "CoffeePeek Roasters" : nil, about: "Обжариваем кофе каждый день. Эфиопия, Колумбия и сезонные лоты.",
+        name: stage == "content" ? "CoffeePeek Roasters" : nil, about: "We roast coffee every day. Ethiopia, Colombia, and seasonal lots.",
         address: "Sandbox street, 1", instagram: "@coffeepeek", website: "coffeepeek.by", photos: ["preview-1", "preview-2"],
-        shops: [IosRoasterShop(slug: "preview", name: "Кофейня с длинным названием у парка", photo: nil)],
+        shops: [IosRoasterShop(slug: "preview", name: "Coffee shop with a long name by the park", photo: nil)],
         favorite: true, photo: nil, messageKey: nil, message: nil,
-        coffeeShelf: IosRoasterCoffeeShelf(items: [IosRoasterShelfBag(slug: "ethiopia", name: "Эфиопия Гуджи", price: "32",
+        coffeeShelf: IosRoasterCoffeeShelf(items: [IosRoasterShelfBag(slug: "ethiopia", name: "Ethiopia Guji", price: "32",
             currency: "BYN", weight: "250", cutout: nil, photo: nil)], previewItems: [], hasMore: false, loadingMore: false,
             loadMoreFailed: false)),
         strings: OwnProfileStrings(languageTag: language, table: "NativeRoaster"), source: nil, ownership: nil,

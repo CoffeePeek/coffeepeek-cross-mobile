@@ -129,7 +129,7 @@ private fun PublicProfileConnections(state: PublicProfileState, slots: ProfileSl
 @Composable
 private fun PublicProfileScreenPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     val activity = PublicProfileActivity("2026-11", setOf(10, 11, 15, 16))
-    val profile = PublicProfile("coffeepeek", "coffeepeek", "Кофейные заметки", null,
+    val profile = PublicProfile("coffeepeek", "coffeepeek", "Coffee notes", null,
         PublicProfileStats(4, 2, 1, 4), emptyList(), activity)
     val slots = ProfileSlots(image = { _, _, _ -> }, photoViewer = { _, _, _, _ -> }, photoPrefetch = { _, _ -> })
     PublicProfileScreenContent(PublicProfileState(isLoading = false, profile = profile, activityMonth = activity.month), false,

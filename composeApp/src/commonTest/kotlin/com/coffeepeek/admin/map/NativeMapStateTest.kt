@@ -11,14 +11,13 @@ import kotlin.math.cos
 import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class NativeMapStateTest {
     @Test
     fun heatmapPayloadPreservesCoordinatesAndWeightAndClearsWhenDisabled() {
         val payload = Json.parseToJsonElement(nativeMapStateJson(
-            emptyList(), emptyList(), emptyList(), null, false, true,
+            emptyList(), emptyList(), emptyList(), null, false,
             listOf(MapHeatPoint(53.9, 27.56, 2.5)),
         )).jsonObject
         val point = payload.getValue("heatmap").jsonArray.single().jsonObject
@@ -26,7 +25,7 @@ class NativeMapStateTest {
         assertEquals(27.56, point.getValue("lon").jsonPrimitive.double)
         assertEquals(2.5, point.getValue("weight").jsonPrimitive.double)
         val cleared = Json.parseToJsonElement(nativeMapStateJson(
-            emptyList(), emptyList(), emptyList(), null, true, true,
+            emptyList(), emptyList(), emptyList(), null, true,
         )).jsonObject
         assertTrue(cleared.getValue("heatmap").jsonArray.isEmpty())
     }
@@ -38,12 +37,11 @@ class NativeMapStateTest {
             shops = listOf(MapShop("shop", title, 53.9, 27.5)),
             clusters = listOf(MapCluster("cluster", 53.9, 27.5, 12, MapBounds(53.8, 27.4, 54.0, 27.6))),
             zones = listOf(zone.copy(color = "#f80", shopCount = 9)),
-            selectedShopId = "shop", isDarkTheme = true, showAttribution = false,
+            selectedShopId = "shop", isDarkTheme = true,
         )).jsonObject
         val shop = payload.getValue("shops").jsonArray.single().jsonObject
         assertEquals(title, shop.getValue("title").jsonPrimitive.content)
         assertTrue(shop.getValue("selected").jsonPrimitive.boolean)
-        assertFalse(payload.getValue("showAttribution").jsonPrimitive.boolean)
         val label = payload.getValue("zones").jsonArray.single().jsonObject
         assertEquals(9, label.getValue("count").jsonPrimitive.int)
         assertEquals("#FF8800", label.getValue("color").jsonPrimitive.content)

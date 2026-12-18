@@ -200,8 +200,8 @@ private struct GuestOnboardingSlideLayout: Layout {
 
 @MainActor
 private func guestSlidePreview() -> some View {
-    GuestOnboardingSlide(poster: nil, title: "Сохраняй любимое",
-        caption: "Собирай подборки кофеен и добавляй зерно на кофейную полку")
+    GuestOnboardingSlide(poster: nil, title: "Save your favorites",
+        caption: "Build coffee shop collections and add beans to your coffee shelf")
         .frame(width: 320, height: 400).background(CoffeePeekNativeStyle.background)
 }
 

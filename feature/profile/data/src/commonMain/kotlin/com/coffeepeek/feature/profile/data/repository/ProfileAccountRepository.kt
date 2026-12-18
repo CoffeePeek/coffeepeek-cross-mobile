@@ -116,16 +116,16 @@ internal class ProfileAccountRepository(
         currentCoroutineContext().ensureActive()
         requireCurrent(lease)
         cache.update { current ->
-            check(current.owner == lease.owner && current.generation == lease.generation) { "Сессия изменилась" }
+            check(current.owner == lease.owner && current.generation == lease.generation) { "Session changed" }
             current.copy(profile = transform(current.profile))
         }
     }
 
-    private fun begin(): Cache = synchronize(activeAccount()).also { check(it.owner != null) { "Сессия завершена" } }
+    private fun begin(): Cache = synchronize(activeAccount()).also { check(it.owner != null) { "Session ended" } }
 
     private fun requireCurrent(lease: Cache) {
         val current = synchronize(activeAccount())
-        check(current.owner == lease.owner && current.generation == lease.generation) { "Сессия изменилась" }
+        check(current.owner == lease.owner && current.generation == lease.generation) { "Session changed" }
     }
 
     private fun synchronize(owner: String?): Cache {

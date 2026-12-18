@@ -37,7 +37,7 @@ fun CoffeePeekTimelineHeader(
 }
 
 @Composable private fun TimelineHeaderPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    CoffeePeekTimelineHeader("Анна", "14 октября 2026", avatar = {})
+    CoffeePeekTimelineHeader("Anna", "October 14, 2026", avatar = {})
 }
 @Preview @Composable private fun TimelineHeaderLightPreview() = TimelineHeaderPreview(false)
 @Preview @Composable private fun TimelineHeaderDarkPreview() = TimelineHeaderPreview(true)

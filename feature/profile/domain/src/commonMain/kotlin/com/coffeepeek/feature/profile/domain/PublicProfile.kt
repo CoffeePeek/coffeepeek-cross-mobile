@@ -69,8 +69,8 @@ data class PublicProfileConnectionsPage(
     val pageSize: Int,
 )
 
-class PublicProfileAuthenticationRequired : Exception("Войдите в аккаунт, чтобы подписаться")
-class PublicProfileUnavailable : Exception("Профиль недоступен")
+class PublicProfileAuthenticationRequired : Exception("Sign in to follow")
+class PublicProfileUnavailable : Exception("Profile unavailable")
 
 /** Canonical address of a public entity, independent of the app's previous model. */
 data class ProfileAddress(val slug: String, val canonicalPath: String, val revision: Int, val isAlias: Boolean)

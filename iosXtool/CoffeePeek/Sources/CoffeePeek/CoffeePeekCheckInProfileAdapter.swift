@@ -138,9 +138,9 @@ private func profileCardDate(_ value: String, language: String) -> String {
 @MainActor
 private func profileOwnerMenuPreview() -> some View {
     let row = IosOwnProfileCheckIn(id: "home:preview", name: "CoffeePeek", avatar: nil, shop: "", shopSlug: nil,
-        home: true, note: "Сбалансированный кофе", date: "04.12.2026 10:00", drink: "V60",
+        home: true, note: "Balanced coffee", date: "04.12.2026 10:00", drink: "V60",
         helpfulCount: 0, liked: false, score: nil, photos: [], brew: nil)
-    return OwnProfileCheckInCard(checkIn: row, strings: OwnProfileStrings(languageTag: "ru"), profile: nil,
+    return OwnProfileCheckInCard(checkIn: row, strings: OwnProfileStrings(languageTag: "en"), profile: nil,
         openShop: { _ in }, openCoffee: { _ in }, openPhoto: { _ in }, showsOwnerMenu: true)
 }
 #Preview("Owner check-in menu light") { profileOwnerMenuPreview().preferredColorScheme(.light) }

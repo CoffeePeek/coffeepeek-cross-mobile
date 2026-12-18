@@ -69,7 +69,7 @@ private fun EditorialCatalogStatus(state: EditorialState, onAction: (EditorialAc
 private fun EditorialCatalogPreview(dark: Boolean, fontScale: Float = 1f) = CoffeePeekTheme(darkTheme = dark) {
     CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
         EditorialCatalogScreenContent(EditorialState(EditorialPlacement.Catalog,
-            collections = listOf(editorialPreviewSummary(), editorialPreviewSummary("На завтрак", "breakfast"))),
+            collections = listOf(editorialPreviewSummary(), editorialPreviewSummary("For breakfast", "breakfast"))),
             EditorialCollectionsHost(), {}, {}, Modifier.width(380.dp).height(800.dp))
     }
 }

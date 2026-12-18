@@ -284,21 +284,21 @@ private fun CoffeePeekGroupedRowsAdaptivePreviewContent(darkTheme: Boolean, dire
                 Column(Modifier.width(320.dp).verticalScroll(rememberScrollState()).padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("${direction.name} · fontScale 2.0 · Manrope")
-                    CoffeePeekTopBar("Длинный заголовок приложения", "Назад", onBack = {})
-                    CoffeePeekButton("Продолжить настройку приложения", {})
-                    CoffeePeekGroupSection("Параметры") {
-                        CoffeePeekStepperRow("Количество порций", "12", {}, {}, "Уменьшить", "Увеличить")
+                    CoffeePeekTopBar("A long app title", "Back", onBack = {})
+                    CoffeePeekButton("Continue setting up the app", {})
+                    CoffeePeekGroupSection("Options") {
+                        CoffeePeekStepperRow("Number of servings", "12", {}, {}, "Decrease", "Increase")
                         var checked by remember { mutableStateOf(false) }
-                        CoffeePeekSwitchRow("Получать уведомления об изменениях", checked, { checked = it })
-                        CoffeePeekCheckmarkRow("Длинный текст варианта выбора", true, {})
-                        CoffeePeekActionRow("Настроить параметры", {})
+                        CoffeePeekSwitchRow("Get notified about changes", checked, { checked = it })
+                        CoffeePeekCheckmarkRow("A long choice option label", true, {})
+                        CoffeePeekActionRow("Configure options", {})
                     }
-                    CoffeePeekSettingsRow(CoffeePeekIcons.Settings, "Настройки оформления приложения",
-                        description = "Системная тема", onClick = {})
+                    CoffeePeekSettingsRow(CoffeePeekIcons.Settings, "App appearance settings",
+                        description = "System theme", onClick = {})
                     var selection by remember { mutableStateOf("First") }
                     CoffeePeekCapsuleSegmentedControl(listOf("First", "Second"), selection, { it }, { selection = it })
-                    CoffeePeekTextField("Название", "Кофе", {}, "Введите название", errorText = "Проверьте значение")
-                    CoffeePeekSearchField("Кофе", {}, "Поиск", "Очистить поиск")
+                    CoffeePeekTextField("Name", "Coffee", {}, "Enter a name", errorText = "Check the value")
+                    CoffeePeekSearchField("Coffee", {}, "Search", "Clear search")
                 }
             }
         }

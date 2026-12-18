@@ -128,7 +128,7 @@ private func changeRequestPreview() -> some View {
                                           value: nil, price: nil, weightGrams: nil)],
             note: nil, canOpenShop: true
         ),
-        strings: ContributionsStrings(languageTag: "ru"), back: {}, signIn: {}, refresh: {}, openShop: {}
+        strings: ContributionsStrings(languageTag: "en"), back: {}, signIn: {}, refresh: {}, openShop: {}
     )
 }
 

@@ -46,11 +46,11 @@ private fun SavedOwnerProfileList(values: List<SavedCollectionSummary>, open: (S
 
 @Composable
 private fun SavedOwnerProfileSample(dark: Boolean, failure: SavedCollectionsFailure? = null) = CoffeePeekTheme(darkTheme = dark) {
-    val publicList = SavedCollectionSummary("public", "Кофейные выходные", visibility = SavedCollectionVisibility.Public, itemCount = 5)
-    val privateList = SavedCollectionSummary("private", "Избранное", visibility = SavedCollectionVisibility.Private, itemCount = 2)
+    val publicList = SavedCollectionSummary("public", "Coffee weekend", visibility = SavedCollectionVisibility.Public, itemCount = 5)
+    val privateList = SavedCollectionSummary("private", "Favorites", visibility = SavedCollectionVisibility.Private, itemCount = 2)
     SavedCollectionOwnerProfile(SavedCollectionsState(SavedCollectionsMode.Library, signedIn = true, loading = false,
         failure = failure, listsLoaded = true, lists = listOf(publicList, privateList,
-            SavedCollectionSummary("third", "Места для прогулки", itemCount = 10))), {}, {}, Modifier.width(320.dp))
+            SavedCollectionSummary("third", "Places for a walk", itemCount = 10))), {}, {}, Modifier.width(320.dp))
 }
 
 @Preview @Composable private fun SavedOwnerProfileLightPreview() = SavedOwnerProfileSample(false)

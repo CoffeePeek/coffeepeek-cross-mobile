@@ -1,5 +1,5 @@
 <resources>
-    <string name="discovery_location_pending">Определяем местоположение…</string>
-    <string name="discovery_location_unavailable">Нет геолокации. Разрешите её в настройках или выберите город.</string>
-    <string name="discovery_location_open_settings">Настройки</string>
+    <string name="discovery_location_pending">Finding your location…</string>
+    <string name="discovery_location_unavailable">Location unavailable. Allow it in Settings or choose a city.</string>
+    <string name="discovery_location_open_settings">Settings</string>
 </resources>

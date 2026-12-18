@@ -72,8 +72,8 @@ private struct CoffeePeekGoogleSignInButtonStyle: ButtonStyle {
 @MainActor
 private func googleSignInButtonPreview() -> some View {
     VStack(spacing: 16) {
-        CoffeePeekGoogleSignInButton(title: "Войти через Google", action: {})
-        CoffeePeekGoogleSignInButton(title: "Войти через Google", action: {}).disabled(true)
+        CoffeePeekGoogleSignInButton(title: "Sign in with Google", action: {})
+        CoffeePeekGoogleSignInButton(title: "Sign in with Google", action: {}).disabled(true)
     }
     .padding(24)
     .background(CoffeePeekNativeStyle.background)

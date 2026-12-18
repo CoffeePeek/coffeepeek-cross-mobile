@@ -267,9 +267,9 @@ struct CoffeePeekNativeChoiceRow<Icon: View>: View {
 @MainActor
 private func nativeFilterControlsPreview() -> some View {
     VStack(spacing: 16) {
-        CoffeePeekNativeWaveSlider(title: "Кофейная волна", waves: ["Любая", "1-я волна", "2-я волна", "3-я волна", "4-я волна"],
+        CoffeePeekNativeWaveSlider(title: "Coffee wave", waves: ["Any", "1st wave", "2nd wave", "3rd wave", "4th wave"],
             selectedIndex: 2, select: { _ in })
-        CoffeePeekNativeChoiceRow(title: "Обжарщик", selected: true, action: {}) {
+        CoffeePeekNativeChoiceRow(title: "Roaster", selected: true, action: {}) {
             Image(systemName: "cup.and.saucer").frame(width: 28, height: 28)
         }
     }.padding().background(CoffeePeekNativeStyle.surface)
@@ -320,15 +320,15 @@ private var discoveryFilterPreview: IosDiscoveryFilterState {
                 ]
             ),
             IosDiscoveryFilterSection(
-                id: "Tags", title: "Особенности", selectedLabel: "Выбрано: 1", showAll: "Показать все (7)", collapse: "Свернуть",
+                id: "Tags", title: "Features", selectedLabel: "Selected: 1", showAll: "Show all (7)", collapse: "Collapse",
                 choices: [
                     IosDiscoveryFilterChoice(id: "roastery", title: "Roastery", selected: false, photoUrl: nil, icon: UIImage(systemName: "building.2")),
-                    IosDiscoveryFilterChoice(id: "beans-for-sale", title: "Зерно на продажу", selected: false, photoUrl: nil, icon: UIImage(systemName: "bag")),
+                    IosDiscoveryFilterChoice(id: "beans-for-sale", title: "Beans for sale", selected: false, photoUrl: nil, icon: UIImage(systemName: "bag")),
                     IosDiscoveryFilterChoice(id: "decaf", title: "Decaf", selected: false, photoUrl: nil, icon: UIImage(systemName: "cup.and.saucer")),
                     IosDiscoveryFilterChoice(id: "to-go", title: "To Go", selected: false, photoUrl: nil, icon: UIImage(systemName: "figure.walk")),
-                    IosDiscoveryFilterChoice(id: "plant-based-milk", title: "Растительное молоко", selected: false, photoUrl: nil, icon: UIImage(systemName: "leaf")),
-                    IosDiscoveryFilterChoice(id: "pet-friendly", title: "Можно с питомцами", selected: true, photoUrl: nil, icon: UIImage(systemName: "pawprint")),
-                    IosDiscoveryFilterChoice(id: "outside-seating", title: "Терраса", selected: false, photoUrl: nil, icon: UIImage(systemName: "sun.max"))
+                    IosDiscoveryFilterChoice(id: "plant-based-milk", title: "Plant-based milk", selected: false, photoUrl: nil, icon: UIImage(systemName: "leaf")),
+                    IosDiscoveryFilterChoice(id: "pet-friendly", title: "Pet-friendly", selected: true, photoUrl: nil, icon: UIImage(systemName: "pawprint")),
+                    IosDiscoveryFilterChoice(id: "outside-seating", title: "Outdoor seating", selected: false, photoUrl: nil, icon: UIImage(systemName: "sun.max"))
                 ]
             )
         ]
