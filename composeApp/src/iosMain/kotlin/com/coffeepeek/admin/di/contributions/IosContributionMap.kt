@@ -16,8 +16,12 @@ class IosContributionMap internal constructor(private val session: NativeContrib
     fun createView(): UIView = provider.createMapView(Res.getUri("drawable/map_cup_fill.png"))
 
     fun update(view: UIView, dark: Boolean) {
-        provider.updateMapView(view, nativeMapStateJson(emptyList(), emptyList(), emptyList(), null, dark, true),
-            PlatformLocation.hasPermission(), this)
+        provider.updateMapView(
+            mapView = view,
+            stateJson = nativeMapStateJson(emptyList(), emptyList(), emptyList(), null, isDarkTheme = dark),
+            showsUserLocation = PlatformLocation.hasPermission(),
+            callbacks = this,
+        )
         val state = session.current().map ?: return
         val latitude = state.cameraLatitude ?: return
         val longitude = state.cameraLongitude ?: return

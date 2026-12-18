@@ -61,13 +61,20 @@ internal class IosDiscoveryMap(
     fun update() {
         val canvas = data()?.canvas ?: return
         if (view == null) return
-        session.updateContent(canvas.markers.map { it.toMapShop() }, canvas.clusters.map {
-            com.coffeepeek.admin.map.MapCluster(it.id, it.coordinates.latitude, it.coordinates.longitude, it.count,
-                com.coffeepeek.admin.map.MapBounds(it.bounds.minLat, it.bounds.minLon, it.bounds.maxLat, it.bounds.maxLon))
-        }, canvas.zones.map { it.toMapZone() }, canvas.selectedShopId, dark, !canvas.isPreview,
-            PlatformLocation.hasPermission(), canvas.heatmap.map {
+        session.updateContent(
+            shops = canvas.markers.map { it.toMapShop() },
+            clusters = canvas.clusters.map {
+                com.coffeepeek.admin.map.MapCluster(it.id, it.coordinates.latitude, it.coordinates.longitude, it.count,
+                    com.coffeepeek.admin.map.MapBounds(it.bounds.minLat, it.bounds.minLon, it.bounds.maxLat, it.bounds.maxLon))
+            },
+            zones = canvas.zones.map { it.toMapZone() },
+            selectedShopId = canvas.selectedShopId,
+            isDarkTheme = dark,
+            showsUserLocation = PlatformLocation.hasPermission(),
+            heatmap = canvas.heatmap.map {
                 com.coffeepeek.admin.map.MapHeatPoint(it.coordinates.latitude, it.coordinates.longitude, it.weight)
-            })
+            },
+        )
         applyCamera(canvas.camera)
         locate(canvas.myLocationRequest)
     }
