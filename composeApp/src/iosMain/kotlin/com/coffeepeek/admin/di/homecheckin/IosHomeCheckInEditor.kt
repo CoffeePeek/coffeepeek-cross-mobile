@@ -45,8 +45,6 @@ class IosHomeCheckInEditor internal constructor(
     fun durationChanged(seconds: Int?) = session.durationChanged(seconds)
     fun tasteTapped(score: Int) = session.tasteTapped(score)
     fun noteChanged(value: String) = session.noteChanged(value)
-    fun drinkSelected(slug: String?) = session.drinkSelected(slug)
-    fun retryDrinks() = session.retryDrinks()
     fun visibilityChanged(isPublic: Boolean) = session.visibilityChanged(isPublic)
     fun dateChanged(civilDate: String) = session.dateChanged(civilDate)
     fun openBeanPicker() = session.openBeanPicker()

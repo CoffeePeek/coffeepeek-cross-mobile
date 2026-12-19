@@ -66,7 +66,6 @@ private fun HomeCheckInEditorFormFields(
     modifier: Modifier,
 ) {
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
-    var recipeExpanded by rememberSaveable(state.entry?.id) { mutableStateOf<Boolean?>(null) }
     val enabled = state.isReady && !state.isLoading && !state.isSaving
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -98,8 +97,8 @@ private fun HomeCheckInEditorFormFields(
                     onAddPhotos(it)
                 })
             if (state.entry != null || step == HomeCheckInEditorStep.Details) {
-                HomeCheckInEditorRecipeFields(state, enabled, formatMethod, media, onAction, recipeExpanded,
-                    { recipeExpanded = it }, { dispatch(HomeCheckInEditorAction.OpenBeanPicker) })
+                HomeCheckInEditorRecipeFields(state, enabled, formatMethod, media, onAction,
+                    { dispatch(HomeCheckInEditorAction.OpenBeanPicker) })
                 if (state.entry == null) HomeCheckInEditorVisibilityField(state, enabled, onAction)
             }
         }
@@ -158,7 +157,7 @@ private fun HomeCheckInEditorStepFields(
             pickerLoading, onAction, onDate, onAddPhotos)
         step == HomeCheckInEditorStep.Experience ->
             HomeCheckInEditorExperienceFields(state, enabled, media, pickerLoading, onAction, onAddPhotos)
-        else -> HomeCheckInEditorDetailsFields(state, enabled, formatDate, onAction, onDate)
+        else -> HomeCheckInEditorDetailsFields(state, enabled, formatDate, onDate)
     }
 }
 

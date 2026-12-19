@@ -39,8 +39,6 @@ private fun HomeCheckInEditorState.nativeCatalog() = NativeHomeCheckInCatalog(
     shelfBags = shelfBags.matching(beanQuery).map { NativeHomeCheckInOption(it.id, it.name, it.roasterName, it.imageUrl) },
     methodsLoading = methodsLoading, beansLoading = beansLoading,
     methodsIssueKey = nativeHomeIssueKey(methodsIssue), beansIssueKey = nativeHomeIssueKey(beansIssue),
-    drinks = drinks.map { NativeHomeCheckInOption(it.slug, it.displayName(), null, null) },
-    drinksLoading = drinksLoading, drinksIssueKey = "home_check_in_drinks_error".takeIf { drinksFailed },
 )
 
 private fun HomeCheckInEditorState.nativeIssues() = NativeHomeCheckInIssues(

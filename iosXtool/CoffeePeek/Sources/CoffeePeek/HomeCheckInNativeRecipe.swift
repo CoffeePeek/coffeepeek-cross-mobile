@@ -5,30 +5,8 @@ struct HomeCheckInNativeRecipe: View {
     let state: IosHomeCheckInState
     let strings: CheckInNativeStrings
     let actions: HomeCheckInNativeActions
-    @State private var expanded: Bool?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var isExpanded: Bool { expanded ?? (hasRecipe || recipeError) }
-    private var hasRecipe: Bool {
-        state.draft.methodCode != nil || state.draft.beanName != nil || state.draft.shelfBagId != nil ||
-        !state.draft.dose.isEmpty || state.draft.durationSeconds != nil
-    }
-    private var recipeError: Bool { state.issues.fields.contains { ["Method", "Bean", "Dose", "Duration"].contains($0.field) } }
-
     var body: some View {
-        DisclosureGroup(isExpanded: Binding(get: { isExpanded }, set: { expanded = $0 })) {
-            recipeFields.padding(.top, 12).transition(reduceMotion ? .identity : .opacity)
-        } label: {
-            Text(strings["home_check_in_recipe_title"]).font(CoffeePeekNativeStyle.font(17, weight: "Semibold"))
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .disclosureGroupStyle(HomeCheckInRecipeDisclosureStyle(
-            expandedLabel: strings["home_check_in_recipe_expanded"],
-            collapsedLabel: strings["home_check_in_recipe_collapsed"]))
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: isExpanded)
-        .tint(CoffeePeekNativeStyle.foreground).disabled(!state.status.canEdit)
-        .onChange(of: state.status.saveAttempt) { _, _ in if recipeError { expanded = true } }
-        .onChange(of: recipeError) { _, failed in if failed { expanded = true } }
+        recipeFields.disabled(!state.status.canEdit)
     }
 
     private var recipeFields: some View {
@@ -93,28 +71,6 @@ struct HomeCheckInNativeRecipe: View {
     }
     private func error(_ field: String) -> String? {
         state.issues.fields.first { $0.field == field }.map { strings[$0.messageKey] }
-    }
-}
-
-private struct HomeCheckInRecipeDisclosureStyle: DisclosureGroupStyle {
-    let expandedLabel: String
-    let collapsedLabel: String
-    @Environment(\.layoutDirection) private var direction
-
-    func makeBody(configuration: Configuration) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button { configuration.isExpanded.toggle() } label: {
-                HStack(spacing: 12) {
-                    configuration.label
-                    Image(systemName: "chevron.forward").font(.system(size: 16))
-                        .foregroundStyle(CoffeePeekNativeStyle.secondary)
-                        .rotationEffect(.degrees(configuration.isExpanded ? (direction == .rightToLeft ? -90 : 90) : 0))
-                        .accessibilityHidden(true)
-                }.contentShape(Rectangle())
-            }.buttonStyle(.plain)
-                .accessibilityValue(configuration.isExpanded ? expandedLabel : collapsedLabel)
-            if configuration.isExpanded { configuration.content }
-        }
     }
 }
 
@@ -186,13 +142,13 @@ struct HomeCheckInNativeDuration: View {
         .padding().background(CoffeePeekNativeStyle.background).preferredColorScheme(.dark)
 }
 
-private struct HomeRecipeDisclosurePreview: View {
+private struct HomeRecipeFormPreview: View {
     @State private var showError = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                HomeCheckInNativeRecipe(state: homeRecipeDisclosurePreviewState(showError: showError),
+                HomeCheckInNativeRecipe(state: homeRecipeFormPreviewState(showError: showError),
                     strings: homeCheckInNativePreviewStrings("ru"), actions: .init())
                 Button("Показать ошибку дозы") { showError = true }
             }.padding(16)
@@ -201,7 +157,7 @@ private struct HomeRecipeDisclosurePreview: View {
     }
 }
 
-private func homeRecipeDisclosurePreviewState(showError: Bool) -> IosHomeCheckInState {
+private func homeRecipeFormPreviewState(showError: Bool) -> IosHomeCheckInState {
     let base = homeCheckInNativePreviewState()
     let draft = IosHomeCheckInDraft(preparedOn: "2026-11-25", dateLabel: "25.11.2026", methodCode: nil,
         dose: "", durationSeconds: nil, tasteScore: nil, note: "", drinkName: "", isPublic: nil,
@@ -212,8 +168,8 @@ private func homeRecipeDisclosurePreviewState(showError: Bool) -> IosHomeCheckIn
         issues: IosHomeCheckInIssues(loadKey: nil, saveKey: nil, fields: fields), saved: nil)
 }
 
-#Preview("Recipe disclosure light") { HomeRecipeDisclosurePreview().preferredColorScheme(.light) }
-#Preview("Recipe disclosure dark") { HomeRecipeDisclosurePreview().preferredColorScheme(.dark) }
-#Preview("Recipe disclosure large text") {
-    HomeRecipeDisclosurePreview().preferredColorScheme(.dark).environment(\.dynamicTypeSize, .accessibility2)
+#Preview("Recipe fields light") { HomeRecipeFormPreview().preferredColorScheme(.light) }
+#Preview("Recipe fields dark") { HomeRecipeFormPreview().preferredColorScheme(.dark) }
+#Preview("Recipe fields large text") {
+    HomeRecipeFormPreview().preferredColorScheme(.dark).environment(\.dynamicTypeSize, .accessibility2)
 }

@@ -32,8 +32,6 @@ data class IosHomeCheckInCatalog(
     val methods: List<IosHomeCheckInOption>, val beans: List<IosHomeCheckInOption>,
     val shelfBags: List<IosHomeCheckInOption>, val methodsLoading: Boolean, val beansLoading: Boolean,
     val methodsIssueKey: String?, val beansIssueKey: String?,
-    val drinks: List<IosHomeCheckInOption> = emptyList(), val drinksLoading: Boolean = false,
-    val drinksIssueKey: String? = null,
 )
 
 data class IosHomeCheckInOption(val id: String, val name: String?, val detail: String?, val imageUrl: String?)

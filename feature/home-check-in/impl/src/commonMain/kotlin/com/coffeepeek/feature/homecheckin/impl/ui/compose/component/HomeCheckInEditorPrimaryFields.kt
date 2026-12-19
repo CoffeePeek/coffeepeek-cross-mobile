@@ -30,14 +30,14 @@ internal fun HomeCheckInEditorPrimaryFields(
     onAddPhotos: (Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        HomeCheckInEditorDetailsFields(state, enabled, formatDate, onAction, onDate)
+        HomeCheckInEditorDetailsFields(state, enabled, formatDate, onDate)
         HomeCheckInEditorExperienceFields(state, enabled, media, pickerLoading, onAction, onAddPhotos)
     }
 }
 
 @Composable
 internal fun HomeCheckInEditorDetailsFields(state: HomeCheckInEditorState, enabled: Boolean,
-    formatDate: (String) -> String, onAction: (HomeCheckInEditorAction) -> Unit, onDate: () -> Unit) {
+    formatDate: (String) -> String, onDate: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         HomeCheckInEditorField(stringResource(Res.string.home_check_in_prepared_date),
             state.fieldErrors[HomePreparationField.Date]?.editorText()) {
@@ -45,7 +45,6 @@ internal fun HomeCheckInEditorDetailsFields(state: HomeCheckInEditorState, enabl
                 stringResource(Res.string.home_check_in_choose_date), enabled,
                 state.fieldErrors[HomePreparationField.Date]?.editorText(), onClick = onDate)
         }
-        HomeCheckInEditorDrinkField(state, enabled, onAction)
     }
 }
 
