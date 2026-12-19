@@ -19,7 +19,7 @@ internal suspend fun ShopDetailIosResources.shopDetailIosState(state: ShopDetail
             !state.favoriteAvailable -> Res.string.shop_favorite_unavailable
             state.isFavorite -> Res.string.shop_favorite_remove
             else -> Res.string.shop_favorite_add
-        }), state.scheduleExpanded, state.featuresExpanded, state.waveInfoVisible, message,
+        }), state.scheduleExpanded, state.featuresExpanded, state.priceInfoVisible, state.waveInfoVisible, message,
         state.details?.let { iosShopDetails(it, state, distance, formatMenu) }, snapshot,
         shopDetailIosLabels() + ("checkins-empty" to text(Res.string.shop_checkins_empty, state.details?.overview?.title.orEmpty())),
         snapshot.rows.associate { it.id to formatDate(it.date) })
@@ -28,6 +28,7 @@ internal suspend fun ShopDetailIosResources.shopDetailIosState(state: ShopDetail
 private suspend fun ShopDetailIosResources.iosShopDetails(details: ShopDetails, state: ShopDetailState, distance: String?,
     formatMenu: (String) -> String): ShopDetailIosDetails {
     val shop = details.overview
+    val price = ShopPriceLevel.from(shop.priceRange)
     val wave = ShopWave.from(shop.coffeeWave)
     return ShopDetailIosDetails(shop.id, shop.canonicalPath?.substringAfterLast('/') ?: shop.id, shop.title,
         shop.description?.trim()?.takeIf(String::isNotEmpty), shop.address?.takeIf(String::isNotBlank), distance, text(kind(shop.type)),
@@ -45,6 +46,7 @@ private suspend fun ShopDetailIosResources.iosShopDetails(details: ShopDetails, 
             ShopDetailIosSchedule(text(dayName(it.dayOfWeek)), hours(it), it.dayOfWeek == state.todayDayOfWeek)
         }, details.menu?.takeIf { it.photos.isNotEmpty() || groupedPresentMenuItems(it.items).isNotEmpty() }?.let { iosMenu(it, formatMenu) },
         iosContacts(details.contact), details.features.map { feature(it) }, featureToggle(details.features.size, state.featuresExpanded),
+        price?.let { priceValue(it) }, priceTiers(price),
         wave?.numeral, waveTiers(wave))
 }
 
@@ -70,11 +72,26 @@ private suspend fun ShopDetailIosResources.featureToggle(count: Int, expanded: B
     else text(coffeePeekPluralForm(count, Res.string.shop_features_show_all_count_one,
         Res.string.shop_features_show_all_count_few, Res.string.shop_features_show_all_count_many), count)
 
+private suspend fun ShopDetailIosResources.priceValue(level: ShopPriceLevel): String = text(when (level) {
+    ShopPriceLevel.Low -> Res.string.shop_price_low_value
+    ShopPriceLevel.Average -> Res.string.shop_price_average_value
+    ShopPriceLevel.High -> Res.string.shop_price_high_value
+})
+
+private suspend fun ShopDetailIosResources.priceTiers(selected: ShopPriceLevel?): List<ShopDetailIosPriceTier> =
+    ShopPriceLevel.entries.map {
+        ShopDetailIosPriceTier(it.indicatorCount, text(when (it) {
+            ShopPriceLevel.Low -> Res.string.shop_price_low_hint
+            ShopPriceLevel.Average -> Res.string.shop_price_average_hint
+            ShopPriceLevel.High -> Res.string.shop_price_high_hint
+        }), it == selected)
+    }
+
 private suspend fun ShopDetailIosResources.waveTiers(selected: ShopWave?): List<ShopDetailIosWaveTier> =
     ShopWave.entries.map { ShopDetailIosWaveTier(it.numeral, text(it.hint), it == selected) }
 
 /** Application disposal must clear every renderable protected row together with the detail snapshot. */
 fun ShopDetailIosState.withoutContent(languageTag: String): ShopDetailIosState = copy(
-    details = null, message = null, waveInfoVisible = false, checkInDates = emptyMap(),
+    details = null, message = null, priceInfoVisible = false, waveInfoVisible = false, checkInDates = emptyMap(),
     checkIns = ShopCheckInListSnapshot(ShopCheckInListState(sessionGeneration = generation), languageTag),
 )

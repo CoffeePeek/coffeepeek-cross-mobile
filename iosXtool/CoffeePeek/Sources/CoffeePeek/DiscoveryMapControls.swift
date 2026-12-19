@@ -1,5 +1,6 @@
 import ComposeApp
 import SwiftUI
+import UIKit
 
 struct DiscoveryMapControls: View {
     let state: IosDiscoveryState
@@ -7,6 +8,14 @@ struct DiscoveryMapControls: View {
     let headerHeight: CGFloat
 
     private func text(_ key: String) -> String { state.labels[key] ?? "" }
+
+    private var windowBottomSafeInset: CGFloat {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)?
+            .safeAreaInsets.bottom ?? 34
+    }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -23,7 +32,8 @@ struct DiscoveryMapControls: View {
             selection
         }
         .padding(.top, headerHeight)
-        .padding(.bottom, CGFloat(state.bottomClearance) + 12)
+        // Clear only the home indicator (the tab bar is hidden on the expanded map) so swipes work cleanly.
+        .padding(.bottom, max(16, windowBottomSafeInset + 12))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

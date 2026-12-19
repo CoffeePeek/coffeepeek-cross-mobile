@@ -145,7 +145,7 @@ class ContributionsRepositoryTest {
         repository(offset = 180).submitShop(
             NewShop(
                 name = "  Кофейня ", address = " Улица, 1 ", cityId = "minsk", latitude = 53.9, longitude = 27.5, description = "  ",
-                coffeeWave = ProposedWave.Fourth, contacts = Contacts(instagram = "@shop", phone = " "),
+                priceRange = PriceRange.Moderate, coffeeWave = ProposedWave.Fourth, contacts = Contacts(instagram = "@shop", phone = " "),
                 equipmentIds = listOf("grinder"), beanIds = listOf("arabica"),
                 photos = listOf(photo("a.jpg"), photo("b.jpg")), menuPhotos = listOf(photo("m.jpg")), week = week,
             ),
@@ -159,7 +159,7 @@ class ContributionsRepositoryTest {
         val sent = body(requests("/api/ModerationShops").single())
         assertEquals("Кофейня", sent.getValue("name").jsonPrimitive.content); assertEquals("Улица, 1", sent.getValue("address").jsonPrimitive.content)
         assertEquals("minsk", sent.getValue("city").jsonPrimitive.content); assertEquals(kotlinx.serialization.json.JsonPrimitive(4), sent.getValue("coffeeWave"))
-        assertFalse("priceRange" in sent)
+        assertEquals("Moderate", sent.getValue("priceRange").jsonPrimitive.content)
         assertTrue(sent["description"].let { it == null || it is JsonNull })
         val contact = sent.getValue("shopContact").jsonObject
         assertEquals("@shop", contact.getValue("instagramLink").jsonPrimitive.content)
@@ -184,7 +184,7 @@ class ContributionsRepositoryTest {
         repository().submitShop(NewShop("Кофейня", "Улица, 1", "minsk")).getOrThrow()
         assertTrue(api.none { it.url.encodedPath.startsWith("/api/Photos/") })
         val sent = body(api.single())
-        listOf("shopContact", "schedules", "shopPhotos", "menuPhotos", "equipments", "beans", "roasters", "brewMethods", "coffeeWave").forEach { key ->
+        listOf("shopContact", "schedules", "shopPhotos", "menuPhotos", "equipments", "beans", "roasters", "brewMethods", "priceRange", "coffeeWave").forEach { key ->
             assertTrue(sent[key].let { it == null || it is JsonNull }, key)
         }
     }

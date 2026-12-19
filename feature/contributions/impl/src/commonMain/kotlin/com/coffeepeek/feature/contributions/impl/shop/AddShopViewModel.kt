@@ -60,6 +60,7 @@ internal class AddShopViewModel(
             }
             is AddShopAction.Description -> updateState { copy(description = action.value) }
             is AddShopAction.City -> updateState { copy(cityId = action.id) }
+            is AddShopAction.Price -> updateState { copy(priceRange = action.value) }
             is AddShopAction.Wave -> updateState { copy(coffeeWave = action.value) }
             is AddShopAction.Phone -> updateState { copy(phone = action.value) }
             is AddShopAction.Email -> updateState { copy(email = action.value) }
@@ -205,6 +206,7 @@ private fun AddShopState.toNewShop(city: String) = NewShop(
     latitude = latitude,
     longitude = longitude,
     description = description.trim().takeIf(String::isNotEmpty),
+    priceRange = priceRange,
     coffeeWave = coffeeWave,
     contacts = contacts,
     equipmentIds = equipmentIds.toList(),

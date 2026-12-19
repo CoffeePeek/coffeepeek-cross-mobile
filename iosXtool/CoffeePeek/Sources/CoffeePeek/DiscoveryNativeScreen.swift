@@ -43,6 +43,15 @@ struct DiscoveryNativeScreen: View {
         .accessibilityAction(.escape) { dismiss() }
         .onAppear { for feature in exposed { actions.visible(feature, true) } }
         .onDisappear { for feature in exposed { actions.visible(feature, false) } }
+        .alert(text("location"), isPresented: Binding(
+            get: { !state.roastersExpanded && state.settingsNeeded && state.locationNotice != nil },
+            set: { if !$0 { actions.call("dismiss-location") } }
+        )) {
+            Button(text("settings")) { actions.call("settings") }
+            Button(text("dismiss"), role: .cancel) { actions.call("dismiss-location") }
+        } message: {
+            Text(state.locationNotice ?? "")
+        }
     }
 
     private var modeAnimation: Animation? { reduceMotion ? nil : .smooth(duration: 0.5, extraBounce: 0) }
@@ -586,20 +595,44 @@ struct DiscoveryNativeScreen: View {
 
     @ViewBuilder private var notices: some View {
         if !state.roastersExpanded {
-            VStack {
-                Spacer()
-                if let message = state.locationNotice {
-                    HStack(alignment: .top, spacing: 12) {
-                        Text(message).frame(maxWidth: .infinity, alignment: .leading)
-                        if state.settingsNeeded { Button(text("settings")) { actions.call("settings") } }
-                        Button { actions.call("dismiss-location") } label: { Image(systemName: "xmark") }
-                            .accessibilityLabel(text("dismiss")).frame(minWidth: 44, minHeight: 44)
-                    }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
-                        .padding(.horizontal, 16)
-                } else if state.favoriteFailure && !state.mapExpanded {
+            if let message = state.locationNotice, !state.settingsNeeded {
+                VStack {
+                    HStack(alignment: .center, spacing: 10) {
+                        Image(systemName: "location.slash")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                            .accessibilityHidden(true)
+                        Text(message)
+                            .font(CoffeePeekNativeStyle.font(13, weight: "Medium"))
+                            .foregroundStyle(CoffeePeekNativeStyle.foreground)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Button { actions.call("dismiss-location") } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                                .frame(width: 28, height: 28)
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(text("dismiss"))
+                    }
+                    .padding(.leading, 14)
+                    .padding(.trailing, 8)
+                    .padding(.vertical, 10)
+                    .discoveryGlass(in: RoundedRectangle(cornerRadius: 18))
+                    .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
+                    .padding(.horizontal, 16)
+                    Spacer()
+                }
+                .padding(.top, headerHeight + 8)
+                .transition(headerTransition)
+            } else if state.favoriteFailure && !state.mapExpanded {
+                VStack {
+                    Spacer()
                     feedback(text("favorite-failed"), action: "dismiss-favorite", label: text("dismiss"))
                 }
-            }.padding(.bottom, CGFloat(state.bottomClearance) + (state.mapExpanded ? 16 : 76))
+                .padding(.bottom, CGFloat(state.bottomClearance) + 12)
+            }
         }
     }
 }

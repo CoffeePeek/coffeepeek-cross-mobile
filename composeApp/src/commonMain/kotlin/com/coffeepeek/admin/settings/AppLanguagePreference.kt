@@ -22,6 +22,7 @@ internal class AppLanguagePreference(
     private val applyLanguage: (String) -> Unit,
     initial: AppLanguage? = null,
     private val persistCache: (String) -> Unit = {},
+    private val defaultLanguage: () -> AppLanguage = { AppLanguage.ENGLISH },
 ) : LanguagePort {
     private val mutex = Mutex()
     private val selected = MutableStateFlow<AppLanguage?>(initial)
@@ -32,7 +33,7 @@ internal class AppLanguagePreference(
         scope.launch { load() }
     }
 
-    override fun current() = selected.value ?: AppLanguage.ENGLISH
+    override fun current() = selected.value ?: defaultLanguage()
     override fun observe() = selection.filterNotNull()
 
     override suspend fun set(language: AppLanguage): Result<Unit> = mutex.withLock {
@@ -51,11 +52,11 @@ internal class AppLanguagePreference(
     private suspend fun load() = mutex.withLock {
         val language = try {
             val tag = repository.read(LANGUAGE_KEY)?.value
-            AppLanguage.entries.firstOrNull { it.languageTag == tag } ?: AppLanguage.ENGLISH
+            AppLanguage.entries.firstOrNull { it.languageTag == tag } ?: defaultLanguage()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            AppLanguage.ENGLISH
+            defaultLanguage()
         }
         publish(language)
     }

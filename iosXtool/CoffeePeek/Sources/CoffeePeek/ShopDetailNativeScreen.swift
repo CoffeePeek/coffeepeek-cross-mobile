@@ -43,8 +43,17 @@ struct ShopDetailNativeScreen: View {
         .font(CoffeePeekNativeStyle.font(15)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background).tint(CoffeePeekNativeStyle.accent)
         .allowsHitTesting(state.active)
+        .sheet(isPresented: Binding(get: { state.priceVisible }, set: { if !$0 { actions.call("dismiss-price") } })) {
+            priceInformation
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(CoffeePeekNativeStyle.surface)
+        }
         .sheet(isPresented: Binding(get: { state.waveVisible }, set: { if !$0 { actions.call("dismiss-wave") } })) {
-            waveInformation.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+            waveInformation
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(CoffeePeekNativeStyle.surface)
         }
         .onAppear { actions.visible(visibleNames) }
         .onDisappear { actions.visible([]) }
@@ -163,21 +172,57 @@ struct ShopDetailNativeScreen: View {
     }
 
     private func stats(_ details: IosShopDetails) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 8) { statistics(details, compact: true) }
-            VStack(spacing: 8) { statistics(details, compact: false) }
+        let items = statItems(details)
+        return Group {
+            if items.count > 3 {
+                VStack(spacing: 8) {
+                    HStack(alignment: .top, spacing: 8) {
+                        stat(items[0], compact: false)
+                        stat(items[1], compact: false)
+                    }
+                    HStack(alignment: .top, spacing: 8) {
+                        stat(items[2], compact: false)
+                        stat(items[3], compact: false)
+                    }
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 8) {
+                        ForEach(items) { item in stat(item, compact: true) }
+                    }
+                    VStack(spacing: 8) {
+                        ForEach(items) { item in stat(item, compact: false) }
+                    }
+                }
+            }
         }
     }
 
-    @ViewBuilder private func statistics(_ details: IosShopDetails, compact: Bool) -> some View {
-        stat(details.rating, subtitle: details.reviews, symbol: "star.fill", action: "check-ins", compact: compact)
-        if let distance = details.distance { stat(distance, subtitle: text("distance"), symbol: "location", action: nil, compact: compact) }
-        if let wave = details.waveValue { stat(wave, subtitle: text("wave"), symbol: "water.waves", action: "wave", compact: compact) }
+    private struct StatItem: Identifiable {
+        let id: String
+        let value: String
+        let subtitle: String
+        let symbol: String
+        let action: String?
     }
 
-    @ViewBuilder private func stat(_ value: String, subtitle: String, symbol: String, action: String?, compact: Bool) -> some View {
-        let content = statContent(value, subtitle: subtitle, symbol: symbol, compact: compact)
-        if let action {
+    private func statItems(_ details: IosShopDetails) -> [StatItem] {
+        var items = [StatItem(id: "rating", value: details.rating, subtitle: details.reviews, symbol: "star.fill", action: "check-ins")]
+        if let distance = details.distance {
+            items.append(StatItem(id: "distance", value: distance, subtitle: text("distance"), symbol: "location", action: nil))
+        }
+        if let price = details.priceValue {
+            items.append(StatItem(id: "price", value: price, subtitle: text("price"), symbol: "average-check", action: "price"))
+        }
+        if let wave = details.waveValue {
+            items.append(StatItem(id: "wave", value: wave, subtitle: text("wave"), symbol: "water.waves", action: "wave"))
+        }
+        return items
+    }
+
+    @ViewBuilder private func stat(_ item: StatItem, compact: Bool) -> some View {
+        let content = statContent(item.value, subtitle: item.subtitle, symbol: item.symbol, compact: compact)
+        if let action = item.action {
             Button { actions.call(action) } label: { content }.buttonStyle(.plain)
         } else {
             content
@@ -187,7 +232,15 @@ struct ShopDetailNativeScreen: View {
     private func statContent(_ value: String, subtitle: String, symbol: String, compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 5) {
-                Image(systemName: symbol).font(.system(size: 13))
+                Group {
+                    if symbol == "average-check" {
+                        CoffeePeekAverageCheckGlyph()
+                            .stroke(style: StrokeStyle(lineWidth: 0.9, lineCap: .round, lineJoin: .round))
+                            .frame(width: 13, height: 13)
+                    } else {
+                        Image(systemName: symbol).font(.system(size: 13))
+                    }
+                }
                     .foregroundStyle(symbol == "star.fill" ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary)
                     .accessibilityHidden(true)
                 Text(value).font(CoffeePeekNativeStyle.font(14, weight: "SemiBold"))
@@ -280,6 +333,31 @@ struct ShopDetailNativeScreen: View {
         .frame(maxWidth: .infinity).padding(.horizontal, 16).padding(.vertical, 12).padding(.bottom, bottomInset)
     }
 
+    private var priceInformation: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text(text("price")).font(CoffeePeekNativeStyle.font(22, weight: "SemiBold", relativeTo: .title2))
+                    Spacer()
+                    Button { actions.call("dismiss-price") } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
+                        .accessibilityLabel(text("price-dismiss"))
+                }
+                ForEach(state.details?.priceTiers ?? [], id: \.count) { tier in
+                    HStack(spacing: 16) {
+                        Text(Array(repeating: "Br", count: Int(tier.count)).joined(separator: " "))
+                            .fontWeight(.semibold).frame(minWidth: 52, alignment: .leading)
+                        Text(tier.label).frame(maxWidth: .infinity, alignment: .leading)
+                        if tier.selected { Image(systemName: "checkmark").foregroundStyle(CoffeePeekNativeStyle.accent) }
+                    }.padding(12).background(tier.selected ? CoffeePeekNativeStyle.accent.opacity(0.15) : .clear,
+                        in: RoundedRectangle(cornerRadius: 16))
+                        .accessibilityElement(children: .combine)
+                        .accessibilityValue(tier.selected ? text("price-selected") : "")
+                }
+            }.padding(20).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        }
+        .background(CoffeePeekNativeStyle.surface.ignoresSafeArea())
+    }
+
     private var waveInformation: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -299,8 +377,9 @@ struct ShopDetailNativeScreen: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityValue(tier.selected ? text("wave-selected") : "")
                 }
-            }.padding(20).background(CoffeePeekNativeStyle.surface).foregroundStyle(CoffeePeekNativeStyle.foreground)
+            }.padding(20).foregroundStyle(CoffeePeekNativeStyle.foreground)
         }
+        .background(CoffeePeekNativeStyle.surface.ignoresSafeArea())
     }
 }
 
@@ -395,7 +474,10 @@ func shopDetailPreviewData() -> ShopDetailNativeData {
         contacts: [IosShopDetailContact(kind: "website", title: "coffeepeek.app", target: "https://coffeepeek.app", copyable: false, label: "Open website")],
         features: [IosShopDetailFeature(name: "Wi-Fi", icon: nil),
             IosShopDetailFeature(name: "Bike parking", icon: nil)],
-        featureToggle: "Show all", waveValue: "II",
+        featureToggle: "Show all",
+        priceValue: "8 BYN",
+        priceTiers: [IosShopDetailPriceTier(count: 2, label: "Around 8 BYN", selected: true)],
+        waveValue: "II",
         waveTiers: [IosShopDetailWaveTier(numeral: "II", label: "Espresso and milk drinks", selected: true)])
     state.labels = shopDetailPreviewLabels
     return state
@@ -404,7 +486,8 @@ func shopDetailPreviewData() -> ShopDetailNativeData {
 private var shopDetailPreviewLabels: [String: String] {
     ["back": "Back", "share": "Share", "description": "Description", "roasters": "Roasters", "branchShelf": "Beans in stock",
         "beans": "Coffee", "equipment": "Equipment", "hours": "Opening hours", "menu": "Menu", "contacts": "Contacts",
-        "features": "Features", "route": "Directions", "check-in": "Check in", "check-ins": "Check-ins", "wave": "Coffee wave",
+        "features": "Features", "route": "Directions", "check-in": "Check in", "check-ins": "Check-ins",
+        "price": "Cappuccino", "wave": "Coffee wave",
         "all-check-ins": "All check-ins", "hours-expand": "Show opening hours", "hours-collapse": "Hide opening hours",
         "distance": "From you", "checkins-empty": "Be the first to check in", "report": "Spotted a mistake?",
         "report-body": "Help us make CoffeePeek better"]

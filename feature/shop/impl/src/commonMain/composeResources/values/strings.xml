@@ -6,6 +6,15 @@
     <string name="shop_overview_no_rating">No ratings</string>
     <string name="shop_overview_no_rating_value">—</string>
     <string name="shop_overview_distance">Away</string>
+    <string name="shop_price_title">Cappuccino</string>
+    <string name="shop_price_low_value">&lt; 8 BYN</string>
+    <string name="shop_price_average_value">8 BYN</string>
+    <string name="shop_price_high_value">&gt; 8 BYN</string>
+    <string name="shop_price_low_hint">Under 8 BYN</string>
+    <string name="shop_price_average_hint">Around 8 BYN</string>
+    <string name="shop_price_high_hint">Over 8 BYN</string>
+    <string name="shop_price_selected">This coffee shop’s price tier</string>
+    <string name="shop_price_dismiss">Close price info</string>
     <string name="shop_wave_title">Coffee wave</string>
     <string name="shop_wave_first">Affordable everyday coffee</string>
     <string name="shop_wave_second">Espresso, milk drinks, and coffeehouse culture</string>

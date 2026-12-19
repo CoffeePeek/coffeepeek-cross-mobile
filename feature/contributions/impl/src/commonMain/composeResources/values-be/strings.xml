@@ -219,6 +219,8 @@
     <string name="contributions_editor_status_pending">Дзякуй за дапамогу! Пасля праверкі змены з’явяцца ў картцы кавярні.</string>
     <string name="contributions_editor_status_approved">Змены прынятыя і з’явяцца ў картцы кавярні.</string>
     <string name="contributions_editor_status_rejected">Заяўка захаваная. Падрабязнасці праверкі даступныя ў заяўцы.</string>
+    <string name="contributions_price_title">Цана капучына</string>
+    <string name="contributions_price_cappuccino">Капучына %1$s</string>
     <string name="contributions_wave_title">Кававая хваля</string>
     <string name="contributions_wave_unset">Не вызначана</string>
     <string name="contributions_wave_value">%1$s-я хваля</string>

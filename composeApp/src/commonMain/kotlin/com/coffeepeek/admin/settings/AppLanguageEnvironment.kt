@@ -3,6 +3,12 @@ package com.coffeepeek.admin.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.coffeepeek.core.designsystem.resources.LocalCoffeePeekLanguageTag
+import com.coffeepeek.feature.settings.domain.AppLanguage
+
+internal expect fun platformSystemLanguageTags(): List<String>
+
+internal fun resolveSystemAppLanguage(): AppLanguage =
+    AppLanguage.fromPreferredTags(platformSystemLanguageTags())
 
 internal expect fun applyPlatformAppLanguage(languageTag: String)
 

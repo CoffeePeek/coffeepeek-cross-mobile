@@ -213,6 +213,8 @@
 "contributions_editor_status_pending" = "Дзякуй за дапамогу! Пасля праверкі змены з’явяцца ў картцы кавярні.";
 "contributions_editor_status_approved" = "Змены прынятыя і з’явяцца ў картцы кавярні.";
 "contributions_editor_status_rejected" = "Заяўка захаваная. Падрабязнасці праверкі даступныя ў заяўцы.";
+"contributions_price_title" = "Цана капучына";
+"contributions_price_cappuccino" = "Капучына %1$@";
 "contributions_wave_title" = "Кававая хваля";
 "contributions_wave_unset" = "Не вызначана";
 "contributions_wave_value" = "%1$@-я хваля";

@@ -101,6 +101,7 @@ private class RemoteContributionsRepository(
                 latitude = shop.latitude,
                 longitude = shop.longitude,
                 description = shop.description?.trim()?.takeIf(String::isNotEmpty),
+                priceRange = shop.priceRange?.apiValue,
                 coffeeWave = shop.coffeeWave?.level,
                 shopContact = shop.contacts.takeUnless { it.isEmpty() }?.toDto(),
                 schedules = week.takeIf { it.isNotEmpty() }?.map { day ->

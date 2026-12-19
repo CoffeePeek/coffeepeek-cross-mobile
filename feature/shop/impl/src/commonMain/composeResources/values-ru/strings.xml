@@ -6,6 +6,15 @@
     <string name="shop_overview_no_rating">Нет оценок</string>
     <string name="shop_overview_no_rating_value">—</string>
     <string name="shop_overview_distance">От вас</string>
+    <string name="shop_price_title">Капучино</string>
+    <string name="shop_price_low_value">&lt; 8 BYN</string>
+    <string name="shop_price_average_value">8 BYN</string>
+    <string name="shop_price_high_value">&gt; 8 BYN</string>
+    <string name="shop_price_low_hint">До 8 BYN</string>
+    <string name="shop_price_average_hint">Около 8 BYN</string>
+    <string name="shop_price_high_hint">Больше 8 BYN</string>
+    <string name="shop_price_selected">Уровень стоимости этой кофейни</string>
+    <string name="shop_price_dismiss">Закрыть информацию о стоимости</string>
     <string name="shop_wave_title">Кофейная волна</string>
     <string name="shop_wave_first">Доступный кофе на каждый день</string>
     <string name="shop_wave_second">Эспрессо, молочные напитки и культура кофеен</string>

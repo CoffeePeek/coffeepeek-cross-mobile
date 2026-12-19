@@ -63,6 +63,8 @@ import com.coffeepeek.feature.shop.domain.model.ScheduleInterval
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopCoffeeDetailsSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopBranchShelf
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopContactSection
+import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopPriceInfoSheet
+import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopPriceLevel
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopDescriptionSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopFeaturesSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopDetailTopActions
@@ -187,6 +189,10 @@ internal fun ShopDetailScreenContent(
     formatMenuDate: (String) -> String = ::formatShopMenuDate,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    val priceLevel = ShopPriceLevel.from(state.details?.overview?.priceRange)
+    if (state.priceInfoVisible && priceLevel != null) {
+        ShopPriceInfoSheet(priceLevel, onDismiss = { onAction(ShopDetailAction.DismissPriceInfo) })
+    }
     val waveLevel = ShopWave.from(state.details?.overview?.coffeeWave)
     if (state.waveInfoVisible && waveLevel != null) {
         ShopWaveInfoSheet(waveLevel, onDismiss = { onAction(ShopDetailAction.DismissWaveInfo) })
@@ -392,6 +398,7 @@ private fun ShopDetailHeader(
                 onOpenMap = { onAction(ShopDetailAction.OpenMap) })
             ShopOverviewStats(overview,
                 onOpenCheckIns = { onAction(ShopDetailAction.OpenCheckIns) },
+                onOpenPriceInfo = { onAction(ShopDetailAction.OpenPriceInfo) },
                 onOpenWaveInfo = { onAction(ShopDetailAction.OpenWaveInfo) },
                 distanceLabel = distanceLabel,
                 modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing3))

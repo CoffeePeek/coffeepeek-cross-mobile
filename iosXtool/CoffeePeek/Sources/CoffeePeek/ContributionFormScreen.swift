@@ -229,7 +229,6 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             city
             field("address", showsMap: true)
             if let hint = state.locationHint { Text(strings.locationHint(hint)).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary) }
-            wave
         case 1:
             Text(strings.text("shop_contacts_intro")).foregroundStyle(CoffeePeekNativeStyle.secondary)
             contacts
@@ -238,6 +237,8 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             photos(menu: true)
         case 3:
             Text(strings.text("shop_features_intro")).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            wave
+            price
             compactChoices("roasters", onAddRoaster: onAddRoaster)
             compactChoices("brewMethods")
             choices("beans")
@@ -374,6 +375,16 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         return CoffeePeekNativeWaveSlider(title: strings.text("wave_title"), waves: [strings.text("wave_unset")] + labels,
             selectedIndex: index) { selected in
             onEdit("wave", selected == 0 ? "" : options[selected - 1].id)
+        }
+    }
+
+    private var price: some View {
+        let options = state.group("price")
+        let index = options.firstIndex(where: \.selected).map { $0 + 1 } ?? 0
+        let labels = options.map { strings.format("price_cappuccino", $0.name) }
+        return CoffeePeekNativeWaveSlider(title: strings.text("price_title"), waves: [strings.text("wave_unset")] + labels,
+            selectedIndex: index) { selected in
+            onEdit("price", selected == 0 ? "" : options[selected - 1].id)
         }
     }
 

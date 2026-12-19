@@ -2,6 +2,7 @@ package com.coffeepeek.admin.settings
 
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import android.view.ContextThemeWrapper
@@ -15,6 +16,25 @@ import com.coffeepeek.admin.locator.Locator
 import java.util.Locale
 
 private val appRegion by lazy { Locale.getDefault().country }
+private val initialSystemLanguageTags: List<String> = captureSystemLanguageTags()
+
+@Suppress("DEPRECATION")
+private fun captureSystemLanguageTags(): List<String> {
+    val systemConfig = runCatching { Resources.getSystem().configuration }.getOrNull()
+    if (systemConfig != null) {
+        val tags = if (Build.VERSION.SDK_INT >= 24) {
+            val locales = systemConfig.locales
+            List(locales.size()) { index -> locales[index].toLanguageTag() }
+        } else {
+            listOfNotNull(systemConfig.locale?.toLanguageTag())
+        }
+        if (tags.isNotEmpty()) return tags
+    }
+    return listOf(Locale.getDefault().toLanguageTag())
+}
+
+internal actual fun platformSystemLanguageTags(): List<String> =
+    captureSystemLanguageTags().ifEmpty { initialSystemLanguageTags }
 
 private fun appLocale(tag: String): Locale = Locale.Builder().setLanguage(tag).apply {
     if (appRegion.isNotEmpty()) setRegion(appRegion)

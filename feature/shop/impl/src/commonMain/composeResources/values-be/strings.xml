@@ -6,6 +6,15 @@
     <string name="shop_overview_no_rating">Няма адзнак</string>
     <string name="shop_overview_no_rating_value">—</string>
     <string name="shop_overview_distance">Ад вас</string>
+    <string name="shop_price_title">Капучына</string>
+    <string name="shop_price_low_value">&lt; 8 BYN</string>
+    <string name="shop_price_average_value">8 BYN</string>
+    <string name="shop_price_high_value">&gt; 8 BYN</string>
+    <string name="shop_price_low_hint">Да 8 BYN</string>
+    <string name="shop_price_average_hint">Каля 8 BYN</string>
+    <string name="shop_price_high_hint">Больш за 8 BYN</string>
+    <string name="shop_price_selected">Узровень цэнаў гэтай кавярні</string>
+    <string name="shop_price_dismiss">Закрыць звесткі пра цэны</string>
     <string name="shop_wave_title">Кававая хваля</string>
     <string name="shop_wave_first">Даступная кава на кожны дзень</string>
     <string name="shop_wave_second">Эспрэса, малочныя напоі і культура кавярняў</string>

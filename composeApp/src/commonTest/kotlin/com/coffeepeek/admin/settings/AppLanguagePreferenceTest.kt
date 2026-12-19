@@ -45,14 +45,23 @@ class AppLanguagePreferenceTest {
         }
     }
 
-    private class Fixture(scope: CoroutineScope, val stored: FakeSettingRepository = FakeSettingRepository()) {
+    private class Fixture(
+        scope: CoroutineScope,
+        val stored: FakeSettingRepository = FakeSettingRepository(),
+        defaultLanguage: () -> AppLanguage = { AppLanguage.ENGLISH },
+    ) {
         val events = mutableListOf<String>()
         val repository = ControlledSettings(stored, events)
         val applied = mutableListOf<String>()
-        val preference = AppLanguagePreference(repository, scope, applyLanguage = { tag ->
-            applied += tag
-            events += "apply:$tag"
-        })
+        val preference = AppLanguagePreference(
+            repository = repository,
+            scope = scope,
+            applyLanguage = { tag ->
+                applied += tag
+                events += "apply:$tag"
+            },
+            defaultLanguage = defaultLanguage,
+        )
     }
 
     private fun TestScope.observe(fixture: Fixture) = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -191,12 +200,52 @@ class AppLanguagePreferenceTest {
     }
 
     @Test
-    fun aReadFailureRestoresEnglishWithoutErasingTheSavedSetting() = runTest {
-        val fixture = Fixture(this, FakeSettingRepository(mapOf(AppLanguagePreference.LANGUAGE_KEY to "be")))
+    fun aReadFailureRestoresDefaultLanguageWithoutErasingTheSavedSetting() = runTest {
+        val fixture = Fixture(
+            this,
+            FakeSettingRepository(mapOf(AppLanguagePreference.LANGUAGE_KEY to "be")),
+            defaultLanguage = { AppLanguage.RUSSIAN },
+        )
         fixture.repository.readFailure = IllegalStateException("storage unavailable")
         runCurrent()
-        assertEquals(AppLanguage.ENGLISH, fixture.preference.selection.value)
+        assertEquals(AppLanguage.RUSSIAN, fixture.preference.selection.value)
         assertEquals("be", fixture.stored.valueOf(AppLanguagePreference.LANGUAGE_KEY))
         assertTrue(fixture.stored.saves.isEmpty())
+    }
+
+    @Test
+    fun freshInstallUsesSystemLanguageAndDoesNotWriteStorage() = runTest {
+        val fixture = Fixture(this, defaultLanguage = { AppLanguage.RUSSIAN })
+        assertNull(fixture.preference.selection.value)
+        assertEquals(AppLanguage.RUSSIAN, fixture.preference.current())
+        runCurrent()
+        assertEquals(AppLanguage.RUSSIAN, fixture.preference.selection.value)
+        assertEquals(AppLanguage.RUSSIAN, fixture.preference.current())
+        assertEquals(listOf("ru"), fixture.applied)
+        assertTrue(fixture.stored.saves.isEmpty())
+    }
+
+    @Test
+    fun savedPreferenceOverridesSystemLanguageOnUpdate() = runTest {
+        val fixture = Fixture(
+            this,
+            FakeSettingRepository(mapOf(AppLanguagePreference.LANGUAGE_KEY to "be")),
+            defaultLanguage = { AppLanguage.RUSSIAN },
+        )
+        runCurrent()
+        assertEquals(AppLanguage.BELARUSIAN, fixture.preference.selection.value)
+        assertEquals(AppLanguage.BELARUSIAN, fixture.preference.current())
+        assertEquals(listOf("be"), fixture.applied)
+    }
+
+    @Test
+    fun preferredLanguageTagsResolveSupportedLanguagesWithEnglishFallback() {
+        assertEquals(AppLanguage.RUSSIAN, AppLanguage.fromPreferredTags(listOf("ru-RU", "en-US")))
+        assertEquals(AppLanguage.RUSSIAN, AppLanguage.fromPreferredTags(listOf("ru_BY")))
+        assertEquals(AppLanguage.BELARUSIAN, AppLanguage.fromPreferredTags(listOf("be-BY", "ru-BY")))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromPreferredTags(listOf("en-GB", "ru-RU")))
+        assertEquals(AppLanguage.RUSSIAN, AppLanguage.fromPreferredTags(listOf("pl-PL", "ru-BY", "en-US")))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromPreferredTags(listOf("de-DE", "fr-FR")))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromPreferredTags(emptyList()))
     }
 }
