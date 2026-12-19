@@ -6,9 +6,9 @@ import kotlin.test.assertEquals
 class CoffeePeekShopTagIconsTest {
     private val catalogTags = mapOf(
         "roastery" to CoffeePeekIcons.Factory,
-        "beans-for-sale" to CoffeePeekIcons.ShoppingBag,
+        "beans-for-sale" to CoffeePeekIcons.CoffeeBeanBag,
         "decaf" to CoffeePeekIcons.CoffeeBean,
-        "to-go" to CoffeePeekIcons.Footprints,
+        "to-go" to CoffeePeekIcons.TakeawayCup,
         "plant-based-milk" to CoffeePeekIcons.Leaf,
         "plan-based-milk" to CoffeePeekIcons.Leaf,
         "laptop-friendly" to CoffeePeekIcons.Laptop,

@@ -28,7 +28,7 @@ internal data class MapMarkerViewSpec(
     val onClick: () -> Unit,
 )
 
-/** Native touch/accessibility targets; only the visual positions, scale and alpha are animated. */
+/** Native touch/accessibility targets for symbols drawn by the map renderer. */
 internal class MapMarkerViews(context: Context, private val mapView: MapView) : FrameLayout(context) {
     private class Entry(var spec: MapMarkerViewSpec, val view: ImageView) {
         var position = LatLng(spec.target.latitude, spec.target.longitude)
@@ -38,6 +38,7 @@ internal class MapMarkerViews(context: Context, private val mapView: MapView) : 
 
     private data class Snapshot(val position: LatLng, val alpha: Float, val scale: Float)
     private val entries = mutableMapOf<String, Entry>()
+    private val symbols = MapMarkerSymbols(mapView)
     private var map: MapLibreMap? = null
     private val cameraListener = MapLibreMap.OnCameraMoveListener { reposition() }
     private val layoutListener = OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reposition() }
@@ -50,11 +51,8 @@ internal class MapMarkerViews(context: Context, private val mapView: MapView) : 
     }
 
     fun update(activeMap: MapLibreMap, specs: List<MapMarkerViewSpec>, reducedMotion: Boolean) {
-        if (map !== activeMap) {
-            map?.removeOnCameraMoveListener(cameraListener)
-            map = activeMap
-            activeMap.addOnCameraMoveListener(cameraListener)
-        }
+        activeMap.style?.let(symbols::attach)
+        observeCamera(activeMap)
         val previous = entries.values.toList()
         val snapshots = previous.associate { it.spec.target.key to snapshot(it) }
         val oldTargets = previous.map { it.spec.target }
@@ -64,6 +62,14 @@ internal class MapMarkerViews(context: Context, private val mapView: MapView) : 
         val nextKeys = nextTargets.map { it.key }.toSet()
         previous.filter { it.spec.target.key !in nextKeys }.forEach { entry ->
             retire(entry, markerParent(entry.spec.target, nextTargets), animate)
+        }
+    }
+
+    private fun observeCamera(activeMap: MapLibreMap) {
+        if (map !== activeMap) {
+            map?.removeOnCameraMoveListener(cameraListener)
+            map = activeMap
+            activeMap.addOnCameraMoveListener(cameraListener)
         }
     }
 
@@ -108,7 +114,7 @@ internal class MapMarkerViews(context: Context, private val mapView: MapView) : 
         val spec = entry.spec
         val touch = (48 * resources.displayMetrics.density).roundToInt()
         entry.view.apply {
-            setImageBitmap(spec.bitmap)
+            setImageDrawable(null)
             scaleType = ImageView.ScaleType.CENTER
             layoutParams = LayoutParams(maxOf(touch, spec.bitmap.width), maxOf(touch, spec.bitmap.height))
             contentDescription = spec.description
@@ -118,6 +124,7 @@ internal class MapMarkerViews(context: Context, private val mapView: MapView) : 
             setOnClickListener { spec.onClick() }
         }
         position(entry)
+        updateSymbol(entry)
     }
 
     private fun retire(entry: Entry, parent: MapMarkerTarget?, animate: Boolean) {
@@ -129,6 +136,7 @@ internal class MapMarkerViews(context: Context, private val mapView: MapView) : 
         val destination = parent?.let { LatLng(it.latitude, it.longitude) } ?: entry.position
         transition(entry, snapshot(entry), destination, 0f, 0.5f, animate) {
             entries.remove(entry.spec.target.key)
+            symbols.remove(entry.spec.target.key)
             removeView(entry.view)
         }
     }
@@ -171,7 +179,11 @@ internal class MapMarkerViews(context: Context, private val mapView: MapView) : 
         entry.view.scaleX = scale
         entry.view.scaleY = scale
         position(entry)
+        updateSymbol(entry)
     }
+
+    private fun updateSymbol(entry: Entry) =
+        symbols.update(entry.spec, entry.position, entry.view.alpha, entry.view.scaleX)
 
     private fun position(entry: Entry) {
         val point = map?.projection?.toScreenLocation(entry.position) ?: return
@@ -196,6 +208,7 @@ internal class MapMarkerViews(context: Context, private val mapView: MapView) : 
     fun clear() {
         entries.values.forEach(::cancel)
         entries.clear()
+        symbols.clear()
         removeAllViews()
     }
 

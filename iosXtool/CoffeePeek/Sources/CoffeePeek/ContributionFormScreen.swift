@@ -392,19 +392,32 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         VStack(alignment: .leading, spacing: 20) {
             Text(state.title.isEmpty ? strings.text("suggest_heading") : strings.format("suggest_heading_shop", state.title))
                 .font(CoffeePeekNativeStyle.font(24, weight: "Bold", relativeTo: .title2))
-            ForEach(state.sections, id: \.self) { section in
-                Button { onSection(section) } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(strings.sectionTitle(section))
-                            Text(strings.sectionHint(section)).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
-                        }
-                        Spacer(); Image(systemName: "chevron.forward")
-                    }.frame(minHeight: 56)
-                }.buttonStyle(.plain)
-                Divider()
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(Array(state.sections.enumerated()), id: \.element) { index, section in
+                    if index > 0 { Divider().padding(.leading, 16) }
+                    sectionRow(section)
+                }
             }
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
         }
+    }
+
+    private func sectionRow(_ section: String) -> some View {
+        Button { onSection(section) } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(strings.sectionTitle(section)).font(CoffeePeekNativeStyle.font(16))
+                    Text(strings.sectionHint(section)).font(CoffeePeekNativeStyle.font(14))
+                        .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.system(size: 16))
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }.buttonStyle(.plain)
     }
 
     private func photos(menu: Bool) -> some View {
