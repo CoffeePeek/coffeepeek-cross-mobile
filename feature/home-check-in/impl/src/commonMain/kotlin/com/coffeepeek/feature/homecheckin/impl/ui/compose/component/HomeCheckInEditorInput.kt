@@ -35,10 +35,11 @@ internal fun HomeCheckInEditorInput(
     maxLength: Int = Int.MAX_VALUE,
     keyboardType: KeyboardType = KeyboardType.Text,
     maximum: Int? = null,
+    spellCheck: Boolean = false,
 ) {
     if (multiline) {
         CoffeePeekMultilineTextField(value, onChange, label, placeholder, maxLength,
-            enabled = enabled, errorDescription = error)
+            enabled = enabled, errorDescription = error, spellCheck = spellCheck)
         return
     }
     val focus = LocalFocusManager.current

@@ -53,7 +53,7 @@ internal fun ShopCheckInNoteField(value: String, enabled: Boolean, hasError: Boo
             modifier = Modifier.fillMaxWidth()
                 .bringIntoViewRequester(bringIntoView)
                 .onFocusChanged { focused = it.hasFocus },
-            enabled = enabled, errorDescription = errorMessage.takeIf { hasError })
+            enabled = enabled, errorDescription = errorMessage.takeIf { hasError }, spellCheck = true)
         if (hasError) Text(errorMessage, color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodySmall)
     }
