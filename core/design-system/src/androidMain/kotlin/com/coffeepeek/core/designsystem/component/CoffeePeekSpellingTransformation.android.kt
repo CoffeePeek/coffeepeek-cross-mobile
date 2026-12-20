@@ -14,13 +14,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.text.input.VisualTransformation
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -48,12 +51,17 @@ internal actual fun rememberCoffeePeekSpellingTransformation(
 ): VisualTransformation {
     if (!enabled || value.isBlank() || LocalInspectionMode.current) return VisualTransformation.None
     val context = LocalContext.current
+    val language = LocalConfiguration.current.locales[0].language
     val manager = remember(context) { context.getSystemService(TextServicesManager::class.java) }
         ?: return VisualTransformation.None
-    var typos by remember(manager, value) { mutableStateOf(emptyList<IntRange>()) }
-    LaunchedEffect(manager, value) {
+    var typos by remember(manager, value, language) { mutableStateOf(emptyList<IntRange>()) }
+    LaunchedEffect(manager, value, language) {
         delay(400.milliseconds)
-        typos = manager.findCoffeePeekTypos(value)
+        if (!manager.isSpellCheckerEnabled) return@LaunchedEffect
+        val systemTypos = manager.findCoffeePeekTypos(value)
+        typos = if (language == "ru" && systemTypos.isEmpty()) {
+            withContext(Dispatchers.IO) { coffeePeekRussianTypos(context.assets, value) }
+        } else systemTypos
     }
     return remember(value, typos, color) { CoffeePeekSpellingTransformation(value, typos, color) }
 }

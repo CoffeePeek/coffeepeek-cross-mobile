@@ -131,3 +131,18 @@ the profile history displayed the original note text. The repeated Android
 builds, packaged DEX and Sandbox isolation checks, 1,191 JVM tests and
 design-system lint passed. Kotlin fell back from incremental to full compilation
 in the successful run.
+
+On the Pixel 10a (API 37), the enabled Gboard service marked every word in a
+Russian note as present in its dictionary. Selecting Russian explicitly,
+checking words separately, and repeating the request on the same connection
+produced the same result. For notes in the Russian app locale, CoffeePeek now
+checks the bundled offline Russian dictionary when Android reports no typos.
+The fallback respects the system spell-check setting. The dictionary source
+and regeneration instructions are recorded in the packaged spelling notice.
+
+The revised 2.5.0-debug (3654) build was installed in place and the existing
+coffee-shop draft was opened through Android Studio MCP. It underlined
+`превет`, `милий`, `тваим` and `голасам` in the original phrase.
+`что` and `с` had no underline. The draft text and phone settings were
+preserved, and the check-in was left unsaved. Android unit tests, design-system
+lint, Debug and Sandbox DEX checks, and Sandbox isolation passed.
