@@ -79,13 +79,30 @@ internal class HttpNotificationRepository(private val client: HttpClient) : Noti
         client.put("$root/devices/$installationId") { expectSuccess = true; contentType(ContentType.Application.Json)
             setBody(DeviceDto(token)) }.checked()
     }
+    override suspend fun registerStreak(installationId: String, token: String, streak: StreakRegistration, allowed: () -> Boolean) {
+        client.put("$root/devices/$installationId") {
+            authorizeWhile(allowed)
+            expectSuccess = true
+            contentType(ContentType.Application.Json)
+            setBody(DeviceDto(token, StreakDeviceDto(streak.platform, streak.timeZone, streak.language,
+                streak.pushToStartToken, streak.activityToken, streak.activityDate)))
+        }.checked()
+    }
+    override suspend fun streak(timeZone: String, allowed: () -> Boolean): StreakSnapshot = client.get("$root/streak") {
+        authorizeWhile(allowed)
+        expectSuccess = true
+        parameter("timeZone", timeZone)
+    }.body<StreakDto>().let { StreakSnapshot(it.days, it.checkedInToday, it.localDate, it.deadlineUnixSeconds) }
     override suspend fun remove(installationId: String) { client.delete("$root/devices/$installationId") { expectSuccess = true }.checked() }
     override suspend fun activity() { client.post("$root/activity") { expectSuccess = true }.checked() }
     private fun HttpResponse.checked() { check(status.isSuccess()) { "Notification request failed" } }
 }
 
 @Serializable private data class CityDto(val citySlug: String?)
-@Serializable private data class DeviceDto(val token: String)
+@Serializable private data class DeviceDto(val token: String, val streak: StreakDeviceDto? = null)
+@Serializable private data class StreakDeviceDto(val platform: String, val timeZone: String, val language: String,
+    val pushToStartToken: String?, val activityToken: String?, val activityDate: String?)
+@Serializable private data class StreakDto(val days: Int, val checkedInToday: Boolean, val localDate: String, val deadlineUnixSeconds: Long)
 @Serializable private data class PushSettingsDto(val enabled: Boolean)
 @Serializable private data class ReadAllDto(val throughId: String)
 @Serializable private data class InboxDto(val items: List<NotificationDto>, val nextCursor: String?, val unreadCount: Int)

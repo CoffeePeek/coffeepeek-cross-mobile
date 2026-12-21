@@ -28,3 +28,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     debugImplementation(libs.compose.ui.tooling)
 }
+
+kotlin.sourceSets.getByName("androidMain").dependencies {
+    implementation(libs.androidx.core.ktx)
+}

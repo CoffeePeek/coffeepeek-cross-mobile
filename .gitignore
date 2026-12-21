@@ -18,6 +18,8 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
 iosApp/Configuration/Local.xcconfig
+iosApp/Configuration/StreakActivitySigning.xcconfig
+iosApp/Configuration/StreakNotificationServiceSigning.xcconfig
 # xcross's flattened local Debug settings can contain developer configuration.
 iosApp/Configuration/Config.xcconfig
 iosApp/.build/

@@ -40,6 +40,7 @@ internal actual fun persistPlatformLanguageTag(languageTag: String) {
 
 internal actual fun applyPlatformAppLanguage(languageTag: String) {
     NSUserDefaults.standardUserDefaults.setObject(listOf(languageTag, "en").distinct(), forKey = APPLE_LANGUAGES_KEY)
+    com.coffeepeek.admin.notifications.NativePushBridge.updateStreakEnvironment(kotlinx.datetime.TimeZone.currentSystemDefault().id, languageTag)
 }
 
 @Composable

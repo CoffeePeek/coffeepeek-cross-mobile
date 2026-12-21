@@ -1,0 +1,6 @@
+#include "Shared.xcconfig"
+PRODUCT_NAME = CoffeePeekStreakActivity
+PRODUCT_BUNDLE_IDENTIFIER = com.coffeepeek.StreakActivity
+CODE_SIGN_ENTITLEMENTS =
+PROVISIONING_PROFILE_SPECIFIER =
+#include? "StreakActivitySigning.xcconfig"
