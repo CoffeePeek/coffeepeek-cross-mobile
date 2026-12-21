@@ -62,3 +62,11 @@ class PublicProfileWeekTest {
         rating = null, note = "", occurredAt = timestamp, photoUrls = photos, photoPreviewUrls = photos,
     )
 }
+
+class PublicStreakRangeTest {
+    @Test fun streakEndsTodayOnlyWhenTodayIsActive() {
+        assertEquals("2026-12-19".."2026-12-21", publicStreakRange("2026-12-21", 3, todayActive = true))
+        assertEquals("2026-12-18".."2026-12-20", publicStreakRange("2026-12-21", 3, todayActive = false))
+        assertNull(publicStreakRange("2026-12-21", 0, todayActive = true))
+    }
+}

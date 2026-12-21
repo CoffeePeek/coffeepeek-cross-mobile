@@ -99,4 +99,6 @@
     <string-array name="history_shop_forms"><item>кофейня</item><item>кофейни</item><item>кофеен</item></string-array>
     <string name="history_open_check_in">Открыть чекин</string>
     <string name="history_rejection_fallback">Чекин не опубликован. Откройте его, чтобы исправить.</string>
+    <string-array name="history_streak_forms"><item>день подряд</item><item>дня подряд</item><item>дней подряд</item></string-array>
+    <string name="history_streak_reminder">Сделайте чекин сегодня, чтобы не прервать серию</string>
 </resources>

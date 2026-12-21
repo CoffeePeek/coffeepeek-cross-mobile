@@ -32,6 +32,8 @@ data class IosOwnProfileIdentity(
     val followers: Int,
     val canOpenFollowers: Boolean,
     val following: Int? = null,
+    /** Public current streak shown as a header stat; 0 hides it. */
+    val streakDays: Int = 0,
 )
 
 data class IosOwnProfileCheckIn(
@@ -53,11 +55,17 @@ data class IosOwnProfileActivity(
     val expanded: Boolean, val year: Int, val month: Int, val loading: Boolean, val failed: Boolean,
     val selected: String?, val canGoNext: Boolean, val canGoPrevious: Boolean,
     val days: List<IosOwnProfileDay>,
+    /** Current own streak; 0 hides the chip. */
+    val streakDays: Int = 0,
+    /** True while the streak still needs today's check-in. */
+    val streakPending: Boolean = false,
 )
 
 data class IosOwnProfileDay(
     val date: String?, val photo: String?, val shopCount: Long, val homeCount: Int,
     val selected: Boolean, val today: Boolean, val enabled: Boolean,
+    /** "single", "start", "middle", "end" or null: the joined streak band behind this cell. */
+    val streakSegment: String? = null,
 )
 
 internal fun OwnProfileSnapshot.iosState(): IosOwnProfileState {
@@ -102,4 +110,5 @@ internal fun iosProfileAvatarUrl(issued: String?, fallback: String?): String? =
 
 internal fun ProfileActivitySnapshot.iosActivity(expanded: Boolean) = IosOwnProfileActivity(expanded, year, month, loading,
     failed, selected, canGoNext, canGoPrevious,
-    days.map { IosOwnProfileDay(it.date, it.photo, it.shopCount, it.homeCount, it.selected, it.today, it.enabled) })
+    days.map { IosOwnProfileDay(it.date, it.photo, it.shopCount, it.homeCount, it.selected, it.today, it.enabled, it.streakSegment) },
+    streakDays, streakPending)

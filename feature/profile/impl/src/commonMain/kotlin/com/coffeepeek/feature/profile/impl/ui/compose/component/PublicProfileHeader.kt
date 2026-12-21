@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.profile.impl.ui.compose.component
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.coffeepeek.core.designsystem.component.CoffeePeekStreakBadge
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.profile.impl.resources.Res
 import com.coffeepeek.feature.profile.impl.resources.profile_avatar_of
@@ -142,12 +144,23 @@ private fun ProfileStats(stats: PublicProfileStats, onShopsClick: (() -> Unit)?,
     val roasters = stringResource(Res.string.profile_stat_roasters)
     FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 2 else 3) {
+        maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 2 else if (stats.streakDays > 0) 4 else 3) {
         ProfileStat(stats.checkIns, checkIns, Modifier.weight(1f))
         ProfileStat(stats.coffeeShops, shops, Modifier.weight(1f),
             onShopsClick, stringResource(Res.string.profile_menu_submitted_shops))
         ProfileStat(stats.roasters, roasters, Modifier.weight(1f),
             onRoastersClick, stringResource(Res.string.profile_menu_submitted_roasters))
+        if (stats.streakDays > 0) ProfileStreakStat(stats.streakDays, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ProfileStreakStat(days: Int, modifier: Modifier) {
+    val label = stringResource(Res.string.profile_stat_streak)
+    Column(modifier.heightIn(min = 48.dp).padding(vertical = 4.dp)) {
+        CoffeePeekStreakBadge(days, "$days, $label", Modifier.heightIn(min = 30.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 
@@ -174,7 +187,7 @@ private fun ProfileHeaderPreview(dark: Boolean, own: Boolean = true, width: Dp =
             Column(Modifier.padding(16.dp)) {
                 PublicProfileHeader("Arsen", null, "I snap, sip, brew… Okay, kidding, I don’t brew", { _, _, _ -> },
                     isFollowing = following,
-                    stats = PublicProfileStats(19, 27, roasters, 1),
+                    stats = PublicProfileStats(19, 27, roasters, 1, streakDays = 12),
                     onShopsClick = if (own) ({}) else null, onRoastersClick = if (own) ({}) else null,
                     onFollowersClick = {}, followingCount = 4, onFollowingClick = {},
                     onFollow = if (own) null else ({}), onAvatarClick = {})

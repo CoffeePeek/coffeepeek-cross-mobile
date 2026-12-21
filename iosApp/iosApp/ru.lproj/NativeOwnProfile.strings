@@ -24,6 +24,7 @@
 "history_profile_day_count" = "Чекины: %ld";
 "history_select_day" = "Выбрать дату";
 "history_shop" = "Кофейня";
+"history_streak_reminder" = "Сделайте чекин сегодня, чтобы не прервать серию";
 "history_weekday_0" = "Пн";
 "history_weekday_1" = "Вт";
 "history_weekday_2" = "Ср";
@@ -70,6 +71,10 @@
 "profile_stat_followers" = "Подписчики";
 "profile_stat_roasters" = "Обжарщики";
 "profile_stat_shops" = "Кофейни";
+"profile_stat_streak" = "дней подряд";
+"profile_streak_few" = "%ld дня подряд";
+"profile_streak_many" = "%ld дней подряд";
+"profile_streak_one" = "%ld день подряд";
 "profile_title" = "Профиль";
 "profile_update_failed" = "Не удалось обновить профиль";
 

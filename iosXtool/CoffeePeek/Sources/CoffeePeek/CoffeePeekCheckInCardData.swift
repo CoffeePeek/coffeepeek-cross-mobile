@@ -24,6 +24,7 @@ struct CoffeePeekCheckInCardData {
     var avatar: String?
     var date: String
     var authorLabel = ""
+    var streakDays = 0
     var menuLabel = ""
     var cancelLabel = ""
     var openLabel = ""

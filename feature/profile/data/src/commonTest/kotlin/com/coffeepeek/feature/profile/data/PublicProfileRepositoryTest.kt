@@ -17,7 +17,7 @@ class PublicProfileRepositoryTest {
         val client = HttpClientFactory(MockEngine { request ->
             assertEquals("/api/Users/old-nick", request.url.encodedPath)
             assertEquals("no-store", request.headers[HttpHeaders.CacheControl])
-            respond("""{"data":{"userName":"new_nick","about":"Кофе каждый день","avatarUrl":"/api/Photos/avatar.jpg","checkInCount":0,"addedShopsCount":4,"addedRoastersCount":2,"followersCount":17,"isFollowing":true},"address":{"slug":"new-nick","canonicalPath":"/users/new-nick","revision":2,"isAlias":true}}""", headers = jsonHeaders)
+            respond("""{"data":{"userName":"new_nick","about":"Кофе каждый день","avatarUrl":"/api/Photos/avatar.jpg","checkInCount":0,"addedShopsCount":4,"addedRoastersCount":2,"followersCount":17,"currentStreakDays":5,"isFollowing":true},"address":{"slug":"new-nick","canonicalPath":"/users/new-nick","revision":2,"isAlias":true}}""", headers = jsonHeaders)
         }).api("https://api.coffeepeek.by")
         try {
             val profile = PublicProfileRepositoryImpl(client).getProfile("old-nick").getOrThrow()
@@ -25,7 +25,7 @@ class PublicProfileRepositoryTest {
             assertEquals("new-nick", profile.slug)
             assertEquals("/users/new-nick", profile.canonicalPath)
             assertEquals("https://api.coffeepeek.by/api/Photos/avatar.jpg", profile.avatarUrl)
-            assertEquals(PublicProfileStats(0, 4, 2, 17), profile.stats)
+            assertEquals(PublicProfileStats(0, 4, 2, 17, streakDays = 5), profile.stats)
             assertTrue(profile.isFollowing)
             assertTrue(profile.favorites.isEmpty())
             assertNull(profile.activity)

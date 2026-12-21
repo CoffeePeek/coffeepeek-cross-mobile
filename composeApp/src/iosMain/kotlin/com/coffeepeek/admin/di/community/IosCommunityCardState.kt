@@ -20,6 +20,7 @@ class IosCommunityCardHeader internal constructor(data: CommunityCardHeader?) {
     val name = data?.name.orEmpty()
     val avatar = data?.avatar
     val dateLabel = data?.dateLabel.orEmpty()
+    val streakDays = data?.streakDays ?: 0
     val openAuthorLabel = data?.openAuthorLabel.orEmpty()
 }
 

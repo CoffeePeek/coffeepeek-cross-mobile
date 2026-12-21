@@ -106,4 +106,10 @@ class PostMapperTest {
         assertNull(post.drink)
         assertEquals("cappuccino", one("""{"id":"d","drinkSlug":"cappuccino","drinkNameRu":"Капучино"}""").drink?.slug)
     }
+
+    @Test fun authorStreakIsReadAndNegativeOrMissingMeansNoStreak() = runBlocking {
+        assertEquals(6, one("""{"id":"s","authorStreakDays":6}""").author.streakDays)
+        assertEquals(0, one("""{"id":"s","authorStreakDays":-2}""").author.streakDays)
+        assertEquals(0, one("""{"id":"s"}""").author.streakDays)
+    }
 }

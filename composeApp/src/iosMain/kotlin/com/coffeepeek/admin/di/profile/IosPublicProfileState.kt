@@ -12,7 +12,8 @@ data class IosPublicProfileState(
 )
 
 data class IosPublicProfileActivity(val days: List<IosPublicProfileDay>, val loading: Boolean, val failed: Boolean)
-data class IosPublicProfileDay(val date: String, val today: Boolean, val count: Int, val photo: String?)
+data class IosPublicProfileDay(val date: String, val today: Boolean, val count: Int, val photo: String?,
+    val streakSegment: String? = null)
 data class IosPublicProfileCheckIns(
     val rows: List<IosOwnProfileCheckIn>, val loading: Boolean, val failed: Boolean, val more: Boolean,
     val ratings: Map<String, IosPublicProfileRating>,
@@ -29,7 +30,7 @@ internal fun PublicProfileSnapshot.iosState(language: String) = IosPublicProfile
     visibilityRevision = visibilityRevision, blockedName = profile?.takeIf { it.isBlockedByViewer }?.nickname,
     identity = identity(), slug = profile?.takeUnless { it.isBlockedByViewer }?.slug, own = own, signedIn = signedIn,
     following = following, followEnabled = followEnabled, followFailed = followFailed, canShare = shareUrl() != null,
-    activity = IosPublicProfileActivity(week.map { IosPublicProfileDay(it.date, it.today, it.count, it.photo) },
+    activity = IosPublicProfileActivity(week.map { IosPublicProfileDay(it.date, it.today, it.count, it.photo, it.streakSegment) },
         activityLoading, activityFailed),
     checkIns = IosPublicProfileCheckIns(checkIns.map { it.iosCheckIn(language, profile?.nickname.orEmpty(), profile?.avatarUrl) },
         checkInsLoading, checkInsFailed, hasMoreCheckIns, ratings(), pendingLikeIds.toList(), likeErrorIds.toList()),
@@ -45,7 +46,7 @@ private fun PublicProfileSnapshot.identity(): IosOwnProfileIdentity? {
     val visible = profile?.takeUnless { it.isBlockedByViewer } ?: return null
     val stats = visible.stats
     return IosOwnProfileIdentity(visible.nickname, visible.about, visible.avatarUrl, stats.checkIns, stats.coffeeShops,
-        stats.roasters, stats.followers, canOpenFollowers = true, following = followingCount)
+        stats.roasters, stats.followers, canOpenFollowers = true, following = followingCount, streakDays = stats.streakDays)
 }
 
 private fun PublicProfileSnapshot.ratings(): Map<String, IosPublicProfileRating> = checkIns.mapNotNull { row ->

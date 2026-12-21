@@ -336,10 +336,10 @@ private func publicProfilePreview(language: String, checkInsOnly: Bool = false,
                                   pendingLike: Bool = false, failedLike: Bool = false, following: Bool = false,
                                   confirmingUnfollow: Bool = false) -> some View {
     let identity = IosOwnProfileIdentity(name: "CoffeePeek", about: "Coffee and long walks", avatar: nil, checkIns: 6, shops: 2,
-        roasters: 1, followers: 11, canOpenFollowers: true, following: KotlinInt(int: 4))
+        roasters: 1, followers: 11, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 5)
     let activity = IosPublicProfileActivity(days: [
-        IosPublicProfileDay(date: "2026-11-16", today: false, count: 2, photo: nil),
-        IosPublicProfileDay(date: "2026-11-17", today: true, count: 0, photo: nil),
+        IosPublicProfileDay(date: "2026-11-16", today: false, count: 2, photo: nil, streakSegment: "start"),
+        IosPublicProfileDay(date: "2026-11-17", today: true, count: 0, photo: nil, streakSegment: "end"),
     ], loading: false, failed: false)
     let row = IosOwnProfileCheckIn(id: "preview", name: "CoffeePeek", avatar: nil, shop: "CoffeePeek", shopSlug: "preview",
         home: false, note: "Coffee and long walks", date: "26.11.2026", drink: nil, helpfulCount: 3, liked: false,

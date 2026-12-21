@@ -198,4 +198,5 @@
     <string name="profile_check_in_unlike">Убрать лайк. Лайков: %1$d</string>
     <string name="profile_check_in_like_failed">Не удалось обновить лайк</string>
     <string name="profile_menu_loyalty_wallet">Карты лояльности</string>
+    <string name="profile_stat_streak">дней подряд</string>
 </resources>

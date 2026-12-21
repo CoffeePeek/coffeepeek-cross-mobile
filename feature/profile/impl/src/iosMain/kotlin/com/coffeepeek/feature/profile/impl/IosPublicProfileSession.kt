@@ -16,6 +16,8 @@ import com.coffeepeek.feature.profile.impl.ui.PublicProfileViewModel
 import com.coffeepeek.feature.profile.impl.ui.data.publicProfileDate
 import com.coffeepeek.feature.profile.impl.ui.data.publicProfileWeek
 import com.coffeepeek.feature.profile.impl.ui.data.publicProfileWeekDates
+import com.coffeepeek.feature.profile.impl.ui.data.publicStreakRange
+import com.coffeepeek.core.designsystem.component.coffeePeekStreakSegments
 import com.coffeepeek.feature.profile.impl.ui.model.PublicProfileAction
 import com.coffeepeek.feature.profile.impl.ui.model.PublicProfileError
 import com.coffeepeek.feature.profile.impl.ui.model.PublicProfileEvent
@@ -64,7 +66,14 @@ class PublicProfileSnapshot internal constructor(
         (state.isLoadingActivity || state.isLoadingCheckIns && checkIns.isEmpty())
     val activityFailed = showsContent && (state.activityError != null || state.checkInsError != null)
     val week = if (showsContent) publicProfileWeek(publicProfileWeekDates(today), activities, state.checkIns)
-        .map { PublicProfileWeekCell(it.date, it.date == today, it.count, it.photos.firstOrNull()) } else emptyList()
+        .let { days ->
+            val todayActive = days.any { it.date == today && it.count > 0 }
+            val range = publicStreakRange(today, state.profile?.stats?.streakDays ?: 0, todayActive)
+            val segments = coffeePeekStreakSegments(days.map { range?.contains(it.date) == true })
+            days.mapIndexed { index, it ->
+                PublicProfileWeekCell(it.date, it.date == today, it.count, it.photos.firstOrNull(), segments[index]?.name?.lowercase())
+            }
+        } else emptyList()
     val connectionKind = state.connectionKind.takeIf { showsContent }
     val connections = state.connections.takeIf { connectionKind != null }.orEmpty()
     val connectionsLoading = connectionKind != null && (state.isLoadingConnections || state.isLoadingMoreConnections)
@@ -78,7 +87,9 @@ class PublicProfileSnapshot internal constructor(
     }
 }
 
-data class PublicProfileWeekCell(val date: String, val today: Boolean, val count: Int, val photo: String?)
+/** [streakSegment] is "single", "start", "middle", "end" or null. */
+data class PublicProfileWeekCell(val date: String, val today: Boolean, val count: Int, val photo: String?,
+    val streakSegment: String? = null)
 
 class IosPublicProfileSession internal constructor(
     private val accounts: ProfileAccountPort,
