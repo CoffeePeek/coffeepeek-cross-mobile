@@ -42,13 +42,18 @@ private suspend fun ShopDetailIosResources.iosShopDetails(details: ShopDetails, 
         state.shelf?.coffees.orEmpty().map { ShopDetailIosCoffee(it.slug, it.name, it.roaster,
             text(Res.string.shop_branch_weights, it.grams.joinToString(" · "))) }, details.coffee.beans, details.coffee.equipment,
         status(shopScheduleStatus(details.schedules, shop.isOpen, state.todayDayOfWeek, state.todayMinuteOfDay)),
-        details.schedules.sortedBy { if (it.dayOfWeek == 0) 7 else it.dayOfWeek }.map {
-            ShopDetailIosSchedule(text(dayName(it.dayOfWeek)), hours(it), it.dayOfWeek == state.todayDayOfWeek)
-        }, details.menu?.takeIf { it.photos.isNotEmpty() || groupedPresentMenuItems(it.items).isNotEmpty() }?.let { iosMenu(it, formatMenu) },
+        iosSchedules(details.schedules, state.todayDayOfWeek),
+        details.menu?.takeIf { it.photos.isNotEmpty() || groupedPresentMenuItems(it.items).isNotEmpty() }?.let { iosMenu(it, formatMenu) },
         iosContacts(details.contact), details.features.map { feature(it) }, featureToggle(details.features.size, state.featuresExpanded),
         price?.let { priceValue(it) }, priceTiers(price),
         wave?.numeral, waveTiers(wave))
 }
+
+/** Monday first: Sunday (0) sorts last. */
+private suspend fun ShopDetailIosResources.iosSchedules(schedules: List<ShopSchedule>, today: Int) =
+    schedules.sortedBy { if (it.dayOfWeek == 0) 7 else it.dayOfWeek }.map {
+        ShopDetailIosSchedule(text(dayName(it.dayOfWeek)), hours(it), it.dayOfWeek == today)
+    }
 
 private fun kind(type: ShopType) = when (type) {
     ShopType.Specialty -> Res.string.shop_type_specialty

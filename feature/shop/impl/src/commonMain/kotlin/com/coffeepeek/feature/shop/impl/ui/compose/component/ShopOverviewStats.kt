@@ -54,52 +54,7 @@ internal fun ShopOverviewStats(
     modifier: Modifier = Modifier,
     distanceLabel: String? = null,
 ) {
-    val items = buildList {
-        add(
-            OverviewStatItem(
-                title = overview.rating?.let(::formatRating) ?: stringResource(Res.string.shop_overview_no_rating_value),
-                subtitle = stringResource(
-                    coffeePeekPluralForm(
-                        overview.reviewCount,
-                        Res.string.shop_overview_reviews_one,
-                        Res.string.shop_overview_reviews_few,
-                        Res.string.shop_overview_reviews,
-                    ),
-                    overview.reviewCount,
-                ),
-                icon = CoffeePeekIcons.StarFilled,
-                weight = 1.3f,
-                titleDescription = if (overview.rating == null) stringResource(Res.string.shop_overview_no_rating) else null,
-                onClick = onOpenCheckIns,
-                showChevron = true,
-            ),
-        )
-        distanceLabel?.takeIf(String::isNotBlank)?.let { label ->
-            add(OverviewStatItem(label, stringResource(Res.string.shop_overview_distance), CoffeePeekIcons.Distance, 1f))
-        }
-        ShopPriceLevel.from(overview.priceRange)?.let { level ->
-            add(
-                OverviewStatItem(
-                    title = stringResource(level.valueResource()),
-                    subtitle = stringResource(Res.string.shop_price_title),
-                    icon = CoffeePeekIcons.AverageCheck,
-                    weight = 1.2f,
-                    onClick = onOpenPriceInfo,
-                ),
-            )
-        }
-        ShopWave.from(overview.coffeeWave)?.let { level ->
-            add(
-                OverviewStatItem(
-                    title = level.numeral,
-                    subtitle = stringResource(Res.string.shop_wave_title),
-                    icon = CoffeePeekIcons.CoffeeBean,
-                    weight = 1.1f,
-                    onClick = onOpenWaveInfo,
-                ),
-            )
-        }
-    }
+    val items = overviewStatItems(overview, distanceLabel, onOpenCheckIns, onOpenPriceInfo, onOpenWaveInfo)
     val rows = if (items.size <= 3) listOf(items) else items.chunked(2)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
         rows.forEach { rowItems ->
@@ -122,6 +77,61 @@ internal fun ShopOverviewStats(
         }
     }
 }
+
+@Composable
+private fun overviewStatItems(
+    overview: ShopOverview,
+    distanceLabel: String?,
+    onOpenCheckIns: () -> Unit,
+    onOpenPriceInfo: () -> Unit,
+    onOpenWaveInfo: () -> Unit,
+): List<OverviewStatItem> = buildList {
+    add(ratingItem(overview, onOpenCheckIns))
+    distanceLabel?.takeIf(String::isNotBlank)?.let { label ->
+        add(OverviewStatItem(label, stringResource(Res.string.shop_overview_distance), CoffeePeekIcons.Distance, 1f))
+    }
+    ShopPriceLevel.from(overview.priceRange)?.let { level ->
+        add(
+            OverviewStatItem(
+                title = stringResource(level.valueResource()),
+                subtitle = stringResource(Res.string.shop_price_title),
+                icon = CoffeePeekIcons.AverageCheck,
+                weight = 1.2f,
+                onClick = onOpenPriceInfo,
+            ),
+        )
+    }
+    ShopWave.from(overview.coffeeWave)?.let { level ->
+        add(
+            OverviewStatItem(
+                title = level.numeral,
+                subtitle = stringResource(Res.string.shop_wave_title),
+                icon = CoffeePeekIcons.CoffeeBean,
+                weight = 1.1f,
+                onClick = onOpenWaveInfo,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun ratingItem(overview: ShopOverview, onOpenCheckIns: () -> Unit) = OverviewStatItem(
+    title = overview.rating?.let(::formatRating) ?: stringResource(Res.string.shop_overview_no_rating_value),
+    subtitle = stringResource(
+        coffeePeekPluralForm(
+            overview.reviewCount,
+            Res.string.shop_overview_reviews_one,
+            Res.string.shop_overview_reviews_few,
+            Res.string.shop_overview_reviews,
+        ),
+        overview.reviewCount,
+    ),
+    icon = CoffeePeekIcons.StarFilled,
+    weight = 1.3f,
+    titleDescription = if (overview.rating == null) stringResource(Res.string.shop_overview_no_rating) else null,
+    onClick = onOpenCheckIns,
+    showChevron = true,
+)
 
 private fun ShopPriceLevel.valueResource(): StringResource = when (this) {
     ShopPriceLevel.Low -> Res.string.shop_price_low_value

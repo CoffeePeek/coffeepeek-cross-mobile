@@ -86,13 +86,7 @@ internal class AddShopViewModel(
                 updateState { copy(mapPickerOpen = true, locationHint = null, resolvingAddress = false) }
             }
             AddShopAction.DismissMap -> updateState { copy(mapPickerOpen = false) }
-            is AddShopAction.MapPicked -> {
-                takeLocationByHand()
-                updateState {
-                    copy(address = action.address, latitude = action.latitude, longitude = action.longitude, mapPickerOpen = false, locationHint = null,
-                        resolvingAddress = false, cityId = cityId ?: defaultCity(action.address, catalogs.cities))
-                }
-            }
+            is AddShopAction.MapPicked -> pickOnMap(action)
             AddShopAction.LocationGranted -> fillFromLocation()
             AddShopAction.LocationDenied -> updateState { copy(resolvingAddress = false, locationHint = LocationHint.PermissionDenied) }
             AddShopAction.RetryCatalogs -> loadCatalogs()
@@ -114,6 +108,14 @@ internal class AddShopViewModel(
                         cityId = cityId ?: defaultCity(address, loaded.cities))
                 }
             }.onFailure { updateState { copy(catalogsLoading = false, catalogsFailed = true) } }
+        }
+    }
+
+    private fun pickOnMap(action: AddShopAction.MapPicked) {
+        takeLocationByHand()
+        updateState {
+            copy(address = action.address, latitude = action.latitude, longitude = action.longitude, mapPickerOpen = false, locationHint = null,
+                resolvingAddress = false, cityId = cityId ?: defaultCity(action.address, catalogs.cities))
         }
     }
 

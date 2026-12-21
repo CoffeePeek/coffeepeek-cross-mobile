@@ -22,6 +22,7 @@ import com.coffeepeek.feature.contributions.domain.model.ChangeDraft
 import com.coffeepeek.feature.contributions.domain.model.ChangeRequest
 import com.coffeepeek.feature.contributions.domain.model.ChangeSection
 import com.coffeepeek.feature.contributions.domain.model.ContributionFailure
+import com.coffeepeek.feature.contributions.domain.model.DayHours
 import com.coffeepeek.feature.contributions.domain.model.FailureKind
 import com.coffeepeek.feature.contributions.domain.model.ModerationStatus
 import com.coffeepeek.feature.contributions.domain.model.NewRoaster
@@ -104,9 +105,7 @@ private class RemoteContributionsRepository(
                 priceRange = shop.priceRange?.apiValue,
                 coffeeWave = shop.coffeeWave?.level,
                 shopContact = shop.contacts.takeUnless { it.isEmpty() }?.toDto(),
-                schedules = week.takeIf { it.isNotEmpty() }?.map { day ->
-                    ScheduleRequest(dayNames[day.day], day.closed, day.intervals.takeIf { it.isNotEmpty() }?.map { IntervalRequest(it.open, it.close) })
-                },
+                schedules = week.takeIf { it.isNotEmpty() }?.map(::scheduleRequest),
                 shopPhotos = shopPhotos.takeIf { it.isNotEmpty() }?.map { it.toDto() },
                 menuPhotos = menuPhotos.takeIf { it.isNotEmpty() }?.map { it.toDto() },
                 equipments = shop.equipmentIds.takeIf { it.isNotEmpty() },
@@ -178,3 +177,9 @@ private class RemoteContributionsRepository(
 }
 
 private fun String?.clean(): String? = this?.trim()?.takeIf(String::isNotEmpty)
+
+private fun scheduleRequest(day: DayHours) = ScheduleRequest(
+    dayNames[day.day],
+    day.closed,
+    day.intervals.takeIf { it.isNotEmpty() }?.map { IntervalRequest(it.open, it.close) },
+)
