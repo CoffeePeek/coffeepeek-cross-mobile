@@ -2,6 +2,7 @@ package com.coffeepeek.feature.notifications.impl
 
 import android.app.PendingIntent
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
@@ -17,6 +18,8 @@ object AndroidStreakNotification {
 
     fun cancel(context: Context) = NotificationManagerCompat.from(context).cancel(tag, id)
 
+    // POST_NOTIFICATIONS is checked below; lint does not follow the SDK-guarded check.
+    @SuppressLint("MissingPermission")
     fun show(context: Context, channel: String, smallIcon: Int, notice: StreakPushNotice, action: PendingIntent, now: Long) {
         if (notice.stage == StreakPushStage.Cancel) { cancel(context); return }
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return

@@ -46,24 +46,24 @@ final class CoffeePeekStreakActivityCoordinator {
     private func observeActivities() async {
         await withTaskGroup(of: Void.self) { group in
             for activity in Activity<CoffeePeekStreakAttributes>.activities where observed.insert(activity.id).inserted {
-                group.addTask { await self.observe(activity) }
+                let id = activity.id
+                group.addTask { await self.observe(id) }
             }
             for await activity in Activity<CoffeePeekStreakAttributes>.activityUpdates {
                 if Task.isCancelled { break }
-                if observed.insert(activity.id).inserted { group.addTask { await self.observe(activity) } }
+                let id = activity.id
+                if observed.insert(id).inserted { group.addTask { await self.observe(id) } }
             }
             group.cancelAll()
         }
     }
 
-    private func observe(_ activity: Activity<CoffeePeekStreakAttributes>) async {
-        defer { observed.remove(activity.id) }
-        if accountKnown && activity.attributes.accountId.lowercased() != account?.lowercased() {
-            await activity.end(nil, dismissalPolicy: .immediate)
-            return
-        }
-        if accountKnown && !keep(activity) {
-            await activity.end(nil, dismissalPolicy: .immediate)
+    // Activity is not Sendable: pass its id across tasks and end it from a fresh lookup.
+    private func observe(_ id: String) async {
+        defer { observed.remove(id) }
+        guard let activity = Activity<CoffeePeekStreakAttributes>.activities.first(where: { $0.id == id }) else { return }
+        if accountKnown && (activity.attributes.accountId.lowercased() != account?.lowercased() || !keep(activity)) {
+            await Self.end(id)
             return
         }
         register(activity)
@@ -110,6 +110,12 @@ final class CoffeePeekStreakActivityCoordinator {
         }
         if account?.lowercased() == user.lowercased() {
             NativePushBridge.shared.updateStreakActivity(userId: user, token: nil, day: nil)
+        }
+    }
+
+    private nonisolated static func end(_ id: String) async {
+        for activity in Activity<CoffeePeekStreakAttributes>.activities where activity.id == id {
+            await activity.end(nil, dismissalPolicy: .immediate)
         }
     }
 
