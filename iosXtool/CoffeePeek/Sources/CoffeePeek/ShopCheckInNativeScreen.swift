@@ -174,6 +174,7 @@ struct ShopCheckInNativeScreen: View {
                 scrollContent
             }
         }
+        .checkInDismissKeyboardOnBackgroundTap()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if state.active && !state.loading && !state.submitting && !state.submitted && !keyboardVisible { footer }
         }
@@ -194,13 +195,12 @@ struct ShopCheckInNativeScreen: View {
 
     private var scrollContent: some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            CheckInNativeFormScroll {
                 VStack(alignment: .leading, spacing: 16) {
                     Color.clear.frame(height: 0).id("shop-checkin-top").accessibilityHidden(true)
                     formContent
                 }.padding(.horizontal, 16).padding(.vertical, 16)
             }
-            .scrollDismissesKeyboard(.interactively)
             .onChange(of: phase) { _, _ in proxy.scrollTo("shop-checkin-top", anchor: .top) }
         }
     }

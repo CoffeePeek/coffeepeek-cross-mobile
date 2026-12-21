@@ -221,6 +221,7 @@ struct HomeCheckInNativeContent: View {
             }
             if state.status.ready { scrollContent } else { loadStatus }
         }
+        .checkInDismissKeyboardOnBackgroundTap()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if state.status.ready && !keyboardVisible { footer }
         }
@@ -228,7 +229,7 @@ struct HomeCheckInNativeContent: View {
 
     private var scrollContent: some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            CheckInNativeFormScroll {
                 VStack(alignment: .leading, spacing: 24) {
                     Color.clear.frame(height: 0).id("home-checkin-top").accessibilityHidden(true)
                     errorSummary
@@ -239,7 +240,7 @@ struct HomeCheckInNativeContent: View {
                     } else if phase == .ratings { impressions }
                     else { details }
                 }.padding(.horizontal, 16).padding(.vertical, 8)
-            }.scrollDismissesKeyboard(.interactively)
+            }
                 .onChange(of: phase) { _, _ in proxy.scrollTo("home-checkin-top", anchor: .top) }
         }
     }
