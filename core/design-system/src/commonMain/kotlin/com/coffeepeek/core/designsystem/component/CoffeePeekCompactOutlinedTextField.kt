@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardActions
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
@@ -74,6 +76,8 @@ fun CoffeePeekCompactOutlinedTextField(
         cursorColor = MaterialTheme.colorScheme.primary),
     contentPadding: PaddingValues = CoffeePeekDimens.singleLineFieldContentPadding,
     inputRole: CoffeePeekInputRole = CoffeePeekInputRole.Default,
+    onTextLayout: (TextLayoutResult) -> Unit = {},
+    textContentModifier: Modifier? = null,
 ) {
     require(!isError || !errorDescription.isNullOrBlank()) {
         "Error fields require a localized error description"
@@ -104,12 +108,19 @@ fun CoffeePeekCompactOutlinedTextField(
             singleLine = singleLine,
             maxLines = maxLines,
             minLines = minLines,
+            onTextLayout = onTextLayout,
             decorationBox = { innerTextField ->
-                CoffeePeekOutlinedDecoration(value, visualTransformation, innerTextField, placeholder,
+                CoffeePeekOutlinedDecoration(value, visualTransformation,
+                    { CoffeePeekTextContent(textContentModifier, innerTextField) }, placeholder,
                     leadingIcon, trailingIcon, singleLine, enabled, isError, interactionSource, colors, contentPadding, shape)
             },
         )
     }
+}
+
+@Composable
+private fun CoffeePeekTextContent(modifier: Modifier?, content: @Composable () -> Unit) {
+    if (modifier == null) content() else Box(modifier, propagateMinConstraints = true) { content() }
 }
 
 private fun TextFieldColors.contentColor(enabled: Boolean, error: Boolean, focused: Boolean): Color = when {

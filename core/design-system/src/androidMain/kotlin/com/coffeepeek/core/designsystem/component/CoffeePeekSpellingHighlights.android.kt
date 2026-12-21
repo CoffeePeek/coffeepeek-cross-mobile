@@ -12,14 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
-import androidx.compose.ui.text.input.VisualTransformation
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -44,16 +42,15 @@ internal actual fun CoffeePeekSpellingInput(enabled: Boolean, content: @Composab
 }
 
 @Composable
-internal actual fun rememberCoffeePeekSpellingTransformation(
+internal actual fun rememberCoffeePeekSpellingHighlights(
     value: String,
     enabled: Boolean,
-    color: Color,
-): VisualTransformation {
-    if (!enabled || value.isBlank() || LocalInspectionMode.current) return VisualTransformation.None
+): CoffeePeekSpellingHighlights? {
+    if (!enabled || value.isBlank() || LocalInspectionMode.current) return null
     val context = LocalContext.current
     val language = LocalConfiguration.current.locales[0].language
     val manager = remember(context) { context.getSystemService(TextServicesManager::class.java) }
-        ?: return VisualTransformation.None
+        ?: return null
     var typos by remember(manager, value, language) { mutableStateOf(emptyList<IntRange>()) }
     LaunchedEffect(manager, value, language) {
         delay(400.milliseconds)
@@ -63,7 +60,7 @@ internal actual fun rememberCoffeePeekSpellingTransformation(
             withContext(Dispatchers.IO) { coffeePeekRussianTypos(context.assets, value) }
         } else systemTypos
     }
-    return remember(value, typos, color) { CoffeePeekSpellingTransformation(value, typos, color) }
+    return remember(value, typos) { CoffeePeekSpellingHighlights(value, typos) }
 }
 
 private suspend fun TextServicesManager.findCoffeePeekTypos(value: String): List<IntRange> {

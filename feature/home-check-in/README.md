@@ -146,3 +146,9 @@ coffee-shop draft was opened through Android Studio MCP. It underlined
 `что` and `с` had no underline. The draft text and phone settings were
 preserved, and the check-in was left unsaved. Android unit tests, design-system
 lint, Debug and Sandbox DEX checks, and Sandbox isolation passed.
+
+On 2026-12-21, Sandbox 2.5.0 (3655) on `smoke35` (API 35) displayed a red
+wavy line under misspellings while preserving the original text color. Manual
+review covered a wrapped note in the home editor in light theme and the
+coffee-shop note in dark theme. The notes were left unsaved. Android builds,
+packaged DEX and Sandbox isolation checks, design-system lint and JVM tests passed.
