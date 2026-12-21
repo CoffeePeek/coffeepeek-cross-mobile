@@ -72,9 +72,9 @@
 "profile_stat_roasters" = "Обжарщики";
 "profile_stat_shops" = "Кофейни";
 "profile_stat_streak" = "дней подряд";
-"profile_streak_few" = "%ld дня подряд";
-"profile_streak_many" = "%ld дней подряд";
-"profile_streak_one" = "%ld день подряд";
+"profile_streak_few" = "%ld серии";
+"profile_streak_many" = "%ld серий";
+"profile_streak_one" = "%ld серия";
 "profile_title" = "Профиль";
 "profile_update_failed" = "Не удалось обновить профиль";
 

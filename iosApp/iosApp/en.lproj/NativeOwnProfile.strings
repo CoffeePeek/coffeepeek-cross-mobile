@@ -72,9 +72,9 @@
 "profile_stat_roasters" = "Roasters";
 "profile_stat_shops" = "Coffee shops";
 "profile_stat_streak" = "day streak";
-"profile_streak_few" = "%ld days in a row";
-"profile_streak_many" = "%ld days in a row";
-"profile_streak_one" = "%ld day in a row";
+"profile_streak_few" = "%ld streak";
+"profile_streak_many" = "%ld streak";
+"profile_streak_one" = "%ld streak";
 "profile_title" = "Profile";
 "profile_update_failed" = "Couldn’t update profile";
 

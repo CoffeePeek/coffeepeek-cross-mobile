@@ -126,24 +126,7 @@ struct OwnProfileHeader: View {
                 stat(.checkIns, count: identity.checkIns, key: "profile_stat_check_ins")
                 stat(.shops, count: identity.shops, key: "profile_stat_shops")
                 stat(.roasters, count: identity.roasters, key: "profile_stat_roasters")
-                streakStat
             }
-        }
-    }
-
-    @ViewBuilder
-    private var streakStat: some View {
-        if identity.streakDays > 0 {
-            VStack(alignment: .leading, spacing: 0) {
-                CoffeePeekStreakBadge(days: Int(identity.streakDays), size: 22)
-                Text(strings["profile_stat_streak"])
-                    .font(CoffeePeekNativeStyle.font(12, weight: "Medium", relativeTo: .caption))
-                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-            }
-            .padding(.vertical, 4)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(identity.streakDays), \(strings["profile_stat_streak"])")
         }
     }
 
@@ -153,10 +136,7 @@ struct OwnProfileHeader: View {
                 stat(.checkIns, count: identity.checkIns, key: "profile_stat_check_ins")
                 stat(.shops, count: identity.shops, key: "profile_stat_shops")
             }
-            HStack {
-                stat(.roasters, count: identity.roasters, key: "profile_stat_roasters")
-                streakStat
-            }
+            stat(.roasters, count: identity.roasters, key: "profile_stat_roasters")
         }
     }
 
