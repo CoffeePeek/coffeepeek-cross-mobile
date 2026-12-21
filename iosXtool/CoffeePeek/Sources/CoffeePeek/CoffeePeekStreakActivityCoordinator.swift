@@ -7,7 +7,9 @@ import UserNotifications
 final class CoffeePeekStreakActivityCoordinator {
     static let shared = CoffeePeekStreakActivityCoordinator()
     private var account: String?
+    private var accountKnown = false
     private var observed = Set<String>()
+    private var keptActivities: [String: String] = [:]
 
     private init() {}
 
@@ -56,6 +58,14 @@ final class CoffeePeekStreakActivityCoordinator {
 
     private func observe(_ activity: Activity<CoffeePeekStreakAttributes>) async {
         defer { observed.remove(activity.id) }
+        if accountKnown && activity.attributes.accountId.lowercased() != account?.lowercased() {
+            await activity.end(nil, dismissalPolicy: .immediate)
+            return
+        }
+        if accountKnown && !keep(activity) {
+            await activity.end(nil, dismissalPolicy: .immediate)
+            return
+        }
         register(activity)
         for await token in activity.pushTokenUpdates {
             if Task.isCancelled { return }
@@ -67,12 +77,22 @@ final class CoffeePeekStreakActivityCoordinator {
 
     private func register(_ activity: Activity<CoffeePeekStreakAttributes>) {
         guard let account, activity.attributes.accountId.lowercased() == account.lowercased(),
-              let token = activity.pushToken else { return }
+              keep(activity), let token = activity.pushToken else { return }
         NativePushBridge.shared.updateStreakActivity(userId: account, token: Self.hex(token), day: activity.attributes.day)
     }
 
+    private func keep(_ activity: Activity<CoffeePeekStreakAttributes>) -> Bool {
+        let day = activity.attributes.day
+        if let kept = keptActivities[day], kept != activity.id,
+           Activity<CoffeePeekStreakAttributes>.activities.contains(where: { $0.id == kept }) { return false }
+        keptActivities[day] = activity.id
+        return true
+    }
+
     func accountChanged(_ next: String?) async {
+        if account != next { keptActivities.removeAll() }
         account = next
+        accountKnown = true
         for activity in Activity<CoffeePeekStreakAttributes>.activities where activity.attributes.accountId.lowercased() != next?.lowercased() {
             await activity.end(nil, dismissalPolicy: .immediate)
         }

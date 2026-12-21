@@ -1,10 +1,14 @@
 package com.coffeepeek.feature.notifications.impl
 
 import android.app.PendingIntent
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 
 /** Uses the operating system's standard expanded/collapsed template and chronometer. */
 object AndroidStreakNotification {
@@ -15,6 +19,7 @@ object AndroidStreakNotification {
 
     fun show(context: Context, channel: String, smallIcon: Int, notice: StreakPushNotice, action: PendingIntent, now: Long) {
         if (notice.stage == StreakPushStage.Cancel) { cancel(context); return }
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val remaining = notice.deadlineSeconds * 1_000 - now
         if (remaining <= 0) { cancel(context); return }
         val notification = builder(context, channel, smallIcon, notice, action)
