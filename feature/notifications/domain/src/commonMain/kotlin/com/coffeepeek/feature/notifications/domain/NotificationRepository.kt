@@ -15,6 +15,9 @@ interface NotificationRepository {
     suspend fun markRead(id: String)
     suspend fun markAllRead(throughId: String)
     suspend fun register(installationId: String, token: String)
+    suspend fun registerStreak(installationId: String, token: String, streak: StreakRegistration, allowed: () -> Boolean) =
+        register(installationId, token)
+    suspend fun streak(timeZone: String, allowed: () -> Boolean): StreakSnapshot? = null
     suspend fun remove(installationId: String)
     suspend fun activity()
 }

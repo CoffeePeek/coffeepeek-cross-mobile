@@ -121,6 +121,8 @@ jobs:
           IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_STREAK_ACTIVITY_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_STREAK_ACTIVITY_PROVISIONING_PROFILE_BASE64 }}
+          IOS_STREAK_NOTIFICATION_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_STREAK_NOTIFICATION_PROVISIONING_PROFILE_BASE64 }}
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
           APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
@@ -137,6 +139,7 @@ jobs:
               'IOS_CERTIFICATE_BASE64',
               'IOS_CERTIFICATE_PASSWORD',
               'IOS_PROVISIONING_PROFILE_BASE64', 'APPSTORE_API_KEY_ID',
+              'IOS_STREAK_ACTIVITY_PROVISIONING_PROFILE_BASE64', 'IOS_STREAK_NOTIFICATION_PROVISIONING_PROFILE_BASE64',
               'APPSTORE_ISSUER_ID', 'APPSTORE_API_PRIVATE_KEY',
           )
           missing = [name for name in required if not os.environ.get(name)]
@@ -195,12 +198,15 @@ jobs:
           IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_STREAK_ACTIVITY_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_STREAK_ACTIVITY_PROVISIONING_PROFILE_BASE64 }}
+          IOS_STREAK_NOTIFICATION_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_STREAK_NOTIFICATION_PROVISIONING_PROFILE_BASE64 }}
           APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
           APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           umask 077
           python3 -m unittest discover -s tools/release -p test_ios_signing_profile.py
+          python3 -m unittest discover -s tools/release -p test_streak_signing_profiles.py
           printf '%s' "$IOS_CERTIFICATE_BASE64" | base64 -D > "$RUNNER_TEMP/distribution.p12"
           printf '%s' "$IOS_PROVISIONING_PROFILE_BASE64" | base64 -D > "$RUNNER_TEMP/app-store.mobileprovision"
           printf '%s' "$APPSTORE_API_PRIVATE_KEY" > "$RUNNER_TEMP/AuthKey_${APPSTORE_API_KEY_ID}.p8"
@@ -258,13 +264,13 @@ jobs:
               output.write('APPLE_TEAM_ID=' + team + '\n')
               output.write('IOS_PROFILE_NAME=' + name + '\n')
               output.write('IOS_PROFILE_PATH=' + str(destination) + '\n')
-          # Shared.xcconfig includes this file only for the iosApp target.
-          # Command-line signing settings would also affect Swift packages.
+          # Extension xcconfigs override the app's provisioning profile and inherit its build number.
           with open('iosApp/Configuration/Local.xcconfig', 'a', encoding='utf-8') as config:
               config.write('CODE_SIGN_IDENTITY = Apple Distribution\n')
               config.write('PROVISIONING_PROFILE_SPECIFIER = ' + uuid + '\n')
               config.write('CURRENT_PROJECT_VERSION = ' + os.environ['IOS_BUILD_NUMBER'] + '\n')
           PY
+          python3 tools/release/install_streak_profiles.py
 
           KEYCHAIN_PATH="$RUNNER_TEMP/coffeepeek.keychain-db"
           KEYCHAIN_PASSWORD="$(openssl rand -hex 32)"
@@ -383,7 +389,11 @@ jobs:
               'signingStyle': 'manual',
               'signingCertificate': 'Apple Distribution',
               'teamID': os.environ['APPLE_TEAM_ID'],
-              'provisioningProfiles': {'com.coffeepeek': os.environ['IOS_PROFILE_NAME']},
+              'provisioningProfiles': {
+                  'com.coffeepeek': os.environ['IOS_PROFILE_NAME'],
+                  'com.coffeepeek.StreakActivity': os.environ['IOS_STREAK_ACTIVITY_PROFILE_NAME'],
+                  'com.coffeepeek.StreakNotificationService': os.environ['IOS_STREAK_NOTIFICATION_PROFILE_NAME'],
+              },
               'manageAppVersionAndBuildNumber': False,
               'uploadSymbols': True,
           }
@@ -425,6 +435,9 @@ jobs:
           if [[ -n "${IOS_PROFILE_PATH:-}" ]]; then
             rm -f "$IOS_PROFILE_PATH"
           fi
+          if [[ -n "${IOS_STREAK_ACTIVITY_PROFILE_PATH:-}" ]]; then rm -f "$IOS_STREAK_ACTIVITY_PROFILE_PATH"; fi
+          if [[ -n "${IOS_STREAK_NOTIFICATION_PROFILE_PATH:-}" ]]; then rm -f "$IOS_STREAK_NOTIFICATION_PROFILE_PATH"; fi
           security delete-keychain "$RUNNER_TEMP/coffeepeek.keychain-db" 2>/dev/null || true
           rm -f "$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/app-store.mobileprovision" "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP"/AuthKey_*.p8
           rm -f iosApp/Configuration/Local.xcconfig
+          rm -f iosApp/Configuration/StreakActivitySigning.xcconfig iosApp/Configuration/StreakNotificationServiceSigning.xcconfig

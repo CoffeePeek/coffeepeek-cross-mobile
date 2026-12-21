@@ -1,0 +1,5 @@
+"streak_one" = "%ld day in a row";
+"streak_few" = "%ld days in a row";
+"streak_many" = "%ld days in a row";
+"streak_midnight" = "Until midnight";
+"streak_check_in" = "Check in";

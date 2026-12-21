@@ -63,6 +63,7 @@ internal actual fun persistPlatformLanguageTag(languageTag: String) {
 
 @Suppress("DEPRECATION")
 internal actual fun applyPlatformAppLanguage(languageTag: String) {
+    com.coffeepeek.admin.notifications.NativePushBridge.updateStreakEnvironment(java.util.TimeZone.getDefault().id, languageTag)
     val locale = appLocale(languageTag)
     if (Locale.getDefault() != locale) Locale.setDefault(locale)
     val resources = (Locator.platformContext as? Context)?.resources ?: return

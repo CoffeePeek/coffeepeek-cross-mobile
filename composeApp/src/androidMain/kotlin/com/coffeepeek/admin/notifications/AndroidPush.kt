@@ -42,13 +42,18 @@ internal object AndroidPush {
         }
         NativePushBridge.configure(installation, configured, permitted(), { requestPermission() }, ::accountChanged,
             { requestPermissionFromSettings() })
+        configureStreak()
     }
+
+    private fun configureStreak() = NativePushBridge.configureStreak("android", java.util.TimeZone.getDefault().id,
+        java.util.Locale.getDefault().language, { AndroidStreakPush.complete(context, it) }, { AndroidStreakPush.cancel(context) })
 
     fun permitted(): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled() &&
         (Build.VERSION.SDK_INT < 26 || context.getSystemService(NotificationManager::class.java).getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE)
 
     fun refresh() {
         NativePushBridge.updatePermission(permitted())
+        NativePushBridge.updateStreakEnvironment(java.util.TimeZone.getDefault().id, java.util.Locale.getDefault().language)
         if (configured) scope.launch { lock.withLock { token() } }
     }
 

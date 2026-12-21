@@ -7,6 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		57EAA0000000000000000014 /* Streak attributes in app Sources */ = {isa = PBXBuildFile; fileRef = 57EAA0000000000000000001; };
+		57EAA0000000000000000015 /* Streak coordinator in app Sources */ = {isa = PBXBuildFile; fileRef = 57EAA0000000000000000002; };
+		57EAA0000000000000000016 /* Streak attributes in widget Sources */ = {isa = PBXBuildFile; fileRef = 57EAA0000000000000000001; };
+		57EAA0000000000000000017 /* Streak widget in Sources */ = {isa = PBXBuildFile; fileRef = 57EAA0000000000000000003; };
+		57EAA0000000000000000018 /* Streak assets in Resources */ = {isa = PBXBuildFile; fileRef = 57EAA0000000000000000004; };
+		57EAA0000000000000000019 /* Streak service in Sources */ = {isa = PBXBuildFile; fileRef = 57EAA0000000000000000005; };
+		57EAA000000000000000001A /* Streak mascot in Resources */ = {isa = PBXBuildFile; fileRef = 57EAA0000000000000000006; };
+		57EAA000000000000000001B /* StreakStrings.strings in Resources */ = {isa = PBXBuildFile; fileRef = 57EAA0000000000000000010; };
+		57EAA000000000000000001C /* StreakActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 57EAA000000000000000000E; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		57EAA000000000000000001D /* StreakNotificationService.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 57EAA000000000000000000F; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		00B9031DF9CEEA84481B4495 /* CoffeePeekCheckInPhotoStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = C81D3982143661CAB5562DAD /* CoffeePeekCheckInPhotoStrip.swift */; };
 		017C94CD3DE7276D6098F499 /* CommunityStoryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F8D182CAE0D8EDB0CEBBDFC /* CommunityStoryScreen.swift */; };
 		0543AA17535E355866739201 /* NativeShopCheckIn.strings in Resources */ = {isa = PBXBuildFile; fileRef = EC640EEA5E659199A22C4935 /* NativeShopCheckIn.strings */; };
@@ -189,7 +199,31 @@
 		FF51FDC39D4F328BFC814202 /* RoasterDiscoveryNativeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC82D22A61C951409CB48B98 /* RoasterDiscoveryNativeScreen.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+        57EAA0000000000000000021 = {isa = PBXContainerItemProxy; containerPortal = A70000000000000000000001; proxyType = 1; remoteGlobalIDString = 57EAA0000000000000000028; remoteInfo = StreakActivity; };
+        57EAA0000000000000000022 = {isa = PBXContainerItemProxy; containerPortal = A70000000000000000000001; proxyType = 1; remoteGlobalIDString = 57EAA0000000000000000029; remoteInfo = StreakNotificationService; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+        57EAA000000000000000001E /* Embed App Extensions */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (57EAA000000000000000001C, 57EAA000000000000000001D, ); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		57EAA0000000000000000001 /* CoffeePeekStreakAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CoffeePeekStreakAttributes.swift"; path = "../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekStreakAttributes.swift"; sourceTree = SOURCE_ROOT; };
+		57EAA0000000000000000002 /* CoffeePeekStreakActivityCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CoffeePeekStreakActivityCoordinator.swift"; path = "../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekStreakActivityCoordinator.swift"; sourceTree = SOURCE_ROOT; };
+		57EAA0000000000000000003 /* CoffeePeekStreakWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CoffeePeekStreakWidget.swift"; path = "StreakActivity/CoffeePeekStreakWidget.swift"; sourceTree = SOURCE_ROOT; };
+		57EAA0000000000000000004 /* StreakActivity Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "StreakActivity Assets.xcassets"; path = "StreakActivity/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		57EAA0000000000000000005 /* StreakNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StreakNotificationService.swift"; path = "StreakNotificationService/StreakNotificationService.swift"; sourceTree = SOURCE_ROOT; };
+		57EAA0000000000000000006 /* StreakMorning.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "StreakMorning.png"; path = "StreakNotificationService/StreakMorning.png"; sourceTree = SOURCE_ROOT; };
+		57EAA0000000000000000007 /* StreakActivity Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "StreakActivity Info.plist"; path = "StreakActivity/Info.plist"; sourceTree = SOURCE_ROOT; };
+		57EAA0000000000000000008 /* StreakNotificationService Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "StreakNotificationService Info.plist"; path = "StreakNotificationService/Info.plist"; sourceTree = SOURCE_ROOT; };
+		57EAA0000000000000000009 /* StreakActivity.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "StreakActivity.xcconfig"; path = "Configuration/StreakActivity.xcconfig"; sourceTree = SOURCE_ROOT; };
+		57EAA000000000000000000A /* StreakNotificationService.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "StreakNotificationService.xcconfig"; path = "Configuration/StreakNotificationService.xcconfig"; sourceTree = SOURCE_ROOT; };
+		57EAA000000000000000000B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "StreakActivity/en.lproj/StreakStrings.strings"; sourceTree = SOURCE_ROOT; };
+		57EAA000000000000000000C /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ru"; path = "StreakActivity/ru.lproj/StreakStrings.strings"; sourceTree = SOURCE_ROOT; };
+		57EAA000000000000000000D /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "be"; path = "StreakActivity/be.lproj/StreakStrings.strings"; sourceTree = SOURCE_ROOT; };
+		57EAA000000000000000000E /* CoffeePeekStreakActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CoffeePeekStreakActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		57EAA000000000000000000F /* CoffeePeekStreakNotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CoffeePeekStreakNotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		031FEDA29E0E401EA5C6ED3F /* EditProfileNativeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EditProfileNativeScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/EditProfileNativeScreen.swift; sourceTree = "<group>"; };
 		04B4F501438466ED125B83CC /* ShelfNativeScanRecovery.swift */ = {isa = PBXFileReference; explicitFileType = sourcecode.swift; lastKnownFileType = sourcecode.swift; name = ShelfNativeScanRecovery.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/ShelfNativeScanRecovery.swift; sourceTree = "<group>"; };
 		0769FE21141D267C9A925D7F /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/NativeGuestOnboarding.strings; sourceTree = "<group>"; };
@@ -434,6 +468,8 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+        57EAA0000000000000000031 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        57EAA0000000000000000030 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		A30000000000000000000001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -449,10 +485,17 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		57EAA0000000000000000011 /* Check-in Streak */ = {
+            isa = PBXGroup;
+            children = (57EAA0000000000000000001, 57EAA0000000000000000002, 57EAA0000000000000000003, 57EAA0000000000000000004, 57EAA0000000000000000005, 57EAA0000000000000000006, 57EAA0000000000000000007, 57EAA0000000000000000008, 57EAA0000000000000000009, 57EAA000000000000000000A, 57EAA0000000000000000010, );
+            name = "Check-in Streak";
+            sourceTree = "<group>";
+        };
 		A40000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
 				A40000000000000000000002 /* iosApp */,
+				57EAA0000000000000000011 /* Check-in Streak */,
 				A40000000000000000000003 /* Configuration */,
 				A40000000000000000000004 /* Products */,
 			);
@@ -657,6 +700,8 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000004 /* CoffeePeek.app */,
+				57EAA000000000000000000E /* StreakActivity.appex */,
+				57EAA000000000000000000F /* StreakNotificationService.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -664,6 +709,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+        57EAA0000000000000000029 /* StreakNotificationService */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 57EAA000000000000000002B;
+            buildPhases = (57EAA000000000000000002D, 57EAA0000000000000000031, 57EAA000000000000000002F, );
+            buildRules = ();
+            dependencies = ();
+            name = StreakNotificationService;
+            productName = StreakNotificationService;
+            productReference = 57EAA000000000000000000F;
+            productType = "com.apple.product-type.app-extension";
+        };
+        57EAA0000000000000000028 /* StreakActivity */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 57EAA000000000000000002A;
+            buildPhases = (57EAA000000000000000002C, 57EAA0000000000000000030, 57EAA000000000000000002E, );
+            buildRules = ();
+            dependencies = ();
+            name = StreakActivity;
+            productName = StreakActivity;
+            productReference = 57EAA000000000000000000E;
+            productType = "com.apple.product-type.app-extension";
+        };
 		A50000000000000000000001 /* iosApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A80000000000000000000002 /* Build configuration list for PBXNativeTarget "iosApp" */;
@@ -674,10 +741,13 @@
 				A30000000000000000000001 /* Frameworks */,
 				A60000000000000000000002 /* Resources */,
 				A60000000000000000000005 /* Align ONNX Framework Minimum OS */,
+				57EAA000000000000000001E /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				57EAA000000000000000001F /* StreakActivity dependency */,
+				57EAA0000000000000000020 /* StreakNotificationService dependency */,
 			);
 			name = iosApp;
 			packageProductDependencies = (
@@ -736,11 +806,15 @@
 			projectRoot = "";
 			targets = (
 				A50000000000000000000001 /* iosApp */,
+				57EAA0000000000000000029 /* StreakNotificationService */,
+				57EAA0000000000000000028 /* StreakActivity */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+        57EAA000000000000000002F = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (57EAA000000000000000001A, ); runOnlyForDeploymentPostprocessing = 0; };
+        57EAA000000000000000002E = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (57EAA0000000000000000018, 57EAA000000000000000001B, ); runOnlyForDeploymentPostprocessing = 0; };
 		A60000000000000000000002 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -843,10 +917,14 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+        57EAA000000000000000002D = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (57EAA0000000000000000019, ); runOnlyForDeploymentPostprocessing = 0; };
+        57EAA000000000000000002C = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (57EAA0000000000000000016, 57EAA0000000000000000017, ); runOnlyForDeploymentPostprocessing = 0; };
 		A60000000000000000000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				57EAA0000000000000000014 /* Streak attributes in app Sources */,
+				57EAA0000000000000000015 /* Streak coordinator in app Sources */,
 				26E4BC2F1E8076E36E7674AA /* GlobalDialogNativeScreen.swift in Sources */,
 				4330C63C97160834EB1EC6FA /* CoffeePeekNativeLoader.swift in Sources */,
 				A430B5D1219E4B7B980EA14F /* CoffeePeekLikeIcon.swift in Sources */,
@@ -994,7 +1072,18 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+        57EAA000000000000000001F = {isa = PBXTargetDependency; target = 57EAA0000000000000000028; targetProxy = 57EAA0000000000000000021; };
+        57EAA0000000000000000020 = {isa = PBXTargetDependency; target = 57EAA0000000000000000029; targetProxy = 57EAA0000000000000000022; };
+/* End PBXTargetDependency section */
+
 /* Begin PBXVariantGroup section */
+		57EAA0000000000000000010 /* StreakStrings.strings */ = {
+            isa = PBXVariantGroup;
+            children = (57EAA000000000000000000B, 57EAA000000000000000000C, 57EAA000000000000000000D, );
+            name = StreakStrings.strings;
+            sourceTree = "<group>";
+        };
 		0C1A750256D49685CBF6D16F /* NativeHomeCheckIn.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -1297,6 +1386,78 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+        57EAA0000000000000000035 /* Release */ = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = 57EAA000000000000000000A;
+            buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = NO;
+                INFOPLIST_FILE = StreakNotificationService/Info.plist;
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_STRICT_CONCURRENCY = complete;
+                SWIFT_VERSION = 6.0;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Release;
+        };
+        57EAA0000000000000000034 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = 57EAA000000000000000000A;
+            buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = NO;
+                INFOPLIST_FILE = StreakNotificationService/Info.plist;
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_STRICT_CONCURRENCY = complete;
+                SWIFT_VERSION = 6.0;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Debug;
+        };
+        57EAA0000000000000000033 /* Release */ = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = 57EAA0000000000000000009;
+            buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = NO;
+                INFOPLIST_FILE = StreakActivity/Info.plist;
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_STRICT_CONCURRENCY = complete;
+                SWIFT_VERSION = 6.0;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Release;
+        };
+        57EAA0000000000000000032 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = 57EAA0000000000000000009;
+            buildSettings = {
+                APPLICATION_EXTENSION_API_ONLY = YES;
+                CODE_SIGN_STYLE = Automatic;
+                GENERATE_INFOPLIST_FILE = NO;
+                INFOPLIST_FILE = StreakActivity/Info.plist;
+                LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+                SDKROOT = iphoneos;
+                SKIP_INSTALL = YES;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_STRICT_CONCURRENCY = complete;
+                SWIFT_VERSION = 6.0;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Debug;
+        };
 		A81000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1380,6 +1541,8 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+        57EAA000000000000000002B = {isa = XCConfigurationList; buildConfigurations = (57EAA0000000000000000034, 57EAA0000000000000000035, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        57EAA000000000000000002A = {isa = XCConfigurationList; buildConfigurations = (57EAA0000000000000000032, 57EAA0000000000000000033, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A80000000000000000000001 /* Build configuration list for PBXProject "iosApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

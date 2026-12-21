@@ -1,6 +1,7 @@
 package com.coffeepeek.admin.ui.screen.checkins
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -9,6 +10,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.coffeepeek.admin.analytics.Analytics
 import com.coffeepeek.admin.analytics.AnalyticsEvent
+import com.coffeepeek.admin.notifications.StreakNotificationOpens
 import com.coffeepeek.admin.ui.Navigator
 
 /**
@@ -26,6 +28,13 @@ internal fun CheckInCreateHost(
     var showCreate by rememberSaveable(resetKey) { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(resetKey) {
+        StreakNotificationOpens.pending.collect { user ->
+            if (user != null && resetKey is String && canCreate() && StreakNotificationOpens.consume(user)) {
+                if (resetKey.equals(user, ignoreCase = true)) showCreate = true
+            }
+        }
+    }
     val onCreate = {
         focusManager.clearFocus(force = true)
         keyboard?.hide()
