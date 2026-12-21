@@ -35,10 +35,10 @@ object NativePushBridge : PushDevicePlatform {
     fun configureStreak(platform: String, timeZone: String, language: String, complete: (String) -> Unit, disable: (String) -> Unit) {
         streakCompleted = complete
         streakDisabled = disable
-        mutable.update { it.copy(streak = StreakDeviceContext(platform, timeZone, language)) }
+        mutable.update { it.copy(streak = StreakDeviceContext(platform, timeZone, streakLanguage(language))) }
     }
     fun updateStreakEnvironment(timeZone: String, language: String) {
-        mutable.update { it.copy(streak = it.streak?.copy(timeZone = timeZone, language = language)) }
+        mutable.update { it.copy(streak = it.streak?.copy(timeZone = timeZone, language = streakLanguage(language))) }
     }
     fun updateStreakStartToken(token: String?) {
         mutable.update { it.copy(streak = it.streak?.copy(pushToStartToken = token)) }
@@ -59,3 +59,7 @@ object NativePushBridge : PushDevicePlatform {
         mutable.update { if (userId != null && it.userId == userId) it.copy(notificationRevision = it.notificationRevision + 1) else it }
     }
 }
+
+/** Server copy and the Live Activity bundle are keyed by bare language codes: "ru-RU" -> "ru". */
+internal fun streakLanguage(tag: String): String =
+    tag.substringBefore('-').substringBefore('_').lowercase().ifBlank { "en" }
