@@ -205,9 +205,10 @@ private final class PushNotificationDelegate: NSObject, UNUserNotificationCenter
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         let recipient = notification.request.content.userInfo["userId"] as? String
+        let streak = notification.request.content.categoryIdentifier == "CHECK_IN_STREAK"
         return await MainActor.run {
             guard NativePushBridge.shared.accepts(userId: recipient) else { return [] }
-            if notification.request.content.categoryIdentifier != "CHECK_IN_STREAK" {
+            if !streak {
                 NativePushBridge.shared.notificationReceived(userId: recipient)
             }
             return [.banner, .list, .sound]
