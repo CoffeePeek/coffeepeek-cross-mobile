@@ -23,7 +23,8 @@ class IosOwnProfileHistorySession internal constructor(private val model: Combin
     private val store = ViewModelStore().apply { put("own-profile-history", model) }
     private var closed = false
     fun current() = OwnProfileHistorySnapshot(model.state.value)
-    fun activity(expanded: Boolean) = ProfileActivitySnapshot(model.state.value, expanded)
+    fun activity(expanded: Boolean, streak: com.coffeepeek.feature.checkinhistory.api.ProfileHistoryStreak? = null) =
+        ProfileActivitySnapshot(model.state.value, expanded, streak)
     fun observe(changed: () -> Unit) = model.viewModelScope.launch { model.state.collect { changed() } }
     fun more() = send(CombinedHistoryAction.LoadMore)
     fun refresh() = send(CombinedHistoryAction.Refresh)

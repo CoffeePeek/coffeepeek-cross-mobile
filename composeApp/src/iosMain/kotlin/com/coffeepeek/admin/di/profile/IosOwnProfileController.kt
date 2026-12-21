@@ -73,7 +73,8 @@ internal fun iosOwnProfileContent(factory: (IosOwnProfile) -> UIViewController, 
             repository, checkIns, likes, AppProfileAuthorVisibility(visibility), snapshots, ::profileLifecycleDiagnostic)
         factory(IosOwnProfile(profile, lease,
             createIosOwnProfileHistorySession(lease.bind(shops), lease.bind(homes), calendar::snapshot), language, media,
-            shelfController = { allowed -> nativeShelfController(shelf("shelf", null, true, allowed)) }, collections = collections))
+            shelfController = { allowed -> nativeShelfController(shelf("shelf", null, true, allowed)) }, collections = collections,
+            notifications = notifications))
     }
 }
 

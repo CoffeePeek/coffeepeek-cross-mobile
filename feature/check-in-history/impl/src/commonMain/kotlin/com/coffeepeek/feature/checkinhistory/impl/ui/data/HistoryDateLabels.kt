@@ -9,6 +9,7 @@ import com.coffeepeek.feature.checkinhistory.impl.resources.history_months
 import com.coffeepeek.feature.checkinhistory.impl.resources.history_months_genitive
 import com.coffeepeek.feature.checkinhistory.impl.resources.history_count_label
 import com.coffeepeek.feature.checkinhistory.impl.resources.history_visit_forms
+import com.coffeepeek.feature.checkinhistory.impl.resources.history_streak_forms
 import com.coffeepeek.feature.checkinhistory.impl.resources.history_shop_forms
 import com.coffeepeek.core.designsystem.resources.LocalCoffeePeekLanguageTag
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringArrayResource as stringArrayResource
@@ -30,6 +31,10 @@ internal fun historyDateTitle(date: String, includeYear: Boolean = true): String
 @Composable
 internal fun historyVisitCountLabel(count: Long): String = stringResource(Res.string.history_count_label,
     count, stringArrayResource(Res.array.history_visit_forms)[localizedCountForm(count)])
+
+@Composable
+internal fun historyStreakLabel(days: Int): String = stringResource(Res.string.history_count_label,
+    days, stringArrayResource(Res.array.history_streak_forms)[localizedCountForm(days.toLong())])
 
 @Composable
 internal fun historyShopCountLabel(count: Int): String = stringResource(Res.string.history_count_label,

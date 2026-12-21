@@ -24,6 +24,7 @@
 "history_profile_day_count" = "Чэкіны: %ld";
 "history_select_day" = "Выбраць дату";
 "history_shop" = "Кавярня";
+"history_streak_reminder" = "Зрабіце чэк-ін сёння, каб не перапыніць серыю";
 "history_weekday_0" = "Пн";
 "history_weekday_1" = "Аў";
 "history_weekday_2" = "Ср";
@@ -70,6 +71,10 @@
 "profile_stat_followers" = "Падпісчыкі";
 "profile_stat_roasters" = "Абсмажчыкі";
 "profile_stat_shops" = "Кавярні";
+"profile_stat_streak" = "дзён запар";
+"profile_streak_few" = "%ld дні запар";
+"profile_streak_many" = "%ld дзён запар";
+"profile_streak_one" = "%ld дзень запар";
 "profile_title" = "Профіль";
 "profile_update_failed" = "Не ўдалося абнавіць профіль";
 

@@ -43,6 +43,7 @@ internal data class PostDto(
     val shelfBagPhotoVariants: List<VariantDto>? = null,
     val authorAvatarUrl: String? = null,
     val authorId: String? = null,
+    val authorStreakDays: Int = 0,
 )
 
 @Serializable

@@ -17,5 +17,5 @@ internal fun checkInHistoryModule(apiBaseUrl: String = Constants.BASE_URL) = mod
         historyHomeEditorFactory(get(), get(), get(), ShelfHomeCheckInBags(get()))
     }
     single { FeatureHomeCheckInDetailRenderer(get(), get()) }
-    single { FeatureProfileActivityRenderer(get(), get(), get(), get()) }
+    single { FeatureProfileActivityRenderer(get(), get(), get(), get(), lazy { get<com.coffeepeek.feature.notifications.api.NotificationFeature>() }) }
 }

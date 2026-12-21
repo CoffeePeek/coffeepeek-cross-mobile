@@ -111,4 +111,5 @@
     <string name="community_story_light_pattern">Light with pattern</string>
     <string name="community_story_dark_pattern">Dark with pattern</string>
     <string name="community_story_author_rating">Author’s rating</string>
+    <string name="community_author_streak">Streak: %1$d days in a row</string>
 </resources>

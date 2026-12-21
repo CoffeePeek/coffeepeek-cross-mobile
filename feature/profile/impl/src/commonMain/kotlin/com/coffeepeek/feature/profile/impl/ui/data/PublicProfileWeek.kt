@@ -26,6 +26,13 @@ internal fun publicProfileDate(timestamp: String, zone: TimeZone = PublicProfile
         else Instant.parse(timestamp).toLocalDateTime(zone).date.toString()
     }.getOrNull()
 
+/** Inclusive streak dates; a streak not yet extended today still ends yesterday. */
+internal fun publicStreakRange(today: String, days: Int, todayActive: Boolean): ClosedRange<String>? {
+    if (days <= 0) return null
+    val end = LocalDate.parse(today).let { if (todayActive) it else it.minus(1, DateTimeUnit.DAY) }
+    return end.minus(days - 1, DateTimeUnit.DAY).toString()..end.toString()
+}
+
 internal fun publicProfileWeekDates(today: String): List<String> {
     val date = LocalDate.parse(today)
     val monday = date.minus(date.dayOfWeek.ordinal, DateTimeUnit.DAY)

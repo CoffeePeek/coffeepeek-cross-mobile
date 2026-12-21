@@ -14,7 +14,9 @@ data class CommunityCardPresentation(
     val cancelLabel: String = "",
 )
 
-data class CommunityCardHeader(val name: String, val avatar: String?, val dateLabel: String, val openAuthorLabel: String)
+/** [streakDays] above zero shows the author's flame badge. */
+data class CommunityCardHeader(val name: String, val avatar: String?, val dateLabel: String, val openAuthorLabel: String,
+    val streakDays: Int = 0)
 
 data class CommunityCardBody(
     val isHome: Boolean, val title: String, val note: String,

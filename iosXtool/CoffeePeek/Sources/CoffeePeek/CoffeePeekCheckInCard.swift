@@ -36,7 +36,10 @@ struct CoffeePeekCheckInCard: View {
                 HStack(spacing: 12) {
                     avatar.frame(width: 44, height: 44).clipShape(Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(data.name).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                        HStack(spacing: 6) {
+                            Text(data.name).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                            if data.streakDays > 0 { CoffeePeekStreakBadge(days: data.streakDays) }
+                        }
                         if !data.date.isEmpty {
                             Text(data.date).font(CoffeePeekNativeStyle.font(12, weight: "Medium", relativeTo: .caption))
                                 .foregroundStyle(CoffeePeekNativeStyle.secondary)

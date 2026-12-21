@@ -7,7 +7,8 @@ enum class PostModeration { NotSubmitted, Pending, Approved, Rejected, Unknown }
 data class PostRating(val place: Int, val service: Int, val coffee: Int)
 
 /** [id] is the opaque public identity (author blocking); [slug] is the canonical profile slug. */
-data class PostAuthor(val id: String?, val slug: String?, val name: String, val avatarUrl: String?)
+/** [streakDays] is the author's current consecutive check-in days; 0 when unknown. */
+data class PostAuthor(val id: String?, val slug: String?, val name: String, val avatarUrl: String?, val streakDays: Int = 0)
 
 data class PostDrink(val slug: String?, val customName: String?, val nameRu: String?, val nameEn: String?)
 

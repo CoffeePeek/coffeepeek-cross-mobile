@@ -50,7 +50,7 @@ internal class PublicProfileRepositoryImpl(
             nickname = dto.userName.ifBlank { canonicalSlug },
             about = dto.about,
             avatarUrl = dto.avatarUrl?.resolveAgainst(response.call.request.url),
-            stats = PublicProfileStats(dto.checkInCount, dto.addedShopsCount, dto.addedRoastersCount, dto.followersCount),
+            stats = dto.stats(),
             favorites = emptyList(),
             activity = null,
             canonicalPath = envelope.address?.canonicalPath,
@@ -203,10 +203,15 @@ private fun String.resolveAgainst(base: Url): String? = takeIf(String::isNotBlan
 }
 
 @Serializable private data class PublicProfileResponseDto(val data: PublicProfileDto?, val address: ProfileAddressDto? = null)
+private fun PublicProfileDto.stats() = PublicProfileStats(
+    checkInCount, addedShopsCount, addedRoastersCount, followersCount, currentStreakDays.coerceAtLeast(0),
+)
+
 @Serializable private data class PublicProfileDto(
     val authorId: String? = null, val isBlockedByViewer: Boolean = false,
     val userName: String, val about: String? = null, val avatarUrl: String? = null,
     val checkInCount: Int, val addedShopsCount: Int, val addedRoastersCount: Int, val followersCount: Int, val isFollowing: Boolean,
+    val currentStreakDays: Int = 0,
 )
 @Serializable private data class ProfileAddressDto(val slug: String, val canonicalPath: String, val revision: Int = 0, val isAlias: Boolean = false) {
     fun toDomain() = ProfileAddress(slug, canonicalPath, revision, isAlias)

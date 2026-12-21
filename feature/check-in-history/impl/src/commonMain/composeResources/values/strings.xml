@@ -99,4 +99,6 @@
     <string-array name="history_shop_forms"><item>coffee shop</item><item>coffee shops</item><item>coffee shops</item></string-array>
     <string name="history_open_check_in">Open check-in</string>
     <string name="history_rejection_fallback">Check-in not published. Open it to fix it.</string>
+    <string-array name="history_streak_forms"><item>day in a row</item><item>days in a row</item><item>days in a row</item></string-array>
+    <string name="history_streak_reminder">Check in today to keep your streak going</string>
 </resources>

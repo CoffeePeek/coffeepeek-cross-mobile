@@ -393,6 +393,17 @@ struct OwnProfileStrings {
         String(format: self[key], value)
     }
 
+    func streak(_ days: Int) -> String {
+        count("profile_streak_\(pluralForm(days))", days)
+    }
+
+    private func pluralForm(_ value: Int) -> String {
+        let tail = value % 100
+        let slavic = languageTag.hasPrefix("ru") || languageTag.hasPrefix("be")
+        return !slavic ? (value == 1 ? "one" : "many")
+            : (11...14).contains(tail) ? "many" : value % 10 == 1 ? "one" : (2...4).contains(value % 10) ? "few" : "many"
+    }
+
     func connectionCount(_ value: Int?, followers: Bool) -> String {
         guard let value else { return self[followers ? "profile_followers" : "profile_following_title"] }
         let tail = value % 100

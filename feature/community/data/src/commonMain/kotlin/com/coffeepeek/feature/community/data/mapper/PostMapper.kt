@@ -30,7 +30,7 @@ internal fun PostDto.toDomain(apiBaseUrl: String): CommunityPost {
         id = id,
         shopSlug = shop?.slug.orEmpty(),
         shopName = shopName,
-        author = PostAuthor(authorId, author?.slug?.takeIf(String::isNotBlank), username, authorAvatarUrl.resolveUrl(apiBaseUrl)),
+        author = postAuthor(apiBaseUrl),
         note = text,
         createdAt = createdAtUtc,
         visitedAt = visitedAt,
@@ -53,6 +53,10 @@ internal fun PostDto.toDomain(apiBaseUrl: String): CommunityPost {
         },
     )
 }
+
+private fun PostDto.postAuthor(base: String) = PostAuthor(
+    authorId, author?.slug?.takeIf(String::isNotBlank), username, authorAvatarUrl.resolveUrl(base), authorStreakDays.coerceAtLeast(0),
+)
 
 private fun postPhotos(usable: List<Pair<PhotoDto, String>>, base: String) = PostPhotos(
     originals = usable.map { it.second },

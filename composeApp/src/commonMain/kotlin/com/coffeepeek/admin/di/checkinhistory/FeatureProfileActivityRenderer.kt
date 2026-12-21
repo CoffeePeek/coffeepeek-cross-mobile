@@ -11,6 +11,10 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekPhotoViewerImages
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryEntry
 import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryAuthor
+import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryStreak
+import com.coffeepeek.feature.notifications.api.NotificationFeature
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.coffeepeek.feature.checkinhistory.domain.repository.*
 import com.coffeepeek.feature.checkinhistory.impl.createProfileHistoryEntry
 import com.coffeepeek.feature.profile.api.OwnProfileHistory
@@ -22,6 +26,7 @@ import org.koin.compose.koinInject
 internal class FeatureProfileActivityRenderer(
     private val sessions: SessionReader, private val shops: CheckInHistoryRepository,
     private val homes: HomeHistoryReader, private val calendar: AppCheckInHistoryCalendar,
+    private val notifications: Lazy<NotificationFeature>,
 ) {
     @Composable fun History(author: ProfileAuthor, content: @Composable (OwnProfileHistory) -> Unit) {
         val dateLabel by rememberUpdatedState(rememberCheckInDateLabel())
@@ -45,7 +50,10 @@ internal class FeatureProfileActivityRenderer(
             formatDate = formatDate,
             highQualityImage = { url, highQualityUrl, modifier, scale ->
                 CoffeePeekImage(data = url, highQualityData = highQualityUrl, modifier = modifier, contentScale = scale)
-            })
+            },
+            streak = notifications.value.state.map { inbox ->
+                inbox.streak?.takeIf { inbox.accountId != null }?.let { ProfileHistoryStreak(it.days, it.checkedInToday) }
+            }.distinctUntilChanged())
 
     @Composable private fun HistoryContent(session: HistoryHostSession, entry: ProfileHistoryEntry, author: ProfileAuthor,
         content: @Composable (OwnProfileHistory) -> Unit) {
