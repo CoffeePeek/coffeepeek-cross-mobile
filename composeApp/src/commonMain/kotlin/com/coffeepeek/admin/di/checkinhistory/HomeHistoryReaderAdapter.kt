@@ -65,4 +65,5 @@ private fun HomePreparation.historyEntry() = HomeHistoryEntry(
         HomePreparationModeration.Rejected -> HistoryModeration.Rejected
         HomePreparationModeration.Unknown -> HistoryModeration.Unknown
     },
+    helpfulCount = helpfulCount, isHelpfulByCurrentUser = isHelpfulByCurrentUser,
 )

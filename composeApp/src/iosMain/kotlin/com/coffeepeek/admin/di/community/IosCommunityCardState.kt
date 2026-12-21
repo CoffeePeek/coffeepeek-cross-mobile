@@ -55,6 +55,7 @@ class IosCommunityCardFooter internal constructor(data: CommunityCardFooter?) {
 
 class IosCommunityCardStatus internal constructor(data: CommunityCardStatus?) {
     val publication = data?.publication
+    val hidden = data?.hidden
     val rejectedTitle = data?.rejectedTitle
     val rejectedReason = data?.rejectedReason
     val editLabel = data?.editLabel

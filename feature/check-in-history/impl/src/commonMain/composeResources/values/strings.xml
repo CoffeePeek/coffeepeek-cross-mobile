@@ -29,7 +29,6 @@
     <string name="history_create_title">Create</string>
     <string name="history_create_home">Home check-in</string>
     <string name="history_private">Only me</string>
-    <string name="history_visible">Visible to everyone</string>
     <string name="history_rejected">Not published</string>
     <string name="history_public">Public</string>
     <string name="history_dose">%1$s g</string>

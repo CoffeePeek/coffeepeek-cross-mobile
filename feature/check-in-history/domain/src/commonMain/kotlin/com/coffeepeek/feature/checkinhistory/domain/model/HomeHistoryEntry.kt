@@ -16,6 +16,8 @@ data class HomeHistoryEntry(
     val moderation: HistoryModeration,
     /** The entry's own copy of its shelf-bag card, when the author shows the bag. */
     val shelfBagCard: HomeHistoryPhoto? = null,
+    val helpfulCount: Int = 0,
+    val isHelpfulByCurrentUser: Boolean = false,
 )
 
 data class HomeHistoryRecipe(

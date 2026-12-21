@@ -9,9 +9,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.component.CoffeePeekTimelineContent
 import com.coffeepeek.core.designsystem.component.CoffeePeekTimelineHeader
 import com.coffeepeek.core.designsystem.component.CoffeePeekTimelineFooter
+import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.checkinhistory.domain.model.*
 import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryAuthor
@@ -34,8 +36,17 @@ internal fun HistoryHomeTimelineCard(entry: HomeHistoryEntry, dateLabel: String,
             }, actions = actions)
         }, heading = { HistoryTimelineHomeRecipe(entry, image) },
         photos = { HistoryTimelinePhotosContent(photos, onPhoto, image) },
-        supporting = status?.let { { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-        footer = { CoffeePeekTimelineFooter(null, false, "", drink) })
+        footer = { CoffeePeekTimelineFooter(entry.helpfulCount.takeIf { it > 0 }, entry.isHelpfulByCurrentUser,
+            stringResource(Res.string.history_helpful_count, entry.helpfulCount), drink,
+            actions = status?.let { { HistoryHomeVisibilityIcon(entry, it) } }) })
+}
+
+/** Icon only; the existing visibility label stays as the screen-reader description. */
+@Composable
+private fun HistoryHomeVisibilityIcon(entry: HomeHistoryEntry, label: String) {
+    val hidden = entry.visibility == HistoryVisibility.Private || entry.moderation == HistoryModeration.Rejected
+    CoffeePeekIcon(if (hidden) CoffeePeekIcons.VisibilityOff else CoffeePeekIcons.Visibility, label,
+        Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 internal fun previewHomeHistoryEntry() = HomeHistoryEntry("home", "2026-10-14", "2026-10-14T08:00:00Z",
@@ -44,7 +55,11 @@ internal fun previewHomeHistoryEntry() = HomeHistoryEntry("home", "2026-10-14", 
     HistoryVisibility.Private, HistoryModeration.NotSubmitted)
 
 @Composable private fun HomeTimelinePreview(dark: Boolean, bag: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
-    val entry = previewHomeHistoryEntry().copy(shelfBagCard = if (bag) HomeHistoryPhoto("bag", "preview-bag") else null)
+    // The bag variant also covers a public entry with likes; the plain one a private entry without them.
+    val entry = previewHomeHistoryEntry().let { base ->
+        if (bag) base.copy(shelfBagCard = HomeHistoryPhoto("bag", "preview-bag"), visibility = HistoryVisibility.Public,
+            moderation = HistoryModeration.Approved, helpfulCount = 3, isHelpfulByCurrentUser = true) else base
+    }
     HistoryHomeTimelineCard(entry, "October 14, 2026", {}, {}, null, ProfileHistoryAuthor("Anna", "preview-avatar"),
         actions = { Text("…", Modifier.padding(12.dp)) })
 }

@@ -42,6 +42,16 @@ class HomeHistoryReaderAdapterTest {
         assertEquals(1, source.queries.size)
     }
 
+    @Test fun likesSurviveTheHistoryBoundary() = runTest {
+        val source = HomePreparationTestReader().apply {
+            history = { query -> Result.success(HomePreparationPage(listOf(homeReadFixture().copy(
+                helpfulCount = 4, isHelpfulByCurrentUser = true)), 1, query.page, query.size)) }
+        }
+        val entry = HomeHistoryReaderAdapter(source).page(1, 20, null).getOrThrow().items.single()
+        assertEquals(4, entry.helpfulCount)
+        assertTrue(entry.isHelpfulByCurrentUser)
+    }
+
     @Test fun photoRepresentationsSurviveBothIndependentFeatureBoundaries() = runTest {
         val source = HomePreparationTestReader().apply {
             history = { query -> Result.success(HomePreparationPage(listOf(homeReadFixture().copy(

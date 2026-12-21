@@ -17,6 +17,7 @@ internal fun HomeDto.toDomain(apiBaseUrl: String): HomePreparation {
         photos = orderedPhotos.map { (photo, original) -> photo.toDomain(original, apiBaseUrl) },
         shelfBagPhoto = shelfBagPhoto?.toBagDomain(apiBaseUrl),
         rejectionReason = rejectionReason,
+        helpfulCount = helpfulCount.coerceAtLeast(0), isHelpfulByCurrentUser = isHelpfulByCurrentUser,
         visibility = HomePreparationVisibility.entries.firstOrNull { it.name.equals(visibility, ignoreCase = true) },
         moderation = HomePreparationModeration.entries.firstOrNull { it.name.equals(moderationState, ignoreCase = true) }
             ?: HomePreparationModeration.Unknown,

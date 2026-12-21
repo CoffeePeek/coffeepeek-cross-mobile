@@ -43,6 +43,7 @@ extension CoffeePeekCheckInCardData {
         drink = state.footer.drink
         publishLabel = state.footer.publishLabel
         publication = state.status.publication
+        publicationHidden = state.status.hidden?.boolValue
         rejectedTitle = state.status.rejectedTitle
         rejectedReason = state.status.rejectedReason
         editLabel = state.status.editLabel

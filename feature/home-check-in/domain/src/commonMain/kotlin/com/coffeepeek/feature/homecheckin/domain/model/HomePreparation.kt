@@ -29,6 +29,9 @@ data class HomePreparation(
     /** This entry's own copy of its bag's card, present while the author shows the bag with it. */
     val shelfBagPhoto: HomePreparationPhoto? = null,
     val rejectionReason: String? = null,
+    /** Server-confirmed likes; 0 when the server does not report them. */
+    val helpfulCount: Int = 0,
+    val isHelpfulByCurrentUser: Boolean = false,
 )
 
 data class HomePreparationPhoto(val id: String, val url: String,

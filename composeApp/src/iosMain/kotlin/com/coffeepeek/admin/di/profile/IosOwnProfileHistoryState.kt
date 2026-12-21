@@ -18,8 +18,8 @@ private fun OwnProfileHistoryRow.iosCheckIn(language: String, identity: IosOwnPr
     val scores = shop?.rating?.let { listOfNotNull(it.coffee, it.service, it.place) }.orEmpty()
     return IosOwnProfileCheckIn(key, owner, iosProfileAvatarUrl(shop?.authorAvatarUrl, identity?.avatar),
         shop?.shopName.orEmpty(), shop?.shop?.slug, home != null, shop?.note ?: home?.note.orEmpty(),
-        utcIsoToLocalDateTime(timestamp), drink(language), shop?.helpfulCount ?: 0,
-        shop?.isHelpfulByCurrentUser ?: false,
+        utcIsoToLocalDateTime(timestamp), drink(language), shop?.helpfulCount ?: home?.helpfulCount ?: 0,
+        shop?.isHelpfulByCurrentUser ?: home?.isHelpfulByCurrentUser ?: false,
         scores.takeIf { it.size == 3 }?.let { (kotlin.math.round(it.average() * 10) / 10).toString() },
         originals.indices.map { IosOwnProfilePhoto(displayPhoto(it), canOpenPhoto(it), fallbackPhoto(it)) }, brew())
 }

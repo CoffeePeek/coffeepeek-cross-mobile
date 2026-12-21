@@ -20,7 +20,6 @@
     <string name="history_create_title">Стварыць</string>
     <string name="history_create_home">Чэкін дома</string>
     <string name="history_private">Толькі мне</string>
-    <string name="history_visible">Бачны ўсім</string>
     <string name="history_rejected">Не апублікаваны</string>
     <string name="history_public">Публічны</string>
     <string name="history_dose">%1$s г</string>

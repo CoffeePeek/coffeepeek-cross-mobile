@@ -39,6 +39,8 @@ import kotlinx.serialization.json.JsonNames
     val visibility: String? = null,
     val moderationState: String? = null,
     val rejectionReason: String? = null,
+    val helpfulCount: Int = 0,
+    val isHelpfulByCurrentUser: Boolean = false,
 )
 @Serializable internal data class HomeEditDto(
     val preparedAt: String,

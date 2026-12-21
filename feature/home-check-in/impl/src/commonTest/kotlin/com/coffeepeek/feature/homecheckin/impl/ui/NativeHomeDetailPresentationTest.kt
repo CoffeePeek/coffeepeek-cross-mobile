@@ -1,8 +1,11 @@
 package com.coffeepeek.feature.homecheckin.impl.ui
 
 import com.coffeepeek.feature.homecheckin.domain.model.HomePreparationIssue
+import com.coffeepeek.feature.homecheckin.domain.model.HomePreparationModeration
 import com.coffeepeek.feature.homecheckin.domain.model.HomePreparationPhoto
+import com.coffeepeek.feature.homecheckin.domain.model.HomePreparationVisibility
 import com.coffeepeek.feature.homecheckin.impl.ui.compose.*
+import com.coffeepeek.feature.homecheckin.impl.ui.compose.component.isHiddenFromOthers
 import com.coffeepeek.feature.homecheckin.impl.ui.compose.model.*
 import kotlin.test.*
 
@@ -15,6 +18,14 @@ class NativeHomeDetailPresentationTest {
         actions.getValue("delete")()
         assertEquals(listOf<HomeCheckInDetailAction>(HomeCheckInDetailAction.Edit, HomeCheckInDetailAction.RequestDelete), sent)
         assertFalse("confirmDelete" in actions)
+    }
+
+    @Test fun privateAndRejectedEntriesShowTheHiddenEye() {
+        val public = previewHomePreparation().copy(visibility = HomePreparationVisibility.Public,
+            moderation = HomePreparationModeration.Approved)
+        assertTrue(previewHomePreparation().isHiddenFromOthers())
+        assertFalse(public.isHiddenFromOthers())
+        assertTrue(public.copy(moderation = HomePreparationModeration.Rejected).isHiddenFromOthers())
     }
 
     @Test fun unavailableInlinePhotoDoesNotExposeOriginalOrDetailFallback() {

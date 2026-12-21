@@ -126,8 +126,14 @@ struct CoffeePeekCheckInCard: View {
             }.foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
         if let publication = data.publication {
-            Text(publication).font(CoffeePeekNativeStyle.font(12, relativeTo: .caption))
-                .foregroundStyle(CoffeePeekNativeStyle.secondary)
+            if let hidden = data.publicationHidden {
+                Image(systemName: hidden ? "eye.slash" : "eye").font(.system(size: 15))
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    .accessibilityLabel(publication)
+            } else {
+                Text(publication).font(CoffeePeekNativeStyle.font(12, relativeTo: .caption))
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
+            }
         }
     }
 
@@ -202,7 +208,8 @@ private func coffeePeekCardPreview() -> CoffeePeekCheckInCardData {
 private func coffeePeekRejectedCardPreview() -> CoffeePeekCheckInCardData {
     var data = coffeePeekCardPreview()
     data.home = true
-    data.publication = "Only visible to you"
+    data.publication = "Not published"
+    data.publicationHidden = true
     data.rejectedTitle = "Post rejected"
     data.rejectedReason = "Check the description before resubmitting."
     return data
