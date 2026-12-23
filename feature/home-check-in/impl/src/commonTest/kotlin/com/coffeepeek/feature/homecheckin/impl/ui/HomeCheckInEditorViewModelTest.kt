@@ -62,7 +62,6 @@ class HomeCheckInEditorViewModelTest {
         var methodsCalls = 0
         var methodsGate: CompletableDeferred<Unit>? = null
         var methodsResult = Result.success(listOf(HomeCheckInBrewMethod("hario-v60", "Hario V60")))
-        var drinksResult = Result.success(listOf(HomeCheckInDrinkOption("cappuccino", "Капучино", "Cappuccino")))
         val queries = mutableListOf<String>()
         var search: suspend (String) -> Result<List<HomeCheckInBeanOption>> = {
             Result.success(listOf(HomeCheckInBeanOption("bean", "Эфиопия", "Обжарщик")))
@@ -77,7 +76,6 @@ class HomeCheckInEditorViewModelTest {
             queries += query
             return search(query)
         }
-        override suspend fun drinkOptions() = drinksResult
         var bags = Result.success(listOf(HomeCheckInShelfBag("bag-1", "Кения с полки", "Sibaristica")))
         override suspend fun shelfBags(): Result<List<HomeCheckInShelfBag>> = bags
     }
@@ -299,35 +297,38 @@ class HomeCheckInEditorViewModelTest {
         assertTrue(repo.creates.isEmpty())
     }
 
-    @Test fun textLimitsCommaDoseAndDrinkSelectionMatchTheCurrentForm() = runTest(dispatcher) {
+    @Test fun textLimitsAndCommaDoseMatchTheCurrentForm() = runTest(dispatcher) {
         val vm = model(); runCurrent()
-        vm.act(HomeCheckInEditorAction.DoseChanged("18,25"), HomeCheckInEditorAction.NoteChanged("n".repeat(1001)),
-            HomeCheckInEditorAction.DrinkSelected("cappuccino")); runCurrent()
+        vm.act(HomeCheckInEditorAction.DoseChanged("18,25"), HomeCheckInEditorAction.NoteChanged("n".repeat(1001))); runCurrent()
         assertEquals("18.25", vm.state.value.draft.doseGrams)
         assertEquals(1000, vm.state.value.draft.text!!.length)
-        assertNull(vm.state.value.draft.customDrinkName)
-        assertEquals("cappuccino", vm.state.value.draft.drinkSlug)
-        vm.act(HomeCheckInEditorAction.DrinkSelected("other"), HomeCheckInEditorAction.DrinkSelected("unlisted")); runCurrent()
-        assertEquals("cappuccino", vm.state.value.draft.drinkSlug)
-        vm.act(HomeCheckInEditorAction.DrinkSelected(null), HomeCheckInEditorAction.NoteChanged(""), HomeCheckInEditorAction.DoseChanged("")); runCurrent()
-        assertNull(vm.state.value.draft.customDrinkName); assertNull(vm.state.value.draft.drinkSlug)
-        assertNull(vm.state.value.draft.text); assertNull(vm.state.value.draft.doseGrams)
+        vm.act(HomeCheckInEditorAction.NoteChanged(""), HomeCheckInEditorAction.DoseChanged("")); runCurrent()
+        assertNull(vm.state.value.draft.text)
+        assertNull(vm.state.value.draft.doseGrams)
     }
 
-    @Test fun drinksCanRetryAndSendCatalogSlugWithoutCustomName() = runTest(dispatcher) {
+    @Test fun newHomeCheckInSavesMethodWithoutADrinkSelection() = runTest(dispatcher) {
         val repo = Repository()
-        val catalog = Catalog().apply { drinksResult = Result.failure(IllegalStateException("Unavailable")) }
-        val vm = model(repo, catalog); runCurrent()
-        assertTrue(vm.state.value.drinksFailed)
-        val drink = HomeCheckInDrinkOption("espresso", "Эспрессо", "Espresso")
-        catalog.drinksResult = Result.success(listOf(drink, HomeCheckInDrinkOption("other", "Другое", "Other"), drink))
-        vm.onAction(HomeCheckInEditorAction.RetryDrinks); runCurrent()
-        assertEquals(listOf(drink), vm.state.value.drinks)
-        assertFalse(vm.state.value.drinksFailed)
-        vm.onAction(HomeCheckInEditorAction.DrinkSelected(drink.slug)); runCurrent()
+        val vm = model(repo); runCurrent()
+        vm.onAction(HomeCheckInEditorAction.MethodChanged("hario-v60")); runCurrent()
         vm.onAction(HomeCheckInEditorAction.Save); runCurrent()
-        assertEquals(drink.slug, repo.creates.single().drinkSlug)
-        assertNull(repo.creates.single().customDrinkName)
+        val saved = repo.creates.single()
+        assertEquals("hario-v60", saved.brewMethodCode)
+        assertNull(saved.drinkSlug)
+        assertNull(saved.customDrinkName)
+    }
+
+    @Test fun editingMethodDoesNotEraseHistoricalDrinkMetadata() = runTest(dispatcher) {
+        val repo = Repository().apply {
+            detailResult = Result.success(entry().copy(drinkSlug = "other", customDrinkName = "Домашний рецепт"))
+        }
+        val vm = model(repo, id = "home"); runCurrent()
+        vm.onAction(HomeCheckInEditorAction.MethodChanged("hario-v60")); runCurrent()
+        vm.onAction(HomeCheckInEditorAction.Save); runCurrent()
+        val saved = repo.updates.single().second
+        assertEquals("hario-v60", saved.brewMethodCode)
+        assertEquals("other", saved.drinkSlug)
+        assertEquals("Домашний рецепт", saved.customDrinkName)
     }
 
     @Test fun localValidationCollectsAllErrorsAndOnlyChangedFieldsAreRevalidated() = runTest(dispatcher) {

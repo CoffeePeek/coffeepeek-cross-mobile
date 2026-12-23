@@ -194,4 +194,5 @@
     <string name="profile_check_in_unlike">Remove like. Likes: %1$d</string>
     <string name="profile_check_in_like_failed">Couldn’t update like</string>
     <string name="profile_menu_loyalty_wallet">Loyalty cards</string>
+    <string name="profile_stat_streak">day streak</string>
 </resources>

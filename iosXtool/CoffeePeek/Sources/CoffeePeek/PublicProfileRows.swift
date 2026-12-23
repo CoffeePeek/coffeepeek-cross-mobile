@@ -87,7 +87,8 @@ struct PublicProfileWeek: View {
             month: parts.count == 3 ? parts[1] : Int32(calendar.component(.month, from: Date())),
             loading: state.loading, failed: state.failed, selected: nil, canGoNext: false, canGoPrevious: false,
             days: state.days.map { IosOwnProfileDay(date: $0.date, photo: $0.photo, shopCount: Int64($0.count),
-                homeCount: 0, selected: false, today: $0.today, enabled: true) })
+                homeCount: 0, selected: false, today: $0.today, enabled: true, streakSegment: $0.streakSegment) },
+            streakDays: model.state.identity?.streakDays ?? 0, streakPending: false)
     }
 }
 

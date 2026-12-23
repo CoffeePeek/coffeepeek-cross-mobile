@@ -24,6 +24,7 @@
 "history_profile_day_count" = "Check-ins: %ld";
 "history_select_day" = "Select date";
 "history_shop" = "Coffee shop";
+"history_streak_reminder" = "Check in today to keep your streak going";
 "history_weekday_0" = "Mon";
 "history_weekday_1" = "Tue";
 "history_weekday_2" = "Wed";
@@ -70,6 +71,10 @@
 "profile_stat_followers" = "Followers";
 "profile_stat_roasters" = "Roasters";
 "profile_stat_shops" = "Coffee shops";
+"profile_stat_streak" = "day streak";
+"profile_streak_few" = "%ld streak";
+"profile_streak_many" = "%ld streak";
+"profile_streak_one" = "%ld streak";
 "profile_title" = "Profile";
 "profile_update_failed" = "Couldn’t update profile";
 

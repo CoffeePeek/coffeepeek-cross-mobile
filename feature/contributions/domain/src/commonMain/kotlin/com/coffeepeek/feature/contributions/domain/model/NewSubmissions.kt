@@ -1,5 +1,13 @@
 package com.coffeepeek.feature.contributions.domain.model
 
+enum class PriceRange(val apiValue: String) {
+    Budget("Cheap"), Moderate("Moderate"), Expensive("Expensive");
+
+    companion object {
+        fun from(value: String?) = entries.firstOrNull { it.name.equals(value, true) || it.apiValue.equals(value, true) }
+    }
+}
+
 enum class ProposedWave(val level: Int) {
     First(1), Second(2), Third(3), Fourth(4);
 
@@ -20,6 +28,7 @@ data class NewShop(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val description: String? = null,
+    val priceRange: PriceRange? = null,
     val coffeeWave: ProposedWave? = null,
     val contacts: Contacts = Contacts(),
     val equipmentIds: List<String> = emptyList(),

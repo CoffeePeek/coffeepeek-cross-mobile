@@ -30,6 +30,8 @@ private fun sectionLabels(): Map<String, StringResource> = mapOf(
 )
 
 private fun waveLabels(): Map<String, StringResource> = mapOf(
+    "price" to Res.string.shop_price_title, "price-dismiss" to Res.string.shop_price_dismiss,
+    "price-selected" to Res.string.shop_price_selected,
     "wave" to Res.string.shop_wave_title, "wave-dismiss" to Res.string.shop_wave_dismiss,
     "wave-selected" to Res.string.shop_wave_selected, "distance" to Res.string.shop_overview_distance,
 )

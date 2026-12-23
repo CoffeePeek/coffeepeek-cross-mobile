@@ -37,10 +37,12 @@ struct CoffeePeekApp: App {
                     await readiness.wait()
                     if !Task.isCancelled { isReady = true }
                 }
-                #if canImport(FirebaseCore) && canImport(FirebaseMessaging)
-                .task { await pushDelegate.run() }
-                #endif
                 .onOpenURL { url in
+                    if url.scheme == "coffeepeek", url.host == "streak" {
+                        let user = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "account" }?.value
+                        StreakNotificationOpens.shared.submit(userId: user)
+                        return
+                    }
                     if !GIDSignIn.sharedInstance.handle(url) {
                         _ = MainViewControllerKt.handleAppLink(link: url.absoluteString)
                     }
@@ -188,7 +190,7 @@ private enum FirebasePlist {
 }
 
 private enum PushPlatformEvent: Sendable {
-    case permission, settingsPermission, account(String?), foreground, token
+    case permission, settingsPermission, account(String?), foreground, token, streakCompleted(String)
 }
 
 private final class PushMessagingDelegate: NSObject, MessagingDelegate {
@@ -203,11 +205,21 @@ private final class PushNotificationDelegate: NSObject, UNUserNotificationCenter
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         let recipient = notification.request.content.userInfo["userId"] as? String
+        let streak = notification.request.content.categoryIdentifier == "CHECK_IN_STREAK"
         return await MainActor.run {
             guard NativePushBridge.shared.accepts(userId: recipient) else { return [] }
-            NativePushBridge.shared.notificationReceived(userId: recipient)
+            if !streak {
+                NativePushBridge.shared.notificationReceived(userId: recipient)
+            }
             return [.banner, .list, .sound]
         }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let content = response.notification.request.content
+        guard content.categoryIdentifier == "CHECK_IN_STREAK" else { return }
+        let user = content.userInfo["userId"] as? String
+        await MainActor.run { StreakNotificationOpens.shared.submit(userId: user) }
     }
 }
 
@@ -233,6 +245,7 @@ private final class PushPlatformRun {
 @MainActor
 final class PushAppDelegate: NSObject, UIApplicationDelegate {
     private var platformRun: PushPlatformRun?
+    private var platformTask: Task<Void, Never>?
     private var installation: String?
     private var notificationDelegate: PushNotificationDelegate?
     private var account: String?
@@ -249,6 +262,10 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate {
         defaults.set(installation, forKey: "pushInstallation")
         self.installation = installation
         NotificationCenter.default.addObserver(self, selector: #selector(foreground), name: UIApplication.didBecomeActiveNotification, object: nil)
+        platformTask = Task { [weak self] in
+            guard let self else { return }
+            await self.run()
+        }
         return true
     }
 
@@ -263,9 +280,14 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate {
             if platformRun === run { platformRun = nil }
         }
         await configure(installation, run: run)
-        for await event in run.stream {
-            guard current(run) else { return }
-            await handle(event, run: run)
+        _ = try? await MainViewControllerKt.prepareNativeStreakPush()
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { await CoffeePeekStreakActivityCoordinator.shared.run() }
+            for await event in run.stream {
+                guard current(run) else { break }
+                await handle(event, run: run)
+            }
+            group.cancelAll()
         }
     }
 
@@ -278,9 +300,13 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate {
         case .account(let user):
             if account != user { revokePending = true }
             account = user
+            await CoffeePeekStreakActivityCoordinator.shared.accountChanged(user)
             await refreshPermission(run: run)
-        case .foreground: await refreshPermission(run: run)
+        case .foreground:
+            CoffeePeekStreakActivityCoordinator.shared.refresh()
+            await refreshPermission(run: run)
         case .token: await fetchToken(run: run)
+        case .streakCompleted(let user): await CoffeePeekStreakActivityCoordinator.shared.clear(user: user)
         }
     }
 
@@ -294,6 +320,10 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate {
             requestPermission: { @Sendable in events.yield(.permission) },
             changeAccount: { @Sendable user in events.yield(.account(user)) },
             requestPermissionFromSettings: { @Sendable in events.yield(.settingsPermission) })
+        NativePushBridge.shared.configureStreak(platform: "ios", timeZone: TimeZone.current.identifier,
+            language: UserDefaults.standard.string(forKey: "coffeepeek_language_tag") ?? Locale.preferredLanguages.first ?? "en",
+            complete: { @Sendable user in events.yield(.streakCompleted(user)) }, disable: { @Sendable user in events.yield(.streakCompleted(user)) })
+        CoffeePeekStreakActivityCoordinator.shared.refresh()
     }
 
     private func requestPermission(fromSettings: Bool, run: PushPlatformRun) async {
@@ -350,6 +380,13 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate {
         } catch {
             // Existing foreground/token events retry without retaining stale account data.
         }
+    }
+
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
+        guard userInfo["type"] as? String == "check_in_streak", userInfo["stage"] as? String == "5",
+              let user = userInfo["userId"] as? String else { return .noData }
+        await CoffeePeekStreakActivityCoordinator.shared.clear(user: user)
+        return .newData
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {

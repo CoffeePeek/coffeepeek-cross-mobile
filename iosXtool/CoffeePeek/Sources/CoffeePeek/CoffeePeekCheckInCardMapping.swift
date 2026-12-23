@@ -5,6 +5,7 @@ extension CoffeePeekCheckInCardData {
     init(state: IosCommunityCardState) {
         self.init(id: state.key, name: state.header.name, avatar: state.header.avatar, date: state.header.dateLabel)
         authorLabel = state.header.openAuthorLabel
+        streakDays = Int(state.header.streakDays)
         menuLabel = state.menuLabel
         cancelLabel = state.cancelLabel
         openLabel = state.openLabel
@@ -43,6 +44,7 @@ extension CoffeePeekCheckInCardData {
         drink = state.footer.drink
         publishLabel = state.footer.publishLabel
         publication = state.status.publication
+        publicationHidden = state.status.hidden?.boolValue
         rejectedTitle = state.status.rejectedTitle
         rejectedReason = state.status.rejectedReason
         editLabel = state.status.editLabel

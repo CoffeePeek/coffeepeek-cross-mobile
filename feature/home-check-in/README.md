@@ -30,8 +30,9 @@ so chooser recomposition does not duplicate attempt/start/created events.
 - Bean selection is mutually exclusive: catalogue slug, supported legacy product
   ID during edit, custom bean name or shelf bag. `HomeCheckInBean` is the narrow
   cross-feature input. A new creation must not submit a legacy product ID.
-- The editor supports preparation date/time with offset, brew method, drink or
-  custom drink, optional dose/duration/rating/note and ordered visit photos.
+- The editor supports preparation date/time with offset, brew method, optional
+  dose/duration/rating/note and ordered visit photos. Recipe fields are always visible;
+  there is no separate drink selector. Editing preserves historical drink metadata.
   `HomePreparationValidation.kt` is the source of limits: note 1000 characters,
   custom bean 250, custom drink 1–100, rating 1–5 and at most five valid,
   nonduplicate image attachments. Date, dose and duration validation is shared.

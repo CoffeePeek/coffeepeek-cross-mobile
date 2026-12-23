@@ -34,7 +34,8 @@ internal fun nativePostPresentation(post: CommunityPost, own: Boolean, publicTim
     methodLabel: (String) -> String?, horizontalInset: Double,
 ): CommunityCardPresentation = CommunityCardPresentation(
     key = "${post.isHome}:${post.id}",
-    header = CommunityCardHeader(nativePostAuthorName(post, own, texts), post.author.avatarUrl, date, formatted.openAuthor),
+    header = CommunityCardHeader(nativePostAuthorName(post, own, texts), post.author.avatarUrl, date, formatted.openAuthor,
+        post.author.streakDays.takeIf { it >= MIN_FEED_STREAK } ?: 0),
     body = nativePostBody(post, texts, formatted, methodLabel),
     footer = CommunityCardFooter(post.helpfulCount.takeIf { showHelpfulCount }, post.isHelpfulByCurrentUser,
         formatted.likes, post.drink?.displayName(language), actions.onPublish?.let { if (changing) texts.saving else texts.publish }),

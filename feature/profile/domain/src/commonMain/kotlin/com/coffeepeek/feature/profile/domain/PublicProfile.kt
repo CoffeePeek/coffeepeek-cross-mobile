@@ -19,6 +19,8 @@ data class PublicProfileStats(
     val coffeeShops: Int,
     val roasters: Int,
     val followers: Int,
+    /** Current consecutive check-in days; 0 hides the streak. */
+    val streakDays: Int = 0,
 )
 
 enum class PublicFavoriteKind { CoffeeShop, Roaster, Drink }

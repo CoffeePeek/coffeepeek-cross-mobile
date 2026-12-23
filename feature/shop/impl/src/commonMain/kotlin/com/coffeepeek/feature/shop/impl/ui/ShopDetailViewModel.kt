@@ -19,6 +19,7 @@ import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailAction
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailEvent
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailEventEnvelope
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailState
+import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopPriceLevel
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopWave
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -98,6 +99,12 @@ internal class ShopDetailViewModel(
                     emitEvent(ShopDetailEvent.ReportShop(context))
                 } else emitEvent(ShopDetailEvent.SignIn)
             }
+            ShopDetailAction.OpenPriceInfo -> {
+                if (ShopPriceLevel.from(currentState.details?.overview?.priceRange) != null) {
+                    updateState { copy(priceInfoVisible = true) }
+                }
+            }
+            ShopDetailAction.DismissPriceInfo -> updateState { copy(priceInfoVisible = false) }
             ShopDetailAction.OpenWaveInfo -> {
                 if (ShopWave.from(currentState.details?.overview?.coffeeWave) != null) {
                     updateState { copy(waveInfoVisible = true) }
@@ -148,10 +155,7 @@ internal class ShopDetailViewModel(
             }
             is ShopDetailAction.VoteCheckInHelpful -> voteCheckIn(action.checkInId)
             is ShopDetailAction.OpenAuthor -> {
-                val visible = currentState.details?.checkIns.orEmpty().let {
-                    if (currentState.isLoggedIn) it.take(3) else it.take(1)
-                }
-                val row = visible.firstOrNull { it.id == action.checkInId } ?: return
+                val row = visibleCheckIn(action.checkInId) ?: return
                 val slug = row.authorSlug?.takeIf(String::isNotBlank) ?: return
                 emitEvent(ShopDetailEvent.OpenAuthor(slug, row.username, row.authorAvatarUrl))
             }
@@ -162,10 +166,7 @@ internal class ShopDetailViewModel(
             }
             is ShopDetailAction.BlockAuthor -> {
                 if (currentState.isLoading) return
-                val visible = currentState.details?.checkIns.orEmpty().let {
-                    if (currentState.isLoggedIn) it.take(3) else it.take(1)
-                }
-                val row = visible.firstOrNull { it.id == action.checkInId } ?: return
+                val row = visibleCheckIn(action.checkInId) ?: return
                 val author = row.blockableAuthor(ownsCheckIn(row), currentState.isLoggedIn,
                     currentState.currentUserId) ?: return
                 emitEvent(ShopDetailEvent.BlockAuthor(author))
@@ -176,10 +177,7 @@ internal class ShopDetailViewModel(
                 }
             }
             is ShopDetailAction.OpenCheckInPhoto -> {
-                val visible = currentState.details?.checkIns.orEmpty().let {
-                    if (currentState.isLoggedIn) it.take(3) else it.take(1)
-                }
-                val row = visible.firstOrNull { it.id == action.checkInId } ?: return
+                val row = visibleCheckIn(action.checkInId) ?: return
                 if (action.index in row.photoUrls.indices) {
                     emitEvent(ShopDetailEvent.OpenPhoto(row.photoDetailUrls, action.index, row.photoUrls))
                 }
@@ -353,6 +351,11 @@ internal class ShopDetailViewModel(
             emitEvent(ShopDetailEvent.FavoriteChanged(details.overview.id, newValue))
         }
     }
+
+    /** Only the check-ins the screen shows (three signed in, one for guests) accept row actions. */
+    private fun visibleCheckIn(id: String): ShopCheckIn? = currentState.details?.checkIns.orEmpty()
+        .take(if (currentState.isLoggedIn) 3 else 1)
+        .firstOrNull { it.id == id }
 
     private fun ownsCheckIn(checkIn: ShopCheckIn): Boolean =
         (currentState.currentUserId?.takeIf(String::isNotBlank)?.let { it == checkIn.userId } == true) ||

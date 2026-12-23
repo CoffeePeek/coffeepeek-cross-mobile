@@ -19,6 +19,7 @@
     <string name="home_check_in_seconds">%1$d с</string>
     <string name="home_check_in_rating">Адзнака смаку</string>
     <string name="home_check_in_rating_description">Адзнака смаку %1$d з 5</string>
+    <string name="home_check_in_likes">Лайкі: %1$d</string>
     <string name="home_check_in_photo_description">Фатаграфія %1$d з %2$d</string>
     <string name="home_check_in_more_photos">+%1$d</string>
     <string name="home_check_in_note">Уражанні</string>

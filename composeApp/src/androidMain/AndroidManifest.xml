@@ -16,14 +16,15 @@
         </intent>
     </queries>
 
-    <application
-        android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:name=".admin.CoffeePeekApplication"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+        <!-- Seasonal New Year event icon; revert to @mipmap/ic_launcher and @mipmap/ic_launcher_round after the event. -->
+        <application
+            android:allowBackup="false"
+            android:icon="@mipmap/ic_launcher_new_year"
+            android:label="@string/app_name"
+            android:name=".admin.CoffeePeekApplication"
+            android:roundIcon="@mipmap/ic_launcher_new_year_round"
+            android:supportsRtl="true"
+            android:theme="@style/AppTheme">
 
         <!-- Keep the portrait contract on API 36 large displays as well. -->
         <property android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY" android:value="true" />

@@ -91,6 +91,13 @@ private func checkInDetailPreview(home: Bool) -> CheckInDetailNativePresentation
     card.rating = 4
     card.ratingLabel = "4 out of 5"
     card.drink = "Filter"
+    if home {
+        card.publication = "Public"
+        card.publicationHidden = false
+        card.likes = 3
+        card.liked = true
+        card.likesLabel = "Likes: 3"
+    }
     card.menu = [.init(id: "edit", label: "Edit"), .init(id: "delete", label: "Delete", destructive: true)]
     card.actions = ["edit", "delete"]
     return CheckInDetailNativePresentation(card: card)

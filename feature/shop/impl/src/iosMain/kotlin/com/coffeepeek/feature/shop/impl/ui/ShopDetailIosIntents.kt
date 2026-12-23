@@ -33,6 +33,8 @@ private fun shopDetailSimpleIntent(name: String): ShopDetailAction? = when (name
     "check-in" -> ShopDetailAction.OpenCheckIn
     "check-ins" -> ShopDetailAction.OpenCheckIns
     "report-shop" -> ShopDetailAction.ReportShop
+    "price" -> ShopDetailAction.OpenPriceInfo
+    "dismiss-price" -> ShopDetailAction.DismissPriceInfo
     "wave" -> ShopDetailAction.OpenWaveInfo
     "dismiss-wave" -> ShopDetailAction.DismissWaveInfo
     else -> null

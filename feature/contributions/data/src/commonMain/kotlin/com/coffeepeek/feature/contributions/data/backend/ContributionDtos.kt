@@ -153,6 +153,7 @@ internal data class CreateShopRequest(
     @SerialName("latitude") val latitude: Double? = null,
     @SerialName("longitude") val longitude: Double? = null,
     @SerialName("description") val description: String? = null,
+    @SerialName("priceRange") val priceRange: String? = null,
     @SerialName("coffeeWave") val coffeeWave: Int? = null,
     @SerialName("shopContact") val shopContact: ContactsDto? = null,
     @SerialName("schedules") val schedules: List<ScheduleRequest>? = null,

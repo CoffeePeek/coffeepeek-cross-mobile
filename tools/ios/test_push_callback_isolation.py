@@ -30,6 +30,15 @@ private final class NativePushBridge: Sendable {
         settings = requestPermissionFromSettings
         account(nil)
     }
+    func configureStreak(platform: String, timeZone: String, language: String,
+                         complete: @escaping @convention(block) (String) -> Void,
+                         disable: @escaping @convention(block) (String) -> Void) {
+        let previous = account
+        account = { user in
+            previous(user)
+            if let user { complete(user); disable(user) }
+        }
+    }
     func deliverFromWorker() {
         precondition(!Thread.isMainThread)
         permission()
@@ -37,6 +46,10 @@ private final class NativePushBridge: Sendable {
         settings()
         account(nil)
     }
+}
+@MainActor private final class CoffeePeekStreakActivityCoordinator {
+    static let shared = CoffeePeekStreakActivityCoordinator()
+    func refresh() {}
 }
 @MainActor private final class PushPlatformRun {
     let channel = AsyncStream<PushPlatformEvent>.makeStream()
@@ -64,11 +77,13 @@ CONTRACTS = r'''
             case .permission: received.append("permission")
             case .settingsPermission: received.append("settings")
             case .account(let user): received.append(user ?? "signed-out")
+            case .streakCompleted(let user): received.append("streak-" + user)
             default: preconditionFailure("Unexpected push event")
             }
         }
-        precondition(received == ["signed-out", "permission", "fixture-account", "settings", "signed-out"])
-        print("5 background push callback events passed")
+        precondition(received == ["signed-out", "permission", "fixture-account", "streak-fixture-account",
+                                  "streak-fixture-account", "settings", "signed-out"])
+        print("7 background push callback events passed")
     }
 }
 '''
@@ -90,7 +105,7 @@ class PushCallbackIsolationTests(unittest.TestCase):
             self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
             result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("5 background push callback events passed", result.stdout)
+            self.assertIn("7 background push callback events passed", result.stdout)
 
 
 if __name__ == "__main__":

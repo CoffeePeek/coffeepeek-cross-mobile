@@ -4,6 +4,7 @@ import com.coffeepeek.admin.settings.AppLanguagePreference
 import com.coffeepeek.admin.settings.applyPlatformAppLanguage
 import com.coffeepeek.admin.settings.persistPlatformLanguageTag
 import com.coffeepeek.admin.settings.readCachedPlatformLanguageTag
+import com.coffeepeek.admin.settings.resolveSystemAppLanguage
 import com.coffeepeek.feature.settings.api.LanguagePort
 import com.coffeepeek.feature.settings.api.LanguageEntry
 import com.coffeepeek.feature.settings.domain.AppLanguage
@@ -26,6 +27,7 @@ internal fun appLanguageModule(repository: SettingRepository) = module {
             applyLanguage = ::applyPlatformAppLanguage,
             initial = cached,
             persistCache = ::persistPlatformLanguageTag,
+            defaultLanguage = ::resolveSystemAppLanguage,
         )
     }
     single<LanguagePort> { get<AppLanguagePreference>() }

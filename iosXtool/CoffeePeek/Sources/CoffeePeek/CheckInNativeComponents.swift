@@ -24,6 +24,37 @@ enum CheckInNativeFormStyle {
     static let homeOutline = CoffeePeekNativeStyle.adaptive(0xE7E5E4, 0x3D2F28)
 }
 
+/// Check-in form scroll view whose empty area, including below short content, hides the keyboard on tap.
+struct CheckInNativeFormScroll<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        GeometryReader { viewport in
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, minHeight: viewport.size.height, alignment: .top)
+                    .checkInDismissKeyboardOnBackgroundTap()
+            }
+            .scrollDismissesKeyboard(.interactively)
+        }
+    }
+}
+
+extension View {
+    /// Behind-the-content tap target: controls, fields, labels and fills in front keep their own taps.
+    // ponytail: labels and card fills are not "background"; give them allowsHitTesting(false) if they should be.
+    @MainActor func checkInDismissKeyboardOnBackgroundTap() -> some View {
+        background {
+            Color.clear.contentShape(Rectangle())
+                .onTapGesture {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                        to: nil, from: nil, for: nil)
+                }
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 struct CheckInNativeField<Content: View>: View {
     let title: String
     var error: String? = nil
@@ -111,20 +142,22 @@ struct CheckInNativeInput: View {
 @MainActor
 private func homeInputsPreview() -> some View {
     let strings = CheckInNativeStrings(languageTag: "en", table: "NativeHomeCheckIn")
-    return VStack(spacing: 20) {
-        CheckInNativeField(title: strings["home_check_in_drink"], style: .home) {
-            CoffeePeekNativeDrinkChips(options: [.init(id: "filter", title: "Filter coffee")],
-                selected: "filter", changed: { _ in })
-        }
-        CheckInNativeField(title: strings["home_check_in_editor_note"], style: .home) {
-            CheckInNativeInput(title: strings["home_check_in_editor_note"], placeholder: strings["home_check_in_note_hint"],
-                value: .constant(""), multiline: true, style: .home)
-        }
-        CheckInNativeField(title: strings["home_check_in_dose_label"], error: strings["home_check_in_error_dose"], style: .home) {
-            CheckInNativeInput(title: strings["home_check_in_dose_label"], placeholder: strings["home_check_in_dose_hint"],
-                value: .constant("0"), keyboard: .decimalPad, style: .home, error: strings["home_check_in_error_dose"])
-        }
-    }.padding(16).background(CoffeePeekNativeStyle.background)
+    return CheckInNativeFormScroll {
+        VStack(spacing: 20) {
+            CheckInNativeField(title: strings["home_check_in_drink"], style: .home) {
+                CoffeePeekNativeDrinkChips(options: [.init(id: "filter", title: "Filter coffee")],
+                    selected: "filter", changed: { _ in })
+            }
+            CheckInNativeField(title: strings["home_check_in_editor_note"], style: .home) {
+                CheckInNativeInput(title: strings["home_check_in_editor_note"], placeholder: strings["home_check_in_note_hint"],
+                    value: .constant(""), multiline: true, style: .home)
+            }
+            CheckInNativeField(title: strings["home_check_in_dose_label"], error: strings["home_check_in_error_dose"], style: .home) {
+                CheckInNativeInput(title: strings["home_check_in_dose_label"], placeholder: strings["home_check_in_dose_hint"],
+                    value: .constant("0"), keyboard: .decimalPad, style: .home, error: strings["home_check_in_error_dose"])
+            }
+        }.padding(16)
+    }.background(CoffeePeekNativeStyle.background)
 }
 
 struct CheckInNativeRating: View {

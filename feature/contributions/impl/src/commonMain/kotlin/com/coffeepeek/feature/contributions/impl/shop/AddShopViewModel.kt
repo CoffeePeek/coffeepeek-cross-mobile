@@ -60,6 +60,7 @@ internal class AddShopViewModel(
             }
             is AddShopAction.Description -> updateState { copy(description = action.value) }
             is AddShopAction.City -> updateState { copy(cityId = action.id) }
+            is AddShopAction.Price -> updateState { copy(priceRange = action.value) }
             is AddShopAction.Wave -> updateState { copy(coffeeWave = action.value) }
             is AddShopAction.Phone -> updateState { copy(phone = action.value) }
             is AddShopAction.Email -> updateState { copy(email = action.value) }
@@ -85,13 +86,7 @@ internal class AddShopViewModel(
                 updateState { copy(mapPickerOpen = true, locationHint = null, resolvingAddress = false) }
             }
             AddShopAction.DismissMap -> updateState { copy(mapPickerOpen = false) }
-            is AddShopAction.MapPicked -> {
-                takeLocationByHand()
-                updateState {
-                    copy(address = action.address, latitude = action.latitude, longitude = action.longitude, mapPickerOpen = false, locationHint = null,
-                        resolvingAddress = false, cityId = cityId ?: defaultCity(action.address, catalogs.cities))
-                }
-            }
+            is AddShopAction.MapPicked -> pickOnMap(action)
             AddShopAction.LocationGranted -> fillFromLocation()
             AddShopAction.LocationDenied -> updateState { copy(resolvingAddress = false, locationHint = LocationHint.PermissionDenied) }
             AddShopAction.RetryCatalogs -> loadCatalogs()
@@ -113,6 +108,14 @@ internal class AddShopViewModel(
                         cityId = cityId ?: defaultCity(address, loaded.cities))
                 }
             }.onFailure { updateState { copy(catalogsLoading = false, catalogsFailed = true) } }
+        }
+    }
+
+    private fun pickOnMap(action: AddShopAction.MapPicked) {
+        takeLocationByHand()
+        updateState {
+            copy(address = action.address, latitude = action.latitude, longitude = action.longitude, mapPickerOpen = false, locationHint = null,
+                resolvingAddress = false, cityId = cityId ?: defaultCity(action.address, catalogs.cities))
         }
     }
 
@@ -205,6 +208,7 @@ private fun AddShopState.toNewShop(city: String) = NewShop(
     latitude = latitude,
     longitude = longitude,
     description = description.trim().takeIf(String::isNotEmpty),
+    priceRange = priceRange,
     coffeeWave = coffeeWave,
     contacts = contacts,
     equipmentIds = equipmentIds.toList(),

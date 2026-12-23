@@ -1,0 +1,5 @@
+"streak_one" = "%ld день подряд";
+"streak_few" = "%ld дня подряд";
+"streak_many" = "%ld дней подряд";
+"streak_midnight" = "До полуночи";
+"streak_check_in" = "Сделать чекин";

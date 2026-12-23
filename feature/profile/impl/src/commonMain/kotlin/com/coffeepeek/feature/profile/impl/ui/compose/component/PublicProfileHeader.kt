@@ -174,7 +174,7 @@ private fun ProfileHeaderPreview(dark: Boolean, own: Boolean = true, width: Dp =
             Column(Modifier.padding(16.dp)) {
                 PublicProfileHeader("Arsen", null, "I snap, sip, brew… Okay, kidding, I don’t brew", { _, _, _ -> },
                     isFollowing = following,
-                    stats = PublicProfileStats(19, 27, roasters, 1),
+                    stats = PublicProfileStats(19, 27, roasters, 1, streakDays = 12),
                     onShopsClick = if (own) ({}) else null, onRoastersClick = if (own) ({}) else null,
                     onFollowersClick = {}, followingCount = 4, onFollowingClick = {},
                     onFollow = if (own) null else ({}), onAvatarClick = {})

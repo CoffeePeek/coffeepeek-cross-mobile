@@ -30,6 +30,7 @@ internal class NotificationPresenter(
     private var newsletterJob: Job? = null
     private var readJob: Job? = null
     private var cityJob: Job? = null
+    private var streakJob: Job? = null
     private val cityRefresh = MutableStateFlow(0L)
     private val cityLock = Mutex()
     private val pendingReadIds = MutableStateFlow<Set<String>>(emptySet())
@@ -51,6 +52,7 @@ internal class NotificationPresenter(
                     refresh()
                 }
                 syncDevice()
+                if (device.streak?.timeZone != null) refreshStreak()
             }
         }
     }
@@ -61,6 +63,7 @@ internal class NotificationPresenter(
         newsletterJob?.cancel()
         readJob?.cancel()
         cityJob?.cancel()
+        streakJob?.cancel()
         pendingReadIds.value = emptySet()
         refreshPending = false
         loggingOut = false
@@ -111,14 +114,50 @@ internal class NotificationPresenter(
         try {
             val token = device.token
             if (state.value.pushEnabled && device.permissionGranted && !token.isNullOrBlank())
-                repository.register(device.installationId, token)
-            else if (!state.value.pushEnabled || !device.permissionGranted) repository.remove(device.installationId)
+                registerDevice(snapshot, device, token)
+            else if (!state.value.pushEnabled || !device.permissionGranted) removeDevice(device, user)
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { /* Retry device synchronization on foreground entry or a token update. */ }
     }
 
+    private suspend fun removeDevice(device: PushDeviceState, user: String) {
+        platform.streakDisabled(user)
+        repository.remove(device.installationId)
+    }
+
+    private suspend fun registerDevice(snapshot: NotificationInboxState, device: PushDeviceState, token: String) {
+        val streak = device.streak
+        if (streak == null) repository.register(device.installationId, token)
+        else repository.registerStreak(device.installationId, token,
+            StreakRegistration(streak.platform, streak.timeZone, streak.language,
+                streak.pushToStartToken, streak.activityToken, streak.activityDate)) { current(snapshot) }
+    }
+
+    private fun refreshStreak() {
+        val snapshot = state.value
+        val zone = platform.state.value.streak?.timeZone ?: return
+        if (snapshot.accountId == null || !current(snapshot)) return
+        streakJob?.cancel()
+        streakJob = scope.launch {
+            try {
+                val streak = repository.streak(zone) { current(snapshot) } ?: return@launch
+                if (current(snapshot)) publishStreak(snapshot, streak)
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { /* Retry on foreground and successful check-ins. */ }
+        }
+    }
+
+    private fun publishStreak(snapshot: NotificationInboxState, streak: StreakSnapshot) {
+        mutable.update {
+            if (it.accountId != snapshot.accountId || it.generation != snapshot.generation) it
+            else it.copy(streak = CheckInStreak(streak.days, streak.checkedInToday, streak.localDate, streak.deadlineUnixSeconds))
+        }
+        if (current(snapshot) && streak.checkedInToday) snapshot.accountId?.let(platform::streakCompleted)
+    }
+
     override fun foreground() {
         cityRefresh.update { it + 1 }
+        refreshStreak()
         scope.launch {
             syncDevice(refreshSettings = true)
             val snapshot = state.value
@@ -310,7 +349,12 @@ internal class NotificationPresenter(
         }
     }
 
-    override fun onCheckInCreated() = offerPermission()
+    override fun onCheckInCreated() {
+        val snapshot = state.value
+        snapshot.accountId?.takeIf { current(snapshot) }?.let(platform::streakCompleted)
+        refreshStreak()
+        offerPermission()
+    }
 
     override fun onInboxOpened() = offerPermission()
 
@@ -324,6 +368,7 @@ internal class NotificationPresenter(
     override suspend fun beforeLogout() {
         loggingOut = true
         cityJob?.cancel()
+        streakJob?.cancel()
         loadJob?.cancel()
         settingsJob?.cancel()
         newsletterJob?.cancel()

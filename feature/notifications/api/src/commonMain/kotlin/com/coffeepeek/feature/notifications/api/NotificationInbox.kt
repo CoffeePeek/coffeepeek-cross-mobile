@@ -43,6 +43,7 @@ data class NotificationInboxState(
     val newsletterSessionGeneration: Long? = null,
     val newsletterBusy: Boolean = false,
     val newsletterError: NotificationSettingsError? = null,
+    val streak: CheckInStreak? = null,
 ) {
     val canChangePushPreference: Boolean
         get() = accountId != null && settingsLoaded && deviceAvailable && !savingSettings

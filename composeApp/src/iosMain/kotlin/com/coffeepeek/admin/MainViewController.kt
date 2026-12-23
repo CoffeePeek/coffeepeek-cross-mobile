@@ -33,6 +33,21 @@ import platform.UIKit.UIColor
 
 private var koinInitialized = false
 
+/** ActivityKit can wake the app without an already constructed SwiftUI root. */
+suspend fun prepareNativeStreakPush() {
+    ensureKoin()
+    val koin = KoinPlatform.getKoin()
+    koin.get<com.coffeepeek.core.session.SessionReader>().getSession()
+    koin.get<com.coffeepeek.feature.notifications.api.NotificationFeature>()
+}
+
+private fun ensureKoin() {
+    if (!koinInitialized) {
+        initPlatformKoin()
+        koinInitialized = true
+    }
+}
+
 fun configureNativeShopDetails(photo: (com.coffeepeek.admin.di.media.IosPhotoViewer, String, () -> Unit) -> UIViewController,
     message: (com.coffeepeek.admin.di.shop.IosShopDetailNotice) -> UIViewController,
     error: (com.coffeepeek.admin.di.shop.IosShopDetailSessionError) -> UIViewController) =
@@ -135,9 +150,6 @@ fun MainViewController(
 ).createController(onReady)
 
 private fun IosNativeControllerFactories.createController(onReady: () -> Unit): UIViewController {
-    if (!koinInitialized) {
-        initPlatformKoin()
-        koinInitialized = true
-    }
+    ensureKoin()
     return IosNativeRootControllers.controller(IosNativeRoot(KoinPlatform.getKoin(), this, onReady))
 }

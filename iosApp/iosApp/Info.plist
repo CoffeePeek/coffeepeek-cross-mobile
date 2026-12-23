@@ -38,6 +38,10 @@
 				<string>$(GOOGLE_REVERSED_CLIENT_ID)</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key><string>Viewer</string>
+			<key>CFBundleURLSchemes</key><array><string>coffeepeek</string></array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
@@ -59,6 +63,10 @@
 	<string>2209276016686139</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array><string>remote-notification</string></array>
 	<key>NSCameraUsageDescription</key>
 	<string>Камера нужна, чтобы добавлять фотографии кофеен и отзывов и снимать пачки кофе для вашей полки.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

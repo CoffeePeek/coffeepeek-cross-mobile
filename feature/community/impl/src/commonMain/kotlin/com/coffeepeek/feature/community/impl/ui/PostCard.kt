@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.community.impl.ui
 
+import com.coffeepeek.core.designsystem.component.CoffeePeekStreakBadge
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.community.impl.resources.Res
 import com.coffeepeek.feature.community.impl.resources.community_share_shop
@@ -183,6 +184,10 @@ private fun PostHeader(post: CommunityPost, isOwn: Boolean, actions: PostCardAct
         identityModifier = Modifier.clip(RoundedCornerShape(CoffeePeekDimens.radiusMd)).then(
             actions.onAuthor?.let { Modifier.clickable(role = Role.Button, onClickLabel = openLabel, onClick = it) } ?: Modifier,
         ),
+        nameTrailing = {
+            val days = post.author.streakDays
+            if (days >= MIN_FEED_STREAK) CoffeePeekStreakBadge(days, stringResource(Res.string.community_author_streak, days))
+        },
     )
 }
 
@@ -277,7 +282,7 @@ internal fun com.coffeepeek.feature.community.domain.model.PostDrink.displayName
     else nameRu?.takeIf(String::isNotBlank) ?: nameEn?.takeIf(String::isNotBlank)
 
 internal fun previewPost() = CommunityPost(
-    "preview", "cafe", "Sandbox Cafe", PostAuthor("a", "anna", "Anna", null), "Cozy place and great coffee.", "2026-10-07T10:00:00Z", "2026-10-07T09:00:00Z",
+    "preview", "cafe", "Sandbox Cafe", PostAuthor("a", "anna", "Anna", null, streakDays = 12), "Cozy place and great coffee.", "2026-10-07T10:00:00Z", "2026-10-07T09:00:00Z",
     PostPhotos(listOf("o1", "o2", "o3", "o4"), listOf("t1", "t2", "t3", "t4"), listOf("d1", "d2", "d3", "d4")), PostRating(4, 4, 5),
     com.coffeepeek.feature.community.domain.model.PostDrink("cappuccino", null, "Капучино", "Cappuccino"), PostVisibility.Public, PostModeration.Approved,
     1, null, 3, true, false, null,
@@ -299,3 +304,6 @@ internal fun previewPost() = CommunityPost(
 
 @Preview @Composable private fun HomePostCardLightPreview() = HomePostCardPreview(false)
 @Preview @Composable private fun HomePostCardDarkPreview() = HomePostCardPreview(true)
+
+/** A one-day "streak" is every first check-in; the feed badge starts at two. */
+internal const val MIN_FEED_STREAK = 2

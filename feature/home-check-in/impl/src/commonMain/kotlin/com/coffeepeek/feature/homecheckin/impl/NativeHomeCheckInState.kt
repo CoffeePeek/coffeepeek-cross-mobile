@@ -30,7 +30,6 @@ data class NativeHomeCheckInCatalog(
     val methods: List<NativeHomeCheckInOption>, val beans: List<NativeHomeCheckInOption>,
     val shelfBags: List<NativeHomeCheckInOption>, val methodsLoading: Boolean, val beansLoading: Boolean,
     val methodsIssueKey: String?, val beansIssueKey: String?,
-    val drinks: List<NativeHomeCheckInOption>, val drinksLoading: Boolean, val drinksIssueKey: String?,
 )
 
 data class NativeHomeCheckInOption(val id: String, val name: String?, val detail: String?, val imageUrl: String?)

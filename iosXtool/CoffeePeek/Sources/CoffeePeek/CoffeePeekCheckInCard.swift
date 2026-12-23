@@ -36,7 +36,10 @@ struct CoffeePeekCheckInCard: View {
                 HStack(spacing: 12) {
                     avatar.frame(width: 44, height: 44).clipShape(Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(data.name).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                        HStack(spacing: 6) {
+                            Text(data.name).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                            if data.streakDays > 0 { CoffeePeekStreakBadge(days: data.streakDays) }
+                        }
                         if !data.date.isEmpty {
                             Text(data.date).font(CoffeePeekNativeStyle.font(12, weight: "Medium", relativeTo: .caption))
                                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
@@ -126,8 +129,14 @@ struct CoffeePeekCheckInCard: View {
             }.foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
         if let publication = data.publication {
-            Text(publication).font(CoffeePeekNativeStyle.font(12, relativeTo: .caption))
-                .foregroundStyle(CoffeePeekNativeStyle.secondary)
+            if let hidden = data.publicationHidden {
+                Image(systemName: hidden ? "eye.slash" : "eye").font(.system(size: 15))
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    .accessibilityLabel(publication)
+            } else {
+                Text(publication).font(CoffeePeekNativeStyle.font(12, relativeTo: .caption))
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
+            }
         }
     }
 
@@ -202,7 +211,8 @@ private func coffeePeekCardPreview() -> CoffeePeekCheckInCardData {
 private func coffeePeekRejectedCardPreview() -> CoffeePeekCheckInCardData {
     var data = coffeePeekCardPreview()
     data.home = true
-    data.publication = "Only visible to you"
+    data.publication = "Not published"
+    data.publicationHidden = true
     data.rejectedTitle = "Post rejected"
     data.rejectedReason = "Check the description before resubmitting."
     return data

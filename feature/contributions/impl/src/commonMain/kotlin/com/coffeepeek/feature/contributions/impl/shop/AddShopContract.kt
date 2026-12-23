@@ -4,6 +4,7 @@ import com.coffeepeek.feature.contributions.domain.model.Catalogs
 import com.coffeepeek.feature.contributions.domain.model.CatalogOption
 import com.coffeepeek.feature.contributions.domain.model.Contacts
 import com.coffeepeek.feature.contributions.domain.model.PendingPhoto
+import com.coffeepeek.feature.contributions.domain.model.PriceRange
 import com.coffeepeek.feature.contributions.domain.model.ProposedWave
 import com.coffeepeek.feature.contributions.domain.rules.ContactIssue
 import com.coffeepeek.feature.contributions.domain.rules.DayInput
@@ -40,6 +41,7 @@ internal data class AddShopState(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val description: String = "",
+    val priceRange: PriceRange? = null,
     val coffeeWave: ProposedWave? = null,
     val photos: List<PendingPhoto> = emptyList(),
     val menuPhotos: List<PendingPhoto> = emptyList(),
@@ -80,6 +82,7 @@ internal sealed interface AddShopAction {
     data class Address(val value: String) : AddShopAction
     data class Description(val value: String) : AddShopAction
     data class City(val id: String) : AddShopAction
+    data class Price(val value: PriceRange?) : AddShopAction
     data class Wave(val value: ProposedWave?) : AddShopAction
     data class Phone(val value: String) : AddShopAction
     data class Email(val value: String) : AddShopAction

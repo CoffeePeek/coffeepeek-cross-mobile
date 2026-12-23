@@ -5,6 +5,7 @@ import com.coffeepeek.feature.homecheckin.impl.ui.data.detailDrinkName
 import com.coffeepeek.feature.homecheckin.api.*
 import com.coffeepeek.feature.homecheckin.domain.model.*
 import com.coffeepeek.feature.homecheckin.impl.resources.*
+import com.coffeepeek.feature.homecheckin.impl.ui.compose.component.isHiddenFromOthers
 import com.coffeepeek.feature.homecheckin.impl.ui.compose.component.visibilityLabelResource
 import com.coffeepeek.feature.homecheckin.impl.ui.compose.model.*
 
@@ -38,7 +39,9 @@ private suspend fun NativeHomeDetailResources.nativeHomeDetailCard(entry: HomePr
         entry.photos.mapIndexed { index, photo -> nativeHomeDetailPhoto(photo,
             text(Res.string.home_check_in_photo_description, index + 1, entry.photos.size)) },
         entry.tasteScore, entry.tasteScore?.let { text(Res.string.home_check_in_rating_description, it) }.orEmpty(),
-        if (entry.moderation == HomePreparationModeration.Rejected) text(Res.string.home_check_in_rejected) else null)
+        if (entry.moderation == HomePreparationModeration.Rejected) text(Res.string.home_check_in_rejected) else null,
+        likes = entry.helpfulCount.takeIf { it > 0 }, liked = entry.isHelpfulByCurrentUser,
+        likesLabel = text(Res.string.home_check_in_likes, entry.helpfulCount), hidden = entry.isHiddenFromOthers())
 }
 
 private suspend fun NativeHomeDetailResources.nativeHomeRecipe(entry: HomePreparation, method: (String) -> String): String {

@@ -2,6 +2,11 @@
 
 package com.coffeepeek.admin.di.profile
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.distinctUntilChanged
+import com.coffeepeek.feature.notifications.api.NotificationFeature
+import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryStreak
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +40,7 @@ class IosOwnProfile internal constructor(
     private val media: IosCatalogueMedia,
     private val shelfController: (() -> Boolean) -> UIViewController,
     private val collections: (String, String?, String?) -> UIViewController,
+    private val notifications: NotificationFeature? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     fun current() = profile.current().iosHistoryState(history.current(), languageTag())
@@ -55,9 +61,13 @@ class IosOwnProfile internal constructor(
         )
     }
 
-    fun activity(expanded: Boolean) = history.activity(expanded).iosActivity(expanded)
+    private fun ownStreak() = notifications?.state?.value?.takeIf { it.accountId != null }?.streak
+        ?.let { ProfileHistoryStreak(it.days, it.checkedInToday) }
+    fun activity(expanded: Boolean) = history.activity(expanded, ownStreak()).iosActivity(expanded)
     fun observeActivity(expanded: Boolean, receive: (IosOwnProfileActivity) -> Unit): IosOwnProfileObservation {
-        return IosOwnProfileObservation(history.observe { if (isCurrent()) receive(activity(expanded)) })
+        val streaks = notifications?.state?.map { ownStreak() }?.distinctUntilChanged()?.drop(1)
+        return IosOwnProfileObservation(history.observe { if (isCurrent()) receive(activity(expanded)) },
+            scope.launch { streaks?.collect { if (isCurrent()) receive(activity(expanded)) } })
     }
 
     fun selectDay(date: String) { if (isCurrent()) history.selectDay(date) }

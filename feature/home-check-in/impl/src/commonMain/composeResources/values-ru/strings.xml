@@ -42,6 +42,7 @@
     <string name="home_check_in_seconds">%1$d с</string>
     <string name="home_check_in_rating">Оценка вкуса</string>
     <string name="home_check_in_rating_description">Оценка вкуса %1$d из 5</string>
+    <string name="home_check_in_likes">Лайки: %1$d</string>
     <string name="home_check_in_photo_description">Фотография %1$d из %2$d</string>
     <string name="home_check_in_more_photos">+%1$d</string>
     <string name="home_check_in_note">Впечатления</string>

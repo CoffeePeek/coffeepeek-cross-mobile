@@ -24,6 +24,7 @@ struct CoffeePeekCheckInCardData {
     var avatar: String?
     var date: String
     var authorLabel = ""
+    var streakDays = 0
     var menuLabel = ""
     var cancelLabel = ""
     var openLabel = ""
@@ -45,6 +46,8 @@ struct CoffeePeekCheckInCardData {
     var likesLabel = ""
     var drink: String?
     var publication: String?
+    /// Non-nil shows `publication` as an eye icon (slashed when hidden); the text stays the accessibility label.
+    var publicationHidden: Bool?
     var rejectedTitle: String?
     var rejectedReason: String?
     var editLabel: String?

@@ -66,6 +66,7 @@ class ShopDetailIosBridgeTest {
         assertTrue(cleared.checkIns.rows.isEmpty())
         assertTrue(cleared.checkInDates.isEmpty())
         assertNull(cleared.message)
+        assertFalse(cleared.priceInfoVisible)
         assertFalse(cleared.waveInfoVisible)
         assertEquals(source.generation, cleared.generation)
     }
@@ -82,6 +83,7 @@ class ShopDetailIosBridgeTest {
         favoriteLabel = "favorite",
         scheduleExpanded = false,
         featuresExpanded = false,
+        priceInfoVisible = true,
         waveInfoVisible = true,
         message = "message",
         details = null,

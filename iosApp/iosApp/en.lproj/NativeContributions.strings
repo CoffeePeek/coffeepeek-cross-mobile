@@ -213,6 +213,8 @@
 "contributions_editor_status_pending" = "Thanks for your help! Once reviewed, the changes will appear on the coffee shop page.";
 "contributions_editor_status_approved" = "The changes were accepted and will appear on the coffee shop page.";
 "contributions_editor_status_rejected" = "The request is saved. Review details are available in the request.";
+"contributions_price_title" = "Cappuccino price";
+"contributions_price_cappuccino" = "Cappuccino %1$@";
 "contributions_wave_title" = "Coffee wave";
 "contributions_wave_unset" = "Not specified";
 "contributions_wave_value" = "Wave %1$@";

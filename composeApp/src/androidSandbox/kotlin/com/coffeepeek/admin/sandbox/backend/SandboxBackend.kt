@@ -211,15 +211,7 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         scenario = SandboxScenario.Ready
         if (populated) repeat(3) { index ->
             val id = UUID.randomUUID().toString()
-            val day = today.minusDays(if (index < 2) 0 else 1)
-            rows[id] = buildJsonObject {
-                put("id", id); put("preparedOn", day.toString()); put("preparedAtUtc", "${day}T${(8 + index).toString().padStart(2, '0')}:00:00Z")
-                put("createdAtUtc", "${day}T08:00:00Z"); put("beanName", "Sandbox Ethiopia ${index + 1}")
-                put("brewMethodCode", "hario-v60"); put("doseGrams", 18); put("brewDurationSeconds", 180)
-                put("tasteScore", 4); put("text", "Тестовая запись. Не отправляется на сервер.")
-                put("visibility", "Private"); put("moderationState", "NotSubmitted")
-                putJsonArray("photos") { if (index == 0) add(buildJsonObject { put("id", "sample"); put("url", "/media/sample") }) }
-            }
+            rows[id] = homeFixture(id, index)
         }
         if (populated) shopRows += buildJsonObject {
             put("id", UUID.randomUUID().toString()); put("shopName", "Sandbox Cafe"); put("username", "Sandbox")
@@ -235,6 +227,18 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         shelf.reset(populated)
         shelfProfile.reset()
         shelf.fixtureCards.forEach { (key, front) -> images["/media/$key"] = bagCard(front) }
+    }
+
+    private fun homeFixture(id: String, index: Int): JsonObject = buildJsonObject {
+        val day = today.minusDays(if (index < 2) 0 else 1)
+        put("id", id); put("preparedOn", day.toString()); put("preparedAtUtc", "${day}T${(8 + index).toString().padStart(2, '0')}:00:00Z")
+        put("createdAtUtc", "${day}T08:00:00Z"); put("beanName", "Sandbox Ethiopia ${index + 1}")
+        put("brewMethodCode", "hario-v60"); put("doseGrams", 18); put("brewDurationSeconds", 180)
+        put("tasteScore", 4); put("text", "Тестовая запись. Не отправляется на сервер.")
+        put("visibility", "Private"); put("moderationState", "NotSubmitted")
+        // Likes kept after the author hid the entry again; public rows would change the feed fixtures.
+        put("helpfulCount", if (index == 1) 3 else 0); put("isHelpfulByCurrentUser", index == 1)
+        putJsonArray("photos") { if (index == 0) add(buildJsonObject { put("id", "sample"); put("url", "/media/sample") }) }
     }
 
     fun photo(url: String): ByteArray? = synchronized(lock) {

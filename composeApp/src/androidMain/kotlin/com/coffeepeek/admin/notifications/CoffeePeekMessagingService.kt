@@ -11,6 +11,10 @@ class CoffeePeekMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) { AndroidPush.refresh() }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        if (message.data["type"] == com.coffeepeek.feature.notifications.impl.StreakPushNotice.TYPE) {
+            AndroidStreakPush.receive(this, message.data)
+            return
+        }
         if (!NativePushBridge.accepts(message.data["userId"]) || !AndroidPush.permitted()) return
         NativePushBridge.notificationReceived(message.data["userId"])
         val notice = message.notification ?: return

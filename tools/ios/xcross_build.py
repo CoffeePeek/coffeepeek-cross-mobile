@@ -55,7 +55,7 @@ def prepare_config(root, overrides=()):
     version = int(settings["BUILD_NUMBER_OFFSET"]) + int(commits)
     lines += ["COFFEEPEEK_DEBUG = YES", "APS_ENVIRONMENT = development", "DEVELOPMENT_LANGUAGE = ru",
               "EXECUTABLE_NAME = Runner", "PRODUCT_BUNDLE_PACKAGE_TYPE = APPL",
-              "ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon", f"CURRENT_PROJECT_VERSION = {version}"]
+              "ASSETCATALOG_COMPILER_APPICON_NAME = AppIconNewYear", f"CURRENT_PROJECT_VERSION = {version}"]
     lines.extend(overrides)
     (root / "iosApp/Configuration/Config.xcconfig").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return expand_settings(lines)

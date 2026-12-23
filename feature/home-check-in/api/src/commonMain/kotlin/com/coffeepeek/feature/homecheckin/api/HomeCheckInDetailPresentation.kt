@@ -16,6 +16,9 @@ data class HomeCheckInDetailCard(
     val photos: List<HomeCheckInDetailPhoto>,
     val rating: Int?, val ratingLabel: String,
     val rejectedTitle: String?,
+    val likes: Int? = null, val liked: Boolean = false, val likesLabel: String = "",
+    /** Whether [publication] describes an entry hidden from other people; renderers show it as an eye icon. */
+    val hidden: Boolean = false,
 )
 data class HomeCheckInDetailPhoto(val previewUrl: String, val detailUrl: String?, val label: String)
 data class HomeCheckInDetailConfirmation(val title: String, val body: String, val confirmLabel: String, val cancelLabel: String)

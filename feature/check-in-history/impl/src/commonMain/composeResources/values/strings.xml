@@ -29,7 +29,6 @@
     <string name="history_create_title">Create</string>
     <string name="history_create_home">Home check-in</string>
     <string name="history_private">Only me</string>
-    <string name="history_visible">Visible to everyone</string>
     <string name="history_rejected">Not published</string>
     <string name="history_public">Public</string>
     <string name="history_dose">%1$s g</string>
@@ -100,4 +99,6 @@
     <string-array name="history_shop_forms"><item>coffee shop</item><item>coffee shops</item><item>coffee shops</item></string-array>
     <string name="history_open_check_in">Open check-in</string>
     <string name="history_rejection_fallback">Check-in not published. Open it to fix it.</string>
+    <string-array name="history_streak_forms"><item>streak</item><item>streak</item><item>streak</item></string-array>
+    <string name="history_streak_reminder">Check in today to keep your streak going</string>
 </resources>

@@ -29,7 +29,6 @@
     <string name="history_create_title">Создать</string>
     <string name="history_create_home">Чекин дома</string>
     <string name="history_private">Только мне</string>
-    <string name="history_visible">Виден всем</string>
     <string name="history_rejected">Не опубликован</string>
     <string name="history_public">Публичный</string>
     <string name="history_dose">%1$s г</string>
@@ -100,4 +99,6 @@
     <string-array name="history_shop_forms"><item>кофейня</item><item>кофейни</item><item>кофеен</item></string-array>
     <string name="history_open_check_in">Открыть чекин</string>
     <string name="history_rejection_fallback">Чекин не опубликован. Откройте его, чтобы исправить.</string>
+    <string-array name="history_streak_forms"><item>серия</item><item>серии</item><item>серий</item></string-array>
+    <string name="history_streak_reminder">Сделайте чекин сегодня, чтобы не прервать серию</string>
 </resources>

@@ -28,7 +28,9 @@ import com.coffeepeek.feature.contributions.impl.resources.*
 import com.coffeepeek.feature.contributions.impl.shop.AddShopAction
 import com.coffeepeek.feature.contributions.impl.shop.AddShopState
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionBrewMethodIcon
+import com.coffeepeek.feature.contributions.impl.ui.component.ContributionPriceSelector
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionRoasterLogo
+import com.coffeepeek.feature.contributions.impl.ui.component.ContributionWaveSelector
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -40,6 +42,8 @@ internal fun StepFeatures(state: AddShopState, onAddRoaster: () -> Unit, onActio
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = CoffeePeekDimens.spacing4),
     )
     Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing6)) {
+        ContributionWaveSelector(state.coffeeWave) { onAction(AddShopAction.Wave(it)) }
+        ContributionPriceSelector(state.priceRange) { onAction(AddShopAction.Price(it)) }
         val catalogs = state.catalogs
         CompactShopOptions(
             stringResource(Res.string.contributions_shop_roasters), catalogs.roasters, state.roasterIds,

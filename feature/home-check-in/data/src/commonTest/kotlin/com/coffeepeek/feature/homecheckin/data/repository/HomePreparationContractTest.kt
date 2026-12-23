@@ -38,7 +38,8 @@ class HomePreparationContractTest {
             val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
             assertEquals(JsonPrimitive(expected), body["visibility"])
             val status = if (expected == "Public") "Pending" else "NotSubmitted"
-            val result = entry.dropLast(1) + """, "visibility":"$expected", "moderationState":"$status"}"""
+            val likes = if (expected == "Public") ""","helpfulCount":3,"isHelpfulByCurrentUser":true""" else ""
+            val result = entry.dropLast(1) + """, "visibility":"$expected", "moderationState":"$status"$likes}"""
             respond("""{"isSuccess":true,"data":$result}""", headers = jsonHeaders)
         })
         val uploader = HttpClient(MockEngine { error("No photo upload expected") })
@@ -48,9 +49,13 @@ class HomePreparationContractTest {
             val published = repository.create(input).getOrThrow()
             assertEquals(HomePreparationVisibility.Public, published.visibility)
             assertEquals(HomePreparationModeration.Pending, published.moderation)
+            assertEquals(3, published.helpfulCount)
+            assertTrue(published.isHelpfulByCurrentUser)
             val hidden = repository.update(id, input.copy(visibility = HomePreparationVisibility.Private)).getOrThrow()
             assertEquals(HomePreparationVisibility.Private, hidden.visibility)
             assertEquals(HomePreparationModeration.NotSubmitted, hidden.moderation)
+            assertEquals(0, hidden.helpfulCount) // Servers that omit likes read as none, not as a failure.
+            assertFalse(hidden.isHelpfulByCurrentUser)
             assertEquals(2, calls)
         } finally { gateway.close(); uploader.close() }
     }

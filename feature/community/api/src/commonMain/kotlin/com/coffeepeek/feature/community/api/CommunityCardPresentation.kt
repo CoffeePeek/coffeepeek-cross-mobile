@@ -14,7 +14,9 @@ data class CommunityCardPresentation(
     val cancelLabel: String = "",
 )
 
-data class CommunityCardHeader(val name: String, val avatar: String?, val dateLabel: String, val openAuthorLabel: String)
+/** [streakDays] above zero shows the author's flame badge. */
+data class CommunityCardHeader(val name: String, val avatar: String?, val dateLabel: String, val openAuthorLabel: String,
+    val streakDays: Int = 0)
 
 data class CommunityCardBody(
     val isHome: Boolean, val title: String, val note: String,
@@ -27,7 +29,9 @@ data class CommunityCardBody(
 data class CommunityCardPhoto(val previewUrl: String, val detailUrl: String?, val label: String, val aspectRatio: Double? = null)
 data class CommunityCardFooter(val likes: Int?, val liked: Boolean, val likesLabel: String,
     val drink: String?, val publishLabel: String?)
-data class CommunityCardStatus(val publication: String?, val rejectedTitle: String?, val rejectedReason: String?, val editLabel: String?)
+/** A non-null [hidden] renders [publication] as an eye icon (slashed when hidden) with that text for screen readers. */
+data class CommunityCardStatus(val publication: String?, val rejectedTitle: String?, val rejectedReason: String?, val editLabel: String?,
+    val hidden: Boolean? = null)
 data class CommunityCardMenuItem(val id: String, val label: String, val enabled: Boolean, val destructive: Boolean = false)
 
 /** A renderer may only invoke offered actions; the original feature callbacks retain their guards. */

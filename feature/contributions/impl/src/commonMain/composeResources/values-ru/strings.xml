@@ -225,6 +225,8 @@
     <string name="contributions_editor_status_pending">Спасибо за помощь! После проверки изменения появятся в карточке кофейни.</string>
     <string name="contributions_editor_status_approved">Изменения приняты и появятся в карточке кофейни.</string>
     <string name="contributions_editor_status_rejected">Заявка сохранена. Подробности проверки доступны в заявке.</string>
+    <string name="contributions_price_title">Цена капучино</string>
+    <string name="contributions_price_cappuccino">Капучино %1$s</string>
     <string name="contributions_wave_title">Кофейная волна</string>
     <string name="contributions_wave_unset">Не указана</string>
     <string name="contributions_wave_value">%1$s-я волна</string>

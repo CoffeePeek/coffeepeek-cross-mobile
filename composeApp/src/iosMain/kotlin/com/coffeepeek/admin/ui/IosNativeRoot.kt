@@ -73,6 +73,7 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
         observeUsernameSelection()
         observeEnvironment()
         observeForeground()
+        observeStreakOpen()
         scope.launch { dependencies.get<ShelfScannerPreparation>().prepare() }
         val createVisible = combine(output, foreground) { state, active -> state.ready && active &&
             state.stacks.getOrNull(state.selected)?.routes?.size == 1 && !(state.selected == 0 && state.expandedMap) }
@@ -311,6 +312,19 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
             modals.foreground()
             awaitCancellation()
         } } }
+    }
+
+    private fun observeStreakOpen() {
+        scope.launch {
+            combine(output, foreground, com.coffeepeek.admin.notifications.StreakNotificationOpens.pending) { state, active, requested ->
+                requested.takeIf { state.ready && active }
+            }.collect { requested ->
+                val session = sessions.peekSession()
+                if (requested != null && sessions.isActiveSession(session) &&
+                    com.coffeepeek.admin.notifications.StreakNotificationOpens.consume(requested) &&
+                    session?.userId.equals(requested, ignoreCase = true)) createCheckIn()
+            }
+        }
     }
     private suspend fun labels() {
         val environment = getSystemResourceEnvironment()

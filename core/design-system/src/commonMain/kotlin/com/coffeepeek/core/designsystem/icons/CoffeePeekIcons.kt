@@ -64,6 +64,8 @@ object CoffeePeekIcons {
     val ChevronUp: ImageVector get() = CoffeePeekSfVectors.sfChevronUp
     val ChevronUpDown: ImageVector get() = CoffeePeekSfVectors.sfChevronUpChevronDown
     val Close: ImageVector get() = CoffeePeekSfVectors.sfXmark
+    val TakeawayCup: ImageVector get() = CoffeePeekShopServiceIcons.TakeawayCup
+    val CoffeeBeanBag: ImageVector get() = CoffeePeekShopServiceIcons.CoffeeBeanBag
     val CoffeeBean: ImageVector get() = CoffeePeekCustomIcons.CoffeeBean
     val AverageCheck: ImageVector get() = CoffeePeekCustomIcons.AverageCheck
     val Copy: ImageVector get() = CoffeePeekSfVectors.sfDocOnDoc

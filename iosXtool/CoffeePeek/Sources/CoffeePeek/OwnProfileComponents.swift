@@ -136,9 +136,7 @@ struct OwnProfileHeader: View {
                 stat(.checkIns, count: identity.checkIns, key: "profile_stat_check_ins")
                 stat(.shops, count: identity.shops, key: "profile_stat_shops")
             }
-            HStack {
-                stat(.roasters, count: identity.roasters, key: "profile_stat_roasters")
-            }
+            stat(.roasters, count: identity.roasters, key: "profile_stat_roasters")
         }
     }
 
@@ -450,7 +448,7 @@ struct CoffeePeekPhotoPlaceholder: View {
 
 #Preview("Own profile header light") {
     OwnProfileHeader(identity: IosOwnProfileIdentity(name: "Anna Coffee", about: "Кофе и прогулки", avatar: nil,
-        checkIns: 13, shops: 4, roasters: 2, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4)),
+        checkIns: 13, shops: 4, roasters: 2, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
         strings: OwnProfileStrings(languageTag: "ru"), profile: nil, select: { _ in })
     .padding()
     .foregroundStyle(CoffeePeekNativeStyle.foreground)
@@ -460,7 +458,7 @@ struct CoffeePeekPhotoPlaceholder: View {
 
 #Preview("Own profile header dark") {
     OwnProfileHeader(identity: IosOwnProfileIdentity(name: "Anna Coffee", about: "Кава і прагулкі", avatar: nil,
-        checkIns: 13, shops: 4, roasters: 2, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4)),
+        checkIns: 13, shops: 4, roasters: 2, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
         strings: OwnProfileStrings(languageTag: "be"), profile: nil, select: { _ in })
     .padding()
     .foregroundStyle(CoffeePeekNativeStyle.foreground)
@@ -470,7 +468,7 @@ struct CoffeePeekPhotoPlaceholder: View {
 
 #Preview("Profile statistics narrow light") {
     OwnProfileHeader(identity: IosOwnProfileIdentity(name: "@CoffeePeek", about: nil, avatar: nil,
-        checkIns: 13, shops: 4, roasters: 0, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4)),
+        checkIns: 13, shops: 4, roasters: 0, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
         strings: OwnProfileStrings(languageTag: "ru"), profile: nil, select: { _ in })
         .padding(16).frame(width: 320)
         .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
@@ -479,7 +477,7 @@ struct CoffeePeekPhotoPlaceholder: View {
 
 #Preview("Profile statistics large dark") {
     OwnProfileHeader(identity: IosOwnProfileIdentity(name: "@CoffeePeek", about: nil, avatar: nil,
-        checkIns: 13, shops: 4, roasters: 0, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4)),
+        checkIns: 13, shops: 4, roasters: 0, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
         strings: OwnProfileStrings(languageTag: "be"), profile: nil, select: { _ in })
         .padding(16).frame(width: 320).dynamicTypeSize(.accessibility2)
         .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
@@ -489,7 +487,7 @@ struct CoffeePeekPhotoPlaceholder: View {
 @MainActor
 private func publicProfileHeaderPreview(languageTag: String, roasters: Int32) -> some View {
     OwnProfileHeader(identity: IosOwnProfileIdentity(name: "@CoffeePeek", about: "Coffee · Кофе · Кава", avatar: nil,
-        checkIns: 1234, shops: 42, roasters: roasters, followers: 180, canOpenFollowers: true, following: KotlinInt(int: 4)),
+        checkIns: 1234, shops: 42, roasters: roasters, followers: 180, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
         strings: OwnProfileStrings(languageTag: languageTag), profile: nil, select: { _ in },
         enabled: { $0 == .followers })
         .padding(16).frame(width: 320)

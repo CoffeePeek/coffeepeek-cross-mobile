@@ -16,15 +16,14 @@ struct HomeCheckInNativeBeanPicker: View {
             VStack(spacing: 16) {
                 header
                 search
-                ScrollView {
+                CheckInNativeFormScroll {
                     LazyVStack(alignment: .leading, spacing: 8) { results }
                 }
-                .scrollDismissesKeyboard(.interactively)
                 .frame(maxHeight: .infinity)
                 customBeanFooter(availableHeight: geometry.size.height)
             }
         }
-        .padding(.horizontal, 16).disabled(!state.status.canEdit)
+        .padding(.horizontal, 16).checkInDismissKeyboardOnBackgroundTap().disabled(!state.status.canEdit)
             .onAppear { customName = state.draft.customBeanName ?? "" }
     }
 
@@ -35,7 +34,7 @@ struct HomeCheckInNativeBeanPicker: View {
                 GeometryReader { geometry in
                     Color.clear.preference(key: HomeCheckInBeanFooterHeight.self, value: geometry.size.height)
                 }
-            }
+            }.checkInDismissKeyboardOnBackgroundTap()
         }
         .frame(height: min(footerHeight, max(44, availableHeight - 176)))
         .scrollDismissesKeyboard(.interactively)

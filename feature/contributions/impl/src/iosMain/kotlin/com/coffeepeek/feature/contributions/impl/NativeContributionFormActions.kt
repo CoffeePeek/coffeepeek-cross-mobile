@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.contributions.impl
 
+import com.coffeepeek.feature.contributions.domain.model.PriceRange
 import com.coffeepeek.feature.contributions.domain.model.ProposedWave
 import com.coffeepeek.feature.contributions.impl.shop.*
 import com.coffeepeek.feature.contributions.impl.roaster.*
@@ -14,6 +15,7 @@ internal fun editShop(model: AddShopViewModel, field: String, value: String) {
         "email" -> AddShopAction.Email(value)
         "website" -> AddShopAction.Website(value)
         "instagram" -> AddShopAction.Instagram(value)
+        "price" -> AddShopAction.Price(PriceRange.from(value))
         "wave" -> AddShopAction.Wave(ProposedWave.from(value.toIntOrNull()))
         else -> return
     }
@@ -50,6 +52,7 @@ internal fun editEditor(model: ChangeEditorViewModel, field: String, value: Stri
 internal fun toggleShop(model: AddShopViewModel, group: String, id: String) {
     val action = when (group) {
         "city" -> AddShopAction.City(id)
+        "price" -> AddShopAction.Price(PriceRange.from(id))
         "wave" -> AddShopAction.Wave(ProposedWave.from(id.toIntOrNull()))
         "beans" -> AddShopAction.ToggleBean(id)
         "equipment" -> AddShopAction.ToggleEquipment(id)

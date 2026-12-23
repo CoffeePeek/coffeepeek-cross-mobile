@@ -12,6 +12,7 @@ data class ShopOverview(
     val reviewCount: Int,
     val isOpen: Boolean,
     val photos: List<ShopPhoto>,
+    val priceRange: String? = null,
     val coffeeWave: Int? = null,
     val canonicalPath: String? = null,
     val type: ShopType = ShopType.CoffeeBar,

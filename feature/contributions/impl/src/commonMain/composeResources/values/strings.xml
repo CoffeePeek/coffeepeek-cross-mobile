@@ -225,6 +225,8 @@
     <string name="contributions_editor_status_pending">Thanks for your help! Once reviewed, the changes will appear on the coffee shop page.</string>
     <string name="contributions_editor_status_approved">The changes were accepted and will appear on the coffee shop page.</string>
     <string name="contributions_editor_status_rejected">Request saved. Review details are available in the request.</string>
+    <string name="contributions_price_title">Cappuccino price</string>
+    <string name="contributions_price_cappuccino">Cappuccino %1$s</string>
     <string name="contributions_wave_title">Coffee wave</string>
     <string name="contributions_wave_unset">Not specified</string>
     <string name="contributions_wave_value">Wave %1$s</string>

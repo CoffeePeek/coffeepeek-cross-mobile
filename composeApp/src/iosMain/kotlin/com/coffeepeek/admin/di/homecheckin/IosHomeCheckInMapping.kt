@@ -26,7 +26,6 @@ private fun NativeHomeCheckInStatus.iosStatus() = IosHomeCheckInStatus(
 private fun NativeHomeCheckInCatalog.iosCatalog() = IosHomeCheckInCatalog(
     beanPickerOpen, beanQuery, methods.map { it.iosOption() }, beans.map { it.iosOption() },
     shelfBags.map { it.iosOption() }, methodsLoading, beansLoading, methodsIssueKey, beansIssueKey,
-    drinks.map { it.iosOption() }, drinksLoading, drinksIssueKey,
 )
 
 private fun NativeHomeCheckInOption.iosOption() = IosHomeCheckInOption(id, name, detail, imageUrl)

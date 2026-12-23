@@ -33,7 +33,8 @@ class DiscoveryMapControlsTests(unittest.TestCase):
         self.assertRegex(body, r"Spacer\(minLength: 8\)\s+mapActions\s+selection")
         self.assertNotIn(".overlay", body)
         self.assertIn(".padding(.top, headerHeight)", body)
-        self.assertIn(".padding(.bottom, CGFloat(state.bottomClearance) + 12)", body)
+        # The expanded map hides the tab bar, so the rail clears only the home indicator.
+        self.assertIn(".padding(.bottom, max(16, windowBottomSafeInset + 12))", body)
 
 
 if __name__ == "__main__":

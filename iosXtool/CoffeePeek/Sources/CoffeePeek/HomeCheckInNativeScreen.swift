@@ -130,7 +130,7 @@ final class HomeCheckInNativeModel: ObservableObject {
         let editor = self.editor
         return HomeCheckInNativeActions(close: editor.requestClose, retry: editor.retryDetail, save: editor.save,
             done: editor.finishSaved, date: { editor.dateChanged(civilDate: $0) },
-            drink: { editor.drinkSelected(slug: $0) }, retryDrinks: editor.retryDrinks, note: { editor.noteChanged(value: $0) },
+            note: { editor.noteChanged(value: $0) },
             taste: { editor.tasteTapped(score: Int32($0)) }, visibility: { editor.visibilityChanged(isPublic: $0) },
             method: { editor.methodChanged(value: $0) }, retryMethods: editor.retryMethods,
             dose: { editor.doseChanged(value: $0) }, duration: { editor.durationChanged(seconds: $0.map { KotlinInt(int: Int32($0)) }) },
@@ -150,8 +150,6 @@ struct HomeCheckInNativeActions {
     var save: () -> Void = {}
     var done: () -> Void = {}
     var date: (String) -> Void = { _ in }
-    var drink: (String?) -> Void = { _ in }
-    var retryDrinks: () -> Void = {}
     var note: (String) -> Void = { _ in }
     var taste: (Int) -> Void = { _ in }
     var visibility: (Bool) -> Void = { _ in }
@@ -223,6 +221,7 @@ struct HomeCheckInNativeContent: View {
             }
             if state.status.ready { scrollContent } else { loadStatus }
         }
+        .checkInDismissKeyboardOnBackgroundTap()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if state.status.ready && !keyboardVisible { footer }
         }
@@ -230,18 +229,18 @@ struct HomeCheckInNativeContent: View {
 
     private var scrollContent: some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            CheckInNativeFormScroll {
                 VStack(alignment: .leading, spacing: 24) {
                     Color.clear.frame(height: 0).id("home-checkin-top").accessibilityHidden(true)
                     errorSummary
                     if state.status.editing {
-                        dateAndDrink
+                        dateField
                         impressions
                         HomeCheckInNativeRecipe(state: state, strings: strings, actions: actions)
                     } else if phase == .ratings { impressions }
                     else { details }
                 }.padding(.horizontal, 16).padding(.vertical, 8)
-            }.scrollDismissesKeyboard(.interactively)
+            }
                 .onChange(of: phase) { _, _ in proxy.scrollTo("home-checkin-top", anchor: .top) }
         }
     }
@@ -281,44 +280,20 @@ struct HomeCheckInNativeContent: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 20) {
-            dateAndDrink
+            dateField
             HomeCheckInNativeRecipe(state: state, strings: strings, actions: actions)
             visibility
         }
     }
 
-    private var dateAndDrink: some View {
+    private var dateField: some View {
         VStack(alignment: .leading, spacing: 20) {
             CheckInNativeField(title: strings["home_check_in_prepared_date"], error: error("Date"), style: .home) {
                 CheckInNativeDateField(title: strings["home_check_in_choose_date"], value: state.draft.preparedOn,
                     today: today, label: state.draft.dateLabel, done: strings["home_check_in_done"],
                     cancel: strings["home_check_in_cancel"], changed: actions.date, style: .home, error: error("Date"))
             }
-            drink
         }.disabled(!state.status.canEdit)
-    }
-
-    private var drink: some View {
-        CheckInNativeField(title: strings["home_check_in_drink"], error: error("Drink"), style: .home) {
-            if state.catalog.drinksLoading { CoffeePeekNativeLoader(label: strings["home_check_in_drink"], size: 24) }
-            if let key = state.catalog.drinksIssueKey {
-                Text(strings[key]).foregroundStyle(CoffeePeekNativeStyle.error)
-                Button(strings["home_check_in_retry"], action: actions.retryDrinks)
-            } else if !state.catalog.drinksLoading && drinkOptions.isEmpty {
-                Text(strings["home_check_in_drinks_empty"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
-            }
-            CoffeePeekNativeDrinkChips(options: drinkOptions, selected: state.draft.drinkSlug,
-                legacyTitle: legacyDrinkTitle, changed: actions.drink)
-        }
-    }
-
-    private var drinkOptions: [CoffeePeekNativeDrinkOption] {
-        state.catalog.drinks.filter { $0.id != "other" }.map { .init(id: $0.id, title: $0.name ?? $0.id) }
-    }
-
-    private var legacyDrinkTitle: String? {
-        if !state.draft.drinkName.isEmpty { return state.draft.drinkName }
-        return state.draft.drinkSlug.map { $0 == "other" ? strings["home_check_in_drink_other"] : $0 }
     }
 
     private var note: some View {
@@ -492,10 +467,7 @@ func homeCheckInNativePreviewState(editing: Bool = false) -> IosHomeCheckInState
         closed: false, revoked: false, canEdit: true, canAddPhotos: !editing, dismissAllowed: true,
         photosPreparing: false, saveAttempt: 0)
     let catalog = IosHomeCheckInCatalog(beanPickerOpen: false, beanQuery: "", methods: [],
-        beans: [], shelfBags: [], methodsLoading: false, beansLoading: false, methodsIssueKey: nil, beansIssueKey: nil,
-        drinks: [.init(id: "espresso", name: "Эспрессо", detail: nil, imageUrl: nil),
-                 .init(id: "filter", name: "Фильтр-кофе", detail: nil, imageUrl: nil)],
-        drinksLoading: false, drinksIssueKey: nil)
+        beans: [], shelfBags: [], methodsLoading: false, beansLoading: false, methodsIssueKey: nil, beansIssueKey: nil)
     return IosHomeCheckInState(draft: draft, status: status, catalog: catalog,
         issues: IosHomeCheckInIssues(loadKey: nil, saveKey: nil, fields: []), saved: nil)
 }
