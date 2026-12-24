@@ -3,8 +3,7 @@ package com.coffeepeek.feature.settings.api
 import com.coffeepeek.feature.settings.domain.SettingsCity
 import com.coffeepeek.feature.settings.domain.AppLanguage
 import com.coffeepeek.feature.settings.domain.ThemeMode
-import com.coffeepeek.feature.settings.domain.UpdateCheckOutcome
-import com.coffeepeek.feature.settings.domain.UpdateCheckState
+import com.coffeepeek.feature.settings.domain.UpdateRowState
 import com.coffeepeek.feature.settings.domain.UsageConsentState
 import kotlinx.coroutines.flow.Flow
 
@@ -62,12 +61,12 @@ interface UsageConsentPort {
     suspend fun set(accepted: Boolean)
 }
 
-/** The app-update row. The update flow, prompt and installers stay app-owned. */
-interface UpdateCheckPort {
-    fun observe(): Flow<UpdateCheckState>
+/** The app-update row. The update flow, its messages and the installers stay app-owned. */
+interface AppUpdatePort {
+    fun observe(): Flow<UpdateRowState>
 
-    /** A manual check; returns once it has finished, also when an automatic check was already running. */
-    suspend fun check(): UpdateCheckOutcome
+    /** The next step for the shown state: check, download, install or retry. While something runs it shows the app's message again. */
+    fun activate()
 }
 
 /** Actions that leave the app. The app owns the URLs and the share text. */

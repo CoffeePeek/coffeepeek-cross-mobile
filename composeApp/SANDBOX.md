@@ -44,6 +44,12 @@ package, so install only the preferred one. Normal debug/release IDs are unchang
 - Tap the movable **SANDBOX** handle for normal/delayed/offline/500, write/upload
   errors, empty/populated reset, theme and local-account/guest controls. Drag the
   handle out of the way of real UI controls. Close a form before changing fixtures.
+- App updates: choose **Есть версия**, **Обязательное** or **Сбой проверки** under
+  «Обновление приложения», and how the fake delivery ends (success, download failure,
+  install failure) under «Загрузка и установка обновления». Close the handle to watch the
+  top toast; **Настройки → Обновление приложения** shows the same step. A successful fake
+  installation returns the fixture to **Актуально**. Real Google Play and Package Installer
+  screens are not part of this scenario.
 - Open **Лояльность · сотрудник** from the handle to rehearse a purchase, coupon
   redemption, lost response recovery and the next guest using the shared staff
   client and an isolated in-process fixture. See [Loyalty](../feature/loyalty/README.md).
@@ -56,7 +62,8 @@ package, so install only the preferred one. Normal debug/release IDs are unchang
   `CoffeePeekApplication.onCreate`. Reuse the existing Koin definitions with
   explicitly replaced HTTP, session, auth and image ports. No real
   credential store, realtime or analytics installation. The root hosts the update prompt
-  (`AppUpdatePrompt`) like `App.kt`, but its installer never downloads or installs.
+  (`AppUpdatePrompt`) like `App.kt` with update checks enabled, but the versions are fixtures and the
+  installer only plays the steps on a timer: nothing is downloaded or installed.
 - Manifest removes INTERNET, CAMERA, location, storage, phone and APK-install permissions; production app links
   and MainActivity are absent. Provider authorities use the Sandbox package.
 - API URL is `.invalid`; OAuth/analytics configuration is blank/disabled.

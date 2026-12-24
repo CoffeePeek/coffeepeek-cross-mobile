@@ -31,24 +31,21 @@ internal class IosAppUpdateRenderer(
         val state by controller.state.collectAsState()
         val update = state.update ?: return
         val currentVersion = AppConfigUpdateEnvironment.versionCode ?: return
-        if (!state.showPrompt) return
-        val model = remember(update) { IosAppUpdate(update, controller, installer, language, currentVersion) }
+        if (!state.showPrompt || !update.isRequired(currentVersion)) return
+        val model = remember(update) { IosAppUpdate(update, installer, language) }
         NativeRootModal(model)
     }
 }
 
+/** The window that blocks an unsupported version; an optional update uses [IosUpdateToast] instead. */
 class IosAppUpdate internal constructor(
     private val update: AppUpdate,
-    private val controller: AppUpdateController,
     private val installer: UpdateInstaller,
     language: LanguagePort,
-    currentVersion: Long,
 ) : IosRootModal(language) {
-    val required = update.isRequired(currentVersion)
     fun currentError() = installer.state.value.error
     fun observeError(receive: (String?) -> Unit) = IosRootModalObservation(scope.launch {
         installer.state.collect { receive(it.error) }
     })
     fun openStore() { if (isActive) installer.download(update) }
-    fun dismiss() { if (isActive && !required) controller.dismiss() }
 }

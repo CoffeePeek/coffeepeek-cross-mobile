@@ -33,8 +33,6 @@ import com.coffeepeek.admin.di.checkinhistory.checkInHistoryModule
 import com.coffeepeek.admin.di.contentreport.contentReportModule
 import com.coffeepeek.admin.di.contentreport.FeatureContentReportRenderer
 import com.coffeepeek.admin.di.homecheckin.homeCheckInModule
-import android.widget.Toast
-import com.coffeepeek.admin.locator.Locator
 import com.coffeepeek.feature.shopreport.data.repository.createShopIssueReportRepository
 import com.coffeepeek.feature.shopreport.impl.createShopReportEntry
 import com.coffeepeek.feature.shop.data.repository.createShopMenuGalleryRepository
@@ -88,10 +86,8 @@ internal fun initAndroidKoin(extraModules: List<org.koin.core.module.Module> = e
         publicProfileRendererFactory = { featurePublicProfileScreenRenderer(get(), get(), get(), get(), get(), get(), get()) },
         ownProfileRendererFactory = { featureOwnProfileScreenRenderer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) },
         accountRendererFactory = { featureAccountScreenRenderer(get(), get(), get()) },
-        settingsRendererFactory = {
-            featureSettingsScreenRenderer(get(), get(), get(), get(), get(), notify = { Toast.makeText(Locator.appContext, it, Toast.LENGTH_SHORT).show() })
-        },
-        appUpdateRendererFactory = { androidAppUpdateRenderer(get(), get()) },
+        settingsRendererFactory = { featureSettingsScreenRenderer(get(), get(), get(), get(), get()) },
+        appUpdateRendererFactory = { androidAppUpdateRenderer(get(), get(), get()) },
         notificationsRendererFactory = { featureNotificationsRenderer(get(), get(), get()) },
         authRendererFactory = { androidAuthScreenRenderer(get(), get()) },
         checkInDetailRendererFactory = { featureCheckInDetailScreenRenderer(get(), get(), get(), get(), get(), get(), get()) },

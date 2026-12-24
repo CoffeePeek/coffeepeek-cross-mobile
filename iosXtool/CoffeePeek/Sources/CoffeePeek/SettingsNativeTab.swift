@@ -6,7 +6,7 @@ struct SettingsNativeTab: View {
     let state: IosSettingsTabState
     let strings: SettingsNativeStrings
     let open: (IosSettingsAction) -> Void
-    let checkForUpdates: () -> Void
+    let activateUpdate: () -> Void
     let setPushEnabled: (Bool) -> Void
     let refreshNotifications: () -> Void
     let switchAccount: () -> Void
@@ -164,9 +164,9 @@ struct SettingsNativeTab: View {
     private var updateSection: some View {
         SettingsNativeStyle.section(strings.text("settings_section_update")) {
             SettingsNativeRow(
-                title: strings.text(state.checkingUpdates ? "settings_update_checking" : "settings_update_check"),
-                description: state.updateAvailable ? strings.text("settings_update_available") : strings.version(state.version),
-                systemImage: "arrow.down.circle", busy: state.checkingUpdates, action: checkForUpdates
+                title: strings.text(state.updateTitleKey),
+                description: state.updateDescriptionKey.map { strings.text($0) } ?? strings.version(state.version),
+                systemImage: "arrow.down.circle", busy: state.updateBusy, action: activateUpdate
             )
         }
     }
@@ -194,14 +194,14 @@ private func settingsPreview(guest: Bool, languageTag: String) -> some View {
     SettingsNativeTab(
         state: IosSettingsTabState(
             showGuestCard: guest, showAddRows: true, city: guest ? nil : "Minsk", theme: guest ? .system : .dark,
-            languageTag: languageTag, checkingUpdates: false, updateAvailable: false, updateChecksEnabled: true,
+            languageTag: languageTag, updateTitleKey: "settings_update_check", updateDescriptionKey: nil, updateBusy: false, updateChecksEnabled: true,
             version: "1.0", canRateApp: true, hasBusinesses: !guest, businessMode: false,
             notifications: IosNotificationSettingsState(
                 guest: guest, checked: !guest, enabled: !guest, descriptionKey: "settings_notifications_description",
                 failureKey: nil, canRetry: false
             )
         ),
-        strings: SettingsNativeStrings(languageTag: languageTag), open: { _ in }, checkForUpdates: {},
+        strings: SettingsNativeStrings(languageTag: languageTag), open: { _ in }, activateUpdate: {},
         setPushEnabled: { _ in }, refreshNotifications: {}, switchAccount: {}
     )
 }

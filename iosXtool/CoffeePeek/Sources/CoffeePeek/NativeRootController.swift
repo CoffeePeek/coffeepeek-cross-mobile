@@ -49,6 +49,7 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
     private var failure: UIViewController?
     private let navigationLog = Logger(subsystem: "com.coffeepeek", category: "NativeNavigation")
     private lazy var modals = CoffeePeekRootModalPresenter(source: source, host: self)
+    private lazy var updateToast = CoffeePeekUpdateToastPresenter(source: source, host: self)
 
     init(source: IosNativeRoot) {
         self.source = source
@@ -71,6 +72,7 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
         observeLifecycle()
         observation = source.observe { [weak self] in self?.receive($0) }
         modals.start()
+        updateToast.start()
         receive(source.current())
     }
     override func viewDidAppear(_ animated: Bool) {

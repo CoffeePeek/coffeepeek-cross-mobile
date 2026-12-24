@@ -190,10 +190,7 @@ private fun appModule(
     }
     includes(com.coffeepeek.admin.di.profile.profileCheckInsModule())
     single<RoasterFavorites> { ServerRoasterFavorites(get(), get(), get()) }
-    single<com.coffeepeek.feature.appupdate.domain.AppUpdateRepository> {
-        com.coffeepeek.admin.di.appupdate.appUpdateRepository(get<ApiClients>().plainClient, settingRepository)
-    }
-    single { com.coffeepeek.feature.appupdate.impl.AppUpdateController(get(), com.coffeepeek.admin.di.appupdate.AppConfigUpdateEnvironment) }
+    includes(com.coffeepeek.admin.di.appupdate.appUpdateModule(settingRepository))
     single<ImageUrlFetcher> {
         val gateway = get<ApiClients>()
         createImageUrlFetcher(gateway.client, gateway.imageClient)

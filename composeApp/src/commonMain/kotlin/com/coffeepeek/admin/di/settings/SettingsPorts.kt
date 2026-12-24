@@ -3,7 +3,8 @@ package com.coffeepeek.admin.di.settings
 import com.coffeepeek.admin.analytics.Analytics
 import com.coffeepeek.admin.analytics.AnalyticsConsent
 import com.coffeepeek.admin.analytics.AnalyticsService
-import com.coffeepeek.feature.appupdate.impl.AppUpdateController
+import com.coffeepeek.feature.appupdate.impl.UpdateCoordinator
+import com.coffeepeek.feature.appupdate.impl.UpdatePhase
 import com.coffeepeek.admin.legal.LegalUrls
 import com.coffeepeek.admin.settings.CityPreference
 import com.coffeepeek.admin.theme.ThemeManager
@@ -18,16 +19,15 @@ import com.coffeepeek.feature.settings.api.CityPort
 import com.coffeepeek.feature.settings.api.SettingsAccountPort
 import com.coffeepeek.feature.settings.api.SettingsExternalActions
 import com.coffeepeek.feature.settings.api.ThemePort
-import com.coffeepeek.feature.settings.api.UpdateCheckPort
+import com.coffeepeek.feature.settings.api.AppUpdatePort
 import com.coffeepeek.feature.settings.api.UsageConsentPort
 import com.coffeepeek.feature.settings.domain.SettingsCity
-import com.coffeepeek.feature.settings.domain.UpdateCheckOutcome
-import com.coffeepeek.feature.settings.domain.UpdateCheckState
+import com.coffeepeek.feature.settings.domain.UpdateRowState
+import com.coffeepeek.feature.settings.domain.UpdateStep
 import com.coffeepeek.feature.settings.domain.UsageConsentState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.coffeepeek.admin.theme.ThemeMode as AppThemeMode
 import com.coffeepeek.feature.settings.domain.ThemeMode as SettingsThemeMode
@@ -85,25 +85,23 @@ internal class AppUsageConsentPort(private val service: () -> AnalyticsService? 
     }
 }
 
-internal class AppUpdateCheckPort(private val updates: AppUpdateController) : UpdateCheckPort {
-    override fun observe(): Flow<UpdateCheckState> = updates.state
-        .map { UpdateCheckState(checking = it.checking, updateAvailable = it.update != null) }
-        .distinctUntilChanged()
+/** The same status the update toast shows, reduced to what the row needs. */
+internal class AppUpdateRowPort(private val updates: UpdateCoordinator) : AppUpdatePort {
+    override fun observe(): Flow<UpdateRowState> = updates.status.map { UpdateRowState(it.phase.toStep(), it.progress) }.distinctUntilChanged()
+    override fun activate() = updates.perform()
+}
 
-    override suspend fun check(): UpdateCheckOutcome {
-        if (!updates.checksEnabled) return UpdateCheckOutcome.Disabled
-        // An automatic check may already be running: the call below is then ignored, so wait for it and ask again.
-        repeat(3) {
-            updates.check(manual = true)
-            val result = updates.state.first { !it.checking }
-            if (result.manual) return when {
-                result.update != null -> UpdateCheckOutcome.Available
-                result.checkFailed -> UpdateCheckOutcome.Failed
-                else -> UpdateCheckOutcome.UpToDate
-            }
-        }
-        return UpdateCheckOutcome.Failed
-    }
+internal fun UpdatePhase.toStep() = when (this) {
+    UpdatePhase.Idle -> UpdateStep.Idle
+    UpdatePhase.Checking -> UpdateStep.Checking
+    UpdatePhase.UpToDate -> UpdateStep.UpToDate
+    UpdatePhase.Available -> UpdateStep.Available
+    UpdatePhase.Starting, UpdatePhase.Downloading, UpdatePhase.Verifying -> UpdateStep.Downloading
+    UpdatePhase.Ready -> UpdateStep.Ready
+    UpdatePhase.Installing -> UpdateStep.Installing
+    UpdatePhase.CheckFailed -> UpdateStep.CheckFailed
+    UpdatePhase.DownloadFailed -> UpdateStep.DownloadFailed
+    UpdatePhase.InstallFailed -> UpdateStep.InstallFailed
 }
 
 internal class AppSettingsExternalActions(

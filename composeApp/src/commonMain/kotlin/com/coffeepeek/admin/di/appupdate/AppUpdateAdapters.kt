@@ -13,14 +13,14 @@ import io.ktor.client.HttpClient
 
 /** The installed version, platform and update channel come from the build configuration. */
 object AppConfigUpdateEnvironment : AppUpdateEnvironment {
-    override val checksEnabled: Boolean get() = appUpdateChecksEnabled(AppConfig.isDebug)
+    override val checksEnabled: Boolean get() = appUpdateChecksEnabled(AppConfig.isDebug, AppConfig.isSandbox)
     override val versionCode: Long? get() = AppConfig.versionCode
     override val platform: String get() = AppConfig.updatePlatform
     override val channel: String? get() = AppConfig.updateChannel
 }
 
-/** Development apps must not offer production APK/store updates for a different installation. */
-internal fun appUpdateChecksEnabled(debug: Boolean): Boolean = !debug
+/** Development apps must not offer production APK/store updates for a different installation; the Sandbox only ever sees fake ones. */
+internal fun appUpdateChecksEnabled(debug: Boolean, sandbox: Boolean): Boolean = !debug || sandbox
 
 /** Keeps the dismissed version in the app's settings table under the key earlier releases already use. */
 class SettingsDismissedUpdateStore(private val settings: SettingRepository) : DismissedUpdateStore {
