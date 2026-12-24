@@ -89,4 +89,15 @@
     <string name="collections_profile_show">Паказваць падборку</string>
     <string name="collections_profile_choose">Выбраць падборку</string>
     <string name="collections_profile_no_public">Стварыце публічную падборку, каб паказаць яе ў профілі.</string>
+    <string name="collections_edit">Змяніць</string>
+    <string name="collections_refresh">Абнавіць падборкі</string>
+    <string name="collections_library_empty_hint">Збірайце кавярні і абсмажчыкаў паводле настрою, горада або маршруту.</string>
+    <string name="collections_edit_places_hint">Зніміце адзнаку, каб прыбраць месца, або перацягніце яго, каб змяніць парадак.</string>
+    <string name="collections_add_places_hint">Каб дадаць месца, адкрыйце яго і націсніце на сэрца.</string>
+    <string name="collections_discard_title">Адмяніць змены?</string>
+    <string name="collections_discard_message">Незахаваныя змены будуць страчаны.</string>
+    <string name="collections_discard_confirm">Адмяніць змены</string>
+    <string name="collections_keep_editing">Працягнуць рэдагаванне</string>
+    <string name="collections_private_label">Асабістая</string>
+    <string name="collections_public_label">Публічная</string>
 </resources>

@@ -4,7 +4,10 @@ import com.coffeepeek.feature.collections.domain.model.*
 
 internal sealed interface SavedCollectionsAction {
     data object Reload : SavedCollectionsAction
+    data object Refresh : SavedCollectionsAction
     data object Back : SavedCollectionsAction
+    data object StartEditing : SavedCollectionsAction
+    data object DiscardEdits : SavedCollectionsAction
     data object SignIn : SavedCollectionsAction
     data object Save : SavedCollectionsAction
     data object Delete : SavedCollectionsAction

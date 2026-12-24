@@ -28,7 +28,7 @@ internal fun SavedCollectionsScreen(model: SavedCollectionsViewModel, saved: Sav
     val resources by rememberUpdatedState(collectionPosterResources(state.collection?.toSharedPoster(), state.format))
     if (state.mode in setOf(SavedCollectionsMode.Library, SavedCollectionsMode.Preference, SavedCollectionsMode.Featured))
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { actions(SavedCollectionsAction.Reload) }
-    if (state.mode in setOf(SavedCollectionsMode.Library, SavedCollectionsMode.Editor, SavedCollectionsMode.Public))
+    if (state.preview || state.mode in setOf(SavedCollectionsMode.Library, SavedCollectionsMode.Public))
         BackHandler { actions(SavedCollectionsAction.Back) }
     LaunchedEffect(model) {
         model.events.collectLatest { event ->
