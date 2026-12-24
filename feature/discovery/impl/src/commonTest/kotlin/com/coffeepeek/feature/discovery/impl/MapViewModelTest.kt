@@ -281,7 +281,7 @@ class MapViewModelTest {
 
     // ---- zones ----
 
-    @Test fun aZoneIsSelectedZoomsInOnRequestAndTheSwitchHidesTheSelection() = runTest(dispatcher) {
+    @Test fun aZoneIsSelectedAndZoomsInOnRequest() = runTest(dispatcher) {
         val zone = MapZone("z", "Zone", "d", null, here, 300.0, 4)
         repository.map = { _, _, _ -> Result.success(MapContent(zones = listOf(zone))) }
         val vm = model()
@@ -290,23 +290,9 @@ class MapViewModelTest {
         assertEquals(zone, vm.now.selectedZone)
         vm.send(MapAction.ShowZoneShops, scope = this)
         assertNull(vm.now.selectedZone); assertEquals(14.5f, vm.now.camera?.zoom); assertEquals(here, vm.now.camera?.target)
-        vm.send(MapAction.SelectZone("z"), MapAction.ToggleZones, scope = this)
-        assertFalse(vm.now.showZones); assertNull(vm.now.selectedZone); assertEquals(MapInteraction.ZonesToggled, analytics.interactions.last())
     }
 
     // ---- the camera ----
-
-    @Test fun zoomMovesTheCameraToTheCenterOfTheViewAndStaysWithinTheLimits() = runTest(dispatcher) {
-        val vm = model()
-        vm.send(MapAction.ZoomIn, scope = this)
-        assertNull(vm.now.camera)
-        vm.send(MapAction.BoundsChanged(view, 19.5f), scope = this)
-        vm.send(MapAction.ZoomIn, scope = this)
-        assertEquals(20f, vm.now.camera?.zoom); assertEquals(view.center, vm.now.camera?.target)
-        vm.send(MapAction.CameraApplied, MapAction.ZoomIn, scope = this); assertNull(vm.now.camera)
-        vm.send(MapAction.BoundsChanged(view, 3.4f), MapAction.ZoomOut, scope = this)
-        assertEquals(3f, vm.now.camera?.zoom)
-    }
 
     @Test fun viewportChangesDuringACameraMoveAreRecordedAndLoadedAfterThePause() = runTest(dispatcher) {
         val vm = model()
@@ -357,38 +343,28 @@ class MapViewModelTest {
         assertEquals(0, location.refreshes)
     }
 
-    @Test fun mapInteractionsAskOnceAndKeepZoomWorkingAfterDenial() = runTest(dispatcher) {
+    @Test fun mapInteractionsAskOnceEvenAfterDenial() = runTest(dispatcher) {
         val vm = model()
         vm.send(MapAction.BoundsChanged(view, 14f), MapAction.Interact, MapAction.Interact, scope = this)
         assertEquals(1, vm.now.locationPermissionRequest)
-        vm.send(MapAction.LocationDenied, MapAction.Interact, MapAction.ZoomIn, MapAction.ZoomOut, scope = this)
+        vm.send(MapAction.LocationDenied, MapAction.Interact, scope = this)
         assertEquals(1, vm.now.locationPermissionRequest)
-        assertEquals(14f, vm.now.camera?.zoom)
         assertEquals(0, vm.now.myLocationRequest)
         assertEquals(listOf(Triple("map", true, GeolocationOutcome.Unavailable)), analytics.geolocations)
     }
 
-    @Test fun pickerMapZoomAndPanDoNotAskUntilTheUserRequestsTheirLocation() = runTest(dispatcher) {
+    @Test fun pickerMapGesturesDoNotAskUntilTheUserRequestsTheirLocation() = runTest(dispatcher) {
         val vm = model(requestLocationOnMapInteraction = false)
-        vm.send(MapAction.BoundsChanged(view, 14f), MapAction.Interact, MapAction.ZoomIn, scope = this)
+        vm.send(MapAction.BoundsChanged(view, 14f), MapAction.Interact, scope = this)
         assertEquals(0, vm.now.locationPermissionRequest)
-        assertEquals(15f, vm.now.camera?.zoom)
         vm.send(MapAction.RequestMyLocation, MapAction.LocationGranted, scope = this)
         assertEquals(1, vm.now.locationPermissionRequest)
         assertEquals(1, vm.now.myLocationRequest)
     }
 
-    @Test fun eitherZoomButtonCanBeTheFirstPermissionTrigger() = runTest(dispatcher) {
-        for (action in listOf(MapAction.ZoomIn, MapAction.ZoomOut)) {
-            val vm = model()
-            vm.send(action, scope = this)
-            assertEquals(1, vm.now.locationPermissionRequest)
-        }
-    }
-
-    @Test fun grantingPermissionAfterZoomRefreshesNearbyWithoutRecentering() = runTest(dispatcher) {
+    @Test fun grantingPermissionAfterAGestureRefreshesNearbyWithoutRecentering() = runTest(dispatcher) {
         val vm = model()
-        vm.send(MapAction.BoundsChanged(view, 14f), MapAction.ZoomIn, scope = this)
+        vm.send(MapAction.BoundsChanged(view, 14f), MapAction.Interact, scope = this)
         val camera = vm.now.camera
         vm.send(MapAction.LocationGranted, scope = this)
         assertEquals(1, location.refreshes)

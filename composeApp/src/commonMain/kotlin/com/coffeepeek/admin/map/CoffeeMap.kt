@@ -25,5 +25,4 @@ expect fun CoffeeMap(
     onLocationPermissionDenied: () -> Unit = {},
     requestLocationPermissionOnLoad: Boolean = true,
     onCameraCenterChanged: (Double, Double) -> Unit = { _, _ -> },
-    heatmap: List<MapHeatPoint> = emptyList(),
 )

@@ -53,7 +53,6 @@ actual fun CoffeeMap(
     onLocationPermissionDenied: () -> Unit,
     requestLocationPermissionOnLoad: Boolean,
     onCameraCenterChanged: (Double, Double) -> Unit,
-    heatmap: List<MapHeatPoint>,
 ) {
     val boundsCallback = rememberUpdatedState(onBoundsChanged)
     val shopCallback = rememberUpdatedState(onShopClick)
@@ -81,7 +80,6 @@ actual fun CoffeeMap(
         onLocationPermissionDenied = onLocationPermissionDenied,
         requestLocationPermissionOnLoad = requestLocationPermissionOnLoad,
         onCameraCenterChanged = onCameraCenterChanged,
-        heatmap = heatmap,
     )
 }
 
@@ -105,7 +103,6 @@ private fun NativeMapContent(
     onLocationPermissionDenied: () -> Unit,
     requestLocationPermissionOnLoad: Boolean,
     onCameraCenterChanged: (Double, Double) -> Unit,
-    heatmap: List<MapHeatPoint>,
 ) {
     val boundsCallback = rememberUpdatedState(onBoundsChanged)
     val centerCallback = rememberUpdatedState(onCameraCenterChanged)
@@ -186,7 +183,7 @@ private fun NativeMapContent(
                 mapView.overrideUserInterfaceStyle = colors.uiKitStyle
                 session.attach(mapView)
                 session.updateContent(
-                    shops, clusters, zones, selectedShopId, isDarkTheme, showsUserLocation, heatmap,
+                    shops, clusters, zones, selectedShopId, isDarkTheme, showsUserLocation,
                 )
             },
         )
@@ -222,12 +219,11 @@ internal class NativeMapSession(
         selectedShopId: String?,
         isDarkTheme: Boolean,
         showsUserLocation: Boolean,
-        heatmap: List<MapHeatPoint>,
     ) {
         mapView?.let { view ->
             provider.updateMapView(
                 mapView = view,
-                stateJson = nativeMapStateJson(shops, clusters, zones, selectedShopId, isDarkTheme, heatmap),
+                stateJson = nativeMapStateJson(shops, clusters, zones, selectedShopId, isDarkTheme),
                 showsUserLocation = showsUserLocation,
                 callbacks = this,
             )

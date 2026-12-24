@@ -18,7 +18,7 @@ enum class GeolocationOutcome { Available, Unavailable }
 enum class DiscoveryOverlay { Discovery, Roasters, Map }
 
 /** What the user did on the map, as the previous `map_interaction` event named it. */
-enum class MapInteraction { MarkerSelected, SearchSelected, Zoomed, ZonesToggled, Loaded, LoadFailed, NearbyLoaded, NearbyFailed, Expanded, Collapsed, HeatmapToggled, HeatmapLoaded, HeatmapFailed }
+enum class MapInteraction { MarkerSelected, SearchSelected, Loaded, LoadFailed, NearbyLoaded, NearbyFailed, Expanded, Collapsed }
 
 /**
  * What Discovery reports. The application maps it to its analytics with the event names and properties of the previous screens; the owner knows no vendor.
@@ -31,7 +31,7 @@ interface DiscoveryAnalytics {
     fun filtersChanged(filterKeys: List<String>, changedKeys: List<String>, action: FilterAction)
     fun gateShown(gate: DiscoveryGate)
     fun geolocation(placement: String, userTriggered: Boolean, outcome: GeolocationOutcome)
-    fun mapInteracted(action: MapInteraction, resultCount: Int? = null, durationMs: Long? = null, enabled: Boolean? = null)
+    fun mapInteracted(action: MapInteraction, resultCount: Int? = null, durationMs: Long? = null)
     fun mapSearchStarted(text: String, filterKeys: List<String>, citySlug: String?, criteria: Any): SearchRun
     /** A shop of the map opened; [fromSearch] when it was picked from the map's search suggestions. */
     fun mapShopOpened(fromSearch: Boolean)
@@ -51,7 +51,7 @@ object NoDiscoveryAnalytics : DiscoveryAnalytics {
     override fun filtersChanged(filterKeys: List<String>, changedKeys: List<String>, action: FilterAction) = Unit
     override fun gateShown(gate: DiscoveryGate) = Unit
     override fun geolocation(placement: String, userTriggered: Boolean, outcome: GeolocationOutcome) = Unit
-    override fun mapInteracted(action: MapInteraction, resultCount: Int?, durationMs: Long?, enabled: Boolean?) = Unit
+    override fun mapInteracted(action: MapInteraction, resultCount: Int?, durationMs: Long?) = Unit
     override fun mapSearchStarted(text: String, filterKeys: List<String>, citySlug: String?, criteria: Any): SearchRun = NoRun
     override fun mapShopOpened(fromSearch: Boolean) = Unit
     override fun overlayShown(overlay: DiscoveryOverlay) = Unit

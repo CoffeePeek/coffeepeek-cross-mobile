@@ -32,10 +32,8 @@ private fun mainLabels(picker: Boolean): Map<String, StringResource> = mapOf(
 )
 
 private fun mapLabels(): Map<String, StringResource> = mapOf(
-    "collapse-map" to Res.string.discovery_map_collapse, "zoom-in" to Res.string.discovery_map_zoom_in,
-    "zoom-out" to Res.string.discovery_map_zoom_out, "location" to Res.string.discovery_map_my_location,
-    "zones-show" to Res.string.discovery_map_zones_show, "zones-hide" to Res.string.discovery_map_zones_hide,
-    "heatmap" to Res.string.discovery_heatmap_show, "heatmap-hide" to Res.string.discovery_heatmap_hide, "zone-close" to Res.string.discovery_map_zone_close,
+    "collapse-map" to Res.string.discovery_map_collapse, "location" to Res.string.discovery_map_my_location,
+    "zone-close" to Res.string.discovery_map_zone_close,
     "zone-shops" to Res.string.discovery_map_zone_show_shops, "truncated" to Res.string.discovery_map_truncated,
     "map-failed" to Res.string.discovery_map_load_failed, "map-search-empty" to Res.string.discovery_map_search_empty,
     "map-search-failed" to Res.string.discovery_map_search_failed,

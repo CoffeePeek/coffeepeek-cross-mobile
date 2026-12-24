@@ -80,7 +80,6 @@ private fun DiscoveryMapCanvas(state: MapCanvasState, callbacks: MapCanvasCallba
         onMyLocationFound = { latitude, longitude -> callbacks.onMyLocationFound(com.coffeepeek.feature.discovery.domain.model.Coordinates(latitude, longitude)) },
         onLocationPermissionDenied = callbacks.onLocationDenied,
         requestLocationPermissionOnLoad = false,
-        heatmap = state.heatmap.map { com.coffeepeek.admin.map.MapHeatPoint(it.coordinates.latitude, it.coordinates.longitude, it.weight) },
     )
 }
 

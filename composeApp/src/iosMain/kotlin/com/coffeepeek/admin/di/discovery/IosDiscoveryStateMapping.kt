@@ -18,8 +18,7 @@ internal fun DiscoveryIosState.toNative() = IosDiscoveryState(
     continueCheckIn, shops.map { it.toNative() }, recent.map { it.toNative() },
     mapShops.map { it.toNative() }, selectedShopId, suggestions.map { it.toNative() },
     showSuggestions, searchFailed, searchLoading,
-    zone?.toNative(), zonesVisible, heatmapVisible,
-    heatmapLoading, heatmapFailed, viewportFailed,
+    zone?.toNative(), viewportFailed,
     truncated, chips.map { it.toNative() }, activeFilterCount,
     labels, pickerResultQuery, pickerResultNearby, allResultsEmpty,
 )
@@ -30,7 +29,7 @@ internal fun DiscoveryIosShop.toNative() = IosDiscoveryShop(
     distance, kind, tags,
     favorite, favoriteBusy, favoriteLabel,
     open, isNew, hours,
-    decoration?.toNative(),
+    decoration?.toNative(), detailsPending,
 )
 
 internal fun DiscoveryIosChip.toNative() = IosDiscoveryChip(

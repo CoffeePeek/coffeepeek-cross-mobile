@@ -26,12 +26,6 @@ internal val minskCity = CityEntry("minsk", "Минск")
 internal val brestCity = CityEntry("brest", "Брест")
 
 internal class FakeRepository : DiscoveryRepository {
-    var heatmap: suspend (MapBounds, DiscoveryCriteria) -> Result<CheckInHeatmap> = { _, _ -> Result.success(CheckInHeatmap()) }
-    val heatmapRequests = mutableListOf<Pair<MapBounds, DiscoveryCriteria>>()
-    override suspend fun checkInHeatmap(bounds: MapBounds, criteria: DiscoveryCriteria): Result<CheckInHeatmap> {
-        heatmapRequests += bounds to criteria
-        return heatmap(bounds, criteria)
-    }
     var search: suspend (ShopQuery) -> Result<Paged<ShopSummary>> = { page(listOf(shop("a"), shop("b"))) }
     var catalogs: suspend () -> Result<DiscoveryCatalogs> = { Result.success(DiscoveryCatalogs(cities = listOf(minskCity, brestCity))) }
     val queries = mutableListOf<ShopQuery>()
@@ -121,7 +115,7 @@ internal class RecordingAnalytics : DiscoveryAnalytics {
     val mapSearchResults = mutableListOf<Int>()
     val mapSearchFailures = mutableListOf<Throwable>()
     val mapOpened = mutableListOf<Boolean>()
-    override fun mapInteracted(action: MapInteraction, resultCount: Int?, durationMs: Long?, enabled: Boolean?) { interactions += action }
+    override fun mapInteracted(action: MapInteraction, resultCount: Int?, durationMs: Long?) { interactions += action }
     override fun mapSearchStarted(text: String, filterKeys: List<String>, citySlug: String?, criteria: Any): SearchRun {
         mapSearches += "$text|${filterKeys.joinToString(",")}|$citySlug"
         return object : SearchRun {

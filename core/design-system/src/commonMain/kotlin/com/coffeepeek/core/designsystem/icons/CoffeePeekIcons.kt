@@ -49,7 +49,6 @@ object CoffeePeekIcons {
     val Add: ImageVector get() = CoffeePeekSfVectors.sfPlus
     val Expand: ImageVector get() = CoffeePeekSfVectors.sfArrowUpLeftAndArrowDownRight
     val Minus: ImageVector get() = CoffeePeekSfVectors.sfMinus
-    val MapZones: ImageVector get() = CoffeePeekCustomIcons.MapZones
     val CropBounds: ImageVector get() = CoffeePeekCustomIcons.CropBounds
     val Archive: ImageVector get() = CoffeePeekSfVectors.sfArchivebox
     val Back: ImageVector get() = CoffeePeekSfVectors.sfArrowBackward

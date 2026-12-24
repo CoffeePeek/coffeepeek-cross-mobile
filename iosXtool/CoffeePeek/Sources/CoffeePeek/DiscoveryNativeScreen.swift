@@ -794,8 +794,7 @@ func discoveryPreviewState(picker: Bool = false, expanded: Bool = false, canCont
             : allShops ? discoveryCataloguePreviewShops() : [shop],
         recent: picker && emptyReason == nil ? [discoveryPreviewShop(id: "recent-preview", title: "CoffeePeek", distance: "")] : [],
         mapShops: [shop], selectedShopId: "preview", suggestions: [],
-        showSuggestions: false, searchFailed: false, searchLoading: false, selectedZone: nil, zonesVisible: true,
-        heatmapVisible: false, heatmapLoading: false, heatmapFailed: false, viewportFailed: false, truncated: false,
+        showSuggestions: false, searchFailed: false, searchLoading: false, selectedZone: nil, viewportFailed: false, truncated: false,
         chips: discoveryPreviewChips(selected: picker ? (pickerNearby ? "nearby" : "") : "open-only"), activeFilterCount: 1,
         labels: ["title": "Choose a coffee shop", "step-label": "Step 1 of 3", "search": "Search coffee shops and roasters…", "shops": "Coffee shops",
             "roasters": "Roasters", "all": "All", "show-all": "Show all", "open": "OPEN", "new": "New",
@@ -817,12 +816,18 @@ private var discoveryEmptyPreviewLabels: [String: String] {
      "edit-query": "Edit search", "reset": "Reset filters"]
 }
 
+func discoveryPendingPreviewShop() -> IosDiscoveryShop {
+    IosDiscoveryShop(id: "pending", title: "CoffeePeek Specialty", photoUrl: nil, address: nil, rating: nil, detail: "—",
+        distance: "350 m", kind: "Specialty", tags: [], favorite: false, favoriteBusy: false, favoriteLabel: "",
+        open: false, isNew: false, hours: nil, decoration: nil, detailsPending: true)
+}
+
 private func discoveryPreviewShop(id: String = "preview", title: String = "CoffeePeek Specialty",
                                   distance: String = "350 m") -> IosDiscoveryShop {
     IosDiscoveryShop(id: id, title: title, photoUrl: nil,
         address: "12 Quiet Street", rating: "4.8", detail: nil, distance: distance, kind: "Specialty",
         tags: ["V60", "Espresso"], favorite: true, favoriteBusy: false,
-        favoriteLabel: "Remove from favorites", open: true, isNew: true, hours: "Open · 09:00 – 22:00", decoration: nil)
+        favoriteLabel: "Remove from favorites", open: true, isNew: true, hours: "Open · 09:00 – 22:00", decoration: nil, detailsPending: false)
 }
 
 private func discoveryPickerPreviewShops(nearby: Bool) -> [IosDiscoveryShop] {

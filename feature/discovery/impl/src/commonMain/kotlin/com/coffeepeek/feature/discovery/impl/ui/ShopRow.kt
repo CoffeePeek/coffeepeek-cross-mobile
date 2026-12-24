@@ -97,7 +97,7 @@ private fun ShopCover(shop: ShopSummary) {
 }
 
 @Composable
-private fun shopKindLabel(kind: ShopKind): String = stringResource(when (kind) {
+internal fun shopKindLabel(kind: ShopKind): String = stringResource(when (kind) {
     ShopKind.Specialty -> Res.string.discovery_shop_kind_specialty
     ShopKind.CoffeeBar -> Res.string.discovery_shop_kind_coffee_bar
     ShopKind.Cafe -> Res.string.discovery_shop_kind_cafe

@@ -119,7 +119,6 @@ class DiscoveryRulesTest {
         assertEquals(12, viewportMarkers(markers, MapBounds(53.88, 27.50, 53.92, 27.60), emptyList()).size)
         val wrapped = listOf(179.5, -179.5, 0.0).mapIndexed { index, lon -> MapMarker("$index", "$index", Coordinates(0.0, lon)) }
         assertEquals(2, viewportMarkers(wrapped, MapBounds(-1.0, 179.0, 1.0, -179.0), emptyList()).size)
-        assertNotNull(clampZoom(1f)); assertEquals(3f, clampZoom(1f)); assertEquals(20f, clampZoom(25f)); assertEquals(14f, clampZoom(14f))
     }
 
     @Test fun theFilterSheetOffersTheAmenityTagsWithoutTheKindsOfPlaces() {
