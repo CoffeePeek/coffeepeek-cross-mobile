@@ -214,8 +214,8 @@
     <string name="shelf_profile_open_coffee">Адкрыць каву «%1$s»</string>
     <string name="shelf_profile_visibility_load_failed">Не ўдалося загрузіць наладу бачнасці паліцы.</string>
     <string name="shelf_profile_visibility_save_failed">Не ўдалося захаваць наладу. Паспрабуйце яшчэ раз.</string>
-    <string name="shelf_crop_title">Межы пачка</string>
-    <string name="shelf_crop_body">Перацягніце вуглы да краёў пачка. Развядзіце пальцы, каб наблізіць фота; двума пальцамі можна перамяшчаць яго.</string>
+    <string name="shelf_crop_title">Межы пачкі</string>
+    <string name="shelf_crop_body">Перацягніце вуглы да краёў пачкі. Развядзіце пальцы, каб наблізіць фота; двума пальцамі можна перамяшчаць яго.</string>
     <string name="shelf_crop_invalid">Вуглы не павінны перасякацца. Вылучыце вобласць унутры фатаграфіі.</string>
     <string name="shelf_crop_apply">Выкарыстаць вылучанае</string>
     <string name="shelf_crop_edit">Паправіць межы</string>
@@ -227,7 +227,7 @@
     <string name="shelf_crop_right">Ссунуць управа</string>
     <string name="shelf_crop_up">Ссунуць угору</string>
     <string name="shelf_crop_down">Ссунуць уніз</string>
-    <string name="shelf_crop_position">Па гарызанталі %1$d%%, па вертыкалі %2$d%%</string>
+    <string name="shelf_crop_position">Па гарызанталі %1$d%, па вертыкалі %2$d%</string>
     <string name="shelf_use_original">Выкарыстаць зыходнае фота</string>
     <string name="shelf_original">Зыходнае</string>
     <string name="shelf_processed">Вынік</string>

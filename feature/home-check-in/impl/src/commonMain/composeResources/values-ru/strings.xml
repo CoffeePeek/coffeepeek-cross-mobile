@@ -70,6 +70,7 @@
     <string name="home_check_in_save">Опубликовать</string>
     <string name="home_check_in_saving">Сохраняем…</string>
     <string name="home_check_in_save_failed">Не удалось сохранить чекин. Проверьте данные и попробуйте ещё раз.</string>
+    <string name="home_check_in_save_unconfirmed">Не удалось подтвердить, что чекин сохранён. Проверьте свои чекины, прежде чем сохранять ещё раз.</string>
     <string name="home_check_in_save_error_title">Не удалось сохранить чекин</string>
     <plurals name="home_check_in_validation_summary">
         <item quantity="one">Проверьте заполненные поля (%1$d ошибка).</item>

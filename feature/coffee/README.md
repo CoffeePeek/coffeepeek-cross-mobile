@@ -5,11 +5,12 @@ superseded migration checkpoints remain available in Git history.
 
 ## Ownership and entries
 
-`api`, `domain`, `data` and `impl` are populated Gradle modules. `CoffeeListEntry`,
-`CoffeeDetailEntry` and `CoffeePicker` expose browsing, detail and selection
+`api`, `domain`, `data` and `impl` are populated Gradle modules.
+`CoffeeDetailEntry` and `CoffeePicker` expose detail and selection
 without exporting ViewModels or transport objects. Android uses the shared Compose
 presentation. iOS coffee detail uses `CoffeeDetailScreen.swift` with the same
-Kotlin ViewModel and an iOS session; the shared catalogue/picker contracts remain.
+Kotlin ViewModel and an iOS session; the shared picker contract remains.
+The browsable coffee list had no entry point and was removed on 2026-12-25.
 Application composition owns navigation, authenticated clients, images, sharing
 and analytics adapters. Domain has no platform, Compose, Ktor or DI dependency.
 
@@ -18,8 +19,7 @@ and analytics adapters. Domain has no platform, Compose, Ktor or DI dependency.
 - Data uses `/api/v1/coffees/search`, `/api/v1/coffees/{slug}` and
   `/api/v1/catalogs/coffee-filter-values`. DTOs and backend implementations stay
   inside data. A selected coffee is returned through the narrow picker contract.
-- List presentation owns debounced queries, filter drafts, apply/cancel/reset,
-  pagination and stale-response guards. A detail failure and a similar-coffee
+- A detail failure and a similar-coffee
   failure have independent retry paths. Cancellation is propagated.
 - Seller/contact links are validated before external navigation. Images and the
   fullscreen viewer use the application's configured media ports; the feature
@@ -42,7 +42,7 @@ a test class does not mean it ran.
 For code changes, execute affected unit/contract suites, compile the affected
 platforms and assemble the selected Android variant with runtime-class checks.
 Manual acceptance still needs the tested revision/device: both themes and
-languages, Dynamic Type/TalkBack/VoiceOver, filters and empty/error recovery,
+languages, Dynamic Type/TalkBack/VoiceOver, empty/error recovery,
 picker cancellation, seller/share actions, related navigation, fullscreen photos
 and completed/cancelled back swipes. Use a test analytics sink and the
 [Sandbox](../../composeApp/SANDBOX.md), not production events or account writes.

@@ -105,7 +105,6 @@ fun initKoin(
 private fun featureModules(): List<Module> {
     return listOf(
         roasterModule(),
-        com.coffeepeek.admin.di.leaderboard.leaderboardModule(),
         com.coffeepeek.admin.di.loyalty.loyaltyModule(),
         com.coffeepeek.admin.di.ownership.businessOwnershipModule(),
         updateInstallerModule(),
@@ -163,7 +162,7 @@ private fun appModule(
     single<ShopMenuGalleryScreenRenderer> { shopGalleryRendererFactory(get()) }
     registerNotifications()
     single<BrewMethodCatalog> { BrewMethodCatalogAdapter(get()) }
-    single { com.coffeepeek.feature.authorblocking.impl.createAuthorBlockingFeature(get<ApiClients>().client, com.coffeepeek.admin.di.authorblocking.SessionAuthorBlockingAccount(get())) }
+    single { com.coffeepeek.admin.di.authorblocking.authorBlockingFeature(get<ApiClients>().client, get()) }
     single<com.coffeepeek.feature.authorblocking.api.AuthorVisibility> { get<com.coffeepeek.feature.authorblocking.impl.AuthorBlockingFeature>().visibility }
     single<com.coffeepeek.feature.authorblocking.api.AuthorBlockingPresenter> { get<com.coffeepeek.feature.authorblocking.impl.AuthorBlockingFeature>().presenter }
     single<com.coffeepeek.feature.authorblocking.api.AuthorBlockingEntry> { com.coffeepeek.feature.authorblocking.impl.createAuthorBlockingEntry(get()) }

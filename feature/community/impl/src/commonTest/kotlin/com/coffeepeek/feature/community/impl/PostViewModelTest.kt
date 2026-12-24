@@ -133,6 +133,16 @@ class PostViewModelTest {
         assertNull(vm.state.value.error); assertEquals("shared", vm.state.value.post?.id)
     }
 
+    @Test fun aPostRemovedWhileShownIsClosedOnReload() = runTest(dispatcher) {
+        val repo = repository()
+        val vm = model(repo)
+        assertEquals("shared", vm.state.value.post?.id)
+        repo.byId = { Result.failure(CommunityFailure(FailureKind.NotFound)) }
+        vm.send(PostAction.Reload, this)
+        assertNull(vm.state.value.post)
+        assertEquals(PostError.Unavailable, vm.state.value.error)
+    }
+
     @Test fun anotherAccountReloadsThePostAndDropsTheLateAnswerForThePreviousOne() = runTest(dispatcher) {
         val first = CompletableDeferred<Result<CommunityPost>>()
         var calls = 0

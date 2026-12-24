@@ -1,8 +1,5 @@
 package com.coffeepeek.admin.di.settings
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.rememberCoroutineScope
 import com.coffeepeek.admin.config.AppConfig
 import com.coffeepeek.admin.settings.CityPreference
 import com.coffeepeek.admin.ui.Navigator
@@ -23,22 +20,7 @@ import com.coffeepeek.feature.settings.impl.NativeCitySettings
 import com.coffeepeek.feature.settings.impl.NativeLanguageSettings
 import com.coffeepeek.feature.settings.impl.NativeSettingsTab
 import com.coffeepeek.feature.settings.impl.NativeUsagePolicy
-import org.koin.compose.koinInject
 import platform.UIKit.UIViewController
-
-internal val LocalIosSettingsController = staticCompositionLocalOf<(IosSettingsScreen) -> UIViewController> {
-    error("The iOS app must provide a settings controller")
-}
-
-@Composable
-internal fun iosSettingsContent(): (Navigator.Screen) -> (() -> UIViewController)? {
-    val factory = LocalIosSettingsController.current
-    val dependencies = IosSettingsDependencies(
-        koinInject(), koinInject(), koinInject(), koinInject(), koinInject(), koinInject(), koinInject(), koinInject(), koinInject(),
-        rememberCoroutineScope(),
-    )
-    return { route -> dependencies.controller(route, factory) }
-}
 
 internal class IosSettingsDependencies(
     catalogs: PublicDiscoveryCatalogs,

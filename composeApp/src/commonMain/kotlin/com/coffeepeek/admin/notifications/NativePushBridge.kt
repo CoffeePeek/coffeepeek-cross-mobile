@@ -55,6 +55,9 @@ object NativePushBridge : PushDevicePlatform {
         mutable.update { if (it.userId == userId) it.copy(token = token) else it }
     }
     fun accepts(userId: String?): Boolean = userId != null && mutable.value.userId == userId
+    /** A tapped system notification; its target opens once the root and the account are ready. */
+    fun notificationOpened(notificationId: String?, userId: String?) =
+        NotificationOpens.submit(mapOf("notificationId" to notificationId, "userId" to userId))
     fun notificationReceived(userId: String?) {
         mutable.update { if (userId != null && it.userId == userId) it.copy(notificationRevision = it.notificationRevision + 1) else it }
     }

@@ -33,8 +33,7 @@ import com.coffeepeek.feature.shop.data.repository.createShopCheckInVoteReposito
 import com.coffeepeek.feature.shop.data.repository.createShopDetailsRepository
 import com.coffeepeek.feature.shop.domain.model.*
 import com.coffeepeek.feature.authorblocking.api.AuthorReference
-import com.coffeepeek.admin.di.authorblocking.SessionAuthorBlockingAccount
-import com.coffeepeek.feature.authorblocking.impl.createAuthorBlockingFeature
+import com.coffeepeek.admin.di.authorblocking.authorBlockingFeature
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.statement.bodyAsText
@@ -306,7 +305,7 @@ class SandboxApplicationBackendTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test fun actualAuthorBlockingFeatureBlocksThroughFakeTransportAndFailureLeavesVisibilityUnchanged() = runTest { fixture { backend, client ->
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        val feature = createAuthorBlockingFeature(client.client, SessionAuthorBlockingAccount(LocalSandboxSession()))
+        val feature = authorBlockingFeature(client.client, LocalSandboxSession())
         try {
             val author = AuthorReference(friend, SandboxApplicationBackend.FRIEND_SLUG, SandboxApplicationBackend.FRIEND_NAME)
             withContext(Dispatchers.Default) { withTimeout(10_000) {

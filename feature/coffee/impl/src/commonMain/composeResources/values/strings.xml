@@ -1,20 +1,8 @@
 <resources>
     <!-- The active Coffee catalogue currently has Russian text only. -->
-    <string name="coffee_search">Coffee name</string>
-    <string name="coffee_clear_search">Clear search</string>
-    <string name="coffee_filters">Filters</string>
-    <string name="coffee_filters_count">Filters: %1$d</string>
-    <string name="coffee_reset">Reset</string>
-    <string name="coffee_done">Done</string>
-    <string name="coffee_close_filters">Close filters</string>
-    <string name="coffee_available_only">In stock only</string>
-    <string name="coffee_filters_failed">Couldn’t load filters</string>
     <string name="coffee_load_failed">Couldn’t load coffee</string>
     <string name="coffee_retry">Try again</string>
     <string name="coffee_loading">Loading</string>
-    <string name="coffee_refresh">Refresh catalog</string>
-    <string name="coffee_empty">No coffee found</string>
-    <string name="coffee_empty_hint">Try changing your search or filters</string>
     <string name="coffee_photo_missing">No coffee photo</string>
     <string name="coffee_price_missing">Price not specified</string>
     <string name="coffee_weight_missing">Weight not specified</string>

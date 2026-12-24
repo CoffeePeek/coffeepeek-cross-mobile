@@ -241,7 +241,7 @@
     <string name="shelf_crop_right">Сдвинуть вправо</string>
     <string name="shelf_crop_up">Сдвинуть вверх</string>
     <string name="shelf_crop_down">Сдвинуть вниз</string>
-    <string name="shelf_crop_position">По горизонтали %1$d%%, по вертикали %2$d%%</string>
+    <string name="shelf_crop_position">По горизонтали %1$d%, по вертикали %2$d%</string>
     <string name="shelf_use_original">Использовать исходное фото</string>
     <string name="shelf_original">Исходное</string>
     <string name="shelf_processed">Результат</string>

@@ -70,6 +70,7 @@
     <string name="home_check_in_save">Publish</string>
     <string name="home_check_in_saving">Saving…</string>
     <string name="home_check_in_save_failed">Couldn’t save the check-in. Check the details and try again.</string>
+    <string name="home_check_in_save_unconfirmed">We couldn’t confirm that the check-in was saved. Look in your check-ins before saving again.</string>
     <string name="home_check_in_save_error_title">Couldn’t save the check-in</string>
     <plurals name="home_check_in_validation_summary">
         <item quantity="one">Check the fields (%1$d error).</item>

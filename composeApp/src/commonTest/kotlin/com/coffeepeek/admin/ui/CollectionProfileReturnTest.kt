@@ -108,9 +108,18 @@ class CollectionProfileReturnTest {
         assertFalse(Navigator.pendingProfileCollections.value)
     }
 
+    @Test fun showingAShopOnTheMapAlsoClosesTheScreensThatOpenedIt() = runTest {
+        val selected = async(start = CoroutineStart.UNDISPATCHED) {
+            Navigator.navigationEvents.first { it is Navigator.NavEvent.SelectTab }
+        }
+        Navigator.openShopOnMap("shop", 53.9, 27.5, "Shop")
+        assertEquals(Navigator.NavEvent.SelectTab(Navigator.Screen.FeedTab, closeAbove = true), selected.await())
+        Navigator.consumeMapFocus()
+    }
+
     private suspend fun TestScope.selectProfile(action: () -> Unit) {
         val selected = async(start = CoroutineStart.UNDISPATCHED) {
-            Navigator.navigationEvents.first { it == Navigator.NavEvent.SelectTab(Navigator.Screen.ProfileTab) }
+            Navigator.navigationEvents.first { it is Navigator.NavEvent.SelectTab && it.tab == Navigator.Screen.ProfileTab }
         }
         action()
         selected.await()

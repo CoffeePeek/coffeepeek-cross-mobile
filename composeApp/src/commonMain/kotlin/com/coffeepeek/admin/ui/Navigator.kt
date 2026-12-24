@@ -149,7 +149,8 @@ private fun RootNavHost(
 
     sealed interface NavEvent {
         data class NavigateTo(val screen: Screen) : NavEvent
-        data class SelectTab(val tab: Screen) : NavEvent
+        /** [closeAbove]: Android also closes every root screen above the tabs; iOS always resets the selected tab's stack. */
+        data class SelectTab(val tab: Screen, val closeAbove: Boolean = false) : NavEvent
         data object PopBack : NavEvent
         data object NavigateUp : NavEvent
         class ReturnToProfile internal constructor(internal val origin: RootNavigationOrigin) : NavEvent
@@ -338,7 +339,7 @@ private fun RootNavHost(
             _pendingMapFocus.value = MapShopFocus(shopId, latitude, longitude, title)
             _navigationEvents.emit(NavEvent.PopBack)
             _pendingTabSelection.value = Screen.FeedTab
-            _navigationEvents.emit(NavEvent.SelectTab(Screen.FeedTab))
+            _navigationEvents.emit(NavEvent.SelectTab(Screen.FeedTab, closeAbove = true))
         }
     }
 
@@ -438,7 +439,7 @@ private fun RootNavHost(
         navigatorScope.launch {
             _navigationEvents.emit(NavEvent.PopBack)
             _pendingTabSelection.value = tab
-            _navigationEvents.emit(NavEvent.SelectTab(tab))
+            _navigationEvents.emit(NavEvent.SelectTab(tab, closeAbove = true))
         }
     }
 
@@ -851,7 +852,7 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
                 _pendingTabSelection.value = Screen.ProfileTab
             }
             is NavEvent.NavigateTo -> if (event.screen.isHandledByRootNav()) navigateFromRoot(event.screen)
-            is NavEvent.SelectTab -> Unit
+            is NavEvent.SelectTab -> if (event.closeAbove) popBackStack<Screen.Main>(inclusive = false)
         }
     }
 

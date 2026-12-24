@@ -52,7 +52,7 @@ internal class PostViewModel(
     init {
         viewModelScope.launch {
             // Blocking the author from this screen hides the post at once, as the feed drops their posts.
-            authors.visibility.collect { if (currentState.post?.let(::isBlocked) == true) hideBlocked() }
+            authors.visibility.collect { if (currentState.post?.let(::isBlocked) == true) hidePost() }
         }
         viewModelScope.launch { account.accountKey.distinctUntilChanged().collect { switchAccount(it) } }
     }
@@ -95,7 +95,7 @@ internal class PostViewModel(
     private fun isBlocked(post: CommunityPost): Boolean =
         authors.visibility.value.let { it.ready && it.hides(post.author.id, post.author.slug) }
 
-    private fun hideBlocked() {
+    private fun hidePost() {
         generation++
         mutationJob?.cancel()
         updateState { PostState(isLoggedIn = isLoggedIn, ownAuthorSlug = ownAuthorSlug, error = PostError.Unavailable) }
@@ -227,10 +227,12 @@ internal class PostViewModel(
             currentCoroutineContext().ensureActive()
             if (!isCurrent(key)) return@launch
             result.onSuccess { post ->
-                if (isBlocked(post)) hideBlocked() else updateState { copy(isLoading = false, post = post) }
+                if (isBlocked(post)) hidePost() else updateState { copy(isLoading = false, post = post) }
             }.onFailure { error ->
                 val unavailable = (error as? CommunityFailure)?.kind == FailureKind.NotFound
-                updateState { copy(isLoading = false, error = if (unavailable) PostError.Unavailable else PostError.Failed) }
+                // While the owner's delete is running, "not found" is its own effect; the delete finishes the screen.
+                if (unavailable && !currentState.isDeleting) hidePost()
+                else updateState { copy(isLoading = false, error = if (unavailable) PostError.Unavailable else PostError.Failed) }
             }
         }
     }

@@ -522,7 +522,7 @@ class HomeCheckInEditorViewModelTest {
         assertEquals(1, repo.updates.size); assertTrue(repo.creates.isEmpty())
         val createRepo = Repository().apply { saveResult = Result.success(entry().copy(id = "")) }
         val creator = model(createRepo); runCurrent(); creator.onAction(HomeCheckInEditorAction.Save); runCurrent()
-        assertEquals(HomePreparationIssue.InvalidResponse, creator.state.value.saveIssue)
+        assertEquals(HomePreparationIssue.DeliveryUnconfirmed, creator.state.value.saveIssue)
         assertFalse(creator.state.value.isClosed)
     }
 

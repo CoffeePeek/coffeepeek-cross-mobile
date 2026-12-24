@@ -27,6 +27,10 @@ so chooser recomposition does not duplicate attempt/start/created events.
   `/api/Photos/check-in` upload preparation. Data owns DTOs, signed upload handling
   and response/error mapping. Signed upload transport is credential-free; it
   does not inherit API authorization headers.
+- A create whose answer is lost, broken or 5xx reports `DeliveryUnconfirmed`: the
+  entry may already exist, so the editor asks the user to look in their check-ins
+  before saving again. A 4xx keeps its own reason. The request carries no
+  idempotency key; adding one needs server support.
 - Bean selection is mutually exclusive: catalogue slug, supported legacy product
   ID during edit, custom bean name or shelf bag. `HomeCheckInBean` is the narrow
   cross-feature input. A new creation must not submit a legacy product ID.

@@ -16,6 +16,7 @@ import com.coffeepeek.core.session.Session
 import com.coffeepeek.core.session.SessionReader
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.parameter
@@ -24,7 +25,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.encodeURLParameter
 import io.ktor.http.isSuccess
 import io.ktor.websocket.Frame
+import io.ktor.websocket.WebSocketSession
 import io.ktor.websocket.readText
+import io.ktor.websocket.send
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,19 +58,21 @@ import org.jetbrains.compose.resources.getString
 private const val DEFAULT_REALTIME_SESSION_URL = "https://api.coffeepeek.by/realtime/session"
 private const val FORCE_LOGOUT_METHOD = "ForceLogout"
 private const val RECORD_SEPARATOR = '\u001e'
-private const val RECONNECT_DELAY_MILLIS = 5_000L
+private const val PING = "{\"type\":6}$RECORD_SEPARATOR"
 
 /**
- * Minimal SignalR JSON client used by both Android and iOS for session revocation events.
+ * Minimal SignalR JSON client for session revocation events; each platform starts it once its Koin graph is ready.
  * The server-facing protocol is deliberately limited to negotiate, handshake, keepalive,
  * close and the ForceLogout invocation that the application consumes.
  */
 class SessionRealtimeManager(
     private val sessionRepository: SessionReader,
     private val userSessionCleaner: UserSessionCleaner,
-    private val httpClient: HttpClient,
+    httpClient: HttpClient,
     private val baseUrl: String,
 ) {
+    /** Same engine and authentication; only this connection needs WebSockets. */
+    private val httpClient = httpClient.config { install(WebSockets) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val connectionMutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
@@ -103,12 +108,28 @@ class SessionRealtimeManager(
 
     private suspend fun connectWithRetry(accessToken: String) = reconnectSession(
         isCurrent = { scope.isActive && activeAccessToken == accessToken },
-        connect = { connectOnce(accessToken) },
-        pause = { delay(RECONNECT_DELAY_MILLIS) },
+        connect = { onConnected -> connectOnce(accessToken, onConnected) },
+        pause = { failures -> delay(reconnectDelayMillis(failures)) },
     )
 
-    private suspend fun connectOnce(accessToken: String) {
+    private suspend fun connectOnce(accessToken: String, onConnected: () -> Unit) {
         val hubUrl = resolveRealtimeSessionUrl(baseUrl)
+        val socketUrl = hubUrl.replaceFirst("https://", "wss://").replaceFirst("http://", "ws://")
+        val connectionToken = negotiate(hubUrl, accessToken)
+        httpClient.webSocket(
+            urlString = "$socketUrl?id=${connectionToken.encodeURLParameter()}",
+            request = { headers.append(HttpHeaders.Authorization, "Bearer $accessToken") },
+        ) {
+            onConnected()
+            send(Frame.Text("{\"protocol\":\"json\",\"version\":1}$RECORD_SEPARATOR"))
+            for (frame in incoming) {
+                if (frame is Frame.Text) frame.readText().split(RECORD_SEPARATOR).filter(String::isNotBlank)
+                    .forEach { message -> handleMessage(message) }
+            }
+        }
+    }
+
+    private suspend fun negotiate(hubUrl: String, accessToken: String): String {
         val negotiate = httpClient.post("$hubUrl/negotiate") {
             parameter("negotiateVersion", 1)
             bearerAuth(accessToken)
@@ -117,32 +138,16 @@ class SessionRealtimeManager(
             error("SignalR negotiate failed: ${negotiate.status.value}")
         }
         val payload = json.decodeFromString<NegotiateResponse>(negotiate.body())
-        val connectionToken = payload.connectionToken ?: payload.connectionId
+        return payload.connectionToken ?: payload.connectionId
             ?: error("SignalR negotiate response has no connection token")
-        val socketUrl = hubUrl
-            .replaceFirst("https://", "wss://")
-            .replaceFirst("http://", "ws://") +
-            "?id=${connectionToken.encodeURLParameter()}"
-
-        httpClient.webSocket(
-            urlString = socketUrl,
-            request = { headers.append(HttpHeaders.Authorization, "Bearer $accessToken") },
-        ) {
-            send(Frame.Text("{\"protocol\":\"json\",\"version\":1}$RECORD_SEPARATOR"))
-            for (frame in incoming) {
-                if (frame !is Frame.Text) continue
-                frame.readText()
-                    .split(RECORD_SEPARATOR)
-                    .filter(String::isNotBlank)
-                    .forEach { message -> handleMessage(message) }
-            }
-        }
     }
 
-    private suspend fun handleMessage(raw: String) {
+    private suspend fun WebSocketSession.handleMessage(raw: String) {
         val message = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return
         when (message["type"]?.jsonPrimitive?.intOrNull) {
             1 -> handleInvocation(message)
+            // The server drops a client that stays silent, so its ping is answered.
+            6 -> send(PING)
             7 -> error(message["error"]?.jsonPrimitive?.contentOrNull ?: "SignalR connection closed")
         }
     }

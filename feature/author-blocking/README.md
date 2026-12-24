@@ -1,6 +1,6 @@
 # Author blocking
 
-Сверено с исходниками 27.11.2026. `api/domain/data/impl` владеют контрактом блокировки авторов, server state, account invalidation и presentation. Root инжектирует `SessionAuthorBlockingAccount` на основе `SessionReader`, маршруты и платформенные hooks.
+Сверено с исходниками 27.11.2026. `api/domain/data/impl` владеют контрактом блокировки авторов, server state, account invalidation и presentation. Root собирает `data` и `impl` в `composeApp/.../di/authorblocking`, инжектирует `SessionAuthorBlockingAccount` на основе `SessionReader`, маршруты и платформенные hooks; `impl` не зависит от `data` и Ktor.
 
 ## Контракт
 

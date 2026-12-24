@@ -13,6 +13,8 @@ enum class HomePreparationIssue {
     InvalidDateOffset, CivilDateMismatch, FutureDate, InvalidVisibility, InvalidDuration,
     InvalidBeanName, InvalidInput, Timeout, Offline, InvalidResponse, Unauthorized, Forbidden,
     RateLimited, Unavailable, NotFound, Conflict, RequestFailed,
+    /** The create request was sent, but its answer was lost: the entry may already exist. */
+    DeliveryUnconfirmed,
 }
 
 /** The UI maps reasons to its resources; transport details never escape through message/cause. */

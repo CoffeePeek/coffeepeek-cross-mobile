@@ -11,7 +11,7 @@ class NativeShelfResourceContractTest(unittest.TestCase):
     def test_printf_arguments_preserve_positions_and_native_string_types(self):
         source = ROOT / "feature/shelf/impl/src/commonMain/composeResources/values/strings.xml"
         items = ET.parse(source).getroot().findall("string")
-        for locale in ("en", "ru"):
+        for locale in ("en", "ru", "be"):
             native = ROOT / f"iosApp/iosApp/{locale}.lproj/NativeShelf.strings"
             values = {}
             for line in native.read_text(encoding="utf-8").splitlines():

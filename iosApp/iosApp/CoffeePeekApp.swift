@@ -149,7 +149,6 @@ private struct NativeRootView: UIViewControllerRepresentable {
     @MainActor private func makeNativeRootController() -> UIViewController {
         MainViewControllerKt.MainViewController(
             onReady: onReady,
-            makeDiscoveryFilterController: makeDiscoveryFilterController,
             makeShopMenuGalleryController: makeShopMenuGalleryController,
             makeShopCheckInListController: makeShopCheckInListController(list:languageTag:),
             makeCoffeeDetailController: makeCoffeeDetailController,
@@ -217,9 +216,16 @@ private final class PushNotificationDelegate: NSObject, UNUserNotificationCenter
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let content = response.notification.request.content
-        guard content.categoryIdentifier == "CHECK_IN_STREAK" else { return }
         let user = content.userInfo["userId"] as? String
-        await MainActor.run { StreakNotificationOpens.shared.submit(userId: user) }
+        let notification = content.userInfo["notificationId"] as? String
+        let streak = content.categoryIdentifier == "CHECK_IN_STREAK"
+        await MainActor.run {
+            if streak {
+                _ = StreakNotificationOpens.shared.submit(userId: user)
+            } else {
+                NativePushBridge.shared.notificationOpened(notificationId: notification, userId: user)
+            }
+        }
     }
 }
 

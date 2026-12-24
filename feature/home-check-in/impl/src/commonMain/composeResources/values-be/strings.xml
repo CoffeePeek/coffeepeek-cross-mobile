@@ -47,6 +47,7 @@
     <string name="home_check_in_save">Апублікаваць</string>
     <string name="home_check_in_saving">Захоўваем…</string>
     <string name="home_check_in_save_failed">Не ўдалося захаваць чэкін. Праверце звесткі і паспрабуйце яшчэ раз.</string>
+    <string name="home_check_in_save_unconfirmed">Не ўдалося пацвердзіць, што чэкін захаваны. Праверце свае чэкіны, перш чым захоўваць яшчэ раз.</string>
     <string name="home_check_in_save_error_title">Не ўдалося захаваць чэкін</string>
     <string name="home_check_in_save_unauthorized">Сеанс скончыўся. Увайдзіце ва ўліковы запіс і захавайце чэкін зноў.</string>
     <string name="home_check_in_save_forbidden">Няма доступу да гэтага запісу. Праверце, у які ўліковы запіс вы ўвайшлі.</string>

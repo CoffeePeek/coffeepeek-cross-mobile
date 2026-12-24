@@ -12,9 +12,7 @@ android.namespace = "com.coffeepeek.feature.authorblocking.impl"
 
 dependencies {
     api(project(module.feature.authorBlocking.api))
-    api(libs.ktor.client.core)
-    implementation(project(module.feature.authorBlocking.domain))
-    implementation(project(module.feature.authorBlocking.data))
+    api(project(module.feature.authorBlocking.domain))
     implementation(libs.kotlinx.coroutines.core)
     implementation(project(module.core.designSystem))
     implementation(libs.androidx.lifecycle.runtimeCompose)

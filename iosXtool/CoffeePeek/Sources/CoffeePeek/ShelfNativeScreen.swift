@@ -106,11 +106,10 @@ struct ShelfNativeStrings {
     private let bundle: Bundle
     private let slavic: Bool
     init(_ language: String) {
-        // Belarusian has no shelf table yet and keeps the Russian copy; other missing languages fall back to English.
+        // A language without a shelf table falls back to English.
         let url = Bundle.main.url(forResource: language, withExtension: "lproj")
         let translated = url.flatMap { Bundle(url: $0) }
-        let fallbackTag = language.hasPrefix("be") ? "ru" : "en"
-        let fallback = Bundle.main.url(forResource: fallbackTag, withExtension: "lproj").flatMap { Bundle(url: $0) }
+        let fallback = Bundle.main.url(forResource: "en", withExtension: "lproj").flatMap { Bundle(url: $0) }
         bundle = translated?.url(forResource: "NativeShelf", withExtension: "strings") != nil ? translated! : (fallback ?? .main)
         slavic = language.hasPrefix("ru") || language.hasPrefix("be")
     }

@@ -1,19 +1,7 @@
 <resources>
-    <string name="coffee_search">Назва кавы</string>
-    <string name="coffee_clear_search">Ачысціць пошук</string>
-    <string name="coffee_filters">Фільтры</string>
-    <string name="coffee_filters_count">Фільтры: %1$d</string>
-    <string name="coffee_reset">Скінуць</string>
-    <string name="coffee_done">Гатова</string>
-    <string name="coffee_close_filters">Закрыць фільтры</string>
-    <string name="coffee_available_only">Толькі ў наяўнасці</string>
-    <string name="coffee_filters_failed">Не ўдалося загрузіць фільтры</string>
     <string name="coffee_load_failed">Не ўдалося загрузіць каву</string>
     <string name="coffee_retry">Паспрабаваць зноў</string>
     <string name="coffee_loading">Загрузка</string>
-    <string name="coffee_refresh">Абнавіць каталог</string>
-    <string name="coffee_empty">Кава не знойдзена</string>
-    <string name="coffee_empty_hint">Паспрабуйце змяніць пошук або фільтры</string>
     <string name="coffee_photo_missing">Фота кавы адсутнічае</string>
     <string name="coffee_price_missing">Цана не ўказана</string>
     <string name="coffee_weight_missing">Вага не ўказана</string>

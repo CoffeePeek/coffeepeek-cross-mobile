@@ -68,6 +68,7 @@
 "home_check_in_save" = "Publish";
 "home_check_in_saving" = "Saving…";
 "home_check_in_save_failed" = "Couldn’t save the check-in. Check the details and try again.";
+"home_check_in_save_unconfirmed" = "We couldn’t confirm that the check-in was saved. Look in your check-ins before saving again.";
 "home_check_in_save_error_title" = "Couldn’t save the check-in";
 "home_check_in_save_unauthorized" = "Your session has expired. Sign in and save the check-in again.";
 "home_check_in_save_forbidden" = "You don’t have access to this entry. Check which account you’re signed in to.";

@@ -1,10 +1,14 @@
 package com.coffeepeek.admin
 
+import com.coffeepeek.admin.auth.SessionRealtimeManager
+import com.coffeepeek.admin.config.AppConfig
 import com.coffeepeek.admin.ui.IosNativeRoot
 import com.coffeepeek.admin.ui.IosNativeRootControllers
+import org.koin.core.Koin
 import org.koin.mp.KoinPlatform
+import com.coffeepeek.core.network.ApiClients
+import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.admin.di.coffee.IosCoffeeDetail
-import com.coffeepeek.admin.di.discovery.IosDiscoveryFilters
 import com.coffeepeek.admin.di.initPlatformKoin
 import com.coffeepeek.admin.di.IosNativeControllerFactories
 import com.coffeepeek.admin.di.notifications.IosNotificationInbox
@@ -32,6 +36,7 @@ import platform.UIKit.UIVisualEffectView
 import platform.UIKit.UIColor
 
 private var koinInitialized = false
+private var sessionRealtime: SessionRealtimeManager? = null
 
 /** ActivityKit can wake the app without an already constructed SwiftUI root. */
 suspend fun prepareNativeStreakPush() {
@@ -41,10 +46,17 @@ suspend fun prepareNativeStreakPush() {
     koin.get<com.coffeepeek.feature.notifications.api.NotificationFeature>()
 }
 
+/** The server ends a revoked, blocked or deleted account's session at once, as on Android. */
+private fun startSessionRealtime(koin: Koin) {
+    sessionRealtime = SessionRealtimeManager(koin.get<SessionReader>(), koin.get(), koin.get<ApiClients>().client, AppConfig.baseUrl)
+        .also { it.start() }
+}
+
 private fun ensureKoin() {
     if (!koinInitialized) {
         initPlatformKoin()
         koinInitialized = true
+        startSessionRealtime(KoinPlatform.getKoin())
     }
 }
 
@@ -108,7 +120,6 @@ fun handleAppLink(link: String): Boolean {
 
 fun MainViewController(
     onReady: () -> Unit,
-    makeDiscoveryFilterController: (IosDiscoveryFilters) -> UIViewController,
     makeShopMenuGalleryController: (IosShopMenuGallery, String) -> UIViewController,
     makeShopCheckInListController: (IosShopCheckInList, String) -> UIViewController,
     makeCoffeeDetailController: (IosCoffeeDetail, String) -> UIViewController,
@@ -128,7 +139,6 @@ fun MainViewController(
     makePublicProfileController: (IosPublicProfile) -> UIViewController,
     makeNotificationInboxController: (IosNotificationInbox, String) -> UIViewController,
 ): UIViewController = IosNativeControllerFactories(
-    makeDiscoveryFilterController,
     makeShopMenuGalleryController,
     makeShopCheckInListController,
     makeCoffeeDetailController,

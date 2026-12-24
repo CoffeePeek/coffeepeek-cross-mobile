@@ -45,6 +45,7 @@ private val nativeHomeIssueKeys = mapOf(
     HomePreparationIssue.InvalidResponse to "home_check_in_save_failed",
     HomePreparationIssue.Conflict to "home_check_in_save_failed",
     HomePreparationIssue.RequestFailed to "home_check_in_save_failed",
+    HomePreparationIssue.DeliveryUnconfirmed to "home_check_in_save_unconfirmed",
 )
 
 internal fun nativeHomeIssueKey(issue: HomePreparationIssue?): String? =
