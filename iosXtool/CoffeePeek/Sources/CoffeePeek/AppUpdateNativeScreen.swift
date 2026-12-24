@@ -11,8 +11,7 @@ struct AppUpdateNativeHost: View {
     }
 
     var body: some View {
-        AppUpdateNativeScreen(required: source.required, error: model.error, strings: model.strings,
-            update: source.openStore, dismiss: source.dismiss)
+        AppUpdateNativeScreen(error: model.error, strings: model.strings, update: source.openStore)
             .onAppear(perform: model.start).onDisappear(perform: model.stop)
     }
 }
@@ -41,26 +40,24 @@ private final class AppUpdateNativeModel: ObservableObject {
     isolated deinit { observations.forEach { $0.cancel() } }
 }
 
+/// Blocks an unsupported version; an optional update uses `UpdateToastNativeView`.
 struct AppUpdateNativeScreen: View {
-    let required: Bool
     let error: String?
     let strings: OwnProfileStrings
     let update: () -> Void
-    let dismiss: () -> Void
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.black.opacity(0.3).ignoresSafeArea().onTapGesture { if !required { dismiss() } }
+            Color.black.opacity(0.3).ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Label(strings[required ? "appupdate_title_required" : "appupdate_title_available"], systemImage: "arrow.down.app")
+                    Label(strings["appupdate_title_required"], systemImage: "arrow.down.app")
                         .font(CoffeePeekNativeStyle.font(20, weight: "Semibold", relativeTo: .headline))
                         .accessibilityAddTraits(.isHeader)
-                    Text(strings[required ? "appupdate_body_required" : "appupdate_body_available"])
+                    Text(strings["appupdate_body_required"])
                         .foregroundStyle(CoffeePeekNativeStyle.secondary)
                     if let error { Text(error).foregroundStyle(.red) }
                     CoffeePeekNativeActionButton(title: strings[error == nil ? "appupdate_app_store" : "appupdate_retry"], action: update)
-                    if !required { CoffeePeekNativeActionButton(title: strings["appupdate_later"], primary: false, action: dismiss) }
                 }
                 .padding(20).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 24))
                 .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
@@ -68,16 +65,14 @@ struct AppUpdateNativeScreen: View {
             }.scrollBounceBehavior(.basedOnSize)
         }
         .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
-        .accessibilityAction(.escape) { if !required { dismiss() } }
-        .simultaneousGesture(DragGesture().onEnded { if !required && $0.translation.height < -64 { dismiss() } })
     }
 }
 
-#Preview("Optional update light") {
-    AppUpdateNativeScreen(required: false, error: nil, strings: OwnProfileStrings(languageTag: "ru", table: "NativeAppUpdate"),
-        update: {}, dismiss: {}).preferredColorScheme(.light)
+#Preview("Required update light") {
+    AppUpdateNativeScreen(error: nil, strings: OwnProfileStrings(languageTag: "ru", table: "NativeAppUpdate"), update: {})
+        .preferredColorScheme(.light)
 }
 #Preview("Required update dark") {
-    AppUpdateNativeScreen(required: true, error: nil, strings: OwnProfileStrings(languageTag: "be", table: "NativeAppUpdate"),
-        update: {}, dismiss: {}).preferredColorScheme(.dark)
+    AppUpdateNativeScreen(error: nil, strings: OwnProfileStrings(languageTag: "be", table: "NativeAppUpdate"), update: {})
+        .preferredColorScheme(.dark)
 }

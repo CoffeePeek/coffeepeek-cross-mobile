@@ -64,11 +64,15 @@
 "settings_theme_value_dark" = "Dark";
 "settings_theme_value_light" = "Light";
 "settings_theme_value_system" = "Auto";
-"settings_update_available" = "A new version of CoffeePeek is available";
 "settings_update_check" = "Check for updates";
 "settings_update_checking" = "Checking for updates…";
-"settings_update_failed" = "Couldn’t check for updates. Try again later.";
 "settings_update_up_to_date" = "You have the latest version";
+"settings_update_get" = "Update CoffeePeek";
+"settings_update_available" = "A new version is available";
+"settings_update_opening_store" = "Opening App Store…";
+"settings_update_retry" = "Try again";
+"settings_update_check_failed" = "Couldn’t check for updates";
+"settings_update_store_failed" = "Couldn’t open the App Store";
 "settings_version" = "Version %@";
 "loyalty_register" = "Loyalty checkout";
 "loyalty_guest_order" = "Guest order";

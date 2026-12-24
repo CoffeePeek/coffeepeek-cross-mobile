@@ -7,7 +7,7 @@ import com.coffeepeek.admin.config.AppConfig
 import com.coffeepeek.admin.settings.CityPreference
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.core.session.SessionReader
-import com.coffeepeek.feature.appupdate.impl.AppUpdateController
+import com.coffeepeek.feature.appupdate.impl.UpdateCoordinator
 import com.coffeepeek.feature.discovery.api.PublicDiscoveryCatalogs
 import com.coffeepeek.feature.notifications.api.NotificationFeature
 import com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry
@@ -44,7 +44,7 @@ internal class IosSettingsDependencies(
     catalogs: PublicDiscoveryCatalogs,
     cityPreference: CityPreference,
     private val sessions: SessionReader,
-    private val updates: AppUpdateController,
+    private val updates: UpdateCoordinator,
     private val language: LanguagePort,
     private val notifications: NotificationFeature,
     private val ownership: BusinessOwnershipEntry,
@@ -65,7 +65,7 @@ internal class IosSettingsDependencies(
     }
 
     private fun tab() = IosSettingsTab(
-        NativeSettingsTab(AppSettingsAccountPort(sessions), AppThemePort(), cities, AppUpdateCheckPort(updates), language),
+        NativeSettingsTab(AppSettingsAccountPort(sessions), AppThemePort(), cities, AppUpdateRowPort(updates), language),
         language, notifications, ownership, external, SettingsAppInfo(AppConfig.versionName, updates.checksEnabled), Navigator::navigate,
     )
 

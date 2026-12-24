@@ -1,6 +1,5 @@
 package com.coffeepeek.feature.settings.impl.ui.compose
 
-import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import androidx.compose.foundation.layout.Arrangement
 import com.coffeepeek.feature.settings.impl.resources.Res
 import com.coffeepeek.feature.settings.impl.resources.settings_add_roaster
@@ -15,7 +14,6 @@ import com.coffeepeek.feature.settings.impl.resources.settings_language_english
 import com.coffeepeek.feature.settings.impl.resources.settings_language_row_description
 import com.coffeepeek.feature.settings.impl.resources.settings_language_russian
 import com.coffeepeek.feature.settings.impl.resources.settings_language_title
-import com.coffeepeek.feature.settings.impl.resources.settings_loading
 import com.coffeepeek.feature.settings.impl.resources.settings_notifications_description
 import com.coffeepeek.feature.settings.impl.resources.settings_notifications_title
 import com.coffeepeek.feature.settings.impl.resources.settings_policy_row
@@ -25,7 +23,6 @@ import com.coffeepeek.feature.settings.impl.resources.settings_section_add
 import com.coffeepeek.feature.settings.impl.resources.settings_section_other
 import com.coffeepeek.feature.settings.impl.resources.settings_section_other_description
 import com.coffeepeek.feature.settings.impl.resources.settings_section_settings
-import com.coffeepeek.feature.settings.impl.resources.settings_section_update
 import com.coffeepeek.feature.settings.impl.resources.settings_share
 import com.coffeepeek.feature.settings.impl.resources.settings_support
 import com.coffeepeek.feature.settings.impl.resources.settings_support_description
@@ -35,11 +32,6 @@ import com.coffeepeek.feature.settings.impl.resources.settings_theme_row_descrip
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_value_dark
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_value_light
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_value_system
-import com.coffeepeek.feature.settings.impl.resources.settings_update_available
-import com.coffeepeek.feature.settings.impl.resources.settings_update_check
-import com.coffeepeek.feature.settings.impl.resources.settings_update_checking
-import com.coffeepeek.feature.settings.impl.resources.settings_update_failed
-import com.coffeepeek.feature.settings.impl.resources.settings_update_up_to_date
 import com.coffeepeek.feature.settings.impl.resources.settings_version
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,9 +50,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
@@ -69,10 +59,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import com.coffeepeek.core.designsystem.component.CoffeePeekIconBadgePalette
 import com.coffeepeek.core.designsystem.component.CoffeePeekSettingsDivider
 import com.coffeepeek.core.designsystem.component.CoffeePeekSettingsRow
@@ -89,7 +77,6 @@ import com.coffeepeek.feature.settings.domain.ThemeMode
 import com.coffeepeek.feature.settings.domain.AppLanguage
 import com.coffeepeek.feature.settings.impl.ui.SettingsViewModel
 import com.coffeepeek.feature.settings.impl.ui.model.SettingsAction
-import com.coffeepeek.feature.settings.impl.ui.model.SettingsEvent
 import com.coffeepeek.feature.settings.impl.ui.model.SettingsState
 
 /** Where the tab can go; supplied by the caller. */
@@ -106,27 +93,13 @@ internal fun SettingsScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onScreenShown() }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val upToDate by rememberUpdatedState(stringResource(Res.string.settings_update_up_to_date))
-    val failed by rememberUpdatedState(stringResource(Res.string.settings_update_failed))
-    LaunchedEffect(vm, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            vm.events.collect { event ->
-                val message = when (event) {
-                    SettingsEvent.UpToDate -> upToDate
-                    SettingsEvent.UpdateCheckFailed -> failed
-                }
-                slots.notify(message)
-            }
-        }
-    }
-    SettingsContent(state, navigation, external, slots, appInfo, bottomClearance, { vm.onAction(SettingsAction.CheckForUpdates) }, modifier)
+    SettingsContent(state, navigation, external, slots, appInfo, bottomClearance, { vm.onAction(SettingsAction.ActivateUpdate) }, modifier)
 }
 
 @Composable
 internal fun SettingsContent(
     state: SettingsState, navigation: SettingsNavigation, external: SettingsExternalActions, slots: SettingsSlots,
-    appInfo: SettingsAppInfo, bottomClearance: Dp, onCheckForUpdates: () -> Unit, modifier: Modifier = Modifier,
+    appInfo: SettingsAppInfo, bottomClearance: Dp, onUpdate: () -> Unit, modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background, contentWindowInsets = WindowInsets(0, 0, 0, 0)) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding).statusBarsPadding().verticalScroll(rememberScrollState())) {
@@ -145,7 +118,7 @@ internal fun SettingsContent(
             Spacer(Modifier.height(CoffeePeekDimens.settingsSectionSpacing))
             SettingsOtherSection(navigation, external)
             Spacer(Modifier.height(CoffeePeekDimens.settingsSectionSpacing))
-            SettingsUpdateSection(state, appInfo, onCheckForUpdates)
+            SettingsUpdateSection(state.update, appInfo, onUpdate)
             SettingsVersionFooter(appInfo, bottomClearance)
         }
     }
@@ -219,25 +192,6 @@ private fun SettingsOtherSection(navigation: SettingsNavigation, external: Setti
 }
 
 @Composable
-private fun SettingsUpdateSection(state: SettingsState, appInfo: SettingsAppInfo, onCheckForUpdates: () -> Unit) {
-    if (!appInfo.canCheckForUpdates) return
-    CoffeePeekSettingsSection(title = stringResource(Res.string.settings_section_update)) {
-        val update = state.update
-        CoffeePeekSettingsRow(
-            CoffeePeekIcons.Info,
-            stringResource(if (state.updateBusy) Res.string.settings_update_checking else Res.string.settings_update_check),
-            if (update.updateAvailable) stringResource(Res.string.settings_update_available)
-            else stringResource(Res.string.settings_version, appInfo.versionName),
-            onCheckForUpdates,
-            enabled = !state.updateBusy,
-            trailing = if (state.updateBusy) {
-                { CoffeePeekLoader(stringResource(Res.string.settings_loading), size = CoffeePeekDimens.settingsIconSize) }
-            } else null,
-        )
-    }
-}
-
-@Composable
 private fun SettingsVersionFooter(appInfo: SettingsAppInfo, bottomClearance: Dp) {
     Text(
         stringResource(Res.string.settings_version, appInfo.versionName), style = MaterialTheme.typography.labelSmall,
@@ -304,7 +258,6 @@ private fun SettingsStoreReviewPreview() = CoffeePeekTheme {
     }
 }
 private val previewSlots = SettingsSlots(
-    notify = {},
     notificationPreference = { label, description ->
         CoffeePeekSettingsRow(CoffeePeekIcons.Notifications, label, description, {}, enabled = false,
             iconColors = CoffeePeekIconBadgePalette.Gold, trailing = { CoffeePeekSwitch(false, null, enabled = false) })

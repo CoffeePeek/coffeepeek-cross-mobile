@@ -7,5 +7,7 @@ expect object AppConfig {
     val versionName: String
     val baseUrl: String
     val isDebug: Boolean
+    /** The offline test build: its backend and installer are fake. */
+    val isSandbox: Boolean
     val storeReviewsEnabled: Boolean
 }

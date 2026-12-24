@@ -26,8 +26,6 @@ interface UsagePolicyEntry {
 
 /** App-rendered pieces of the Settings tab. */
 class SettingsSlots(
-    /** A short message that does not take focus (a toast on Android); shown for the update check outcome. */
-    val notify: (String) -> Unit,
     /** App composes the existing notification preference; settings owns only its place and copy. */
     val notificationPreference: @Composable (label: String, description: String) -> Unit,
     val accountSwitch: @Composable () -> Unit = {},

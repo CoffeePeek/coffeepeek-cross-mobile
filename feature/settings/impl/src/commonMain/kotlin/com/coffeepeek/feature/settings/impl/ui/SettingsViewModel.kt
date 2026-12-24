@@ -6,15 +6,10 @@ import com.coffeepeek.feature.settings.api.CityPort
 import com.coffeepeek.feature.settings.api.LanguagePort
 import com.coffeepeek.feature.settings.api.SettingsAccountPort
 import com.coffeepeek.feature.settings.api.ThemePort
-import com.coffeepeek.feature.settings.api.UpdateCheckPort
+import com.coffeepeek.feature.settings.api.AppUpdatePort
 import com.coffeepeek.feature.settings.domain.SettingsCity
-import com.coffeepeek.feature.settings.domain.UpdateCheckOutcome
 import com.coffeepeek.feature.settings.impl.ui.model.SettingsAction
-import com.coffeepeek.feature.settings.impl.ui.model.SettingsEvent
 import com.coffeepeek.feature.settings.impl.ui.model.SettingsState
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -26,10 +21,9 @@ internal class SettingsViewModel(
     private val account: SettingsAccountPort,
     private val theme: ThemePort,
     private val city: CityPort,
-    private val update: UpdateCheckPort,
+    private val update: AppUpdatePort,
     private val language: LanguagePort,
-    private val minimumCheckMillis: Long = MINIMUM_CHECK_MILLIS,
-) : MviViewModel<SettingsState, SettingsAction, SettingsEvent>(
+) : MviViewModel<SettingsState, SettingsAction, Nothing>(
     SettingsState(account.isSignedIn(), theme.current(), language = language.current()),
 ) {
     private var cities: List<SettingsCity> = emptyList()
@@ -59,34 +53,7 @@ internal class SettingsViewModel(
 
     override suspend fun handleActionInternal(action: SettingsAction) {
         when (action) {
-            SettingsAction.CheckForUpdates -> checkForUpdates()
-        }
-    }
-
-    private suspend fun checkForUpdates() {
-        if (currentState.updateBusy) return
-        updateState { copy(manualUpdateCheck = true) }
-        try {
-            // A check can finish in a few milliseconds; hold the loader so the tap visibly does something.
-            val minimum = viewModelScope.async { delay(minimumCheckMillis) }
-            // Cancellation must pass through: leaving the screen is not a failed check and must not report one.
-            val outcome = try {
-                update.check()
-            } catch (cancelled: CancellationException) {
-                minimum.cancel()
-                throw cancelled
-            } catch (_: Exception) {
-                UpdateCheckOutcome.Failed
-            }
-            minimum.await()
-            when (outcome) {
-                UpdateCheckOutcome.UpToDate -> sendEvent(SettingsEvent.UpToDate)
-                UpdateCheckOutcome.Failed -> sendEvent(SettingsEvent.UpdateCheckFailed)
-                UpdateCheckOutcome.Available -> Unit
-                UpdateCheckOutcome.Disabled -> Unit
-            }
-        } finally {
-            updateState { copy(manualUpdateCheck = false) }
+            SettingsAction.ActivateUpdate -> update.activate()
         }
     }
 
@@ -107,5 +74,3 @@ internal class SettingsViewModel(
         updateState { copy(cityName = resolved ?: lastName?.takeIf { it.first == selectedId }?.second) }
     }
 }
-
-private const val MINIMUM_CHECK_MILLIS = 700L

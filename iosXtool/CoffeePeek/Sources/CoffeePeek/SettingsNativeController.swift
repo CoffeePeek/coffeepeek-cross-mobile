@@ -79,13 +79,11 @@ private struct SettingsTabHost: View {
             observe: model.observeState,
             start: {
                 model.screenShown()
-                return [model.observeNotificationRefresh(), model.observeUpdateMessage { key in
-                    model.showUpdateMessage(message: SettingsNativeStrings(languageTag: model.languageTag()).text(key))
-                }]
+                return [model.observeNotificationRefresh()]
             }
         ) { state, strings in
             SettingsNativeTab(
-                state: state, strings: strings, open: model.open, checkForUpdates: model.checkForUpdates,
+                state: state, strings: strings, open: model.open, activateUpdate: model.activateUpdate,
                 setPushEnabled: model.setPushEnabled, refreshNotifications: model.refreshNotifications,
                 switchAccount: model.switchAccount, headerTopInset: layout.headerTopInset
             )

@@ -21,7 +21,7 @@ import com.coffeepeek.feature.shelf.domain.repository.BagScanner
 import org.koin.dsl.module
 import org.maplibre.android.MapLibre
 
-/** Production screens/graph, isolated bootstrap: no realtime, analytics, updater or real session. */
+/** Production screens/graph, isolated bootstrap: no realtime, analytics, real updater or session. */
 internal class SandboxApplication : Application() {
     lateinit var backend: SandboxBackend
         private set
@@ -46,12 +46,16 @@ internal class SandboxApplication : Application() {
                 requireHttps = false, apiClientFactory = backend::apiClient,
                 uploadClientFactory = backend::uploadClient) }
             single<io.kamel.core.config.KamelConfig> { sandboxImageConfig(backend.gateway) }
-            single<com.coffeepeek.feature.appupdate.api.AndroidUpdateInstaller> {
-                SandboxUpdateInstaller(getString(R.string.sandbox_external_blocked))
-            }
+            single { sandboxUpdateInstaller() }
+            single<com.coffeepeek.feature.appupdate.api.AndroidUpdateInstaller> { get<SandboxUpdateInstaller>() }
             single<BagScanner> { sandboxBagScanner() }
         }))
     }
+
+    private fun sandboxUpdateInstaller() = SandboxUpdateInstaller(
+        downloadError = getString(com.coffeepeek.feature.appupdate.impl.R.string.appupdate_download_verification_failed),
+        installError = getString(com.coffeepeek.feature.appupdate.impl.R.string.appupdate_install_failed),
+    )
 
     private fun sandboxBagScanner(): BagScanner {
         // Avoid system-service downloads too: Sandbox models are supplied locally, as for the probe.

@@ -2,7 +2,6 @@ package com.coffeepeek.admin.di.settings
 
 import com.coffeepeek.admin.theme.ThemeMode
 import com.coffeepeek.admin.ui.Navigator
-import com.coffeepeek.admin.utils.ErrorHandler
 import com.coffeepeek.feature.notifications.api.NotificationFeature
 import com.coffeepeek.feature.notifications.api.NotificationInboxState
 import com.coffeepeek.feature.notifications.api.NotificationSettingsError
@@ -11,9 +10,9 @@ import com.coffeepeek.feature.ownership.api.BusinessSessionState
 import com.coffeepeek.feature.settings.api.LanguagePort
 import com.coffeepeek.feature.settings.api.SettingsAppInfo
 import com.coffeepeek.feature.settings.api.SettingsExternalActions
+import com.coffeepeek.feature.settings.domain.UpdateStep
 import com.coffeepeek.feature.settings.impl.NativeSettingsTab
 import com.coffeepeek.feature.settings.impl.NativeSettingsTabState
-import com.coffeepeek.feature.settings.impl.NativeSettingsUpdateMessage
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -35,12 +34,8 @@ class IosSettingsTab internal constructor(
     fun observeNotificationRefresh(): IosSettingsObservation =
         observe(notifications.state.map { it.generation }.distinctUntilChanged()) { notifications.refresh() }
 
-    fun observeUpdateMessage(onMessageKey: (String) -> Unit) =
-        observe(presentation.updateMessages.map { it.messageKey() }, onMessageKey)
-
     fun screenShown() = presentation.screenShown()
-    fun checkForUpdates() = presentation.checkForUpdates()
-    fun showUpdateMessage(message: String) = ErrorHandler.showError(message)
+    fun activateUpdate() = presentation.activateUpdate()
     fun setPushEnabled(enabled: Boolean) = notifications.setPushEnabled(enabled)
     fun refreshNotifications() = notifications.refresh()
     fun switchAccount() = perform { ownership.switchAccountMode() }
@@ -68,8 +63,9 @@ class IosSettingsTab internal constructor(
             city = state.city,
             theme = state.theme.toApp(),
             languageTag = state.languageTag,
-            checkingUpdates = state.checkingUpdates,
-            updateAvailable = state.updateAvailable,
+            updateTitleKey = state.updateStep.titleKey(),
+            updateDescriptionKey = state.updateStep.descriptionKey(),
+            updateBusy = state.updateStep.busy,
             updateChecksEnabled = appInfo.canCheckForUpdates,
             version = appInfo.versionName,
             canRateApp = external.canRateApp,
@@ -87,8 +83,10 @@ data class IosSettingsTabState(
     val city: String?,
     val theme: ThemeMode,
     val languageTag: String,
-    val checkingUpdates: Boolean,
-    val updateAvailable: Boolean,
+    val updateTitleKey: String,
+    /** Null shows the installed version. */
+    val updateDescriptionKey: String?,
+    val updateBusy: Boolean,
     val updateChecksEnabled: Boolean,
     val version: String,
     val canRateApp: Boolean,
@@ -126,7 +124,21 @@ private fun NotificationInboxState.toIos() = IosNotificationSettingsState(
     canRetry = !settingsLoaded && settingsError != null,
 )
 
-private fun NativeSettingsUpdateMessage.messageKey() = when (this) {
-    NativeSettingsUpdateMessage.UpToDate -> "settings_update_up_to_date"
-    NativeSettingsUpdateMessage.Failed -> "settings_update_failed"
+private val UpdateStep.busy get() = this == UpdateStep.Checking || this == UpdateStep.Downloading || this == UpdateStep.Installing
+
+/** On iOS "downloading" is only the moment the App Store takes over. */
+private fun UpdateStep.titleKey() = when (this) {
+    UpdateStep.Idle, UpdateStep.UpToDate -> "settings_update_check"
+    UpdateStep.Checking -> "settings_update_checking"
+    UpdateStep.Available, UpdateStep.Ready -> "settings_update_get"
+    UpdateStep.Downloading, UpdateStep.Installing -> "settings_update_opening_store"
+    UpdateStep.CheckFailed, UpdateStep.DownloadFailed, UpdateStep.InstallFailed -> "settings_update_retry"
+}
+
+private fun UpdateStep.descriptionKey() = when (this) {
+    UpdateStep.Idle, UpdateStep.Checking -> null
+    UpdateStep.UpToDate -> "settings_update_up_to_date"
+    UpdateStep.Available, UpdateStep.Ready, UpdateStep.Downloading, UpdateStep.Installing -> "settings_update_available"
+    UpdateStep.CheckFailed -> "settings_update_check_failed"
+    UpdateStep.DownloadFailed, UpdateStep.InstallFailed -> "settings_update_store_failed"
 }

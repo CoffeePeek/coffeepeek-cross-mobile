@@ -81,7 +81,7 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         observeUsernameSelection()
         val launchedByLink = combine(Navigator.nativeOpenedLink, AppAttribution.pending) { opened, pending -> opened || pending != null }
         scope.launch { combine(lifecycle.state, launchedByLink, updates.state, requests.state, revision) {
-            state, link, update, request, _ -> RootModalInputs(state, link, update.showPrompt, update.update, request)
+            state, link, update, request, _ -> RootModalInputs(state, link, update.update?.takeIf { update.showPrompt && isRequired(it) }, request)
         }.collect(::updatePrimary) }
         scope.launch { combine(ErrorHandler.errorMessage, LoadingHandler.isLoading, language.observe()) { message, loading, _ ->
             message to loading
@@ -191,7 +191,7 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         val onboarding = !loggedIn && !input.openedLink && !input.root.onboardingDismissed
         val key: Any? = when {
             onboarding -> "onboarding"
-            updates.checksEnabled && input.showUpdate && input.update != null -> input.update
+            updates.checksEnabled && input.requiredUpdate != null -> input.requiredUpdate
             input.request != null -> input.request
             else -> null
         }
@@ -210,11 +210,13 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         return IosRootPresentation(correlationId("onboarding"), true, { nativeRootModal(model) }, model::close,
             model::continueAsGuest, { lifecycle.takeOnboardingDestination()?.let(root::openOnboardingDestination) })
     }
-    private fun update(update: com.coffeepeek.feature.appupdate.domain.AppUpdate): IosRootPresentation? {
-        val version = AppConfigUpdateEnvironment.versionCode ?: return null
-        val model = IosAppUpdate(update, updates, installer, language, version)
-        return IosRootPresentation(correlationId("app-update"), true, { nativeRootModal(model) }, model::close, model::dismiss)
+    private fun update(update: com.coffeepeek.feature.appupdate.domain.AppUpdate): IosRootPresentation {
+        val model = IosAppUpdate(update, installer, language)
+        return IosRootPresentation(correlationId("app-update"), true, { nativeRootModal(model) }, model::close, canDismiss = { false })
     }
+    /** An optional update is announced by the root toast and never covers the app. */
+    private fun isRequired(update: com.coffeepeek.feature.appupdate.domain.AppUpdate) =
+        AppConfigUpdateEnvironment.versionCode?.let(update::isRequired) == true
     private fun picker(request: CollectionPickerRequests.Request): IosRootPresentation {
         val kind = if (request.target.kind == CollectionTargetKind.CoffeeShop) CollectionPlaceKind.CoffeeShop else CollectionPlaceKind.Roaster
         var signIn = false
@@ -298,5 +300,5 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
     }
 }
 
-private data class RootModalInputs(val root: RootNavigationState, val openedLink: Boolean, val showUpdate: Boolean,
-    val update: com.coffeepeek.feature.appupdate.domain.AppUpdate?, val request: CollectionPickerRequests.Request?)
+private data class RootModalInputs(val root: RootNavigationState, val openedLink: Boolean,
+    val requiredUpdate: com.coffeepeek.feature.appupdate.domain.AppUpdate?, val request: CollectionPickerRequests.Request?)

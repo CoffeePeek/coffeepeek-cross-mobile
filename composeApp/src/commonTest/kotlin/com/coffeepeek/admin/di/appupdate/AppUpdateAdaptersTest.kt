@@ -14,9 +14,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AppUpdateAdaptersTest {
-    @Test fun debugInstallationsCannotCheckProductionUpdatesWhilePublishedBuildsCan() {
-        assertFalse(appUpdateChecksEnabled(debug = true))
-        assertTrue(appUpdateChecksEnabled(debug = false))
+    @Test fun debugInstallationsCannotCheckProductionUpdatesWhilePublishedAndSandboxBuildsCan() {
+        assertFalse(appUpdateChecksEnabled(debug = true, sandbox = false))
+        assertTrue(appUpdateChecksEnabled(debug = false, sandbox = false))
+        assertTrue(appUpdateChecksEnabled(debug = true, sandbox = true))
     }
     private class Settings : SettingRepository {
         val rows = mutableMapOf<String, String>()

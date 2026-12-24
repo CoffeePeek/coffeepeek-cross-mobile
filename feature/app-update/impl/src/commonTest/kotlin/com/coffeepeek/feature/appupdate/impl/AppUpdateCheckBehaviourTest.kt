@@ -85,7 +85,7 @@ class AppUpdateCheckBehaviourTest {
         } finally { scope.cancel() }
     }
 
-    @Test fun aSecondCheckWhileOneRunsIsIgnored() = runBlocking {
+    @Test fun aManualCheckJoinsTheAutomaticOneThatIsAlreadyRunning() = runBlocking {
         val scope = scope()
         try {
             val repo = Repo(AppUpdate(140, 0, url)).apply { gate = CompletableDeferred() }
@@ -96,7 +96,7 @@ class AppUpdateCheckBehaviourTest {
             repo.gate!!.complete(Unit)
             val result = state.state.first { !it.checking }
             assertEquals(1, repo.fetches)
-            assertFalse(result.manual)
+            assertTrue(result.manual)
         } finally { scope.cancel() }
     }
 
@@ -141,6 +141,19 @@ class AppUpdateCheckBehaviourTest {
             state.run(manual = false).let { assertTrue(it.showPrompt); assertEquals(required, it.update) }
             repo.update = AppUpdate(140, 0, url)                        // the server lifts the requirement
             state.run(manual = false).let { assertFalse(it.update!!.isRequired(100)) }
+        } finally { scope.cancel() }
+    }
+
+    @Test fun aFailedAutomaticCheckKeepsTheOfferButAManualOneReportsTheFailure() = runBlocking {
+        val scope = scope()
+        try {
+            val offer = AppUpdate(140, 0, url)
+            val repo = Repo(offer)
+            val state = AppUpdateController(repo, FakeEnvironment(100), scope)
+            state.run(manual = false)
+            repo.fetchError = IllegalStateException("offline")
+            state.run(manual = false).let { assertTrue(it.showPrompt); assertEquals(offer, it.update); assertNull(it.feedback) }
+            state.run(manual = true).let { assertNull(it.update); assertEquals(failure, it.feedback) }
         } finally { scope.cancel() }
     }
 

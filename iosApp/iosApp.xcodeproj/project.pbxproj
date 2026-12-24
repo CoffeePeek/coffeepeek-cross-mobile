@@ -23,6 +23,7 @@
 		08668E5CABCD7F19307BD9E2 /* ShelfNativeFrameReveal.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDC3428A973FCB1449161E26 /* ShelfNativeFrameReveal.swift */; };
 		0A8D371634C33941B0A3B65E /* CoffeePeekCheckInCardMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FEE323F041175CE7CB48A5D /* CoffeePeekCheckInCardMapping.swift */; };
 		0AA13B21D6BCD94E8B05BD6E /* AppUpdateNativeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 409A8042B64371AC0EF51FED /* AppUpdateNativeScreen.swift */; };
+		8E3F1081057DF497542DA750 /* UpdateToastNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D52FDB6B02CE9100DD0573 /* UpdateToastNative.swift */; };
 		0C20174F28F6D29AA76E2BEE /* CheckInNativeDateField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C89F0137C4ACC294E23840D7 /* CheckInNativeDateField.swift */; };
 		13E1EB359E1732420F69CBB7 /* CoffeePeekNativeActionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAE1B6D000F4B0D99EB77976 /* CoffeePeekNativeActionButton.swift */; };
 		15E615F307B4D33226886FF1 /* CommunityFeedNativeRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30DB789D6C7E79AAEB5B487B /* CommunityFeedNativeRow.swift */; };
@@ -247,6 +248,7 @@
 		3D2DD99281245D969A9C04BC /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/NativeHomeCheckIn.strings; sourceTree = "<group>"; };
 		3DC75EE9EC7A52285BE12E6B /* HomeCheckInNativeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeCheckInNativeScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/HomeCheckInNativeScreen.swift; sourceTree = "<group>"; };
 		409A8042B64371AC0EF51FED /* AppUpdateNativeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppUpdateNativeScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/AppUpdateNativeScreen.swift; sourceTree = "<group>"; };
+		C2D52FDB6B02CE9100DD0573 /* UpdateToastNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UpdateToastNative.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/UpdateToastNative.swift; sourceTree = "<group>"; };
 		53E771650000000000000002 /* SettingsNativeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsNativeController.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/SettingsNativeController.swift; sourceTree = "<group>"; };
 		53E771650000000000000004 /* SettingsNativeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsNativeComponents.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/SettingsNativeComponents.swift; sourceTree = "<group>"; };
 		FA9203CC4259429F00000002 /* CoffeePeekCityLandmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeePeekCityLandmark.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekCityLandmark.swift; sourceTree = "<group>"; };
@@ -663,6 +665,7 @@
 				CC42BBFED62CCD1752E8C839 /* RootModalNativeController.swift */,
 				CC1F415B437B8A86F54CBC84 /* GuestOnboardingNativeScreen.swift */,
 				409A8042B64371AC0EF51FED /* AppUpdateNativeScreen.swift */,
+				C2D52FDB6B02CE9100DD0573 /* UpdateToastNative.swift */,
 				29AA5120F89FEC550C685CBE /* NativeAccountDeletion.strings */,
 				C94B40E17EA121EFC3D9632D /* NativeGuestOnboarding.strings */,
 				EA778DBEF66FD480C275D198 /* NativeAppUpdate.strings */,
@@ -929,6 +932,7 @@
 				4330C63C97160834EB1EC6FA /* CoffeePeekNativeLoader.swift in Sources */,
 				A430B5D1219E4B7B980EA14F /* CoffeePeekLikeIcon.swift in Sources */,
 				0AA13B21D6BCD94E8B05BD6E /* AppUpdateNativeScreen.swift in Sources */,
+				8E3F1081057DF497542DA750 /* UpdateToastNative.swift in Sources */,
 				1AFFB44C0CA1DABC7CE94803 /* GuestOnboardingNativeScreen.swift in Sources */,
 				45F8E39BC34FFD6CDC34298B /* RootModalNativeController.swift in Sources */,
 				5EB38D9D1A59581550BCF75A /* AccountDeletionNativeScreen.swift in Sources */,
