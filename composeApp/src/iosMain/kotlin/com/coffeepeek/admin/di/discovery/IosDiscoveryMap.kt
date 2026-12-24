@@ -71,9 +71,6 @@ internal class IosDiscoveryMap(
             selectedShopId = canvas.selectedShopId,
             isDarkTheme = dark,
             showsUserLocation = PlatformLocation.hasPermission(),
-            heatmap = canvas.heatmap.map {
-                com.coffeepeek.admin.map.MapHeatPoint(it.coordinates.latitude, it.coordinates.longitude, it.weight)
-            },
         )
         applyCamera(canvas.camera)
         locate(canvas.myLocationRequest)

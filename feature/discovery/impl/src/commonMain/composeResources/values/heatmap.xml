@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="discovery_heatmap_show">Show check-in heatmap</string>
-    <string name="discovery_heatmap_hide">Hide check-in heatmap</string>
-</resources>

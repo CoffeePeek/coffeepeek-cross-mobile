@@ -40,7 +40,7 @@ class DiscoveryAnalyticsTest {
         port.filtersChanged(listOf("city"), listOf("city"), FilterAction.Reset)
         port.gateShown(DiscoveryGate.FavoritesFilter)
         port.geolocation("map", true, GeolocationOutcome.Unavailable)
-        port.mapInteracted(MapInteraction.ZonesToggled, enabled = false)
+        port.mapInteracted(MapInteraction.Loaded, resultCount = 12)
         runCurrent()
         assertEquals("reset", sdk.events.single { it.first == "filters_applied" }.second["action"])
         assertEquals("favorites_filter", sdk.events.single { it.first == "auth_gate_shown" }.second["feature"])
@@ -48,8 +48,8 @@ class DiscoveryAnalyticsTest {
         assertEquals("user", location["trigger"])
         assertEquals("unavailable", location["outcome"])
         val map = sdk.events.single { it.first == "map_interaction" }.second
-        assertEquals("zones_toggled", map["action"])
-        assertEquals(false, map["enabled"])
+        assertEquals("loaded", map["action"])
+        assertEquals(12, map["result_count"])
     }
 
     @Test fun declinedConsentSuppressesDiscoveryTelemetry() = runTest {
@@ -58,22 +58,8 @@ class DiscoveryAnalyticsTest {
         port.searchStarted("private query", emptyList(), false, null, "criteria").results(1)
         port.filtersOpened()
         port.mapInteracted(MapInteraction.Expanded)
-        port.mapInteracted(MapInteraction.HeatmapToggled, enabled = true)
         runCurrent()
         assertTrue(sdk.events.isEmpty())
-    }
-
-    @Test fun heatmapUsesTheExistingMapEventWithAggregatePropertiesOnly() = runTest {
-        val sdk = installDiscoveryAnalytics()
-        val port = AppDiscoveryAnalytics()
-        port.mapInteracted(MapInteraction.HeatmapToggled, enabled = true)
-        port.mapInteracted(MapInteraction.HeatmapLoaded, resultCount = 12)
-        port.mapInteracted(MapInteraction.HeatmapFailed)
-        runCurrent()
-        val events = sdk.events.filter { it.first == "map_interaction" }.map { it.second }
-        assertEquals(listOf("heatmap_toggled", "heatmap_loaded", "heatmap_failed"), events.map { it["action"] })
-        assertEquals(true, events[0]["enabled"])
-        assertEquals(12, events[1]["result_count"])
     }
 }
 

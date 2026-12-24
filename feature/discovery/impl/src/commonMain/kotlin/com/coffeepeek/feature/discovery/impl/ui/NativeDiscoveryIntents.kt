@@ -39,11 +39,7 @@ internal fun discoveryIosMapIntent(name: String, id: String): MapAction? = when 
     "map-open" -> MapAction.OpenShop(id)
     "map-select" -> MapAction.SelectMarker(id)
     "carousel" -> MapAction.SelectFromCarousel(id)
-    "zones" -> MapAction.ToggleZones
-    "heatmap" -> MapAction.ToggleHeatmap
     "location" -> MapAction.RequestMyLocation
-    "zoom-in" -> MapAction.ZoomIn
-    "zoom-out" -> MapAction.ZoomOut
     "retry-map" -> MapAction.RetryViewport
     "zone-shops" -> MapAction.ShowZoneShops
     "zone-close" -> MapAction.ClearZone

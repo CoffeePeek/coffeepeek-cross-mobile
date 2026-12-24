@@ -1,4 +1,4 @@
-"""Protect the native map's single rail from separate centered overlays."""
+"""Protect the native map's controls from overlapping the selected card."""
 from pathlib import Path
 import re
 import unittest
@@ -9,18 +9,13 @@ CONTROLS = (SOURCE_ROOT / "DiscoveryMapControls.swift").read_text()
 
 
 class DiscoveryMapControlsTests(unittest.TestCase):
-    def test_zoom_heatmap_and_other_actions_share_one_rail(self):
+    def test_location_is_the_only_map_control(self):
         rail = CONTROLS.split("private var mapActions: some View {", 1)[1]
         rail = rail.split("private var suggestions:", 1)[0]
-        actions = ["zoom-in", "zoom-out", "heatmap", "zones", "location"]
-        action_pattern = r'action: "(' + "|".join(actions) + r')"'
 
-        # Keep the heatmap in the same measured stack as zoom, with one entry per
-        # action. Previously a centered overlay independently positioned zoom
-        # and covered the heatmap when selected-shop content raised its rail.
-        self.assertIn("VStack(spacing: 8)", rail)
-        self.assertEqual(re.findall(action_pattern, rail), actions)
-        self.assertEqual(re.findall(action_pattern, CONTROLS), actions)
+        # Zones are always shown; zoom is a gesture and the heatmap was removed.
+        self.assertEqual(re.findall(r'action: "([^"]+)"', rail), ["location"])
+        self.assertNotRegex(CONTROLS, r'action: "(zoom-in|zoom-out|heatmap|zones)"')
         self.assertNotIn(".offset(", rail)
         self.assertNotIn(".position(", rail)
 

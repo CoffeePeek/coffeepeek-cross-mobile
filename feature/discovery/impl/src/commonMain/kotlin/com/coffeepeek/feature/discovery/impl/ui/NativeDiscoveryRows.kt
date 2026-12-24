@@ -20,9 +20,9 @@ internal fun iosRecentRows(state: SearchState, picker: Boolean): List<ShopSummar
 }
 
 internal fun discoveryIosCanvas(state: MapState, preview: Boolean) = MapCanvasState(
-    state.markers, if (state.showZones && !preview) state.zones else emptyList(),
+    state.markers, if (preview) emptyList() else state.zones,
     state.selectedShop?.id, state.camera, state.myLocationRequest, preview,
-    clusters = state.canvasClusters(preview), heatmap = state.canvasHeatmap(preview),
+    clusters = state.canvasClusters(preview),
 )
 
 internal fun MapState.iosViewportCamera(): MapCamera? {

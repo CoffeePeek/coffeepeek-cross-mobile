@@ -7,15 +7,10 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
 
-const val MIN_MAP_ZOOM = 3f
-const val MAX_MAP_ZOOM = 20f
-
 private const val KM_PER_DEGREE_LAT = 111.32
 private const val PREFETCH_MIN_MARGIN_KM = 3.0
 private const val PREFETCH_VIEWPORT_FRACTION = 0.5
 private const val CAROUSEL_MIN_RADIUS_KM = 1.5
-
-fun clampZoom(zoom: Float): Float = zoom.coerceIn(MIN_MAP_ZOOM, MAX_MAP_ZOOM)
 
 val MapBounds.center: Coordinates get() = Coordinates((minLat + maxLat) / 2.0, (minLon + maxLon) / 2.0)
 

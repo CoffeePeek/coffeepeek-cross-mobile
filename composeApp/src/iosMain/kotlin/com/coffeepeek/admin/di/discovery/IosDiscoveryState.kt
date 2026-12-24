@@ -33,10 +33,6 @@ data class IosDiscoveryState(
     val searchFailed: Boolean,
     val searchLoading: Boolean,
     val selectedZone: IosDiscoveryZone?,
-    val zonesVisible: Boolean,
-    val heatmapVisible: Boolean,
-    val heatmapLoading: Boolean,
-    val heatmapFailed: Boolean,
     val viewportFailed: Boolean,
     val truncated: Boolean,
     val chips: List<IosDiscoveryChip>,
@@ -54,6 +50,7 @@ data class IosDiscoveryShop(
     val rating: String?, val detail: String?, val distance: String?, val kind: String,
     val tags: List<String>, val favorite: Boolean, val favoriteBusy: Boolean,
     val favoriteLabel: String, val open: Boolean, val isNew: Boolean, val hours: String?, val decoration: IosDiscoveryShopDecoration?,
+    val detailsPending: Boolean,
 )
 
 data class IosDiscoveryChip(val id: String, val title: String, val selected: Boolean)

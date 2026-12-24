@@ -3,24 +3,17 @@ package com.coffeepeek.feature.discovery.impl.ui
 
 import com.coffeepeek.core.designsystem.resources.LocalCoffeePeekLanguageTag
 import com.coffeepeek.feature.discovery.impl.resources.Res
-import com.coffeepeek.feature.discovery.impl.resources.discovery_loading
-import com.coffeepeek.feature.discovery.impl.resources.discovery_wave_value
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_carousel_position
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_search_empty
-import com.coffeepeek.feature.discovery.impl.resources.discovery_map_search_failed
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_close
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_shops_few
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_shops_many
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_shops_one
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_zone_show_shops
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,10 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.coffeepeek.core.designsystem.component.CoffeePeekFilledButton as Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import com.coffeepeek.core.designsystem.component.CoffeePeekIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,8 +34,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.collectionInfo
@@ -53,7 +42,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
@@ -65,45 +53,6 @@ import com.coffeepeek.feature.discovery.impl.map.MapAction
 import com.coffeepeek.feature.discovery.impl.map.MapState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-
-@Composable
-internal fun MapSuggestions(state: MapState, onSelect: (String) -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.radiusLg), color = MaterialTheme.colorScheme.surface, shadowElevation = 6.dp) {
-        when {
-            state.isSearchLoading -> Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
-                CoffeePeekLoader(stringResource(Res.string.discovery_loading), size = 24.dp)
-            }
-            state.searchFailed -> SuggestionText(Res.string.discovery_map_search_failed)
-            state.suggestions.isEmpty() -> SuggestionText(Res.string.discovery_map_search_empty)
-            else -> Column {
-                state.suggestions.forEachIndexed { index, shop ->
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onSelect(shop.id) }.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3),
-                    ) {
-                        CoffeePeekIcon(CoffeePeekIcons.Location, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
-                        Column(Modifier.weight(1f)) {
-                            Text(shop.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            shop.coffeeWave?.let {
-                                Text(stringResource(Res.string.discovery_wave_value, it.level), style = MaterialTheme.typography.labelSmall)
-                            }
-                            shop.address?.takeIf(String::isNotBlank)?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                        CoffeePeekIcon(CoffeePeekIcons.ChevronRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (index != state.suggestions.lastIndex) HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SuggestionText(text: StringResource) {
-    Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(CoffeePeekDimens.spacing4))
-}
 
 @Composable
 internal fun MapZoneCard(zone: MapZone, onShowShops: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
@@ -186,7 +135,7 @@ private fun MapShopPager(state: MapState, shops: List<MapMarker>, dismissInput: 
         val shop = shops[page % shops.size]
         val isSelected = shop.id == selected?.id
         DiscoveryMapShopCard(
-            shop, state.cardDetails[shop.id] ?: state.details.takeIf { isSelected }, isSelected && state.isLoadingDetails, state.userLocation?.let { distanceMeters(it, shop.coordinates) },
+            shop, state.cardDetailsOf(shop.id), state.isCardPending(shop.id), state.userLocation?.let { distanceMeters(it, shop.coordinates) },
             onOpen = { if (isSelected) onAction(MapAction.OpenShop(shop.id)) else onAction(MapAction.SelectMarker(shop.id)) },
         )
     }
