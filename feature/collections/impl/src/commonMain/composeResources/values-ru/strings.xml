@@ -89,4 +89,15 @@
     <string name="collections_profile_show">Показывать подборку</string>
     <string name="collections_profile_choose">Выбрать подборку</string>
     <string name="collections_profile_no_public">Создайте публичную подборку, чтобы показать её в профиле.</string>
+    <string name="collections_edit">Изменить</string>
+    <string name="collections_refresh">Обновить подборки</string>
+    <string name="collections_library_empty_hint">Собирайте кофейни и обжарщиков по настроению, городу или маршруту.</string>
+    <string name="collections_edit_places_hint">Снимите отметку, чтобы убрать место, или перетащите его, чтобы изменить порядок.</string>
+    <string name="collections_add_places_hint">Чтобы добавить место, откройте его и нажмите на сердце.</string>
+    <string name="collections_discard_title">Отменить изменения?</string>
+    <string name="collections_discard_message">Несохранённые изменения будут потеряны.</string>
+    <string name="collections_discard_confirm">Отменить изменения</string>
+    <string name="collections_keep_editing">Продолжить редактирование</string>
+    <string name="collections_private_label">Личная</string>
+    <string name="collections_public_label">Публичная</string>
 </resources>
