@@ -45,7 +45,6 @@
     <string name="shop_menu_title">Menu</string>
     <string name="shop_menu_no_items">No menu items yet</string>
     <string name="shop_menu_byn_price_description">%1$s Belarusian rubles</string>
-    <string name="shop_menu_captured">Current as of %1$s</string>
     <string name="shop_menu_updated">Updated %1$s</string>
     <string name="shop_schedule_title">Opening hours</string>
     <string name="shop_schedule_expand">Show opening hours</string>

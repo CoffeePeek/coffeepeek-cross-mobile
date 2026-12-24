@@ -14,7 +14,7 @@ import kotlin.test.assertFailsWith
 
 class ShopMenuCatalogTest {
     private val headers = headersOf(HttpHeaders.ContentType, "application/json")
-    private val details = """{"isSuccess":true,"data":{"address":{"slug":"shop"},"menu":{"items":[
+    private val details = """{"isSuccess":true,"data":{"address":{"slug":"shop"},"menu":{"capturedAtUtc":"2026-10-02T10:00:00Z","updatedAtUtc":"2026-10-03T10:00:00Z","items":[
       {"slug":"unknown-a","nameRu":"Особый"},
       {"slug":"flat-white","nameRu":"Наш флэт","price":6,"availability":"Present"},
       {"slug":"unknown-b"},
@@ -42,6 +42,7 @@ class ShopMenuCatalogTest {
                 val menu = repository.getDetails("shop").getOrThrow().menu!!
                 assertEquals(listOf("filter", "flat-white", "unknown-a", "unknown-b"), menu.items.map { it.slug })
                 assertEquals("Фильтр", menu.items.first().nameRu)
+                assertEquals("2026-10-03T10:00:00Z", menu.updatedAtUtc)
                 val flatWhite = menu.items[1]
                 assertEquals("Наш флэт", flatWhite.nameRu)
                 assertEquals("Flat white", flatWhite.nameEn)

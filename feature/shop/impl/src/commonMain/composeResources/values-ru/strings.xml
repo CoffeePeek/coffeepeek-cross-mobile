@@ -45,7 +45,6 @@
     <string name="shop_menu_title">Меню</string>
     <string name="shop_menu_no_items">Позиций меню пока нет</string>
     <string name="shop_menu_byn_price_description">%1$s белорусских рублей</string>
-    <string name="shop_menu_captured">Актуально на %1$s</string>
     <string name="shop_menu_updated">Обновлено %1$s</string>
     <string name="shop_schedule_title">Часы работы</string>
     <string name="shop_schedule_expand">Показать часы работы</string>

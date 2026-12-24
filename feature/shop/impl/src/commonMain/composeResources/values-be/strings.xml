@@ -45,7 +45,6 @@
     <string name="shop_menu_title">Меню</string>
     <string name="shop_menu_no_items">Пазіцый меню пакуль няма</string>
     <string name="shop_menu_byn_price_description">%1$s беларускіх рублёў</string>
-    <string name="shop_menu_captured">Станам на %1$s</string>
     <string name="shop_menu_updated">Абноўлена %1$s</string>
     <string name="shop_schedule_title">Гадзіны працы</string>
     <string name="shop_schedule_expand">Паказаць гадзіны працы</string>

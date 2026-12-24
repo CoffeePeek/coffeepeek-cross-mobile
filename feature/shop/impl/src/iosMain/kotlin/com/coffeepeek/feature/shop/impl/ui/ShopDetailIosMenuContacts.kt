@@ -5,14 +5,11 @@ import com.coffeepeek.feature.shop.impl.ui.data.*
 import com.coffeepeek.feature.shop.impl.resources.*
 
 internal suspend fun ShopDetailIosResources.iosMenu(menu: ShopMenu, formatDate: (String) -> String): ShopDetailIosMenu {
-    val captured = menu.capturedAtUtc?.takeIf(String::isNotBlank)?.let(formatDate)
-    val updated = menu.updatedAtUtc?.takeIf(String::isNotBlank)?.let(formatDate)
-    val freshness = listOfNotNull(
-        captured?.let { text(Res.string.shop_menu_captured, it) },
-        updated?.takeUnless { it == captured }?.let { text(Res.string.shop_menu_updated, it) })
+    val updatedLabel = menu.updatedAtUtc?.takeIf(String::isNotBlank)
+        ?.let { text(Res.string.shop_menu_updated, formatDate(it)) }
     return ShopDetailIosMenu(groupedPresentMenuItems(menu.items).map { items -> items.map { iosMenuItem(it) } },
         menu.photos.mapIndexed { i, photo -> ShopDetailIosPhoto(photo.id, photo.previewUrl,
-            text(Res.string.shop_menu_gallery_photo_description, i + 1, menu.photos.size)) }, freshness)
+            text(Res.string.shop_menu_gallery_photo_description, i + 1, menu.photos.size)) }, updatedLabel)
 }
 
 private suspend fun ShopDetailIosResources.iosMenuItem(item: ShopMenuItem): ShopDetailIosMenuItem {

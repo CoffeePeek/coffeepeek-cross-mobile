@@ -188,10 +188,10 @@ private struct ShopMenuNativeContent: View {
             layout {
                 if !menu.groups.isEmpty { items.frame(maxWidth: .infinity, alignment: .leading) }
                 if !menu.photos.isEmpty {
-                    ShopMenuNativePhotoStack(photos: menu.photos, freshness: menu.freshness, actions: actions)
+                    ShopMenuNativePhotoStack(photos: menu.photos, updatedLabel: menu.updatedLabel, actions: actions)
                 }
             }
-            if menu.photos.isEmpty { ShopMenuNativeFreshness(lines: menu.freshness) }
+            if menu.photos.isEmpty, let updatedLabel = menu.updatedLabel { ShopMenuNativeFreshness(label: updatedLabel) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
@@ -217,7 +217,7 @@ private struct ShopMenuNativeContent: View {
 
 private struct ShopMenuNativePhotoStack: View {
     let photos: [IosShopDetailPhoto]
-    let freshness: [String]
+    let updatedLabel: String?
     let actions: ShopDetailNativeActions
     @State private var selected = 0
 
@@ -242,13 +242,13 @@ private struct ShopMenuNativePhotoStack: View {
             ForEach(Array(photos.enumerated()), id: \.element.id) { index, photo in
                 Button { actions.call("menu-photo", "", index) } label: {
                     artwork(photo).overlay(alignment: .bottomLeading) {
-                        if !freshness.isEmpty {
-                            ShopMenuNativeFreshness(lines: freshness, onPhoto: true)
+                        if let updatedLabel {
+                            ShopMenuNativeFreshness(label: updatedLabel, onPhoto: true)
                                 .padding(8).background(.black.opacity(0.68), in: RoundedRectangle(cornerRadius: 8)).padding(8)
                         }
                     }
                 }.buttonStyle(.plain).accessibilityLabel(photo.label)
-                    .accessibilityValue(freshness.joined(separator: ", ")).tag(index)
+                    .accessibilityValue(updatedLabel ?? "").tag(index)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
@@ -271,16 +271,14 @@ private struct ShopMenuNativePhotoStack: View {
 }
 
 private struct ShopMenuNativeFreshness: View {
-    let lines: [String]
+    let label: String
     var onPhoto = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in Text(line) }
-        }
-        .font(CoffeePeekNativeStyle.font(11, relativeTo: .caption2))
-        .foregroundStyle(onPhoto ? .white : CoffeePeekNativeStyle.secondary)
-        .fixedSize(horizontal: false, vertical: true)
+        Text(label)
+            .font(CoffeePeekNativeStyle.font(11, relativeTo: .caption2))
+            .foregroundStyle(onPhoto ? .white : CoffeePeekNativeStyle.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -291,7 +289,7 @@ private func shopMenuNativePreview(photos: Bool = true) -> some View {
          IosShopDetailMenuItem(id: "flat-white", title: "Flat white", amount: "5.50", currency: "BYN", priceLabel: nil)],
         [IosShopDetailMenuItem(id: "filter", title: "Filter coffee", amount: nil, currency: "BYN", priceLabel: nil)]
     ], photos: photos ? (0..<3).map { IosShopDetailPhoto(id: "photo-\($0)", url: "", label: "Photo \($0 + 1)") } : [],
-        freshness: ["Photographed 11/18/2026", "Updated 11/19/2026"])
+        updatedLabel: "Updated 11/19/2026")
     return ShopMenuNativeContent(menu: menu, actions: ShopDetailNativeActions())
         .padding(16).shopDetailPanel().padding(16).background(CoffeePeekNativeStyle.background)
         .font(CoffeePeekNativeStyle.font(15)).foregroundStyle(CoffeePeekNativeStyle.foreground)

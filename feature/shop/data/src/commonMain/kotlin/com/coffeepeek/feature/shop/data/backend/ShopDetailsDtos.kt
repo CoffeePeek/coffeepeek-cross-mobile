@@ -76,7 +76,6 @@ internal data class ShopLocationDto(
 
 @Serializable
 internal data class ShopMenuDto(
-    @SerialName("capturedAtUtc") val capturedAtUtc: String? = null,
     @SerialName("updatedAtUtc") val updatedAtUtc: String? = null,
     @SerialName("currency") val currency: String = "BYN",
     @SerialName("items") val items: List<ShopMenuItemDto> = emptyList(),
