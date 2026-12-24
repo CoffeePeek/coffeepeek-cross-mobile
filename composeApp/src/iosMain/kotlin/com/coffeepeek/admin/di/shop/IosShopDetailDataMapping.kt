@@ -47,7 +47,7 @@ internal fun ShopDetailIosSchedule.toNative() = IosShopDetailSchedule(
 )
 
 internal fun ShopDetailIosMenu.toNative() = IosShopDetailMenu(
-    groups.map { group -> group.map { it.toNative() } }, photos.map { it.toNative() }, freshness,
+    groups.map { group -> group.map { it.toNative() } }, photos.map { it.toNative() }, updatedLabel,
 )
 
 internal fun ShopDetailIosMenuItem.toNative() = IosShopDetailMenuItem(

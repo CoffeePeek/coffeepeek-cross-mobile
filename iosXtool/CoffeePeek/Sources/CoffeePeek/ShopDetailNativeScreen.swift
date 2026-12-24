@@ -470,7 +470,7 @@ func shopDetailPreviewData() -> ShopDetailNativeData {
         schedule: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].enumerated().map {
             IosShopDetailSchedule(day: $0.element, hours: "09:00 – 22:00", today: $0.offset == 0)
         },
-        menu: IosShopDetailMenu(groups: [[IosShopDetailMenuItem(id: "flat-white", title: "Flat white", amount: "5.50", currency: "BYN", priceLabel: "5.50 Belarusian rubles")]], photos: [], freshness: ["Up to date as of 11/18/2026"]),
+        menu: IosShopDetailMenu(groups: [[IosShopDetailMenuItem(id: "flat-white", title: "Flat white", amount: "5.50", currency: "BYN", priceLabel: "5.50 Belarusian rubles")]], photos: [], updatedLabel: "Updated 11/18/2026"),
         contacts: [IosShopDetailContact(kind: "website", title: "coffeepeek.app", target: "https://coffeepeek.app", copyable: false, label: "Open website")],
         features: [IosShopDetailFeature(name: "Wi-Fi", icon: nil),
             IosShopDetailFeature(name: "Bike parking", icon: nil)],

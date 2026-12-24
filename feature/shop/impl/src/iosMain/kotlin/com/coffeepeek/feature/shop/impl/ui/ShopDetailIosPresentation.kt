@@ -37,7 +37,7 @@ data class ShopDetailIosPhoto(val id: String, val url: String, val label: String
 data class ShopDetailIosCoffee(val slug: String, val name: String, val roaster: String, val weights: String)
 data class ShopDetailIosRoaster(val id: String, val name: String, val photo: String?, val label: String)
 data class ShopDetailIosSchedule(val day: String, val hours: String, val today: Boolean)
-data class ShopDetailIosMenu(val groups: List<List<ShopDetailIosMenuItem>>, val photos: List<ShopDetailIosPhoto>, val freshness: List<String>)
+data class ShopDetailIosMenu(val groups: List<List<ShopDetailIosMenuItem>>, val photos: List<ShopDetailIosPhoto>, val updatedLabel: String?)
 data class ShopDetailIosMenuItem(val id: String, val title: String, val amount: String?, val currency: String, val priceLabel: String?)
 data class ShopDetailIosContact(val kind: String, val title: String, val target: String, val copyable: Boolean, val label: String)
 data class ShopDetailIosPriceTier(val count: Int, val label: String, val selected: Boolean)
