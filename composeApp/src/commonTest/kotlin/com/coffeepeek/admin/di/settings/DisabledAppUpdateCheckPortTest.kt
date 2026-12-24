@@ -23,6 +23,7 @@ class DisabledAppUpdateCheckPortTest {
 
     private object UnusedRepository : AppUpdateRepository {
         override suspend fun fetch(): AppUpdate? = error("No version request in disabled builds")
+        override suspend fun lastKnown(): AppUpdate? = error("No settings access in disabled builds")
         override suspend fun dismissedVersion(): Long? = error("No settings access in disabled builds")
         override suspend fun dismiss(version: Long) = error("No settings writes in disabled builds")
     }

@@ -191,11 +191,7 @@ private fun appModule(
     includes(com.coffeepeek.admin.di.profile.profileCheckInsModule())
     single<RoasterFavorites> { ServerRoasterFavorites(get(), get(), get()) }
     single<com.coffeepeek.feature.appupdate.domain.AppUpdateRepository> {
-        com.coffeepeek.feature.appupdate.data.AppUpdateRepositoryImpl(
-            get<ApiClients>().plainClient,
-            com.coffeepeek.admin.di.appupdate.AppConfigUpdateEnvironment,
-            com.coffeepeek.admin.di.appupdate.SettingsDismissedUpdateStore(settingRepository),
-        )
+        com.coffeepeek.admin.di.appupdate.appUpdateRepository(get<ApiClients>().plainClient, settingRepository)
     }
     single { com.coffeepeek.feature.appupdate.impl.AppUpdateController(get(), com.coffeepeek.admin.di.appupdate.AppConfigUpdateEnvironment) }
     single<ImageUrlFetcher> {

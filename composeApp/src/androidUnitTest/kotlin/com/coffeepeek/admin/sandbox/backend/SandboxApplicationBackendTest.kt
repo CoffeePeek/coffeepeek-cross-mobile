@@ -20,6 +20,7 @@ import com.coffeepeek.feature.appupdate.api.AppUpdateEnvironment
 import com.coffeepeek.feature.appupdate.impl.AppUpdateController
 import com.coffeepeek.admin.di.appupdate.AppConfigUpdateEnvironment
 import com.coffeepeek.admin.di.appupdate.SettingsDismissedUpdateStore
+import com.coffeepeek.admin.di.appupdate.SettingsKnownUpdateStore
 import com.coffeepeek.feature.appupdate.data.AppUpdateRepositoryImpl
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.network.SessionCredentials
@@ -335,8 +336,8 @@ class SandboxApplicationBackendTest {
         }
         val settings = Settings()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        // A new state per call stands for a fresh process: only the dismissed version survives.
-        suspend fun check(manual: Boolean = false, state: AppUpdateController = AppUpdateController(AppUpdateRepositoryImpl(client.client, AppConfigUpdateEnvironment, SettingsDismissedUpdateStore(settings)), object : AppUpdateEnvironment { override val versionCode: Long? = 5; override val platform = "android"; override val channel: String? = "play" }, scope)): Pair<AppUpdateController, UpdateUiState> {
+        // A new state per call stands for a fresh process: only the dismissed version and the last known policy survive.
+        suspend fun check(manual: Boolean = false, state: AppUpdateController = AppUpdateController(AppUpdateRepositoryImpl(client.client, AppConfigUpdateEnvironment, SettingsDismissedUpdateStore(settings), SettingsKnownUpdateStore(settings)), object : AppUpdateEnvironment { override val versionCode: Long? = 5; override val platform = "android"; override val channel: String? = "play" }, scope)): Pair<AppUpdateController, UpdateUiState> {
             state.check(manual); return state to state.state.first { !it.checking }
         }
         try {
@@ -356,6 +357,11 @@ class SandboxApplicationBackendTest {
             required.dismiss()
             assertTrue(check().second.showPrompt)
 
+            backend.updatePolicy = SandboxUpdatePolicy.Failure
+            assertTrue(check().second.showPrompt)                       // a failed check does not lift the requirement
+
+            backend.updatePolicy = SandboxUpdatePolicy.UpToDate
+            assertFalse(check().second.showPrompt)
             backend.updatePolicy = SandboxUpdatePolicy.Failure
             val automatic = check().second
             assertFalse(automatic.showPrompt); assertNull(automatic.feedback)

@@ -165,6 +165,7 @@ class SettingsPortsTest {
 
     private class Updates(var update: AppUpdate?) : AppUpdateRepository {
         override suspend fun fetch() = update
+        override suspend fun lastKnown(): AppUpdate? = null
         override suspend fun dismissedVersion(): Long? = null
         override suspend fun dismiss(version: Long) = Unit
     }
@@ -190,6 +191,7 @@ class SettingsPortsTest {
         var fetches = 0
         val repository = object : AppUpdateRepository {
             override suspend fun fetch(): AppUpdate? { fetches++; if (fetches == 1) release.await(); return null }
+            override suspend fun lastKnown(): AppUpdate? = null
             override suspend fun dismissedVersion(): Long? = null
             override suspend fun dismiss(version: Long) = Unit
         }

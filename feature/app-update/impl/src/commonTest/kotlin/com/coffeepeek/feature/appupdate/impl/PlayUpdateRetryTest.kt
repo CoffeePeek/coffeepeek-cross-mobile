@@ -70,11 +70,22 @@ class PlayUpdateRetryTest {
         assertEquals(PlayUpdateRetryOutcome.Check(UpdateCheckFeedback.CheckFailed, canRetry = true), request.await())
     }
 
+    @Test fun retryingAFailedInstallationInstallsTheDownloadedUpdateAgain() = runTest {
+        val controller = AppUpdateController(Updates(fail = true), FakeEnvironment(100), backgroundScope)
+        val installer = Installer()
+        installer.state.value = InstallationState(AppUpdate(140, 0, "https://play.google.com/"), InstallationStage.Ready, error = "Couldn't install")
+        assertNull(retryPlayUpdate(controller, installer))
+        assertEquals(1, installer.installs)
+        assertEquals(0, installer.downloads)
+        assertFalse(controller.state.value.checkFailed)      // no policy check stands between the user and the installation
+    }
+
     private class Updates(val version: Long = 140, val fail: Boolean = false) : AppUpdateRepository {
         override suspend fun fetch(): AppUpdate {
             if (fail) error("Backend unavailable")
             return AppUpdate(version, 0, "https://play.google.com/store/apps/details?id=com.coffeepeek")
         }
+        override suspend fun lastKnown(): AppUpdate? = null
         override suspend fun dismissedVersion(): Long? = null
         override suspend fun dismiss(version: Long) = Unit
     }
@@ -82,11 +93,12 @@ class PlayUpdateRetryTest {
     private class Installer : UpdateInstaller {
         override val state = MutableStateFlow(InstallationState(error = "Previous failure"))
         var downloads = 0
+        var installs = 0
         override fun download(update: AppUpdate) {
             downloads++
             state.value = InstallationState(update, InstallationStage.Starting)
         }
-        override fun install() = Unit
+        override fun install() { installs++ }
         override fun cancel() = Unit
         override fun refresh() = Unit
     }

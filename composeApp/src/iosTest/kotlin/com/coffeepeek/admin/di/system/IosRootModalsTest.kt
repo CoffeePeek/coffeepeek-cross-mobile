@@ -84,6 +84,7 @@ class IosRootModalsTest {
     private class Updates(val update: AppUpdate) : AppUpdateRepository {
         var dismissed: Long? = null
         override suspend fun fetch() = update
+        override suspend fun lastKnown(): AppUpdate? = null
         override suspend fun dismissedVersion() = dismissed
         override suspend fun dismiss(version: Long) { dismissed = version }
     }

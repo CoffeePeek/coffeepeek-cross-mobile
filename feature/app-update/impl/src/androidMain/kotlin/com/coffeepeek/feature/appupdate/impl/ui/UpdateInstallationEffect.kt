@@ -55,21 +55,7 @@ internal fun UpdateInstallationEffect(
     snackbarHost: UpdateSnackbarHost,
     extraBottomClearance: Dp,
 ) {
-    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
-        installer.consentResult(it.resultCode)
-        if (it.resultCode == Activity.RESULT_CANCELED) controller.dismiss()
-    }
-    val installation = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        installer.installationResult()
-    }
-    DisposableEffect(installer, consent, installation) {
-        installer.requestConsent = { consent.launch(IntentSenderRequest.Builder(it).build()) }
-        installer.requestInstallation = { installation.launch(it) }
-        onDispose {
-            installer.requestConsent = null
-            installer.requestInstallation = null
-        }
-    }
+    UpdateLaunchers(installer, controller)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { installer.refresh() }
     if (environment.channel == "apk") return
 
@@ -112,8 +98,9 @@ internal fun UpdateInstallationEffect(
             installer.install()
         } else if (!required && !hideRetryResult) {
             val ready = transfer.stage == InstallationStage.Ready
+            val error = transfer.error.takeUnless { controller.startedSilently && !ready }
             val message = if (retrying) retryNoticeMessage ?: return@LaunchedEffect
-                else outcomeMessage ?: transfer.error ?: if (ready) readyMessage else return@LaunchedEffect
+                else outcomeMessage ?: error ?: if (ready) readyMessage else return@LaunchedEffect
             val action = when {
                 retrying -> retry
                 retryOutcome != null -> retry.takeIf { retryOutcome?.canRetry == true }
@@ -129,8 +116,8 @@ internal fun UpdateInstallationEffect(
             ) {
                 if (ready) installer.install() else controller.check(manual = true)
             } else {
+                // Closing or timing out a message is not "Later": the version must be offered again.
                 hideRetryResult = true
-                controller.dismiss()
             }
         }
     }
@@ -157,6 +144,29 @@ internal fun UpdateInstallationEffect(
                 }
             }) else null,
         )
+    }
+}
+
+/** Connects the installer to the system screens it needs. Declining Google Play's confirmation is the user's "Later". */
+@Composable
+private fun UpdateLaunchers(installer: AndroidUpdateInstaller, controller: AppUpdateController) {
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        installer.consentResult(it.resultCode)
+        if (it.resultCode == Activity.RESULT_CANCELED) controller.dismiss()
+    }
+    val installation = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        installer.installationResult()
+    }
+    DisposableEffect(installer, consent, installation) {
+        installer.requestConsent = {
+            controller.nativePromptShown()
+            consent.launch(IntentSenderRequest.Builder(it).build())
+        }
+        installer.requestInstallation = { installation.launch(it) }
+        onDispose {
+            installer.requestConsent = null
+            installer.requestInstallation = null
+        }
     }
 }
 

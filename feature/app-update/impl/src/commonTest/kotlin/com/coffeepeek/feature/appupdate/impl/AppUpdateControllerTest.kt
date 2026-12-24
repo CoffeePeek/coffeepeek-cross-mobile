@@ -130,6 +130,28 @@ class AppUpdateControllerTest {
         assertNull(unknownVersion.takeNativePrompt(InstallationState()))
     }
 
+    @Test
+    fun onlyAnAutomaticStartTheUserHasNotSeenFailsSilently() = runBlocking {
+        val repository = Updates(AppUpdate(140, 0, "https://play.google.com/store/apps/details?id=com.coffeepeek"))
+        val controller = AppUpdateController(repository, FakeEnvironment(100), this)
+        suspend fun start(manual: Boolean, transfer: InstallationState = InstallationState()): AppUpdate? {
+            controller.check(manual)
+            controller.state.first { !it.checking }
+            return controller.takeNativePrompt(transfer)
+        }
+        assertEquals(repository.update, start(manual = false))
+        assertTrue(controller.startedSilently)
+        controller.nativePromptShown()
+        assertFalse(controller.startedSilently)
+
+        start(manual = false)
+        assertTrue(controller.startedSilently)
+        // The user asks while the silent attempt is still starting: its result now matters to them.
+        assertNull(start(manual = true, InstallationState(stage = InstallationStage.Starting)))
+        assertFalse(controller.startedSilently)
+        assertNull(repository.dismissed)
+    }
+
     private class Updates(var update: AppUpdate) : AppUpdateRepository {
         var dismissed: Long? = null
         var fetches = 0
@@ -137,6 +159,7 @@ class AppUpdateControllerTest {
             fetches++
             return update
         }
+        override suspend fun lastKnown(): AppUpdate? = null
         override suspend fun dismissedVersion() = dismissed
         override suspend fun dismiss(version: Long) { dismissed = version }
     }

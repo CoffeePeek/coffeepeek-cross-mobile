@@ -15,8 +15,17 @@ sealed interface PlayUpdateRetryOutcome {
     }
 }
 
-/** A retry covers both the backend policy check and Google Play's response. */
-suspend fun retryPlayUpdate(controller: AppUpdateController, installer: UpdateInstaller): PlayUpdateRetryOutcome? = try {
+/** A downloaded update only needs its installation repeated; otherwise the retry starts over from the policy check. */
+suspend fun retryPlayUpdate(controller: AppUpdateController, installer: UpdateInstaller): PlayUpdateRetryOutcome? {
+    if (installer.state.value.stage == InstallationStage.Ready) {
+        installer.install()
+        return null
+    }
+    return retryPlayDownload(controller, installer)
+}
+
+/** Covers both the backend policy check and Google Play's response. */
+private suspend fun retryPlayDownload(controller: AppUpdateController, installer: UpdateInstaller): PlayUpdateRetryOutcome? = try {
     withTimeout(30_000) {
         controller.state.first { !it.checking }
         controller.check(manual = true)

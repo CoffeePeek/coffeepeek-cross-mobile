@@ -39,6 +39,10 @@ class AppUpdateController(
     val state = mutableState.asStateFlow()
     private var dismissed: Long? = null
 
+    /** An automatic check started the native flow and the user has seen nothing of it yet, so its failure stays silent. */
+    var startedSilently: Boolean = false
+        private set
+
     val checksEnabled: Boolean get() = environment.checksEnabled
 
     fun check(manual: Boolean = false) {
@@ -53,8 +57,7 @@ class AppUpdateController(
                 mutableState.value = checkedState(manual)
             } catch (error: Exception) {
                 if (error is CancellationException && error !is TimeoutCancellationException) throw error
-                mutableState.value = UpdateUiState(manual = manual, checkFailed = manual,
-                    feedback = if (manual) UpdateCheckFeedback.CheckFailed else null)
+                mutableState.value = failedState(manual)
             }
         }
     }
@@ -63,17 +66,38 @@ class AppUpdateController(
         val current = currentVersion
         val policy = if (current != null) repository.fetch() else null
         if (!checksEnabled) return UpdateUiState(manual = manual)
+        if (policy == null) return failedState(manual)
         dismissed = dismissed ?: repository.dismissedVersion()
-        val available = policy?.takeIf { current != null && it.isAvailable(current) }
+        val available = policy.takeIf { current != null && it.isAvailable(current) }
         return UpdateUiState(
             update = available,
             showPrompt = available?.shouldPrompt(current!!, dismissed, manual) == true,
             manual = manual,
-            checkFailed = manual && policy == null,
-            feedback = if (manual && available == null) {
-                if (policy == null) UpdateCheckFeedback.CheckFailed else UpdateCheckFeedback.UpToDate
-            } else null,
+            feedback = if (manual && available == null) UpdateCheckFeedback.UpToDate else null,
         )
+    }
+
+    /** A failed check must not lift a required update: going offline would otherwise unlock an unsupported version. */
+    private suspend fun failedState(manual: Boolean): UpdateUiState {
+        val required = knownRequiredUpdate()
+        return UpdateUiState(
+            update = required,
+            showPrompt = required != null,
+            manual = manual,
+            checkFailed = manual,
+            feedback = if (manual) UpdateCheckFeedback.CheckFailed else null,
+        )
+    }
+
+    private suspend fun knownRequiredUpdate(): AppUpdate? {
+        val current = currentVersion ?: return null
+        val known = mutableState.value.update ?: try {
+            repository.lastKnown()
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            null
+        }
+        return known?.takeIf { checksEnabled && it.isRequired(current) }
     }
 
     fun takeNativePrompt(transfer: InstallationState): AppUpdate? {
@@ -81,9 +105,16 @@ class AppUpdateController(
         val pending = mutableState.value
         if (!pending.showPrompt) return null
         mutableState.value = pending.copy(showPrompt = false)
-        return pending.update?.takeIf {
+        val update = pending.update?.takeIf {
             transfer.stage == InstallationStage.Available && (transfer.error == null || pending.manual)
         }
+        if (pending.manual) startedSilently = false else if (update != null) startedSilently = true
+        return update
+    }
+
+    /** The store's own confirmation is on screen: from here on a failure concerns the user. */
+    fun nativePromptShown() {
+        startedSilently = false
     }
 
     fun dismiss() {
