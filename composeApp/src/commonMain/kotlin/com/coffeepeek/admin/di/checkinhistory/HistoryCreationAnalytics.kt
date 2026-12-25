@@ -8,15 +8,12 @@ import com.coffeepeek.admin.analytics.CheckInStep
 import com.coffeepeek.admin.analytics.CheckInTracker
 
 /** App-owned handoff of the existing flow. No history records, IDs or text enter analytics. */
-internal class HistoryCreationAnalytics(
-    private val trackAttempt: Boolean = true,
-    private val isCurrent: () -> Boolean,
-) {
+internal class HistoryCreationAnalytics(private val isCurrent: () -> Boolean) {
     private var picker: CheckInTracker? = null
 
     fun opened() {
         if (!isCurrent() || picker != null) return
-        if (trackAttempt) Analytics.track(AnalyticsEvent.CHECK_IN_START_ATTEMPTED, "source" to "global_create")
+        Analytics.track(AnalyticsEvent.CHECK_IN_START_ATTEMPTED, "source" to "global_create")
         picker = CheckInTracker(CheckInKind.Undecided, CheckInSource.Global).also { it.step(CheckInStep.Type) }
     }
 

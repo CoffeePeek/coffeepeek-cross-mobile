@@ -5,15 +5,6 @@
     <string name="home_check_in_step_back">Back</string>
     <string name="home_check_in_step_progress">Step %1$d of %2$d</string>
     <string name="home_check_in_actions">Check-in actions</string>
-    <string name="home_check_in_create_title">New check-in</string>
-    <string name="home_check_in_create_prompt">Where did you have coffee?</string>
-    <string name="home_check_in_create_shop">Coffee shop check-in</string>
-    <string name="home_check_in_create_shop_hint">Pick a place and a drink</string>
-    <string name="home_check_in_create_home">Home check-in</string>
-    <string name="home_check_in_create_home_hint">Log a brew</string>
-    <string name="home_check_in_create_what">What are we adding?</string>
-    <string name="home_check_in_create_shelf_title">A bag to the shelf</string>
-    <string name="home_check_in_create_shelf_body">Take a photo of a coffee bag</string>
     <string name="home_check_in_onboarding_cover_title">Discover your coffee</string>
     <string name="home_check_in_onboarding_poster_cover">Find new places, try coffee, and note what you liked.</string>
     <string name="home_check_in_onboarding_discovery_title">350+ verified coffee shops</string>

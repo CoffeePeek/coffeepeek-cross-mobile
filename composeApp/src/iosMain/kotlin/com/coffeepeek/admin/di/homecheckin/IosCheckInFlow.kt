@@ -1,36 +1,29 @@
 package com.coffeepeek.admin.di.homecheckin
 
 import androidx.lifecycle.ViewModelStore
-import com.coffeepeek.admin.analytics.NativeScreenAnalytics
 import com.coffeepeek.admin.di.media.IosCatalogueMedia
-import com.coffeepeek.admin.di.shop.CheckInFlowHandoff
-import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.core.session.SessionReader
-import com.coffeepeek.feature.homecheckin.api.HomeCheckInBean
 import com.coffeepeek.feature.homecheckin.impl.NativeHomeCheckInSession
 import com.coffeepeek.feature.settings.api.LanguagePort
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
-/** Root presentation switches native controllers; the existing flow owns its one creation intent. */
-class IosCheckInFlow internal constructor(renderer: FeatureCheckInCreateFlowRenderer, bean: HomeCheckInBean?,
+/** Root presentation of the home form; the shared flow owns its one creation intent. */
+class IosCheckInFlow internal constructor(renderer: FeatureCheckInCreateFlowRenderer,
     private val language: LanguagePort, private val media: IosCatalogueMedia, private val accounts: SessionReader,
-    private val onSaved: () -> Unit, private val onFinished: () -> Unit,
+    private val onFinished: (saved: Boolean) -> Unit,
 ) {
-    private val flow = renderer.nativeFlow(bean)
+    private val flow = renderer.nativeFlow(bean = null)
     private val store = ViewModelStore().apply { put("native-create-flow", flow) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val visible = MutableStateFlow(false)
     private val output = MutableStateFlow(IosCheckInFlowState())
     private var closed = false
     private var completed: GlobalCheckInDestination.Closed? = null
     private var editor: IosHomeCheckInEditor? = null
 
     init {
-        NativeScreenAnalytics(scope, null, visible).feature("home_check_in", "check_in_type_picker", visible)
         scope.launch { flow.state.collectLatest { destination ->
             when (destination) {
-                GlobalCheckInDestination.Picker -> output.value = IosCheckInFlowState(picker = picker())
                 is GlobalCheckInDestination.Home -> home(destination)
                 is GlobalCheckInDestination.Closed -> {
                     completed = destination
@@ -43,23 +36,14 @@ class IosCheckInFlow internal constructor(renderer: FeatureCheckInCreateFlowRend
     fun observe(receive: (IosCheckInFlowState) -> Unit) = IosHomeCheckInObservation(scope.launch { output.collect(receive) })
     fun requestClose() {
         if (closed) return
-        editor?.requestClose() ?: flow.cancel(GlobalCheckInDestination.Picker)
+        editor?.requestClose() ?: flow.cancel(flow.state.value)
     }
     /** Called after UIKit confirms dismissal, so the next route never races the old modal. */
     fun finishDismissal() {
         if (closed) return
-        val completion = completed?.let(flow::claim) ?: return
+        val outcome = completed?.let(flow::claim) ?: return
         completed = null
-        when (completion.outcome) {
-            GlobalCheckInOutcome.Shop -> {
-                CheckInFlowHandoff.tracker = completion.shopTracker
-                Navigator.navigate(Navigator.Screen.CreateCheckIn)
-            }
-            GlobalCheckInOutcome.ShelfBag -> Navigator.navigate(Navigator.Screen.ShelfAddBag)
-            GlobalCheckInOutcome.Saved -> onSaved()
-            GlobalCheckInOutcome.Close -> Unit
-        }
-        onFinished()
+        onFinished(outcome == GlobalCheckInOutcome.Saved)
     }
     fun close() {
         if (closed) return
@@ -71,8 +55,6 @@ class IosCheckInFlow internal constructor(renderer: FeatureCheckInCreateFlowRend
         scope.cancel()
         store.clear()
     }
-    private fun picker() = IosCheckInCreatePicker(language.current().languageTag, flow::pickerActions) { visible.value = it && flow.canAccess() }
-
     private suspend fun home(destination: GlobalCheckInDestination.Home): Nothing = coroutineScope {
         val native = (destination.entry as NativeHomeCheckInEntry).createNative(null, 0, flow.homeBean)
         val source = ownedNativeHomeEditor(native, language, media, accounts)
@@ -97,5 +79,5 @@ class IosCheckInFlow internal constructor(renderer: FeatureCheckInCreateFlowRend
     }
 }
 
-data class IosCheckInFlowState(val picker: IosCheckInCreatePicker? = null, val editor: IosHomeCheckInEditor? = null,
+data class IosCheckInFlowState(val editor: IosHomeCheckInEditor? = null,
     val dismissAllowed: Boolean = true, val finished: Boolean = false)

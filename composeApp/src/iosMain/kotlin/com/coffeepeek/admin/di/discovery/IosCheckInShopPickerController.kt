@@ -13,6 +13,7 @@ object IosCheckInShopPickerControllers {
 
 internal class IosNativeCheckInShopPickerFactory(private val factory: NativeCheckInShopPickerSessionFactory,
     private val accounts: SessionReader, private val language: LanguagePort, private val media: IosCatalogueMedia,
+    private val homeCheckIn: ((saved: Boolean) -> Unit) -> Unit,
 ) {
-    fun controller() = IosCheckInShopPickerControllers.controller(IosCheckInShopPicker(factory, accounts, language, media))
+    fun controller() = IosCheckInShopPickerControllers.controller(IosCheckInShopPicker(factory, accounts, language, media, homeCheckIn))
 }

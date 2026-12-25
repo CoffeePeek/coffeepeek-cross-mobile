@@ -1,6 +1,7 @@
 package com.coffeepeek.admin.ui
 
 import com.coffeepeek.core.designsystem.theme.reducedMotionDuration
+import com.coffeepeek.admin.di.shop.FirstCheckInInvitation
 import com.coffeepeek.admin.di.collections.CollectionsComposerDestination
 import com.coffeepeek.admin.di.collections.PublicCollectionDestination
 import com.coffeepeek.admin.di.collections.CollectionsLibraryDestination
@@ -450,7 +451,9 @@ private fun RootNavHost(
 
     internal suspend fun acceptRootTransition(transition: RootSessionTransition) {
         if (transition.current.isLoggedIn) {
+            val invitation = FirstCheckInInvitation.take(transition.current.accountId)
             checkInSignInHandoff.take()?.let { pendingAppLink.compareAndSet(null, it) }
+            if (invitation != null && pendingAppLink.compareAndSet(null, invitation)) FirstCheckInInvitation.start()
         } else {
             ErrorHandler.clearError()
             LoadingHandler.clearLoading()

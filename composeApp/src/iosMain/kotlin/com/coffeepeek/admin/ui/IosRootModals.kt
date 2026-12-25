@@ -4,7 +4,6 @@ package com.coffeepeek.admin.ui
 
 import coffeepeek.composeapp.generated.resources.*
 import com.coffeepeek.admin.analytics.Analytics
-import com.coffeepeek.admin.analytics.AnalyticsEvent
 import com.coffeepeek.admin.analytics.correlationId
 import com.coffeepeek.admin.di.IosNativeControllerFactories
 import com.coffeepeek.admin.di.appupdate.AppConfigUpdateEnvironment
@@ -20,6 +19,7 @@ import com.coffeepeek.admin.di.media.IosCatalogueMedia
 import com.coffeepeek.admin.di.system.*
 import com.coffeepeek.admin.locator.Constants
 import com.coffeepeek.admin.ui.dialogs.globalDialogFactory
+import com.coffeepeek.admin.ui.screen.checkins.startCheckIn
 import com.coffeepeek.admin.utils.ErrorHandler
 import com.coffeepeek.admin.utils.LoadingHandler
 import com.coffeepeek.core.session.SessionReader
@@ -140,11 +140,9 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         setPrimary(null)
         presentation.requestClose()
     }
-    /** Onboarding closes itself for a link; a required update stays, and so does an editor, which would lose its draft. */
+    /** Onboarding closes itself for a link; a required update stays, and so does the home form, which would lose its draft. */
     fun closeForLink() {
-        val current = flow
-        if (current != null) { if (current.current().editor == null) current.requestClose() }
-        else output.value.primary?.takeIf { baseKey is CollectionPickerRequests.Request }?.let(::requestClose)
+        if (flow == null) output.value.primary?.takeIf { baseKey is CollectionPickerRequests.Request }?.let(::requestClose)
     }
     fun canDismiss(presentation: IosRootPresentation) = output.value.primary === presentation && output.value.dismissAllowed && presentation.canDismiss()
     fun dismissed(presentation: IosRootPresentation) {
@@ -157,12 +155,15 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
     fun presented(presentation: IosRootPresentation) {
         if (output.value.let { it.primary === presentation || it.blocking === presentation }) Analytics.service?.overlay(presentation.id, true)
     }
-    fun createCheckIn() {
-        if (!active || flow != null) return
-        Analytics.track(AnalyticsEvent.CHECK_IN_START_ATTEMPTED, "source" to "global_create")
-        if (!loggedIn) { Analytics.gate("check_in"); Navigator.navigate(Navigator.Screen.Auth); return }
-        val current = IosCheckInFlow(dependencies.get(), null, language, IosCatalogueMedia(dependencies.get(), Constants.BASE_URL),
-            sessions, root.refreshCommunity::refresh) { finishFlow() }
+    fun createCheckIn() { if (active && flow == null) startCheckIn(loggedIn) }
+    /** The home form over the shop picker, which stays underneath until [onFinished] says whether something was saved. */
+    fun homeCheckIn(onFinished: (saved: Boolean) -> Unit) {
+        if (!active || !loggedIn || flow != null) return
+        val current = IosCheckInFlow(dependencies.get(), language, IosCatalogueMedia(dependencies.get(), Constants.BASE_URL), sessions) { saved ->
+            finishFlow()
+            if (saved) root.refreshCommunity.refresh()
+            onFinished(saved)
+        }
         flow = current
         flowObservation = current.observe { if (flow === current && active) updateFlow(current, it) }
         revision.value++
@@ -178,12 +179,11 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         revision.value++
     }
     private fun updateFlow(current: IosCheckInFlow, state: IosCheckInFlowState) {
-        val phase = state.editor ?: state.picker
+        val phase = state.editor
         if (phase !== flowPhase || state.finished) {
             flowPhase = phase
             flowPresentation = if (state.finished) null else phase?.let {
-                IosRootPresentation(correlationId("create"), state.editor != null,
-                    { state.editor?.let { homeEditorFactory(it) } ?: ui.makeCheckInCreatePickerController(checkNotNull(state.picker)) },
+                IosRootPresentation(correlationId("create"), true, { homeEditorFactory(it) },
                     requestClose = current::requestClose, afterDismiss = { if (flow === current && current.current().finished) current.finishDismissal() })
             }
         }

@@ -232,7 +232,7 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
         val origin = RootNavigationOrigin(session)
         val destinations = IosNativeDestinations(dependencies, ui, child, { session.isLoggedIn }, ::resetLogin,
             { expanded -> if (epoch == generation) output.update { it.copy(expandedMap = expanded) } },
-            reselections.search, refreshCommunity::register, origin)
+            reselections.search, refreshCommunity::register, origin, modals::homeCheckIn)
         owner = RootOwner(session, tabs, child, NativeRootNavigationModel(session.isLoggedIn, business), destinations, origin)
         output.update { it.copy(ready = false, generation = epoch, expandedMap = false, stacks = emptyList()) }
     }

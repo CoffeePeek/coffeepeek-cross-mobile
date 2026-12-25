@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import com.coffeepeek.core.designsystem.component.CoffeePeekFullScreenDialog
 
-/** Application-owned full-screen editor surface; the choice picker remains a sheet. */
+/** Application-owned full-screen editor surface. */
 @Composable
 internal fun HomeCheckInFullScreenDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     if (PlatformHomeCheckInFullScreen(content)) return

@@ -64,7 +64,6 @@ class GlobalCheckInFlowStoreTest {
     @Test fun busyHomeFlowSurvivesRecreationAndDeliversSavedOnce() = runTest(dispatcher) {
         val flow = GlobalCheckInFlow(CheckInTestSessions()) { _, _ -> Entry() }
         owner.viewModelStore.put("flow", flow)
-        flow.home()
         val home = assertIs<GlobalCheckInDestination.Home>(flow.state.value)
         flow.setDismissAllowed(home, false)
         owner.dispose(changingConfigurations = true)
@@ -75,7 +74,7 @@ class GlobalCheckInFlowStoreTest {
         assertSame(home, flow.state.value)
         flow.saved(home, "created")
         val closed = assertIs<GlobalCheckInDestination.Closed>(flow.state.value)
-        assertEquals(GlobalCheckInOutcome.Saved, flow.claim(closed)?.outcome)
+        assertEquals(GlobalCheckInOutcome.Saved, flow.claim(closed))
         assertNull(flow.claim(closed))
         owner.dispose(changingConfigurations = false); runCurrent()
         assertFalse(flow.canAccess())
@@ -85,13 +84,11 @@ class GlobalCheckInFlowStoreTest {
         var created = 0
         val flow = GlobalCheckInFlow(CheckInTestSessions(), onCreated = { created++ }) { _, _ -> Entry() }
         owner.viewModelStore.put("flow", flow)
-        flow.home()
         val cancelled = assertIs<GlobalCheckInDestination.Home>(flow.state.value)
         flow.cancel(cancelled)
         assertEquals(0, created)
         val second = GlobalCheckInFlow(CheckInTestSessions(), onCreated = { created++ }) { _, _ -> Entry() }
         owner.viewModelStore.put("flow2", second)
-        second.home()
         val home = assertIs<GlobalCheckInDestination.Home>(second.state.value)
         second.saved(home, " ")
         assertEquals(0, created)

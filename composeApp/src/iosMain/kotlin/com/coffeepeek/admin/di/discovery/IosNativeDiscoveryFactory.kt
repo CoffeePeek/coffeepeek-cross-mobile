@@ -157,6 +157,7 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
             NativeDiscoveryEvent.FocusConsumed -> Navigator.consumeMapFocus()
             NativeDiscoveryEvent.OpenLocationSettings -> openAppLocationSettings()
             NativeDiscoveryEvent.FavoriteFeedback -> platformHaptic(HapticEvent.Selection)
+            NativeDiscoveryEvent.HomeCheckIn, NativeDiscoveryEvent.ShelfBag -> Unit // Only the check-in picker offers these.
         }
     }
 

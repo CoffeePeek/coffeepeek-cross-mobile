@@ -219,7 +219,6 @@ jobs:
             --tests 'com.coffeepeek.admin.AppLinkHandlingTest' \
             --tests 'com.coffeepeek.admin.ui.AppLinksTest' \
             --tests 'com.coffeepeek.admin.ui.ShopCheckInSignInHandoffTest' \
-            --tests 'com.coffeepeek.admin.di.homecheckin.IosCheckInCreatePickerTest' \
             --tests 'com.coffeepeek.admin.di.shop.ShopBrowsingHostViewModelTest' \
             --tests 'com.coffeepeek.admin.di.shop.ShopBrowsingSessionTest' \
             --tests 'com.coffeepeek.admin.di.shop.ShopAuthorBlockBridgeTest' \

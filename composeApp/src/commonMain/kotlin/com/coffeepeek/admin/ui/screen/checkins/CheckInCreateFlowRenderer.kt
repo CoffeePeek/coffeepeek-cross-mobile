@@ -2,8 +2,8 @@ package com.coffeepeek.admin.ui.screen.checkins
 
 import androidx.compose.runtime.Composable
 
-/** The global check-in creation flow; the feature owns Home form state. */
+/** The home side of the global check-in; the feature owns Home form state. [Content] dismisses after a save too. */
 interface CheckInCreateFlowRenderer {
     @Composable
-    fun Content(onDismiss: () -> Unit, onShop: () -> Unit, onHomeSaved: () -> Unit)
+    fun Content(onDismiss: () -> Unit, onSaved: () -> Unit)
 }

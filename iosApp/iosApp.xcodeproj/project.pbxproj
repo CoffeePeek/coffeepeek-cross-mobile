@@ -177,8 +177,6 @@
 		C0FFEE500000000000000003 /* CoffeeDetail.strings in Resources */ = {isa = PBXBuildFile; fileRef = C0FFEE500000000000000008 /* CoffeeDetail.strings */; };
 		C13FD4859C40AAE420E7E0FC /* NativeAppUpdate.strings in Resources */ = {isa = PBXBuildFile; fileRef = EA778DBEF66FD480C275D198 /* NativeAppUpdate.strings */; };
 		C17C79C980964743A1A224AD /* EditProfileNativeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 031FEDA29E0E401EA5C6ED3F /* EditProfileNativeScreen.swift */; };
-		C1E6A50B0000000000000001 /* CheckInCreatePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E6A50B0000000000000003 /* CheckInCreatePickerView.swift */; };
-		C1E6A50B0000000000000002 /* NativeCheckInCreate.strings in Resources */ = {isa = PBXBuildFile; fileRef = C1E6A50B0000000000000006 /* NativeCheckInCreate.strings */; };
 		C22721FA8DE144AF9E0A2BF8 /* EditProfileNativeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A07DF1284A0A4A1BA912127D /* EditProfileNativeModel.swift */; };
 		C39A482AD721BD4CE3E954E6 /* CheckInNativeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F35E4494F2133912E05680DB /* CheckInNativeComponents.swift */; };
 		CC3EB4067BD44B5EAF5746D4 /* NativeRootController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70CA391DA525463FA268045B /* NativeRootController.swift */; };
@@ -404,9 +402,6 @@
 		C0FFEE500000000000000005 /* CoffeeDetailComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeeDetailComponents.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeeDetailComponents.swift; sourceTree = "<group>"; };
 		C0FFEE500000000000000006 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/CoffeeDetail.strings; sourceTree = "<group>"; };
 		C0FFEE500000000000000007 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/CoffeeDetail.strings; sourceTree = "<group>"; };
-		C1E6A50B0000000000000003 /* CheckInCreatePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CheckInCreatePickerView.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CheckInCreatePickerView.swift; sourceTree = "<group>"; };
-		C1E6A50B0000000000000004 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/NativeCheckInCreate.strings; sourceTree = "<group>"; };
-		C1E6A50B0000000000000005 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/NativeCheckInCreate.strings; sourceTree = "<group>"; };
 		C4E9615DA2EF35A243B7C779 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/NativeAppUpdate.strings; sourceTree = "<group>"; };
 		C59BA6BB01B30CC9D1704EA3 /* CommunityFeedNativeStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityFeedNativeStatus.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityFeedNativeStatus.swift; sourceTree = "<group>"; };
 		C81D3982143661CAB5562DAD /* CoffeePeekCheckInPhotoStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeePeekCheckInPhotoStrip.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekCheckInPhotoStrip.swift; sourceTree = "<group>"; };
@@ -463,7 +458,6 @@
 		8FC2989DBFE55448AC2B0F6E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeContributions.strings; sourceTree = "<group>"; };
 		823FF09C0CCD56E504CBF12C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ShopReport.strings; sourceTree = "<group>"; };
 		15F2E7A48A8F59236209FF1A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/CoffeeDetail.strings; sourceTree = "<group>"; };
-		389A9060BF42A46828097B84 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeCheckInCreate.strings; sourceTree = "<group>"; };
 		D26F1F033CC0C0AEBD6F820C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeGuestOnboarding.strings; sourceTree = "<group>"; };
 		174FCDEC5CB3FD5EACF68929 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeNotificationInbox.strings; sourceTree = "<group>"; };
 		1B90F9BD384818950A89220D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ThemeSettings.strings; sourceTree = "<group>"; };
@@ -620,9 +614,7 @@
 				53E77165000000000000000A /* LanguageSettingsScreen.swift */,
 				53E77165000000000000000C /* UsagePolicyScreen.swift */,
 				B10000000000000000000003 /* BlockedAuthorsScreen.swift */,
-				C1E6A50B0000000000000003 /* CheckInCreatePickerView.swift */,
 				B10000000000000000000006 /* BlockedAuthors.strings */,
-				C1E6A50B0000000000000006 /* NativeCheckInCreate.strings */,
 				A20000000000000000000014 /* CoffeePeekNativeGlass.swift */,
 				A20000000000000000000013 /* ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekLaunchView.swift */,
 				A20000000000000000000011 /* ../../iosXtool/CoffeePeek/Sources/CoffeePeek/SocialSignInProvider.swift */,
@@ -857,7 +849,6 @@
 				86C051CE0000000000000002 /* CollectionsWorkspace.strings in Resources */,
 				53E77165000000000000000D /* SettingsNative.strings in Resources */,
 				B10000000000000000000002 /* BlockedAuthors.strings in Resources */,
-				C1E6A50B0000000000000002 /* NativeCheckInCreate.strings in Resources */,
 				A10000000000000000000014 /* PrivacyInfo.xcprivacy in Resources */,
 				A0871E7A000000000000001A /* shop_maskot_with_book.png in Resources */,
 			);
@@ -1056,7 +1047,6 @@
 				53E771650000000000000009 /* LanguageSettingsScreen.swift in Sources */,
 				53E77165000000000000000B /* UsagePolicyScreen.swift in Sources */,
 				B10000000000000000000001 /* BlockedAuthorsScreen.swift in Sources */,
-				C1E6A50B0000000000000001 /* CheckInCreatePickerView.swift in Sources */,
 				A10000000000000000000013 /* CoffeePeekNativeGlass.swift in Sources */,
 				A10000000000000000000012 /* ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekLaunchView.swift in Sources */,
 				A10000000000000000000007 /* ../../iosXtool/CoffeePeek/Sources/CoffeePeek/SocialSignInProvider.swift in Sources */,
@@ -1321,16 +1311,6 @@
 				C0FFEE500000000000000007 /* be */,
 			);
 			name = CoffeeDetail.strings;
-			sourceTree = "<group>";
-		};
-		C1E6A50B0000000000000006 /* NativeCheckInCreate.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				389A9060BF42A46828097B84 /* en */,
-				C1E6A50B0000000000000004 /* ru */,
-				C1E6A50B0000000000000005 /* be */,
-			);
-			name = NativeCheckInCreate.strings;
 			sourceTree = "<group>";
 		};
 		C94B40E17EA121EFC3D9632D /* NativeGuestOnboarding.strings */ = {

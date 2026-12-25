@@ -1,7 +1,6 @@
 package com.coffeepeek.admin.di.community
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import com.coffeepeek.admin.analytics.TrackFeedViewed
@@ -30,8 +29,7 @@ import com.coffeepeek.feature.community.domain.repository.CommunityRepository
 /** Both platforms use one migrated feed; navigation, protected media and analytics remain app-owned. */
 internal class FeatureCommunityScreenRenderer(private val entry: CommunityEntry) : CommunityScreenRenderer {
     @Composable
-    override fun Content(notificationsAction: @Composable () -> Unit,
-        onRefreshChange: ((() -> Unit)?) -> Unit) {
+    override fun Content(notificationsAction: @Composable () -> Unit) {
         entry.Content(
             onSignIn = { Navigator.navigate(Navigator.Screen.Auth) },
             onOpenAuthor = { slug, name, avatar -> Navigator.navigate(Navigator.Screen.UserProfile(slug, name, avatar)) },
@@ -42,12 +40,7 @@ internal class FeatureCommunityScreenRenderer(private val entry: CommunityEntry)
             modifier = Modifier,
             headerAction = notificationsAction,
             bottomClearance = LocalFloatingNavClearance.current,
-            floatingAction = { floating ->
-                DisposableEffect(floating.refresh) {
-                    onRefreshChange(floating.refresh)
-                    onDispose { onRefreshChange(null) }
-                }
-            },
+            floatingAction = {},
         )
     }
 }

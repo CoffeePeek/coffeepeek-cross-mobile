@@ -5,7 +5,6 @@ package com.coffeepeek.admin.di.discovery
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import coffeepeek.composeapp.generated.resources.*
-import com.coffeepeek.admin.analytics.*
 import com.coffeepeek.admin.di.checkinhistory.CheckInHistorySession
 import com.coffeepeek.admin.di.media.IosCatalogueMedia
 import com.coffeepeek.admin.di.shop.CheckInFlowHandoff
@@ -27,20 +26,25 @@ import org.jetbrains.compose.resources.getSystemResourceEnvironment
 /** A navigation-owned picker. Replacing a lease disposes its VMs, media and permissions together. */
 class IosCheckInShopPicker internal constructor(private val factory: NativeCheckInShopPickerSessionFactory,
     private val accounts: SessionReader, private val language: LanguagePort, private val media: IosCatalogueMedia,
+    private val homeCheckIn: ((saved: Boolean) -> Unit) -> Unit,
 ) {
     private val host = ShopBrowsingHostViewModel(accounts)
     private val store = ViewModelStore().apply { put("native-check-in-picker", host) }
     private val identity = accounts.discoveryAccount()
     private val mutableState = MutableStateFlow(IosCheckInShopPickerState())
+    private val firstCheckIn = CheckInFlowHandoff.isFirstCheckIn
     private var closed = false
-    private val navigation = CheckInShopPickerNavigation(::isCurrent, Navigator::popThenNavigate, Navigator::popBack)
+    private val navigation: CheckInShopPickerNavigation =
+        CheckInShopPickerNavigation(::isCurrent, Navigator::popThenNavigate, Navigator::popBack, ::openHome)
 
     init {
         observeLabels()
         observeSession()
-        val tracker = CheckInFlowHandoff.tracker?.takeIf { it.isFresh }
-            ?: CheckInTracker(CheckInKind.Visit, CheckInSource.Direct).also { CheckInFlowHandoff.tracker = it }
-        tracker.step(CheckInStep.Shop)
+        CheckInFlowHandoff.enterShopPicker()
+    }
+
+    private fun openHome() {
+        homeCheckIn { saved -> if (saved) navigation.homeSaved() else navigation.homeDismissed() }
     }
 
     fun currentState() = mutableState.value
@@ -77,7 +81,7 @@ class IosCheckInShopPicker internal constructor(private val factory: NativeCheck
             if (!isCurrent() || session.observationFailed || !session.lease.isCurrent()) return@collectLatest
             val history = CheckInHistorySession(accounts)
             val binding = NativeDiscoveryIosSession(factory.createNativeSession(session, history),
-                language.observe().map { it.languageTag })
+                language.observe().map { it.languageTag }, firstCheckIn)
             val source = source(binding)
             mutableState.update { it.copy(discovery = source) }
             try { observeBinding(session, binding, source) } finally {
@@ -131,6 +135,8 @@ class IosCheckInShopPicker internal constructor(private val factory: NativeCheck
             is NativeDiscoveryEvent.OpenShop -> navigation.select(event.id)
             NativeDiscoveryEvent.Back -> back()
             NativeDiscoveryEvent.Close -> dismiss()
+            NativeDiscoveryEvent.HomeCheckIn -> navigation.home()
+            NativeDiscoveryEvent.ShelfBag -> navigation.shelfBag()
             NativeDiscoveryEvent.SignIn -> Navigator.navigate(Navigator.Screen.Auth)
             NativeDiscoveryEvent.OpenLocationSettings -> openAppLocationSettings()
             NativeDiscoveryEvent.FavoriteFeedback -> platformHaptic(HapticEvent.Selection)

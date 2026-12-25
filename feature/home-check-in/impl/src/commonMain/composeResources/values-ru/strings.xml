@@ -5,15 +5,6 @@
     <string name="home_check_in_step_back">Назад</string>
     <string name="home_check_in_step_progress">Шаг %1$d из %2$d</string>
     <string name="home_check_in_actions">Действия с чекином</string>
-    <string name="home_check_in_create_title">Новый чекин</string>
-    <string name="home_check_in_create_prompt">Где вы пили кофе?</string>
-    <string name="home_check_in_create_shop">Чекин в кофейне</string>
-    <string name="home_check_in_create_shop_hint">Выбрать место и напиток</string>
-    <string name="home_check_in_create_home">Чекин дома</string>
-    <string name="home_check_in_create_home_hint">Записать приготовление</string>
-    <string name="home_check_in_create_what">Что добавим?</string>
-    <string name="home_check_in_create_shelf_title">Пачку на полку</string>
-    <string name="home_check_in_create_shelf_body">Сфотографируйте пачку кофе</string>
     <string name="home_check_in_onboarding_cover_title">Открывай свой кофе</string>
     <string name="home_check_in_onboarding_poster_cover">Находи новые места, пробуй кофе и записывай, что понравилось.</string>
     <string name="home_check_in_onboarding_discovery_title">350+ проверенных кофеен</string>

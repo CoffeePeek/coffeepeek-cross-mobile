@@ -68,7 +68,7 @@ internal data class SafeAnalyticsError(val category: String, val status: Int? = 
 
 internal class CheckInTracker(
     private var kind: CheckInKind,
-    private val source: CheckInSource,
+    val source: CheckInSource,
     private val edit: Boolean = false,
 ) {
     private val service = Analytics.service

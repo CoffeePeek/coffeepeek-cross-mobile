@@ -161,7 +161,6 @@ private struct NativeRootView: UIViewControllerRepresentable {
             makeSettingsController: makeSettingsController,
             makeBlockedAuthorsController: makeBlockedAuthorsController,
             makeAuthController: makeAuthController,
-            makeCheckInCreatePickerController: makeCheckInCreatePickerController,
             makeGuestProfileController: makeGuestProfileController(profile:), makeOwnProfileController: makeOwnProfileController(profile:),
             makePublicProfileController: makePublicProfileController(profile:),
             makeNotificationInboxController: makeNotificationInboxController(inbox:languageTag:)
