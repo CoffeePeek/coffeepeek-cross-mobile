@@ -9,6 +9,7 @@ import io.kamel.core.Resource
 import io.kamel.core.config.ResourceConfig
 import io.kamel.core.fetcher.Fetcher
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.utils.io.ByteReadChannel
@@ -46,7 +47,10 @@ actual class ImageUrlFetcher(
             val start = SystemPhotoCacheClock.monotonicMillis()
             val selectedClient = if (isProtectedCheckInPhoto(data.url)) protectedClient else client
             selectedClient.prepareGet(data.url) {
-            if (isProtectedCheckInPhoto(data.url)) headers.append(HttpHeaders.CacheControl, "no-cache, no-store")
+            if (isProtectedCheckInPhoto(data.url)) {
+                expectSuccess = false // requirePhotoAccess below must see a denied status
+                headers.append(HttpHeaders.CacheControl, "no-cache, no-store")
+            }
         }.execute { response ->
             if (isProtectedCheckInPhoto(data.url)) requirePhotoAccess(response.status.value)
             if (response.status.value != 200) error(getString(Res.string.native_photo_unavailable))

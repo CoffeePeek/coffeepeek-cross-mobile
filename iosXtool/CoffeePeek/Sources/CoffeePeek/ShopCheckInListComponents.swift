@@ -281,13 +281,13 @@ private struct ShopCheckInArtwork: View {
         }
         .accessibilityHidden(true)
         .onAppear { visible = true; start() }
-        .onChange(of: scenePhase) { _, _ in start() }
+        .onChange(of: scenePhase == .background) { _, _ in start() }
         .onDisappear { visible = false; cancel() }
     }
 
     private func start() {
         cancel()
-        guard visible, scenePhase == .active else { return }
+        guard visible, scenePhase != .background else { return }
         let id = UUID()
         requestID = id
         observation = load { next in

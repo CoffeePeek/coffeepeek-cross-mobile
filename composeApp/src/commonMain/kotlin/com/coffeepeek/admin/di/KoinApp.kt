@@ -44,6 +44,7 @@ import com.coffeepeek.admin.ui.screen.shop.ShopCheckInListScreenRenderer
 import com.coffeepeek.admin.ui.screen.checkins.HomeCheckInDetailRenderer
 import com.coffeepeek.admin.ui.screen.checkins.CheckInCreateFlowRenderer
 import com.coffeepeek.admin.ui.screen.review.ContentReportScreenRenderer
+import kotlinx.coroutines.flow.filter
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.scope.Scope
@@ -98,7 +99,8 @@ fun initKoin(
     if (analyticsEnabled) com.coffeepeek.admin.analytics.installAnalytics(database.settingRepository, application.koin.get(), application.koin.get())
     com.coffeepeek.core.media.installImageAccess(
         application.koin.get(), application.koin.get<ApiClients>().client,
-        application.koin.get<com.coffeepeek.feature.authorblocking.api.AuthorVisibility>().visibility,
+        // Loading the block list for the first time revokes nothing: the server already applied it to every photo.
+        application.koin.get<com.coffeepeek.feature.authorblocking.api.AuthorVisibility>().visibility.filter { it.ready },
     )
 }
 

@@ -366,7 +366,7 @@ struct OwnProfileImage: View {
             load()
         }
         .onChange(of: sources) { _, _ in load() }
-        .onChange(of: scenePhase) { _, _ in load() }
+        .onChange(of: scenePhase == .background) { _, _ in load() }
         .onDisappear {
             visible = false
             cancel()
@@ -375,7 +375,7 @@ struct OwnProfileImage: View {
 
     private func load() {
         cancel()
-        guard visible, scenePhase == .active else { return }
+        guard visible, scenePhase != .background else { return }
         let primary = url.flatMap { $0.isEmpty ? nil : $0 } ?? fallbackUrl
         guard let primary, !primary.isEmpty else { return }
         let request = UUID()

@@ -106,7 +106,7 @@ struct CoffeePeekCardImage: View {
             load()
         }
         .onChange(of: [url, detail]) { _, _ in load() }
-        .onChange(of: scenePhase) { _, _ in load() }
+        .onChange(of: scenePhase == .background) { _, _ in load() }
         .onDisappear {
             visible = false
             cancel()
@@ -115,7 +115,7 @@ struct CoffeePeekCardImage: View {
 
     private func load() {
         cancel()
-        guard visible, scenePhase == .active else { return }
+        guard visible, scenePhase != .background else { return }
         let source = url?.trimmingCharacters(in: .whitespacesAndNewlines)
         let target = source?.isEmpty == false ? source : detail
         guard let target, !target.isEmpty else { return }
@@ -130,6 +130,11 @@ struct CoffeePeekCardImage: View {
     private func receivePreview(_ next: UIImage?, id: UUID, target: String) {
         guard requestID == id, !usesDetailFallback else { return }
         previewImage = next
+        if next != nil && detailRequest != nil {
+            // A renewed preview must not replace the sharper photo or restart its loading.
+            if !hasShownDetail { image = next }
+            return
+        }
         image = next
         cancelDetail()
         if let next {
@@ -158,6 +163,8 @@ struct CoffeePeekCardImage: View {
                 decoded(next.size)
             } else {
                 image = hasShownDetail ? nil : previewImage
+                // The next preview renewal starts the sharper photo again; without a preview it renews itself.
+                if !usesDetailFallback { cancelDetail() }
             }
         }
     }

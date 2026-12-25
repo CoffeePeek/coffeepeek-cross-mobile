@@ -107,7 +107,7 @@ struct HomeCheckInNativeRemoteImage: View {
                 start()
             }
             .onChange(of: url) { _, _ in start() }
-            .onChange(of: scenePhase) { _, _ in start() }
+            .onChange(of: scenePhase == .background) { _, _ in start() }
             .onDisappear {
                 visible = false
                 cancel()
@@ -115,7 +115,7 @@ struct HomeCheckInNativeRemoteImage: View {
     }
     private func start() {
         cancel()
-        guard visible, scenePhase == .active, let url, !url.isEmpty else { return }
+        guard visible, scenePhase != .background, let url, !url.isEmpty else { return }
         let token = UUID()
         request = token
         observation = load(url) { next in if request == token { image = next } }
