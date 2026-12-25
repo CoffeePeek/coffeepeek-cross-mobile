@@ -22,4 +22,8 @@ internal object AppProfileAnalytics : ProfileAnalyticsPort {
     override fun favoritesOpened() {
         Analytics.track(AnalyticsEvent.FAVORITES_OPENED, "entry_point" to "profile")
     }
+
+    override fun favoritesTabOpened() {
+        Analytics.track(AnalyticsEvent.FAVORITES_OPENED, "entry_point" to "profile_tab")
+    }
 }

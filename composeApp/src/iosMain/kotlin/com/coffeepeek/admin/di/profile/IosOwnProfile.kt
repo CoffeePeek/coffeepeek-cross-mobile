@@ -101,6 +101,7 @@ class IosOwnProfile internal constructor(
         row.shop?.let { navigate(Navigator.Screen.CheckInDetail(it.id)) }
     }
     fun openBlocked() = navigate(Navigator.Screen.BlockedAuthors)
+    fun collectionsTabOpened() { if (isCurrent()) AppProfileAnalytics.favoritesTabOpened() }
     fun openCollections() { if (isCurrent()) openProfileCollections() }
     fun consumeShelfRequest() { if (isCurrent()) Navigator.consumeProfileShelf() }
     fun consumeCheckInsRequest() { if (isCurrent()) Navigator.consumeProfileCheckIns() }

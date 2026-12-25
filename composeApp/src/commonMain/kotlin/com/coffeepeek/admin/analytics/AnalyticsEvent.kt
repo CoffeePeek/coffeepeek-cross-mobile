@@ -157,7 +157,7 @@ internal object AnalyticsSchema {
             else if (event in searchEvents) setOf("list", "map", "favorites") else setOf("list", "map", "favorites", "related")
         "entry_point" -> when (event) {
             AnalyticsEvent.SIGN_IN_COMPLETED -> setOf("login", "register")
-            AnalyticsEvent.FAVORITES_OPENED -> setOf("profile")
+            AnalyticsEvent.FAVORITES_OPENED -> setOf("profile", "profile_tab")
             AnalyticsEvent.SHOP_ACTION_CLICKED -> setOf("shop_detail", "shop_contacts", "mobile_actions", "shop_header")
             else -> ResultSource.entries.map { it.wire }.toSet()
         }

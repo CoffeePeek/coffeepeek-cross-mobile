@@ -78,8 +78,12 @@ interface ProfileAnalyticsPort {
     /** The "all favorites" action on the own profile: exactly one `favorites_opened {entry_point: profile}`. */
     fun favoritesOpened()
 
+    /** The user picked the collections tab of the own profile: exactly one `favorites_opened {entry_point: profile_tab}`. */
+    fun favoritesTabOpened()
+
     object None : ProfileAnalyticsPort {
         override fun favoritesOpened() = Unit
+        override fun favoritesTabOpened() = Unit
     }
 }
 
