@@ -51,7 +51,7 @@ def main():
         info = plistlib.load(source)
     if configured:
         info.update(GIDClientID=values[KEYS[0]], GIDServerClientID=values[KEYS[1]], CoffeePeekGoogleReversedClientID=values[KEYS[2]])
-        info["CFBundleURLTypes"] = [{"CFBundleTypeRole": "Editor", "CFBundleURLSchemes": [values[KEYS[2]]]}]
+        info["CFBundleURLTypes"] += [{"CFBundleTypeRole": "Editor", "CFBundleURLSchemes": [values[KEYS[2]]]}]
     output = launcher / ".build/Info.plist"
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("wb") as target:

@@ -38,9 +38,8 @@ internal class NativeRootNavigationModel(private var loggedIn: Boolean, business
 
     fun planLink(screen: Navigator.Screen): NativeRootStacks {
         val target = screen.appLinkDestination(loggedIn)
-        // The same Universal Link may arrive via both SwiftUI entry points.
-        if ((target is Navigator.Screen.ShopDetail || target is Navigator.Screen.ShopCheckInSignIn) &&
-            actual.stacks[actual.selected].last().screen == target) return actual
+        // The same Universal Link may arrive via both SwiftUI entry points; a second controller would reload the screen.
+        if (nativeTabIndex(target) == null && actual.stacks[actual.selected].last().screen == target) return actual
         if (target == Navigator.Screen.Main) return withStack(listOf(roots[actual.selected]))
         return if (nativeTabIndex(target) != null) select(target, reset = true)
         else withStack(listOf(roots[actual.selected], entry(target)))

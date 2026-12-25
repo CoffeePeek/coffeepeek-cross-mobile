@@ -140,6 +140,12 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         setPrimary(null)
         presentation.requestClose()
     }
+    /** Onboarding closes itself for a link; a required update stays, and so does an editor, which would lose its draft. */
+    fun closeForLink() {
+        val current = flow
+        if (current != null) { if (current.current().editor == null) current.requestClose() }
+        else output.value.primary?.takeIf { baseKey is CollectionPickerRequests.Request }?.let(::requestClose)
+    }
     fun canDismiss(presentation: IosRootPresentation) = output.value.primary === presentation && output.value.dismissAllowed && presentation.canDismiss()
     fun dismissed(presentation: IosRootPresentation) {
         val old = retired.remove(presentation.id) ?: return

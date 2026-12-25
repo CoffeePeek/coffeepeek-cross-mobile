@@ -83,7 +83,9 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
         modals.flush()
     }
     private func receive(_ next: IosRootState) {
+        let linkOpened = next.openedLinks != state.openedLinks
         state = next
+        if linkOpened { dismissScreenPresentation() }
         applyAppearance()
         view.tintColor = UIColor(CoffeePeekNativeStyle.accent)
         if !next.ready { showUnavailable(next); return }
@@ -92,6 +94,14 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
         updateLabels()
         syncTabBar()
         modals.flush()
+    }
+    /// Closes a sheet owned by the current screen. Root modals close through their own Kotlin policy.
+    private func dismissScreenPresentation() {
+        guard !modals.isPresenting, let presented = presentedViewController ?? tabs.presentedViewController ??
+            tabs.selectedViewController?.presentedViewController, !presented.isBeingDismissed else { return }
+        presented.presentingViewController?.dismiss(animated: !UIAccessibility.isReduceMotionEnabled) { [weak self] in
+            self?.modals.flush()
+        }
     }
     private func applyAppearance() {
         let style: UIUserInterfaceStyle = state.theme == "DARK" ? .dark : state.theme == "LIGHT" ? .light : .unspecified
