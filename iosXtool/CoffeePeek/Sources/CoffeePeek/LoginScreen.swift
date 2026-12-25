@@ -113,7 +113,7 @@ struct LoginScreen: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             if let apple = actions.apple {
-                CoffeePeekAppleSignInButton(action: apple)
+                CoffeePeekAppleSignInButton(title: strings.text("auth_sign_in_apple"), action: apple)
             }
             if let google = actions.google {
                 CoffeePeekGoogleSignInButton(title: strings.text("auth_sign_in_google"), action: google)

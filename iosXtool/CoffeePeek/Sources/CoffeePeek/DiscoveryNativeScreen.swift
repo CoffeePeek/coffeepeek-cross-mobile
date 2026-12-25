@@ -262,7 +262,10 @@ struct DiscoveryNativeScreen: View {
                     }
                 }
             }.padding(.horizontal, 16).padding(.vertical, state.picker ? 0 : 4)
-        }.scrollIndicators(.hidden)
+        }
+        .scrollIndicators(.hidden)
+        // Clipping cuts the glass shadow into a grey band with a hard edge over the map.
+        .scrollClipDisabled()
     }
 
     private func results(catalogueOffset: CGFloat) -> some View {
