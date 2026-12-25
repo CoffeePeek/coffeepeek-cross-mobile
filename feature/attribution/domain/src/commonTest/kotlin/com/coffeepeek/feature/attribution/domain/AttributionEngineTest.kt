@@ -192,7 +192,7 @@ class AttributionEngineTest {
 
     @Test fun playReferrerIsReadOnceAfterPermissionAndNeverOverridesOpenedLink() = runTest {
         val fixture = Fixture()
-        fixture.source = "handoff"
+        fixture.source = AttributionEntry.Handoff("handoff", "play_referrer")
         fixture.engine.open(CODE)
         fixture.engine.visible("/coffees/test")
         assertEquals(0, fixture.sourceReads)
@@ -203,9 +203,17 @@ class AttributionEngineTest {
 
     @Test fun nativeUnknownAndHandoffRemainDifferent() = runTest {
         val fixture = Fixture()
-        fixture.source = "handoff"
+        fixture.source = AttributionEntry.Handoff("handoff", "play_referrer")
         fixture.ready()
         assertEquals(AttributionEntry.Handoff("handoff", "play_referrer"), fixture.backend.observations.single().entry)
+    }
+
+    @Test fun storeReferrerNamesTheSourceOfAnInstallationWithoutALink() = runTest {
+        val fixture = Fixture()
+        fixture.source = AttributionEntry.Store("google_play", "unknown")
+        fixture.ready()
+        assertEquals(AttributionEntry.Store("google_play", "unknown"), fixture.backend.observations.single().entry)
+        assertEquals(1, fixture.backend.installations.size)
     }
 
     @Test fun cancellationPassesThrough() = runTest {
@@ -236,7 +244,7 @@ private class Fixture {
     var time = 1_800_000_000_000L
     var sequence = 0
     var current = true
-    var source: String? = null
+    var source: AttributionEntry? = null
     var sourceReads = 0
     var permissionDenials = 0
     val store = MemoryStore()

@@ -14,6 +14,8 @@ sealed interface AttributionEntry {
     data class Link(val code: String) : AttributionEntry
     data class Handoff(val token: String, val transport: String) : AttributionEntry
     data class ExplicitCode(val code: String) : AttributionEntry
+    /** An installation the store itself explained: dictionary codes only, never the raw referrer. */
+    data class Store(val source: String, val medium: String, val campaign: String? = null) : AttributionEntry
     data object Unknown : AttributionEntry
 }
 

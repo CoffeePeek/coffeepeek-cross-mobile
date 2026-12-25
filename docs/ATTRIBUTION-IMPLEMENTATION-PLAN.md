@@ -20,7 +20,7 @@
 
 1. Точные DTO/порты и проверка строгих union payload, Idempotency-Key, observer capability; mock HTTP, без production.
 2. Разрешённый foreground runtime: повтор сигнала не создаёт второй Touch/installation, identity/consent invalidation отменяет устаревшую работу, отказ стирает личный контекст. Только credential отзыва допускается на семь дней. Installation ID случайный, создаётся после разрешения; firstRunObserved=false при позднем включении. Backup/Keychain не используются для восстановления ID.
-3. Функциональные `/l/*` и `cp_link`, readiness после успешной загрузки контента; приватные коллекции сохраняют старый путь. Play referrer переносит только подтверждённый handoff; direct APK/неизвестный магазин не объявляются Google Play. iOS не получает произвольный receipt через App Store.
+3. Функциональные `/l/*` и `cp_link`, readiness после успешной загрузки контента; приватные коллекции сохраняют старый путь. Play referrer переносит подтверждённый handoff или источник из справочника backend; direct APK/неизвестный магазин не объявляются Google Play. iOS не получает произвольный receipt через App Store.
 4. Подключение к уже существующему AnalyticsService и сохранение screen/exposure ownership.
 5. Unit/HTTP/session регрессии; Gradle последовательно с `--max-workers=6`, function-body limit, affected module compilation, directSandbox assembly и packaged DEX checks. IDE checks недоступны: Studio MCP отсутствует в сессии.
 
@@ -32,7 +32,7 @@
 
 Создание owner share-link подключено к существующим действиям Shop/Coffee/Roaster/Profile/CheckIn/Settings; гостю и при сетевой ошибке остаётся каноническая ссылка. Окно системного шеринга не доказывает отправку, поэтому share_action_completed не добавляется. Backend сам отправляет link_opened/acquisition_touch_observed/attribution_attached/installation_observed через outbox; клиент их не дублирует. Строгие union requests не содержат произвольных source/ownerUserId/userId.
 
-После истечения observer lease ещё действующий receipt можно привязать через новый permitted observer. Исходный observer не отзывается только из-за истечения lease. Повтор claim не повторяет уже принятый Touch; installation ID/ACK сохраняется при account switch и сбрасывается при отзыве. firstRunObserved всегда false для этой account-only поздней интеграции. Play installer определяется по com.android.vending; отсутствие подтверждения даёт unknown. Install Referrer 2.2 читает только cp_handoff после разрешения, raw referrer/utm не сохраняется; временная ошибка допускает повтор.
+После истечения observer lease ещё действующий receipt можно привязать через новый permitted observer. Исходный observer не отзывается только из-за истечения lease. Повтор claim не повторяет уже принятый Touch; installation ID/ACK сохраняется при account switch и сбрасывается при отзыве. firstRunObserved всегда false для этой account-only поздней интеграции. Play installer определяется по com.android.vending; отсутствие подтверждения даёт unknown. Install Referrer 2.2 читается один раз после разрешения: сначала cp_handoff, иначе utm_source/utm_medium/utm_campaign, если это коды справочника (`google-play` → `google_play`/`unknown`, `gclid` или google+cpc → `google`/`paid_search`). Остальные значения считаются неизвестным источником, raw referrer не сохраняется и не отправляется; временная ошибка допускает повтор.
 
 ## Проверка и ограничения
 
