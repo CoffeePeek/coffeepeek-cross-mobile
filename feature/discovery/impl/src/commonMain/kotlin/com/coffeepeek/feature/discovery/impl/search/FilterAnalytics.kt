@@ -3,12 +3,12 @@ package com.coffeepeek.feature.discovery.impl.search
 import com.coffeepeek.feature.discovery.domain.model.DiscoveryFilters
 import com.coffeepeek.feature.discovery.domain.model.ShopKind
 
-/** Report the same numeric wave as the search and map requests. */
+/** Only the filters that narrow the result: a switch that is off is not a filter. The wave is the number the requests send. */
 internal fun DiscoveryFilters.analyticsValues(): Map<String, Any> = buildMap {
     if (!nearbyOnly) cityId?.let { put("city", it) }
     kind?.let { put("type", it.analyticsId) }
-    put("isOpen", openOnly); put("isNew", newOnly); put("visitedOnly", visitedOnly); put("favoritesOnly", favoritesOnly)
-    if (nearbyOnly) put("nearby", true)
+    listOf("isOpen" to openOnly, "isNew" to newOnly, "visitedOnly" to visitedOnly, "favoritesOnly" to favoritesOnly, "nearby" to nearbyOnly)
+        .forEach { (key, enabled) -> if (enabled) put(key, true) }
     coffeeWave?.let { put("coffeeWave", it.level) }; minRating?.let { put("minRating", it) }
     listOf("roasters" to roasterIds, "beans" to beanIds, "equipments" to equipmentIds, "brewMethods" to brewMethodIds, "tags" to tagIds)
         .forEach { (key, values) -> if (values.isNotEmpty()) put(key, values) }

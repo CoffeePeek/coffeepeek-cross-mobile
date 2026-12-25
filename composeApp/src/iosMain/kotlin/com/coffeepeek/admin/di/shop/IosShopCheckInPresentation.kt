@@ -3,6 +3,7 @@
 package com.coffeepeek.admin.di.shop
 
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInPhoto
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInLimit
 import com.coffeepeek.feature.shop.domain.usecase.ShopCheckInValidationError
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopCheckInSubmitFailure
 import kotlinx.cinterop.addressOf
@@ -28,11 +29,13 @@ internal fun ShopCheckInValidationError.shopMessageKey() = when (this) {
     ShopCheckInValidationError.InvalidPhoto -> "shop_checkin_form_invalid_photo"
 }
 
-internal fun ShopCheckInSubmitFailure.shopMessageKey() = when (status) {
-    401 -> "shop_checkin_error_unauthorized"
-    403 -> "shop_checkin_error_forbidden"
-    404 -> "shop_checkin_error_shop_gone"
-    413 -> "shop_checkin_error_photos_too_large"
-    429 -> "shop_checkin_error_too_many_requests"
+internal fun ShopCheckInSubmitFailure.shopMessageKey() = when {
+    limit == ShopCheckInLimit.SameShop -> "shop_checkin_error_same_shop_limit"
+    limit == ShopCheckInLimit.Daily -> "shop_checkin_error_daily_limit"
+    status == 401 -> "shop_checkin_error_unauthorized"
+    status == 403 -> "shop_checkin_error_forbidden"
+    status == 404 -> "shop_checkin_error_shop_gone"
+    status == 413 -> "shop_checkin_error_photos_too_large"
+    status == 429 -> "shop_checkin_error_too_many_requests"
     else -> "shop_checkin_form_submit_error"
 }

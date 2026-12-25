@@ -38,6 +38,7 @@ internal enum class AnalyticsEvent(val required: String, val optional: String = 
     CHECK_IN_SAVED("$FLOW attempt duration_ms visibility has_photos"),
     CHECK_IN_CREATED("kind visibility has_photos", "flow_id source duration_ms"),
     CHECK_IN_CANCELLED("$FLOW step reason duration_ms"),
+    SHELF_CHANGED("action"),
     FEED_VIEWED("result_count is_empty"),
     FEED_ACTION_CLICKED("action trigger"),
     FEED_ITEM_INTERACTED("action check_in_kind"),
@@ -91,7 +92,7 @@ internal object AnalyticsSchema {
         "destination_type" to setOf("shop", "shop_change", "shop_submission", "roaster_submissions", "check_in", "check_ins", "unknown"),
         "open_outcome" to setOf("opened", "fallback", "failed"),
     )
-    private val features = setOf("search", "filters", "shop_catalog", "roaster_catalog", "coffee_catalog", "map", "favorites", "favorites_filter", "visited_filter", "check_in", "home_check_in", "directions", "share", "shop_roasters", "shop_hours", "shop_contacts", "shop_photos", "shop_menu", "coffee_offers", "similar_coffees", "coffee_photos", "coffee_roaster", "roaster_assortment", "roaster_shops", "roaster_photos", "roaster_contacts", "feed", "feed_shop_check_in", "feed_home_check_in", "edit_shop", "unspecified", "feed_like", "report_issue", "editorial_collections")
+    private val features = setOf("search", "filters", "shop_catalog", "roaster_catalog", "coffee_catalog", "map", "favorites", "favorites_filter", "visited_filter", "check_in", "home_check_in", "directions", "share", "shop_roasters", "shop_hours", "shop_contacts", "shop_photos", "shop_menu", "coffee_offers", "similar_coffees", "coffee_photos", "coffee_roaster", "roaster_assortment", "roaster_shops", "roaster_photos", "roaster_contacts", "feed", "feed_shop_check_in", "feed_home_check_in", "edit_shop", "unspecified", "feed_like", "report_issue", "editorial_collections", "coffee_shelf")
     private val placements = pageTypes + setOf("catalog", "home", "coffee_shop_card", "roaster_card", "catalog_card", "global_create", "check_in_type_picker")
 
     fun validate(event: AnalyticsEvent, properties: Map<String, Any>): Map<String, Any>? {
@@ -164,17 +165,20 @@ internal object AnalyticsSchema {
             else setOf("photos", "description", "roaster", "similar_coffees", "assortment", "shops", "contacts")
         "trigger" -> if (event == AnalyticsEvent.GEOLOCATION_RESULT) setOf("automatic", "user") else setOf("button", "gesture", "scroll")
         "outcome" -> if (event == AnalyticsEvent.GEOLOCATION_RESULT) setOf("available", "unavailable") else setOf("success", "failure")
-        "action" -> when (event) {
-            AnalyticsEvent.FILTERS_APPLIED -> setOf("apply", "reset")
-            AnalyticsEvent.MAP_INTERACTION -> setOf("expanded", "collapsed", "loaded", "load_failed", "marker_selected", "search_selected", "nearby_loaded", "nearby_failed")
-            AnalyticsEvent.SHOP_CONTENT_INTERACTED -> setOf("open", "close", "select")
-            AnalyticsEvent.SHOP_ACTION_CLICKED -> setOf("directions", "share", "phone_copy", "phone_call", "email", "website", "instagram", "check_in", "edit", "report_issue")
-            AnalyticsEvent.ENTITY_CONTENT_INTERACTED -> setOf("open", "close", "select", "view_all", "website", "instagram", "share")
-            AnalyticsEvent.FEED_ACTION_CLICKED -> setOf("refresh", "load_more", "retry")
-            AnalyticsEvent.FEED_ITEM_INTERACTED -> setOf("author", "shop", "photo", "like", "unlike", "home_detail", "coffee")
-            else -> null
-        }
+        "action" -> actions(event)
         else -> commonEnums[key]
+    }
+
+    private fun actions(event: AnalyticsEvent): Set<String>? = when (event) {
+        AnalyticsEvent.FILTERS_APPLIED -> setOf("apply", "reset")
+        AnalyticsEvent.MAP_INTERACTION -> setOf("expanded", "collapsed", "loaded", "load_failed", "marker_selected", "search_selected", "nearby_loaded", "nearby_failed")
+        AnalyticsEvent.SHOP_CONTENT_INTERACTED -> setOf("open", "close", "select")
+        AnalyticsEvent.SHOP_ACTION_CLICKED -> setOf("directions", "share", "phone_copy", "phone_call", "email", "website", "instagram", "check_in", "edit", "report_issue")
+        AnalyticsEvent.ENTITY_CONTENT_INTERACTED -> setOf("open", "close", "select", "view_all", "website", "instagram", "share")
+        AnalyticsEvent.SHELF_CHANGED -> setOf("bag_added", "bag_finished", "bag_restored", "bag_deleted")
+        AnalyticsEvent.FEED_ACTION_CLICKED -> setOf("refresh", "load_more", "retry")
+        AnalyticsEvent.FEED_ITEM_INTERACTED -> setOf("author", "shop", "photo", "like", "unlike", "home_detail", "coffee")
+        else -> null
     }
 
     val searchEvents = setOf(AnalyticsEvent.CATALOG_SEARCH_STARTED, AnalyticsEvent.CATALOG_RESULTS_VIEWED, AnalyticsEvent.CATALOG_SEARCH_FAILED)

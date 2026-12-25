@@ -260,8 +260,9 @@ internal class SearchViewModel(
         if (!point.isValid || (point == origin && !currentState.nearbyRequested)) return
         val enabling = currentState.nearbyRequested
         val before = currentState.filters
+        // Later fixes only move the point: availability is news once, or when the user asked for it.
+        if (enabling || origin == null) reportLocation(GeolocationOutcome.Available, enabling)
         origin = point
-        reportLocation(GeolocationOutcome.Available, enabling)
         cancelNearbyRequest()
         updateState { copy(canUseNearby = true, userLocation = point,
             filters = filters.copy(nearbyOnly = enabling || filters.nearbyOnly)) }

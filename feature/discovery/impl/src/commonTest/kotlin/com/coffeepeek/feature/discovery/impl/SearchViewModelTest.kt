@@ -529,6 +529,18 @@ class SearchViewModelTest {
         assertEquals(2, location.refreshes)
     }
 
+    @Test fun movingAroundReportsAnAutomaticPositionOnceUntilItIsLost() = runTest(dispatcher) {
+        val vm = model()
+        val walk = List(5) { step -> Coordinates(53.9 + step / 1000.0, 27.56) }
+        walk.forEach { location.flow.value = it; runCurrent() }
+        val automatic = Triple("discovery", false, GeolocationOutcome.Available)
+        assertEquals(listOf(automatic), analytics.geolocations)
+        assertEquals(walk.last(), vm.now.userLocation)
+        location.flow.value = null; runCurrent()
+        location.flow.value = here; runCurrent()
+        assertEquals(listOf(automatic, automatic), analytics.geolocations)
+    }
+
     @Test fun losingPermissionDropsCachedDistanceAndNearbyCanRequestAgain() = runTest(dispatcher) {
         val vm = model()
         location.flow.value = here
@@ -584,7 +596,7 @@ class SearchViewModelTest {
 
     @Test fun theSearchIsReportedWithItsKeysAndOutcomeAndOpeningAShopReportsItsPosition() = runTest(dispatcher) {
         val vm = model()
-        assertEquals("|city,isOpen,isNew,visitedOnly,favoritesOnly|false|minsk", analytics.searches.single()); assertEquals(listOf(2), analytics.results)
+        assertEquals("|city|false|minsk", analytics.searches.single()); assertEquals(listOf(2), analytics.results)
         val event = async(start = CoroutineStart.UNDISPATCHED) { vm.events.first() }
         vm.send(SearchAction.OpenShop("b"), scope = this)
         assertEquals(SearchEvent.OpenShop("b"), event.await()); assertEquals<List<Int?>>(listOf(2), analytics.opened)
@@ -600,14 +612,15 @@ class SearchViewModelTest {
     }
 
     @Test fun theAnalyticsValuesFollowThePreviousKeys() {
-        assertEquals(setOf("isOpen", "isNew", "visitedOnly", "favoritesOnly"), DiscoveryFilters().analyticsValues().keys)
+        assertEquals(emptySet(), DiscoveryFilters().analyticsValues().keys)
         val all = DiscoveryFilters(
             cityId = "minsk", kind = ShopKind.CoffeeBar, openOnly = true, nearbyOnly = true, coffeeWave = CoffeeWave.Third, minRating = 4.0,
             roasterIds = setOf("r"), beanIds = setOf("b"), equipmentIds = setOf("e"), brewMethodIds = setOf("m"), tagIds = setOf("t"),
         ).analyticsValues()
-        assertEquals(setOf("type", "isOpen", "isNew", "visitedOnly", "favoritesOnly", "nearby", "coffeeWave", "minRating", "roasters", "beans", "equipments", "brewMethods", "tags"), all.keys)
+        assertEquals(setOf("type", "isOpen", "nearby", "coffeeWave", "minRating", "roasters", "beans", "equipments", "brewMethods", "tags"), all.keys)
         assertEquals("coffee_bar", all["type"]); assertEquals(3, all["coffeeWave"])
         assertEquals("minsk", DiscoveryFilters(cityId = "minsk").analyticsValues()["city"])
         assertEquals(listOf("isNew", "type"), changedFilterKeys(DiscoveryFilters().analyticsValues(), DiscoveryFilters(newOnly = true, kind = ShopKind.Cafe).analyticsValues()))
+        assertEquals(listOf("isNew"), changedFilterKeys(DiscoveryFilters(newOnly = true).analyticsValues(), DiscoveryFilters().analyticsValues()))
     }
 }

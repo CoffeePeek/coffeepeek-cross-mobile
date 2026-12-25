@@ -12,7 +12,7 @@ import kotlinx.coroutines.tasks.await
 internal actual fun rememberAppReviewPlatform(): AppReviewPlatform? {
     val activity = LocalActivity.current ?: return null
     return remember(activity) {
-        val preferences = activity.getSharedPreferences(AppReviewUsageKey, Context.MODE_PRIVATE)
+        val preferences = activity.reviewPreferences()
         val manager = ReviewManagerFactory.create(activity.applicationContext)
         AppReviewPlatform(
             read = { preferences.getString(AppReviewUsageKey, null) },
@@ -29,3 +29,14 @@ internal actual fun rememberAppReviewPlatform(): AppReviewPlatform? {
         )
     }
 }
+
+/** Call once for every check-in the server accepted. */
+fun recordAppReviewCheckIn(context: Context) {
+    val preferences = context.reviewPreferences()
+    recordAppReviewCheckIn(
+        read = { preferences.getString(AppReviewUsageKey, null) },
+        save = { preferences.edit().putString(AppReviewUsageKey, it).apply() },
+    )
+}
+
+private fun Context.reviewPreferences() = getSharedPreferences(AppReviewUsageKey, Context.MODE_PRIVATE)

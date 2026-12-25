@@ -6,6 +6,7 @@ import com.coffeepeek.feature.shop.domain.model.ShopCheckInPhoto
 import com.coffeepeek.feature.shop.domain.model.ShopRating
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInVisibility
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInCreationUnconfirmed
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInLimit
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInRejection
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -281,6 +282,21 @@ class ShopCheckInRepositoryTest {
                 assertEquals(status, rejection.status)
                 assertEquals(expected, rejection.serverMessage)
             } finally { api.close(); upload.close(); apiEngine.close() }
+        }
+    }
+
+    @Test fun theFrequencyRulesAreRecognizedByTheirCodes() = runBlocking {
+        for ((code, limit) in listOf("CHECK_IN_TOO_SOON" to ShopCheckInLimit.SameShop,
+            "CHECK_IN_DAILY_LIMIT" to ShopCheckInLimit.Daily, "VALIDATION_FAILED" to null)) {
+            val api = HttpClientFactory(MockEngine {
+                respond("""{"isSuccess":false,"message":"Refused","errorCode":"$code"}""", HttpStatusCode.BadRequest,
+                    headersOf(HttpHeaders.ContentType, "application/json"))
+            }).api("https://example.com")
+            val upload = HttpClientFactory(MockEngine { error("No photos") }).upload()
+            try {
+                val rejection = assertIs<ShopCheckInRejection>(createShopCheckInRepository(api, upload).create(validInput()).exceptionOrNull())
+                assertEquals(limit, rejection.limit, code)
+            } finally { api.close(); upload.close() }
         }
     }
 

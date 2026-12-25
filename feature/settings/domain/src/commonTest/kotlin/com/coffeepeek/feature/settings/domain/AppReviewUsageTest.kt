@@ -27,6 +27,18 @@ class AppReviewUsageTest {
     }
 
     @Test
+    fun secondCheckInAllowsTheRequestOnTheFirstDayAndKeepsTheCooldown() {
+        val one = AppReviewUsage.firstUse(first).recordCheckIn()
+        assertFalse(one.canRequest(first))
+        val two = one.recordCheckIn()
+        assertTrue(two.canRequest(first))
+        assertEquals(two, two.recordCheckIn())
+        val asked = two.copy(lastRequestedAt = first)
+        assertFalse(asked.canRequest(first + 30 * day - 1))
+        assertTrue(asked.canRequest(first + 30 * day))
+    }
+
+    @Test
     fun waitsAtLeast30DaysAfterAnAttempt() {
         val request = first + 3 * day
         val usage = AppReviewUsage.firstUse(first).recordUse(first + day)

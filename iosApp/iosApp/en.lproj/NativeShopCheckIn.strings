@@ -66,6 +66,8 @@
 "shop_checkin_error_shop_gone" = "This coffee shop is no longer available. Choose another one";
 "shop_checkin_error_photos_too_large" = "The photos are too large. Reduce their size";
 "shop_checkin_error_too_many_requests" = "Too many requests. Try again later";
+"shop_checkin_error_same_shop_limit" = "You checked in at this coffee shop less than 3 hours ago. The draft is saved, send it later";
+"shop_checkin_error_daily_limit" = "You have reached today's check-in limit. The draft is saved, send it tomorrow";
 "shop_checkin_photo_move_before" = "Move photo earlier";
 "shop_checkin_photo_move_after" = "Move photo later";
 "coffeepeek_photos_manage_hint" = "Tap to view. Touch and hold, then drag to reorder.";

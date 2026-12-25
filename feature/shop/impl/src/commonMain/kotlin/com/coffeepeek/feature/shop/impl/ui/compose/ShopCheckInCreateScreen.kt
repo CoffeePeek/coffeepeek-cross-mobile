@@ -49,6 +49,7 @@ import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.modifier.CoffeePeekGlassIconButton
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInLimit
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInCreateInput
 import com.coffeepeek.feature.shop.domain.model.ShopRating
 import com.coffeepeek.feature.shop.domain.usecase.ShopCheckInValidationError
@@ -65,6 +66,8 @@ import com.coffeepeek.feature.shop.impl.resources.shop_checkin_discard_cancel
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_forbidden
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_photos_too_large
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_shop_gone
+import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_daily_limit
+import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_same_shop_limit
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_too_many_requests
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_unauthorized
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_submit_error
@@ -349,11 +352,13 @@ private fun ShopCheckInFormPreview(dark: Boolean, uncertain: Boolean = false,
 
 /** The server's own words win; otherwise a status the user can act on, else the generic "saved, try again" text. */
 @Composable
-private fun submitFailureText(failure: ShopCheckInSubmitFailure): String = failure.serverMessage ?: stringResource(when (failure.status) {
-    401 -> Res.string.shop_checkin_error_unauthorized
-    403 -> Res.string.shop_checkin_error_forbidden
-    404 -> Res.string.shop_checkin_error_shop_gone
-    413 -> Res.string.shop_checkin_error_photos_too_large
-    429 -> Res.string.shop_checkin_error_too_many_requests
+private fun submitFailureText(failure: ShopCheckInSubmitFailure): String = failure.serverMessage ?: stringResource(when {
+    failure.limit == ShopCheckInLimit.SameShop -> Res.string.shop_checkin_error_same_shop_limit
+    failure.limit == ShopCheckInLimit.Daily -> Res.string.shop_checkin_error_daily_limit
+    failure.status == 401 -> Res.string.shop_checkin_error_unauthorized
+    failure.status == 403 -> Res.string.shop_checkin_error_forbidden
+    failure.status == 404 -> Res.string.shop_checkin_error_shop_gone
+    failure.status == 413 -> Res.string.shop_checkin_error_photos_too_large
+    failure.status == 429 -> Res.string.shop_checkin_error_too_many_requests
     else -> Res.string.shop_checkin_form_submit_error
 })
