@@ -20,9 +20,6 @@ import com.coffeepeek.feature.collections.impl.resources.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 
-/** Search earns its place only once the lists no longer fit on one screen. */
-private const val SearchableListCount = 8
-
 @Composable
 internal fun SavedCollectionsLibrary(state: SavedCollectionsState, action: (SavedCollectionsAction) -> Unit,
     modifier: Modifier = Modifier, image: @Composable (SavedCollectionSummary, Modifier) -> Unit = { _, m -> CoffeePeekImagePlaceholder(m) }) {
@@ -54,7 +51,7 @@ private fun SavedLibraryList(state: SavedCollectionsState, action: (SavedCollect
     CoffeePeekPullToRefresh(listState, state.refreshing, { action(SavedCollectionsAction.Refresh) },
         stringResource(Res.string.collections_refresh), stringResource(Res.string.collections_loading), Modifier.fillMaxSize()) { scroll ->
         LazyColumn(scroll.fillMaxSize(), state = listState, contentPadding = coffeePeekScrollContentPadding(PaddingValues(16.dp))) {
-            if (state.lists.size >= SearchableListCount || state.query.isNotEmpty())
+            if (showsCollectionSearch(state.lists.size, state.query))
                 item("search") { SavedCollectionsSearch(state, action) }
             SavedCollectionVisibility.entries.reversed().forEach { visibility ->
                 savedLibrarySection(visibility, state.lists.filter {

@@ -211,6 +211,8 @@ internal class SavedCollectionsViewModel(private val saved: SavedCollectionsRepo
     }
 
     private fun save() {
+        // A requested collection that never loaded must not be saved as a second one.
+        if (initialId != null && currentState.collection == null) return
         if (!writable() || mode != SavedCollectionsMode.Editor || !SavedCollectionRules.validMetadata(metadata())) return
         val epoch = generation
         val completion = SavedCollectionsEvent.Saved(epoch, account.mediaScope() ?: return)

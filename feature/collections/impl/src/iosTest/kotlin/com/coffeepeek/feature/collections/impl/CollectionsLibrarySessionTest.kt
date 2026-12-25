@@ -55,6 +55,19 @@ class CollectionsLibrarySessionTest {
         assertEquals("Public", queries.last())
     }
 
+    @Test fun refreshReadsAgainAndSearchAppearsOnlyForLongLibraries() = runTest(dispatcher) {
+        val session = session()
+        runCurrent()
+        val reads = saved.mineReads
+        assertFalse(session.current().searchable)
+        saved.lists = List(8) { privateList.summary.copy(id = "list-$it", description = "Slow morning") }
+        session.refresh()
+        runCurrent()
+        assertEquals(reads + 1, saved.mineReads)
+        assertTrue(session.current().searchable)
+        assertEquals("Slow morning", session.current().items.first().details)
+    }
+
     @Test fun switchingAccountClearsPrivateItemsAndSearch() = runTest(dispatcher) {
         val session = session()
         runCurrent()
