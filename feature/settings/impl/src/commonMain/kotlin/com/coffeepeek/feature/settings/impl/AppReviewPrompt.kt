@@ -58,17 +58,26 @@ internal class AppReviewPlatform(
 @Composable
 internal expect fun rememberAppReviewPlatform(): AppReviewPlatform?
 
+/** The prompt itself waits for the next idle screen; interrupting the save confirmation would be the wrong moment. */
+internal fun recordAppReviewCheckIn(read: () -> String?, save: (String) -> Unit, now: Long = Clock.System.now().epochSeconds) {
+    val previous = read()?.toReviewUsage()
+    val usage = (previous ?: AppReviewUsage.firstUse(now)).recordCheckIn()
+    if (usage != previous) save(usage.toStoredValue())
+}
+
 internal const val AppReviewUsageKey = "app_review_usage"
 
 private fun AppReviewUsage.toStoredValue(): String =
-    listOf(firstUsedAt, lastActiveDay, activeDays.toLong(), lastRequestedAt).joinToString(",")
+    listOf(firstUsedAt, lastActiveDay, activeDays.toLong(), lastRequestedAt, checkIns.toLong()).joinToString(",")
 
 private fun String.toReviewUsage(): AppReviewUsage? {
     val fields = split(',')
-    if (fields.size != 4) return null
+    // Versions before the check-in counter stored four fields.
+    if (fields.size !in 4..5) return null
     val first = fields[0].toLongOrNull() ?: return null
     val lastDay = fields[1].toLongOrNull() ?: return null
     val count = fields[2].toIntOrNull() ?: return null
     val lastRequest = fields[3].toLongOrNull() ?: return null
-    return AppReviewUsage(first, lastDay, count, lastRequest)
+    val checkIns = if (fields.size == 5) fields[4].toIntOrNull() ?: return null else 0
+    return AppReviewUsage(first, lastDay, count, lastRequest, checkIns)
 }

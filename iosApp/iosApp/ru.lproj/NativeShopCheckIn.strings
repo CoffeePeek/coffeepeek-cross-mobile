@@ -66,6 +66,8 @@
 "shop_checkin_error_shop_gone" = "Кофейня больше недоступна. Выберите другую";
 "shop_checkin_error_photos_too_large" = "Фотографии слишком большие. Уменьшите их размер";
 "shop_checkin_error_too_many_requests" = "Слишком много запросов. Попробуйте позже";
+"shop_checkin_error_same_shop_limit" = "Вы уже отмечались в этой кофейне меньше 3 часов назад. Черновик сохранён, отправьте его позже";
+"shop_checkin_error_daily_limit" = "На сегодня чекинов достаточно: достигнут дневной лимит. Черновик сохранён, отправьте его завтра";
 "shop_checkin_photo_move_before" = "Переместить фото раньше";
 "shop_checkin_photo_move_after" = "Переместить фото позже";
 "coffeepeek_photos_manage_hint" = "Нажмите, чтобы посмотреть. Удерживайте и перетаскивайте, чтобы менять порядок.";

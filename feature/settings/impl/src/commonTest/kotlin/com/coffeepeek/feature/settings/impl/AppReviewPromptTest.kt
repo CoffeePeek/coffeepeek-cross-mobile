@@ -87,6 +87,25 @@ class AppReviewPromptTest {
         assertEquals(0, store.requests)
     }
 
+    @Test fun checkInsAreCountedOnTopOfTheValueOlderVersionsStored() = runTest {
+        var stored: String? = "1728000000,20000,1,0"
+        val record = { recordAppReviewCheckIn({ stored }, { stored = it }, now = 1_728_000_060) }
+        record()
+        assertEquals("1728000000,20000,1,0,1", stored)
+        record()
+        var requests = 0
+        AppReviewPlatform({ stored }, { stored = it }, { true }, { claim -> if (claim()) requests++ }, { 1_728_000_120 })
+            .promptWhenEligible { true }
+        assertEquals(1, requests)
+        assertEquals("1728000000,20000,1,1728000120,2", stored)
+    }
+
+    @Test fun checkInBeforeTheFirstIdleScreenStartsTheHistory() {
+        var stored: String? = null
+        recordAppReviewCheckIn({ stored }, { stored = it }, now = 1_728_000_000)
+        assertEquals("1728000000,20000,1,0,1", stored)
+    }
+
     private class EligibleReviewStore {
         private val day = 1.days.inWholeSeconds
         private val firstDay = 20_000L

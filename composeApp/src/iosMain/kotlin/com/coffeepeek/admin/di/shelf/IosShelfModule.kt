@@ -29,7 +29,8 @@ internal fun iosShelfModule(apiBaseUrl: String = Constants.BASE_URL, modelUrl: (
     includes(shelfProfileModule(apiBaseUrl))
     single<ShelfRepository> {
         val client = get<ApiClients>()
-        createShelfRepository(client.client, client.uploadClient, apiBaseUrl, SessionShelfAccount(get<SessionReader>()))
+        AnalyticsShelfRepository(
+            createShelfRepository(client.client, client.uploadClient, apiBaseUrl, SessionShelfAccount(get<SessionReader>())))
     }
     // Sources are configured lazily; application startup prepares missing capabilities through the feature policy.
     single<BagScanner> {

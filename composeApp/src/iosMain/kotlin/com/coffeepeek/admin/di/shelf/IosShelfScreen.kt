@@ -2,6 +2,7 @@
 
 package com.coffeepeek.admin.di.shelf
 
+import com.coffeepeek.admin.analytics.NativeScreenAnalytics
 import com.coffeepeek.admin.di.homecheckin.FeatureCheckInCreateFlowRenderer
 import com.coffeepeek.admin.di.homecheckin.IosNativeHomeFlow
 import com.coffeepeek.core.session.SessionReader
@@ -12,6 +13,7 @@ import com.coffeepeek.feature.homecheckin.api.HomeCheckInBean
 import com.coffeepeek.feature.shelf.domain.repository.ShelfProfileRepository
 import com.coffeepeek.feature.shelf.impl.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import platform.Foundation.NSData
 import platform.UIKit.UIImage
@@ -41,7 +43,12 @@ class IosShelfScreen internal constructor(val kind: String, val languageTag: Str
     private val picker = ShelfPickerDelegate({ photo -> if (isCurrent()) add?.photo(photo.bytes, photo.fromCamera) },
         { if (isCurrent()) add?.action("photoFailed") })
 
-    init { scope.launch { account.visibilityScopes.first { it != owner }; revoke() } }
+    private val shelfShown = MutableStateFlow(false)
+
+    init {
+        scope.launch { account.visibilityScopes.first { it != owner }; revoke() }
+        if (shelf != null) NativeScreenAnalytics(scope, "profile", shelfShown).feature("coffee_shelf", "profile", shelfShown)
+    }
 
     fun current(): IosShelfState {
         if (!isCurrent()) return IosShelfState()
@@ -54,8 +61,15 @@ class IosShelfScreen internal constructor(val kind: String, val languageTag: Str
             add?.observe { receive(current()) }, preview?.observe { receive(current()) }, visibility?.observe { receive(current()) },
             shelf?.events(::navigate), bag?.events(::navigate), preview?.events { navigate("coffee", it) },
             add?.events { saved -> if (isCurrent()) { if (saved) Navigator.returnToProfileShelf() else Navigator.popBack() } },
+            shelf?.let { trackShown() },
             scope.launch { account.visibilityScopes.first { it != owner }; receive(IosShelfState()) })
         return IosShelfObservation(jobs)
+    }
+
+    /** Swift observes the shelf only while it is on screen. */
+    private fun trackShown() = scope.launch {
+        shelfShown.value = true
+        try { awaitCancellation() } finally { shelfShown.value = false }
     }
 
     fun action(value: String, id: String?) {

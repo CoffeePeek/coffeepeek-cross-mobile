@@ -11,6 +11,7 @@ import com.coffeepeek.feature.homecheckin.domain.repository.HomePreparationReade
 import com.coffeepeek.feature.homecheckin.domain.repository.HomePreparationRepository
 import com.coffeepeek.feature.notifications.api.NotificationFeature
 import com.coffeepeek.feature.homecheckin.domain.repository.HomePreparationShelfBagReader
+import com.coffeepeek.admin.di.settings.countCheckInForAppReview
 import com.coffeepeek.admin.di.shelf.ShelfHomeCheckInBags
 import org.koin.dsl.module
 
@@ -28,7 +29,10 @@ internal fun homeCheckInModule(apiBaseUrl: String = Constants.BASE_URL) = module
         val picker = get<CoffeePicker>()
         val methods = get<BrewMethodCatalog>()
         val shelfBags = ShelfHomeCheckInBags(get())
-        FeatureCheckInCreateFlowRenderer(get(), onCreated = { get<NotificationFeature>().onCheckInCreated() }) { lease, tracker ->
+        FeatureCheckInCreateFlowRenderer(get(), onCreated = {
+            get<NotificationFeature>().onCheckInCreated()
+            countCheckInForAppReview()
+        }) { lease, tracker ->
             appHomeCheckInEditor(lease, repository, picker, methods, CheckInSource.Global, tracker, shelfBags)
         }
     }

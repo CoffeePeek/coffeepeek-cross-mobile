@@ -238,8 +238,12 @@ internal class ShopCheckInCreateViewModel(
         val saved = if (uncertain) true else saveDraft(input, unconfirmed = false)
         val rejection = error as? ShopCheckInRejection
         updateState { copy(deliveryUnconfirmed = uncertain, draftFailed = !saved,
-            submitFailure = if (uncertain) null else ShopCheckInSubmitFailure(rejection?.status, rejection?.serverMessage)) }
+            submitFailure = if (uncertain) null else rejection.toFailure()) }
     }
+
+    /** A known rule has its own localized text on both platforms, so the server's English one is left out. */
+    private fun ShopCheckInRejection?.toFailure() =
+        ShopCheckInSubmitFailure(this?.status, this?.serverMessage?.takeIf { limit == null }, this?.limit)
 }
 
 private suspend fun <T> draftResult(block: suspend () -> Result<T>): Result<T> {

@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.shop.impl.ui.compose.model
 
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInLimit
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInCreateInput
 import com.coffeepeek.feature.shop.domain.model.ShopConsumedDrinkOption
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInPublication
@@ -27,4 +28,5 @@ internal data class ShopCheckInFormState(
 }
 
 /** Why a submit failed: the HTTP [status] and the server's own [serverMessage] when it sent one; both null for a local failure. */
-data class ShopCheckInSubmitFailure(val status: Int? = null, val serverMessage: String? = null)
+data class ShopCheckInSubmitFailure(val status: Int? = null, val serverMessage: String? = null,
+    val limit: ShopCheckInLimit? = null)

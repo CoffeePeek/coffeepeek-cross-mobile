@@ -3,6 +3,9 @@ package com.coffeepeek.admin.di.shop
 
 import com.coffeepeek.admin.analytics.*
 import com.coffeepeek.feature.shop.api.*
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInCreationUnconfirmed
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInLimit
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInRejection
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInPhotoUploadFailure
 import kotlinx.coroutines.test.*
 import kotlin.test.*
@@ -64,6 +67,22 @@ class AppShopAnalyticsTest {
         assertEquals(true, saved["has_photos"])
         assertEquals(1, sdk.events.count { it.first == "check_in_flow_started" })
         assertTrue(sdk.events.none { it.first == "check_in_cancelled" })
+    }
+
+    @Test fun aServerRefusalIsReportedWithItsReasonInsteadOfUnknown() = runTest {
+        val sdk = startAnalytics()
+        val form = AppShopCheckInAnalytics { true }
+        form.opened()
+        form.submitted()
+        form.failed(ShopCheckInRejection(400, null, ShopCheckInLimit.SameShop))
+        form.failed(ShopCheckInRejection(503, null))
+        form.failed(ShopCheckInCreationUnconfirmed())
+        runCurrent()
+        val refusal = sdk.events.single { it.first == "check_in_validation_failed" }.second
+        assertEquals("server", refusal["validation_source"])
+        val failures = sdk.events.filter { it.first == "check_in_failed" }.map { it.second }
+        assertEquals(listOf("server", "network"), failures.map { it["error_category"] })
+        assertEquals(listOf(503, null), failures.map { it["status_code"] })
     }
 
     @Test fun revokedSessionAndDeclinedConsentDoNotReportFormWrites() = runTest {

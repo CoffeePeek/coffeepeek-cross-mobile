@@ -3,6 +3,7 @@ package com.coffeepeek.feature.roaster.impl.ui.model
 import com.coffeepeek.feature.roaster.domain.model.RoasterDetails
 import com.coffeepeek.feature.roaster.domain.model.RoasterSummary
 import com.coffeepeek.feature.roaster.domain.model.RoasterTag
+import com.coffeepeek.feature.roaster.domain.rules.matchesRoasterName
 
 internal data class RoasterListItem(val summary: RoasterSummary, val details: RoasterDetails? = null) {
     val slug: String? get() = summary.slug
@@ -37,7 +38,7 @@ internal data class RoasterListState(
 
     val visibleItems: List<RoasterListItem>
         get() = items.filter { item ->
-            item.summary.name.contains(query.trim(), ignoreCase = true) &&
+            matchesRoasterName(item.summary.name, query) &&
                 (selectedRoasters.isEmpty() || item.slug in selectedRoasters) &&
                 (!favoritesOnly || item.favoriteKey in favoriteKeys) &&
                 selectedTags.all { tag -> item.summary.tags.any { it.slug == tag } }

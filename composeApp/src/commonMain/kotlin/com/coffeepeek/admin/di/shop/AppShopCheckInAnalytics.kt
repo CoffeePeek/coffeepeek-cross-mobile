@@ -3,7 +3,9 @@ package com.coffeepeek.admin.di.shop
 import com.coffeepeek.admin.analytics.*
 import com.coffeepeek.feature.shop.api.ShopCheckInAnalytics
 import com.coffeepeek.feature.shop.api.ShopCheckInField
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInCreationUnconfirmed
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInPhotoUploadFailure
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInRejection
 
 internal class AppShopCheckInAnalytics(private val isCurrent: () -> Boolean) : ShopCheckInAnalytics {
     private var tracker: CheckInTracker? = null
@@ -20,7 +22,7 @@ internal class AppShopCheckInAnalytics(private val isCurrent: () -> Boolean) : S
 
     override fun failed(error: Throwable) {
         val photoFailure = error is ShopCheckInPhotoUploadFailure
-        val safe = safeAnalyticsError(if (photoFailure) error.cause ?: error else error)
+        val safe = checkInError(if (photoFailure) error.cause ?: error else error)
         if (safe.status == 400 || safe.status == 422) current()?.validation(listOf("form"), server = true)
         else current()?.failed(if (photoFailure) CheckInStage.Photo else CheckInStage.Save, safe)
     }
@@ -36,6 +38,13 @@ internal class AppShopCheckInAnalytics(private val isCurrent: () -> Boolean) : S
     }
 
     private fun current() = tracker?.takeIf { isCurrent() }
+}
+
+/** The repository answers with its own failures, which carry the HTTP status or the lost connection. */
+private fun checkInError(error: Throwable): SafeAnalyticsError = when (error) {
+    is ShopCheckInRejection -> safeStatusError(error.status) ?: SafeAnalyticsError("unknown")
+    is ShopCheckInCreationUnconfirmed -> SafeAnalyticsError("network")
+    else -> safeAnalyticsError(error)
 }
 
 private fun ShopCheckInField.wire(): String = when (this) {

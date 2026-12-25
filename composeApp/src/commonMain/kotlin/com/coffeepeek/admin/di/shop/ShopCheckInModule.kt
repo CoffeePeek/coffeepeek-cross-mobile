@@ -1,5 +1,6 @@
 package com.coffeepeek.admin.di.shop
 
+import com.coffeepeek.admin.di.settings.countCheckInForAppReview
 import com.coffeepeek.admin.locator.Locator
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.feature.notifications.api.NotificationFeature
@@ -26,6 +27,9 @@ internal fun shopCheckInModule(
     }
     single<ShopCheckInCreateEntry> {
         SessionShopCheckInEntry(sessions = get(), repository = get(), history = get(), drafts = get(), dates = get(),
-            photos = get(), onCheckInCreated = { get<NotificationFeature>().onCheckInCreated() })
+            photos = get(), onCheckInCreated = {
+                get<NotificationFeature>().onCheckInCreated()
+                countCheckInForAppReview()
+            })
     }
 }

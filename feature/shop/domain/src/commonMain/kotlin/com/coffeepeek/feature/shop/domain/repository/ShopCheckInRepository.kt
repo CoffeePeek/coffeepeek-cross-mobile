@@ -25,6 +25,9 @@ class ShopCheckInCreationUnconfirmed(cause: Throwable? = null) :
 /** A photo failed before the check-in creation request was started. */
 class ShopCheckInPhotoUploadFailure(cause: Throwable) : Exception("Photo upload failed", cause)
 
-/** The server refused the check-in. [status] is the HTTP status; [serverMessage] is the server's own text when it sent one. */
-class ShopCheckInRejection(val status: Int, val serverMessage: String?) :
+/** A rule on how often a person may check in; the draft stays valid and can be sent later. */
+enum class ShopCheckInLimit { SameShop, Daily }
+
+/** The server refused the check-in. [limit] is set when it named the rule. [status] is the HTTP status; [serverMessage] is the server's own text when it sent one. */
+class ShopCheckInRejection(val status: Int, val serverMessage: String?, val limit: ShopCheckInLimit? = null) :
     Exception(serverMessage ?: "Check-in request was rejected ($status)")
