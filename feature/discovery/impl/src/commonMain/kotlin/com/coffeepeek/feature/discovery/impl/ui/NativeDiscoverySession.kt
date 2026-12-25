@@ -138,6 +138,8 @@ class NativeDiscoverySession internal constructor(internal val search: SearchVie
             "add-roaster" -> emit(NativeDiscoveryEvent.AddRoaster)
             "close" -> emit(NativeDiscoveryEvent.Close)
             "back" -> emit(NativeDiscoveryEvent.Back)
+            "home-check-in" -> if (picker) emit(NativeDiscoveryEvent.HomeCheckIn)
+            "shelf-bag" -> if (picker) emit(NativeDiscoveryEvent.ShelfBag)
             "settings" -> emit(NativeDiscoveryEvent.OpenLocationSettings)
             "dismiss-location" -> dismissLocation()
             else -> dispatchIntent(name, id)

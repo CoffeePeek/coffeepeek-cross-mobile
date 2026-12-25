@@ -7,6 +7,5 @@ interface CommunityScreenRenderer {
     @Composable
     fun Content(
         notificationsAction: @Composable () -> Unit,
-        onRefreshChange: ((() -> Unit)?) -> Unit,
     )
 }

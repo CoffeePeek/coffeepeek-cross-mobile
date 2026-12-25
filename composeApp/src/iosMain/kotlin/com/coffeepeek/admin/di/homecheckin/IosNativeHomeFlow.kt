@@ -60,8 +60,8 @@ internal class IosNativeHomeFlow(renderer: FeatureCheckInCreateFlowRenderer, bea
     }
 
     private fun complete(destination: GlobalCheckInDestination.Closed) {
-        val completion = flow.claim(destination) ?: return
-        try { if (completion.outcome == GlobalCheckInOutcome.Saved) onSaved() }
+        val outcome = flow.claim(destination) ?: return
+        try { if (outcome == GlobalCheckInOutcome.Saved) onSaved() }
         finally { onDismiss() }
     }
 

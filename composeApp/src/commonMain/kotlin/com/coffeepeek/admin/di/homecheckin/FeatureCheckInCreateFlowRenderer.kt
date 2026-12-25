@@ -8,72 +8,55 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import coffeepeek.composeapp.generated.resources.Res
-import coffeepeek.composeapp.generated.resources.check_in_create_close
 import com.coffeepeek.admin.analytics.AnalyticsOverlay
 import com.coffeepeek.admin.analytics.CheckInTracker
 import com.coffeepeek.admin.di.checkinhistory.CheckInHistorySession
 import com.coffeepeek.admin.di.shop.CheckInFlowHandoff
-import com.coffeepeek.feature.homecheckin.api.CheckInCreatePickerEntry
-import com.coffeepeek.feature.homecheckin.impl.createCheckInCreatePickerEntry
-import com.coffeepeek.admin.analytics.Analytics
-import com.coffeepeek.admin.analytics.analyticsExposure
 import com.coffeepeek.admin.ui.screen.checkins.CheckInCreateFlowRenderer
-import com.coffeepeek.admin.ui.Navigator
-import com.coffeepeek.core.designsystem.component.CoffeePeekSwipeDismissModalBottomSheet
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.homecheckin.api.HomeCheckInBean
 import com.coffeepeek.feature.homecheckin.api.HomeCheckInEditorEntry
-import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 
-/**
- * A new flow lifetime per opening. Never constructs Home state or a second writer.
- * The picker offers "Пачку на полку", which hands over to the shelf's scan.
- */
+/** A new flow lifetime per opening. Never constructs Home state or a second writer. */
 internal class FeatureCheckInCreateFlowRenderer(
     private val sessions: SessionReader,
-    private val picker: CheckInCreatePickerEntry = createCheckInCreatePickerEntry(),
     private val onCreated: () -> Unit = {},
     private val createEditor: (CheckInHistorySession, CheckInTracker?) -> HomeCheckInEditorEntry,
 ) : CheckInCreateFlowRenderer {
-    internal fun nativeFlow(bean: HomeCheckInBean?) = GlobalCheckInFlow(sessions, onCreated, bean, createEditor)
-    @Composable
-    override fun Content(onDismiss: () -> Unit, onShop: () -> Unit, onHomeSaved: () -> Unit) = Flow("global-check-in-flow-store", null, onDismiss, onShop, onHomeSaved)
+    /** Without a bean the form was chosen in the shop picker and continues its creation intent. */
+    internal fun nativeFlow(bean: HomeCheckInBean?) = GlobalCheckInFlow(sessions, onCreated, bean,
+        if (bean == null) CheckInFlowHandoff.take() else null, createEditor)
 
-    /** The Home form straight away with [bean] already chosen: "Заварить чашку" from a shelf bag. */
+    @Composable
+    override fun Content(onDismiss: () -> Unit, onSaved: () -> Unit) = Flow("global-check-in-flow-store", null, onDismiss, onSaved)
+
+    /** The Home form with [bean] already chosen: "Заварить чашку" from a shelf bag. */
     @Composable
     fun Home(bean: HomeCheckInBean, onDismiss: () -> Unit, onSaved: () -> Unit) =
-        Flow("shelf-brew-flow-store", bean, onDismiss, onShop = {}, onSaved)
+        Flow("shelf-brew-flow-store", bean, onDismiss, onSaved)
 
     @Composable
-    private fun Flow(storeKey: String, homeBean: HomeCheckInBean?, onDismiss: () -> Unit, onShop: () -> Unit, onHomeSaved: () -> Unit) {
+    private fun Flow(storeKey: String, homeBean: HomeCheckInBean?, onDismiss: () -> Unit, onSaved: () -> Unit) {
         val owner = viewModel(key = storeKey) { GlobalCheckInFlowStore() }
         GlobalCheckInFlowLifetimeEffect(owner)
-        val model = viewModel(viewModelStoreOwner = owner) { GlobalCheckInFlow(sessions, onCreated, homeBean, createEditor) }
+        val model = viewModel(viewModelStoreOwner = owner) { nativeFlow(homeBean) }
         val state by model.state.collectAsState()
-        Completion(model, onDismiss, onShop, onHomeSaved)
-        Destination(owner, model, state)
+        Completion(model, onDismiss, onSaved)
+        (state as? GlobalCheckInDestination.Home)?.takeIf { model.canAccess() }?.let { Form(owner, model, it) }
     }
 
     @Composable
-    private fun Completion(model: GlobalCheckInFlow, onDismiss: () -> Unit, onShop: () -> Unit, onHomeSaved: () -> Unit) {
+    private fun Completion(model: GlobalCheckInFlow, onDismiss: () -> Unit, onSaved: () -> Unit) {
         val currentDismiss by rememberUpdatedState(onDismiss)
-        val currentShop by rememberUpdatedState(onShop)
-        val currentSaved by rememberUpdatedState(onHomeSaved)
+        val currentSaved by rememberUpdatedState(onSaved)
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(model, lifecycle) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.state.collect { destination ->
-                    if (destination is GlobalCheckInDestination.Closed) model.claim(destination)?.let { completion ->
-                        when (completion.outcome) {
-                            GlobalCheckInOutcome.Close -> currentDismiss()
-                            GlobalCheckInOutcome.Saved -> try { currentSaved() } finally { currentDismiss() }
-                            GlobalCheckInOutcome.Shop -> {
-                                CheckInFlowHandoff.tracker = completion.shopTracker
-                                currentShop()
-                            }
-                            GlobalCheckInOutcome.ShelfBag -> try { Navigator.navigate(Navigator.Screen.ShelfAddBag) } finally { currentDismiss() }
-                        }
+                    if (destination is GlobalCheckInDestination.Closed) when (model.claim(destination)) {
+                        GlobalCheckInOutcome.Close -> currentDismiss()
+                        GlobalCheckInOutcome.Saved -> try { currentSaved() } finally { currentDismiss() }
+                        null -> Unit
                     }
                 }
             }
@@ -81,35 +64,16 @@ internal class FeatureCheckInCreateFlowRenderer(
     }
 
     @Composable
-    private fun Destination(owner: GlobalCheckInFlowStore, model: GlobalCheckInFlow, state: GlobalCheckInDestination) {
-        val destination = state
-        if (destination is GlobalCheckInDestination.Closed || !model.canAccess()) return
-        val home = destination as? GlobalCheckInDestination.Home
-        val dismissAllowed = home?.dismissAllowed?.collectAsState()?.value ?: true
-        val nativePicker = LocalCheckInCreatePicker.current
+    private fun Form(owner: GlobalCheckInFlowStore, model: GlobalCheckInFlow, home: GlobalCheckInDestination.Home) {
+        val dismissAllowed by home.dismissAllowed.collectAsState()
         AnalyticsOverlay {
-            if (home != null) HomeCheckInFullScreenDialog({ if (dismissAllowed) model.cancel(home) }) {
+            HomeCheckInFullScreenDialog({ if (dismissAllowed) model.cancel(home) }) {
                 CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
                     home.entry.Content(null, 0, model.canAccess(), { model.cancel(home) },
                         { id, _ -> model.saved(home, id) }, { model.setDismissAllowed(home, it) },
                         Modifier.fillMaxSize(), bean = model.homeBean)
                 }
-            } else if (nativePicker != null) {
-                nativePicker(model.pickerActions())
-            } else CoffeePeekSwipeDismissModalBottomSheet({ model.cancel(destination) },
-                stringResource(Res.string.check_in_create_close)) {
-                // UIKit sheets have their own Compose root; bind the flow store inside their body.
-                CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-                    Picker(model)
-                }
             }
         }
-    }
-    @Composable
-    private fun Picker(model: GlobalCheckInFlow) {
-        val page = Analytics.service?.state?.collectAsState()?.value?.page ?: "other"
-        picker.Content(model::shop, model::home,
-            Modifier.analyticsExposure("home_check_in", "check_in_type_picker", page),
-            model::shelfBag)
     }
 }

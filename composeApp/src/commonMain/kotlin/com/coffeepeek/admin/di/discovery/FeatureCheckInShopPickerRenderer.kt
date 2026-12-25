@@ -1,16 +1,18 @@
 package com.coffeepeek.admin.di.discovery
 
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import com.coffeepeek.admin.analytics.*
 import com.coffeepeek.admin.di.shop.ShopBrowsingHost
 import com.coffeepeek.admin.di.shop.ShopBrowsingHostSession
 import com.coffeepeek.admin.di.shop.CheckInFlowHandoff
 import com.coffeepeek.admin.di.checkinhistory.CheckInHistorySession
 import com.coffeepeek.admin.ui.Navigator
+import com.coffeepeek.admin.ui.screen.checkins.CheckInCreateFlow
 import com.coffeepeek.admin.ui.screen.checkins.CheckInShopPickerRenderer
+import com.coffeepeek.feature.discovery.api.CheckInShopPickerActions
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.shop.api.PublicShopPreviews
 import com.coffeepeek.feature.roaster.api.PublicRoasterCatalog
@@ -41,22 +43,26 @@ internal class FeatureCheckInShopPickerRenderer(
         val entry = remember(session) { entry(session, historySession) }
         val focus = LocalFocusManager.current
         val keyboard = LocalSoftwareKeyboardController.current
+        val firstCheckIn = remember(session) { CheckInFlowHandoff.isFirstCheckIn }
+        var home by rememberSaveable(session.generation) { mutableStateOf(false) }
         val navigation = remember(session) {
             CheckInShopPickerNavigation(session.lease::isCurrent, { route ->
                 focus.clearFocus(force = true)
                 keyboard?.hide()
                 Navigator.popThenNavigate(route)
-            }, Navigator::popBack)
+            }, Navigator::popBack, { home = true })
         }
         DisposableEffect(navigation) { onDispose { navigation.dispose() } }
-        LaunchedEffect(session) {
-            val tracker = CheckInFlowHandoff.tracker?.takeIf { it.isFresh }
-                ?: CheckInTracker(CheckInKind.Visit, CheckInSource.Direct).also { CheckInFlowHandoff.tracker = it }
-            tracker.step(CheckInStep.Shop)
-        }
-        entry.Content({ navigation.close(back = true) }, { navigation.close(back = false) }, navigation::select,
-            { if (session.lease.isCurrent()) Navigator.navigate(Navigator.Screen.Auth) }, Modifier)
+        // An open home form already owns the intent, also after a rotation.
+        LaunchedEffect(session) { if (!home) CheckInFlowHandoff.enterShopPicker() }
+        entry.Content(navigation.actions { if (session.lease.isCurrent()) Navigator.navigate(Navigator.Screen.Auth) }, Modifier, firstCheckIn)
+        if (home) CheckInCreateFlow(onDismiss = { home = false; navigation.homeDismissed() }, onSaved = navigation::homeSaved)
     }
+
+    private fun CheckInShopPickerNavigation.actions(onSignIn: () -> Unit) = CheckInShopPickerActions(
+        onBack = { close(back = true) }, onClose = { close(back = false) }, onSelectShop = ::select, onSignIn = onSignIn,
+        onHome = ::home, onShelfBag = ::shelfBag,
+    )
 
     private fun assembly(session: ShopBrowsingHostSession) =
         AppDiscoveryFavorites(session.lease.favorites(favorites)).let { favoriteAdapter ->

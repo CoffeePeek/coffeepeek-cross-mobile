@@ -62,7 +62,10 @@ internal fun ProfileContentTabs(
     ProfileRequestedSection(ownerHistory, ownerShelf, ownerCollections) { selectedName = it.name }
     val scrolls = remember(stateKey) { ProfileContentTab.entries.associateWith { ScrollState(0) } }
     val scroll = scrolls.getValue(selected)
-    val select: (ProfileContentTab) -> Unit = { selectedName = it.name }
+    val select: (ProfileContentTab) -> Unit = {
+        if (it == ProfileContentTab.Collections && it != selected) ownerCollections?.onUserSelected?.invoke()
+        selectedName = it.name
+    }
     // The editable shelf owns its scroll container. Move the header with its calendar state and effects.
     val tabHeader = remember(stateKey) {
         movableContentOf { tab: ProfileContentTab, onSelect: (ProfileContentTab) -> Unit,

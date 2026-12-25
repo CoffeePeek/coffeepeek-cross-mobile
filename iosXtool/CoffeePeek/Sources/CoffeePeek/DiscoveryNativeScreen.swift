@@ -163,6 +163,11 @@ struct DiscoveryNativeScreen: View {
         VStack(spacing: 0) {
             CoffeePeekNativeNavigationHeader(title: text("title"), backLabel: text("cancel"), back: { actions.call("back") })
             ShopCheckInNativeProgress(step: 1, total: 3, caption: text("step-label"))
+            if !text("first-hint").isEmpty {
+                Text(text("first-hint")).font(CoffeePeekNativeStyle.font(14, relativeTo: .subheadline))
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 12)
+            }
         }
         .accessibilityAction(named: Text(text("close"))) { actions.call("close") }
     }
@@ -256,6 +261,10 @@ struct DiscoveryNativeScreen: View {
                         id: state.mapExpanded ? "list" : "map", selected: state.mapExpanded) {
                         queryFocused = false; actions.call("map")
                     }
+                    DiscoveryQuickFilterChip(title: text("home-check-in"), id: "home-check-in", selected: false,
+                        symbol: "cup.and.saucer.fill") { actions.call("home-check-in") }
+                    DiscoveryQuickFilterChip(title: text("shelf-bag"), id: "shelf-bag", selected: false,
+                        symbol: "camera.fill") { actions.call("shelf-bag") }
                 } else {
                     ForEach(state.chips, id: \.id) { item in
                         DiscoveryQuickFilterChip(title: item.title, id: item.id, selected: item.selected) { actions.call(item.id) }

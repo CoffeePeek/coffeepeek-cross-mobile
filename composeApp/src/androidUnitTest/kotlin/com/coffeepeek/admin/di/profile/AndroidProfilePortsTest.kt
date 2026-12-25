@@ -42,4 +42,11 @@ class AndroidProfilePortsTest {
         ParityHarness.assertParity("profile: open all favorites", existing, migrated)
         assertEquals(1, migrated.size)
     }
+
+    @Test fun favoritesTabIsDistinguishedFromTheLibraryButton() = runTest {
+        val expected = record { Analytics.track(AnalyticsEvent.FAVORITES_OPENED, "entry_point" to "profile_tab") }
+        val tab = record { AppProfileAnalytics.favoritesTabOpened() }
+        ParityHarness.assertParity("profile: open the collections tab", expected, tab)
+        assertEquals(1, tab.size)
+    }
 }

@@ -199,9 +199,9 @@ class AttributionEngine(
     private suspend fun readInstallSource(permit: AttributionIdentity) {
         val current = requireNotNull(state)
         if (current.referrerRead || !permit.isCurrent()) return
-        val token = installSource.read()
+        val installed = installSource.read()
         if (!permit.isCurrent()) return
-        if (token != null && entry == AttributionEntry.Unknown) entry = AttributionEntry.Handoff(token, "play_referrer")
+        if (installed != null && entry == AttributionEntry.Unknown) entry = installed
         state = current.copy(referrerRead = true)
         store.save(requireNotNull(state))
     }

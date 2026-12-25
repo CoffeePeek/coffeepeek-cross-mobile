@@ -5,10 +5,11 @@ import com.coffeepeek.admin.ui.Navigator
 import kotlin.test.*
 
 class CheckInShopPickerNavigationTest {
-    private val opened = mutableListOf<Navigator.Screen.ShopCheckInEditorFromPicker>()
+    private val opened = mutableListOf<Navigator.Screen>()
     private var closed = 0
+    private var homes = 0
     private var current = true
-    private val navigation = CheckInShopPickerNavigation({ current }, opened::add) { closed++ }
+    private val navigation = CheckInShopPickerNavigation({ current }, opened::add, { closed++ }, { homes++ })
 
     @AfterTest fun tearDown() { CheckInFlowHandoff.tracker = null }
 
@@ -16,14 +17,37 @@ class CheckInShopPickerNavigationTest {
         navigation.select("coffee")
         navigation.select("another")
         navigation.close(back = true)
-        assertEquals(listOf(Navigator.Screen.ShopCheckInEditorFromPicker("coffee")), opened)
+        assertEquals(listOf<Navigator.Screen>(Navigator.Screen.ShopCheckInEditorFromPicker("coffee")), opened)
+        assertEquals(0, closed)
+    }
+
+    @Test fun aDismissedHomeFormReturnsToTheShopChoiceAndASavedOneLeavesOnce() {
+        navigation.home()
+        navigation.homeDismissed()
+        navigation.home()
+        assertEquals(2, homes)
+        assertEquals(0, closed)
+        navigation.homeSaved()
+        navigation.homeSaved()
+        navigation.home()
+        navigation.select("coffee")
+        assertEquals(1, closed)
+        assertEquals(2, homes)
+        assertTrue(opened.isEmpty())
+    }
+
+    @Test fun aBagForTheShelfReplacesThePicker() {
+        navigation.shelfBag()
+        navigation.shelfBag()
+        navigation.close(back = true)
+        assertEquals(listOf<Navigator.Screen>(Navigator.Screen.ShelfAddBag), opened)
         assertEquals(0, closed)
     }
 
     @Test fun emptySelectionDoesNotConsumeTheDestination() {
         navigation.select(" ")
         navigation.select("coffee")
-        assertEquals(listOf(Navigator.Screen.ShopCheckInEditorFromPicker("coffee")), opened)
+        assertEquals(listOf<Navigator.Screen>(Navigator.Screen.ShopCheckInEditorFromPicker("coffee")), opened)
     }
 
     @Test fun explicitCloseAndBackAreTerminal() {

@@ -43,6 +43,26 @@ class CheckInShopPickerAnalyticsTest {
         assertEquals("back", sdk.events.single { it.first == "check_in_cancelled" }.second["reason"])
     }
 
+    @Test fun aBagForTheShelfEndsTheIntentAndIsNotCountedAsBack() = runTest {
+        val sdk = startTracker()
+        CheckInShopPickerNavigation({ true }, {}, {}).shelfBag()
+        CheckInFlowHandoff.cancelFromBack()
+        runCurrent()
+        assertEquals("shelf_bag", sdk.events.single { it.first == "check_in_cancelled" }.second["reason"])
+    }
+
+    @Test fun returningFromTheHomeFormStartsANewIntentOnlyWhenTheOldOneWasTaken() = runTest {
+        val sdk = startTracker()
+        val navigation = CheckInShopPickerNavigation({ true }, {}, {})
+        CheckInFlowHandoff.enterShopPicker()
+        CheckInFlowHandoff.take()?.cancel("close")
+        navigation.homeDismissed()
+        runCurrent()
+        assertNotNull(CheckInFlowHandoff.tracker)
+        assertEquals(listOf<Any?>("global_create", "global_create"),
+            sdk.events.filter { it.first == "check_in_flow_started" }.map { it.second["source"] })
+    }
+
     @Test fun declinedConsentNeverEmitsPickerCancellation() = runTest {
         val sdk = startTracker(AnalyticsConsent.Declined)
         CheckInShopPickerNavigation({ true }, {}, {}).close(back = false)

@@ -25,6 +25,7 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekScaffold as Scaffold
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
+import com.coffeepeek.feature.discovery.api.CheckInShopPickerActions
 import com.coffeepeek.feature.discovery.api.DiscoveryHost
 import com.coffeepeek.feature.discovery.api.MapCanvasCallbacks
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
@@ -40,13 +41,11 @@ import kotlinx.coroutines.flow.map
 
 @Composable
 internal fun CheckInShopPickerScreen(
-    search: SearchViewModel, map: MapViewModel, host: DiscoveryHost,
-    onBack: () -> Unit,
-    onClose: () -> Unit, onSelect: (String) -> Unit, onSignIn: () -> Unit, modifier: Modifier,
+    search: SearchViewModel, map: MapViewModel, host: DiscoveryHost, actions: CheckInShopPickerActions, modifier: Modifier,
+    firstCheckIn: Boolean,
 ) {
     val state by search.state.collectAsStateWithLifecycle()
-    val select by rememberUpdatedState(onSelect)
-    val signIn by rememberUpdatedState(onSignIn)
+    val current by rememberUpdatedState(actions)
     var showMap by rememberSaveable { mutableStateOf(false) }
     host.locationPermission(state.locationPermissionRequest,
         { search.onAction(SearchAction.LocationGranted) }, { search.onAction(SearchAction.LocationDenied) },
@@ -60,15 +59,15 @@ internal fun CheckInShopPickerScreen(
     LaunchedEffect(search) {
         search.events.collect { event ->
             when (event) {
-                is SearchEvent.OpenShop -> select(event.shopId)
-                SearchEvent.SignInRequired -> signIn()
+                is SearchEvent.OpenShop -> current.onSelectShop(event.shopId)
+                SearchEvent.SignInRequired -> current.onSignIn()
             }
         }
     }
-    CoffeePeekBackHandler(onBack = onBack)
-    CheckInShopPickerContent(state, showMap, { showMap = it }, search::onAction, onClose, modifier, host.reduceMotion(),
-        host.openLocationSettings, onBack = onBack) { mapModifier ->
-        MapScreen(map, host, select, 0.dp, null, {}, mapModifier,
+    CoffeePeekBackHandler(onBack = actions.onBack)
+    CheckInShopPickerContent(state, showMap, { showMap = it }, search::onAction, actions, modifier, host.reduceMotion(),
+        host.openLocationSettings, firstCheckIn) { mapModifier ->
+        MapScreen(map, host, actions.onSelectShop, 0.dp, null, {}, mapModifier,
             onOpenFilters = null, onSearchAction = search::onAction, showSearchField = false)
     }
 }
@@ -76,17 +75,18 @@ internal fun CheckInShopPickerScreen(
 @Composable
 internal fun CheckInShopPickerContent(
     state: SearchState, showMap: Boolean, onShowMap: (Boolean) -> Unit,
-    onAction: (SearchAction) -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier,
-    reduceMotion: Boolean = false, openSettings: () -> Unit = {}, onBack: () -> Unit = onClose,
+    onAction: (SearchAction) -> Unit, actions: CheckInShopPickerActions, modifier: Modifier = Modifier,
+    reduceMotion: Boolean = false, openSettings: () -> Unit = {}, firstCheckIn: Boolean = false,
     mapContent: @Composable (Modifier) -> Unit = {},
 ) {
     val list = rememberLazyListState()
     val results = state.checkInShopPickerResults()
     LaunchedEffect(results.query, results.nearby) { list.scrollToItem(0) }
-    Scaffold(modifier = modifier, topBar = { PickerHeader(onBack, onClose) },
+    Scaffold(modifier = modifier, topBar = { PickerHeader(actions.onBack, actions.onClose) },
         containerColor = MaterialTheme.colorScheme.background) { insets ->
         Column(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
-            PickerSearchControls(state, showMap, onShowMap, onAction)
+            if (firstCheckIn) FirstCheckInHint()
+            PickerSearchControls(state, showMap, onShowMap, onAction, actions)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (showMap) mapContent(Modifier.fillMaxSize())
                 else CheckInShopPickerList(state, onAction, list, Modifier.fillMaxSize(), reduceMotion)
@@ -97,9 +97,16 @@ internal fun CheckInShopPickerContent(
     }
 }
 
+/** Shown once, to a person who has just registered: why the app asks about a coffee shop. */
+@Composable
+private fun FirstCheckInHint() = Text(stringResource(Res.string.discovery_picker_first_hint),
+    Modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2),
+    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+
 @Composable
 private fun PickerSearchControls(
     state: SearchState, showMap: Boolean, onShowMap: (Boolean) -> Unit, onAction: (SearchAction) -> Unit,
+    actions: CheckInShopPickerActions,
 ) {
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -115,7 +122,7 @@ private fun PickerSearchControls(
     PickerFilters(state, showMap, { visible ->
         dismissInput()
         onShowMap(visible)
-    }, onAction)
+    }, onAction, actions)
 }
 
 @Composable
@@ -146,7 +153,8 @@ private fun PickerHeader(onBack: () -> Unit, onClose: () -> Unit) {
 }
 
 @Composable
-private fun PickerFilters(state: SearchState, showMap: Boolean, onShowMap: (Boolean) -> Unit, onAction: (SearchAction) -> Unit) {
+private fun PickerFilters(state: SearchState, showMap: Boolean, onShowMap: (Boolean) -> Unit, onAction: (SearchAction) -> Unit,
+    actions: CheckInShopPickerActions) {
     Row(Modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.spacing4)
         .horizontalScroll(rememberScrollState()).padding(vertical = CoffeePeekDimens.spacing2),
         horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
@@ -159,6 +167,10 @@ private fun PickerFilters(state: SearchState, showMap: Boolean, onShowMap: (Bool
         CoffeePeekFilterChip(selected = showMap, onClick = { onShowMap(!showMap) },
             label = stringResource(if (showMap) Res.string.discovery_picker_list else Res.string.discovery_picker_map),
             leadingIcon = if (showMap) CoffeePeekIcons.Search else CoffeePeekIcons.Map)
+        CoffeePeekFilterChip(selected = false, onClick = actions.onHome,
+            label = stringResource(Res.string.discovery_picker_home), leadingIcon = CoffeePeekIcons.TakeawayCup)
+        CoffeePeekFilterChip(selected = false, onClick = actions.onShelfBag,
+            label = stringResource(Res.string.discovery_picker_shelf), leadingIcon = CoffeePeekIcons.Camera)
     }
 }
 
@@ -166,7 +178,7 @@ private fun PickerFilters(state: SearchState, showMap: Boolean, onShowMap: (Bool
 private fun CheckInShopPickerPreview(dark: Boolean, showMap: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     val state = SearchState(isLoading = false, shops = listOf(ShopSummary(id = "preview", title = "CoffeePeek")),
         pickerRecentShops = listOf(ShopSummary(id = "recent", title = "The Coffee Room")))
-    CheckInShopPickerContent(state, showMap, {}, {}, {}, openSettings = {}) { mapModifier ->
+    CheckInShopPickerContent(state, showMap, {}, {}, CheckInShopPickerActions({}, {}, {}, {}, {}, {})) { mapModifier ->
         MapContent(MapState(), DiscoveryHost(), MapCanvasCallbacks({ _, _ -> }, {}, {}, {}, {}, {}),
             0.dp, {}, {}, mapModifier, onOpenFilters = null, onSearchAction = {}, showSearchField = false)
     }

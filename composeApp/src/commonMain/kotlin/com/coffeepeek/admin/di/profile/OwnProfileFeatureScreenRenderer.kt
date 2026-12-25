@@ -127,5 +127,6 @@ private fun ownProfileSlots(activity: FeatureProfileActivityRenderer) = OwnProfi
     collectionsRequest = OwnProfileSectionRequest(
         requested = { Navigator.pendingProfileCollections.collectAsState().value },
         onConsumed = Navigator::consumeProfileCollections,
+        onUserSelected = AppProfileAnalytics::favoritesTabOpened,
     ),
 )

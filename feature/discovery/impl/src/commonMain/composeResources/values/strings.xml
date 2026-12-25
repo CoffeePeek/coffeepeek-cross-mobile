@@ -3,7 +3,10 @@
     <string name="discovery_continue_checkin">Continue check-in</string>
     <string name="discovery_picker_nearby">Near me</string>
     <string name="discovery_picker_recent">Recent coffee shops</string>
-    <string name="discovery_picker_title">Choose a coffee shop</string>
+    <string name="discovery_picker_title">Where did you have coffee?</string>
+    <string name="discovery_picker_first_hint">Start with the last coffee shop you visited: your first check-in opens your coffee diary.</string>
+    <string name="discovery_picker_home">Brewed at home</string>
+    <string name="discovery_picker_shelf">A bag to the shelf</string>
     <string name="discovery_picker_step">Step %1$d of %2$d</string>
     <string name="discovery_picker_close">Close</string>
     <string name="discovery_picker_close_description">Close coffee shop picker</string>

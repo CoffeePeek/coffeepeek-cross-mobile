@@ -8,6 +8,8 @@ sealed interface NativeDiscoveryEvent {
     data object AddRoaster : NativeDiscoveryEvent
     data object Back : NativeDiscoveryEvent
     data object Close : NativeDiscoveryEvent
+    data object HomeCheckIn : NativeDiscoveryEvent
+    data object ShelfBag : NativeDiscoveryEvent
     data object ContinueCheckIn : NativeDiscoveryEvent
     data object FocusConsumed : NativeDiscoveryEvent
     data object OpenLocationSettings : NativeDiscoveryEvent

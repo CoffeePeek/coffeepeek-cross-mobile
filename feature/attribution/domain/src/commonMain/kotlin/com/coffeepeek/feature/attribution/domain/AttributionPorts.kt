@@ -17,9 +17,9 @@ interface AttributionStore {
 
 data class AttributionClock(val now: () -> Long, val uuid: () -> String)
 
-/** Read once, only after account permission. Returns a validated handoff token, never a raw referrer. */
+/** Read once, only after account permission. Returns a validated entry, never a raw referrer. */
 fun interface AttributionInstallSource {
-    suspend fun read(): String?
+    suspend fun read(): AttributionEntry?
 }
 
 fun validAttributionCode(code: String): Boolean = code.matches(Regex("[A-Za-z0-9_-]{16,128}"))

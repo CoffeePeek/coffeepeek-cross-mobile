@@ -14,6 +14,8 @@ suspend fun nativeDiscoveryPickerTitle(): String =
 suspend fun nativeDiscoveryPickerStepLabel(): String =
     getString(getSystemResourceEnvironment(), Res.string.discovery_picker_step, 1, 3)
 
+internal suspend fun DiscoveryIosResources.firstCheckInHint() = text(Res.string.discovery_picker_first_hint)
+
 internal suspend fun DiscoveryIosResources.discoveryIosLabels(picker: Boolean): Map<String, String> =
     (mainLabels(picker) + mapLabels() + feedbackLabels()).mapValues { text(it.value) } +
         if (picker) mapOf("step-label" to text(Res.string.discovery_picker_step, 1, 3)) else emptyMap()
@@ -26,6 +28,7 @@ private fun mainLabels(picker: Boolean): Map<String, StringResource> = mapOf(
     "shops" to Res.string.discovery_section_shops, "roasters" to Res.string.discovery_section_roasters,
     "all" to Res.string.discovery_editorial_all, "show-all" to Res.string.discovery_show_all, "recent" to Res.string.discovery_picker_recent,
     "nearby" to Res.string.discovery_picker_nearby, "map" to Res.string.discovery_picker_map,
+    "home-check-in" to Res.string.discovery_picker_home, "shelf-bag" to Res.string.discovery_picker_shelf,
     "list" to Res.string.discovery_picker_list, "continue" to Res.string.discovery_continue_checkin,
     "open" to Res.string.discovery_shop_open, "closed" to Res.string.discovery_shop_closed,
     "new" to Res.string.discovery_shop_new,

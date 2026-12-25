@@ -59,7 +59,7 @@ internal enum class Entity(val wire: String) { Shop("coffee_shop"), Roaster("roa
 internal enum class Catalog(val wire: String) { Discovery("discovery"), Shops("shops"), Roasters("roasters"), Coffees("coffees") }
 internal enum class ResultSource(val wire: String) { List("list"), Map("map"), Favorites("favorites"), Related("related"), Direct("direct") }
 internal enum class CheckInKind(val wire: String) { Undecided("undecided"), Visit("visit"), Home("home") }
-internal enum class CheckInSource(val wire: String) { Global("global_create"), Shop("shop_detail"), Direct("direct"), Diary("my_check_ins") }
+internal enum class CheckInSource(val wire: String) { Global("global_create"), Shop("shop_detail"), Direct("direct"), Diary("my_check_ins"), SignUp("sign_up") }
 internal enum class CheckInStep(val wire: String) { Type("type_picker"), Shop("shop_picker"), Editor("editor"), Bean("bean_picker") }
 internal enum class CheckInStage(val wire: String) { ShopSearch("shop_search"), ShopDetail("shop_detail"), Load("load"), Photo("photo_upload"), Save("save"), Bean("bean_search") }
 
@@ -84,7 +84,7 @@ internal object AnalyticsSchema {
         "method" to setOf("GET", "POST", "PUT", "PATCH", "DELETE"),
         "category" to setOf("authentication", "favorites", "check_ins", "photos", "coffees", "roasters", "shops", "feed", "catalog", "profile", "other"),
         "channel" to setOf("google-play", "app-store", "apk"),
-        "field" to checkInFields, "reason" to setOf("close", "back", "map"),
+        "field" to checkInFields, "reason" to setOf("close", "back", "map", "shelf_bag"),
         "favorite_storage" to setOf("local", "server"),
         "business_action" to setOf("submit_claim", "save_profile"),
         "business_kind" to setOf("coffee_shop", "roaster"),
@@ -157,7 +157,7 @@ internal object AnalyticsSchema {
             else if (event in searchEvents) setOf("list", "map", "favorites") else setOf("list", "map", "favorites", "related")
         "entry_point" -> when (event) {
             AnalyticsEvent.SIGN_IN_COMPLETED -> setOf("login", "register")
-            AnalyticsEvent.FAVORITES_OPENED -> setOf("profile")
+            AnalyticsEvent.FAVORITES_OPENED -> setOf("profile", "profile_tab")
             AnalyticsEvent.SHOP_ACTION_CLICKED -> setOf("shop_detail", "shop_contacts", "mobile_actions", "shop_header")
             else -> ResultSource.entries.map { it.wire }.toSet()
         }

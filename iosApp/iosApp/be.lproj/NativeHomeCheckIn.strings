@@ -124,15 +124,6 @@
 "home_check_in_error_visibility" = "Праверце бачнасць чэкіна.";
 "home_check_in_error_input" = "Праверце ўведзеныя звесткі.";
 "home_check_in_method_other" = "Іншае";
-"home_check_in_create_title" = "Новы чэкін";
-"home_check_in_create_prompt" = "Дзе вы пілі каву?";
-"home_check_in_create_shop" = "Чэкін у кавярні";
-"home_check_in_create_shop_hint" = "Выбраць месца і напой";
-"home_check_in_create_home" = "Чэкін дома";
-"home_check_in_create_home_hint" = "Запісаць прыгатаванне";
-"home_check_in_create_what" = "Што дадамо?";
-"home_check_in_create_shelf_title" = "Пачак на паліцу";
-"home_check_in_create_shelf_body" = "Сфатаграфуйце пачак кавы";
 "home_check_in_onboarding_cover_title" = "Адкрывай сваю каву";
 "home_check_in_onboarding_poster_cover" = "Знаходзь новыя месцы, каштуй каву і запісвай, што спадабалася.";
 "home_check_in_onboarding_discovery_title" = "350+ правераных кавярняў";
