@@ -88,3 +88,12 @@
 "collections_profile_show" = "Show collection";
 "collections_profile_choose" = "Choose collection";
 "collections_profile_no_public" = "Create a public collection to show it on your profile.";
+"collections_edit" = "Edit";
+"collections_edit_places_hint" = "Clear a checkmark to remove a place, or use the arrows to change the order.";
+"collections_add_places_hint" = "To add a place, open it and tap the heart.";
+"collections_discard_title" = "Discard changes?";
+"collections_discard_message" = "Your unsaved changes will be lost.";
+"collections_discard_confirm" = "Discard changes";
+"collections_keep_editing" = "Keep editing";
+"collections_private_label" = "Private";
+"collections_public_label" = "Public";

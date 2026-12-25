@@ -30,7 +30,7 @@ class EditorialLayoutTests(unittest.TestCase):
         self.assertIn("state.collections.enumerated()", catalog)
         self.assertIn("aspectRatio: 1.5, prominent: true", catalog)
 
-    def test_profile_library_and_featured_keep_full_width_photo_cards(self):
+    def test_profile_and_featured_keep_photo_cards_while_the_library_uses_compact_rows(self):
         sources = ROOT / "iosXtool/CoffeePeek/Sources/CoffeePeek"
         workspace = (sources / "CollectionsWorkspaceScreen.swift").read_text(encoding="utf-8")
         owner_and_featured = workspace.split("private var owner: some View", 1)[1].split("private var publicCollection:", 1)[0]
@@ -39,7 +39,8 @@ class EditorialLayoutTests(unittest.TestCase):
         self.assertIn("model.workspace.openCollection(id: id)", owner_and_featured)
         self.assertNotIn("LazyVGrid", owner_and_featured)
         library = (sources / "CollectionsLibraryScreen.swift").read_text(encoding="utf-8")
-        self.assertIn("LazyVStack(spacing: 16)", library)
+        self.assertIn("LazyVStack(spacing: 0)", library)
+        self.assertNotIn("CoffeePeekCollectionCard", library)
         self.assertNotIn("LazyVGrid", library)
         card = (sources / "CollectionEditorContent.swift").read_text(encoding="utf-8")
         self.assertIn("coffeePeekCollectionPhotoRatio: CGFloat = 3.0 / 2.0", card)

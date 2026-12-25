@@ -15,6 +15,7 @@ data class CollectionsWorkspaceState(
     val lists: List<CollectionsWorkspaceList>, val places: List<CollectionsWorkspacePlace>,
     val query: String = "", val quickTitle: String? = null,
     val membershipsLoaded: Boolean = false, val canCreateQuick: Boolean = false,
+    val editing: Boolean = false, val hasUnsavedInput: Boolean = false,
 ) {
     val matchingLists: List<CollectionsWorkspaceList>
         get() = lists.filter { matchesCollectionQuery(it.title, query) }

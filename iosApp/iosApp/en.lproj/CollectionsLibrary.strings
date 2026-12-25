@@ -13,3 +13,4 @@
 "library.empty" = "You don’t have any collections yet.";
 "library.noMatches" = "No results";
 "library.count" = "Places: %d";
+"library.emptyHint" = "Group coffee shops and roasters by mood, city or route.";

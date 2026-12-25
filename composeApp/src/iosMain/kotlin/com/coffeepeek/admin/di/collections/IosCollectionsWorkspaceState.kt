@@ -13,6 +13,7 @@ data class IosCollectionsWorkspaceState(
     val query: String = "", val quickTitle: String? = null,
     val membershipsLoaded: Boolean = false, val canCreateQuick: Boolean = false,
     val matchingLists: List<IosCollectionsWorkspaceList> = lists,
+    val editing: Boolean = false, val hasUnsavedInput: Boolean = false,
 )
 data class IosCollectionsWorkspaceList(val id: String, val title: String, val isPublic: Boolean,
     val count: Int, val imageKey: String, val selected: Boolean)
@@ -31,6 +32,7 @@ internal fun CollectionsWorkspaceState.iosState() = IosCollectionsWorkspaceState
     places.map { it.iosPlace() },
     query, quickTitle, membershipsLoaded, canCreateQuick,
     matchingLists.map { it.iosList() },
+    editing, hasUnsavedInput,
 )
 private fun CollectionsWorkspaceList.iosList() = IosCollectionsWorkspaceList(id, title, isPublic, count, imageKey, selected)
 internal fun CollectionsWorkspacePlace.iosPlace() = IosCollectionsWorkspacePlace(

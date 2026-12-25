@@ -332,6 +332,7 @@ private struct CollectionsWorkspaceHost: View {
     @State private var coverVersion: Int32 = 0
     @State private var deleting = false
     @State private var reloading = false
+    @State private var discarding = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -345,7 +346,7 @@ private struct CollectionsWorkspaceHost: View {
         .background(CoffeePeekNativeStyle.background)
         .background(CoffeePeekLocalBackProtection(protected:
             model.state.preview && model.state.mode != "Snapshot" ||
-            model.state.mode == "Editor" && model.state.hasEdits || model.state.busy))
+            model.state.editing || form && model.state.hasUnsavedInput || model.state.busy))
         .onAppear(perform: model.appear)
         .task(id: model.exportRequest?.id) {
             guard let request = model.exportRequest else { return }
@@ -355,7 +356,7 @@ private struct CollectionsWorkspaceHost: View {
             if model.exportRequest?.id == request.id { model.exportRequest = nil }
         }
         .onChange(of: model.state.accountVersion) { _, _ in
-            coverItem = nil; selectingCover = false; deleting = false
+            coverItem = nil; selectingCover = false; deleting = false; discarding = false
         }
         .photosPicker(isPresented: $selectingCover, selection: $coverItem, matching: .images)
         .task(id: coverItem) {
@@ -375,9 +376,26 @@ private struct CollectionsWorkspaceHost: View {
             Button(strings["collections_reload_confirm"], role: .destructive, action: model.workspace.reload)
             Button(strings["collections_cancel"], role: .cancel) {}
         } message: { Text(strings["collections_reload_message"]) }
+        .confirmationDialog(strings["collections_discard_title"], isPresented: $discarding, titleVisibility: .visible) {
+            Button(strings["collections_discard_confirm"], role: .destructive, action: leave)
+            Button(strings["collections_keep_editing"], role: .cancel) {}
+        } message: { Text(strings["collections_discard_message"]) }
     }
 
     private var state: IosCollectionsWorkspaceState { model.state }
+    /// A saved collection opens for reading; the form is for a new one or an explicit Edit.
+    private var form: Bool { state.mode == "Editor" && (state.id == nil || state.editing) }
+    /// A collection that never loaded must not turn into an empty form that would save a second one.
+    private var formReady: Bool { state.signedIn && !state.loading && state.failure != "Load" }
+
+    private func close() {
+        if form && !state.busy && state.hasUnsavedInput { discarding = true } else { leave() }
+    }
+
+    private func leave() {
+        if state.editing && !state.busy { model.workspace.discardEdits() } else { model.workspace.back() }
+    }
+
     @ViewBuilder private var content: some View {
         if ["Owner", "Featured"].contains(state.mode) { rows }
         else { scrollingContent }
@@ -390,7 +408,8 @@ private struct CollectionsWorkspaceHost: View {
     @ViewBuilder private var rowContents: some View {
         status
         switch state.mode {
-        case "Editor": if state.signedIn && !state.loading { editor }
+        case "Editor":
+            if !form { detail } else if formReady { editor }
         case "Owner": owner
         case "Featured": featured
         default: publicCollection
@@ -399,25 +418,40 @@ private struct CollectionsWorkspaceHost: View {
 
     private var scrollingContent: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) { rowContents }.padding(16)
-                .coffeePeekRefreshable(isRefreshing: state.loading || state.refreshing, label: strings["collections_loading"]) { model.workspace.reload() }
+            // Pulling must not silently replace a draft with the saved version.
+            if form { scrollingRows }
+            else {
+                scrollingRows.coffeePeekRefreshable(isRefreshing: state.loading || state.refreshing,
+                    label: strings["collections_loading"]) { model.workspace.reload() }
+            }
         }
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomAction }
     }
 
+    private var scrollingRows: some View {
+        LazyVStack(alignment: .leading, spacing: 16) { rowContents }.padding(16)
+    }
+
+    private var headerTitle: String {
+        guard state.mode == "Editor" else { return strings["collections_library"] }
+        // The large heading below names a collection that is being read.
+        guard form else { return "" }
+        guard formReady else { return strings["collections_title"] }
+        return strings[state.id == nil ? "collections_new_list" : "collections_edit_list"]
+    }
+
     @ViewBuilder private var header: some View {
         if ["Editor", "Public"].contains(state.mode) {
-            CollectionsWorkspaceHeader(title: strings[state.mode == "Editor" ?
-                (state.id == nil ? "collections_new_list" : "collections_edit_list") : "collections_library"],
-                backLabel: strings["collections_back"], back: model.workspace.back) {
-                if state.mode == "Editor" && state.id != nil {
+            CollectionsWorkspaceHeader(title: headerTitle, backLabel: strings["collections_back"], back: close) {
+                if state.mode == "Editor" && !form {
                     Menu {
+                        Button(strings["collections_edit"], action: model.workspace.startEditing)
                         if state.canShare { Button(strings["collections_share_link"], action: model.workspace.shareLink) }
                         if state.canPreview { Button(strings["collections_share_photo"], action: model.workspace.preview) }
                         Button(strings["collections_delete_list"], role: .destructive) { deleting = true }
                     } label: { Image(systemName: "ellipsis").frame(minWidth: 44, minHeight: 44) }
-                    .disabled(state.busy).accessibilityLabel(strings["collections_more_actions"])
+                    .disabled(state.busy || state.loading).accessibilityLabel(strings["collections_more_actions"])
                 }
             }
         }
@@ -447,9 +481,28 @@ private struct CollectionsWorkspaceHost: View {
                 enabled: !state.busy, strings: strings, onTitle: model.workspace.title,
                 onDescription: model.workspace.editDescription, onVisibility: model.workspace.visibility) { coverEditor }
             if state.id != nil {
-                Text(strings["collections_manage_places"]).font(.headline)
-                if state.places.isEmpty { Text(strings["collections_saved_empty"]) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(strings[state.places.isEmpty ? "collections_saved_empty" : "collections_manage_places"])
+                        .font(.headline).accessibilityAddTraits(.isHeader)
+                    Text(strings[state.places.isEmpty ? "collections_add_places_hint" : "collections_edit_places_hint"])
+                        .font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                }
                 ForEach(state.places, id: \.key) { place in editorPlace(place) }
+                Button(strings["collections_delete_list"], role: .destructive) { deleting = true }
+                    .frame(maxWidth: .infinity, minHeight: 44).foregroundStyle(CoffeePeekNativeStyle.error)
+                    .disabled(state.busy)
+            }
+        }
+    }
+
+    private var detail: some View {
+        CollectionDetailContent(title: state.title, description: state.description_, isPublic: state.isPublic,
+            count: Int32(state.places.count), strings: strings) {
+            WorkspaceCover(workspace: model.workspace, id: state.id ?? "", version: state.accountVersion).id(state.coverKey)
+        } places: {
+            ForEach(state.places, id: \.key) { place in
+                Button { model.workspace.openPlace(key: place.key) } label: { placeRow(place) }
+                    .buttonStyle(.plain).disabled(state.busy)
             }
         }
     }
@@ -503,7 +556,7 @@ private struct CollectionsWorkspaceHost: View {
     }
 
     @ViewBuilder private var bottomAction: some View {
-        if state.mode == "Editor" {
+        if form && formReady {
             Button(action: model.workspace.save) {
                 HStack { if state.busy { CoffeePeekNativeLoader(color: .black, size: 24) }; Text(strings["collections_save"]) }.frame(maxWidth: .infinity, minHeight: 44)
             }.buttonStyle(.borderedProminent).tint(CoffeePeekNativeStyle.accent).foregroundStyle(.black)

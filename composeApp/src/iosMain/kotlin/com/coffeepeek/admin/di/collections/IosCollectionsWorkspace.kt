@@ -29,6 +29,8 @@ class IosCollectionsWorkspace internal constructor(
 
     fun reload() { session?.reload() ?: snapshot?.reload() }
     fun back() { session?.back() ?: snapshot?.back() }
+    fun startEditing() { session?.startEditing() }
+    fun discardEdits() { session?.discardEdits() }
     fun signIn() { session?.signIn() }
     fun title(value: String) { session?.title(value) }
     fun editDescription(value: String) { session?.description(value) }

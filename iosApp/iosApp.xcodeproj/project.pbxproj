@@ -152,6 +152,7 @@
 		B20000000000000000000002 /* CollectionsLibrary.strings in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* CollectionsLibrary.strings */; };
 		B23122000000000000000001 /* CollectionPosterScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23122000000000000000003 /* CollectionPosterScreen.swift */; };
 		B23122000000000000000011 /* CollectionEditorContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23122000000000000000013 /* CollectionEditorContent.swift */; };
+		B231220000000000000000A1 /* CollectionDetailContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B231220000000000000000A3 /* CollectionDetailContent.swift */; };
 		B23122000000000000000021 /* CoffeePeekLocalBackProtection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23122000000000000000023 /* CoffeePeekLocalBackProtection.swift */; };
 		B23123000000000000000001 /* CommunitySheetHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23123000000000000000002 /* CommunitySheetHost.swift */; };
 		B23123000000000000000003 /* CommunityEditorContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23123000000000000000004 /* CommunityEditorContent.swift */; };
@@ -377,6 +378,7 @@
 		B20000000000000000000005 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/CollectionsLibrary.strings; sourceTree = "<group>"; };
 		B23122000000000000000003 /* CollectionPosterScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CollectionPosterScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CollectionPosterScreen.swift; sourceTree = "<group>"; };
 		B23122000000000000000013 /* CollectionEditorContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CollectionEditorContent.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CollectionEditorContent.swift; sourceTree = "<group>"; };
+		B231220000000000000000A3 /* CollectionDetailContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CollectionDetailContent.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CollectionDetailContent.swift; sourceTree = "<group>"; };
 		B23122000000000000000023 /* CoffeePeekLocalBackProtection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeePeekLocalBackProtection.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekLocalBackProtection.swift; sourceTree = "<group>"; };
 		B23123000000000000000002 /* CommunitySheetHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunitySheetHost.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunitySheetHost.swift; sourceTree = "<group>"; };
 		B23123000000000000000004 /* CommunityEditorContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityEditorContent.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityEditorContent.swift; sourceTree = "<group>"; };
@@ -605,6 +607,7 @@
 				B23122000000000000000003 /* CollectionPosterScreen.swift */,
 				B23122000000000000000023 /* CoffeePeekLocalBackProtection.swift */,
 				B23122000000000000000013 /* CollectionEditorContent.swift */,
+				B231220000000000000000A3 /* CollectionDetailContent.swift */,
 				B20000000000000000000006 /* CollectionsLibrary.strings */,
 				86C051CE0000000000000006 /* CollectionsWorkspace.strings */,
 				53E771650000000000000002 /* SettingsNativeController.swift */,
@@ -1042,6 +1045,7 @@
 				B23122000000000000000001 /* CollectionPosterScreen.swift in Sources */,
 				B23122000000000000000021 /* CoffeePeekLocalBackProtection.swift in Sources */,
 				B23122000000000000000011 /* CollectionEditorContent.swift in Sources */,
+				B231220000000000000000A1 /* CollectionDetailContent.swift in Sources */,
 				53E771650000000000000001 /* SettingsNativeController.swift in Sources */,
 				53E771650000000000000003 /* SettingsNativeComponents.swift in Sources */,
 				FA9203CC4259429F00000001 /* CoffeePeekCityLandmark.swift in Sources */,

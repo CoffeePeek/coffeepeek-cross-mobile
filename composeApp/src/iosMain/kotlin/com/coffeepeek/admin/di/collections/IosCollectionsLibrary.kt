@@ -37,6 +37,7 @@ class IosCollectionsLibrary internal constructor(
         })
 
     fun reload() = session.reload()
+    fun refresh() = session.refresh()
     fun query(value: String) = session.query(value)
     fun openEditor(id: String?) = session.openEditor(id)
     fun signIn() = session.signIn()
@@ -70,18 +71,20 @@ data class IosCollectionsLibraryState(
     val query: String,
     val items: List<IosCollectionsLibraryItem>,
     val matchingItems: List<IosCollectionsLibraryItem> = items,
+    val searchable: Boolean = false,
 )
 
 private fun CollectionsLibrarySnapshot.iosState() = IosCollectionsLibraryState(
     accountVersion, signedIn, loading, refreshing, failed, query,
-    items.map { it.iosItem() }, matchingItems.map { it.iosItem() },
+    items.map { it.iosItem() }, matchingItems.map { it.iosItem() }, searchable,
 )
 
-private fun CollectionsLibraryItem.iosItem() = IosCollectionsLibraryItem(id, title, isPublic, count, imageKey)
+private fun CollectionsLibraryItem.iosItem() = IosCollectionsLibraryItem(id, title, details, isPublic, count, imageKey)
 
 data class IosCollectionsLibraryItem(
     val id: String,
     val title: String,
+    val details: String,
     val isPublic: Boolean,
     val count: Int,
     val imageKey: String,

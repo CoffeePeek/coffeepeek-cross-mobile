@@ -59,6 +59,7 @@ private class CollectionsLibrarySessionImpl(
     }
 
     override fun reload() = dispatch(SavedCollectionsAction.Reload)
+    override fun refresh() = dispatch(SavedCollectionsAction.Refresh)
     override fun query(value: String) = dispatch(SavedCollectionsAction.Query(value))
     override fun signIn() = dispatch(SavedCollectionsAction.SignIn)
     override fun back() = dispatch(SavedCollectionsAction.Back)
@@ -127,10 +128,11 @@ private fun SavedCollectionsState.toLibrarySnapshot() = CollectionsLibrarySnapsh
     query = query,
     items = lists.map { it.libraryItem(accountVersion) },
     matchingItems = lists.filter { matchesCollectionQuery(it.title, query) }.map { it.libraryItem(accountVersion) },
+    searchable = showsCollectionSearch(lists.size, query),
 )
 
 private fun SavedCollectionSummary.libraryItem(version: Int) = CollectionsLibraryItem(
-    id, title, visibility == SavedCollectionVisibility.Public, itemCount,
+    id, title, description, visibility == SavedCollectionVisibility.Public, itemCount,
     "$version:$id:$revision:$itemCount:$cover",
 )
 
