@@ -246,11 +246,20 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
             if (tab != null && ready != null && guardedTransition(ready) { it.plan(Navigator.NavEvent.SelectTab(tab)) }) Navigator.consumeNativeTab(tab)
         } }
         scope.launch { combine(Navigator.nativePendingLink, readiness) { link, ready -> link to ready }.collectLatest { (link, ready) ->
-            if (link != null && ready != null && guardedTransition(ready) { it.planLink(link) }) Navigator.consumeNativeLink(link)
+            if (link == null || ready == null) return@collectLatest
+            uncoverLink(ready)
+            if (guardedTransition(ready) { it.planLink(link) }) Navigator.consumeNativeLink(link)
         } }
     }
     private fun currentLinkOwner(generation: Long): Boolean =
         generation == epoch && output.value.ready && owner?.session == sessions.currentRootNavigationSession()
+
+    /** A destination opened behind a sheet looks like a link that did nothing. */
+    private fun uncoverLink(generation: Long) {
+        if (generation != epoch) return
+        modals.closeForLink()
+        output.update { it.copy(openedLinks = it.openedLinks + 1) }
+    }
 
     private fun linkFailed() {
         scope.launch { ErrorHandler.showError(getString(Res.string.native_link_open_failed)) }

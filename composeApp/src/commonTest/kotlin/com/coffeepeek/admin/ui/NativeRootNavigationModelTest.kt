@@ -123,6 +123,20 @@ class NativeRootNavigationModelTest {
         assertEquals(Navigator.Screen.Auth, model.actual.stacks[0].last().screen)
     }
 
+    @Test fun everyLinkedScreenSurvivesADuplicateCallbackForGuestsAndMembers() {
+        val postId = "6966d36f-f903-ccf8-8009-1a651d0c58ad"
+        val paths = listOf("shops/cafe", "roasters/roast", "coffees/ethiopia", "users/glasha", "picks/best-filter",
+            "check-ins/$postId", "collections/$postId", "coffee-shops/cafe?checkin=1")
+        for (loggedIn in listOf(false, true)) for (path in paths) {
+            val link = checkNotNull(appLinkScreen("https://coffeepeek.by/$path"))
+            val model = NativeRootNavigationModel(loggedIn)
+            model.confirm(model.planLink(link))
+            val shown = model.actual
+            assertEquals(listOf(Navigator.Screen.FeedTab, link.appLinkDestination(loggedIn)), shown.stacks[0].map { it.screen }, path)
+            assertSame(shown, model.planLink(link), path)
+        }
+    }
+
     @Test fun duplicateShopCallbacksKeepTheControllerButBackAllowsReopen() {
         val shop = Navigator.Screen.ShopDetail("cafe")
         val model = NativeRootNavigationModel(false)

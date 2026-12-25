@@ -11,6 +11,7 @@ final class CoffeePeekRootModalPresenter: NSObject, UIAdaptivePresentationContro
     private var primary: PresentedRootModal?
     private var blocking: PresentedRootModal?
     private var busy = false
+    var isPresenting: Bool { primary != nil || blocking != nil }
     private var waitingForTransition = false
     private weak var settledCoordinator: AnyObject?
 
@@ -73,12 +74,13 @@ final class CoffeePeekRootModalPresenter: NSObject, UIAdaptivePresentationContro
         }
     }
     private func dismiss(_ presented: PresentedRootModal, blocking: Bool) {
-        guard presented.controller.presentingViewController != nil else {
+        guard let presenter = presented.controller.presentingViewController else {
             finishDismissal(presented, blocking: blocking); return
         }
         guard !waitForTransition(presented.controller) else { return }
         busy = true
-        presented.controller.dismiss(animated: !UIAccessibility.isReduceMotionEnabled) { [weak self] in
+        // Dismissing from the presenter also closes a sheet the modal itself has open.
+        presenter.dismiss(animated: !UIAccessibility.isReduceMotionEnabled) { [weak self] in
             self?.busy = false
             self?.finishDismissal(presented, blocking: blocking)
         }

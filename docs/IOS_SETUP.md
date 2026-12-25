@@ -86,7 +86,9 @@ provider/окно/credential/state/token/SDK; `ASI-H…` — HTTP token exchange
 
 `CoffeePeekApp.swift` передаёт web activity/URL в общий обработчик. Поддерживаемые
 публичные пути включают `/`, `/coffee-shops/{slug}`, `/shops/{id}`,
-`/roasters/{slug}`, `/coffees/{slug}`, `/users/{slug}`, `/check-ins/{id}`;
+`/roasters/{slug}`, `/coffees/{slug}`, `/users/{slug}`, `/check-ins/{id}`,
+`/collections/{id}`, `/picks/{slug}` и короткие `/l/{code}`; каждый из них должен
+быть и в серверном AASA, иначе iOS оставит ссылку в браузере;
 password-reset остаётся web-потоком. Конкретный список проверяйте в shared
 app-link parser/tests при добавлении маршрута.
 

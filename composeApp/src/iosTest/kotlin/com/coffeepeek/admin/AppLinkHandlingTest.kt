@@ -52,6 +52,9 @@ class AppLinkHandlingTest {
             "roasters/roast",
             "coffees/ethiopia",
             "users/glasha",
+            "collections/123456781234123412341234567890ab",
+            "picks/best-filter",
+            "l/1234567890abcdef",
         )
         for (path in paths) assertTrue(handleAppLink("https://coffeepeek.by/$path"), path)
     }
@@ -60,5 +63,7 @@ class AppLinkHandlingTest {
     fun rejectsOtherDomainsAndWebPasswordRecovery() {
         assertFalse(handleAppLink("https://coffeepeek.by.evil.com/check-ins/d672cae3-610f-199d-c7ef-b671d3dab7f7"))
         assertFalse(handleAppLink("https://coffeepeek.by/reset-password?token=example"))
+        assertFalse(handleAppLink("coffeepeek://unknown"))
+        assertNull(AppAttribution.pending.value)
     }
 }
