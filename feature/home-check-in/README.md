@@ -111,3 +111,55 @@ updated screen. Swift frontend syntax and 4 native-controller registration plus
 2 portable app-lifetime contracts PASS (2026-11-30). Native Xcode compilation,
 preview rendering, notch/status-icon contrast and device acceptance were not run
 on this Linux host. The Android verification above remains applicable.
+
+## Android note spelling ([#534](https://github.com/CoffeePeek/coffeepeek-cross-mobile/issues/534))
+
+The home and coffee-shop check-in notes opt in to Android's configured spelling
+service. Underlining is presentation-only. The Android editor disables keyboard
+suggestions and autocorrection in these fields. Spelling does not affect save
+eligibility.
+
+On 2026-12-20, working changes based on `ff3857df1` built as `directDebug` and
+`directSandbox` with packaged DEX checks. All 1,191 JVM tests passed across
+app composition, design system, home check-ins, and shop check-ins. Android
+lint passed in the initial harness run. The same run reported five function
+limit violations outside the changed files, so the Android build and test
+retry excluded that task. Xcode verification was stopped during dependency
+resolution.
+
+The initial Sandbox 2.5.0 (3653) run stayed on Loading after sign-in. Sandbox now
+supplies its in-memory session to the local HTTP client so the username readiness
+request can complete. The initial keyboard check also reproduced autocorrection
+despite the Compose option. Android now sets the editor flag that disables IME
+suggestions for these two fields.
+
+On `smoke35` (API 35) with system spell checking enabled, the normal Sandbox
+sign-in opened the main screen. Typing `cofee teh` with the screen keyboard
+preserved the misspellings in both check-ins. Visual review confirmed red
+underlining in both forms, including the home note in dark theme. Correcting
+`cofee` to `coffee` cleared the underline. Both saves showed confirmation and
+the profile history displayed the original note text. The repeated Android
+builds, packaged DEX and Sandbox isolation checks, 1,191 JVM tests and
+design-system lint passed. Kotlin fell back from incremental to full compilation
+in the successful run.
+
+On the Pixel 10a (API 37), the enabled Gboard service marked every word in a
+Russian note as present in its dictionary. Selecting Russian explicitly,
+checking words separately, and repeating the request on the same connection
+produced the same result. For notes in the Russian app locale, CoffeePeek now
+checks the bundled offline Russian dictionary when Android reports no typos.
+The fallback respects the system spell-check setting. The dictionary source
+and regeneration instructions are recorded in the packaged spelling notice.
+
+The revised 2.5.0-debug (3654) build was installed in place and the existing
+coffee-shop draft was opened through Android Studio MCP. It underlined
+`превет`, `милий`, `тваим` and `голасам` in the original phrase.
+`что` and `с` had no underline. The draft text and phone settings were
+preserved, and the check-in was left unsaved. Android unit tests, design-system
+lint, Debug and Sandbox DEX checks, and Sandbox isolation passed.
+
+On 2026-12-21, Sandbox 2.5.0 (3655) on `smoke35` (API 35) displayed a red
+wavy line under misspellings while preserving the original text color. Manual
+review covered a wrapped note in the home editor in light theme and the
+coffee-shop note in dark theme. The notes were left unsaved. Android builds,
+packaged DEX and Sandbox isolation checks, design-system lint and JVM tests passed.
