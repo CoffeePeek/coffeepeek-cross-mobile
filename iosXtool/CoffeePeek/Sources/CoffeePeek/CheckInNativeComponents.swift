@@ -298,7 +298,7 @@ private func nativeRatingsPreview() -> some View {
 #Preview("Native ratings light") { nativeRatingsPreview().preferredColorScheme(.light) }
 #Preview("Native ratings dark") { nativeRatingsPreview().preferredColorScheme(.dark) }
 
-/// Shared presentation for the shop picker and editor; the feature owns the flow.
+/// Shared presentation for the check-in editors; the feature owns the flow.
 struct ShopCheckInNativeProgress: View {
     let step: Int
     let total: Int
@@ -316,11 +316,11 @@ struct ShopCheckInNativeProgress: View {
 }
 
 #Preview("Shop check-in progress light") {
-    ShopCheckInNativeProgress(step: 2, total: 3, caption: "Шаг 2 из 3")
+    ShopCheckInNativeProgress(step: 1, total: 2, caption: "Шаг 1 из 2")
         .padding().preferredColorScheme(.light)
 }
 #Preview("Shop check-in progress dark") {
-    ShopCheckInNativeProgress(step: 2, total: 3, caption: "Крок 2 з 3")
+    ShopCheckInNativeProgress(step: 1, total: 2, caption: "Крок 1 з 2")
         .padding().preferredColorScheme(.dark)
 }
 

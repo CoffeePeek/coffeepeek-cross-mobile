@@ -98,7 +98,10 @@ struct RoasterDiscoveryNativeScreen: View {
     private var carousel: some View {
         ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: 12) {
-                status
+                if state.loading && state.cards.isEmpty {
+                    RoasterCardSkeleton().containerRelativeFrame(.horizontal) { width, _ in min(360, max(240, (width - 32) * 0.88)) }
+                        .accessibilityElement(children: .ignore).accessibilityLabel(strings["roaster_loading"])
+                } else { status }
                 ForEach(Array(state.cards.enumerated()), id: \.offset) { index, card in
                     RoasterNativeCard(card: card, strings: strings, source: source, loader: loader)
                         .id(card.slug ?? "unaddressed:\(index)")

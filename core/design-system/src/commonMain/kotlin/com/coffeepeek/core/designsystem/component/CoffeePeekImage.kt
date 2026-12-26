@@ -1,14 +1,20 @@
 package com.coffeepeek.core.designsystem.component
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
@@ -20,6 +26,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.coffeepeek.core.designsystem.resources.Res
 import com.coffeepeek.core.designsystem.resources.coffeepeek_photo_loading
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
+import com.coffeepeek.core.designsystem.theme.reducedMotionDuration
 import com.coffeepeek.core.media.ImageUrl
 import com.coffeepeek.core.media.LocalImageEnvironment
 import com.coffeepeek.core.media.resolveImageData
@@ -32,7 +39,10 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
+private const val PHOTO_FADE_MS = 220
+
 /** Preview-first image; higher quality waits for visibility and yields to an open gallery.
+ * A photo that was not ready at once fades in over a quiet tone; [placeholderContent] is only for a missing or failed photo.
  * [onDecodedSize] reports the displayed source's usable dimensions in pixels; [onFailed] reports that [data] cannot be loaded.
  */
 @Composable
@@ -52,7 +62,25 @@ fun CoffeePeekImage(
     if (onDecodedSize != null) ReportDecodedSize(result, preview, detail, onDecodedSize)
     if (onFailed != null && result is Resource.Failure) ReportFailure(preview, onFailed)
     val observed = modifier.imageVisibility(detail != null && upgradeDelayMillis > 0) { visible = it }
-    CoffeePeekImageContent(result, placeholder, error, showLoader, contentScale, observed, contentDescription, alignment, placeholderContent)
+    val missing = preview is ImageUrl && preview.url.isBlank() && result is Resource.Loading
+    val settled = missing || result !is Resource.Loading
+    val shown = if (placeholder == null) observed.photoAppearance(preview, settled, loadingTone(showLoader)) else observed
+    CoffeePeekImageContent(result, missing, placeholder, error, showLoader, contentScale, shown, contentDescription, alignment, placeholderContent)
+}
+
+/** Quiet while the photo loads: no brand block flashes before every picture. */
+@Composable
+private fun loadingTone(loader: Boolean): Color =
+    MaterialTheme.colorScheme.surfaceVariant.let { if (loader) it.copy(alpha = 0.3f) else it }
+
+/** Reveals the photo over [tone]; one already in memory is shown at once, and a renewed one does not fade again. */
+@Composable
+private fun Modifier.photoAppearance(key: Any, settled: Boolean, tone: Color): Modifier {
+    val progress = remember(key) { Animatable(if (settled) 1f else 0f) }
+    val duration = reducedMotionDuration(PHOTO_FADE_MS)
+    LaunchedEffect(progress, settled) { if (settled) progress.animateTo(1f, tween(duration)) }
+    return drawBehind { if (progress.value < 1f) drawRect(tone, alpha = 1f - progress.value) }
+        .graphicsLayer { alpha = progress.value }
 }
 
 @Composable
@@ -92,20 +120,21 @@ private fun rememberProgressiveImageResult(preview: Any, detail: Any?, upgradeDe
 
 @Composable
 private fun CoffeePeekImageContent(
-    result: Resource<Painter>, placeholder: DrawableResource?, error: DrawableResource?, loader: Boolean,
+    result: Resource<Painter>, missing: Boolean, placeholder: DrawableResource?, error: DrawableResource?, loader: Boolean,
     scale: ContentScale, modifier: Modifier, description: String?, alignment: Alignment,
     placeholderContent: (@Composable (Modifier) -> Unit)?,
 ) {
     val loading = placeholder?.let { painterResource(it) }
-        ?: ColorPainter(MaterialTheme.colorScheme.surfaceVariant.let { if (loader) it.copy(alpha = 0.3f) else it })
+        ?: ColorPainter(loadingTone(loader))
     val painter = when (result) {
         is Resource.Success -> result.value
         is Resource.Failure -> error?.let { painterResource(it) } ?: loading
         is Resource.Loading -> loading
     }
     val content: @Composable () -> Unit = {
-        val usePlaceholder = result is Resource.Loading || result is Resource.Failure && error == null
-        if (usePlaceholder && placeholderContent != null) placeholderContent(modifier)
+        val branded = placeholderContent != null && (missing || result is Resource.Failure && error == null)
+        if (branded) placeholderContent(modifier)
+        else if (placeholderContent != null && result is Resource.Loading) Image(painter, description, modifier.fillMaxSize())
         else Image(painter, description, modifier, contentScale = scale, alignment = alignment)
     }
     if (loader) Box(contentAlignment = Alignment.Center) {

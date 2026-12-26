@@ -42,6 +42,7 @@ final class MapLibreMapProvider: NSObject, @MainActor IosNativeMapProvider, @Mai
             }
         }
         map.addGestureRecognizer(tap)
+        map.hideUntilRendered()
         return map
     }
 
@@ -73,6 +74,11 @@ final class MapLibreMapProvider: NSObject, @MainActor IosNativeMapProvider, @Mai
         // Compose may send a target before layout or before the style has loaded.
         map.pendingCamera = CameraTarget(latitude: latitude, longitude: longitude, zoom: Double(zoom), animated: animated)
         map.applyPendingCamera()
+    }
+
+    func mapViewDidFinishRenderingMap(_ mapView: MLNMapView, fullyRendered: Bool) {
+        guard fullyRendered, mapView.style != nil else { return }
+        (mapView as? CoffeeMapView)?.reveal()
     }
 
     func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
@@ -505,6 +511,23 @@ private final class CoffeeMapView: MLNMapView {
     var pendingCamera: CameraTarget?
     private var reportedSize: CGSize = .zero
     private var needsBoundsReport = false
+    private var revealed = false
+
+    /// Streets and markers appear together. Without a network the map never finishes drawing, so it is shown anyway.
+    func hideUntilRendered() {
+        alpha = 0
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(2_500))
+            self?.reveal()
+        }
+    }
+
+    func reveal() {
+        guard !revealed else { return }
+        revealed = true
+        UIView.animate(withDuration: UIAccessibility.isReduceMotionEnabled ? 0 : 0.3, delay: 0,
+                       options: [.allowUserInteraction, .curveEaseOut]) { self.alpha = 1 }
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()

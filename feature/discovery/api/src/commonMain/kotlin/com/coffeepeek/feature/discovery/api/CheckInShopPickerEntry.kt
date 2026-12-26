@@ -3,14 +3,12 @@ package com.coffeepeek.feature.discovery.api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-/** What the shop selection leads to. Coffee made at home and a bag for the shelf leave it without a shop. */
-class CheckInShopPickerActions(
-    val onBack: () -> Unit, val onClose: () -> Unit, val onSelectShop: (String) -> Unit, val onSignIn: () -> Unit,
-    val onHome: () -> Unit, val onShelfBag: () -> Unit,
-)
-
-/** Destination-owned shop selection. The caller decides navigation and owns the check-in tracker. */
+/**
+ * Destination-owned shop selection. The caller decides navigation and owns the check-in tracker.
+ * A shop chosen on the map comes with its place there; given back as [Content]'s `returnTo`, it reopens the map on that shop.
+ */
 interface CheckInShopPickerEntry {
     @Composable
-    fun Content(actions: CheckInShopPickerActions, modifier: Modifier, firstCheckIn: Boolean = false)
+    fun Content(onBack: () -> Unit, onClose: () -> Unit, onSelectShop: (String, MapFocus?) -> Unit,
+        onSignIn: () -> Unit, modifier: Modifier, returnTo: MapFocus? = null)
 }

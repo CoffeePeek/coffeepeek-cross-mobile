@@ -6,9 +6,9 @@ older foundation/activation and UI-fix ledgers are superseded by this guide.
 ## Ownership and entries
 
 `api/domain/data/impl` own Home preparation read/write contracts, validation,
-detail/editor MVI, and guest onboarding. Public
-entries include `HomeCheckInDetailEntry`, `HomeCheckInEditorEntry`
-and `GuestCheckInOnboardingEntry`. Android uses shared
+detail/editor MVI, the Shop/Home creation chooser and guest onboarding. Public
+entries include `HomeCheckInDetailEntry`, `HomeCheckInEditorEntry`,
+`CheckInCreatePickerEntry` and `GuestCheckInOnboardingEntry`. Android uses shared
 Compose; iOS uses native editor/detail presentation over the same Kotlin owners.
 Application composition owns navigation, the account-bound destination lifetime,
 configured transport, photos, brew-method catalogue and analytics adapters.
@@ -19,12 +19,14 @@ account replacement/final close. A same-account token renewal or recoverable
 failure preserves the draft. Pending saves prevent conflicting dismissal or
 replacement; accepted saves refresh/close once. Stale results cannot target a
 replacement account. The chosen creation flow receives one consent-aware tracker,
-so recomposition does not duplicate attempt/start/created events.
+so chooser recomposition does not duplicate attempt/start/created events.
 
-The create button opens the shop picker straight away; "Чекин дома" and "Пачку на полку"
-are actions of that picker. The Home form opens above the picker: closing it returns to
-the shop choice, a saved check-in closes both. After a registration the picker opens once by
-itself (`FirstCheckInInvitation`), unless a link or a check-in was already waiting for sign-in.
+The create menu always explains three choices: a coffee shop check-in, a home
+check-in and a bag for the shelf. The coffee shop card also offers up to two
+places in one tap: the last visited ones, or the nearest ones (10 km) for an
+account without visits. They load after the menu is open and never trigger the
+location prompt; without them the card leads to the full choice. A new account
+sees the same menu once after signing up unless a link is waiting.
 
 ## Form and transport contracts
 

@@ -4,8 +4,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
 /** Ordinary platform binding: resources are cancellable data preparation, not a UI host. */
-class NativeDiscoveryIosSession(val session: NativeDiscoverySession, languages: Flow<String>,
-    private val firstCheckIn: Boolean = false) {
+class NativeDiscoveryIosSession(val session: NativeDiscoverySession, languages: Flow<String>) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val resources = MutableStateFlow<DiscoveryIosResources?>(null)
     private val mutableReady = MutableStateFlow(false)
@@ -25,12 +24,10 @@ class NativeDiscoveryIosSession(val session: NativeDiscoverySession, languages: 
     private fun observePresentation() {
         scope.launch { combine(resources.filterNotNull(), session.state) { resources, state -> resources to state }
             .collectLatest { (resources, state) ->
-                mutablePresentation.value = presentation(state, resources.discoveryIosState(state, session.picker).withFirstHint(resources))
+                mutablePresentation.value = presentation(state, resources.discoveryIosState(state, session.picker))
                 mutableReady.value = true
             } }
     }
-    private suspend fun DiscoveryIosState.withFirstHint(resources: DiscoveryIosResources) =
-        if (firstCheckIn) copy(labels = labels + ("first-hint" to resources.firstCheckInHint())) else this
     private fun observeFilters() {
         scope.launch { combine(resources.filterNotNull(), session.filters) { resources, state -> resources to state }
             .collectLatest { (resources, state) ->

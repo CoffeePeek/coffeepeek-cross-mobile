@@ -13,6 +13,7 @@ import com.coffeepeek.admin.di.initPlatformKoin
 import com.coffeepeek.admin.di.IosNativeControllerFactories
 import com.coffeepeek.admin.di.notifications.IosNotificationInbox
 import com.coffeepeek.admin.di.auth.IosAuthScreen
+import com.coffeepeek.admin.di.homecheckin.IosCheckInCreatePicker
 import com.coffeepeek.admin.di.profile.IosGuestProfile
 import com.coffeepeek.admin.di.profile.IosOwnProfile
 import com.coffeepeek.admin.di.contributions.IosContributionsRoute
@@ -132,6 +133,7 @@ fun MainViewController(
     makeSettingsController: (IosSettingsScreen) -> UIViewController,
     makeBlockedAuthorsController: (IosBlockedAuthors, String, () -> Unit, () -> Unit, () -> Unit) -> UIViewController,
     makeAuthController: (IosAuthScreen) -> UIViewController,
+    makeCheckInCreatePickerController: (IosCheckInCreatePicker) -> UIViewController,
     makeGuestProfileController: (IosGuestProfile) -> UIViewController,
     makeOwnProfileController: (IosOwnProfile) -> UIViewController,
     makePublicProfileController: (IosPublicProfile) -> UIViewController,
@@ -150,6 +152,7 @@ fun MainViewController(
     makeSettingsController,
     makeBlockedAuthorsController,
     makeAuthController,
+    makeCheckInCreatePickerController,
     makeGuestProfileController,
     makeOwnProfileController,
     makePublicProfileController,

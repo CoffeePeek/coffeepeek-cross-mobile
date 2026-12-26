@@ -54,6 +54,9 @@ data class DiscoveryIosState(
     val labels: Map<String, String>,
     val pickerResultQuery: String?,
     val pickerResultNearby: Boolean,
+    /** Label key of the heading above the shops that were not visited. */
+    val pickerHeading: String?,
+    val pickerOffersNearest: Boolean,
     val allResultsEmpty: Boolean,
 )
 

@@ -33,6 +33,7 @@ internal data class MapState(
     /** The system will not ask for the location permission again; the notice offers «Настройки». */
     val locationSettingsNeeded: Boolean = false,
     val query: String = "",
+    val nearestFirst: Boolean = false,
     val suggestions: List<ShopSummary> = emptyList(),
     val isSearchLoading: Boolean = false,
     val searchFailed: Boolean = false,
@@ -46,11 +47,15 @@ internal data class MapState(
     val locationPermissionRequest: Int = 0,
     val camera: MapCamera? = null,
 ) {
-    val criteria: DiscoveryCriteria get() = DiscoveryCriteria(query, filters, userLocation)
+    val criteria: DiscoveryCriteria get() = DiscoveryCriteria(query, filters, userLocation, nearestFirst)
     val hasCarousel: Boolean get() = selectedShop != null || carouselShops.isNotEmpty()
 
     fun cardDetailsOf(shopId: String): MapShopDetails? =
         cardDetails[shopId] ?: details.takeIf { selectedShop?.id == shopId }
+
+    /** The place of a shop on this map, to come back to it later. */
+    fun focusOn(shopId: String): MapFocus? = (listOfNotNull(selectedShop) + carouselShops + markers)
+        .firstOrNull { it.id == shopId }?.let { MapFocus(it.id, it.title, it.coordinates) }
 
     /** Still unknown rather than absent: the card keeps its rows and shows placeholders in them. */
     fun isCardPending(shopId: String): Boolean = cardDetailsOf(shopId) == null && shopId !in failedCards

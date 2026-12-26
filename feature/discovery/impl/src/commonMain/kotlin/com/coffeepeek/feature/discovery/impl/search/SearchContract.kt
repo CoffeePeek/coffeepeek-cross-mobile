@@ -55,11 +55,14 @@ internal data class SearchState(
     /** The picker keeps one accepted result snapshot while a new query is loading. */
     val pickerResultCriteria: DiscoveryCriteria? = null,
     val pickerRecentShops: List<ShopSummary> = emptyList(),
+    /** Visited places are still on their way; the picker shows them together with the rest, not above rows already on screen. */
+    val pickerRecentsLoading: Boolean = false,
+    val nearestFirst: Boolean = false,
 ) {
     fun showsShopsFirst(hasRoasterResults: Boolean?): Boolean =
         query.isNotBlank() && hasRoasterResults == false && visibleShops.isNotEmpty()
 
-    val criteria: DiscoveryCriteria get() = DiscoveryCriteria(query, filters, userLocation)
+    val criteria: DiscoveryCriteria get() = DiscoveryCriteria(query, filters, userLocation, nearestFirst)
     val showsRefreshError: Boolean get() = error != null && visibleShops.isNotEmpty()
     val canLoadMore: Boolean get() = hasMore && !isLoading && !isRefreshing && !isLoadingMore && error == null && loadMoreError == null
     val activeFilterCount: Int get() = filters.activeCount

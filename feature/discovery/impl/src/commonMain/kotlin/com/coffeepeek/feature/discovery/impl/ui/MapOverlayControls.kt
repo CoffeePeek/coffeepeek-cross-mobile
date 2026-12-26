@@ -4,7 +4,15 @@ package com.coffeepeek.feature.discovery.impl.ui
 
 import com.coffeepeek.feature.discovery.impl.resources.Res
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_my_location
+import com.coffeepeek.feature.discovery.impl.resources.discovery_picker_list
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.modifier.CoffeePeekGlassIconButton
+import com.coffeepeek.core.designsystem.modifier.coffeePeekLiquidGlass
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -39,11 +48,17 @@ import com.coffeepeek.feature.discovery.domain.model.MapMarker
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.MapOverlayControls(
     state: MapState, bottomClearance: Dp, dismissInput: () -> Unit, onAction: (MapAction) -> Unit,
+    picker: MapPickerActions? = null,
 ) {
     var selectionHeightPx by remember { mutableIntStateOf(0) }
     val selectionHeight = with(LocalDensity.current) { selectionHeightPx.toDp() }
-    MapLocationControl(state, bottomClearance, selectionHeight, onAction)
-    MapSelection(state, bottomClearance, dismissInput, onAction) { selectionHeightPx = it }
+    val hasCard = state.selectedZone != null || state.hasCarousel
+    val controlsBottom = bottomClearance + CoffeePeekDimens.spacing4 +
+        if (hasCard) selectionHeight + CoffeePeekDimens.spacing3 else 0.dp
+    MapLocationControl(controlsBottom, onAction)
+    if (picker != null) MapListControl({ dismissInput(); picker.onShowList() },
+        Modifier.align(Alignment.BottomStart).padding(start = CoffeePeekDimens.spacing4, bottom = controlsBottom))
+    MapSelection(state, bottomClearance, dismissInput, onAction, picker != null) { selectionHeightPx = it }
 }
 
 @Preview
@@ -54,14 +69,17 @@ private fun MapOverlayControlsPreview() = MapOverlayControlsPreviewContent(false
 @Composable
 private fun MapOverlayControlsDarkPreview() = MapOverlayControlsPreviewContent(true)
 
+@Preview @Composable private fun MapPickerControlsPreview() = MapOverlayControlsPreviewContent(false, picker = true)
+@Preview @Composable private fun MapPickerControlsDarkPreview() = MapOverlayControlsPreviewContent(true, picker = true)
+
 @Composable
-private fun MapOverlayControlsPreviewContent(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+private fun MapOverlayControlsPreviewContent(dark: Boolean, picker: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
     val shop = MapMarker("preview", "CoffeePeek Specialty Coffee", Coordinates(53.9, 27.56))
     val details = MapShopDetails(null, 4.5, 12, true, MapOpeningHours(false, "09:00", "21:00"))
     val state = MapState(carouselShops = listOf(shop), cardDetails = mapOf(shop.id to details))
     Surface(color = MaterialTheme.colorScheme.surfaceVariant) {
         Box(Modifier.fillMaxWidth().height(480.dp)) {
-            MapOverlayControls(state, 0.dp, {}, {})
+            MapOverlayControls(state, 0.dp, {}, {}, MapPickerActions({}).takeIf { picker })
         }
     }
 }
@@ -70,21 +88,29 @@ private fun MapOverlayControlsPreviewContent(dark: Boolean) = CoffeePeekTheme(da
 /** Stays just above whichever card is shown, so neither the shop nor the zone card can cover it. */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.MapLocationControl(
-    state: MapState, bottomClearance: Dp, selectionHeight: Dp, onAction: (MapAction) -> Unit,
+    bottom: Dp, onAction: (MapAction) -> Unit,
 ) {
-    val hasCard = state.selectedZone != null || state.hasCarousel
-    val gap = if (hasCard) selectionHeight + CoffeePeekDimens.spacing4 + CoffeePeekDimens.spacing3 else CoffeePeekDimens.spacing4
     CoffeePeekGlassIconButton(
         { onAction(MapAction.RequestMyLocation) }, stringResource(Res.string.discovery_map_my_location),
-        Modifier.align(Alignment.BottomEnd).padding(end = CoffeePeekDimens.spacing4, bottom = bottomClearance + gap),
+        Modifier.align(Alignment.BottomEnd).padding(end = CoffeePeekDimens.spacing4, bottom = bottom),
     ) {
         CoffeePeekIcon(CoffeePeekIcons.Navigation, null, Modifier.size(24.dp))
     }
 }
 
 @Composable
+private fun MapListControl(onClick: () -> Unit, modifier: Modifier) {
+    Row(modifier.heightIn(min = CoffeePeekDimens.glassControlSize).coffeePeekLiquidGlass(CircleShape, hazeState = null)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = CoffeePeekDimens.spacing4),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
+        CoffeePeekIcon(CoffeePeekIcons.List, null, Modifier.size(20.dp))
+        Text(stringResource(Res.string.discovery_picker_list), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
 private fun androidx.compose.foundation.layout.BoxScope.MapSelection(
-    state: MapState, bottomClearance: Dp, dismissInput: () -> Unit, onAction: (MapAction) -> Unit,
+    state: MapState, bottomClearance: Dp, dismissInput: () -> Unit, onAction: (MapAction) -> Unit, picksShop: Boolean,
     onHeight: (Int) -> Unit,
 ) {
     val zone = state.selectedZone
@@ -96,6 +122,6 @@ private fun androidx.compose.foundation.layout.BoxScope.MapSelection(
         )
     } else if (state.hasCarousel) {
         MapShopCarousel(state, dismissInput, onAction, Modifier.align(Alignment.BottomCenter)
-            .padding(bottom = bottomClearance + CoffeePeekDimens.spacing4).onSizeChanged { onHeight(it.height) })
+            .padding(bottom = bottomClearance + CoffeePeekDimens.spacing4).onSizeChanged { onHeight(it.height) }, picksShop)
     }
 }

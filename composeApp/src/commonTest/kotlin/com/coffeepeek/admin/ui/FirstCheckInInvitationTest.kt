@@ -1,8 +1,6 @@
 package com.coffeepeek.admin.ui
 
-import com.coffeepeek.admin.analytics.CheckInSource
 import com.coffeepeek.admin.di.auth.AppAuthAnalytics
-import com.coffeepeek.admin.di.shop.CheckInFlowHandoff
 import com.coffeepeek.admin.di.shop.FirstCheckInInvitation
 import com.coffeepeek.feature.auth.api.AuthEntry
 import com.coffeepeek.feature.auth.api.SignInMethod
@@ -13,32 +11,34 @@ class FirstCheckInInvitationTest {
     private val guest = RootNavigationSession(false, null, 0)
     private val account = RootNavigationSession(true, "new", 1)
     private val auth = AppAuthAnalytics(FirstCheckInInvitation::offer)
+    private val pending get() = FirstCheckInInvitation.pending.value
 
     @BeforeTest fun clean() = reset()
     @AfterTest fun reset() {
         FirstCheckInInvitation.offer(null)
-        CheckInFlowHandoff.tracker = null
+        FirstCheckInInvitation.accept(null, free = false)
         Navigator.nativePendingLink.value?.let(Navigator::consumeNativeLink)
     }
 
-    @Test fun aNewAccountOpensTheShopPickerOnce() = runTest {
+    @Test fun aNewAccountIsInvitedToTheMenuOnce() = runTest {
         auth.signedIn("new", SignInMethod.Google, AuthEntry.Login, accountCreated = true)
+        assertNull(pending)
         Navigator.acceptRootTransition(RootSessionTransition(guest, account))
-        assertEquals(Navigator.Screen.CreateCheckIn, Navigator.nativePendingLink.value)
-        assertEquals(CheckInSource.SignUp, CheckInFlowHandoff.tracker?.source)
-        Navigator.consumeNativeLink(Navigator.Screen.CreateCheckIn)
+        assertEquals("new", pending)
+        assertFalse(FirstCheckInInvitation.consume("other"))
+        assertTrue(FirstCheckInInvitation.consume("new"))
+        assertFalse(FirstCheckInInvitation.consume("new"))
         Navigator.acceptRootTransition(RootSessionTransition(guest, account))
-        assertNull(Navigator.nativePendingLink.value)
+        assertNull(pending)
     }
 
     @Test fun signingInToAnExistingOrAnotherAccountOpensNothing() = runTest {
         auth.signedIn("new", SignInMethod.Password, AuthEntry.Login, accountCreated = false)
         Navigator.acceptRootTransition(RootSessionTransition(guest, account))
-        assertNull(Navigator.nativePendingLink.value)
+        assertNull(pending)
         auth.signedIn("other", SignInMethod.Apple, AuthEntry.Register, accountCreated = true)
         Navigator.acceptRootTransition(RootSessionTransition(guest, account))
-        assertNull(Navigator.nativePendingLink.value)
-        assertFalse(CheckInFlowHandoff.isFirstCheckIn)
+        assertNull(pending)
     }
 
     @Test fun aLinkThatWaitedForTheSignUpWins() = runTest {
@@ -47,6 +47,13 @@ class FirstCheckInInvitationTest {
         auth.signedIn("new", SignInMethod.Password, AuthEntry.Register, accountCreated = true)
         Navigator.acceptRootTransition(RootSessionTransition(guest, account))
         assertEquals<Navigator.Screen?>(shop, Navigator.nativePendingLink.value)
-        assertNull(CheckInFlowHandoff.tracker)
+        assertNull(pending)
+    }
+
+    @Test fun signingOutDropsAnInvitationThatWasNotShown() = runTest {
+        auth.signedIn("new", SignInMethod.Password, AuthEntry.Register, accountCreated = true)
+        Navigator.acceptRootTransition(RootSessionTransition(guest, account))
+        Navigator.acceptRootTransition(RootSessionTransition(account, guest))
+        assertNull(pending)
     }
 }

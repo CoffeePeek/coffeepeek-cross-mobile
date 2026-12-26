@@ -7,6 +7,7 @@ import com.coffeepeek.admin.di.collections.IosCollectionsLibrary
 import com.coffeepeek.admin.di.collections.IosCollectionsWorkspace
 import com.coffeepeek.admin.di.contentreport.IosContentReport
 import com.coffeepeek.admin.di.contributions.IosContributionsRoute
+import com.coffeepeek.admin.di.homecheckin.IosCheckInCreatePicker
 import com.coffeepeek.admin.di.notifications.IosNotificationInbox
 import com.coffeepeek.admin.di.profile.IosGuestProfile
 import com.coffeepeek.admin.di.profile.IosOwnProfile
@@ -34,6 +35,7 @@ internal class IosNativeControllerFactories(
     val makeSettingsController: (IosSettingsScreen) -> UIViewController,
     val makeBlockedAuthorsController: (IosBlockedAuthors, String, () -> Unit, () -> Unit, () -> Unit) -> UIViewController,
     val makeAuthController: (IosAuthScreen) -> UIViewController,
+    val makeCheckInCreatePickerController: (IosCheckInCreatePicker) -> UIViewController,
     val makeGuestProfileController: (IosGuestProfile) -> UIViewController,
     val makeOwnProfileController: (IosOwnProfile) -> UIViewController,
     val makePublicProfileController: (IosPublicProfile) -> UIViewController,

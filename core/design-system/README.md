@@ -38,7 +38,7 @@ resources. [RESOURCES](RESOURCES.md) records provenance and packaging gaps.
 | Layout/status | Scaffold, TopBar, settings sections, pagination, loader, error/empty content |
 | Images | Image, PhotoBackdrop, PhotoStrip/Attachments and PhotoViewer |
 | Modal actions | SwipeDismissModalBottomSheet, destructive confirmation and native menu/dialog contracts |
-| Shared cards | RoasterCard and neutral metric/badge primitives |
+| Shared cards | ShopCard, RoasterCard, their loading Skeleton twins and neutral metric/badge primitives |
 
 Inspect the actual component signature before adding another primitive. Data and
 callbacks are hoisted: a control never fetches a catalog, owns a repository or

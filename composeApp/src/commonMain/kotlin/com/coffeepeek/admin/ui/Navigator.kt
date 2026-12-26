@@ -428,6 +428,10 @@ private fun RootNavHost(
         popBack()
     }
 
+    /** The check-in form of a chosen coffee shop, or the full choice of one. */
+    internal fun checkInScreen(shopSlug: String?): Screen =
+        if (shopSlug == null) Screen.CreateCheckIn else Screen.ShopCheckInEditor(shopSlug)
+
     /** Pop current screen, then navigate (ordered in one coroutine). */
     fun popThenNavigate(screen: Screen) {
         navigatorScope.launch {
@@ -451,10 +455,10 @@ private fun RootNavHost(
 
     internal suspend fun acceptRootTransition(transition: RootSessionTransition) {
         if (transition.current.isLoggedIn) {
-            val invitation = FirstCheckInInvitation.take(transition.current.accountId)
             checkInSignInHandoff.take()?.let { pendingAppLink.compareAndSet(null, it) }
-            if (invitation != null && pendingAppLink.compareAndSet(null, invitation)) FirstCheckInInvitation.start()
+            FirstCheckInInvitation.accept(transition.current.accountId, free = pendingAppLink.value == null)
         } else {
+            FirstCheckInInvitation.accept(null, free = false)
             ErrorHandler.clearError()
             LoadingHandler.clearLoading()
         }

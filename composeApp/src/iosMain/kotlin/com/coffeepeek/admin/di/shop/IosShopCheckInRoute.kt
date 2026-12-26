@@ -80,14 +80,18 @@ class IosShopCheckInRoute internal constructor(accounts: SessionReader, details:
 
     private fun callbacks(session: ShopBrowsingHostSession) = ShopCheckInNativeCallbacks(
         { finish(session, Navigator::popBack) },
-        { finish(session) { Navigator.popThenNavigate(Navigator.Screen.CreateCheckIn) } }, {},
+        { finish(session, ::changeShop) }, {},
         { finish(session) { Navigator.popThenSelectTab(Navigator.Screen.CommunityTab) } },
         { finish(session) { Navigator.openProfileCheckIns(popCurrent = true) } },
     )
 
     private fun leaveLoadingScreen() {
         ended = true
-        if (shopSelectionIncluded) Navigator.popThenNavigate(Navigator.Screen.CreateCheckIn) else Navigator.popBack()
+        if (shopSelectionIncluded) changeShop() else Navigator.popBack()
+    }
+    private fun changeShop() {
+        CheckInFlowHandoff.returnToPicker()
+        Navigator.popThenNavigate(Navigator.Screen.CreateCheckIn)
     }
     private fun finish(session: ShopBrowsingHostSession, action: () -> Unit) {
         if (ended || !live(session)) return

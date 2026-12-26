@@ -40,6 +40,9 @@ data class IosDiscoveryState(
     val labels: Map<String, String>,
     val pickerResultQuery: String?,
     val pickerResultNearby: Boolean,
+    /** Label key of the heading above the shops that were not visited. */
+    val pickerHeading: String?,
+    val pickerOffersNearest: Boolean,
     val allResultsEmpty: Boolean,
     val editorial: IosEditorialCollectionsState? = null,
     val editorialExpanded: Boolean = false,

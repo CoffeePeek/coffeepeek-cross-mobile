@@ -3,7 +3,6 @@ package com.coffeepeek.feature.roaster.impl.ui.compose
 import com.coffeepeek.feature.roaster.impl.ui.compose.model.RoasterImage
 import com.coffeepeek.feature.roaster.impl.ui.compose.model.RoasterLoadError
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +28,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.coffeepeek.core.designsystem.component.CoffeePeekRoasterCardSkeleton
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.roaster.api.RoasterExposure
@@ -37,7 +37,7 @@ import com.coffeepeek.feature.roaster.domain.model.RoasterTag
 import com.coffeepeek.feature.roaster.impl.ui.RoasterListViewModel
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterEmptyText
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterListItemCard
-import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterLoadingRow
+import com.coffeepeek.feature.roaster.impl.ui.compose.component.roasterLoading
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.RoasterTagFilters
 import com.coffeepeek.feature.roaster.impl.ui.compose.component.text
 import com.coffeepeek.feature.roaster.impl.ui.model.RoasterListAction
@@ -109,14 +109,15 @@ internal fun RoasterDiscoverySectionContent(
                 horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
                 itemsIndexed(visible.take(DISCOVERY_LIMIT), key = { index, item -> item.slug ?: "unaddressed-roaster:$index" }) { _, item ->
                     RoasterListItemCard(item, state.isLoading, item.favoriteKey in state.favoriteKeys, onAction,
-                        onFavoriteFeedback, image, screen, Modifier.width(cardWidth))
+                        onFavoriteFeedback, image, screen, Modifier.animateItem(placementSpec = null).width(cardWidth))
+                }
+                if (state.items.isEmpty() && state.isLoading) items(2) {
+                    CoffeePeekRoasterCardSkeleton(Modifier.animateItem(placementSpec = null).roasterLoading().width(cardWidth))
                 }
             }
             SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
         }
-        if (state.items.isEmpty() && state.isLoading) {
-            Box(Modifier.fillMaxWidth().padding(CoffeePeekDimens.spacing4), contentAlignment = Alignment.Center) { RoasterLoadingRow(Modifier) }
-        } else if (state.loadFailed) {
+        if (state.loadFailed && !(state.items.isEmpty() && state.isLoading)) {
             loadError { onAction(RoasterListAction.Refresh) }
         } else if (visible.isEmpty() && !state.isLoading) {
             emptyContent(Modifier.padding(horizontal = if (state.query.isBlank()) CoffeePeekDimens.spacing4 else 0.dp))
@@ -138,6 +139,12 @@ internal fun RoasterDiscoverySectionContent(
         {}, { _, _, _, _, _ -> }, {})
 }
 
+@Preview @Composable private fun RoasterDiscoverySectionLoadingLightPreview() = CoffeePeekTheme(darkTheme = false) {
+    RoasterDiscoverySectionContent(RoasterListState(isLoading = true), {}, { _, _, _, _, _ -> }, {})
+}
+@Preview @Composable private fun RoasterDiscoverySectionLoadingDarkPreview() = CoffeePeekTheme(darkTheme = true) {
+    RoasterDiscoverySectionContent(RoasterListState(isLoading = true), {}, { _, _, _, _, _ -> }, {})
+}
 @Preview @Composable private fun RoasterDiscoverySectionEmptyLightPreview() = CoffeePeekTheme(darkTheme = false) {
     RoasterDiscoverySectionContent(RoasterListState(isLoading = false), {}, { _, _, _, _, _ -> }, {})
 }

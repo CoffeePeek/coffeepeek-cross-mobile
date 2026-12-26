@@ -126,6 +126,17 @@
     <string name="home_check_in_error_visibility">Праверце бачнасць чэкіна.</string>
     <string name="home_check_in_error_input">Праверце ўведзеныя звесткі.</string>
     <string name="home_check_in_method_other">Іншае</string>
+    <string name="home_check_in_create_shop">Чэкін у кавярні</string>
+    <string name="home_check_in_create_shop_hint">Выбраць месца і напой</string>
+    <string name="home_check_in_create_shop_recent">Вы нядаўна былі тут</string>
+    <string name="home_check_in_create_shop_nearby">Побач з вамі</string>
+    <string name="home_check_in_create_shop_other">Іншая кавярня</string>
+    <string name="home_check_in_create_shop_choose">Выбраць кавярню</string>
+    <string name="home_check_in_create_home">Чэкін дома</string>
+    <string name="home_check_in_create_home_hint">Запісаць, што вы заварылі</string>
+    <string name="home_check_in_create_what">Што дадамо?</string>
+    <string name="home_check_in_create_shelf_title">Пачак на паліцу</string>
+    <string name="home_check_in_create_shelf_body">Сфатаграфаваць пачак кавы</string>
     <string name="home_check_in_onboarding_cover_title">Адкрывай сваю каву</string>
     <string name="home_check_in_onboarding_poster_cover">Знаходзь новыя месцы, каштуй каву і запісвай, што спадабалася.</string>
     <string name="home_check_in_onboarding_discovery_title">350+ правераных кавярняў</string>

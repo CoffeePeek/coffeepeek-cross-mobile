@@ -1,0 +1,12 @@
+"title" = "What are we adding?";
+"close" = "Close";
+"shop" = "Coffee shop check-in";
+"shop.hint" = "Pick a place and a drink";
+"shop.recent" = "You were here recently";
+"shop.nearby" = "Near you";
+"shop.other" = "Another coffee shop";
+"shop.choose" = "Choose a coffee shop";
+"home" = "Home check-in";
+"home.hint" = "Log what you brewed";
+"shelf" = "A bag for the shelf";
+"shelf.hint" = "Take a photo of a coffee bag";

@@ -4,6 +4,7 @@ package com.coffeepeek.admin.ui
 
 import coffeepeek.composeapp.generated.resources.*
 import com.coffeepeek.admin.analytics.Analytics
+import com.coffeepeek.admin.analytics.AnalyticsEvent
 import com.coffeepeek.admin.analytics.correlationId
 import com.coffeepeek.admin.di.IosNativeControllerFactories
 import com.coffeepeek.admin.di.appupdate.AppConfigUpdateEnvironment
@@ -16,10 +17,10 @@ import com.coffeepeek.feature.auth.api.UsernameSelectionGate
 import com.coffeepeek.admin.di.collections.*
 import com.coffeepeek.admin.di.homecheckin.*
 import com.coffeepeek.admin.di.media.IosCatalogueMedia
+import com.coffeepeek.admin.di.shop.FirstCheckInInvitation
 import com.coffeepeek.admin.di.system.*
 import com.coffeepeek.admin.locator.Constants
 import com.coffeepeek.admin.ui.dialogs.globalDialogFactory
-import com.coffeepeek.admin.ui.screen.checkins.startCheckIn
 import com.coffeepeek.admin.utils.ErrorHandler
 import com.coffeepeek.admin.utils.LoadingHandler
 import com.coffeepeek.core.session.SessionReader
@@ -61,6 +62,7 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
     private val output = MutableStateFlow(IosRootModalState())
     private val revision = MutableStateFlow(0)
     private var active = false
+    private val accepting = MutableStateFlow(false)
     private var loggedIn = false
     private var flow: IosCheckInFlow? = null
     private var flowObservation: IosHomeCheckInObservation? = null
@@ -90,6 +92,9 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         scope.launch { foreground.collect { if (it) revision.value++ } }
         scope.launch { combine(authors.prompt, authors.needsLogin, revision) { _, _, _ -> blockedAuthors.currentState() }
             .collect(::updateAuthors) }
+        scope.launch { combine(accepting, foreground, output, FirstCheckInInvitation.pending) { accepts, shown, modals, account ->
+            account.takeIf { accepts && shown && modals.primary == null && modals.blocking == null }
+        }.distinctUntilChanged().collect { if (it != null) inviteToCheckIn(it) } }
     }
     fun current() = output.value
     fun observe(receive: (IosRootModalState) -> Unit) = IosRootObservation(scope.launch { output.collect(receive) })
@@ -98,11 +103,13 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         active = true
         revision.value++
         scope.launch { updateGlobal(ErrorHandler.errorMessage.value, LoadingHandler.isLoading.value) }
+        accepting.value = true
     }
     fun foreground() { if (updates.checksEnabled) updates.check() }
     fun navigationChanged() { revision.value++ }
     fun revoke() {
         active = false
+        accepting.value = false
         lifetime++
         clearFlow()
         baseKey = null
@@ -140,9 +147,11 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         setPrimary(null)
         presentation.requestClose()
     }
-    /** Onboarding closes itself for a link; a required update stays, and so does the home form, which would lose its draft. */
+    /** Onboarding closes itself for a link; a required update stays, and so does an editor, which would lose its draft. */
     fun closeForLink() {
-        if (flow == null) output.value.primary?.takeIf { baseKey is CollectionPickerRequests.Request }?.let(::requestClose)
+        val current = flow
+        if (current != null) { if (current.current().editor == null) current.requestClose() }
+        else output.value.primary?.takeIf { baseKey is CollectionPickerRequests.Request }?.let(::requestClose)
     }
     fun canDismiss(presentation: IosRootPresentation) = output.value.primary === presentation && output.value.dismissAllowed && presentation.canDismiss()
     fun dismissed(presentation: IosRootPresentation) {
@@ -155,15 +164,20 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
     fun presented(presentation: IosRootPresentation) {
         if (output.value.let { it.primary === presentation || it.blocking === presentation }) Analytics.service?.overlay(presentation.id, true)
     }
-    fun createCheckIn() { if (active && flow == null) startCheckIn(loggedIn) }
-    /** The home form over the shop picker, which stays underneath until [onFinished] says whether something was saved. */
-    fun homeCheckIn(onFinished: (saved: Boolean) -> Unit) {
-        if (!active || !loggedIn || flow != null) return
-        val current = IosCheckInFlow(dependencies.get(), language, IosCatalogueMedia(dependencies.get(), Constants.BASE_URL), sessions) { saved ->
-            finishFlow()
-            if (saved) root.refreshCommunity.refresh()
-            onFinished(saved)
-        }
+    fun createCheckIn() {
+        if (!active || flow != null) return
+        Analytics.track(AnalyticsEvent.CHECK_IN_START_ATTEMPTED, "source" to "global_create")
+        if (!loggedIn) { Analytics.gate("check_in"); Navigator.navigate(Navigator.Screen.Auth); return }
+        openCreateMenu(firstCheckIn = false)
+    }
+    /** A new account sees the same menu once, without pressing the button. */
+    private fun inviteToCheckIn(account: String) {
+        if (active && flow == null && sessions.currentRootNavigationSession().accountId == account &&
+            FirstCheckInInvitation.consume(account)) openCreateMenu(firstCheckIn = true)
+    }
+    private fun openCreateMenu(firstCheckIn: Boolean) {
+        val current = IosCheckInFlow(dependencies.get(), null, language, IosCatalogueMedia(dependencies.get(), Constants.BASE_URL),
+            sessions, firstCheckIn, root.refreshCommunity::refresh) { finishFlow() }
         flow = current
         flowObservation = current.observe { if (flow === current && active) updateFlow(current, it) }
         revision.value++
@@ -179,11 +193,12 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         revision.value++
     }
     private fun updateFlow(current: IosCheckInFlow, state: IosCheckInFlowState) {
-        val phase = state.editor
+        val phase = state.editor ?: state.picker
         if (phase !== flowPhase || state.finished) {
             flowPhase = phase
             flowPresentation = if (state.finished) null else phase?.let {
-                IosRootPresentation(correlationId("create"), true, { homeEditorFactory(it) },
+                IosRootPresentation(correlationId("create"), state.editor != null,
+                    { state.editor?.let { homeEditorFactory(it) } ?: ui.makeCheckInCreatePickerController(checkNotNull(state.picker)) },
                     requestClose = current::requestClose, afterDismiss = { if (flow === current && current.current().finished) current.finishDismissal() })
             }
         }

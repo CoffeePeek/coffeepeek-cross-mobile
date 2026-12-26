@@ -14,17 +14,16 @@ class DiscoveryIosIntentsTest {
         val ordinary = ShopSummary("ordinary", "Ordinary")
         val state = SearchState(shops = listOf(favorite, ordinary), filters = DiscoveryFilters(favoritesOnly = true),
             pickerResultCriteria = DiscoveryCriteria("", DiscoveryFilters(), null))
-        assertEquals(listOf("favorite", "ordinary"), iosShopRows(state, picker = true).map { it.id })
-        assertEquals(listOf("favorite"), iosShopRows(state, picker = false).map { it.id })
+        assertEquals(listOf("favorite", "ordinary"), state.nativeSections(picker = true).shops.map { it.id })
+        assertEquals(listOf("favorite"), state.nativeSections(picker = false).shops.map { it.id })
     }
 
-    @Test fun pickerRecentsDisappearWhenQueryOrNearbyCriteriaArePending() {
+    @Test fun onlyThePickerShowsVisitedPlacesAndOnlyWhileNothingIsTyped() {
         val state = SearchState(pickerRecentShops = listOf(ShopSummary("recent", "Recent")),
             pickerResultCriteria = DiscoveryCriteria("", DiscoveryFilters(), null))
-        assertEquals(listOf("recent"), iosRecentRows(state, true).map { it.id })
-        assertTrue(iosRecentRows(state.copy(query = "coffee"), true).isEmpty())
-        assertTrue(iosRecentRows(state.copy(filters = DiscoveryFilters(nearbyOnly = true)), true).isEmpty())
-        assertTrue(iosRecentRows(state, false).isEmpty())
+        assertEquals(listOf("recent"), state.nativeSections(true).recent.map { it.id })
+        assertTrue(state.copy(query = "coffee").nativeSections(true).recent.isEmpty())
+        assertTrue(state.nativeSections(false).recent.isEmpty())
     }
 
     @Test fun pickerCannotPaginateAnotherQueryOrAnUnacceptedInitialPage() {

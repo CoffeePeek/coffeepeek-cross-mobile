@@ -126,7 +126,7 @@ class DiscoveryRepositoryTest {
 
     @Test fun theNearbySearchPostsTheOriginAndTheSwitchesAndLeavesTheTextOutWhenThereIsNone() = runBlocking {
         reply = { ok("""{"items":[],"totalItems":0,"totalPages":0,"currentPage":1}""") }
-        val filters = DiscoveryFilters(kind = ShopKind.Cafe, openOnly = true, visitedOnly = true, coffeeWave = CoffeeWave.Fourth, minRating = 3.0, tagIds = setOf("wifi"), roasterIds = setOf("r"))
+        val filters = DiscoveryFilters(kind = ShopKind.Cafe, openOnly = true, nearbyOnly = true, visitedOnly = true, coffeeWave = CoffeeWave.Fourth, minRating = 3.0, tagIds = setOf("wifi"), roasterIds = setOf("r"))
         repository().search(ShopQuery(filters = filters, origin = origin, page = 3, pageSize = 10)).getOrThrow()
         val request = requests.single()
         assertEquals("/api/v1/coffee-shops/search", request.url.encodedPath); assertEquals(HttpMethod.Post, request.method)
@@ -320,6 +320,15 @@ class DiscoveryRepositoryTest {
         assertEquals(list["filters"], map["filters"])
         assertEquals(list["q"], map["q"])
         assertNearbyMapFilters(map["filters"]!!.jsonObject)
+    }
+
+    @Test fun nearestFirstSortsByDistanceWithoutLimitingTheRadius() = runBlocking {
+        reply = { ok("""{"items":[],"currentPage":1,"totalItems":0,"totalPages":0}""") }
+        repository().search(DiscoveryCriteria("room", origin = origin, nearestFirst = true).searchQuery()).getOrThrow()
+        val sent = body(requests.single())
+        assertEquals("distance_asc", sent["sort"]!!.jsonPrimitive.content)
+        assertEquals(origin.latitude, sent["filters"]!!.jsonObject["origin"]!!.jsonObject["latitude"]!!.jsonPrimitive.double)
+        assertEquals(JsonNull, sent["filters"]!!.jsonObject["radiusKm"] ?: JsonNull)
     }
 
     private fun assertNearbyMapFilters(sent: JsonObject) {

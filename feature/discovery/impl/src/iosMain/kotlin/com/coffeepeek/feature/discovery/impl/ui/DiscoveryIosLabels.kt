@@ -10,15 +10,8 @@ import org.jetbrains.compose.resources.getSystemResourceEnvironment
 suspend fun nativeDiscoveryPickerTitle(): String =
     getString(getSystemResourceEnvironment(), Res.string.discovery_picker_title)
 
-@OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
-suspend fun nativeDiscoveryPickerStepLabel(): String =
-    getString(getSystemResourceEnvironment(), Res.string.discovery_picker_step, 1, 3)
-
-internal suspend fun DiscoveryIosResources.firstCheckInHint() = text(Res.string.discovery_picker_first_hint)
-
 internal suspend fun DiscoveryIosResources.discoveryIosLabels(picker: Boolean): Map<String, String> =
-    (mainLabels(picker) + mapLabels() + feedbackLabels()).mapValues { text(it.value) } +
-        if (picker) mapOf("step-label" to text(Res.string.discovery_picker_step, 1, 3)) else emptyMap()
+    (mainLabels(picker) + pickerLabels() + mapLabels() + feedbackLabels()).mapValues { text(it.value) }
 
 private fun mainLabels(picker: Boolean): Map<String, StringResource> = mapOf(
     "title" to Res.string.discovery_picker_title,
@@ -26,12 +19,17 @@ private fun mainLabels(picker: Boolean): Map<String, StringResource> = mapOf(
     "clear" to Res.string.discovery_search_clear, "cancel" to Res.string.discovery_search_cancel,
     "close" to Res.string.discovery_picker_close_description, "filters" to Res.string.discovery_filters,
     "shops" to Res.string.discovery_section_shops, "roasters" to Res.string.discovery_section_roasters,
-    "all" to Res.string.discovery_editorial_all, "show-all" to Res.string.discovery_show_all, "recent" to Res.string.discovery_picker_recent,
-    "nearby" to Res.string.discovery_picker_nearby, "map" to Res.string.discovery_picker_map,
-    "home-check-in" to Res.string.discovery_picker_home, "shelf-bag" to Res.string.discovery_picker_shelf,
-    "list" to Res.string.discovery_picker_list, "continue" to Res.string.discovery_continue_checkin,
+    "all" to Res.string.discovery_editorial_all, "show-all" to Res.string.discovery_show_all,
+    "map" to Res.string.discovery_picker_map, "continue" to Res.string.discovery_continue_checkin,
     "open" to Res.string.discovery_shop_open, "closed" to Res.string.discovery_shop_closed,
     "new" to Res.string.discovery_shop_new,
+)
+
+private fun pickerLabels(): Map<String, StringResource> = mapOf(
+    "back" to Res.string.discovery_picker_back, "back-to-list" to Res.string.discovery_picker_back_to_list,
+    "recent" to Res.string.discovery_picker_recent, "nearby" to Res.string.discovery_picker_nearby,
+    "show-nearest" to Res.string.discovery_picker_show_nearest,
+    "list" to Res.string.discovery_picker_list, "here" to Res.string.discovery_picker_here,
 )
 
 private fun mapLabels(): Map<String, StringResource> = mapOf(

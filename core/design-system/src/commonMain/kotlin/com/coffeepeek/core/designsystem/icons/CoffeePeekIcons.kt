@@ -15,7 +15,9 @@ import com.adamglin.phosphoricons.regular.Camera
 import com.adamglin.phosphoricons.regular.Check
 import com.adamglin.phosphoricons.regular.CheckCircle
 import com.adamglin.phosphoricons.regular.Copy
+import com.adamglin.phosphoricons.regular.House
 import com.adamglin.phosphoricons.regular.InstagramLogo
+import com.adamglin.phosphoricons.regular.List
 import com.adamglin.phosphoricons.regular.Fire
 import com.adamglin.phosphoricons.regular.Drop
 import com.adamglin.phosphoricons.regular.Globe
@@ -79,10 +81,12 @@ object CoffeePeekIcons {
     val Gallery: ImageVector get() = CoffeePeekSfVectors.sfPhotoOnRectangle
     val Globe: ImageVector get() = CoffeePeekSfVectors.sfGlobe
     val Grid: ImageVector get() = CoffeePeekSfVectors.sfSquareGrid2x2
+    val Home: ImageVector get() = PhosphorIcons.Regular.House
     val Info: ImageVector get() = CoffeePeekSfVectors.sfInfoCircle
     val Instagram: ImageVector get() = PhosphorIcons.Regular.InstagramLogo
     val Location: ImageVector get() = CoffeePeekSfVectors.sfMappin
     val AddLocationAlt: ImageVector get() = Location
+    val List: ImageVector get() = PhosphorIcons.Regular.List
     val Lock: ImageVector get() = CoffeePeekSfVectors.sfLock
     val Logout: ImageVector get() = CoffeePeekSfVectors.sfRectanglePortraitAndArrowRight
     val Map: ImageVector get() = CoffeePeekSfVectors.sfMap

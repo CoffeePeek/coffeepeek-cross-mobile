@@ -569,6 +569,8 @@ androidComponents {
                 "com.coffeepeek.admin.di.CheckInRendererFactories",
                 "com.coffeepeek.admin.di.CheckInRendererFactoriesKt",
                 "com.coffeepeek.admin.di.homecheckin.GlobalCheckInFlow",
+                "com.coffeepeek.feature.homecheckin.api.CheckInCreatePickerEntry",
+                "com.coffeepeek.feature.homecheckin.impl.CheckInCreatePickerApiImplKt",
                 "com.coffeepeek.feature.checkinhistory.domain.repository.HomeHistoryReader",
             ))
         }

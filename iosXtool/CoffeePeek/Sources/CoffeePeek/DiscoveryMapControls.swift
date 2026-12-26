@@ -38,9 +38,20 @@ struct DiscoveryMapControls: View {
     }
 
     private var mapActions: some View {
-        control("location", label: text("location"), action: "location")
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.horizontal, 16)
+        HStack(spacing: 12) {
+            if state.picker { listButton }
+            Spacer(minLength: 0)
+            control("location", label: text("location"), action: "location")
+        }.padding(.horizontal, 16)
+    }
+
+    private var listButton: some View {
+        Button { actions.call("map") } label: {
+            Label(text("list"), systemImage: "list.bullet")
+                .font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                .foregroundStyle(CoffeePeekNativeStyle.foreground)
+                .padding(.horizontal, 16).frame(minHeight: 48).discoveryGlass(in: Capsule())
+        }.buttonStyle(.plain)
     }
 
     /// As tall as its rows; it scrolls only when large text leaves no room for them.
@@ -139,7 +150,7 @@ struct DiscoveryMapControls: View {
             }.padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24)).padding(.horizontal, 16)
         } else if !state.mapShops.isEmpty {
             DiscoveryMapCarousel(shops: state.mapShops, selectedId: state.selectedShopId,
-                labels: state.labels, actions: actions).id(state.mapShops.map(\.id))
+                labels: state.labels, actions: actions, picker: state.picker).id(state.mapShops.map(\.id))
         }
     }
 
@@ -162,6 +173,7 @@ private struct DiscoveryMapCarousel: View {
     let selectedId: String?
     let labels: [String: String]
     let actions: DiscoveryNativeActions
+    let picker: Bool
     @State private var page = 0
     @State private var initialized = false
     @State private var recentering = false
@@ -175,7 +187,7 @@ private struct DiscoveryMapCarousel: View {
             ForEach(0..<(shops.count > 1 ? shops.count * 3 : shops.count), id: \.self) { index in
                 let shop = shops[index % shops.count]
                 DiscoveryShopCard(shop: shop, picker: false, compact: true, labels: labels, actions: actions,
-                    action: shop.id == selectedId ? "map-open" : "map-select")
+                    action: shop.id == selectedId ? "map-open" : "map-select", chooseTitle: picker ? labels["here"] : nil)
                     .fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured in
                         let rounded = ceil(measured)
@@ -238,6 +250,16 @@ extension View {
 
 #Preview("Discovery map dark") {
     DiscoveryMapControls(state: discoveryPreviewState(expanded: true), actions: DiscoveryNativeActions(),
+        headerHeight: 100).background(CoffeePeekNativeStyle.border).preferredColorScheme(.dark)
+}
+
+#Preview("Check-in map light") {
+    DiscoveryMapControls(state: discoveryPreviewState(picker: true, expanded: true), actions: DiscoveryNativeActions(),
+        headerHeight: 100).background(CoffeePeekNativeStyle.border).preferredColorScheme(.light)
+}
+
+#Preview("Check-in map dark") {
+    DiscoveryMapControls(state: discoveryPreviewState(picker: true, expanded: true), actions: DiscoveryNativeActions(),
         headerHeight: 100).background(CoffeePeekNativeStyle.border).preferredColorScheme(.dark)
 }
 
