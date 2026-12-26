@@ -13,7 +13,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-/** Same image pipeline, with the existing brand visible until decoding succeeds (also on failure). */
+/** Same image pipeline, with the existing brand in place of a missing or failed photo. */
 @Composable
 fun CoffeePeekBrandedImage(imageUrl: String, modifier: Modifier = Modifier, contentDescription: String? = null,
     contentScale: ContentScale = ContentScale.Crop, placeholderLabelSize: TextUnit = 18.sp) {

@@ -17,11 +17,25 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.roaster.impl.resources.Res
 import com.coffeepeek.feature.roaster.impl.resources.roaster_empty
 import com.coffeepeek.feature.roaster.impl.resources.roaster_loading
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 
 @Composable
 internal fun RoasterLoadingRow(modifier: Modifier = Modifier.padding(24.dp)) {
     Box(Modifier.fillMaxWidth().then(modifier), contentAlignment = Alignment.Center) {
         CoffeePeekLoader(stringResource(Res.string.roaster_loading))
+    }
+}
+
+/** Announces a skeleton the way [RoasterLoadingRow] announces its loader. */
+@Composable
+internal fun Modifier.roasterLoading(): Modifier {
+    val description = stringResource(Res.string.roaster_loading)
+    return semantics {
+        contentDescription = description
+        progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
     }
 }
 

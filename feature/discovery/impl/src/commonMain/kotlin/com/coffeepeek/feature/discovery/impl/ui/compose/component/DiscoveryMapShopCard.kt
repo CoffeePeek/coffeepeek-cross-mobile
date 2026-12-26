@@ -36,10 +36,11 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 /**
  * A shop on the map. Every card has the same four single-line rows, whatever is known about the shop:
  * [isPending] rows hold a placeholder and missing values are named, so the carousel never changes height.
+ * With [onChoose] the card also has the picker's one action.
  */
 @Composable
 internal fun DiscoveryMapShopCard(shop: MapMarker, details: MapShopDetails?, isPending: Boolean,
-    distance: Double?, onOpen: () -> Unit) {
+    distance: Double?, onOpen: () -> Unit, onChoose: (() -> Unit)? = null) {
     CoffeePeekCard(onClick = onOpen, shape = RoundedCornerShape(CoffeePeekDimens.radiusXl), elevation = 6.dp,
         border = coffeePeekCardBorder(), contentPadding = PaddingValues(CoffeePeekDimens.spacing3)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -51,6 +52,9 @@ internal fun DiscoveryMapShopCard(shop: MapMarker, details: MapShopDetails?, isP
                 MapCardText(shopKindLine(shop, details), MaterialTheme.typography.bodySmall)
                 MapShopHours(details, isPending)
             }
+        }
+        if (onChoose != null) CoffeePeekFilledButton(onChoose, Modifier.fillMaxWidth().padding(top = CoffeePeekDimens.spacing3)) {
+            Text(stringResource(Res.string.discovery_picker_here))
         }
     }
 }
@@ -143,7 +147,7 @@ internal fun MapOpeningHours.intervalLabel(): String? {
         DiscoveryMapShopCard(shop, MapShopDetails(null, 4.7, 3, true, MapOpeningHours(false, "09:00", "23:00")), false, 350.0, {})
         DiscoveryMapShopCard(shop, null, true, 350.0, {})
         DiscoveryMapShopCard(shop.copy(title = "Cafe", coffeeWave = null), MapShopDetails(null, null, 0, false, null), false, null, {})
-        DiscoveryMapShopCard(shop, null, false, null, {})
+        DiscoveryMapShopCard(shop, null, false, null, {}, onChoose = {})
     }
 }
 @Preview @Composable private fun DiscoveryMapShopCardLightPreview() = MapShopCardPreview(false)

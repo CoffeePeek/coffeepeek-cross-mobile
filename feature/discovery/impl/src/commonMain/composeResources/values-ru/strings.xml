@@ -1,21 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="discovery_continue_checkin">Продолжить чекин</string>
-    <string name="discovery_picker_nearby">Рядом со мной</string>
-    <string name="discovery_picker_recent">Недавние кофейни</string>
+    <string name="discovery_picker_nearby">Рядом с вами</string>
+    <string name="discovery_picker_recent">Недавние</string>
     <string name="discovery_picker_title">Где вы пили кофе?</string>
-    <string name="discovery_picker_first_hint">Начните с кофейни, где были в последний раз: первый чекин откроет ваш кофейный дневник.</string>
-    <string name="discovery_picker_home">Чекин дома</string>
-    <string name="discovery_picker_shelf">Пачку на полку</string>
-    <string name="discovery_picker_step">Шаг %1$d из %2$d</string>
-    <string name="discovery_picker_close">Закрыть</string>
     <string name="discovery_picker_close_description">Закрыть выбор кофейни</string>
     <string name="discovery_picker_search">Поиск кофеен</string>
-    <string name="discovery_picker_map">На карте</string>
+    <string name="discovery_picker_map">Показать на карте</string>
     <string name="discovery_picker_list">Списком</string>
     <string name="discovery_picker_retry">Попробовать снова</string>
     <string name="discovery_picker_empty">Кофейни не найдены</string>
     <string name="discovery_picker_failed">Не удалось загрузить кофейни</string>
+    <string name="discovery_picker_back">Назад</string>
+    <string name="discovery_picker_back_to_list">Вернуться к списку</string>
+    <string name="discovery_picker_here">Я был здесь</string>
+    <string name="discovery_picker_show_nearest">Показать ближайшие</string>
     <string name="discovery_search_placeholder">Поиск кофеен и обжарщиков…</string>
     <string name="discovery_search_clear">Очистить поиск</string>
     <string name="discovery_search_cancel">Отмена</string>

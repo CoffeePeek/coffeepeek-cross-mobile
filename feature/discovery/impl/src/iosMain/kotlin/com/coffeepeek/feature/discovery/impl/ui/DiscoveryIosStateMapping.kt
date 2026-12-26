@@ -13,14 +13,13 @@ import com.coffeepeek.feature.discovery.impl.ui.compose.component.intervalLabel
 
 internal suspend fun DiscoveryIosResources.discoveryIosState(snapshot: NativeDiscoverySnapshot, picker: Boolean): DiscoveryIosState {
     val search = snapshot.search
-    val recents = iosRecentRows(search, picker)
-    val recentIds = recents.map { it.id }.toSet()
+    val sections = search.nativeSections(picker)
     val resolved = ResolvedDiscoveryIosContent(
-        iosShopRows(search, picker).filterNot { it.id in recentIds }.map { iosShop(it, search) },
-        recents.map { iosShop(it, search) }, iosMapRows(snapshot.map, search),
-        snapshot.map.suggestions.map { iosShop(it, search) }, iosChips(search, picker), discoveryIosLabels(picker),
+        sections.shops.map { iosShop(it, search) },
+        sections.recent.map { iosShop(it, search) }, iosMapRows(snapshot.map, search),
+        snapshot.map.suggestions.map { iosShop(it, search) }, if (picker) emptyList() else iosChips(search), discoveryIosLabels(picker),
         iosLocationNotice(search, snapshot.map, snapshot.overlay.mapExpanded))
-    return snapshot.iosState(picker, resolved, search.checkInShopPickerResults())
+    return snapshot.iosState(picker, resolved, search.checkInShopPickerResults(), sections)
 }
 
 private data class ResolvedDiscoveryIosContent(val shops: List<DiscoveryIosShop>, val recents: List<DiscoveryIosShop>,
@@ -30,11 +29,11 @@ private data class ResolvedDiscoveryIosContent(val shops: List<DiscoveryIosShop>
 internal fun nativeDiscoveryLoadingState(picker: Boolean): DiscoveryIosState {
     val empty = NativeDiscoverySnapshot(SearchState(), MapState(), NativeDiscoveryOverlay(), false)
     return empty.iosState(picker, ResolvedDiscoveryIosContent(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), null),
-        CheckInShopPickerResults(null, false, true))
+        CheckInShopPickerResults(null, false, true), CheckInShopPickerSections(emptyList(), emptyList(), null, false))
 }
 
 private fun NativeDiscoverySnapshot.iosState(picker: Boolean, resolved: ResolvedDiscoveryIosContent,
-    pickerResults: CheckInShopPickerResults): DiscoveryIosState = DiscoveryIosState(
+    pickerResults: CheckInShopPickerResults, sections: CheckInShopPickerSections): DiscoveryIosState = DiscoveryIosState(
         picker, overlay.active && !search.showFilters, search.query, search.showsDiscovery, overlay.mapExpanded, overlay.roastersExpanded,
         !picker && search.query.isNotBlank() && overlay.hasRoasters != false,
         !picker && search.iosCanSuggestRoaster(overlay.hasRoasters), overlay.scrollRevision, overlay.bottomClearance,
@@ -48,8 +47,13 @@ private fun NativeDiscoverySnapshot.iosState(picker: Boolean, resolved: Resolved
         resolved.suggestions, map.showSuggestions, map.searchFailed, map.isSearchLoading,
         map.selectedZone?.let { DiscoveryIosZone(it.name, it.description, it.shopCount) },
         map.viewportFailed, map.isTruncated, resolved.chips, search.activeFilterCount, resolved.labels,
-        pickerResults.query, pickerResults.nearby, !picker && search.hasNoSearchMatches(overlay.hasRoasters),
+        pickerResults.query, pickerResults.nearby, sections.heading?.labelKey, sections.offersNearest, !picker && search.hasNoSearchMatches(overlay.hasRoasters),
     )
+
+private val CheckInShopPickerHeading.labelKey get() = when (this) {
+    CheckInShopPickerHeading.Nearby -> "nearby"
+    CheckInShopPickerHeading.Shops -> "shops"
+}
 
 internal suspend fun DiscoveryIosResources.iosShop(shop: ShopSummary, state: SearchState): DiscoveryIosShop {
     val distance = shop.distanceMeters ?: state.userLocation?.let { user -> shop.coordinates?.let { distanceMeters(user, it) } }
@@ -98,9 +102,9 @@ private suspend fun DiscoveryIosResources.iosLocationNotice(search: SearchState,
     else -> null
 }
 
-private suspend fun DiscoveryIosResources.iosChips(state: SearchState, picker: Boolean): List<DiscoveryIosChip> = with(state.filters) {
+private suspend fun DiscoveryIosResources.iosChips(state: SearchState): List<DiscoveryIosChip> = with(state.filters) {
     listOf(
-        DiscoveryIosChip("nearby", text(Res.string.discovery_quick_nearby), nearbyOnly || (picker && state.nearbyRequested)),
+        DiscoveryIosChip("nearby", text(Res.string.discovery_quick_nearby), nearbyOnly),
         DiscoveryIosChip("open-only", text(Res.string.discovery_quick_open), openOnly),
         DiscoveryIosChip("new", text(Res.string.discovery_quick_new), newOnly),
         DiscoveryIosChip("visited", text(Res.string.discovery_quick_visited), visitedOnly),

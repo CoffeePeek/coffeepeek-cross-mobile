@@ -20,6 +20,7 @@ import com.coffeepeek.feature.discovery.domain.model.DiscoveryFilters
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
 import com.coffeepeek.feature.discovery.domain.model.Paged
 import com.coffeepeek.feature.discovery.domain.repository.DiscoveryRepository
+import com.coffeepeek.feature.discovery.domain.rules.distanceMeters
 import com.coffeepeek.feature.discovery.domain.rules.searchText
 import com.coffeepeek.feature.discovery.domain.rules.withFavoriteMembership
 import kotlinx.coroutines.CancellationException
@@ -38,6 +39,8 @@ import kotlinx.coroutines.sync.withLock
 private const val PAGE_SIZE = 20
 private const val QUERY_DEBOUNCE_MS = 400L
 private const val PLACEMENT = "discovery"
+private const val PICKER_MOVE_METERS = 100.0
+private const val PICKER_RECENTS_WAIT_MS = 1_500L
 
 internal enum class SearchPurpose { Discovery, CheckInPicker }
 
@@ -56,7 +59,7 @@ internal class SearchViewModel(
     private val analytics: DiscoveryAnalytics,
     private val purpose: SearchPurpose = SearchPurpose.Discovery,
     private val recentShops: DiscoveryRecentShops? = null,
-) : MviViewModel<SearchState, SearchAction, SearchEvent>(SearchState()) {
+) : MviViewModel<SearchState, SearchAction, SearchEvent>(SearchState(nearestFirst = purpose == SearchPurpose.CheckInPicker)) {
     private val queries = MutableSharedFlow<String>(extraBufferCapacity = 64)
     private val favoriteGuard = Mutex()
     private var origin: Coordinates? = null
@@ -226,14 +229,20 @@ internal class SearchViewModel(
 
     private fun loadPickerRecents(key: String?) {
         recentJob?.cancel()
-        val source = recentShops ?: return
-        if (key == null) return
+        val source = recentShops?.takeIf { key != null }
+        updateState { copy(pickerRecentsLoading = source != null) }
+        if (source == null) return
         recentJob = viewModelScope.launch {
+            val wait = launch {
+                delay(PICKER_RECENTS_WAIT_MS)
+                updateState { copy(pickerRecentsLoading = false) }
+            }
             val result = source.load()
+            wait.cancel()
             currentCoroutineContext().ensureActive()
             result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             if (account.currentAccountKey() == key) {
-                updateState { copy(pickerRecentShops = result.getOrNull().orEmpty()) }
+                updateState { copy(pickerRecentShops = result.getOrNull().orEmpty(), pickerRecentsLoading = false) }
             }
         }
     }
@@ -258,6 +267,7 @@ internal class SearchViewModel(
     private fun onLocation(point: Coordinates?) {
         if (point == null) return clearUserLocation()
         if (!point.isValid || (point == origin && !currentState.nearbyRequested)) return
+        if (purpose == SearchPurpose.CheckInPicker) return onPickerLocation(point)
         val enabling = currentState.nearbyRequested
         val before = currentState.filters
         // Later fixes only move the point: availability is news once, or when the user asked for it.
@@ -268,17 +278,27 @@ internal class SearchViewModel(
             filters = filters.copy(nearbyOnly = enabling || filters.nearbyOnly)) }
         if (enabling) trackChange(before)
         if (currentState.filters.nearbyOnly) {
-            if (purpose != SearchPurpose.CheckInPicker) updateState { copy(shops = emptyList()) }
+            updateState { copy(shops = emptyList()) }
             if (cityReady) loadShops(reset = true)
         }
     }
 
+    /** The nearest shops come first as soon as the position is known; a few steps aside keep the list as it is. */
+    private fun onPickerLocation(point: Coordinates) {
+        val moved = distanceMeters(origin, point)
+        cancelNearbyRequest()
+        if (moved != null && moved < PICKER_MOVE_METERS) return
+        origin = point
+        updateState { copy(canUseNearby = true, userLocation = point) }
+        if (cityReady) loadShops(reset = true)
+    }
+
     private fun clearUserLocation() {
         if (origin == null && currentState.userLocation == null) return
-        val wasNearby = currentState.filters.nearbyOnly
+        val wasMeasured = currentState.criteria.searchQuery().origin != null
         origin = null
         updateState { copy(canUseNearby = false, userLocation = null, filters = filters.copy(nearbyOnly = false)) }
-        if (wasNearby && cityReady) loadShops(reset = true)
+        if (wasMeasured && cityReady) loadShops(reset = true)
     }
 
     private fun reportLocation(outcome: GeolocationOutcome, userTriggered: Boolean = false) {
@@ -346,10 +366,10 @@ internal class SearchViewModel(
             return
         }
         cancelNearbyRequest()
+        if (purpose == SearchPurpose.CheckInPicker) return location.refresh()
         val before = currentState.filters
         val enabling = !before.nearbyOnly
-        updateState { copy(filters = filters.copy(nearbyOnly = enabling),
-            shops = if (purpose == SearchPurpose.CheckInPicker) shops else emptyList()) }
+        updateState { copy(filters = filters.copy(nearbyOnly = enabling), shops = emptyList()) }
         trackChange(before)
         loadShops(reset = true)
         if (enabling) location.refresh()

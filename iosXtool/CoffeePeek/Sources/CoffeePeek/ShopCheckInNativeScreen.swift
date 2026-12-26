@@ -266,10 +266,9 @@ struct ShopCheckInNativeScreen: View {
     }
 
     private var progress: some View {
-        let total = state.shopSelectionIncluded ? 3 : 2
-        let step = total - (phase == .ratings ? 1 : 0)
-        return ShopCheckInNativeProgress(step: step, total: total,
-            caption: strings.format("shop_checkin_step_progress", step, total))
+        let step = phase == .ratings ? 1 : 2
+        return ShopCheckInNativeProgress(step: step, total: 2,
+            caption: strings.format("shop_checkin_step_progress", step, 2))
     }
 
     private var navigationBusy: Bool {

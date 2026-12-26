@@ -73,7 +73,7 @@ class NativeDiscoverySession internal constructor(internal val search: SearchVie
             is SearchEvent.OpenShop -> NativeDiscoveryEvent.OpenShop(it.shopId)
             SearchEvent.SignInRequired -> NativeDiscoveryEvent.SignIn
         }) } }
-        scope.launch { map.events.collect { if (it is MapEvent.OpenShop) emit(NativeDiscoveryEvent.OpenShop(it.shopId)) } }
+        scope.launch { map.events.collect { if (it is MapEvent.OpenShop) emit(NativeDiscoveryEvent.OpenShop(it.shopId, map.state.value.focusOn(it.shopId))) } }
         scope.launch { account.accountKey.collect { if (it != identity) close() } }
         scope.launch { account.failed.collect { if (it) close() } }
     }
@@ -130,16 +130,14 @@ class NativeDiscoverySession internal constructor(internal val search: SearchVie
         if (!interactive() || scrolling.record(name)) return
         when (name) {
             "map" -> toggleMap()
-            "nearby" -> nearby()
+            "nearby" -> search.onAction(SearchAction.ToggleNearby)
             "roasters" -> changeOverlay(overlay.value.copy(roastersExpanded = true))
             "cancel-roasters" -> closeRoasters()
             "continue" -> if (overlay.value.canContinue) emit(NativeDiscoveryEvent.ContinueCheckIn)
             "add" -> emit(NativeDiscoveryEvent.AddShop)
             "add-roaster" -> emit(NativeDiscoveryEvent.AddRoaster)
             "close" -> emit(NativeDiscoveryEvent.Close)
-            "back" -> emit(NativeDiscoveryEvent.Back)
-            "home-check-in" -> if (picker) emit(NativeDiscoveryEvent.HomeCheckIn)
-            "shelf-bag" -> if (picker) emit(NativeDiscoveryEvent.ShelfBag)
+            "back" -> if (picker) back() else emit(NativeDiscoveryEvent.Back)
             "settings" -> emit(NativeDiscoveryEvent.OpenLocationSettings)
             "dismiss-location" -> dismissLocation()
             else -> dispatchIntent(name, id)
@@ -156,12 +154,6 @@ class NativeDiscoverySession internal constructor(internal val search: SearchVie
         val expanded = !overlay.value.mapExpanded
         analytics.mapInteracted(if (expanded) MapInteraction.Expanded else MapInteraction.Collapsed)
         changeOverlay(overlay.value.copy(mapExpanded = expanded))
-    }
-    private fun nearby() {
-        val ui = overlay.value
-        val action = if (picker) pickerNearbyAction(ui.mapExpanded, search.state.value.filters.nearbyOnly) else SearchAction.ToggleNearby
-        if (picker) changeOverlay(ui.copy(mapExpanded = false))
-        action?.let(search::onAction)
     }
     private fun closeRoasters() {
         search.onAction(SearchAction.CancelSearch)
@@ -193,7 +185,8 @@ class NativeDiscoverySession internal constructor(internal val search: SearchVie
     }
     fun back() {
         if (!interactive()) return
-        if (picker) return emit(NativeDiscoveryEvent.Back)
+        if (picker) return if (overlay.value.mapExpanded) changeOverlay(overlay.value.copy(mapExpanded = false))
+            else emit(NativeDiscoveryEvent.Back)
         when (discoveryBackTarget(overlay.value.roastersExpanded, overlay.value.mapExpanded, search.state.value.showsDiscovery)) {
             DiscoveryBackTarget.Editorial -> Unit
             DiscoveryBackTarget.Roasters -> closeRoasters()

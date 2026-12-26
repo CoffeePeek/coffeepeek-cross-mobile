@@ -374,7 +374,7 @@ actual fun CoffeeMap(
 
     val mapDescription = androidx.compose.ui.res.stringResource(com.coffeepeek.R.string.map_accessibility_description)
     AndroidView(
-        modifier = modifier,
+        modifier = modifier.revealWhenRendered(mapView, styleGeneration > 0),
         update = { it.contentDescription = mapDescription },
         factory = {
             mapView.apply {

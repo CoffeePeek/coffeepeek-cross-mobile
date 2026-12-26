@@ -11,6 +11,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val FIX_TIMEOUT_MS = 1_500L
 
 /** CoreLocation needs the main run loop. The app owns the scope; this reader never asks for permission. */
 internal class AppDiscoveryLocation(
@@ -34,6 +37,13 @@ internal class AppDiscoveryLocation(
             ensureActive()
             position.value = point
         }
+    }
+
+    /** A fresh position when the permission is already given; a slow fix does not hold the caller. */
+    suspend fun locate(): Coordinates? {
+        refresh()
+        withTimeoutOrNull(FIX_TIMEOUT_MS) { refreshJob?.join() }
+        return current.value
     }
 
     override fun updateFromMap(point: Coordinates) {

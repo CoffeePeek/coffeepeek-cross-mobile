@@ -136,7 +136,7 @@ private class RemoteDiscoveryRepository(
 }
 
 private fun DiscoveryFilters.toRequest(origin: OriginDto?) = ShopSearchFiltersDto(
-    origin = origin, radiusKm = if (origin != null) 3 else null, city = cityId,
+    origin = origin, radiusKm = if (origin != null && nearbyOnly) 3 else null, city = cityId,
     tags = tagIds.toList(), roasters = roasterIds.toList(), equipments = equipmentIds.toList(),
     beans = beanIds.toList(), brewMethods = brewMethodIds.toList(), isOpen = true.takeIf { openOnly },
     isNew = true.takeIf { newOnly }, visitedOnly = visitedOnly, favoritesOnly = favoritesOnly,

@@ -12,19 +12,24 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlin.time.Instant
 
+/** Few enough to keep the nearest shops on the first screen of the picker. */
+private const val PICKER_SHOPS = 3
+
 /** Converts personal visits into place choices without exposing history to Discovery. */
 internal class RecentCheckInShops(
     private val history: CheckInHistoryRepository,
     private val details: ShopDetailsRepository,
 ) : DiscoveryRecentShops {
-    override suspend fun load(): Result<List<ShopSummary>> {
+    override suspend fun load(): Result<List<ShopSummary>> = load(PICKER_SHOPS)
+
+    suspend fun load(limit: Int): Result<List<ShopSummary>> {
         val visits = history.page(1, 30)
         visits.exceptionOrNull()?.let { if (it is CancellationException) throw it }
         return visits.map { page -> coroutineScope {
             page.items.sortedByDescending { it.effectiveVisitedAt.visitEpochMillis() }
                 .filter { !it.shop?.slug.isNullOrBlank() }
                 .distinctBy { it.shop!!.slug }
-                .take(5)
+                .take(limit)
                 .map { visit -> async { summary(checkNotNull(visit.shop).slug, visit.shopName) } }
                 .awaitAll()
         } }

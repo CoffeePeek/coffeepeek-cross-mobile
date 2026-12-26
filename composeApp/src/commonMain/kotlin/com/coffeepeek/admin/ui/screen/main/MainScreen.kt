@@ -158,10 +158,13 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
     val feedStateHolder = rememberSaveableStateHolder()
     val sessions: SessionReader = koinInject()
     val session by remember(sessions) { sessions.observeSession() }.collectAsState(sessions.peekSession())
+    var refreshCommunity by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     CheckInCreateHost(
         canCreate = { sessions.isActiveSession(sessions.peekSession()) },
-        userId = session?.userId,
+        resetKey = session?.userId ?: session?.accessToken,
+        onShop = { slug -> Navigator.navigate(Navigator.checkInScreen(slug)) },
+        onHomeSaved = { refreshCommunity?.invoke() },
     ) { onCreate -> ProvideFloatingNavClearance(clearance = floatingClearance) {
         Box(modifier = Modifier.fillMaxSize()) {
             // Capture the visible tab once; retained search content must not keep a separate glass layer.
@@ -204,6 +207,7 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
                         composable<Navigator.Screen.CommunityTab> {
                             koinInject<com.coffeepeek.admin.ui.screen.community.CommunityScreenRenderer>().Content(
                                 notificationsAction = { koinInject<com.coffeepeek.admin.ui.screen.notifications.NotificationsRenderer>().Bell() },
+                                onRefreshChange = { refreshCommunity = it },
                             )
                         }
                     }

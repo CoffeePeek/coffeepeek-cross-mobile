@@ -38,7 +38,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
     parent: CoroutineScope, private val loggedIn: () -> Boolean, private val resetLogin: () -> Unit,
     private val mapExpanded: (Boolean) -> Unit, private val reselections: Flow<Unit>,
     private val registerRefresh: (() -> Unit) -> (() -> Unit),
-    private val navigationOrigin: RootNavigationOrigin, private val homeCheckIn: ((saved: Boolean) -> Unit) -> Unit,
+    private val navigationOrigin: RootNavigationOrigin,
 ) {
     private val language = dependencies.get<LanguagePort>()
     private val media = IosCatalogueMedia(dependencies.get(), Constants.BASE_URL)
@@ -97,7 +97,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
         is Navigator.Screen.ShopCheckInEditorFromPicker -> { { shopCheckIn.controller(screen.shopId, shopSelectionIncluded = true) } }
         Navigator.Screen.CreateCheckIn -> { { IosNativeCheckInShopPickerFactory(
             dependencies.get<CheckInShopPickerRenderer>() as NativeCheckInShopPickerSessionFactory,
-            dependencies.get(), language, media, homeCheckIn).controller() } }
+            dependencies.get(), language, media).controller() } }
         is Navigator.Screen.ShopReviews -> { { reviewList(screen.shopId) } }
         else -> null
     }

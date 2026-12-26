@@ -29,4 +29,13 @@ class MapFiltersTest {
         assertEquals("minsk", criteria.filters.cityId)
         assertEquals(null, criteria.copy(filters = list.copy(nearbyOnly = false)).searchQuery().origin)
     }
+
+    @Test fun nearestFirstMeasuresEverySearchFromTheUserWithoutTheNearbyFilter() {
+        val origin = Coordinates(53.9, 27.56)
+        val criteria = DiscoveryCriteria("room", DiscoveryFilters(cityId = "minsk"), origin, nearestFirst = true)
+        assertEquals(origin, criteria.searchQuery().origin)
+        assertEquals(DiscoveryFilters(), criteria.searchQuery().filters)
+        assertEquals("minsk", criteria.copy(origin = null).searchQuery().filters.cityId)
+        assertEquals(null, criteria.forViewport().searchQuery().origin)
+    }
 }

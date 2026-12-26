@@ -98,16 +98,18 @@ private fun zoneShopCount(count: Int): String {
 
 /** Visible shops as cards that swipe around in a loop; swiping selects the shop. */
 @Composable
-internal fun MapShopCarousel(state: MapState, dismissInput: () -> Unit, onAction: (MapAction) -> Unit, modifier: Modifier = Modifier) {
+internal fun MapShopCarousel(state: MapState, dismissInput: () -> Unit, onAction: (MapAction) -> Unit, modifier: Modifier = Modifier,
+    picksShop: Boolean = false) {
     val selected = state.selectedShop
     val shops = if (selected == null || state.carouselShops.any { it.id == selected.id }) state.carouselShops
         else listOf(selected) + state.carouselShops
     // The pager is rebuilt when the set of shops changes, so it never animates over a list that was swapped under it.
-    key(shops.map { it.id }) { MapShopPager(state, shops.distinctBy { it.id }, dismissInput, onAction, modifier) }
+    key(shops.map { it.id }) { MapShopPager(state, shops.distinctBy { it.id }, dismissInput, onAction, modifier, picksShop) }
 }
 
 @Composable
-private fun MapShopPager(state: MapState, shops: List<MapMarker>, dismissInput: () -> Unit, onAction: (MapAction) -> Unit, modifier: Modifier) {
+private fun MapShopPager(state: MapState, shops: List<MapMarker>, dismissInput: () -> Unit, onAction: (MapAction) -> Unit, modifier: Modifier,
+    picksShop: Boolean) {
     if (shops.isEmpty()) return
     val selected = state.selectedShop
     val currentSelectedId by rememberUpdatedState(state.selectedShop?.id)
@@ -137,6 +139,7 @@ private fun MapShopPager(state: MapState, shops: List<MapMarker>, dismissInput: 
         DiscoveryMapShopCard(
             shop, state.cardDetailsOf(shop.id), state.isCardPending(shop.id), state.userLocation?.let { distanceMeters(it, shop.coordinates) },
             onOpen = { if (isSelected) onAction(MapAction.OpenShop(shop.id)) else onAction(MapAction.SelectMarker(shop.id)) },
+            onChoose = if (picksShop) ({ onAction(MapAction.OpenShop(shop.id)) }) else null,
         )
     }
 }

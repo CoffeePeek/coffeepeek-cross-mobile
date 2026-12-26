@@ -20,7 +20,7 @@ internal fun DiscoveryIosState.toNative() = IosDiscoveryState(
     showSuggestions, searchFailed, searchLoading,
     zone?.toNative(), viewportFailed,
     truncated, chips.map { it.toNative() }, activeFilterCount,
-    labels, pickerResultQuery, pickerResultNearby, allResultsEmpty,
+    labels, pickerResultQuery, pickerResultNearby, pickerHeading, pickerOffersNearest, allResultsEmpty,
 )
 
 internal fun DiscoveryIosShop.toNative() = IosDiscoveryShop(

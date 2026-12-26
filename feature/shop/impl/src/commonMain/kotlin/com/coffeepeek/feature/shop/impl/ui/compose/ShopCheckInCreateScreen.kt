@@ -137,7 +137,7 @@ internal fun ShopCheckInCreateScreen(
         viewModel.onAction(it)
     }
     CoffeePeekBackHandler(enabled = true, onBack = back)
-    ShopCheckInFormLayout(state, picker.isPreparing, step, shopSelectionIncluded, action,
+    ShopCheckInFormLayout(state, picker.isPreparing, step, action,
         onNext = { stepIndex.intValue = ShopCheckInEditorStep.Details.ordinal }, onBack = back) { modifier ->
         ShopCheckInCreateScreenContent(state, shopName, shopAddress, visitLabel, visitMillis, todayMillis,
             viewModel::onAction,
@@ -151,7 +151,7 @@ internal fun ShopCheckInCreateScreen(
 
 @Composable
 private fun ShopCheckInFormLayout(state: ShopCheckInFormState, photosPreparing: Boolean, step: ShopCheckInEditorStep,
-    shopSelectionIncluded: Boolean, onAction: (ShopCheckInFormAction) -> Unit,
+    onAction: (ShopCheckInFormAction) -> Unit,
     onNext: () -> Unit, onBack: () -> Unit, content: @Composable (Modifier) -> Unit) {
     if (state.submitted) {
         ShopCheckInSubmissionContent(state.input.visibility, state.draftFailed,
@@ -163,7 +163,7 @@ private fun ShopCheckInFormLayout(state: ShopCheckInFormState, photosPreparing: 
         topBar = {
             Column {
                 ShopCheckInEditorTopBar(state, step, onAction, onBack.takeIf { state.canLeaveEditor(photosPreparing) })
-                ShopCheckInStepProgress(step, shopSelectionIncluded)
+                ShopCheckInStepProgress(step)
                 if (!state.isLoading) {
                     com.coffeepeek.feature.shop.api.LocalCheckInLoyalty.current(
                         com.coffeepeek.feature.shop.api.LocalCheckInShopId.current, state.input.shopSlug,
@@ -178,9 +178,9 @@ private fun ShopCheckInFormLayout(state: ShopCheckInFormState, photosPreparing: 
 }
 
 @Composable
-private fun ShopCheckInStepProgress(step: ShopCheckInEditorStep, shopSelectionIncluded: Boolean) {
-    val position = step.ordinal + if (shopSelectionIncluded) 2 else 1
-    val total = if (shopSelectionIncluded) 3 else 2
+private fun ShopCheckInStepProgress(step: ShopCheckInEditorStep) {
+    val position = step.ordinal + 1
+    val total = ShopCheckInEditorStep.entries.size
     CoffeePeekCheckInProgress(position, total,
         stringResource(Res.string.shop_checkin_step_progress, position, total),
         Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2))
@@ -328,7 +328,7 @@ private fun ShopCheckInFormPreview(dark: Boolean, uncertain: Boolean = false,
         isLoading = loading, isSubmitting = submitting, deliveryUnconfirmed = uncertain,
         submitted = submitted, hasDraft = !loading && !submitted,
     )
-    ShopCheckInFormLayout(state, photosPreparing, step, true, {}, {}, {}) { modifier ->
+    ShopCheckInFormLayout(state, photosPreparing, step, {}, {}, {}) { modifier ->
         ShopCheckInCreateScreenContent(state, "The Coffee Room", "20 Petra Mstislavtsa St",
             "October 9, 2026", 1791504000000, 1791547200000, {}, {}, {}, {},
             modifier = modifier, photosPreparing = photosPreparing, step = step)

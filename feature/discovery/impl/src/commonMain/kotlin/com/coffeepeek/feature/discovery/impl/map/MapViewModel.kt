@@ -168,7 +168,8 @@ internal class MapViewModel(
         if (criteria == previous) return
         val viewport = criteria.forViewport().searchQuery()
         val previousViewport = previous.forViewport().searchQuery()
-        updateState { copy(query = criteria.text, filters = criteria.filters, userLocation = criteria.origin) }
+        updateState { copy(query = criteria.text, filters = criteria.filters, userLocation = criteria.origin,
+            nearestFirst = criteria.nearestFirst) }
         when {
             viewport.copy(text = previousViewport.text) != previousViewport -> invalidateSelection()
             viewport.text != previousViewport.text -> refreshForTextQuery()

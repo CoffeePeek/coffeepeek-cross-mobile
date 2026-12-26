@@ -48,7 +48,10 @@ internal class FeatureShopCheckInEditorRenderer(
             when {
                 overview != null -> form.Content(shopId, overview.id, overview.title, overview.address,
                     onDismiss = Navigator::popBack,
-                    onChangeShop = { Navigator.popThenNavigate(Navigator.Screen.CreateCheckIn) },
+                    onChangeShop = {
+                        CheckInFlowHandoff.returnToPicker()
+                        Navigator.popThenNavigate(Navigator.Screen.CreateCheckIn)
+                    },
                     onSubmitted = {},
                     onGoToFeed = { Navigator.popThenSelectTab(Navigator.Screen.CommunityTab) },
                     onOpenHistory = { Navigator.openProfileCheckIns(popCurrent = true) },

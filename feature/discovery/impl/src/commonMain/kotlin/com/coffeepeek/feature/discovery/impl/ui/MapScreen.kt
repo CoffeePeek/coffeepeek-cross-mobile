@@ -51,6 +51,9 @@ import com.coffeepeek.feature.discovery.impl.map.MapState
 import com.coffeepeek.feature.discovery.impl.map.MapViewModel
 import com.coffeepeek.feature.discovery.impl.search.SearchAction
 
+/** The map as a choice of a visited place: it returns to the list, and its card has the one action of the choice. */
+internal class MapPickerActions(val onShowList: () -> Unit)
+
 @Composable
 internal fun MapScreen(
     viewModel: MapViewModel,
@@ -67,7 +70,7 @@ internal fun MapScreen(
     canvasSize: DpSize? = null,
     onOpenFilters: (() -> Unit)?,
     onSearchAction: (SearchAction) -> Unit,
-    showSearchField: Boolean = true,
+    picker: MapPickerActions? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     host.locationPermission(
@@ -96,7 +99,7 @@ internal fun MapScreen(
     }
     val mapModifier = if (isPreview) modifier else modifier.mapInteraction { viewModel.onAction(MapAction.Interact) }
     MapContent(state, host, callbacks, bottomClearance, dismissInput, viewModel::onAction, mapModifier,
-        isPreview, toggleExpand, canvasSize, onOpenFilters, onSearchAction, showSearchField)
+        isPreview, toggleExpand, canvasSize, onOpenFilters, onSearchAction, picker)
 }
 
 @Composable
@@ -129,7 +132,7 @@ internal fun MapContent(
     canvasSize: DpSize? = null,
     onOpenFilters: (() -> Unit)?,
     onSearchAction: (SearchAction) -> Unit,
-    showSearchField: Boolean = true,
+    picker: MapPickerActions? = null,
 ) {
     Box(host.exposure(modifier.fillMaxSize(), if (isPreview) DiscoveryExposure.MapPreview else DiscoveryExposure.MapFull)) {
         host.mapCanvas(
@@ -149,7 +152,7 @@ internal fun MapContent(
         }
         MapSearchControls(state, dismissInput, onAction, onToggleExpand, onOpenFilters,
             Modifier.align(Alignment.TopCenter).statusBarsPadding().fillMaxWidth()
-                .padding(vertical = CoffeePeekDimens.spacing3).zIndex(2f), onSearchAction, showSearchField)
+                .padding(vertical = CoffeePeekDimens.spacing3).zIndex(2f), onSearchAction, picker)
         if (state.viewportFailed && state.markers.isEmpty() && !state.locationSettingsNeeded) {
             MapViewportError({ onAction(MapAction.RetryViewport) },
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 76.dp).zIndex(2f))
@@ -159,7 +162,7 @@ internal fun MapContent(
                 onOpenSettings = host.openLocationSettings,
                 modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 76.dp).zIndex(2f))
         }
-        MapOverlayControls(state, bottomClearance, dismissInput, onAction)
+        MapOverlayControls(state, bottomClearance, dismissInput, onAction, picker)
     }
 }
 
