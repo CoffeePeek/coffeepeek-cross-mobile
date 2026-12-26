@@ -34,9 +34,9 @@ struct ShopDetailNativeInformation: View {
                     ForEach(details.shelf, id: \.slug) { coffee in
                         Button { actions.call("coffee", coffee.slug) } label: {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(coffee.name).font(CoffeePeekNativeStyle.font(16, weight: "Medium"))
+                                Text(coffee.name).font(CoffeePeekNativeStyle.font(.body, weight: "Medium"))
                                 Text(coffee.roaster).foregroundStyle(CoffeePeekNativeStyle.secondary)
-                                Text(coffee.weights).font(CoffeePeekNativeStyle.font(14, weight: "Medium"))
+                                Text(coffee.weights).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
                             }.frame(width: 188, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                                 .padding(16).shopDetailPanel()
                         }.buttonStyle(.plain).accessibilityElement(children: .combine)
@@ -55,7 +55,7 @@ struct ShopDetailNativeInformation: View {
                         HStack(spacing: 12) {
                             CoffeePeekCardImage(url: roaster.photo, symbol: nil, fits: true, loadImage: actions.image)
                                 .frame(width: 48, height: 48).clipShape(Circle())
-                            Text(roaster.name).font(CoffeePeekNativeStyle.font(16, weight: "Medium"))
+                            Text(roaster.name).font(CoffeePeekNativeStyle.font(.body, weight: "Medium"))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.right").foregroundStyle(CoffeePeekNativeStyle.secondary)
                         }.padding(16)
@@ -98,7 +98,7 @@ struct ShopDetailNativeInformation: View {
                 HStack(alignment: .top, spacing: 12) {
                     Text(day.day).frame(maxWidth: .infinity, alignment: .leading)
                     Text(day.hours).multilineTextAlignment(.trailing)
-                }.font(CoffeePeekNativeStyle.font(14)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                }.font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
         }
     }
@@ -135,7 +135,7 @@ struct ShopDetailNativeInformation: View {
     private var features: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(text("features")).font(CoffeePeekNativeStyle.font(22, weight: "SemiBold", relativeTo: .title2))
+                Text(text("features")).font(CoffeePeekNativeStyle.font(.title3))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if details.features.count > 5 {
@@ -163,7 +163,7 @@ struct ShopDetailNativeInformation: View {
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(CoffeePeekNativeStyle.font(22, weight: "SemiBold", relativeTo: .title2))
+            Text(title).font(CoffeePeekNativeStyle.font(.title3))
                 .accessibilityAddTraits(.isHeader)
             content()
         }
@@ -205,7 +205,7 @@ private struct ShopMenuNativeContent: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(item.title).frame(maxWidth: .infinity, alignment: .leading)
                         if let amount = item.amount {
-                            Text(amount + " " + item.currency).font(CoffeePeekNativeStyle.font(15, weight: "SemiBold"))
+                            Text(amount + " " + item.currency).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                                 .accessibilityLabel(item.priceLabel ?? amount)
                         }
                     }.padding(.vertical, 4)
@@ -244,7 +244,7 @@ private struct ShopMenuNativePhotoStack: View {
                     artwork(photo).overlay(alignment: .bottomLeading) {
                         if let updatedLabel {
                             ShopMenuNativeFreshness(label: updatedLabel, onPhoto: true)
-                                .padding(8).background(.black.opacity(0.68), in: RoundedRectangle(cornerRadius: 8)).padding(8)
+                                .padding(8).background(CoffeePeekNativeStyle.photoBadge, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge)).padding(8)
                         }
                     }
                 }.buttonStyle(.plain).accessibilityLabel(photo.label)
@@ -252,7 +252,7 @@ private struct ShopMenuNativePhotoStack: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
         .shadow(color: .black.opacity(0.18), radius: 4, y: 2)
     }
 
@@ -266,7 +266,7 @@ private struct ShopMenuNativePhotoStack: View {
             LinearGradient(colors: [.clear, .clear, .black.opacity(0.68)], startPoint: .top, endPoint: .bottom)
                 .allowsHitTesting(false)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
     }
 }
 
@@ -276,7 +276,7 @@ private struct ShopMenuNativeFreshness: View {
 
     var body: some View {
         Text(label)
-            .font(CoffeePeekNativeStyle.font(11, relativeTo: .caption2))
+            .font(CoffeePeekNativeStyle.font(.small))
             .foregroundStyle(onPhoto ? .white : CoffeePeekNativeStyle.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -292,7 +292,7 @@ private func shopMenuNativePreview(photos: Bool = true) -> some View {
         updatedLabel: "Updated 11/19/2026")
     return ShopMenuNativeContent(menu: menu, actions: ShopDetailNativeActions())
         .padding(16).shopDetailPanel().padding(16).background(CoffeePeekNativeStyle.background)
-        .font(CoffeePeekNativeStyle.font(15)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.foreground)
 }
 
 #Preview("Shop menu photos light") { shopMenuNativePreview().preferredColorScheme(.light) }
@@ -304,8 +304,8 @@ private func shopMenuNativePreview(photos: Bool = true) -> some View {
 
 private extension View {
     func shopDetailPanel() -> some View {
-        background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 24))
-            .overlay { RoundedRectangle(cornerRadius: 24).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
+        background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+            .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
     }
 }
 

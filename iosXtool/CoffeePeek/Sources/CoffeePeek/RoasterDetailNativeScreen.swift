@@ -101,7 +101,7 @@ struct RoasterDetailNativeScreen: View {
                     .padding(.bottom, bottomInset + 12)
             }
         }
-        .font(CoffeePeekNativeStyle.font(17)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea()).tint(CoffeePeekNativeStyle.accent)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: state.name != nil)
         .onChange(of: state.photos) { _, next in selectedPhoto = min(selectedPhoto, max(0, next.count - 1)) }
@@ -130,7 +130,7 @@ struct RoasterDetailNativeScreen: View {
 
     @ViewBuilder private func content(_ name: String) -> some View {
         photos(name)
-        Text(name).font(CoffeePeekNativeStyle.font(34, weight: "Bold", relativeTo: .largeTitle))
+        Text(name).font(CoffeePeekNativeStyle.font(.title1))
             .accessibilityAddTraits(.isHeader).padding(.horizontal, 16)
         if state.failed { failure }
         if let about = state.about, !about.isEmpty {
@@ -178,7 +178,7 @@ struct RoasterDetailNativeScreen: View {
         } label: {
             VStack(spacing: 10) {
                 Text(title)
-                    .font(CoffeePeekNativeStyle.font(16, weight: active ? "SemiBold" : "Medium", relativeTo: .headline))
+                    .font(CoffeePeekNativeStyle.font(.body, weight: active ? "SemiBold" : "Medium"))
                     .foregroundStyle(active ? CoffeePeekNativeStyle.foreground : CoffeePeekNativeStyle.secondary)
                 Rectangle()
                     .fill(active ? CoffeePeekNativeStyle.accent : .clear)
@@ -210,9 +210,9 @@ struct RoasterDetailNativeScreen: View {
                     .overlay(alignment: .bottomTrailing) {
                         if state.photos.count > 1 {
                             Text(String(format: strings["roaster_photo_position"], selectedPhoto + 1, state.photos.count))
-                                .font(CoffeePeekNativeStyle.font(15, weight: "Medium", relativeTo: .subheadline))
+                                .font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
                                 .foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 4)
-                                .background(.black.opacity(0.55), in: Capsule()).padding(12)
+                                .background(CoffeePeekNativeStyle.photoBadge, in: Capsule()).padding(12)
                         }
                     }
             }
@@ -241,7 +241,7 @@ struct RoasterDetailNativeScreen: View {
     private func shops(showsTitle: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if showsTitle {
-                Text(strings["roaster_shops_title"]).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+                Text(strings["roaster_shops_title"]).font(CoffeePeekNativeStyle.font(.title3))
                     .accessibilityAddTraits(.isHeader).roasterExposure("shops", source: source)
             }
             if state.shops.isEmpty {
@@ -252,14 +252,14 @@ struct RoasterDetailNativeScreen: View {
                 Button { source?.shop(slug: shop.slug) } label: {
                     HStack(spacing: 12) {
                         CoffeePeekCardImage(url: shop.photo, symbol: nil, loadImage: loader)
-                            .frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: 12))
+                            .frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
                         Text(shop.name).frame(maxWidth: .infinity, alignment: .leading)
-                            .font(CoffeePeekNativeStyle.font(17, weight: "SemiBold", relativeTo: .headline))
+                            .font(CoffeePeekNativeStyle.font(.headline))
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                         Image(systemName: "chevron.right").foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)
-                    }.padding(8).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
-                        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
-                        .contentShape(RoundedRectangle(cornerRadius: 16))
+                    }.padding(8).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+                        .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
+                        .contentShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                 }.buttonStyle(.plain).accessibilityLabel(String(format: strings["roaster_open_shop"], shop.name))
                     .roasterExposure("shops", source: !showsTitle && shop.slug == state.shops.first?.slug ? source : nil)
             }
@@ -268,7 +268,7 @@ struct RoasterDetailNativeScreen: View {
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(CoffeePeekNativeStyle.font(17, weight: "Semibold", relativeTo: .headline)).accessibilityAddTraits(.isHeader)
+            Text(title).font(CoffeePeekNativeStyle.font(.headline)).accessibilityAddTraits(.isHeader)
             content()
         }.padding(.horizontal, 16)
     }

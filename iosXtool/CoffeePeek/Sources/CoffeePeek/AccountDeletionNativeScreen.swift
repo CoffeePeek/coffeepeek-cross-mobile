@@ -22,13 +22,13 @@ struct AccountDeletionNativeScreen: View {
     private var confirmation: some View {
         VStack(spacing: 20) {
             Text(strings[state.requested ? "profile_deletion_sent_title" : "profile_deletion_confirm_title"])
-                .font(CoffeePeekNativeStyle.font(26, weight: "Bold", relativeTo: .title))
+                .font(CoffeePeekNativeStyle.font(.title3))
                 .accessibilityAddTraits(.isHeader)
             Text(String(format: strings[state.requested ? "profile_deletion_sent_subtitle" : "profile_deletion_confirm_subtitle"],
                         state.email.isEmpty ? strings["profile_deletion_confirm_no_email"] : state.email))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
             if state.requested {
-                Text(strings["profile_deletion_wait_hint"]).font(.footnote).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Text(strings["profile_deletion_wait_hint"]).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
             CoffeePeekNativeActionButton(title: strings[sendKey], busy: state.sending, enabled: state.canSend, action: send)
             CoffeePeekNativeActionButton(title: strings["profile_close"], primary: false, action: back)

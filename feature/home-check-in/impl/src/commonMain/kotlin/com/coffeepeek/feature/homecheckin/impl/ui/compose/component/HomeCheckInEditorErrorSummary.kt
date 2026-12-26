@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.homecheckin.impl.ui.compose.component
 
 import androidx.compose.foundation.background
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.homecheckin.impl.resources.Res
@@ -22,7 +23,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 @Composable
 internal fun HomeCheckInEditorErrorSummary(message: String, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
-        .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(16.dp)).padding(14.dp),
+        .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(CoffeePeekDimens.radiusLg)).padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         CoffeePeekIcon(CoffeePeekIcons.Error, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onErrorContainer)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

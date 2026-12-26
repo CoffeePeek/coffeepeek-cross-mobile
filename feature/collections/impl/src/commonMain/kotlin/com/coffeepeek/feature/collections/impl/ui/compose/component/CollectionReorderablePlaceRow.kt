@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.collections.domain.model.*
 import com.coffeepeek.feature.collections.impl.resources.*
@@ -31,7 +32,7 @@ internal fun LazyItemScope.CollectionReorderablePlaceRow(places: List<Collection
         val handle = if (enabled && kindAllowed) Modifier.draggableHandle(
             onDragStarted = { onDragging(place.kind) }, onDragStopped = { onDragging(null) }) else Modifier
         CollectionPlaceRow(place, checked, enabled, first = dragging || index == 0, last = dragging || index == places.lastIndex,
-            modifier = Modifier.shadow(if (dragging) 6.dp else 0.dp, RoundedCornerShape(16.dp)), moveActions = actions,
+            modifier = Modifier.shadow(if (dragging) 6.dp else 0.dp, RoundedCornerShape(CoffeePeekDimens.radiusLg)), moveActions = actions,
             trailing = { CollectionDragHandle(handle) }, onClick = { onAction(CollectionsAction.Toggle(place.key)) })
     }
 }

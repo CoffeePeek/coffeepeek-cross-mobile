@@ -63,7 +63,7 @@ internal fun GuestCheckInOnboardingSlide(page: GuestCheckInOnboardingPage) {
 @Composable
 private fun GuestCheckInOnboardingPoster(page: GuestCheckInOnboardingPage, modifier: Modifier) {
     val poster = painterResource(page.poster)
-    val shape = RoundedCornerShape(CoffeePeekDimens.radius2xl)
+    val shape = RoundedCornerShape(CoffeePeekDimens.cardRadius)
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val fittedWidth = minOf(maxWidth, maxHeight * POSTER_ASPECT_RATIO)
         val fittedHeight = fittedWidth / POSTER_ASPECT_RATIO

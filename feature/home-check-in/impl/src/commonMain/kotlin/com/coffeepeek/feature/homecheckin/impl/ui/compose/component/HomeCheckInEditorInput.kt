@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.homecheckin.impl.ui.compose.component
 
 import androidx.compose.foundation.layout.*
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.homecheckin.impl.resources.Res
 import com.coffeepeek.feature.homecheckin.impl.resources.home_check_in_dose_hint
@@ -51,9 +52,9 @@ internal fun HomeCheckInEditorInput(
         }
         if (maximum == null || filtered.isEmpty() || filtered.toIntOrNull() in 0..maximum) onChange(filtered)
     }, enabled = enabled, isError = error != null, errorDescription = error,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+        modifier = Modifier.fillMaxWidth().heightIn(min = CoffeePeekDimens.inputMinHeight)
             .semantics { contentDescription = label },
-        shape = RoundedCornerShape(22.dp), textStyle = MaterialTheme.typography.bodyMedium,
+        shape = RoundedCornerShape(CoffeePeekDimens.inputRadius), textStyle = MaterialTheme.typography.bodyMedium,
         placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant) },
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),

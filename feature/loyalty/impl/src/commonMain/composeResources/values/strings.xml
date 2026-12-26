@@ -6,7 +6,7 @@
     <string name="loyalty_close">Close</string>
     <string name="loyalty_order">Guest order</string>
     <string name="loyalty_paid">Is the order paid?</string>
-    <string name="loyalty_paid_message">Confirm only after payment at the register. CoffeePeek doesn’t charge any money.</string>
+    <string name="loyalty_paid_message">Confirm only after payment at the register. coffeepeek doesn’t charge any money.</string>
     <string name="loyalty_confirm">Confirm</string>
     <string name="loyalty_back">Back</string>
     <string name="loyalty_point">Location %1$s</string>

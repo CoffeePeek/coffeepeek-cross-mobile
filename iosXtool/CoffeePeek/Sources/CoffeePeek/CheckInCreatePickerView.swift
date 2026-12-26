@@ -106,7 +106,7 @@ private struct CheckInCreatePickerView: View {
     private var heading: some View {
         HStack(spacing: 8) {
             Text(strings.text("title"))
-                .font(CoffeePeekNativeStyle.font(24, weight: "Bold", relativeTo: .title2))
+                .font(CoffeePeekNativeStyle.font(.title3))
                 .foregroundStyle(CoffeePeekNativeStyle.foreground)
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -142,10 +142,10 @@ private struct CheckInCreatePickerView: View {
             Button(action: action) {
                 HStack(spacing: 8) {
                     if let symbol { Image(systemName: symbol).font(.system(size: 16, weight: .medium)).accessibilityHidden(true) }
-                    Text(name).font(CoffeePeekNativeStyle.font(16)).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(name).font(CoffeePeekNativeStyle.font(.body)).lineLimit(2).multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let distance {
-                        Text(distance).font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
+                        Text(distance).font(CoffeePeekNativeStyle.font(.caption))
                             .foregroundStyle(CoffeePeekNativeStyle.secondary).fixedSize()
                     }
                     Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold))
@@ -170,14 +170,14 @@ private struct CheckInCreatePickerView: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(CoffeePeekNativeStyle.onAccent)
                 .frame(width: 40, height: 40)
-                .background(CoffeePeekNativeStyle.accent, in: RoundedRectangle(cornerRadius: 12))
+                .background(CoffeePeekNativeStyle.accent, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(strings.text(key))
-                    .font(CoffeePeekNativeStyle.font(16, weight: "Semibold"))
+                    .font(CoffeePeekNativeStyle.font(.headline))
                     .foregroundStyle(CoffeePeekNativeStyle.foreground)
                 Text(strings.text(hint))
-                    .font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
+                    .font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
             .multilineTextAlignment(.leading)
@@ -191,8 +191,8 @@ private struct CheckInCreatePickerView: View {
 private struct CheckInCreateCard: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false))
     }
 }
 

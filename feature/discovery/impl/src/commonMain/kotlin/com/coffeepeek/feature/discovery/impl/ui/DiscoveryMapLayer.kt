@@ -67,7 +67,7 @@ private fun Modifier.discoveryMapFrame(ui: DiscoveryTabState, motion: DiscoveryT
     val density = LocalDensity.current
     val width = with(density) { canvasSize.width.toPx() }
     val height = with(density) { canvasSize.height.toPx() }
-    val radius = with(density) { CoffeePeekDimens.radius2xl.toPx() }
+    val radius = with(density) { CoffeePeekDimens.cardRadius.toPx() }
     val border = coffeePeekCardBorder()
     return offset {
         val bounds = expandedFrame(ui.previewBounds, width, height, motion.expansion.value)

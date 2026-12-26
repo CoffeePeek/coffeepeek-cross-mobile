@@ -4,7 +4,7 @@
     <string name="appupdate_title_verifying">Правяраем абнаўленне</string>
     <string name="appupdate_title_ready">Гатова да ўсталявання</string>
     <string name="appupdate_title_installing">Усталёўваем абнаўленне</string>
-    <string name="appupdate_title_required">Абнавіце CoffeePeek</string>
+    <string name="appupdate_title_required">Абнавіце coffeepeek</string>
     <string name="appupdate_title_available">Даступнае абнаўленне</string>
     <string name="appupdate_body_starting">Пацвердзіце загрузку абнаўлення.</string>
     <string name="appupdate_body_downloading_percent">Загружана %1$s</string>

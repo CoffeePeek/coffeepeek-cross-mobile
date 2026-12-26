@@ -70,7 +70,7 @@ struct CheckInNativeField<Content: View>: View {
                     else { label }
                     if let counter {
                         Spacer(minLength: 0)
-                        Text(counter).font(CoffeePeekNativeStyle.font(12)).monospacedDigit()
+                        Text(counter).font(CoffeePeekNativeStyle.font(.small)).monospacedDigit()
                             .foregroundStyle(CoffeePeekNativeStyle.secondary).fixedSize()
                     }
                 }
@@ -81,15 +81,15 @@ struct CheckInNativeField<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var label: some View { Text(title).font(CoffeePeekNativeStyle.font(15, weight: "Medium")) }
+    private var label: some View { Text(title).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium")) }
 
     @ViewBuilder private func errorLabel(_ message: String) -> some View {
         if style == .home {
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "exclamationmark.circle").font(.system(size: 18)).accessibilityHidden(true)
-                Text(message).font(CoffeePeekNativeStyle.font(13))
+                Text(message).font(CoffeePeekNativeStyle.font(.caption))
             }.foregroundStyle(CoffeePeekNativeStyle.error)
-        } else { Text(message).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(.red) }
+        } else { Text(message).font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.error) }
     }
 }
 
@@ -114,7 +114,7 @@ struct CheckInNativeInput: View {
             axis: multiline ? .vertical : .horizontal)
             .lineLimit(multiline ? (style == .home ? 1...8 : 4...8) : 1...1)
             .keyboardType(keyboard)
-            .font(CoffeePeekNativeStyle.font(style == .home ? 15 : 16))
+            .font(CoffeePeekNativeStyle.font(.body))
             .focused($focused)
             .padding(.horizontal, style == .home ? 14 : 16).padding(.vertical, verticalPadding)
             .frame(minHeight: minimumHeight, alignment: style == .home && !multiline ? .leading : .topLeading)
@@ -125,7 +125,7 @@ struct CheckInNativeInput: View {
 
     private var verticalPadding: CGFloat { style == .home && !multiline ? 0 : 12 }
     private var minimumHeight: CGFloat { style == .home ? (multiline ? 80 : 44) : 48 }
-    private var radius: CGFloat { style == .home ? (multiline ? 24 : 22) : (multiline ? 20 : 24) }
+    private var radius: CGFloat { multiline ? CoffeePeekTokens.radiusBlock : CoffeePeekTokens.radiusCard }
     private var background: Color {
         guard style == .home else { return CoffeePeekNativeStyle.surface }
         return error != nil && !multiline ? CoffeePeekNativeStyle.error.opacity(0.05) : CoffeePeekNativeStyle.foreground.opacity(0.04)
@@ -168,7 +168,7 @@ struct CheckInNativeRating: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(CoffeePeekNativeStyle.font(17, weight: "SemiBold"))
+            Text(title).font(CoffeePeekNativeStyle.font(.headline))
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
             HStack(spacing: 8) {
                 ForEach(1...5, id: \.self) { score in
@@ -197,7 +197,7 @@ struct CheckInNativePrimaryButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if busy { CoffeePeekNativeLoader(color: .black, size: 24) }
-                Text(title).font(CoffeePeekNativeStyle.font(17, weight: "SemiBold"))
+                Text(title).font(CoffeePeekNativeStyle.font(.headline))
             }
             .frame(maxWidth: .infinity, minHeight: 48)
             .contentShape(Capsule())
@@ -254,7 +254,7 @@ struct CoffeePeekNativeRating: View {
                         .frame(width: 22, height: 22)
                 }
             }
-            Text(valueText).font(CoffeePeekNativeStyle.font(15))
+            Text(valueText).font(CoffeePeekNativeStyle.font(.callout))
         }.accessibilityElement(children: .ignore).accessibilityLabel(label)
     }
 }
@@ -352,7 +352,7 @@ struct CoffeePeekNativeDrinkChips: View {
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(CoffeePeekNativeStyle.font(15, weight: selected ? "Semibold" : "Medium"))
+            Text(title).font(CoffeePeekNativeStyle.font(.callout, weight: selected ? "SemiBold" : "Medium"))
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 16).padding(.vertical, 10).frame(minHeight: 44)
                 .foregroundStyle(selected ? CoffeePeekNativeStyle.onAccent : CoffeePeekNativeStyle.foreground)

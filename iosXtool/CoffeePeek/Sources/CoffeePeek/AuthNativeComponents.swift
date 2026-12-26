@@ -71,7 +71,7 @@ struct NativeAuthPage<Content: View>: View {
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
-        .font(CoffeePeekNativeStyle.font(17))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
@@ -91,7 +91,7 @@ struct NativeAuthPage<Content: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain).shopDetailGlassCircle()
-            Text(title).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+            Text(title).font(CoffeePeekNativeStyle.font(.title3))
                 .frame(maxWidth: .infinity).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
             Color.clear.frame(width: 44, height: 1).accessibilityHidden(true)
@@ -114,19 +114,19 @@ struct NativeAuthField<Content: View>: View {
         VStack(alignment: .leading, spacing: 6) {
             label
             content()
-                .font(CoffeePeekNativeStyle.font(17))
+                .font(CoffeePeekNativeStyle.font(.body))
                 .padding(.horizontal, 16)
                 .frame(minHeight: 48)
                 .background(CoffeePeekNativeStyle.background, in: Capsule())
                 .overlay {
                     Capsule()
-                        .strokeBorder(error == nil ? CoffeePeekNativeStyle.border : .red, lineWidth: 1)
+                        .strokeBorder(error == nil ? CoffeePeekNativeStyle.border : CoffeePeekNativeStyle.error, lineWidth: 1)
                         .allowsHitTesting(false)
                 }
             if let error {
                 NativeAuthError(text: error)
             } else if let hint {
-                Text(hint).font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
+                Text(hint).font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
         }
@@ -135,12 +135,12 @@ struct NativeAuthField<Content: View>: View {
     private var label: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(title).font(CoffeePeekNativeStyle.font(15))
+                Text(title).font(CoffeePeekNativeStyle.font(.callout))
                 Spacer(minLength: 0)
                 labelButton
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(CoffeePeekNativeStyle.font(15))
+                Text(title).font(CoffeePeekNativeStyle.font(.callout))
                 labelButton
             }
         }
@@ -150,9 +150,9 @@ struct NativeAuthField<Content: View>: View {
     @ViewBuilder private var labelButton: some View {
         if let labelActionTitle, let labelAction {
             Button(action: labelAction) {
-                Text(labelActionTitle).underline().font(CoffeePeekNativeStyle.font(15))
+                Text(labelActionTitle).underline().font(CoffeePeekNativeStyle.font(.callout))
             }
-            .buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.accent)
+            .buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
             .frame(minHeight: 44).contentShape(Rectangle())
             .padding(.vertical, -12)
         }
@@ -164,8 +164,8 @@ struct NativeAuthError: View {
 
     var body: some View {
         Text(text)
-            .font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
-            .foregroundStyle(.red)
+            .font(CoffeePeekNativeStyle.font(.caption))
+            .foregroundStyle(CoffeePeekNativeStyle.error)
             .onAppear { announce() }
             .onChange(of: text) { _, _ in announce() }
     }
@@ -186,7 +186,7 @@ struct NativeAuthSubmit: View {
             HStack(spacing: 8) {
                 if busy { CoffeePeekNativeLoader(color: .black, size: 24).accessibilityHidden(true) }
                 Text(title)
-                    .font(CoffeePeekNativeStyle.font(17, weight: "SemiBold"))
+                    .font(CoffeePeekNativeStyle.font(.headline))
             }
             .foregroundStyle(Color.black.opacity(enabled && !busy ? 1 : 0.65))
             .frame(maxWidth: .infinity, minHeight: 48)
@@ -222,7 +222,7 @@ struct NativeAuthFooter: View {
     }
 
     private var promptText: some View {
-        Text(prompt).font(CoffeePeekNativeStyle.font(15))
+        Text(prompt).font(CoffeePeekNativeStyle.font(.callout))
             .foregroundStyle(CoffeePeekNativeStyle.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -230,12 +230,12 @@ struct NativeAuthFooter: View {
     private var actionButton: some View {
         Button(action: action) {
             Text(actionTitle).underline(accented)
-                .font(CoffeePeekNativeStyle.font(17, weight: "SemiBold"))
+                .font(CoffeePeekNativeStyle.font(.headline))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(accented ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.foreground)
+        .foregroundStyle(accented ? CoffeePeekNativeStyle.secondaryAccent : CoffeePeekNativeStyle.foreground)
         .disabled(!enabled)
     }
 }

@@ -14,8 +14,8 @@ struct RoasterNativeCard: View {
                 .buttonStyle(.plain).disabled(card.slug == nil)
             favorite.padding(4)
         }
-        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+        .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
         .onAppear { if let slug = card.slug { source?.appeared(slug: slug) } }
     }
 
@@ -23,11 +23,11 @@ struct RoasterNativeCard: View {
         VStack(alignment: .leading, spacing: compact ? 8 : 16) {
             HStack(alignment: .top, spacing: 12) {
                 CoffeePeekCardImage(url: card.photo, symbol: nil, fits: true, loadImage: loader)
-                    .frame(width: compact ? 56 : 64, height: compact ? 56 : 64).background(Color.white).clipShape(RoundedRectangle(cornerRadius: 12))
+                    .frame(width: compact ? 56 : 64, height: compact ? 56 : 64).background(Color.white).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(card.name).font(CoffeePeekNativeStyle.font(compact ? 16 : 17, weight: "Bold")).lineLimit(1).padding(.trailing, 36)
+                    Text(card.name).font(CoffeePeekNativeStyle.font(.headline)).lineLimit(1).padding(.trailing, 36)
                     if let about = card.about, !about.isEmpty {
-                        Text(about).font(CoffeePeekNativeStyle.font(compact ? 13 : 14)).foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(compact ? 2 : 3)
+                        Text(about).font(CoffeePeekNativeStyle.font(compact ? .caption : .callout)).foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(compact ? 2 : 3)
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -54,7 +54,7 @@ struct RoasterNativeCard: View {
         HStack(spacing: 6) {
             Image(systemName: symbol).accessibilityHidden(true)
             Text(value > 0 ? "\(value)" : "—").fontWeight(.semibold)
-            Text(label).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(label).font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
         }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
     }
 }
@@ -64,16 +64,16 @@ struct RoasterCardSkeleton: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
-                RoundedRectangle(cornerRadius: 12).fill(CoffeePeekNativeStyle.surfaceVariant).frame(width: 64, height: 64)
+                RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).fill(CoffeePeekNativeStyle.surfaceVariant).frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: "CoffeePeek").font(CoffeePeekNativeStyle.font(17, weight: "Bold"))
-                    Text(verbatim: "Coffee roasted every single day").font(CoffeePeekNativeStyle.font(14))
+                    Text(verbatim: "CoffeePeek").font(CoffeePeekNativeStyle.font(.headline))
+                    Text(verbatim: "Coffee roasted every single day").font(CoffeePeekNativeStyle.font(.callout))
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text(verbatim: "Shops and coffee").font(CoffeePeekNativeStyle.font(16)).frame(minHeight: 20)
+            Text(verbatim: "Shops and coffee").font(CoffeePeekNativeStyle.font(.body)).frame(minHeight: 20)
         }.lineLimit(1).foregroundStyle(CoffeePeekNativeStyle.secondary).redacted(reason: .placeholder).padding(16)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
     }
 }
 

@@ -76,7 +76,7 @@ private struct CommunitySheetHost: View {
                 .scrollDismissesKeyboard(.interactively)
             } else { Color.clear }
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background)
@@ -299,16 +299,16 @@ private struct CommunityDeleteContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(state.title).font(CoffeePeekNativeStyle.font(22, weight: "Semibold", relativeTo: .title2))
+            Text(state.title).font(CoffeePeekNativeStyle.font(.title3))
             Text(warning).fixedSize(horizontal: false, vertical: true)
             Button(role: .destructive) { perform("submit", "") } label: {
                 HStack(spacing: 8) {
                     if state.busy { CoffeePeekNativeLoader(color: .white, size: 24) }
-                    Text(state.submitLabel).font(CoffeePeekNativeStyle.font(17, weight: "Semibold"))
+                    Text(state.submitLabel).font(CoffeePeekNativeStyle.font(.headline))
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent).tint(.red)
+            .buttonStyle(CoffeePeekProminentButtonStyle(danger: true))
             CoffeePeekNativeActionButton(title: state.cancelLabel, primary: false, enabled: !state.busy) {
                 perform("dismiss", "")
             }

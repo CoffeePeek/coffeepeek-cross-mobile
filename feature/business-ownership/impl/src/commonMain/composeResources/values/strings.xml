@@ -46,7 +46,7 @@
     <string name="ownership_error_signedout">Sign in again to continue.</string>
     <string name="ownership_error_notfound">The business or claim is no longer available. Owner access may have been revoked.</string>
     <string name="ownership_error_conflict">The data has changed or the claim already exists. Your draft is saved. Reload the profile before saving again.</string>
-    <string name="ownership_error_validation">Check the fields: a CoffeePeek business link, contact up to 320 characters, proof up to 4000 characters. Name is required, links must start with https:// or http://, and coordinates must be valid.</string>
+    <string name="ownership_error_validation">Check the fields: a coffeepeek business link, contact up to 320 characters, proof up to 4000 characters. Name is required, links must start with https:// or http://, and coordinates must be valid.</string>
     <string name="ownership_error_partial">Some changes may have been saved. Your draft is saved; reload the profile before retrying.</string>
     <string name="ownership_limits">Contact up to 320 characters, proof up to 4000. Up to 3 photos, each no larger than 5 MB.</string>
     <string name="ownership_editor_hint">Here you can edit the description, contacts, address and photos. City and opening hours stay the same. Menu, prices and reviews can’t be changed here.</string>

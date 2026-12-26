@@ -98,7 +98,7 @@ internal class SandboxEditorialCollectionsBackend(
         put("slug", fixture.slug)
         put("canonicalPath", "/picks/${fixture.slug}")
         put("title", if (locale == "be") fixture.titleBe ?: fixture.titleRu else fixture.titleRu)
-        put("description", if (locale == "be") "Выбар рэдакцыі CoffeePeek" else "Выбор редакции CoffeePeek")
+        put("description", if (locale == "be") "Выбар рэдакцыі coffeepeek" else "Выбор редакции coffeepeek")
         put("scope", if (fixture.city == null) "Global" else "City")
         put("cityId", fixture.city?.let(::JsonPrimitive) ?: JsonNull)
         put("cityName", fixture.city?.let { JsonPrimitive("Минск") } ?: JsonNull)

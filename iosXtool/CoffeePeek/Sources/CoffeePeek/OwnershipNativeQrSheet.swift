@@ -11,7 +11,7 @@ struct OwnershipNativeQrSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                Text(name).font(.title2.weight(.semibold))
+                Text(name).font(CoffeePeekNativeStyle.font(.title3))
                 Text(strings["ownership_checkin_qr_hint"]).multilineTextAlignment(.center)
                 if let image {
                     Image(uiImage: image).interpolation(.none).resizable().scaledToFit().frame(maxWidth: 280)

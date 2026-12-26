@@ -34,7 +34,7 @@ fun CoffeePeekCatalogSuggestionCard(
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(CoffeePeekDimens.radiusXl))
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(CoffeePeekDimens.cardRadius))
         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
         .padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing6),
         horizontalAlignment = Alignment.Start) {

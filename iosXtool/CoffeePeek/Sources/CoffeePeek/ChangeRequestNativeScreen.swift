@@ -67,7 +67,7 @@ private struct ChangeRequestNativeScreen: View {
                 header(state, section: section)
                 if let reason = state.reason, !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(strings.text("request_rejection")).font(.headline)
+                        Text(strings.text("request_rejection")).font(CoffeePeekNativeStyle.font(.headline))
                         Text(reason)
                     }
                     .contributionsCard()
@@ -87,31 +87,31 @@ private struct ChangeRequestNativeScreen: View {
 
     private func header(_ state: IosChangeRequestState, section: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(strings.text("section_\(section)")).font(.title2.bold())
+            Text(strings.text("section_\(section)")).font(CoffeePeekNativeStyle.font(.title3))
             Text(strings.text("hint_\(section)")).foregroundStyle(CoffeePeekNativeStyle.secondary)
             if let status = state.status { ContributionStatusLabel(status: status, strings: strings) }
-            if let date = state.date { Label(date, systemImage: "calendar").font(.subheadline) }
+            if let date = state.date { Label(date, systemImage: "calendar").font(CoffeePeekNativeStyle.font(.callout)) }
         }
         .contributionsCard()
     }
 
     private func fields(_ state: IosChangeRequestState) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(strings.text("request_payload")).font(.headline)
+            Text(strings.text("request_payload")).font(CoffeePeekNativeStyle.font(.headline))
             if state.fields.isEmpty {
                 Text(strings.text("request_empty"))
             }
             ForEach(state.fields.indices, id: \.self) { index in
                 let field = state.fields[index]
                 Divider()
-                if let label = field.label ?? field.labelKey.map(strings.text) { Text(label).font(.subheadline.bold()) }
+                if let label = field.label ?? field.labelKey.map(strings.text) { Text(label).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold")) }
                 if let value = field.value ?? field.valueKey.map(strings.text) {
                     Text(strings.packLabel(value, grams: field.weightGrams))
                 }
-                if let price = field.price { Text(strings.format("request_price", price)).font(.subheadline) }
+                if let price = field.price { Text(strings.format("request_price", price)).font(CoffeePeekNativeStyle.font(.callout)) }
             }
             if let note = state.note {
-                Text(strings.text(note)).font(.footnote).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Text(strings.text(note)).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
         }
         .contributionsCard()

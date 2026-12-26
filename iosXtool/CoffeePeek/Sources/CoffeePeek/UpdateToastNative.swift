@@ -78,11 +78,11 @@ struct UpdateToastNativeView: View {
     var body: some View {
         HStack(spacing: 12) {
             leading.frame(width: 24, height: 24).accessibilityHidden(true)
-            Text(message).font(CoffeePeekNativeStyle.font(15, weight: "Medium"))
+            Text(message).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
                 .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
             if let key = state.actionKey {
                 Button(action: action) {
-                    Text(strings[key]).font(CoffeePeekNativeStyle.font(15, weight: "Semibold")).lineLimit(1)
+                    Text(strings[key]).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold")).lineLimit(1)
                         .foregroundStyle(CoffeePeekNativeStyle.onAccent)
                         .padding(.horizontal, 14).padding(.vertical, 8)
                         .background(CoffeePeekNativeStyle.accent, in: Capsule())
@@ -96,8 +96,8 @@ struct UpdateToastNativeView: View {
         }
         .padding(.leading, 16).padding(.trailing, 4).padding(.vertical, 6)
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
-        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
-        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) }
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+        .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) }
         .accessibilityElement(children: .contain)
         .accessibilityAction(.escape, close)
     }

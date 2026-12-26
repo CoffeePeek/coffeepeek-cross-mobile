@@ -93,7 +93,7 @@ internal fun ShopScheduleSection(
     val status = scheduleStatusText(shopScheduleStatus(schedules, isOpen, todayDayOfWeek, minuteOfDay))
     Column(modifier.shopExposure(ShopExposure.Hours).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
         ShopSectionTitle(stringResource(Res.string.shop_schedule_title))
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.radius2xl),
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
             Column(Modifier.padding(CoffeePeekDimens.spacing4)) {

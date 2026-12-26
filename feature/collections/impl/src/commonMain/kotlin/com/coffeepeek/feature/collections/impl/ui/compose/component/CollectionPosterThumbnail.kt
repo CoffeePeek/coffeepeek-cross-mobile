@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.collections.domain.model.SharedCollection
 import com.coffeepeek.feature.collections.impl.resources.*
@@ -22,7 +23,7 @@ internal fun CollectionPosterThumbnail(collection: SharedCollection, format: Col
     maxHeight: Dp, onOpen: () -> Unit, poster: @Composable (SharedCollection, CollectionPosterFormat, Int) -> Unit) {
     val openLabel = stringResource(Res.string.collections_expand_poster)
     CollectionPosterFrame(format, maxHeight, Modifier.fillMaxWidth()) {
-        Box(Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = openLabel, role = Role.Button, onClick = onOpen)) {
+        Box(Modifier.clip(RoundedCornerShape(CoffeePeekDimens.cardRadius)).clickable(onClickLabel = openLabel, role = Role.Button, onClick = onOpen)) {
             poster(collection, format, page)
         }
     }

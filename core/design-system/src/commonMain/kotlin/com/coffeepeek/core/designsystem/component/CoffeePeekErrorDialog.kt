@@ -44,7 +44,7 @@ object CoffeePeekErrorDialog {
                     listOf(CoffeePeekDialogAction(dismissLabel, onDismiss)), null, onDismiss)) return
             Dialog(onDismissRequest = onDismiss) {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = 6.dp,
                     modifier = Modifier
@@ -77,8 +77,7 @@ object CoffeePeekErrorDialog {
                         Text(
                             text = title,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 20.sp
+                                fontWeight = FontWeight.Bold
                             ),
                             textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurface
@@ -106,7 +105,7 @@ object CoffeePeekErrorDialog {
                         ) {
                             Text(
                                 text = dismissLabel,
-                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
+                                style = MaterialTheme.typography.labelLarge,
                                 modifier = Modifier.padding(vertical = 4.dp)
                             )
                         }

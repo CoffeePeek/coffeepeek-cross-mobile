@@ -7,16 +7,16 @@ struct CommunityReportContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(state.title).font(CoffeePeekNativeStyle.font(22, weight: "Semibold", relativeTo: .title2))
+            Text(state.title).font(CoffeePeekNativeStyle.font(.title3))
             TextField(report.placeholder, text: Binding(get: { report.text }, set: {
                 perform("text", String($0.prefix(report.limit)))
             }), axis: .vertical)
             .lineLimit(4...10)
             .padding(14)
-            .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: 24))
-            .overlay(RoundedRectangle(cornerRadius: 24).stroke(state.error == nil ? CoffeePeekNativeStyle.border : .red))
+            .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).stroke(state.error == nil ? CoffeePeekNativeStyle.border : CoffeePeekNativeStyle.error))
             .accessibilityLabel(report.placeholder)
-            if let error = state.error { Text(error).foregroundStyle(.red) }
+            if let error = state.error { Text(error).foregroundStyle(CoffeePeekNativeStyle.error) }
             CoffeePeekNativeActionButton(title: state.submitLabel, busy: state.busy, enabled: !state.busy) {
                 perform("submit", "")
             }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.Alignment
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.profile.impl.ui.compose.component.ProfileCollectionsButton
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -182,7 +183,7 @@ private fun ProfileCollectionsPanePreview(dark: Boolean) = CoffeePeekTheme(darkT
 private fun ProfileCollectionsPreviewCards() {
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         repeat(4) {
-            Surface(Modifier.fillMaxWidth().aspectRatio(CoffeePeekCollectionPhotoRatio), shape = RoundedCornerShape(16.dp),
+            Surface(Modifier.fillMaxWidth().aspectRatio(CoffeePeekCollectionPhotoRatio), shape = RoundedCornerShape(CoffeePeekDimens.radiusLg),
                 color = MaterialTheme.colorScheme.surfaceVariant) {}
         }
     }

@@ -43,7 +43,7 @@ import com.coffeepeek.feature.shelf.impl.ui.compose.model.ShelfBagItem
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-internal val ShelfCardShape = RoundedCornerShape(8.dp)
+internal val ShelfCardShape = RoundedCornerShape(CoffeePeekDimens.radiusSm)
 
 /**
  * A bag: its card at the card's own proportions, as large as fits and placed at [alignment], with rounded corners and a
@@ -81,8 +81,8 @@ private fun Modifier.shelfGhostOutline(color: Color): Modifier = drawWithContent
 
 @Composable
 private fun ShelfNewMark(modifier: Modifier) {
-    Text(stringResource(Res.string.shelf_new_badge), modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.primary)
-        .padding(horizontal = 6.dp, vertical = 2.dp), color = MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+    Text(stringResource(Res.string.shelf_new_badge), modifier.clip(RoundedCornerShape(CoffeePeekDimens.radiusSm)).background(MaterialTheme.colorScheme.primary)
+        .padding(horizontal = 6.dp, vertical = 2.dp), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
 }
 
 @Composable

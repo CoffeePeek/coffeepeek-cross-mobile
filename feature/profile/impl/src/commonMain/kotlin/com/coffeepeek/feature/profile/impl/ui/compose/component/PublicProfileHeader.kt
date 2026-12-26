@@ -35,7 +35,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
@@ -102,7 +101,7 @@ private fun ProfileAvatar(nickname: String, avatarUrl: String?, image: ProfileIm
     onAvatarClick: () -> Unit, size: Dp) {
     Box(
         Modifier.size(size).clip(CircleShape)
-            .background(Brush.linearGradient(listOf(CoffeePeekColors.GoldWarm, CoffeePeekColors.Primary)))
+            .background(CoffeePeekColors.Primary)
             .then(if (!avatarUrl.isNullOrBlank()) Modifier.clickable(role = Role.Button,
                 onClickLabel = stringResource(Res.string.profile_open_avatar), onClick = onAvatarClick) else Modifier),
         contentAlignment = Alignment.Center,

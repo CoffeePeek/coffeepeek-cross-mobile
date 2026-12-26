@@ -29,8 +29,8 @@ struct CoffeePeekNativeMessage: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity)
         .frame(height: min(contentHeight, max(64, UIScreen.main.bounds.height * 0.5)))
-        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay { RoundedRectangle(cornerRadius: 12).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
+        .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
     }
 
@@ -39,13 +39,13 @@ struct CoffeePeekNativeMessage: View {
             HStack(spacing: 8) {
                 Image(systemName: "info.circle.fill").foregroundStyle(CoffeePeekNativeStyle.accent)
                     .font(.system(size: 20)).accessibilityHidden(true)
-                Text(text).font(CoffeePeekNativeStyle.font(14)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(text).font(CoffeePeekNativeStyle.font(.callout)).frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 8)
                 Button(action: dismiss) { Image(systemName: "xmark").font(.system(size: 20)).frame(width: 48, height: 48) }
                     .buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityLabel(dismissLabel)
             }.padding(.leading, 16).padding(.trailing, 4)
             if let actionLabel {
-                CoffeePeekNativeActionButton(title: actionLabel, fontSize: 14, cornerRadius: 12, action: performAction)
+                CoffeePeekNativeActionButton(title: actionLabel, action: performAction)
                     .padding(.horizontal, 16).padding(.bottom, 12)
             }
         }

@@ -10,7 +10,7 @@
     <string name="auth_password_required">Увядзіце пароль</string>
     <string name="auth_password_too_short">Пароль мусіць змяшчаць прынамсі %1$d сімвалаў</string>
     <string name="auth_login_title">Уваход у акаўнт</string>
-    <string name="auth_login_subtitle">Увайдзіце ў свой акаўнт CoffeePeek.</string>
+    <string name="auth_login_subtitle">Увайдзіце ў свой акаўнт coffeepeek.</string>
     <string name="auth_forgot_password">Забылі пароль?</string>
     <string name="auth_login">Увайсці</string>
     <string name="auth_login_wrong_credentials">Няправільны email або пароль</string>
@@ -36,7 +36,7 @@
     <string name="auth_privacy_link">апрацоўку персанальных даных</string>
     <string name="auth_analytics_title">Аналітыка выкарыстання</string>
     <string name="auth_analytics_description">Дасылаем падзеі выкарыстання ў PostHog (ЕС), каб паляпшаць праграму. Без тэкстаў пошуку, нататак, фота і дакладных каардынат.</string>
-    <string name="auth_newsletter_title">Атрымліваць навіны CoffeePeek па электроннай пошце</string>
+    <string name="auth_newsletter_title">Атрымліваць навіны coffeepeek па электроннай пошце</string>
     <string name="auth_register_submit">Стварыць акаўнт</string>
     <string name="auth_register_submit_newsletter">Стварыць акаўнт і падпісацца</string>
     <string name="auth_register_success_title">Праверце пошту</string>

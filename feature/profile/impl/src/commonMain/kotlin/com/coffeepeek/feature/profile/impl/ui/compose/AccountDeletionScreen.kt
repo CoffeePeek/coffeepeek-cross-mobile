@@ -107,14 +107,14 @@ private fun AccountDeletionMessage(state: AccountDeletionState) {
     Text(
         stringResource(if (state.requested) Res.string.profile_deletion_sent_title else Res.string.profile_deletion_confirm_title),
         Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.52).sp),
+        style = MaterialTheme.typography.headlineMedium,
         color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(10.dp))
     Text(
         stringResource(if (state.requested) Res.string.profile_deletion_sent_subtitle else Res.string.profile_deletion_confirm_subtitle, email),
         Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 21.sp),
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
     )
     if (state.requested) {

@@ -2,6 +2,7 @@ package com.coffeepeek.feature.homecheckin.impl.ui.compose.component
 
 
 import androidx.compose.foundation.background
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.homecheckin.impl.resources.Res
 import com.coffeepeek.feature.homecheckin.impl.resources.home_check_in_add_photos
@@ -40,7 +41,7 @@ internal fun HomeCheckInPhotoSource(onDismiss: () -> Unit, onGallery: () -> Unit
 private fun HomeCheckInPhotoSourceContent(onDismiss: () -> Unit, onGallery: () -> Unit, onCamera: () -> Unit) {
     Text(stringResource(Res.string.home_check_in_add_photos), style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-    Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(24.dp))
+    Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(CoffeePeekDimens.cardRadius))
         .background(MaterialTheme.colorScheme.surfaceVariant)) {
         SourceRow(CoffeePeekIcons.Gallery, stringResource(Res.string.home_check_in_gallery), onGallery)
         HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant)

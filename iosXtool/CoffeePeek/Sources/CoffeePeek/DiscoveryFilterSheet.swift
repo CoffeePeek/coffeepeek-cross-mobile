@@ -106,7 +106,7 @@ private struct DiscoveryFilterSheet: View {
 
     private var title: some View {
         Text(state.title)
-            .font(CoffeePeekNativeStyle.font(17, weight: "Bold", relativeTo: .headline))
+            .font(CoffeePeekNativeStyle.font(.headline))
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -158,12 +158,12 @@ struct CoffeePeekNativeWaveSlider: View {
         VStack(alignment: .leading, spacing: 8) {
             ViewThatFits(in: .horizontal) {
                 HStack {
-                    Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                    Text(title).font(CoffeePeekNativeStyle.font(.headline)).accessibilityAddTraits(.isHeader)
                     Spacer()
                     Text(selectedWave).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                    Text(title).font(CoffeePeekNativeStyle.font(.headline)).accessibilityAddTraits(.isHeader)
                     Text(selectedWave).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
             }
@@ -180,7 +180,7 @@ struct CoffeePeekNativeWaveSlider: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(CoffeePeekNativeStyle.background, in: RoundedRectangle(cornerRadius: 16))
+        .background(CoffeePeekNativeStyle.background, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
     }
 
     private var selectedWave: String {
@@ -202,9 +202,9 @@ private struct DiscoveryFilterSectionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(section.title).font(.headline).accessibilityAddTraits(.isHeader)
+            Text(section.title).font(CoffeePeekNativeStyle.font(.headline)).accessibilityAddTraits(.isHeader)
             if let selectedLabel = section.selectedLabel {
-                Text(selectedLabel).font(.subheadline).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Text(selectedLabel).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
             ForEach(Array(choices.enumerated()), id: \.element.id) { index, choice in
                 if index > 0 { Divider().overlay(CoffeePeekNativeStyle.border) }
@@ -220,7 +220,7 @@ private struct DiscoveryFilterSectionView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(CoffeePeekNativeStyle.background, in: RoundedRectangle(cornerRadius: 16))
+        .background(CoffeePeekNativeStyle.background, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
     }
 
     private func choiceRow(_ choice: IosDiscoveryFilterChoice) -> some View {

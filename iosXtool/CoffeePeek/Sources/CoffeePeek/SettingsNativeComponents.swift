@@ -4,8 +4,8 @@ import SwiftUI
 enum SettingsNativeStyle {
     static func heading(_ title: String, description: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2)).accessibilityAddTraits(.isHeader)
-            Text(description).font(CoffeePeekNativeStyle.font(17)).foregroundStyle(CoffeePeekNativeStyle.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(title).font(CoffeePeekNativeStyle.font(.title3)).accessibilityAddTraits(.isHeader)
+            Text(description).font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 8)
@@ -15,10 +15,10 @@ enum SettingsNativeStyle {
                                       @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
-                Text(title.uppercased()).font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
+                Text(title.uppercased()).font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityAddTraits(.isHeader)
             }
-            if let description { Text(description).font(CoffeePeekNativeStyle.font(14)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+            if let description { Text(description).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
             VStack(spacing: 0, content: content).settingsCard()
         }
     }
@@ -32,12 +32,12 @@ extension View {
     func settingsCard() -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
             .background(CoffeePeekNativeStyle.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
     }
 
     func settingsAppearance() -> some View {
-        font(CoffeePeekNativeStyle.font(17))
+        font(CoffeePeekNativeStyle.font(.body))
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
             .tint(CoffeePeekNativeStyle.accent)
             .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
@@ -117,13 +117,13 @@ struct SettingsNativeRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     SettingsNativeLabel(title: title, description: description)
                     if textSize.isAccessibilitySize, let value {
-                        Text(value).font(CoffeePeekNativeStyle.font(15)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                        Text(value).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let value, !textSize.isAccessibilitySize {
                     Text(value)
-                        .font(CoffeePeekNativeStyle.font(15))
+                        .font(CoffeePeekNativeStyle.font(.callout))
                         .foregroundStyle(CoffeePeekNativeStyle.secondary)
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: 110, alignment: .trailing)
@@ -150,13 +150,13 @@ struct SettingsNativeRow: View {
 struct SettingsNativeLabel: View {
     let title: String
     var description: String? = nil
-    var descriptionSize: CGFloat = 14
+    var longDescription = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: descriptionSize > 14 ? 8 : 4) {
-            Text(title).font(CoffeePeekNativeStyle.font(17)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        VStack(alignment: .leading, spacing: longDescription ? 8 : 4) {
+            Text(title).font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
             if let description {
-                Text(description).font(CoffeePeekNativeStyle.font(descriptionSize)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Text(description).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -169,7 +169,7 @@ struct SettingsNativeLabel: View {
         Toggle(isOn: isOn) {
             HStack(alignment: longDescription ? .top : .center, spacing: 12) {
                 Self.icon(icon)
-                SettingsNativeLabel(title: title, description: description, descriptionSize: longDescription ? 15 : 14)
+                SettingsNativeLabel(title: title, description: description, longDescription: longDescription)
             }
         }
         .toggleStyle(.switch)
@@ -187,7 +187,6 @@ struct SettingsNativeLabel: View {
             case "globe", "bean": (0xECFAED, 0x287D3B)
             case "business", "desktopcomputer", "square.and.arrow.up": (0xD3EFFA, 0x247A8B)
             case "theme", "moon": (0xF5F3FF, 0x7C3AED)
-            case "shield", "doc.text": (0xFDF9E3, 0xE8C52A)
             case "lock.shield": (0xECFDF5, 0x087F5B)
             default: (0xFEF3C7, 0x8A6300)
             }
@@ -197,7 +196,7 @@ struct SettingsNativeLabel: View {
                 .foregroundStyle(CoffeePeekNativeStyle.color(scheme == .dark ? lightenedIcon : colors.1))
                 .frame(width: size, height: size)
                 .background(CoffeePeekNativeStyle.color(scheme == .dark ? colors.1 : colors.0)
-                    .opacity(scheme == .dark ? 0.2 : 1), in: RoundedRectangle(cornerRadius: 12))
+                    .opacity(scheme == .dark ? 0.2 : 1), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
                 .accessibilityHidden(true)
         }
         private var lightenedIcon: UInt32 {
@@ -233,7 +232,7 @@ struct SettingsSelectionRow: View {
                 } else if let systemImage {
                     SettingsNativeLabel.icon(systemImage)
                 }
-                Text(title).font(CoffeePeekNativeStyle.font(17)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+                Text(title).font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
                 Spacer(minLength: 0)
                 if selected {
                     Image(systemName: "checkmark")

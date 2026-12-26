@@ -23,7 +23,7 @@ struct CoffeePeekNativeSuccessScreen: View {
             }
             CoffeePeekNativeActionButton(title: buttonTitle, action: action).padding(16)
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
     }
@@ -33,7 +33,7 @@ struct CoffeePeekNativeSuccessScreen: View {
             Button(action: onDismiss) {
                 Image(systemName: "xmark").font(.system(size: 18, weight: .medium)).frame(width: 48, height: 48)
             }.buttonStyle(.plain).shopDetailGlassCircle().accessibilityLabel(closeLabel)
-            Text(title).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+            Text(title).font(CoffeePeekNativeStyle.font(.title3))
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity).accessibilityAddTraits(.isHeader)
             Color.clear.frame(width: 48, height: 48).accessibilityHidden(true)

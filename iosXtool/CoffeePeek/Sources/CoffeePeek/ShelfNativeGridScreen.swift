@@ -119,15 +119,15 @@ private struct ShelfNativeGridContent: View {
     }
 
     private var header: some View {
-        Text(strings["shelf_profile_title"]).font(.title3.weight(.semibold))
+        Text(strings["shelf_profile_title"]).font(CoffeePeekNativeStyle.font(.title3))
     }
 
     private var grid: some View {
         VStack(alignment: .leading, spacing: 20) {
-            if !own { Text(strings["shelf_profile_title"]).font(.title3.weight(.semibold)) }
+            if !own { Text(strings["shelf_profile_title"]).font(CoffeePeekNativeStyle.font(.title3)) }
             if state.items.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(strings[own ? "shelf_empty_title" : "shelf_profile_empty"]).font(.headline)
+                    Text(strings[own ? "shelf_empty_title" : "shelf_profile_empty"]).font(CoffeePeekNativeStyle.font(.headline))
                     if own { Text(strings["shelf_empty_body"]).foregroundStyle(CoffeePeekNativeStyle.secondary) }
                 }.padding(.vertical, 24)
             }
@@ -183,7 +183,7 @@ private struct ShelfNativeGridContent: View {
     private var finishZone: some View {
         Label(strings["shelf_finish_zone"], systemImage: "archivebox")
             .frame(maxWidth: .infinity, minHeight: 64)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
             .onDrop(of: [UTType.text], isTargeted: nil) { providers in
                 acceptDrop(providers) { action("finish", $0) }
             }
@@ -237,7 +237,7 @@ private struct ShelfNativeVisibilitySettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(strings["shelf_settings"]).font(.headline)
+                Text(strings["shelf_settings"]).font(CoffeePeekNativeStyle.font(.headline))
                 Spacer()
                 Button(action: close) {
                     Label(strings["shelf_sheet_close"], systemImage: "xmark").labelStyle(.iconOnly).frame(width: 44, height: 44)
@@ -245,11 +245,11 @@ private struct ShelfNativeVisibilitySettings: View {
             }
             Toggle(strings["shelf_profile_show"], isOn: Binding(get: { state.visibility }, set: { setVisible($0) }))
                 .disabled(!state.visibilityEnabled)
-            Text(strings["shelf_profile_show_hint"]).font(.footnote).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings["shelf_profile_show_hint"]).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             if state.visibilityLoading { CoffeePeekNativeLoader(label: strings["shelf_profile_show"], size: 24) }
             if let error = state.visibilityError {
                 Text(strings[error == "Load" ? "shelf_profile_visibility_load_failed" : "shelf_profile_visibility_save_failed"])
-                    .font(.footnote).foregroundStyle(.red)
+                    .font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.error)
                 if error == "Load" { Button(strings["shelf_retry"], action: retry) }
             }
         }.padding(.vertical, 8)

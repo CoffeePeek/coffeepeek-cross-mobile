@@ -58,7 +58,7 @@ private val ThumbnailSize = 48.dp
 /** Search results over the map. Loading, messages and shops share one row shape, so typing does not make the panel jump. */
 @Composable
 internal fun MapSuggestions(state: MapState, onSelect: (String) -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.radiusXl),
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         color = MaterialTheme.colorScheme.surface, border = coffeePeekCardBorder(), shadowElevation = 6.dp) {
         when {
             state.isSearchLoading -> SuggestionsLoading()

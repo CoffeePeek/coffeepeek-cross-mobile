@@ -6,7 +6,7 @@
     <string name="history_session_back">Back</string>
     <string name="shop_session_unavailable">Couldn’t verify your session. Account data is hidden; please try again.</string>
     <string name="shop_session_retry">Retry</string>
-    <string name="shop_share_named">Found “%1$s” on CoffeePeek — check it out: %2$s</string>
+    <string name="shop_share_named">Found “%1$s” on coffeepeek — check it out: %2$s</string>
     <string name="shop_phone_copied">Phone number copied</string>
     <string name="entry">Sign in</string>
     <string name="password">Password</string>

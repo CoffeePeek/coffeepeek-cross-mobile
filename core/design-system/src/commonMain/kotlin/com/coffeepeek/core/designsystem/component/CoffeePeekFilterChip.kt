@@ -28,6 +28,7 @@ import com.coffeepeek.core.designsystem.icons.CoffeePeekMapIcon
 import com.coffeepeek.core.designsystem.icons.coffeePeekMapIconPainter
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
+import com.coffeepeek.core.designsystem.theme.CoffeePeekTokens
 import com.coffeepeek.core.designsystem.theme.coffeePeekSecondaryAccent
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -68,7 +69,7 @@ private fun CoffeePeekGlassFilterChip(
         .coffeePeekGlassPress(pressed, enabled)
         .toggleable(selected, interactions, indication = null, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() }),
         contentAlignment = Alignment.Center) {
-        Box(Modifier.padding(vertical = 2.dp).heightIn(min = CoffeePeekDimens.controlHeight),
+        Box(Modifier.padding(vertical = 2.dp).heightIn(min = CoffeePeekTokens.touchTarget),
             contentAlignment = Alignment.Center) {
             CoffeePeekNativeControlBackground(Modifier.matchParentSize(), prominent = selected,
                 tint = if (selected) colors.primary else null, pressed = pressed)

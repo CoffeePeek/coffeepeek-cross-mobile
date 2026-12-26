@@ -52,19 +52,19 @@ struct AppUpdateNativeScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Label(strings["appupdate_title_required"], systemImage: "arrow.down.app")
-                        .font(CoffeePeekNativeStyle.font(20, weight: "Semibold", relativeTo: .headline))
+                        .font(CoffeePeekNativeStyle.font(.title3))
                         .accessibilityAddTraits(.isHeader)
                     Text(strings["appupdate_body_required"])
                         .foregroundStyle(CoffeePeekNativeStyle.secondary)
-                    if let error { Text(error).foregroundStyle(.red) }
+                    if let error { Text(error).foregroundStyle(CoffeePeekNativeStyle.error) }
                     CoffeePeekNativeActionButton(title: strings[error == nil ? "appupdate_app_store" : "appupdate_retry"], action: update)
                 }
-                .padding(20).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 24))
-                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
+                .padding(20).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+                .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
                 .padding(.horizontal, 16).padding(.top, 24).frame(maxWidth: 560).frame(maxWidth: .infinity)
             }.scrollBounceBehavior(.basedOnSize)
         }
-        .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
     }
 }
 

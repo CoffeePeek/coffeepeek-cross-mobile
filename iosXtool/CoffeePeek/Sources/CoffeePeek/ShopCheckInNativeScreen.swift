@@ -178,7 +178,7 @@ struct ShopCheckInNativeScreen: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if state.active && !state.loading && !state.submitting && !state.submitted && !keyboardVisible { footer }
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
         .tint(CoffeePeekNativeStyle.accent)
@@ -228,7 +228,7 @@ struct ShopCheckInNativeScreen: View {
             } else {
                 CoffeePeekNativeChevronButton(label: strings["shop_checkin_form_dismiss"], symbol: "xmark", action: actions.dismiss)
             }
-            Text(stepTitle).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+            Text(stepTitle).font(CoffeePeekNativeStyle.font(.title3))
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity).accessibilityAddTraits(.isHeader)
             if state.active && state.hasDraft && !state.loading && !state.submitting {
@@ -255,13 +255,13 @@ struct ShopCheckInNativeScreen: View {
                 Button(strings["shop_checkin_form_history"], action: actions.openHistory)
                 Button(strings["shop_checkin_form_history_checked"], action: actions.historyChecked)
             }
-            if state.draftFailed { Text(strings["shop_checkin_form_draft_error"]).foregroundStyle(.red) }
+            if state.draftFailed { Text(strings["shop_checkin_form_draft_error"]).foregroundStyle(CoffeePeekNativeStyle.error) }
             if let message = state.serverMessage, !message.isEmpty {
-                Text(message).foregroundStyle(.red)
+                Text(message).foregroundStyle(CoffeePeekNativeStyle.error)
             } else if let key = state.failureKey {
-                Text(strings[key]).foregroundStyle(.red)
+                Text(strings[key]).foregroundStyle(CoffeePeekNativeStyle.error)
             }
-            if let key = state.validationKey { Text(strings[key]).foregroundStyle(.red) }
+            if let key = state.validationKey { Text(strings[key]).foregroundStyle(CoffeePeekNativeStyle.error) }
         }.accessibilityElement(children: .contain)
     }
 

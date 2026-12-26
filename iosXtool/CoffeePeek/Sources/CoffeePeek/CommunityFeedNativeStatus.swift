@@ -22,15 +22,15 @@ struct CommunityFeedNativeStatus: View {
             if let mascot = Self.errorMascot {
                 Image(uiImage: mascot).resizable().scaledToFit().frame(width: 120, height: 120).accessibilityHidden(true)
             }
-            Text(state.labels.errorTitle).font(CoffeePeekNativeStyle.font(20, weight: "Semibold"))
+            Text(state.labels.errorTitle).font(CoffeePeekNativeStyle.font(.title3))
             Text(state.labels.errorText).foregroundStyle(CoffeePeekNativeStyle.secondary)
             Button(state.labels.retry) { perform("retry") }
-                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).foregroundStyle(.black)
+                .buttonStyle(CoffeePeekProminentButtonStyle())
         }.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, 16)
     }
 
     private var signIn: some View {
-        CoffeePeekNativeActionButton(title: state.labels.signIn, fontSize: 16) { perform("signIn") }
+        CoffeePeekNativeActionButton(title: state.labels.signIn) { perform("signIn") }
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -51,15 +51,15 @@ struct CommunityFeedConfirmedCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(labels.confirmedTitle).font(CoffeePeekNativeStyle.font(18, weight: "Semibold"))
+            Text(labels.confirmedTitle).font(CoffeePeekNativeStyle.font(.headline))
             Text(labels.confirmedBody).foregroundStyle(CoffeePeekNativeStyle.secondary)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { buttons }
                 VStack(alignment: .leading, spacing: 4) { buttons }
             }
         }.frame(maxWidth: .infinity, alignment: .leading).padding(16)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border))
     }
 
     @ViewBuilder private var buttons: some View {

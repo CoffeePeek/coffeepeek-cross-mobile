@@ -36,6 +36,7 @@ import com.coffeepeek.core.designsystem.component.coffeePeekIconPainter
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.icons.CoffeePeekMapIcon
 import com.coffeepeek.core.designsystem.icons.coffeePeekMapIconPainter
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.appupdate.domain.InstallationStage
 import com.coffeepeek.feature.appupdate.domain.InstallationState
@@ -77,7 +78,7 @@ internal fun RequiredUpdateWindow(transfer: InstallationState, onUpdate: () -> U
 private fun RequiredUpdateCard(transfer: InstallationState, onUpdate: () -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.widthIn(max = 560.dp).fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -133,8 +134,8 @@ private fun InstallationStage.body() = when (this) {
 
 @Composable
 private fun RequiredUpdateAction(transfer: InstallationState, onUpdate: () -> Unit, onCancel: () -> Unit) {
-    val modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-    val shape = RoundedCornerShape(14.dp)
+    val modifier = Modifier.fillMaxWidth().heightIn(min = CoffeePeekDimens.buttonHeight)
+    val shape = RoundedCornerShape(CoffeePeekDimens.buttonRadius)
     if (transfer.busy) {
         if (transfer.canCancel) CoffeePeekOutlinedButton(
             onClick = onCancel, modifier = modifier, shape = shape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),

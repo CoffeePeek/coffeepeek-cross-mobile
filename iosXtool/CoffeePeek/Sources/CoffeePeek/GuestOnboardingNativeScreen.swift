@@ -65,7 +65,7 @@ struct GuestOnboardingNativeScreen: View {
             content(topInset: viewport.safeAreaInsets.top)
                 .ignoresSafeArea(.container, edges: .top)
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
         .accessibilityAction(.escape, guest)
@@ -151,7 +151,7 @@ struct GuestOnboardingSlide: View {
                     Group {
                         if let poster { Image(uiImage: poster).resizable().scaledToFit() }
                         else { CoffeePeekPhotoPlaceholder() }
-                    }.clipShape(RoundedRectangle(cornerRadius: 24))
+                    }.clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
                     captions
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
@@ -166,9 +166,9 @@ struct GuestOnboardingSlide: View {
 
     private var captions: some View {
         VStack(spacing: 12) {
-            Text(title).font(CoffeePeekNativeStyle.font(24, weight: "Bold", relativeTo: .title2))
+            Text(title).font(CoffeePeekNativeStyle.font(.title3))
                 .accessibilityAddTraits(.isHeader)
-            Text(caption).font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(caption).font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.secondary)
         }.fixedSize(horizontal: false, vertical: true)
     }
 }

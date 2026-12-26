@@ -18,7 +18,7 @@ internal fun EditorialDetailHeader(item: EditorialCollectionSummary, onBack: () 
     onShare: () -> Unit = {}, shareEnabled: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
         CoffeePeekCollectionCard(item.title, editorialCollectionSubtitle(item), prominent = true, aspectRatio = 1.5f,
-            shape = RoundedCornerShape(bottomStart = CoffeePeekDimens.radius2xl, bottomEnd = CoffeePeekDimens.radius2xl),
+            shape = RoundedCornerShape(bottomStart = CoffeePeekDimens.cardRadius, bottomEnd = CoffeePeekDimens.cardRadius),
             image = { EditorialCover(item.coverUrl, it) },
             overlay = { EditorialDetailTopActions(onBack, onShare, shareEnabled) })
         item.description?.takeIf { it.isNotBlank() }?.let {

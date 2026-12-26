@@ -37,7 +37,7 @@ internal actual fun PlatformMenuButton(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(CoffeePeekDimens.cardRadius)
+    val shape = RoundedCornerShape(CoffeePeekDimens.radiusLg)
     val margin = with(LocalDensity.current) { CoffeePeekDimens.spacing2.roundToPx() }
     val position = remember(margin) { object : PopupPositionProvider {
         override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {

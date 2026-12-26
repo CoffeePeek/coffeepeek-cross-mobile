@@ -104,7 +104,7 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
             .coffeePeekRefreshable(isRefreshing: state.refreshing, label: strings.text("library.loading")) { onRefresh() }
         }
         .safeAreaInset(edge: .top, spacing: 0) { header }
-        .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
     }
 
@@ -128,10 +128,10 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
         }
         if !state.signedIn {
             Text(strings.text("library.signInHint"))
-            Button(strings.text("library.signIn"), action: onSignIn).buttonStyle(.borderedProminent)
+            Button(strings.text("library.signIn"), action: onSignIn).buttonStyle(CoffeePeekProminentButtonStyle())
         }
         if state.failed {
-            Text(strings.text("library.error")).foregroundStyle(.red)
+            Text(strings.text("library.error")).foregroundStyle(CoffeePeekNativeStyle.error)
             Button(strings.text("library.retry"), action: onReload).disabled(state.loading)
         }
     }
@@ -150,7 +150,7 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
             }
         }
         .padding(.horizontal, 12).frame(minHeight: 48)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
     }
 
     @ViewBuilder private func section(isPublic: Bool) -> some View {
@@ -158,7 +158,7 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text(strings.text(isPublic ? "library.public" : "library.private"))
-                    .font(CoffeePeekNativeStyle.font(14, weight: "Semibold", relativeTo: .subheadline))
+                    .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
                     .padding(.horizontal, 16).accessibilityAddTraits(.isHeader)
                 LazyVStack(spacing: 0) {
@@ -166,7 +166,7 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
                         Button { onEditor(item.id) } label: { row(item, last: item.id == items.last?.id) }.buttonStyle(.plain)
                     }
                 }
-                .background(CoffeePeekNativeStyle.surface).clipShape(RoundedRectangle(cornerRadius: 16))
+                .background(CoffeePeekNativeStyle.surface).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
             }
         }
     }
@@ -180,7 +180,7 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
             VStack(spacing: 12) {
                 Image(systemName: "list.star").font(.largeTitle)
                     .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)
-                Text(strings.text("library.empty")).font(CoffeePeekNativeStyle.font(18, weight: "Semibold", relativeTo: .headline))
+                Text(strings.text("library.empty")).font(CoffeePeekNativeStyle.font(.headline))
                 Text(strings.text("library.emptyHint")).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 CoffeePeekNativeActionButton(title: strings.text("library.new")) { onEditor(nil) }.padding(.top, 8)
             }
@@ -193,14 +193,14 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
 
     private func row(_ item: IosCollectionsLibraryItem, last: Bool) -> some View {
         HStack(spacing: 12) {
-            cover(item).frame(width: 56, height: 56).clipped().clipShape(RoundedRectangle(cornerRadius: 12))
+            cover(item).frame(width: 56, height: 56).clipped().clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(CoffeePeekNativeStyle.font(16, weight: "Semibold", relativeTo: .headline)).lineLimit(2)
+                Text(item.title).font(CoffeePeekNativeStyle.font(.headline)).lineLimit(2)
                 Group {
                     if !item.details.isEmpty { Text(item.details).lineLimit(1) }
                     Text(strings.count(item.count))
                 }
-                .font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                .font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
             .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.forward").font(.footnote.weight(.semibold))

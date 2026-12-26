@@ -88,7 +88,7 @@ private struct ContributionsListNativeScreen: View {
                         select(tab.status)
                     } label: {
                         Text(strings.format("tab_label", strings.text("tab_\(tab.status)"), Int(tab.count)))
-                            .font(.subheadline.weight(.semibold))
+                            .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
                             .foregroundStyle(tab.status == selected ? Color.black : CoffeePeekNativeStyle.foreground)
@@ -151,23 +151,23 @@ private struct ContributionNativeCard: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(item.title ?? item.section.map { strings.text("section_\($0)") } ?? "")
-                .font(.headline)
+                .font(CoffeePeekNativeStyle.font(.headline))
             if let subtitle, !subtitle.isEmpty {
                 Text(subtitle).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
             ContributionStatusLabel(status: status, strings: strings)
             if item.waiting {
-                Text(strings.text("note_waiting")).font(.caption)
+                Text(strings.text("note_waiting")).font(CoffeePeekNativeStyle.font(.caption))
             } else if let date = item.date {
-                Text(date).font(.caption)
+                Text(date).font(CoffeePeekNativeStyle.font(.caption))
             }
             if let reason = item.reason, !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(strings.text("rejected_title")).font(.subheadline.weight(.semibold))
-                Text(reason).font(.subheadline)
+                Text(strings.text("rejected_title")).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
+                Text(reason).font(CoffeePeekNativeStyle.font(.callout))
             }
             if item.canOpen {
                 Label(strings.text(kind == "changes" ? "open_request" : "open_catalog"), systemImage: "arrow.right")
-                    .font(.subheadline.weight(.semibold))
+                    .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
             }
         }
         .contributionsCard()

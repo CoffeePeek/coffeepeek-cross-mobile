@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +53,7 @@ internal fun EditProfileAvatarPicker(
     )) {
         Box(
             Modifier.align(Alignment.Center).size(96.dp).clip(CircleShape)
-                .background(Brush.linearGradient(listOf(CoffeePeekColors.Primary, CoffeePeekColors.GoldWarm)))
+                .background(CoffeePeekColors.Primary)
                 .indication(interactions, LocalIndication.current),
             contentAlignment = Alignment.Center,
         ) {

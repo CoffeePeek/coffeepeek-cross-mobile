@@ -19,7 +19,7 @@ struct HistoryFailureNativeContent: View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(spacing: 12) {
-                    Text(message).font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.error)
+                    Text(message).font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.error)
                         .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.center)
                     CoffeePeekNativeActionButton(title: retryLabel, action: retry)
                     CoffeePeekNativeActionButton(title: backLabel, action: back)

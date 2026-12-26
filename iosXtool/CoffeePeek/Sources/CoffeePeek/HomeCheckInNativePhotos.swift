@@ -17,7 +17,7 @@ struct HomeCheckInNativePhotos: View {
     var body: some View {
         CheckInNativeField(title: strings["home_check_in_photos"], error: photoError) {
             if state.status.editing {
-                Text(strings["home_check_in_keep_photos"]).font(CoffeePeekNativeStyle.font(13))
+                Text(strings["home_check_in_keep_photos"]).font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
             } else { creationHeader }
             attachments
@@ -50,11 +50,11 @@ struct HomeCheckInNativePhotos: View {
 
     private var creationHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(strings["home_check_in_photos_hint"]).font(CoffeePeekNativeStyle.font(13))
+            Text(strings["home_check_in_photos_hint"]).font(CoffeePeekNativeStyle.font(.caption))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
-            Text(strings.format("home_check_in_photos_count", count)).font(CoffeePeekNativeStyle.font(15, weight: "Medium"))
+            Text(strings.format("home_check_in_photos_count", count)).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
             if count > 0 {
-                Text(strings["coffeepeek_photos_manage_hint"]).font(CoffeePeekNativeStyle.font(13))
+                Text(strings["coffeepeek_photos_manage_hint"]).font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
         }

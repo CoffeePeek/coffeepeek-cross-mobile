@@ -61,12 +61,12 @@ private struct UsernameSelectionNativeContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Text(strings.text("auth_username_title"))
-                    .font(CoffeePeekNativeStyle.font(28, weight: "Bold")).accessibilityAddTraits(.isHeader)
+                    .font(CoffeePeekNativeStyle.font(.title3)).accessibilityAddTraits(.isHeader)
                 editor
                 Button(strings.text("auth_username_sign_out"), action: signOut)
                     .buttonStyle(.plain).frame(minHeight: 44)
             }
-            .font(CoffeePeekNativeStyle.font(17)).frame(maxWidth: 460)
+            .font(CoffeePeekNativeStyle.font(.body)).frame(maxWidth: 460)
             .padding(24).frame(maxWidth: .infinity)
         }
         .background(CoffeePeekNativeStyle.background).foregroundStyle(CoffeePeekNativeStyle.foreground)
@@ -82,7 +82,7 @@ private struct UsernameSelectionNativeContent: View {
                     .submitLabel(.continue).onSubmit(submit).disabled(state.busy)
             }
             Text(strings.text("auth_username_link_notice"))
-                .font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
+                .font(CoffeePeekNativeStyle.font(.caption))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
             NativeAuthSubmit(title: strings.text("auth_username_continue"), busy: state.busy,
                 enabled: state.canSubmit, action: submit)

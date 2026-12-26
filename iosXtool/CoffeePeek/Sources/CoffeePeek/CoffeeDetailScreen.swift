@@ -165,7 +165,7 @@ private struct CoffeeDetailScreen: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             Button(strings.text("coffee_retry")) { onAction(.retry) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(CoffeePeekProminentButtonStyle())
         }
         .padding(16)
     }
@@ -209,12 +209,12 @@ private struct CoffeeDetailScreen: View {
     private func introduction(_ product: IosCoffeeProduct) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(product.name)
-                .font(.largeTitle.bold())
+                .font(CoffeePeekNativeStyle.font(.title1))
                 .accessibilityAddTraits(.isHeader)
             if !product.countries.isEmpty { Text(product.countries).foregroundStyle(.secondary) }
             let type = [strings.optional("coffee_kind_", product.productKind),
                         strings.optional("coffee_form_", product.productForm)].compactMap { $0 }.joined(separator: " · ")
-            if !type.isEmpty { Text(type).font(.subheadline).foregroundStyle(.secondary) }
+            if !type.isEmpty { Text(type).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(.secondary) }
             description(product.descriptionText)
             if let roast = product.roast { CoffeeDetailField(title: strings.text("coffee_roast"), value: roast) }
             if !product.profile.isEmpty { CoffeeDetailField(title: strings.text("coffee_profile"), value: product.profile) }
@@ -248,7 +248,7 @@ private struct CoffeeDetailScreen: View {
             CoffeeDetailField(title: strings.text("coffee_form"),
                               value: strings.optional("coffee_form_", product.productForm) ?? strings.text("coffee_unspecified_feminine"))
             Text(strings.text("coffee_roaster"))
-                .font(.subheadline)
+                .font(CoffeePeekNativeStyle.font(.callout))
                 .foregroundStyle(.secondary)
                 .coffeeDetailSection(.roaster)
             roaster(product)
@@ -278,7 +278,7 @@ private struct CoffeeDetailScreen: View {
             VStack(alignment: .leading, spacing: 6) {
                 sectionTitle("coffee_offers")
                 if let checkedAt = product.checkedAt {
-                    Text(strings.format("coffee_checked_at", checkedAt)).font(.footnote).foregroundStyle(.secondary)
+                    Text(strings.format("coffee_checked_at", checkedAt)).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(.secondary)
                 }
                 if product.offers.isEmpty {
                     Text(strings.text("coffee_no_offers")).foregroundStyle(.secondary)
@@ -317,7 +317,7 @@ private struct CoffeeDetailScreen: View {
 
     private func sectionTitle(_ key: String) -> some View {
         Text(strings.text(key))
-            .font(.title2.bold())
+            .font(CoffeePeekNativeStyle.font(.title3))
             .accessibilityAddTraits(.isHeader)
     }
 }

@@ -22,7 +22,7 @@ fun CoffeePeekContentCard(
 ) {
     CoffeePeekCard(
         modifier = modifier,
-        shape = RoundedCornerShape(CoffeePeekDimens.radius2xl),
+        shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         elevation = 0.dp,
         contentPadding = contentPadding,

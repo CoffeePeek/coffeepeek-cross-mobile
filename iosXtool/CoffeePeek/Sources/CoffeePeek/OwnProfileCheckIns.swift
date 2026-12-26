@@ -23,7 +23,7 @@ private struct OwnProfileCheckInsContent: View {
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 16) {
             if let date = state.selectedDate {
-                Text(date).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                Text(date).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                     .padding(.horizontal, 16)
             }
             feedback.padding(.horizontal, 16)

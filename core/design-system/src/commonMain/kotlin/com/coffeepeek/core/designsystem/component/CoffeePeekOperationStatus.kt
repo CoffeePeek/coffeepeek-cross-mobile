@@ -36,7 +36,7 @@ fun CoffeePeekOperationStatus(message: String, bottomClearance: androidx.compose
 @Composable
 private fun OperationStatusContent(message: String) {
     val colors = MaterialTheme.colorScheme
-    Surface(Modifier.widthIn(max = 440.dp), shape = RoundedCornerShape(CoffeePeekDimens.radius2xl),
+    Surface(Modifier.widthIn(max = 440.dp), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         color = colors.surface, border = BorderStroke(1.dp, colors.outlineVariant)) {
         Row(Modifier.padding(horizontal = CoffeePeekDimens.spacing5, vertical = CoffeePeekDimens.spacing4).semantics(mergeDescendants = true) {
             liveRegion = LiveRegionMode.Polite

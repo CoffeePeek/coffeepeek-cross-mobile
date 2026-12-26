@@ -67,7 +67,7 @@ struct CoffeePeekNativeRouteStatus: View {
                 } else { CoffeePeekNativeLoader(label: "") }
             }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background)
         .tint(CoffeePeekNativeStyle.accent)

@@ -28,6 +28,30 @@ resources, `values-ru` and Belarusian `values-be` exist; English is not a comple
 app locale. Feature-owned copy and accessibility descriptions come from feature
 resources. [RESOURCES](RESOURCES.md) records provenance and packaging gaps.
 
+## Shared tokens
+
+`tokens.json` is a copy of the site's `coffee-peek/src/design-system/tokens.json`
+(CoffeePeek.FE.WebClient); the rules behind the values are in that repository's
+`docs/SHARED-DESIGN-SYSTEM.md`. `tools/generate_tokens.py` writes
+`theme/CoffeePeekTokens.kt` for Android and `CoffeePeekTokens.swift` for iOS.
+Do not edit the generated files or repeat their values by hand:
+
+```shell
+python3 core/design-system/tools/generate_tokens.py          # after replacing tokens.json
+python3 core/design-system/tools/generate_tokens.py --check  # CI: fails when they differ
+```
+
+Compose reads them through `CoffeePeekColors`, `CoffeePeekDimens` and the theme
+typography. SwiftUI uses `CoffeePeekNativeStyle`: `font(.body)` and the other text
+roles instead of point sizes, `error`/`danger`/`success` instead of system red and
+green, `CoffeePeekProminentButtonStyle` instead of `.borderedProminent`.
+
+- Radii: 8 badges, 12 photos, 16 blocks, 24 cards and sheets; buttons are capsules 48 high.
+- `accent` fills shapes; accent-coloured text uses `accentText`, readable on light.
+- "Open" is green; "Closed" is neutral grey, because it is not an error.
+- The product name is `coffeepeek.`; inside a sentence it has no extra full stop.
+- Exports with fixed pixels (stories, collection posters) and illustrations keep their own sizes.
+
 ## Component selection
 
 | Need | Existing family |

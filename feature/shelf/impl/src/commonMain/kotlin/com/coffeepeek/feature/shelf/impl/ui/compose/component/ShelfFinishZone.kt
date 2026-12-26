@@ -47,7 +47,7 @@ import com.coffeepeek.feature.shelf.impl.resources.shelf_finish_zone_hint
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-private val ZoneShape = RoundedCornerShape(CoffeePeekDimens.radius2xl)
+private val ZoneShape = RoundedCornerShape(CoffeePeekDimens.cardRadius)
 
 /**
  * Drop target shown while a bag is lifted, as in the shelf spec: a red-tinted block with a dashed red border, the archive box,
@@ -68,7 +68,7 @@ internal fun ShelfFinishZone(highlighted: Boolean, modifier: Modifier = Modifier
         label = "zone scale")
     Column(modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale }.background(fill, ZoneShape)
         .drawBehind {
-            val radius = CoffeePeekDimens.radius2xl.toPx()
+            val radius = CoffeePeekDimens.cardRadius.toPx()
             val dash = if (highlighted) null else PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))
             drawRoundRect(colors.error, cornerRadius = CornerRadius(radius), style = Stroke(2.dp.toPx(), pathEffect = dash))
         }
