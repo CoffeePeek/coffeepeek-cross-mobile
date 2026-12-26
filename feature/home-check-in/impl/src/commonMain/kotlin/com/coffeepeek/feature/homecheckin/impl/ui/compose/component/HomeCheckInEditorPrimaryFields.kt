@@ -63,7 +63,8 @@ internal fun HomeCheckInEditorExperienceFields(state: HomeCheckInEditorState, en
             state.fieldErrors[HomePreparationField.Note]?.editorText(), counter = "${draft.text.orEmpty().length}/1000") {
             HomeCheckInEditorInput(draft.text.orEmpty(), { onAction(HomeCheckInEditorAction.NoteChanged(it)) },
                 stringResource(Res.string.home_check_in_editor_note), stringResource(Res.string.home_check_in_note_hint),
-                enabled, state.fieldErrors[HomePreparationField.Note]?.editorText(), multiline = true, maxLength = 1000)
+                enabled, state.fieldErrors[HomePreparationField.Note]?.editorText(), multiline = true,
+                maxLength = 1000, spellCheck = true)
         }
         if (state.entry != null) Text(stringResource(Res.string.home_check_in_keep_photos),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
