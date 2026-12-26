@@ -32,7 +32,7 @@ struct LoyaltyStaffPreviewScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Label(copy("sandbox"), systemImage: "testtube.2")
-                    .font(Style.font(14, weight: "Semibold")).foregroundStyle(Style.secondaryAccent)
+                    .font(Style.font(.callout, weight: "SemiBold")).foregroundStyle(Style.secondaryAccent)
                 Text(copy("title")).font(Style.rootHeadingFont).accessibilityAddTraits(.isHeader)
                 if let receipt = current.visibleOrder {
                     summary(receipt, unknown: current.needsLookup)
@@ -96,7 +96,7 @@ struct LoyaltyStaffPreviewScreen: View {
                 get: { draft.cups },
                 set: { count in change { $0.edit { $0.setCups(count) } } }
             ), in: 1...5) {
-                Text("\(copy("drink")) × \(draft.cups)").font(Style.font(18, weight: "Semibold"))
+                Text("\(copy("drink")) × \(draft.cups)").font(CoffeePeekNativeStyle.font(.headline))
             }
             SettingsNativeStyle.divider
             if draft.isRedeeming {
@@ -182,7 +182,7 @@ struct LoyaltyStaffPreviewScreen: View {
     }
 
     private func detail(_ value: String) -> some View {
-        Text(value).font(Style.font(15)).foregroundStyle(Style.secondary).fixedSize(horizontal: false, vertical: true)
+        Text(value).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(Style.secondary).fixedSize(horizontal: false, vertical: true)
     }
 }
 #endif

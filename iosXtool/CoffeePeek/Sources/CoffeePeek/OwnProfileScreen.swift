@@ -66,7 +66,7 @@ private struct OwnProfileScreen: View {
         }
         .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) { sectionControl }
         .ignoresSafeArea(.container, edges: [.top, .leading, .trailing])
-        .font(CoffeePeekNativeStyle.font(15))
+        .font(CoffeePeekNativeStyle.font(.callout))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
@@ -228,7 +228,7 @@ private func ownProfileCollectionsPreview(strings: OwnProfileStrings) -> some Vi
         OwnProfileTabs(selection: .collections, strings: strings, select: { _ in }, equalWidth: true)
         LazyVStack(spacing: 16) {
             ForEach(0..<4) { _ in
-                RoundedRectangle(cornerRadius: 16).fill(CoffeePeekNativeStyle.surfaceVariant).aspectRatio(coffeePeekCollectionPhotoRatio, contentMode: .fit)
+                RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).fill(CoffeePeekNativeStyle.surfaceVariant).aspectRatio(coffeePeekCollectionPhotoRatio, contentMode: .fit)
             }
         }
     }
@@ -520,7 +520,7 @@ private struct OwnProfileLoyaltyWallet: View {
                 VStack(spacing: 20) {
                     if let code {
                         Image(uiImage: code).interpolation(.none).resizable().scaledToFit()
-                            .frame(maxWidth: 250).padding(20).background(.white, in: RoundedRectangle(cornerRadius: 16))
+                            .frame(maxWidth: 250).padding(20).background(.white, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                             .accessibilityLabel(strings["loyalty_qr"])
                     } else { ProgressView() }
                     Button(strings["profile_cancel"]) { qrRequest = nil }

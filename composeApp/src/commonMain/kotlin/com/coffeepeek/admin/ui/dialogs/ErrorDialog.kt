@@ -45,7 +45,7 @@ object ErrorDialog {
 
 @Composable
 private fun ErrorDialogContent(title: String, message: String, close: String, onDismiss: () -> Unit) {
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface,
+    Surface(shape = RoundedCornerShape(CoffeePeekDimens.cardRadius), color = MaterialTheme.colorScheme.surface,
         tonalElevation = 6.dp, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
         Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             ErrorDialogMessage(title, message)
@@ -60,7 +60,7 @@ private fun ErrorDialogMessage(title: String, message: String) {
     Image(painterResource(CoffeePeekIllustrations.LoadError), contentDescription = null,
         contentScale = ContentScale.Fit, modifier = Modifier.size(96.dp))
     Spacer(Modifier.height(16.dp))
-    Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp),
+    Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
         textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
     Spacer(Modifier.height(8.dp))
     Text(message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
@@ -72,7 +72,7 @@ private fun ErrorDialogCloseButton(label: String, onDismiss: () -> Unit) {
     Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = CoffeePeekDimens.buttonHeight),
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary), shape = RoundedCornerShape(percent = 50)) {
-        Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
+        Text(label, style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(vertical = 4.dp))
     }
 }

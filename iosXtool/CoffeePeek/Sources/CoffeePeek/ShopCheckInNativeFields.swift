@@ -41,9 +41,9 @@ struct ShopCheckInNativeFields: View {
             drink
             Toggle(isOn: Binding(get: { state.isPublic }, set: actions.visibilityChanged)) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(strings["shop_checkin_form_public"]).font(CoffeePeekNativeStyle.font(17, weight: "Bold"))
+                    Text(strings["shop_checkin_form_public"]).font(CoffeePeekNativeStyle.font(.headline))
                     Text(strings["shop_checkin_form_public_hint"])
-                        .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                        .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
             }
         }
@@ -53,7 +53,7 @@ struct ShopCheckInNativeFields: View {
 
     private var shop: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(state.shopName).font(CoffeePeekNativeStyle.font(17, weight: "SemiBold"))
+            Text(state.shopName).font(CoffeePeekNativeStyle.font(.headline))
             if let address = state.shopAddress { Text(address).foregroundStyle(CoffeePeekNativeStyle.secondary) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -98,8 +98,8 @@ struct ShopCheckInNativeFields: View {
                 label: { strings.format("shop_review_rating_value", strings["shop_review_" + kind], $0) }, select: select)
         }
         .padding(.horizontal, 8).padding(.vertical, 12)
-        .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(CoffeePeekNativeStyle.border))
+        .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+        .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).stroke(CoffeePeekNativeStyle.border))
     }
 
     private func ratingImage(_ kind: String) -> UIImage? {
@@ -115,7 +115,7 @@ struct ShopCheckInNativeFields: View {
                 preparing: state.photosPreparing, strings: strings, move: actions.movePhoto,
                 remove: actions.removePhoto, add: actions.choosePhotos)
             if let key = state.validationKey, ["shop_checkin_form_invalid_photos", "shop_checkin_form_invalid_photo"].contains(key) {
-                Text(strings[key]).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.error)
+                Text(strings[key]).font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.error)
             }
         }
     }
@@ -136,11 +136,11 @@ private struct ShopCheckInNativePhotos: View {
     var body: some View {
         CheckInNativeField(title: strings["shop_checkin_form_photos"]) {
             Text(strings.format("shop_checkin_form_photos_hint", 5))
-                .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
-            Text(strings.format("shop_review_photo_count", photos.count, 5)).font(CoffeePeekNativeStyle.font(12, weight: "Medium"))
+                .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings.format("shop_review_photo_count", photos.count, 5)).font(CoffeePeekNativeStyle.font(.small))
             if !photos.isEmpty {
                 Text(strings["coffeepeek_photos_manage_hint"])
-                    .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
             CoffeePeekPhotoAttachmentGrid(count: photos.count, editable: editable, viewable: editable, managesPhotos: true,
                 showAdd: photos.count < 5, preparing: preparing, revision: identities,
@@ -232,13 +232,13 @@ struct CoffeePeekPhotoAttachmentGrid<Thumbnail: View>: View {
     }
 
     private func photoTile(_ index: Int) -> some View {
-        thumbnail(index).frame(width: 96, height: 96).clipped().clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(dropTarget == index ?
+        thumbnail(index).frame(width: 96, height: 96).clipped().clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).stroke(dropTarget == index ?
                 CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.border, lineWidth: dropTarget == index ? 3 : 1))
             .overlay(alignment: .bottomLeading) {
-                Text(String(index + 1)).font(CoffeePeekNativeStyle.font(11, weight: "Medium"))
+                Text(String(index + 1)).font(CoffeePeekNativeStyle.font(.small))
                     .foregroundStyle(.white).padding(.horizontal, 4)
-                    .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4)).padding(4)
+                    .background(CoffeePeekNativeStyle.photoBadge, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge)).padding(4)
             }
     }
 
@@ -246,7 +246,7 @@ struct CoffeePeekPhotoAttachmentGrid<Thumbnail: View>: View {
         Button(role: .destructive) { remove(index) } label: {
             Image(systemName: "xmark").font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white).frame(width: 24, height: 24)
-                .background(.black.opacity(0.55), in: Circle()).overlay(Circle().stroke(.white, lineWidth: 1.5))
+                .background(CoffeePeekNativeStyle.photoBadge, in: Circle()).overlay(Circle().stroke(.white, lineWidth: 1.5))
                 .frame(width: 44, height: 44)
         }.buttonStyle(.plain).disabled(!editable).accessibilityLabel(labels.remove(index))
     }
@@ -261,8 +261,8 @@ struct CoffeePeekPhotoAttachmentGrid<Thumbnail: View>: View {
                 else { Image(systemName: "camera").font(.system(size: 28)) }
             }
             .foregroundStyle(CoffeePeekNativeStyle.secondary).frame(width: 96, height: 96)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(CoffeePeekNativeStyle.border))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).stroke(CoffeePeekNativeStyle.border))
         }.buttonStyle(.plain).disabled(!editable).accessibilityLabel(labels.add)
             .confirmationDialog(labels.sourceTitle, isPresented: $sourcePresented, titleVisibility: .visible) {
                 Button(labels.gallery) { chooseSource(camera: false) }

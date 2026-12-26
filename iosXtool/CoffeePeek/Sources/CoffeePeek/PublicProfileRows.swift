@@ -12,7 +12,7 @@ struct PublicProfileRows: View {
             if !full {
                 HStack {
                     Text(model.strings["profile_section_check_ins"])
-                        .font(CoffeePeekNativeStyle.font(22, weight: "SemiBold", relativeTo: .title2))
+                        .font(CoffeePeekNativeStyle.font(.title3))
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     CoffeePeekNativeSeeAllButton(title: model.strings["profile_section_all_check_ins"]) {

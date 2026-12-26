@@ -13,7 +13,7 @@
     <string name="auth_password_too_short">Пароль должен содержать как минимум %1$d символов</string>
 
     <string name="auth_login_title">Вход в аккаунт</string>
-    <string name="auth_login_subtitle">Войдите в свой аккаунт CoffeePeek.</string>
+    <string name="auth_login_subtitle">Войдите в свой аккаунт coffeepeek.</string>
     <string name="auth_forgot_password">Забыли пароль?</string>
     <string name="auth_login">Войти</string>
     <string name="auth_login_wrong_credentials">Неверный email или пароль</string>
@@ -41,7 +41,7 @@
     <string name="auth_privacy_link">обработку персональных данных</string>
     <string name="auth_analytics_title">Аналитика использования</string>
     <string name="auth_analytics_description">Отправляем события использования в PostHog (ЕС), чтобы улучшать приложение. Без текстов поиска, заметок, фото и точных координат.</string>
-    <string name="auth_newsletter_title">Получать новости CoffeePeek по почте</string>
+    <string name="auth_newsletter_title">Получать новости coffeepeek по почте</string>
     <string name="auth_register_submit">Создать аккаунт</string>
     <string name="auth_register_submit_newsletter">Создать аккаунт и подписаться</string>
     <string name="auth_register_success_title">Проверьте почту</string>

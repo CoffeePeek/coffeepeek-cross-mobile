@@ -101,6 +101,7 @@
 		A0871E7A0000000000000007 /* PasswordRecoveryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0871E7A0000000000000008 /* PasswordRecoveryScreen.swift */; };
 		A0871E7A0000000000000009 /* NativeAuth.strings in Resources */ = {isa = PBXBuildFile; fileRef = A0871E7A000000000000000C /* NativeAuth.strings */; };
 		A0871E7A000000000000000D /* CoffeePeekNativeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0871E7A000000000000000E /* CoffeePeekNativeStyle.swift */; };
+		A0871E7B00000000000000D1 /* CoffeePeekTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0871E7B00000000000000D2 /* CoffeePeekTokens.swift */; };
 		A0871E7A000000000000000F /* RegisterScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0871E7A0000000000000010 /* RegisterScreen.swift */; };
 		A0871E7A0000000000000011 /* RegisterConsent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0871E7A0000000000000012 /* RegisterConsent.swift */; };
 		A0871E7A0000000000000018 /* CoffeePeekNativeSuccessScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0871E7A0000000000000019 /* CoffeePeekNativeSuccessScreen.swift */; };
@@ -318,6 +319,7 @@
 		A0871E7A000000000000000A /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/NativeAuth.strings; sourceTree = "<group>"; };
 		A0871E7A000000000000000B /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/NativeAuth.strings; sourceTree = "<group>"; };
 		A0871E7A000000000000000E /* CoffeePeekNativeStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeePeekNativeStyle.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekNativeStyle.swift; sourceTree = "<group>"; };
+		A0871E7B00000000000000D2 /* CoffeePeekTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeePeekTokens.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekTokens.swift; sourceTree = "<group>"; };
 		A0871E7A0000000000000010 /* RegisterScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RegisterScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/RegisterScreen.swift; sourceTree = "<group>"; };
 		A0871E7A0000000000000012 /* RegisterConsent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RegisterConsent.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/RegisterConsent.swift; sourceTree = "<group>"; };
 		A0871E7A0000000000000019 /* CoffeePeekNativeSuccessScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeePeekNativeSuccessScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekNativeSuccessScreen.swift; sourceTree = "<group>"; };
@@ -516,6 +518,7 @@
 				A0871E7A0000000000000006 /* LoginScreen.swift */,
 				A0871E7A0000000000000008 /* PasswordRecoveryScreen.swift */,
 				A0871E7A000000000000000E /* CoffeePeekNativeStyle.swift */,
+				A0871E7B00000000000000D2 /* CoffeePeekTokens.swift */,
 				A0871E7A0000000000000019 /* CoffeePeekNativeSuccessScreen.swift */,
 				A9AA00000000000000000002 /* CoffeePeekNativeMessage.swift */,
 				A0871E7A0000000000000010 /* RegisterScreen.swift */,
@@ -948,6 +951,7 @@
 				A0871E7A0000000000000005 /* LoginScreen.swift in Sources */,
 				A0871E7A0000000000000007 /* PasswordRecoveryScreen.swift in Sources */,
 				A0871E7A000000000000000D /* CoffeePeekNativeStyle.swift in Sources */,
+				A0871E7B00000000000000D1 /* CoffeePeekTokens.swift in Sources */,
 				A0871E7A0000000000000018 /* CoffeePeekNativeSuccessScreen.swift in Sources */,
 				A9AA00000000000000000001 /* CoffeePeekNativeMessage.swift in Sources */,
 				A0871E7A000000000000000F /* RegisterScreen.swift in Sources */,

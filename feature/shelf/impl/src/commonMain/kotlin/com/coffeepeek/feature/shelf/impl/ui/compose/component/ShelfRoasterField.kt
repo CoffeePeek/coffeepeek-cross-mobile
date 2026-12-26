@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.*
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.shelf.impl.resources.*
 import com.coffeepeek.feature.shelf.impl.ui.compose.model.*
@@ -29,7 +30,7 @@ internal fun ShelfRoasterField(state: ShelfAddState, onAction: (ShelfAddAction) 
         if (state.roasterSearchFailed) Text(stringResource(Res.string.shelf_form_coffee_failed), color = MaterialTheme.colorScheme.error)
         if (state.roasterOptions.isNotEmpty()) LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             items(state.roasterOptions, key = { it }) { name ->
-                Text(name, Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp))
+                Text(name, Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(CoffeePeekDimens.radiusMd))
                     .background(MaterialTheme.colorScheme.surfaceVariant).clickable { onAction(ShelfAddAction.RoasterChosen(name)) }
                     .padding(horizontal = 12.dp, vertical = 16.dp), style = MaterialTheme.typography.bodyLarge)
             }

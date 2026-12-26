@@ -38,7 +38,7 @@ private fun PhotoSourceContent(title: String, onGallery: () -> Unit, onCamera: (
     Column {
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2))
-        Column(Modifier.padding(horizontal = CoffeePeekDimens.spacing4).clip(RoundedCornerShape(CoffeePeekDimens.radius2xl))
+        Column(Modifier.padding(horizontal = CoffeePeekDimens.spacing4).clip(RoundedCornerShape(CoffeePeekDimens.cardRadius))
             .background(MaterialTheme.colorScheme.surfaceVariant)) {
             PhotoSourceRow(CoffeePeekIcons.Gallery, stringResource(Res.string.coffeepeek_photo_source_gallery), onGallery)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 56.dp))

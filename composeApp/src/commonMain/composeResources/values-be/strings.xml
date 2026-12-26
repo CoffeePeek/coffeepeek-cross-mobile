@@ -6,7 +6,7 @@
     <string name="history_session_back">Назад</string>
     <string name="shop_session_unavailable">Не ўдалося праверыць сесію. Даныя акаўнта схаваныя; паспрабуйце яшчэ раз.</string>
     <string name="shop_session_retry">Паўтарыць</string>
-    <string name="shop_share_named">Знайшоў кавярню «%1$s» у CoffeePeek — зазірні: %2$s</string>
+    <string name="shop_share_named">Знайшоў кавярню «%1$s» у coffeepeek — зазірні: %2$s</string>
     <string name="shop_phone_copied">Нумар скапіяваны</string>
     <string name="entry">Уваход</string>
     <string name="password">Пароль</string>

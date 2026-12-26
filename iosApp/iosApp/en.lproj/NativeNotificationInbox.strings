@@ -14,7 +14,7 @@
 "notifications_read_all" = "Mark all as read";
 "notifications_empty_title" = "All quiet for now";
 "notifications_empty_description" = "New notifications will appear here. Check back later over a cup of coffee.";
-"notifications_sign_in_title" = "Sign in to CoffeePeek";
+"notifications_sign_in_title" = "Sign in to coffeepeek";
 "notifications_sign_in_description" = "Moderation decisions, new coffee shops, and news will appear here.";
 "notifications_sign_in" = "Sign in";
 "notifications_inbox_load_failed" = "Couldn’t load notifications";

@@ -47,13 +47,13 @@ struct ShelfNativeBagForm: View {
 
     private var resultPreview: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(strings["shelf_form_ready"]).font(CoffeePeekNativeStyle.font(18, weight: "Semibold", relativeTo: .headline))
+            Text(strings["shelf_form_ready"]).font(CoffeePeekNativeStyle.font(.headline))
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: 12) { previewPhoto; photoTools }
                 VStack(spacing: 12) { previewPhoto; photoTools }
             }
             Text(strings[showOriginal ? "shelf_preview_original" : "shelf_preview_result"])
-                .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             if showOriginal && add.scanMode != "Original" {
                 CoffeePeekNativeActionButton(title: strings["shelf_use_original"], primary: false,
                     enabled: !repairBusy) { focus = nil; send(.command("useOriginal")) }
@@ -66,7 +66,7 @@ struct ShelfNativeBagForm: View {
             if let image = showOriginal ? original : card {
                 Image(uiImage: image).resizable().scaledToFit()
                     .frame(minWidth: 180, maxWidth: 280, maxHeight: 280)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
                     .accessibilityLabel(strings[showOriginal ? "shelf_preview_original" : "shelf_preview_result"])
             }
         }
@@ -93,7 +93,7 @@ struct ShelfNativeBagForm: View {
             input("shelf_form_coffee_hint", value: add.query, field: .coffee) { send(.query($0)) }
             if add.catalogMatch {
                 Label(strings["shelf_form_catalog_match"], systemImage: "checkmark.circle.fill")
-                    .font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
+                    .font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
             }
             searchStatus(loading: add.searching, failed: add.searchFailed,
                 empty: add.options.isEmpty && !add.catalogMatch && add.query.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2)
@@ -112,7 +112,7 @@ struct ShelfNativeBagForm: View {
     }
 
     private func fieldLabel(_ key: String) -> some View {
-        Text(strings[key]).font(CoffeePeekNativeStyle.font(14, weight: "Medium"))
+        Text(strings[key]).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
             .foregroundStyle(CoffeePeekNativeStyle.secondary).padding(.leading, 4)
     }
 
@@ -132,9 +132,9 @@ struct ShelfNativeBagForm: View {
         if loading { CoffeePeekNativeLoader(label: strings["shelf_form_searching"], size: 24, showsLabel: true) }
         else if failed {
             Label(strings["shelf_form_coffee_failed"], systemImage: "exclamationmark.circle")
-                .font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.error)
+                .font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.error)
         } else if empty {
-            Text(strings["shelf_form_no_matches"]).font(CoffeePeekNativeStyle.font(13))
+            Text(strings["shelf_form_no_matches"]).font(CoffeePeekNativeStyle.font(.caption))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
     }
@@ -176,13 +176,13 @@ struct ShelfNativeBagForm: View {
     private func suggestion(_ title: String, subtitle: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(CoffeePeekNativeStyle.font(16, weight: "Medium"))
-                if let subtitle { Text(subtitle).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+                Text(title).font(CoffeePeekNativeStyle.font(.body, weight: "Medium"))
+                if let subtitle { Text(subtitle).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
             }.frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).padding(12)
-                .contentShape(RoundedRectangle(cornerRadius: 16))
+                .contentShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
         }.buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.foreground)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
-            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+            .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
     }
 
     private var weights: some View {

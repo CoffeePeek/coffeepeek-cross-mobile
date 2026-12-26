@@ -24,7 +24,7 @@ struct DiscoveryMapControls: View {
                 VStack(spacing: 6) {
                     Text(text("map-failed"))
                     Button(text("retry")) { actions.call("retry-map") }
-                }.padding(12).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                }.padding(12).background(.regularMaterial, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
             }
             if state.showSuggestions { suggestions }
             Spacer(minLength: 8)
@@ -48,7 +48,7 @@ struct DiscoveryMapControls: View {
     private var listButton: some View {
         Button { actions.call("map") } label: {
             Label(text("list"), systemImage: "list.bullet")
-                .font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                 .foregroundStyle(CoffeePeekNativeStyle.foreground)
                 .padding(.horizontal, 16).frame(minHeight: 48).discoveryGlass(in: Capsule())
         }.buttonStyle(.plain)
@@ -60,9 +60,9 @@ struct DiscoveryMapControls: View {
             suggestionRows
             ScrollView { suggestionRows }
         }
-        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 20))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1).allowsHitTesting(false) }
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+        .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+        .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1).allowsHitTesting(false) }
         .padding(.horizontal, 16)
     }
 
@@ -72,7 +72,7 @@ struct DiscoveryMapControls: View {
                 ForEach(0..<3, id: \.self) { index in
                     if index > 0 { suggestionDivider }
                     suggestionRow {
-                        RoundedRectangle(cornerRadius: 12).fill(CoffeePeekNativeStyle.surfaceVariant).frame(width: 48, height: 48)
+                        RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).fill(CoffeePeekNativeStyle.surfaceVariant).frame(width: 48, height: 48)
                         suggestionText(title: "CoffeePeek", details: "000 m · CoffeePeek street").redacted(reason: .placeholder)
                     }
                 }
@@ -95,13 +95,13 @@ struct DiscoveryMapControls: View {
         Button { actions.call("suggestion", shop.id) } label: {
             suggestionRow {
                 CoffeePeekCardImage(url: shop.photoUrl, symbol: nil, loadImage: actions.image)
-                    .frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: 12)).accessibilityHidden(true)
+                    .frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto)).accessibilityHidden(true)
                 suggestionText(title: shop.title, details: suggestionDetails(shop))
                 if let rating = shop.rating {
                     HStack(spacing: 4) {
                         Image(systemName: "star.fill").foregroundStyle(CoffeePeekNativeStyle.accent).accessibilityHidden(true)
                         Text(rating).foregroundStyle(CoffeePeekNativeStyle.foreground)
-                    }.font(CoffeePeekNativeStyle.font(13)).fixedSize()
+                    }.font(CoffeePeekNativeStyle.font(.caption)).fixedSize()
                 }
             }.contentShape(Rectangle())
         }.buttonStyle(.plain)
@@ -115,15 +115,15 @@ struct DiscoveryMapControls: View {
 
     private func suggestionText(title: String, details: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(CoffeePeekNativeStyle.font(15, weight: "SemiBold")).foregroundStyle(CoffeePeekNativeStyle.foreground)
-            Text(details).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(title).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold")).foregroundStyle(CoffeePeekNativeStyle.foreground)
+            Text(details).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
         }.lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func suggestionMessage(_ key: String) -> some View {
         suggestionRow {
             Image(systemName: "magnifyingglass").font(.system(size: 18)).accessibilityHidden(true)
-            Text(text(key)).font(CoffeePeekNativeStyle.font(15)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(text(key)).font(CoffeePeekNativeStyle.font(.callout)).frame(maxWidth: .infinity, alignment: .leading)
         }.foregroundStyle(CoffeePeekNativeStyle.secondary)
     }
 
@@ -139,7 +139,7 @@ struct DiscoveryMapControls: View {
         if let selectedZone = state.selectedZone {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(selectedZone.title).font(CoffeePeekNativeStyle.font(18, weight: "SemiBold"))
+                    Text(selectedZone.title).font(CoffeePeekNativeStyle.font(.headline))
                     Spacer()
                     control("xmark", label: text("zone-close"), action: "zone-close")
                 }
@@ -147,7 +147,7 @@ struct DiscoveryMapControls: View {
                 Button { actions.call("zone-shops") } label: {
                     Text(text("zone-shops") + " (\(selectedZone.count))")
                 }
-            }.padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24)).padding(.horizontal, 16)
+            }.padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard)).padding(.horizontal, 16)
         } else if !state.mapShops.isEmpty {
             DiscoveryMapCarousel(shops: state.mapShops, selectedId: state.selectedShopId,
                 labels: state.labels, actions: actions, picker: state.picker).id(state.mapShops.map(\.id))
@@ -155,8 +155,8 @@ struct DiscoveryMapControls: View {
     }
 
     private func notice(_ message: String) -> some View {
-        Text(message).font(CoffeePeekNativeStyle.font(12)).padding(10)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal, 16)
+        Text(message).font(CoffeePeekNativeStyle.font(.small)).padding(10)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto)).padding(.horizontal, 16)
     }
 
     private func control(_ symbol: String, label: String, action: String) -> some View {

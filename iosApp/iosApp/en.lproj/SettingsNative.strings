@@ -12,7 +12,7 @@
 "settings_add_roaster" = "Add a roaster";
 "settings_add_roaster_description" = "Help the community discover new roasters";
 "settings_add_shop" = "Add a coffee shop";
-"settings_add_shop_description" = "Suggest a new place for CoffeePeek";
+"settings_add_shop_description" = "Suggest a new place for coffeepeek";
 "settings_analytics_sync_failed" = "Couldn’t save the setting to your account. Analytics is off on this device. We’ll retry syncing automatically.";
 "settings_back" = "Back";
 "settings_city_description" = "Determines which coffee shops are shown first.";
@@ -39,13 +39,13 @@
 "settings_loading" = "Loading";
 "settings_notifications_description" = "Turn app notifications on and off";
 "settings_notifications_title" = "Notifications";
-"settings_policy_analytics_text" = "Analytics is on by default. Usage events are sent to PostHog (EU) to improve CoffeePeek. No search text, notes, photos, or precise location. Your choice is saved to your account and restored after you sign in.";
+"settings_policy_analytics_text" = "Analytics is on by default. Usage events are sent to PostHog (EU) to improve coffeepeek. No search text, notes, photos, or precise location. Your choice is saved to your account and restored after you sign in.";
 "settings_policy_analytics_title" = "Usage analytics";
 "settings_policy_privacy_description" = "How we process and protect your data.";
 "settings_policy_privacy_title" = "Privacy policy";
 "settings_policy_row" = "Usage policy";
 "settings_policy_section" = "PRIVACY";
-"settings_policy_terms_description" = "Learn how CoffeePeek works.";
+"settings_policy_terms_description" = "Learn how coffeepeek works.";
 "settings_policy_terms_title" = "Terms of use";
 "settings_policy_title" = "Usage policy";
 "settings_rate_app" = "Rate the app";
@@ -67,7 +67,7 @@
 "settings_update_check" = "Check for updates";
 "settings_update_checking" = "Checking for updates…";
 "settings_update_up_to_date" = "You have the latest version";
-"settings_update_get" = "Update CoffeePeek";
+"settings_update_get" = "Update coffeepeek";
 "settings_update_available" = "A new version is available";
 "settings_update_opening_store" = "Opening App Store…";
 "settings_update_retry" = "Try again";

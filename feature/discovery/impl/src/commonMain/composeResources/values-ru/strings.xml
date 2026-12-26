@@ -66,7 +66,7 @@
     <string name="discovery_refreshing">Обновление</string>
     <string name="discovery_retry">Попробовать снова</string>
     <string name="discovery_suggestion_title">Не нашли нужную кофейню?</string>
-    <string name="discovery_suggestion_description">Предложите добавить её в CoffeePeek — после проверки она появится в каталоге.</string>
+    <string name="discovery_suggestion_description">Предложите добавить её в coffeepeek — после проверки она появится в каталоге.</string>
     <string name="discovery_suggestion_action">Добавить кофейню</string>
 
     <string name="discovery_map_search_placeholder">Поиск кофейни…</string>

@@ -6,7 +6,7 @@
     <string name="history_session_back">Назад</string>
     <string name="shop_session_unavailable">Не удалось проверить сессию. Данные аккаунта скрыты; попробуйте ещё раз.</string>
     <string name="shop_session_retry">Повторить</string>
-    <string name="shop_share_named">Нашёл кофейню «%1$s» в CoffeePeek — загляни: %2$s</string>
+    <string name="shop_share_named">Нашёл кофейню «%1$s» в coffeepeek — загляни: %2$s</string>
     <string name="shop_phone_copied">Номер скопирован</string>
     <string name="entry">Вход</string>
     <string name="password">Пароль</string>

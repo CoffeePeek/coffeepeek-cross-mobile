@@ -61,7 +61,7 @@ struct SettingsNativeTab: View {
             otherSection
             if state.updateChecksEnabled { updateSection }
             Text(strings.version(state.version))
-                .font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
+                .font(CoffeePeekNativeStyle.font(.caption))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
     }
@@ -135,7 +135,7 @@ struct SettingsNativeTab: View {
                         message: strings.text(failure), retry: strings.text("notifications_retry_settings"), action: refreshNotifications
                     )
                 } else {
-                    Text(strings.text(failure)).font(.footnote).foregroundStyle(.secondary)
+                    Text(strings.text(failure)).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(.secondary)
                 }
             }
         }

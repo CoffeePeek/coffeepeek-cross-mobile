@@ -35,7 +35,7 @@ fun CoffeePeekCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(CoffeePeekDimens.radius4xl),
+    shape: Shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
     border: BorderStroke? = null,
     elevation: Dp = 2.dp,
     contentPadding: PaddingValues = PaddingValues(CoffeePeekDimens.spacing4),

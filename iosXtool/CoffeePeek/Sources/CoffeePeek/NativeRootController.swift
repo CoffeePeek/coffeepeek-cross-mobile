@@ -395,7 +395,7 @@ private struct CoffeePeekRootStatus: View {
                 Text(message).multilineTextAlignment(.center)
                 Button(retry, action: onRetry).buttonStyle(.bordered)
             } else { CoffeePeekNativeLoader(label: "") }
-        }.font(CoffeePeekNativeStyle.font(16)).padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
+        }.font(CoffeePeekNativeStyle.font(.body)).padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
             .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background.ignoresSafeArea())
     }
 }

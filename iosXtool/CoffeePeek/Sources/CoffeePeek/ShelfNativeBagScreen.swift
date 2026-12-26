@@ -10,7 +10,7 @@ struct ShelfNativeBagScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if let item = state.item { ShelfNativeBagDetails(state: state, item: item, strings: strings, cover: AnyView(ShelfNativeCover(screen: model.screen, item: item)), action: { model.action($0) }) }
-                else if state.missing { Text(strings["shelf_bag_missing_title"]).font(.title2); Text(strings["shelf_bag_missing_body"]) }
+                else if state.missing { Text(strings["shelf_bag_missing_title"]).font(CoffeePeekNativeStyle.font(.title3)); Text(strings["shelf_bag_missing_body"]) }
                 else if state.failed {
                     ShelfNativeStatus(message: strings["shelf_bag_offline_body"], retry: strings["shelf_retry"]) { model.action("retry") }
                 } else { CoffeePeekNativeLoader(label: strings["shelf_loading"], size: 32, showsLabel: true).frame(maxWidth: .infinity) }
@@ -53,7 +53,7 @@ struct ShelfNativeBagScreen: View {
 
     private var mainAction: some View {
         Button(strings[state.archived ? "shelf_bag_restore" : "shelf_brew_action"]) { model.action(state.archived ? "restore" : "brew") }
-            .buttonStyle(.borderedProminent).foregroundStyle(.black)
+            .buttonStyle(CoffeePeekProminentButtonStyle())
             .disabled(state.busy).frame(maxWidth: .infinity).padding(16)
             .background(CoffeePeekNativeStyle.background)
     }
@@ -80,7 +80,7 @@ private struct ShelfNativeBagDetails: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             cover.frame(height: 270).frame(maxWidth: .infinity)
-            Text(item.title ?? strings["shelf_bag_untitled"]).font(.title2.weight(.semibold))
+            Text(item.title ?? strings["shelf_bag_untitled"]).font(CoffeePeekNativeStyle.font(.title3))
             if let roaster = item.roaster { Text(roaster).foregroundStyle(CoffeePeekNativeStyle.secondary) }
             if item.hasCoffee { Button(strings["shelf_open_catalog"]) { action("coffee") } }
             Text(metadata(item)).foregroundStyle(CoffeePeekNativeStyle.secondary)
@@ -99,7 +99,7 @@ private struct ShelfNativeBagDetails: View {
 
     private var brews: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(strings["shelf_brews_title"]).font(.headline)
+            Text(strings["shelf_brews_title"]).font(CoffeePeekNativeStyle.font(.headline))
             if !state.archived, let left = state.leftGrams { Text(String(format: strings["shelf_bag_left"], String(format: strings["shelf_weight"], left.intValue))) }
             if state.brewsLoading { CoffeePeekNativeLoader(label: strings["shelf_brews_loading"], size: 32, showsLabel: true) }
             else if state.brewsFailed {
@@ -109,7 +109,7 @@ private struct ShelfNativeBagDetails: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(brew.method ?? strings["shelf_brew_untitled"])
-                        if let date = brew.date { Text(strings.date(date)).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+                        if let date = brew.date { Text(strings.date(date)).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
                     }
                     Spacer()
                     if let dose = brew.dose { Text(String(format: strings["shelf_brew_dose"], dose.stringValue)) }

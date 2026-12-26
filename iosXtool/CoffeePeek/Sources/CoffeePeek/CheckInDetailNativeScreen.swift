@@ -42,7 +42,7 @@ struct CheckInDetailNativeContent: View {
             } else { Color.clear }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea()).tint(CoffeePeekNativeStyle.accent)
         .interactiveDismissDisabled(!state.dismissAllowed)
         .alert(state.confirmation?.title ?? "", isPresented: confirmationPresented) {
@@ -70,9 +70,9 @@ struct CheckInDetailNativeContent: View {
     }
 
     private func noticeView(_ notice: String) -> some View {
-        Text(notice).font(CoffeePeekNativeStyle.font(15)).fixedSize(horizontal: false, vertical: true)
+        Text(notice).font(CoffeePeekNativeStyle.font(.callout)).fixedSize(horizontal: false, vertical: true)
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(CoffeePeekNativeStyle.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+            .background(CoffeePeekNativeStyle.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
             .padding(.horizontal, 16)
     }
 

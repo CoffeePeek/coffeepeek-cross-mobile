@@ -57,7 +57,7 @@ internal fun ShopPhotoSourceSheetContent(onDismiss: () -> Unit, onGallery: () ->
         .padding(top = CoffeePeekDimens.spacing6, bottom = CoffeePeekDimens.spacing6),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
         Text(stringResource(Res.string.shop_review_photo_source_title), style = MaterialTheme.typography.titleLarge)
-        Surface(shape = RoundedCornerShape(CoffeePeekDimens.radiusXl),
+        Surface(shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
                 .compositeOver(MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {

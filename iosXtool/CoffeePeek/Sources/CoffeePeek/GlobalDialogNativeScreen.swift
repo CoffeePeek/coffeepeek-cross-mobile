@@ -46,7 +46,7 @@ struct GlobalDialogNativeContent: View {
                 else {
                     VStack(spacing: 16) {
                         CoffeePeekNativeLoader(label: title)
-                        if let message { Text(message).font(CoffeePeekNativeStyle.font(16, weight: "Medium")) }
+                        if let message { Text(message).font(CoffeePeekNativeStyle.font(.body, weight: "Medium")) }
                     }
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -59,7 +59,7 @@ struct GlobalDialogNativeContent: View {
     private func errorCard(maxHeight: CGFloat) -> some View {
         ScrollView {
             errorMessage.padding(24).multilineTextAlignment(.center)
-                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 28))
+                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -73,11 +73,11 @@ struct GlobalDialogNativeContent: View {
             if let illustration {
                 Image(uiImage: illustration).resizable().scaledToFit().frame(width: 96, height: 96).accessibilityHidden(true)
             } else { Color.clear.frame(height: 96).accessibilityHidden(true) }
-            Text(title).font(CoffeePeekNativeStyle.font(20, weight: "Bold", relativeTo: .headline))
+            Text(title).font(CoffeePeekNativeStyle.font(.title3))
                 .accessibilityAddTraits(.isHeader).padding(.top, 16)
-            Text(message ?? "").font(CoffeePeekNativeStyle.font(16))
+            Text(message ?? "").font(CoffeePeekNativeStyle.font(.body))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary).padding(.top, 8)
-            CoffeePeekNativeActionButton(title: closeLabel, fontSize: 16, action: dismiss).padding(.top, 24)
+            CoffeePeekNativeActionButton(title: closeLabel, action: dismiss).padding(.top, 24)
         }
     }
 

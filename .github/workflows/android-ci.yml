@@ -64,6 +64,9 @@ jobs:
       - name: Test Android checks watchdog
         run: python3 -m unittest discover -s tools/ci -p 'test_*.py' -v
 
+      - name: Design tokens match tokens.json
+        run: python3 core/design-system/tools/generate_tokens.py --check
+
       - name: Test APK runtime verification
         run: ./gradlew -p build-logic --no-daemon --max-workers=6 :build-logic-utils:test
 

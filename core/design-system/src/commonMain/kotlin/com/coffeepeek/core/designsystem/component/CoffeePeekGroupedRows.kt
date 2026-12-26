@@ -46,12 +46,13 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 // Settings-style grouped list: footnote header, rounded card, growing 48dp-minimum rows.
 
-private val GroupShape = RoundedCornerShape(12.dp)
+private val GroupShape = RoundedCornerShape(CoffeePeekDimens.radiusMd)
 private val RowMinHeight = 48.dp
 private val RowInset = 16.dp
 
@@ -71,12 +72,12 @@ fun CoffeePeekGroupSection(
         ) {
             if (title != null) Text(
                 text = title.uppercase(),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             ) else Spacer(Modifier.weight(1f))
             if (trailing != null) {
-                Text(text = trailing, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+                Text(text = trailing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
         }
         Column(
@@ -89,7 +90,7 @@ fun CoffeePeekGroupSection(
         if (footer != null) {
             Text(
                 text = footer,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = RowInset).padding(top = 6.dp),
             )
@@ -116,7 +117,6 @@ fun CoffeePeekCheckmarkRow(
         leading?.invoke()
         Text(
             text = label,
-            fontSize = 17.sp,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
@@ -150,7 +150,7 @@ fun CoffeePeekActionRow(
         if (icon != null) {
             CoffeePeekIcon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         }
-        Text(text = label, fontSize = 17.sp, color = MaterialTheme.colorScheme.primary)
+        Text(text = label, color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -180,7 +180,6 @@ fun CoffeePeekSwitchRow(
     ) {
         Text(
             text = label,
-            fontSize = 17.sp,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
@@ -212,20 +211,18 @@ fun CoffeePeekStepperRow(
     ) {
         Text(
             text = label,
-            fontSize = 17.sp,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         Text(
             text = value,
-            fontSize = 17.sp,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Row(
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(CoffeePeekDimens.radiusSm))
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -251,7 +248,7 @@ private fun StepperHalf(symbol: String, description: String, onClick: () -> Unit
             .padding(horizontal = 12.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(symbol, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
+        Text(symbol, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

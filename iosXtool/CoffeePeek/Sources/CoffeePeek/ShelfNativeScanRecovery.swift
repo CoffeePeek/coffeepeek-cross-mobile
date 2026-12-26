@@ -26,7 +26,7 @@ struct ShelfNativeRepairControls: View {
         VStack(alignment: .leading, spacing: 10) {
             if preparing { downloading }
             else if add.canUndoRepair {
-                Text(strings["shelf_repair_result"]).font(.footnote).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Text(strings["shelf_repair_result"]).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 CoffeePeekNativeActionButton(title: strings["shelf_repair_undo"], primary: false,
                     enabled: !add.saving) { action("undoRepair") }
             }

@@ -21,12 +21,12 @@
     <string name="notifications_read_all">Mark all as read</string>
     <string name="notifications_empty_title">All quiet for now</string>
     <string name="notifications_empty_description">New notifications will appear here. Check back later over a cup of coffee.</string>
-    <string name="notifications_sign_in_title">Sign in to CoffeePeek</string>
+    <string name="notifications_sign_in_title">Sign in to coffeepeek</string>
     <string name="notifications_sign_in_description">Moderation decisions, new coffee shops, and news will appear here.</string>
     <string name="notifications_sign_in">Sign in</string>
-    <string name="notifications_newsletter_title">CoffeePeek news by email</string>
+    <string name="notifications_newsletter_title">coffeepeek news by email</string>
     <string name="notifications_newsletter_pending">On by default. Emails will start arriving only after you consent and confirm your address.</string>
-    <string name="notifications_newsletter_subscribed">You’re subscribed to CoffeePeek news.</string>
+    <string name="notifications_newsletter_subscribed">You’re subscribed to coffeepeek news.</string>
     <string name="notifications_newsletter_unsubscribed">You’re not receiving news by email.</string>
     <string name="notifications_newsletter_confirm">Subscribe to news</string>
     <string name="notifications_newsletter_disable">Unsubscribe</string>

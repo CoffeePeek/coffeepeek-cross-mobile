@@ -6,7 +6,7 @@
     <string name="loyalty_close">Закрыць</string>
     <string name="loyalty_order">Замова госця</string>
     <string name="loyalty_paid">Замова аплачана?</string>
-    <string name="loyalty_paid_message">Пацвярджай толькі пасля аплаты на касе. CoffeePeek не спісвае грошы.</string>
+    <string name="loyalty_paid_message">Пацвярджай толькі пасля аплаты на касе. coffeepeek не спісвае грошы.</string>
     <string name="loyalty_confirm">Пацвердзіць</string>
     <string name="loyalty_back">Назад</string>
     <string name="loyalty_point">Пункт %1$s</string>

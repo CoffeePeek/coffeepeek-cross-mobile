@@ -154,7 +154,7 @@ private struct BlockedAuthorsScreen: View {
         }
         if let error = state.error {
             Section {
-                Text(strings.text("author_blocking_list_failed")).font(.headline)
+                Text(strings.text("author_blocking_list_failed")).font(CoffeePeekNativeStyle.font(.headline))
                 Text(error).foregroundStyle(.secondary)
                 Button(strings.text("author_blocking_retry"), action: onRefresh)
             }
@@ -189,7 +189,7 @@ private struct BlockedAuthorsScreen: View {
                 Color.black.opacity(0.15).ignoresSafeArea()
                 CoffeePeekNativeLoader(label: strings.text(prompt.blocking ? "author_blocking_blocking" : "author_blocking_unblocking"), size: 32, showsLabel: true)
                     .padding(24)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                     .accessibilityAddTraits(.updatesFrequently)
             }
         }
@@ -208,9 +208,9 @@ private struct BlockedAuthorRow: View {
             HStack(spacing: 12) {
                 avatar
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(author.name).font(.headline)
+                    Text(author.name).font(CoffeePeekNativeStyle.font(.headline))
                     if let slug = author.slug {
-                        Text("@\(slug)").font(.subheadline).foregroundStyle(.secondary)
+                        Text("@\(slug)").font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -234,7 +234,7 @@ private struct BlockedAuthorRow: View {
             if let image = phase.image {
                 image.resizable().scaledToFill()
             } else {
-                Text(String(author.name.prefix(1))).font(.headline)
+                Text(String(author.name.prefix(1))).font(CoffeePeekNativeStyle.font(.headline))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.secondary.opacity(0.12))
             }

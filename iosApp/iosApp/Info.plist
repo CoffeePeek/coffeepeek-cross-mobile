@@ -15,7 +15,7 @@
 		<string>be</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>CoffeePeek</string>
+	<string>coffeepeek.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

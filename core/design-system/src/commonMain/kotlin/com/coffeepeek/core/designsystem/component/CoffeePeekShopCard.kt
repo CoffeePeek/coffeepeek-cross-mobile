@@ -44,6 +44,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.coffeePeekSecondaryAccent
+import com.coffeepeek.core.designsystem.theme.coffeePeekStatusContainer
 import com.coffeepeek.core.designsystem.theme.coffeePeekStatusForeground
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -57,7 +58,7 @@ private const val CaptionedPhotoAspectRatio = 1.7f
  * the brew method chips and the favorite control are slots, the texts come from the caller (so they are localized there).
  *
  * @param rating a badge at the top start of the cover with the value and, when [ratingCount] is above zero, the count; none without a rating.
- * @param statusLabel the open/closed pill (null hides it), green when [isOpen], red otherwise.
+ * @param statusLabel the open/closed pill (null hides it), green when [isOpen], neutral otherwise.
  * @param kindLabel the kind of the place, followed by the coffee wave ([waveLabel]) and the first [tag] when there are any.
  * @param roasterLogoCount at most three overlapping logos on the cover or in the lower content; [roasterLogo] draws the one of an index.
  * @param favorite placed at the top end of the cover, opposite the rating.
@@ -94,7 +95,7 @@ fun CoffeePeekShopCard(
         onClick = { onClick?.invoke() },
         enabled = onClick != null,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(CoffeePeekDimens.radiusXl),
+        shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = coffeePeekCardBorder(),
@@ -128,7 +129,7 @@ private fun ShopCardCover(
     }
     CoffeePeekPhotoBackdrop(
         Modifier.fillMaxWidth().aspectRatio(2f)
-            .clip(RoundedCornerShape(topStart = CoffeePeekDimens.radiusXl, topEnd = CoffeePeekDimens.radiusXl))
+            .clip(RoundedCornerShape(topStart = CoffeePeekDimens.cardRadius, topEnd = CoffeePeekDimens.cardRadius))
             .background(MaterialTheme.colorScheme.surfaceVariant),
         photo = cover,
         overlay = {
@@ -370,16 +371,17 @@ private fun RatingBadge(text: String, count: Int, modifier: Modifier = Modifier)
 
 @Composable
 private fun StatusBadge(label: String, isOpen: Boolean, modifier: Modifier, onPhoto: Boolean = false) {
-    val color = if (isOpen) CoffeePeekColors.Success else MaterialTheme.colorScheme.error
-    val foreground = if (onPhoto) Color.White else MaterialTheme.colorScheme.coffeePeekStatusForeground(isOpen)
+    val colors = MaterialTheme.colorScheme
+    val foreground = if (onPhoto) Color.White else colors.coffeePeekStatusForeground(isOpen)
+    val dot = if (onPhoto && isOpen) CoffeePeekColors.Success else if (onPhoto) CoffeePeekColors.DarkTextSecondary else foreground
     Row(
         modifier.clip(RoundedCornerShape(CoffeePeekDimens.radiusSm))
-            .background(if (onPhoto) CoffeePeekColors.PhotoBadgeOverlay else color.copy(alpha = 0.14f))
+            .background(if (onPhoto) CoffeePeekColors.PhotoBadgeOverlay else colors.coffeePeekStatusContainer(isOpen))
             .padding(horizontal = CoffeePeekDimens.spacing2, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(if (onPhoto) color else foreground))
+        Box(Modifier.size(8.dp).clip(RoundedCornerShape(50)).background(dot))
         Text(label, style = MaterialTheme.typography.labelSmall, color = foreground, fontWeight = FontWeight.Bold)
     }
 }

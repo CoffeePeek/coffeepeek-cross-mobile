@@ -13,7 +13,7 @@ struct CoffeePeekCheckInCard: View {
             header.padding(.horizontal, data.horizontalInset)
             heading.padding(.horizontal, data.horizontalInset)
             if !data.note.isEmpty {
-                Text(data.note).font(CoffeePeekNativeStyle.font(17))
+                Text(data.note).font(CoffeePeekNativeStyle.font(.body))
                     .fixedSize(horizontal: false, vertical: true).padding(.horizontal, data.horizontalInset)
             }
             if !data.photos.isEmpty {
@@ -37,11 +37,11 @@ struct CoffeePeekCheckInCard: View {
                     avatar.frame(width: 44, height: 44).clipShape(Circle())
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
-                            Text(data.name).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                            Text(data.name).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                             if data.streakDays > 0 { CoffeePeekStreakBadge(days: data.streakDays) }
                         }
                         if !data.date.isEmpty {
-                            Text(data.date).font(CoffeePeekNativeStyle.font(12, weight: "Medium", relativeTo: .caption))
+                            Text(data.date).font(CoffeePeekNativeStyle.font(.small))
                                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
                         }
                     }
@@ -61,7 +61,7 @@ struct CoffeePeekCheckInCard: View {
         } else {
             CoffeePeekNativeStyle.color(0xF8F1DD).overlay {
                 Text(String(data.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1)).uppercased())
-                    .font(CoffeePeekNativeStyle.font(17, weight: "Semibold"))
+                    .font(CoffeePeekNativeStyle.font(.headline))
                     .foregroundStyle(CoffeePeekNativeStyle.color(0x1C1917))
             }.accessibilityHidden(true)
         }
@@ -78,7 +78,7 @@ struct CoffeePeekCheckInCard: View {
             }
         } else {
             actionable("shop") {
-                Text(data.title).font(CoffeePeekNativeStyle.font(22, weight: "Semibold", relativeTo: .title2))
+                Text(data.title).font(CoffeePeekNativeStyle.font(.title3))
                     .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -93,9 +93,9 @@ struct CoffeePeekCheckInCard: View {
             }
             VStack(alignment: .leading, spacing: data.bag == nil ? 8 : 2) {
                 if !data.bean.isEmpty { beanTitle }
-                else if !data.title.isEmpty { Text(data.title).font(CoffeePeekNativeStyle.font(17, weight: "Semibold")) }
+                else if !data.title.isEmpty { Text(data.title).font(CoffeePeekNativeStyle.font(.headline)) }
                 if !data.recipe.isEmpty {
-                    Text(data.recipe).font(CoffeePeekNativeStyle.font(15))
+                    Text(data.recipe).font(CoffeePeekNativeStyle.font(.callout))
                         .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
@@ -107,9 +107,9 @@ struct CoffeePeekCheckInCard: View {
     }
 
     private var beanTitle: Text {
-        let bean = Text(data.bean).font(CoffeePeekNativeStyle.font(17, weight: "Semibold"))
+        let bean = Text(data.bean).font(CoffeePeekNativeStyle.font(.headline))
         guard data.bag != nil, let roaster = data.roaster, !roaster.isEmpty else { return bean }
-        let origin = Text(data.separator + roaster).font(CoffeePeekNativeStyle.font(17, weight: "Medium"))
+        let origin = Text(data.separator + roaster).font(CoffeePeekNativeStyle.font(.body, weight: "Medium"))
             .foregroundColor(CoffeePeekNativeStyle.secondary)
         return Text("\(bean)\(origin)")
     }
@@ -121,8 +121,8 @@ struct CoffeePeekCheckInCard: View {
     @ViewBuilder private var publication: some View {
         if let title = data.rejectedTitle {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
-                if let reason = data.rejectedReason { Text(reason).font(CoffeePeekNativeStyle.font(13)) }
+                Text(title).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
+                if let reason = data.rejectedReason { Text(reason).font(CoffeePeekNativeStyle.font(.caption)) }
                 if let edit = data.editLabel {
                     Button(edit) { perform("edit") }.disabled(!data.actions.contains("edit")).frame(minHeight: 44)
                 }
@@ -134,7 +134,7 @@ struct CoffeePeekCheckInCard: View {
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
                     .accessibilityLabel(publication)
             } else {
-                Text(publication).font(CoffeePeekNativeStyle.font(12, relativeTo: .caption))
+                Text(publication).font(CoffeePeekNativeStyle.font(.small))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
         }
@@ -150,7 +150,7 @@ struct CoffeePeekCheckInCard: View {
                 actionable("like", label: data.likesLabel) {
                     HStack(spacing: 4) {
                         CoffeePeekLikeIcon(selected: data.liked)
-                        Text(count.formatted()).font(CoffeePeekNativeStyle.font(15)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+                        Text(count.formatted()).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.foreground)
                     }.frame(minWidth: 48, minHeight: 48, alignment: .leading)
                 }.accessibilityLabel(data.likesLabel).accessibilityAddTraits(data.liked ? .isSelected : [])
             }
@@ -159,7 +159,7 @@ struct CoffeePeekCheckInCard: View {
                 Button(label) { perform("publish") }.disabled(!data.actions.contains("publish")).frame(minHeight: 44)
             }
             if let drink = data.drink {
-                Text(drink).font(CoffeePeekNativeStyle.font(15)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Text(drink).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
         }
     }

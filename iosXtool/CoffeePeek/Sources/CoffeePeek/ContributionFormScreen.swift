@@ -143,7 +143,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
     var body: some View {
         ContributionsScaffold(title: title, backLabel: strings.text("back"),
             onBack: backAction, showsHeader: state.submit != "done") { formState }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .tint(CoffeePeekNativeStyle.foreground)
     }
 
@@ -188,7 +188,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             VStack(alignment: .leading, spacing: 20) {
                 if state.kind == "AddShop" { stepProgress }
                 if state.kind == "AddRoaster" && state.loadError != nil {
-                    Text(strings.text("load_failed")).foregroundStyle(.red)
+                    Text(strings.text("load_failed")).foregroundStyle(CoffeePeekNativeStyle.error)
                     Button(strings.text("retry")) { onAction("retry") }
                 }
                 if state.kind == "Suggest" { sections }
@@ -228,7 +228,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             field("description", multiline: true)
             city
             field("address", showsMap: true)
-            if let hint = state.locationHint { Text(strings.locationHint(hint)).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+            if let hint = state.locationHint { Text(strings.locationHint(hint)).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
         case 1:
             Text(strings.text("shop_contacts_intro")).foregroundStyle(CoffeePeekNativeStyle.secondary)
             contacts
@@ -255,7 +255,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             if state.loading { CoffeePeekNativeLoader(label: strings.text("loading"), size: 32, showsLabel: true) }
             city
             field("address")
-            Text(strings.text("roaster_location_hint")).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings.text("roaster_location_hint")).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             field("instagram")
             field("website")
             photos(menu: false)
@@ -286,7 +286,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         field("shelfquery")
         if !state.field("shelflimit").value.isEmpty { Text(strings.text("shelf_limit")) }
         if !state.group("shelfpacks").isEmpty {
-            Text(strings.text("shop_shelfpacks")).font(.headline)
+            Text(strings.text("shop_shelfpacks")).font(CoffeePeekNativeStyle.font(.headline))
             ForEach(state.group("shelfpacks")) { option in
                 CoffeePeekNativeChoiceRow(title: strings.packLabel(option.name, grams: option.weightGrams),
                     selected: option.selected, action: { onToggle("shelfpacks", option.id) }) { EmptyView() }
@@ -308,7 +308,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         let issue = (!value.value.isEmpty || state.kind == "AddRoaster" && value.issues.contains("AddressMissing"))
             ? value.issues.first : nil
         return VStack(alignment: .leading, spacing: 6) {
-            Text(title + (required ? " *" : "")).font(.subheadline)
+            Text(title + (required ? " *" : "")).font(CoffeePeekNativeStyle.font(.callout))
             HStack(spacing: 8) {
                 input(key, title: title, value: value.value, multiline: multiline)
                     .contributionInputSurface(multiline: multiline, invalid: issue != nil)
@@ -316,10 +316,10 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             }
             if key == "name" {
                 Text("\(value.value.utf16.count)/\(state.kind == "AddRoaster" ? 100 : 55)")
-                    .font(.caption2).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
             if let issue {
-                Text(strings.issue(issue, roaster: state.kind == "AddRoaster")).font(.caption).foregroundStyle(.red)
+                Text(strings.issue(issue, roaster: state.kind == "AddRoaster")).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.error)
             }
         }
     }
@@ -402,7 +402,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
     private var sections: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text(state.title.isEmpty ? strings.text("suggest_heading") : strings.format("suggest_heading_shop", state.title))
-                .font(CoffeePeekNativeStyle.font(24, weight: "Bold", relativeTo: .title2))
+                .font(CoffeePeekNativeStyle.font(.title3))
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ForEach(Array(state.sections.enumerated()), id: \.element) { index, section in
@@ -410,8 +410,8 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
                     sectionRow(section)
                 }
             }
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+            .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
         }
     }
 
@@ -419,8 +419,8 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         Button { onSection(section) } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(strings.sectionTitle(section)).font(CoffeePeekNativeStyle.font(16))
-                    Text(strings.sectionHint(section)).font(CoffeePeekNativeStyle.font(14))
+                    Text(strings.sectionTitle(section)).font(CoffeePeekNativeStyle.font(.body))
+                    Text(strings.sectionHint(section)).font(CoffeePeekNativeStyle.font(.callout))
                         .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right").font(.system(size: 16))
@@ -437,8 +437,8 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         let regular = all.filter { !$0.groupedRemoval }
         let limit = menu ? state.menuPhotoLimit : state.photoLimit
         return VStack(alignment: .leading, spacing: 12) {
-            Text(strings.text(menu ? "shop_menu_photos_title" : state.kind == "AddRoaster" ? "roaster_photos_title" : "shop_photos_title")).font(.headline)
-            Text(strings.format("photo_count", all.count, limit)).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings.text(menu ? "shop_menu_photos_title" : state.kind == "AddRoaster" ? "roaster_photos_title" : "shop_photos_title")).font(CoffeePeekNativeStyle.font(.headline))
+            Text(strings.format("photo_count", all.count, limit)).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             if !uploaded.isEmpty { uploadedPhotoCount(uploaded) }
             photoCarousel(regular, total: all.count, limit: limit, menu: menu)
         }
@@ -446,7 +446,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
 
     private func uploadedPhotoCount(_ uploaded: [ContributionFormPhoto]) -> some View {
         HStack {
-            Text(strings.format("editor_already_uploaded", uploaded.count)).font(.caption)
+            Text(strings.format("editor_already_uploaded", uploaded.count)).font(CoffeePeekNativeStyle.font(.caption))
             Spacer()
             Button(strings.text("editor_remove_uploaded")) { onRemovePhoto(uploaded[0].key) }
         }
@@ -462,7 +462,7 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
     }
 
     private func removablePhoto(_ value: ContributionFormPhoto) -> some View {
-        photo(value).frame(width: 112, height: 112).clipped().clipShape(RoundedRectangle(cornerRadius: 14))
+        photo(value).frame(width: 112, height: 112).clipped().clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
             .overlay(alignment: .topTrailing) {
                 Button { onRemovePhoto(value.key) } label: {
                     Image(systemName: "xmark.circle.fill").font(.title2).symbolRenderingMode(.palette)
@@ -475,13 +475,13 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         Button { onAddPhoto(menu) } label: {
             if preparingPhotos { CoffeePeekNativeLoader(size: 24) }
             else { Image(systemName: "plus").font(.title) }
-        }.frame(width: 112, height: 112).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 14))
+        }.frame(width: 112, height: 112).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
             .accessibilityLabel(strings.media("title")).disabled(preparingPhotos)
     }
 
     private func menuRow(_ row: ContributionMenuInput) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(row.name).font(.headline)
+            Text(row.name).font(CoffeePeekNativeStyle.font(.headline))
             Picker(strings.text("editor_menu_details"), selection: Binding(get: { row.availability }, set: { onMenu(row.slug, $0, nil) })) {
                 ForEach(["Unknown", "Present", "Absent"], id: \.self) { Text(strings.text("availability_\($0.lowercased())")).tag($0) }
             }.pickerStyle(.segmented)
@@ -539,11 +539,11 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
                     .frame(width: 88, height: 88)
             } else {
                 Image(systemName: "exclamationmark.circle").font(.system(size: 72))
-                    .foregroundStyle(.red).frame(width: 88, height: 88).accessibilityHidden(true)
+                    .foregroundStyle(CoffeePeekNativeStyle.error).frame(width: 88, height: 88).accessibilityHidden(true)
             }
             Text(strings.text(state.submit == "failed" ? "\(submissionPrefix)_failed_title" :
                 state.kind == "Editor" && state.editing ? "editor_saving_title" : "\(submissionPrefix)_sending_title"))
-                .font(CoffeePeekNativeStyle.font(24, weight: "Bold", relativeTo: .title2))
+                .font(CoffeePeekNativeStyle.font(.title3))
             Text(state.submit == "failed" ? failureDescription : strings.text("\(submissionPrefix)_sending_description"))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
@@ -558,11 +558,11 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         VStack(spacing: 16) {
             ContributionSuccessArtwork()
             Image(systemName: "checkmark").font(.system(size: 24, weight: .semibold))
-                .foregroundStyle(.black).frame(width: 48, height: 48)
+                .foregroundStyle(CoffeePeekNativeStyle.onAccent).frame(width: 48, height: 48)
                 .background(CoffeePeekNativeStyle.accent, in: Circle()).accessibilityHidden(true)
             Text(strings.text(state.kind == "Editor" ? (state.editing ? "editor_saved_title" : "editor_sent_title") :
                 "\(submissionPrefix)_success_title"))
-                .font(CoffeePeekNativeStyle.font(24, weight: "Bold", relativeTo: .title2))
+                .font(CoffeePeekNativeStyle.font(.title3))
             successDescription
         }
     }
@@ -609,7 +609,7 @@ private struct CompactContributionChoices<OptionImage: View>: View {
             let visible = term.isEmpty ? (expanded ? options : collapsed) :
                 options.filter { $0.name.range(of: term, options: .caseInsensitive) != nil }
             VStack(alignment: .leading, spacing: 8) {
-                Text(title).font(.headline)
+                Text(title).font(CoffeePeekNativeStyle.font(.headline))
                 if onAddRoaster != nil && !options.isEmpty { searchField }
                 ContributionChoiceRows(options: visible, select: select, optionImage: optionImage)
                 if !term.isEmpty && visible.isEmpty {
@@ -622,9 +622,9 @@ private struct CompactContributionChoices<OptionImage: View>: View {
                 }
                 if let onAddRoaster {
                     action(strings.text("shop_add_roaster"), onAddRoaster)
-                    Text(strings.text("shop_roasters_footer")).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    Text(strings.text("shop_roasters_footer")).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
-            }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+            }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
         }
     }
 
@@ -661,11 +661,11 @@ private struct ContributionChoices<OptionImage: View>: View {
                 ContributionChoiceRows(options: options, select: select, optionImage: optionImage)
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.headline)
+                    Text(title).font(CoffeePeekNativeStyle.font(.headline))
                     let selected = options.filter(\.selected).map(\.name).joined(separator: ", ")
-                    if !selected.isEmpty { Text(selected).font(.subheadline).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+                    if !selected.isEmpty { Text(selected).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
                 }.frame(minHeight: 44)
-            }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+            }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                 .animation(reducedMotion ? nil : .smooth(duration: 0.25), value: expanded)
         }
     }
@@ -709,12 +709,12 @@ private struct ContributionSuccessArtwork: View {
 
 private extension View {
     func contributionInputSurface(multiline: Bool = false, invalid: Bool = false) -> some View {
-        let shape = RoundedRectangle(cornerRadius: multiline ? 16 : 24)
+        let shape = RoundedRectangle(cornerRadius: multiline ? CoffeePeekTokens.radiusBlock : CoffeePeekTokens.radiusCard)
         return textFieldStyle(.plain)
             .padding(.horizontal, 14).padding(.vertical, multiline ? 12 : 0)
             .frame(minHeight: 48)
             .background(CoffeePeekNativeStyle.surface, in: shape)
-            .overlay { shape.strokeBorder(invalid ? .red : CoffeePeekNativeStyle.border).allowsHitTesting(false) }
+            .overlay { shape.strokeBorder(invalid ? CoffeePeekNativeStyle.error : CoffeePeekNativeStyle.border).allowsHitTesting(false) }
     }
 }
 

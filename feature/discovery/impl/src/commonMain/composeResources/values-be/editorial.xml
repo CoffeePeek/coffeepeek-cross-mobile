@@ -1,9 +1,9 @@
 <resources>
-    <string name="discovery_editorial_title">Падборкі CoffeePeek</string>
+    <string name="discovery_editorial_title">Падборкі coffeepeek</string>
     <string name="discovery_editorial_all">Усе</string>
     <string name="discovery_editorial_global">Усе гарады</string>
     <string name="discovery_editorial_only_global">Толькі агульныя</string>
-    <string name="discovery_editorial_from">Ад CoffeePeek</string>
+    <string name="discovery_editorial_from">Ад coffeepeek</string>
     <string name="discovery_editorial_share">Падзяліцца падборкай</string>
     <string name="discovery_editorial_back">Назад</string>
     <string name="discovery_editorial_loading">Загрузка падборак</string>

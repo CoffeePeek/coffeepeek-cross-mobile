@@ -120,7 +120,7 @@ struct OwnershipNativeContent: View {
                 .coffeePeekRefreshable(isRefreshing: state.loading, label: strings["ownership_loading"]) { send(.action("refresh")) }
         }
         .safeAreaInset(edge: .top) { header }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground).tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background)
         .id(state.generation)
@@ -137,7 +137,7 @@ struct OwnershipNativeContent: View {
         Group {
             if tab {
                 HStack {
-                    Text(title).font(.largeTitle.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    Text(title).font(CoffeePeekNativeStyle.font(.title1)).accessibilityAddTraits(.isHeader)
                     Spacer()
                 }.padding(.horizontal, 16).padding(.vertical, 8)
             } else {
@@ -151,12 +151,12 @@ struct OwnershipNativeContent: View {
         return strings[state.destination == "Editor" ? "ownership_editor_title" : state.destination == "Overview" ? "ownership_title" : "ownership_claim_title"]
     }
     @ViewBuilder private var feedback: some View {
-        if state.saved { Text(strings["ownership_saved"]).foregroundStyle(CoffeePeekNativeStyle.accent) }
+        if state.saved { Text(strings["ownership_saved"]).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent) }
         if let problem = state.problem {
             VStack(alignment: .leading, spacing: 12) {
-                Text(strings.problem(problem)).foregroundStyle(.red)
+                Text(strings.problem(problem)).foregroundStyle(CoffeePeekNativeStyle.error)
                 CoffeePeekNativeActionButton(title: strings["ownership_retry"], enabled: !state.busy && !state.loading) { send(.action("retry")) }
-            }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+            }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
         }
         if state.busy { CoffeePeekNativeLoader(label: strings["ownership_loading"], size: 32, showsLabel: true) }
     }

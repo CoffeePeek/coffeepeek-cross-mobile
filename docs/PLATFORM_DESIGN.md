@@ -26,8 +26,8 @@ readable content surfaces. SwiftUI app views do not need a Compose wrapper to
 access KMP state. [Native navigation](IOS_NATIVE_NAVIGATION.md) and
 [root/session contracts](IOS_NATIVE_ROOT_SESSION_CONTRACTS.md) describe lifetime.
 
-Current palette source is `CoffeePeekColors` (Primary/Like #FACC15, light background
-#FAFAF9, dark background #1A1412), not historical design-plan hex values. Consume
+The palette, text sizes and radii come from `core/design-system/tokens.json`, shared with
+the site, through generated `CoffeePeekTokens` in Kotlin and Swift. Consume
 semantic theme roles rather than copying arbitrary alpha/hex values into features.
 Use existing resources, normal action targets and explicit compact exceptions
 from [HIG_CONTROLS](../core/design-system/HIG_CONTROLS.md).

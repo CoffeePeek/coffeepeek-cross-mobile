@@ -3,7 +3,7 @@
 "roaster_search_clear" = "Clear search";
 "roaster_search_back" = "Back";
 "roaster_suggestion_title" = "Can’t find a roaster?";
-"roaster_suggestion_description" = "Suggest adding it to CoffeePeek — it will appear in the catalog once reviewed.";
+"roaster_suggestion_description" = "Suggest adding it to coffeepeek — it will appear in the catalog once reviewed.";
 "roaster_suggestion_action" = "Add a roaster";
 "roaster_loading" = "Loading";
 "roaster_refresh" = "Refresh roasters";

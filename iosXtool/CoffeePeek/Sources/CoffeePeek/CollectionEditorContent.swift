@@ -18,14 +18,14 @@ struct CollectionEditorContent<Cover: View>: View {
                 TextField(strings["collections_name"], text: Binding(get: { title }, set: { onTitle($0) }))
                     .textFieldStyle(.roundedBorder).disabled(!enabled)
             }
-            Text(strings["collections_description"]).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings["collections_description"]).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             TextField(strings["collections_description_placeholder"],
                 text: Binding(get: { description }, set: { onDescription($0) }), axis: .vertical)
                 .lineLimit(3...6).textFieldStyle(.roundedBorder).disabled(!enabled)
             Toggle(strings["collections_public_switch"], isOn: Binding(get: { isPublic }, set: { onVisibility($0) }))
                 .tint(CoffeePeekNativeStyle.accent).disabled(!enabled)
             Text(strings[isPublic ? "collections_public_hint" : "collections_private_hint"])
-                .font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                .font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
     }
 }
@@ -65,9 +65,9 @@ struct CoffeePeekCollectionCard<Cover: View>: View {
 
     private var caption: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(CoffeePeekNativeStyle.font(prominent ? 28 : 16, weight: "SemiBold", relativeTo: prominent ? .title : .headline))
+            Text(title).font(CoffeePeekNativeStyle.font(prominent ? .title2 : .headline))
                 .lineLimit(prominent ? 3 : 2).accessibilityAddTraits(prominent ? .isHeader : [])
-            Text(subtitle).font(CoffeePeekNativeStyle.font(prominent ? 16 : 13)).lineLimit(2).foregroundStyle(.white.opacity(0.9))
+            Text(subtitle).font(CoffeePeekNativeStyle.font(prominent ? .body : .caption)).lineLimit(2).foregroundStyle(.white.opacity(0.9))
         }.foregroundStyle(.white).padding(prominent ? 20 : 12).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -79,7 +79,7 @@ private func collectionContentSample() -> some View {
             CollectionEditorContent(title: "Coffee weekend", description: "Favorite places", isPublic: true,
                 enabled: true, strings: CollectionsWorkspaceStrings(languageTag: "en"),
                 onTitle: { _ in }, onDescription: { _ in }, onVisibility: { _ in }) {
-                    CoffeePeekPhotoPlaceholder().frame(width: 108, height: 108).clipShape(RoundedRectangle(cornerRadius: 16))
+                    CoffeePeekPhotoPlaceholder().frame(width: 108, height: 108).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                 }
             LazyVStack(spacing: 16) {
                 ForEach(0..<5) { index in
@@ -88,7 +88,7 @@ private func collectionContentSample() -> some View {
                 }
             }
         }.padding(16)
-    }.font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+    }.font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background)
 }
 

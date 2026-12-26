@@ -13,7 +13,7 @@
     <string name="auth_password_too_short">Password must be at least %1$d characters</string>
 
     <string name="auth_login_title">Sign in</string>
-    <string name="auth_login_subtitle">Sign in to your CoffeePeek account.</string>
+    <string name="auth_login_subtitle">Sign in to your coffeepeek account.</string>
     <string name="auth_forgot_password">Forgot password?</string>
     <string name="auth_login">Sign in</string>
     <string name="auth_login_wrong_credentials">Incorrect email or password</string>
@@ -41,7 +41,7 @@
     <string name="auth_privacy_link">processing of personal data</string>
     <string name="auth_analytics_title">Usage analytics</string>
     <string name="auth_analytics_description">We send usage events to PostHog (EU) to improve the app. No search text, notes, photos or precise location.</string>
-    <string name="auth_newsletter_title">Get CoffeePeek news by email</string>
+    <string name="auth_newsletter_title">Get coffeepeek news by email</string>
     <string name="auth_register_submit">Create account</string>
     <string name="auth_register_submit_newsletter">Create account and subscribe</string>
     <string name="auth_register_success_title">Check your email</string>

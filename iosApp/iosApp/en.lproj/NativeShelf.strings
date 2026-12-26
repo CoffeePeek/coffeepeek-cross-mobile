@@ -189,7 +189,7 @@
 "shelf_form_coffee" = "Coffee";
 "shelf_form_coffee_failed" = "Couldn’t find the coffee. Try again";
 "shelf_form_coffee_hint" = "Name or catalog search";
-"shelf_form_catalog_match" = "From the CoffeePeek catalog";
+"shelf_form_catalog_match" = "From the coffeepeek catalog";
 "shelf_form_roaster" = "Roaster";
 "shelf_form_roasted" = "Roast date · optional";
 "shelf_form_roasted_pick" = "Set";

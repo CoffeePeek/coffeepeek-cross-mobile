@@ -115,7 +115,7 @@ private struct ShopMenuGalleryScreen<Photo: View>: View {
                 .multilineTextAlignment(.center)
             if state.hasError {
                 Button(strings.text("gallery.retry"), action: onRetry)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(CoffeePeekProminentButtonStyle())
             }
         }
         .padding(16)
@@ -126,7 +126,7 @@ private struct ShopMenuGalleryScreen<Photo: View>: View {
             LazyVStack(alignment: .leading, spacing: 16) {
                 if !state.shopTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text(state.shopTitle)
-                        .font(.title3)
+                        .font(CoffeePeekNativeStyle.font(.title3))
                         .foregroundStyle(.secondary)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -147,14 +147,14 @@ private struct ShopMenuGalleryScreen<Photo: View>: View {
                 }
                 .overlay(alignment: .bottomTrailing) {
                     Text(strings.position("gallery.counter", index: index, count: state.previewUrls.count))
-                        .font(.caption)
+                        .font(CoffeePeekNativeStyle.font(.caption))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .foregroundStyle(.white)
                         .background(.black.opacity(0.65), in: Capsule())
                         .padding(12)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

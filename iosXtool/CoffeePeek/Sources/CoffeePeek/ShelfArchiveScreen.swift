@@ -77,7 +77,7 @@ private struct ShelfArchiveScreen<Cover: View>: View {
                 if let settings {
                     settings
                     Divider().padding(.vertical, 12)
-                    Text(strings.text("archive.title")).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    Text(strings.text("archive.title")).font(CoffeePeekNativeStyle.font(.title3)).accessibilityAddTraits(.isHeader)
                     if state.signedIn { search }
                 }
                 if state.signedIn {
@@ -121,7 +121,7 @@ private struct ShelfArchiveScreen<Cover: View>: View {
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
-        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
     }
 
     @ViewBuilder private var archiveContent: some View {
@@ -137,7 +137,7 @@ private struct ShelfArchiveScreen<Cover: View>: View {
         }
         ForEach(state.sections, id: \.id) { section in
             Text(strings.month(section))
-                .font(CoffeePeekNativeStyle.font(17, weight: "SemiBold", relativeTo: .headline))
+                .font(CoffeePeekNativeStyle.font(.headline))
                 .padding(.top, 12)
                 .accessibilityAddTraits(.isHeader)
             ForEach(section.items, id: \.id) { item in
@@ -162,7 +162,7 @@ private struct ShelfArchiveScreen<Cover: View>: View {
     private var empty: some View {
         VStack(spacing: 8) {
             Text(strings.text(state.query.isEmpty ? "archive.empty" : "archive.noResults"))
-                .font(.headline)
+                .font(CoffeePeekNativeStyle.font(.headline))
             if state.query.isEmpty {
                 Text(strings.text("archive.emptyHint")).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
@@ -187,9 +187,9 @@ private struct ShelfArchiveScreen<Cover: View>: View {
                 cover(item).frame(width: 56, height: 72).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title ?? strings.text("archive.untitled"))
-                        .font(CoffeePeekNativeStyle.font(15, weight: "SemiBold"))
+                        .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                     if let subtitle = strings.subtitle(item) {
-                        Text(subtitle).font(.subheadline).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                        Text(subtitle).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                     }
                     if let rating = item.rating {
                         ratingView(Int(rating.intValue))
@@ -229,7 +229,7 @@ private struct ShelfArchiveCover: View {
         CoffeePeekCardImage(url: item.hasPhoto ? item.id : nil, symbol: nil, fits: true, loadImage: { id, receive in
             let request = archive.loadCover(id: id, receive: receive)
             return CoffeePeekCardImageRequest { request.cancel() }
-        }).clipShape(RoundedRectangle(cornerRadius: 8))
+        }).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge))
     }
 }
 
@@ -273,8 +273,8 @@ private func shelfArchivePreview(settings: Bool = false, loading: Bool = false) 
         loadFailed: false, loadMoreFailed: false, hasMore: false, sections: loading ? [] : [section])
     return ShelfArchiveScreen(state: state, strings: ShelfArchiveStrings("ru"),
         onQuery: { _ in }, onBack: {}, onRetry: {}, onMore: {}, onBag: { _ in },
-        settings: settings ? AnyView(Text(ShelfNativeStrings("ru")["shelf_settings"]).font(.headline).padding(.vertical, 16)) : nil) { _ in
-        RoundedRectangle(cornerRadius: 8).fill(CoffeePeekNativeStyle.surface)
+        settings: settings ? AnyView(Text(ShelfNativeStrings("ru")["shelf_settings"]).font(CoffeePeekNativeStyle.font(.headline)).padding(.vertical, 16)) : nil) { _ in
+        RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge).fill(CoffeePeekNativeStyle.surface)
     }
 }
 

@@ -27,7 +27,7 @@ internal class SandboxNotificationsBackend(private val today: LocalDate) {
         add(APPROVED, "ShopApproved", "Кофейня одобрена", "Ваша кофейня Sandbox Cafe опубликована.", "Shop", "shop-approved-published")
         add(REJECTED, "ShopRejected", "Заявка отклонена", "Откройте отправленные кофейни, чтобы увидеть решение.", "Shop", "shop-rejected")
         add(MISSING, "NewShop", "Недоступная кофейня", "Проверка недоступной карточки.", "Shop", "missing")
-        add(GENERAL, "General", "Новости CoffeePeek", "Тестовое сообщение без связанной страницы.", null, null)
+        add(GENERAL, "General", "Новости coffeepeek", "Тестовое сообщение без связанной страницы.", null, null)
     }
 
     fun handle(path: String, method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? {

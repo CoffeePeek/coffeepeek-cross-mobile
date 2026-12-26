@@ -23,7 +23,7 @@
     <string name="shop_wave_selected">Волна этой кофейни</string>
     <string name="shop_wave_dismiss">Закрыть информацию о волнах</string>
     <string name="shop_report_prompt">Заметили ошибку в информации о кофейне?</string>
-    <string name="shop_report_hint">Помогите нам сделать CoffeePeek лучше</string>
+    <string name="shop_report_hint">Помогите нам сделать coffeepeek лучше</string>
     <string name="shop_detail_checkin">Чекин</string>
     <string name="shop_menu_gallery_title">Фотографии меню</string>
     <string name="shop_menu_gallery_back">Назад</string>

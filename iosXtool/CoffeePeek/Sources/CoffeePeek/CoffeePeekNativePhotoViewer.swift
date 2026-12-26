@@ -147,7 +147,7 @@ private struct CoffeePeekNativePhotoViewer: View {
         ZStack(alignment: .topTrailing) {
             if source.count > 1 && (controlsVisible || voiceOver) {
                 Text(strings.position(selected, source.count))
-                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold").monospacedDigit())
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(.ultraThinMaterial, in: Capsule())

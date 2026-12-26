@@ -15,14 +15,15 @@ import kotlin.test.assertTrue
 
 class DesignTokensTest {
     @Test fun visualTokensAndPlatformTargetsStayDistinct() {
-        assertEquals(44.dp, CoffeePeekDimens.controlHeight)
+        assertEquals(48.dp, CoffeePeekDimens.controlHeight)
         assertTrue(CoffeePeekDimens.minimumTouchTarget >= 44.dp)
         assertTrue(CoffeePeekDimens.buttonHeight >= CoffeePeekDimens.minimumTouchTarget)
         assertTrue(CoffeePeekDimens.inputMinHeight >= CoffeePeekDimens.minimumTouchTarget)
         assertTrue(CoffeePeekDimens.selectMinHeight >= CoffeePeekDimens.minimumTouchTarget)
         assertEquals(CoffeePeekDimens.buttonHeight, CoffeePeekDimens.buttonRadius * 2)
         assertEquals(16.dp, CoffeePeekDimens.radiusLg)
-        assertEquals(24.dp, CoffeePeekDimens.cardPadding)
+        assertEquals(24.dp, CoffeePeekDimens.cardRadius)
+        assertEquals(16.dp, CoffeePeekDimens.cardPadding)
     }
 
     @Test fun typographyUsesSuppliedFontInsteadOfApplicationResources() {

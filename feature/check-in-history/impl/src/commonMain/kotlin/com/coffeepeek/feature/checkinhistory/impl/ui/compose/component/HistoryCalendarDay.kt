@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.checkinhistory.impl.ui.compose.component
 
 import androidx.compose.foundation.background
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,7 +34,7 @@ internal fun HistoryCalendarDay(day: Int, date: String, total: Long, homeCount: 
     val description = stringResource(Res.string.history_day_description, dateLabel, historyVisitCountLabel(total)) +
         if (homeCount > 0) ", " + stringResource(Res.string.history_home_count, homeCount) else ""
     val photo = photos.firstOrNull()
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(CoffeePeekDimens.radiusMd)
     Box(modifier.aspectRatio(1f).padding(2.dp).clip(shape)
         .background(when {
             isSelected && photo == null -> MaterialTheme.colorScheme.primary
@@ -62,7 +63,7 @@ internal fun HistoryCalendarDay(day: Int, date: String, total: Long, homeCount: 
                 .clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                 val imageModifier = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true)
                 HistoryPhoto(photo.url,
-                    if (photo.isCutout) imageModifier else imageModifier.clip(RoundedCornerShape(6.dp)),
+                    if (photo.isCutout) imageModifier else imageModifier.clip(RoundedCornerShape(CoffeePeekDimens.radiusSm)),
                     if (photo.isCutout) ContentScale.Fit else ContentScale.Crop, imageContent)
             }
         }

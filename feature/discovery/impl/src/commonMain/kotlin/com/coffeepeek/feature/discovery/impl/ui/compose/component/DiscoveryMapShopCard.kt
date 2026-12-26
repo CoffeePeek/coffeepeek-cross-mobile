@@ -41,7 +41,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun DiscoveryMapShopCard(shop: MapMarker, details: MapShopDetails?, isPending: Boolean,
     distance: Double?, onOpen: () -> Unit, onChoose: (() -> Unit)? = null) {
-    CoffeePeekCard(onClick = onOpen, shape = RoundedCornerShape(CoffeePeekDimens.radiusXl), elevation = 6.dp,
+    CoffeePeekCard(onClick = onOpen, shape = RoundedCornerShape(CoffeePeekDimens.cardRadius), elevation = 6.dp,
         border = coffeePeekCardBorder(), contentPadding = PaddingValues(CoffeePeekDimens.spacing3)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {

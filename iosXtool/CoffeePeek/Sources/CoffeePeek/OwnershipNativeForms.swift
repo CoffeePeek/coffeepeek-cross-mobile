@@ -9,12 +9,12 @@ struct OwnershipNativeClaimForm: View {
     let imageLoader: CoffeePeekCardImageLoader
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(strings["ownership_claim_hint"]).font(CoffeePeekNativeStyle.font(16))
+            Text(strings["ownership_claim_hint"]).font(CoffeePeekNativeStyle.font(.body))
             input("Contact", value: state.contact)
             input("Evidence", value: state.evidence)
             OwnershipNativePhotos(keys: state.evidencePhotos, title: strings["ownership_evidence_photos"],
                 maximum: 3, evidence: true, enabled: !state.busy, strings: strings, send: send, imageLoader: imageLoader)
-            Text(strings["ownership_limits"]).font(CoffeePeekNativeStyle.font(14)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings["ownership_limits"]).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             CoffeePeekNativeActionButton(title: strings["ownership_submit"], enabled: !state.busy) { send(.action("submit")) }
         }
     }
@@ -32,7 +32,7 @@ struct OwnershipNativeEditor: View {
     let imageLoader: CoffeePeekCardImageLoader
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(strings["ownership_editor_hint"]).font(CoffeePeekNativeStyle.font(14)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings["ownership_editor_hint"]).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             ForEach(state.fields, id: \.name) { field in
                 OwnershipNativeInput(title: strings.field(field.name), value: field.value, multiline: field.name == "About",
                     contact: ["Phone", "Email", "Site", "Instagram", "Latitude", "Longitude"].contains(field.name),
@@ -54,16 +54,16 @@ struct OwnershipNativeClaimDetails: View {
     let imageLoader: CoffeePeekCardImageLoader
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(claim.title).font(CoffeePeekNativeStyle.font(24, relativeTo: .title2))
+            Text(claim.title).font(CoffeePeekNativeStyle.font(.title3))
             Text(claim.slug)
-            Text(strings.status(claim.status)).foregroundStyle(CoffeePeekNativeStyle.accent)
+            Text(strings.status(claim.status)).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
             Text(strings[claim.access ? "ownership_access_yes" : "ownership_access_no"])
             VStack(alignment: .leading, spacing: 12) {
                 detail("ownership_contact", claim.contact)
                 detail("ownership_evidence", claim.evidence)
                 if let created = claim.created { detail("ownership_claim_created", created) }
             }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
             ForEach(claim.photos, id: \.self) { key in
                 CoffeePeekCardImage(url: key, symbol: nil, fits: true, loadImage: imageLoader).frame(height: 160)
             }
@@ -72,13 +72,13 @@ struct OwnershipNativeClaimDetails: View {
                     detail("ownership_decision", claim.decision ?? strings["ownership_no_reason"])
                     if let reviewed = claim.reviewed { Text(reviewed) }
                 }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
             }
         }
     }
     private func detail(_ key: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(strings[key]).font(CoffeePeekNativeStyle.font(16, weight: "Semibold"))
+            Text(strings[key]).font(CoffeePeekNativeStyle.font(.headline))
             Text(value).textSelection(.enabled)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -95,7 +95,7 @@ private struct OwnershipNativeInput: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(CoffeePeekNativeStyle.font(14, weight: "Medium"))
+            Text(title).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary).padding(.leading, 4)
             TextField(title, text: Binding(get: { value }, set: changed),
                 prompt: Text(title).foregroundStyle(CoffeePeekNativeStyle.secondary),
@@ -120,7 +120,7 @@ struct OwnershipNativePhotos: View {
     let imageLoader: CoffeePeekCardImageLoader
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(CoffeePeekNativeStyle.font(16))
+            Text(title).font(CoffeePeekNativeStyle.font(.body))
             CoffeePeekPhotoAttachmentGrid(count: keys.count, editable: enabled, viewable: false, managesPhotos: enabled,
                 showAdd: keys.count < maximum, preparing: false, revision: keys.map { AnyHashable($0) },
                 labels: labels, presentsSourceMenu: false, open: { _ in },

@@ -44,18 +44,18 @@ struct ContributionMapContent<Map: View>: View {
                     mapControl("location.fill", label: strings.text("map_my_location"), action: onLocate)
                 }.padding(.bottom, 8)
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(strings.text("map_hint")).font(CoffeePeekNativeStyle.font(16, weight: "SemiBold", relativeTo: .headline))
+                    Text(strings.text("map_hint")).font(CoffeePeekNativeStyle.font(.headline))
                     if let state {
                         if state.resolving { CoffeePeekNativeLoader(label: strings.text("map_resolving"), size: 32, showsLabel: true) }
-                        else if state.failed { Text(strings.text("map_failed")).foregroundStyle(.red) }
+                        else if state.failed { Text(strings.text("map_failed")).foregroundStyle(CoffeePeekNativeStyle.error) }
                         else { Text(state.address ?? strings.text("map_move")).foregroundStyle(CoffeePeekNativeStyle.secondary) }
                         CoffeePeekNativeActionButton(title: strings.text("map_choose"), enabled: state.canConfirm, action: onConfirm)
                     }
-                }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 24))
-                    .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
+                }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+                    .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
                     .padding(.bottom, 12)
             }.padding(16)
-        }.font(CoffeePeekNativeStyle.font(15))
+        }.font(CoffeePeekNativeStyle.font(.callout))
             .tint(CoffeePeekNativeStyle.foreground).foregroundStyle(CoffeePeekNativeStyle.foreground)
     }
 

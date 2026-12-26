@@ -6,7 +6,7 @@
     <string name="loyalty_close">Закрыть</string>
     <string name="loyalty_order">Заказ гостя</string>
     <string name="loyalty_paid">Заказ оплачен?</string>
-    <string name="loyalty_paid_message">Подтверждай только после оплаты на кассе. CoffeePeek не списывает деньги.</string>
+    <string name="loyalty_paid_message">Подтверждай только после оплаты на кассе. coffeepeek не списывает деньги.</string>
     <string name="loyalty_confirm">Подтвердить</string>
     <string name="loyalty_back">Назад</string>
     <string name="loyalty_point">Точка %1$s</string>

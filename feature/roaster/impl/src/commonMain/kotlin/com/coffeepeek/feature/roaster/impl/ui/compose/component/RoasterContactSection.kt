@@ -54,7 +54,7 @@ internal fun RoasterContactSection(
     )
     if (links.isEmpty()) return
     RoasterSection(stringResource(Res.string.roaster_links_title), modifier.fillMaxWidth()) {
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.radius2xl),
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
             links.forEachIndexed { index, item ->

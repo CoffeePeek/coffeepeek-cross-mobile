@@ -33,7 +33,7 @@ internal fun SavedCollectionDetail(state: SavedCollectionsState, action: (SavedC
             SavedCollectionsStatus(state, action)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = coffeePeekScrollContentPadding(PaddingValues(16.dp))) {
                 item("cover") { image(Modifier.fillMaxWidth().aspectRatio(CoffeePeekCollectionPhotoRatio)
-                    .clip(RoundedCornerShape(CoffeePeekDimens.radiusXl))) }
+                    .clip(RoundedCornerShape(CoffeePeekDimens.cardRadius))) }
                 item("summary") { SavedDetailSummary(value.summary, value.places.size) }
                 itemsIndexed(value.places, key = { _, place -> place.key }) { index, place ->
                     CollectionPlaceRow(place, null, !state.busy, first = index == 0, last = index == value.places.lastIndex) {

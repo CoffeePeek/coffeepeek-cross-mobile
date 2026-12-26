@@ -36,7 +36,7 @@ internal actual fun NativeOperationStatus(message: String): Boolean {
 private fun operationContainer() = UIView().apply {
     translatesAutoresizingMaskIntoConstraints = false
     userInteractionEnabled = false
-    layer.cornerRadius = CoffeePeekDimens.radius2xl.value.toDouble()
+    layer.cornerRadius = CoffeePeekDimens.cardRadius.value.toDouble()
     layer.borderWidth = 1.0
     isAccessibilityElement = true
 }

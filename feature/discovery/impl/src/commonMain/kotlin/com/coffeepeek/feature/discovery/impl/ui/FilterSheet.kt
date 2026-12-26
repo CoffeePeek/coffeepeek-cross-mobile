@@ -114,14 +114,14 @@ private fun ColumnScope.FilterSheetContent(
 private fun FilterSheetHeader(resetEnabled: Boolean, onReset: () -> Unit, onDone: () -> Unit) {
     if (LocalDensity.current.fontScale > 1.2f) {
         Column(Modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.spacing4)) {
-            Text(stringResource(Res.string.discovery_filters), fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+            Text(stringResource(Res.string.discovery_filters), fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.align(Alignment.CenterHorizontally))
             FlowRow(Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onReset, enabled = resetEnabled, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
-                    Text(stringResource(Res.string.discovery_filters_reset), fontSize = 17.sp)
+                    Text(stringResource(Res.string.discovery_filters_reset))
                 }
                 TextButton(onDone, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
-                    Text(stringResource(Res.string.discovery_filters_done), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(Res.string.discovery_filters_done), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -130,15 +130,15 @@ private fun FilterSheetHeader(resetEnabled: Boolean, onReset: () -> Unit, onDone
     Box(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 4.dp)) {
         TextButton(onReset, enabled = resetEnabled, modifier = Modifier.align(Alignment.CenterStart)) {
             Text(
-                stringResource(Res.string.discovery_filters_reset), fontSize = 17.sp,
+                stringResource(Res.string.discovery_filters_reset),
             )
         }
         Text(
-            stringResource(Res.string.discovery_filters), fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+            stringResource(Res.string.discovery_filters), fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.align(Alignment.Center),
         )
         TextButton(onDone, modifier = Modifier.align(Alignment.CenterEnd)) {
-            Text(stringResource(Res.string.discovery_filters_done), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.discovery_filters_done), fontWeight = FontWeight.SemiBold)
         }
     }
 }

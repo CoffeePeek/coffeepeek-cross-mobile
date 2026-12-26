@@ -121,7 +121,7 @@ private fun CoffeePeekActionMenuContent(
     onAction: (CoffeePeekMenuAction) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(CoffeePeekDimens.cardRadius)
+    val shape = RoundedCornerShape(CoffeePeekDimens.radiusLg)
     Column(modifier.widthIn(min = 224.dp, max = 304.dp).heightIn(max = 360.dp)
         .coffeePeekLiquidGlass(shape, hazeState = LocalCoffeePeekMenuBackdrop.current, shadowElevation = 8.dp)
         .verticalScroll(rememberScrollState())) {

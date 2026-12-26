@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
@@ -41,7 +42,7 @@ internal fun CollectionPlaceRow(place: CollectionPlace, checked: Boolean?, enabl
     Column(modifier.fillMaxWidth().clip(shape).background(MaterialTheme.colorScheme.surface)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).then(interaction).semantics(mergeDescendants = true) { customActions = moveActions }
             .padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            CollectionPlacePhoto(place, Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
+            CollectionPlacePhoto(place, Modifier.size(48.dp).clip(RoundedCornerShape(CoffeePeekDimens.radiusMd)))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { CollectionPlaceLabels(place, checked == null) }
             if (checked != null) Box(Modifier.size(24.dp)) {
                 if (checked) CoffeePeekIcon(CoffeePeekIcons.Check, null, tint = MaterialTheme.colorScheme.primary)

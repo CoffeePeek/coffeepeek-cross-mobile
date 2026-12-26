@@ -2,24 +2,37 @@ import SwiftUI
 import CoreText
 import UIKit
 
-// Native rendering of CoffeePeekColors, CoffeePeekDimens and CoffeePeekIconBadgePalette.
-// Keep these values aligned with core/design-system; no UIKit grouped-list defaults.
+// SwiftUI access to CoffeePeekTokens, the values shared with Android and the site.
+// Screens use these roles, not raw sizes and colors; no UIKit grouped-list defaults.
 @MainActor
 enum CoffeePeekNativeStyle {
-    static let nativeBackground = adaptiveUIColor(0xFAFAF9, 0x1A1412)
+    static let nativeBackground = adaptiveUIColor(CoffeePeekTokens.Colors.background.light, CoffeePeekTokens.Colors.background.dark)
     static let background = Color(uiColor: nativeBackground)
-    static let surface = adaptive(0xFFFFFF, 0x2D241F)
+    static let surface = adaptive(CoffeePeekTokens.Colors.surface)
     static let surfaceVariant = adaptive(0xF3F4F6, 0x3D2F28)
-    static let foreground = adaptive(0x1C1917, 0xFFFFFF)
-    static let secondary = adaptive(0x6B655F, 0xA39E93)
-    static let border = adaptive(0xE5E1DA, 0x3D2F28)
-    static let accent = color(0xFACC15)
-    static let secondaryAccent = adaptive(0x8C5A00, 0xFACC15)
-    static let onAccent = color(0x1A1412)
-    static let error = adaptive(0xB91C1C, 0xFCA5A5)
+    static let foreground = adaptive(CoffeePeekTokens.Colors.text)
+    static let secondary = adaptive(CoffeePeekTokens.Colors.textSecondary)
+    static let border = adaptive(CoffeePeekTokens.Colors.border)
+    /// Fills, stars and selected controls. Text on a light surface uses `secondaryAccent`.
+    static let accent = adaptive(CoffeePeekTokens.Colors.accent)
+    static let accentPressed = adaptive(CoffeePeekTokens.Colors.accentPressed)
+    static let secondaryAccent = adaptive(CoffeePeekTokens.Colors.accentText)
+    static let onAccent = adaptive(CoffeePeekTokens.Colors.onAccent)
+    static let success = adaptive(CoffeePeekTokens.Colors.success)
+    static let successText = adaptive(CoffeePeekTokens.Colors.successText)
+    static let error = adaptive(CoffeePeekTokens.Colors.error)
+    static let danger = adaptive(CoffeePeekTokens.Colors.danger)
+    static let onDanger = adaptive(CoffeePeekTokens.Colors.onDanger)
+    /// Badges over photos.
+    static let photoBadge = Color.black.opacity(Double(CoffeePeekTokens.Colors.photoBadge.light >> 24) / 255)
+
+    /// Text roles from the shared scale; the only way screens choose a text size.
+    enum TextRole {
+        case title1, title2, title3, headline, body, callout, caption, small
+    }
 
     // Root-tab titles match design-system headlineMedium; pushed navigation stays compact.
-    static var rootHeadingFont: Font { font(28, weight: "Bold", relativeTo: .title) }
+    static var rootHeadingFont: Font { font(.title2) }
 
     // The bundled static weights share one PostScript name. Loading the actual
     // font data avoids global registration collisions and preserves each weight.
@@ -29,7 +42,35 @@ enum CoffeePeekNativeStyle {
         })
     }()
 
-    static func font(_ size: CGFloat, weight: String = "Regular", relativeTo: Font.TextStyle = .body) -> Font {
+    static func font(_ role: TextRole, weight: String? = nil) -> Font {
+        let (token, style) = token(role)
+        return font(size: token.size, weight: weight ?? weightName(token.weight), relativeTo: style)
+    }
+
+    private static func token(_ role: TextRole) -> (CoffeePeekTokens.TextToken, Font.TextStyle) {
+        switch role {
+        case .title1: (CoffeePeekTokens.Text.title1, .largeTitle)
+        case .title2: (CoffeePeekTokens.Text.title2, .title)
+        case .title3: (CoffeePeekTokens.Text.title3, .title2)
+        case .headline: (CoffeePeekTokens.Text.headline, .headline)
+        case .body: (CoffeePeekTokens.Text.body, .body)
+        case .callout: (CoffeePeekTokens.Text.callout, .subheadline)
+        case .caption: (CoffeePeekTokens.Text.caption, .footnote)
+        case .small: (CoffeePeekTokens.Text.small, .caption)
+        }
+    }
+
+    private static func weightName(_ weight: Int) -> String {
+        switch weight {
+        case 700...: "Bold"
+        case 600: "SemiBold"
+        case 500: "Medium"
+        default: "Regular"
+        }
+    }
+
+    /// Only for text whose size follows its container, such as initials in an avatar.
+    static func font(size: CGFloat, weight: String = "Regular", relativeTo: Font.TextStyle = .body) -> Font {
         let scaledSize = UIFontMetrics(forTextStyle: textStyle(relativeTo)).scaledValue(for: size)
         guard let graphicsFont = graphicsFonts[weight.lowercased()] else {
             return .system(size: scaledSize, weight: fallbackWeight(weight))
@@ -96,6 +137,8 @@ enum CoffeePeekNativeStyle {
         Color(uiColor: adaptiveUIColor(light, dark))
     }
 
+    private static func adaptive(_ pair: CoffeePeekTokens.ColorPair) -> Color { adaptive(pair.light, pair.dark) }
+
     private nonisolated static func adaptiveUIColor(_ light: UInt32, _ dark: UInt32) -> UIColor {
         // SwiftUI can resolve dynamic colors on its background render thread.
         UIColor { @Sendable traits in
@@ -139,7 +182,7 @@ struct CoffeePeekNativeNavigationHeader: View {
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }.buttonStyle(.plain).shopDetailGlassCircle().accessibilityLabel(backLabel)
             } else { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }
-            Text(title).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+            Text(title).font(CoffeePeekNativeStyle.font(.title3))
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity).accessibilityAddTraits(.isHeader)
             if let trailing { trailing }
@@ -167,7 +210,7 @@ struct CoffeePeekNativeSeeAllButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(CoffeePeekNativeStyle.accent)
+        .foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
         .accessibilityLabel(accessibilityTitle ?? title)
     }
 }
@@ -224,7 +267,7 @@ struct CoffeePeekNativeContactButton: View {
                 Text(title).fixedSize(horizontal: false, vertical: true)
             }.padding(.horizontal, 16).frame(minHeight: 48).contentShape(Capsule())
         }.buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.foreground)
-            .font(CoffeePeekNativeStyle.font(17, weight: "SemiBold", relativeTo: .headline))
+            .font(CoffeePeekNativeStyle.font(.headline))
             .overlay { Capsule().strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
     }
 }
@@ -272,20 +315,53 @@ private func nativeRootHeadingPreview() -> some View {
     nativeRootHeadingPreview().dynamicTypeSize(.accessibility2).preferredColorScheme(.dark)
 }
 
+/// The main action where a plain `Button` is used: a capsule 48 points high.
+struct CoffeePeekProminentButtonStyle: ButtonStyle {
+    var danger = false
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(CoffeePeekNativeStyle.font(.headline))
+            .foregroundStyle(danger ? CoffeePeekNativeStyle.onDanger : CoffeePeekNativeStyle.onAccent)
+            .padding(.horizontal, CoffeePeekTokens.spacing5)
+            .frame(minHeight: CoffeePeekTokens.control)
+            .background(fill(pressed: configuration.isPressed), in: Capsule())
+            .contentShape(Capsule())
+            .opacity(enabled ? 1 : 0.5)
+    }
+
+    private func fill(pressed: Bool) -> Color {
+        if danger { return CoffeePeekNativeStyle.danger.opacity(pressed ? 0.85 : 1) }
+        return pressed ? CoffeePeekNativeStyle.accentPressed : CoffeePeekNativeStyle.accent
+    }
+}
+
+@MainActor
+private func prominentButtonPreview() -> some View {
+    VStack(spacing: 16) {
+        Button("Try again") {}.buttonStyle(CoffeePeekProminentButtonStyle())
+        Button("Delete") {}.buttonStyle(CoffeePeekProminentButtonStyle(danger: true))
+        Button("Save") {}.buttonStyle(CoffeePeekProminentButtonStyle()).disabled(true)
+    }.padding().background(CoffeePeekNativeStyle.background)
+}
+#Preview("Prominent buttons light") { prominentButtonPreview().preferredColorScheme(.light) }
+#Preview("Prominent buttons dark") { prominentButtonPreview().preferredColorScheme(.dark) }
+
 extension View {
     @MainActor func coffeePeekNativeInputSurface() -> some View {
-        textFieldStyle(.plain).font(CoffeePeekNativeStyle.font(16))
-            .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 48)
+        textFieldStyle(.plain).font(CoffeePeekNativeStyle.font(.body))
+            .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: CoffeePeekTokens.control)
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 24))
-            .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+            .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
     }
 }
 
 @MainActor
 private func nativeInputPreview() -> some View {
     VStack(alignment: .leading, spacing: 8) {
-        Text("Roaster").font(CoffeePeekNativeStyle.font(14, weight: "Medium")).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        Text("Roaster").font(CoffeePeekNativeStyle.font(.callout, weight: "Medium")).foregroundStyle(CoffeePeekNativeStyle.secondary)
         HStack {
             Image(systemName: "magnifyingglass")
             TextField("Name or roaster search", text: .constant(""))

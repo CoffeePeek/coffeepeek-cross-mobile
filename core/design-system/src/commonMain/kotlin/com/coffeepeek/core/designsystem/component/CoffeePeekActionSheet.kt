@@ -52,7 +52,7 @@ private fun ActionSheetContent(title: String, message: String, actions: List<Cof
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
         CoffeePeekCard(shape = shape, border = BorderStroke(1.dp, colors.outlineVariant), elevation = 0.dp,
             contentPadding = PaddingValues(0.dp)) {
-            Column(Modifier.padding(CoffeePeekDimens.cardPadding), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.padding(CoffeePeekDimens.spacing6), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
                 BasicText(title, style = MaterialTheme.typography.titleMedium.copy(color = colors.onSurface,
                     fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center),

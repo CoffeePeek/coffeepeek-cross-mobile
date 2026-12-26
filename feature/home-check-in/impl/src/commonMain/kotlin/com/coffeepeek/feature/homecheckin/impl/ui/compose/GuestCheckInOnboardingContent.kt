@@ -163,7 +163,7 @@ private fun GuestCheckInOnboardingActions(onRegister: () -> Unit, onSignIn: () -
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = CoffeePeekDimens.radius2xl, topEnd = CoffeePeekDimens.radius2xl),
+        shape = RoundedCornerShape(topStart = CoffeePeekDimens.cardRadius, topEnd = CoffeePeekDimens.cardRadius),
         shadowElevation = 3.dp,
     ) {
         Box(Modifier.fillMaxWidth().windowInsetsPadding(insets), contentAlignment = Alignment.Center) {

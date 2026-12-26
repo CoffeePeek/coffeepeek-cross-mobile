@@ -25,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
@@ -81,8 +80,7 @@ private fun ShopOverviewPhotoMetadata(
 @Composable
 private fun ShopOverviewIdentity(overview: ShopOverview, onOpenMap: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier) {
-        Text(overview.title, style = MaterialTheme.typography.headlineLarge.copy(
-            fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = (-0.5).sp),
+        Text(overview.title, style = MaterialTheme.typography.headlineMedium,
             color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         val canOpenMap = overview.latitude != null && overview.longitude != null
         val address = overview.address?.takeIf(String::isNotBlank)

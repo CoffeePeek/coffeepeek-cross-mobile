@@ -15,24 +15,24 @@ struct OwnershipNativeOverview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if !tab {
-                Text(strings["ownership_claims"]).font(.title3.weight(.semibold))
+                Text(strings["ownership_claims"]).font(CoffeePeekNativeStyle.font(.title3))
                 if state.claims.isEmpty { Text(strings["ownership_empty"]) }
                 ForEach(state.claims, id: \.id) { claim in
                     Button { send(.claim(claim.id)) } label: {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(claim.title).font(.headline)
+                            Text(claim.title).font(CoffeePeekNativeStyle.font(.headline))
                             Text(strings.status(claim.status))
-                            Text(strings[claim.access ? "ownership_access_yes" : "ownership_access_no"]).font(.footnote)
+                            Text(strings[claim.access ? "ownership_access_yes" : "ownership_access_no"]).font(CoffeePeekNativeStyle.font(.caption))
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
-                            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+                            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
                     }.buttonStyle(.plain)
                 }
                 pager(page: Int(state.claimsPage), next: state.claimsNext) { send(.claimsPage($0)) }
             }
-            Text(strings["ownership_shops"]).font(.title3.weight(.semibold))
+            Text(strings["ownership_shops"]).font(CoffeePeekNativeStyle.font(.title3))
             businesses("CoffeeShop")
             if state.businesses.contains(where: { $0.kind == "Roaster" }) {
-                Text(strings["ownership_roasters"]).font(.title3.weight(.semibold))
+                Text(strings["ownership_roasters"]).font(CoffeePeekNativeStyle.font(.title3))
                 businesses("Roaster")
                 pager(page: Int(state.roastersPage), next: state.roastersNext) { send(.roastersPage($0)) }
             }
@@ -53,10 +53,10 @@ struct OwnershipNativeOverview: View {
                     VStack(alignment: .leading, spacing: 8) {
                         CoffeePeekCardImage(url: business.cover, symbol: nil, loadImage: imageLoader)
                             .frame(height: kind == "CoffeeShop" ? 180 : 120).clipped()
-                        Text(business.title).font(.headline)
-                        if let address = business.address, !address.isEmpty { Text(address).font(.subheadline).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+                        Text(business.title).font(CoffeePeekNativeStyle.font(.headline))
+                        if let address = business.address, !address.isEmpty { Text(address).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
-                        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                 }.buttonStyle(.plain)
                 if kind == "CoffeeShop" {
                     shopActions(business)
@@ -140,7 +140,7 @@ private struct OwnershipNativeShelfSheet: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
-        .font(CoffeePeekNativeStyle.font(15))
+        .font(CoffeePeekNativeStyle.font(.callout))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background)
@@ -156,7 +156,7 @@ private struct OwnershipNativeShelfSheet: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text(strings.shelf(.title)).font(.title2.weight(.semibold))
+                Text(strings.shelf(.title)).font(CoffeePeekNativeStyle.font(.title3))
                     .accessibilityAddTraits(.isHeader)
                 Text(shelf.title).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
@@ -190,7 +190,7 @@ private struct OwnershipNativeShelfSheet: View {
                 .frame(maxWidth: .infinity)
         }
         if shelf.saved {
-            Text(strings.shelf(.saved)).foregroundStyle(CoffeePeekNativeStyle.accent)
+            Text(strings.shelf(.saved)).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
         }
         if let problem = shelf.problem {
             VStack(alignment: .leading, spacing: 8) {
@@ -199,7 +199,7 @@ private struct OwnershipNativeShelfSheet: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
         }
     }
 
@@ -221,7 +221,7 @@ private struct OwnershipNativeShelfSheet: View {
                 })) {
                     VStack(alignment: .leading, spacing: 4) {
                         packLabel(pack)
-                        Text(strings.shelf(pack.available ? .available : .outOfStock)).font(.caption)
+                        Text(strings.shelf(pack.available ? .available : .outOfStock)).font(CoffeePeekNativeStyle.font(.caption))
                             .foregroundStyle(CoffeePeekNativeStyle.secondary)
                     }
                 }
@@ -229,14 +229,14 @@ private struct OwnershipNativeShelfSheet: View {
                     .frame(minHeight: 44)
             }
             .padding(12)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
         }
         .disabled(!canEdit)
     }
 
     private var searchSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(strings.shelf(.addHeading)).font(.headline).accessibilityAddTraits(.isHeader)
+            Text(strings.shelf(.addHeading)).font(CoffeePeekNativeStyle.font(.headline)).accessibilityAddTraits(.isHeader)
             TextField(strings.shelf(.query), text: Binding(get: { shelf.query }, set: { send("query", $0) }))
                 .textFieldStyle(.roundedBorder)
                 .submitLabel(.search)
@@ -276,7 +276,7 @@ private struct OwnershipNativeShelfSheet: View {
 
     private func packLabel(_ pack: IosOwnerPack) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(pack.name).font(.headline)
+            Text(pack.name).font(CoffeePeekNativeStyle.font(.headline))
             Text(strings.shelfWeight(pack.weight)).foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
     }
