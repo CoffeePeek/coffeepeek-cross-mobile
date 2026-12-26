@@ -16,6 +16,10 @@
     <string name="sandbox_update_available">Есть версия</string>
     <string name="sandbox_update_required">Обязательное</string>
     <string name="sandbox_update_failure">Сбой проверки</string>
+    <string name="sandbox_delivery_title">Загрузка и установка обновления</string>
+    <string name="sandbox_delivery_succeeds">Успешно</string>
+    <string name="sandbox_delivery_download_fails">Сбой загрузки</string>
+    <string name="sandbox_delivery_install_fails">Сбой установки</string>
     <string name="sandbox_auth_title">Вход и регистрация</string>
     <string name="sandbox_auth_works">Работает</string>
     <string name="sandbox_auth_username_selection">Выбор ника</string>

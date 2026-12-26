@@ -33,11 +33,32 @@ class AttributionWireTest {
     }
 
     @Test fun referrerReadsOnlyOneBoundedHandoffToken() {
-        assertEquals("token-value", handoffFromReferrer("utm_source=private&cp_handoff=token%2Dvalue"))
-        assertNull(handoffFromReferrer("utm_source=google"))
-        assertNull(handoffFromReferrer("cp_handoff=a&cp_handoff=b"))
-        assertNull(handoffFromReferrer("cp_handoff=%0Aprivate"))
-        assertNull(handoffFromReferrer("cp_handoff=" + "x".repeat(4097)))
+        assertEquals(AttributionEntry.Handoff("token-value", "play_referrer"),
+            entryFromReferrer("utm_source=google-play&cp_handoff=token%2Dvalue"))
+        assertNull(entryFromReferrer("cp_handoff=a&cp_handoff=b"))
+        assertNull(entryFromReferrer("utm_source=google-play&cp_handoff=%0Aprivate"))
+        assertNull(entryFromReferrer("cp_handoff=" + "x".repeat(4097)))
+    }
+
+    @Test fun ordinaryPlayReferrerBecomesAKnownSource() {
+        assertEquals(AttributionEntry.Store("google_play", "unknown"), entryFromReferrer("utm_source=google-play&utm_medium=organic"))
+        assertEquals(AttributionEntry.Store("google", "paid_search"), entryFromReferrer("gclid=private&utm_source=other"))
+        assertEquals(AttributionEntry.Store("google", "paid_search"), entryFromReferrer("utm_source=google&utm_medium=cpc&utm_campaign=Brand%201"))
+        assertEquals(AttributionEntry.Store("telegram", "organic_social", "autumn_minsk"),
+            entryFromReferrer("utm_source=telegram&utm_medium=organic_social&utm_campaign=autumn_minsk"))
+    }
+
+    @Test fun unrecognisedReferrerStaysUnknownAndOnDevice() {
+        listOf("", "utm_source=(not%20set)&utm_medium=(not%20set)", "utm_source=private&utm_medium=organic_social",
+            "utm_source=telegram&utm_medium=private", "utm_source=unknown&utm_medium=unknown").forEach { assertNull(entryFromReferrer(it), it) }
+    }
+
+    @Test fun storeEntrySendsOnlyDictionaryValues() {
+        val entry = attributionEntry(AttributionEntry.Store("telegram", "organic_social", "autumn_minsk"))
+        assertEquals(setOf("kind", "landingPath", "utm"), entry.keys)
+        assertEquals("external", entry.text("kind"))
+        assertEquals("""{"source":"telegram","medium":"organic_social","campaign":"autumn_minsk"}""", entry["utm"].toString())
+        assertEquals(setOf("source", "medium"), attributionEntry(AttributionEntry.Store("google_play", "unknown")).getValue("utm").jsonObject.keys)
     }
 
     @Test fun storageRoundTripAndCorruptionFailClosed() {

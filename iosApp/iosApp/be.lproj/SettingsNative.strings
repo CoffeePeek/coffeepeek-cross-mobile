@@ -64,11 +64,15 @@
 "settings_theme_value_dark" = "Цёмная";
 "settings_theme_value_light" = "Светлая";
 "settings_theme_value_system" = "Аўта";
-"settings_update_available" = "Даступная новая версія CoffeePeek";
 "settings_update_check" = "Праверыць абнаўленні";
 "settings_update_checking" = "Правяраем абнаўленні…";
-"settings_update_failed" = "Не ўдалося праверыць абнаўленні. Паспрабуйце пазней.";
 "settings_update_up_to_date" = "У вас усталявана актуальная версія";
+"settings_update_get" = "Абнавіць CoffeePeek";
+"settings_update_available" = "Даступная новая версія";
+"settings_update_opening_store" = "Адкрываем App Store…";
+"settings_update_retry" = "Паўтарыць";
+"settings_update_check_failed" = "Не ўдалося праверыць абнаўленні";
+"settings_update_store_failed" = "Не ўдалося адкрыць App Store";
 "settings_version" = "Версія %@";
 "loyalty_register" = "Каса лаяльнасці";
 "loyalty_guest_order" = "Заказ госця";

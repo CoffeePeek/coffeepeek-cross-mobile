@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.homecheckin.data.backend
 
+import com.coffeepeek.core.network.HttpStatusFailure
 import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.homecheckin.domain.model.*
 import com.coffeepeek.feature.homecheckin.domain.model.HomePreparationField.*
@@ -25,11 +26,20 @@ internal suspend fun <T> homeRequestResult(block: suspend () -> T): Result<T> {
         is HttpRequestTimeoutException -> HomePreparationFailure(HomePreparationIssue.Timeout)
         is IOException -> HomePreparationFailure(HomePreparationIssue.Offline)
         is SerializationException -> HomePreparationFailure(HomePreparationIssue.InvalidResponse)
-        // Existing gateway validator can reject 5xx before the feature reads the body.
-        else -> HomePreparationFailure(if (failure.message == "Сервис временно недоступен. Попробуйте чуть позже.")
-            HomePreparationIssue.Unavailable else HomePreparationIssue.RequestFailed)
+        // The shared transport rejects 5xx before the feature reads the body.
+        is HttpStatusFailure -> failure.statusCode?.let { homeServerFailure(it, "") }
+            ?: HomePreparationFailure(HomePreparationIssue.RequestFailed)
+        else -> HomePreparationFailure(HomePreparationIssue.RequestFailed)
     }
     return Result.failure(safe)
+}
+
+/** A rejected create is safe to repeat; a lost, broken or 5xx answer leaves it unknown whether the entry exists. */
+internal suspend fun <T> confirmedDelivery(create: suspend () -> T): T {
+    val result = homeRequestResult(create)
+    val failure = result.exceptionOrNull() as? HomePreparationFailure ?: return result.getOrThrow()
+    val rejected = failure.statusCode?.let { it in 400..499 } == true
+    throw if (rejected) failure else HomePreparationFailure(HomePreparationIssue.DeliveryUnconfirmed, statusCode = failure.statusCode)
 }
 
 internal fun homeServerFailure(status: Int, body: String): HomePreparationFailure {

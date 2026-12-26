@@ -3,26 +3,17 @@ package com.coffeepeek.feature.discovery.impl.ui
 import com.coffeepeek.feature.discovery.api.MapCamera
 import com.coffeepeek.feature.discovery.api.MapCanvasState
 import com.coffeepeek.feature.discovery.domain.model.*
-import com.coffeepeek.feature.discovery.domain.rules.searchText
-import com.coffeepeek.feature.discovery.domain.rules.visibleShops
 import com.coffeepeek.feature.discovery.impl.map.*
 import com.coffeepeek.feature.discovery.impl.search.*
 
-internal fun iosShopRows(state: SearchState, picker: Boolean): List<ShopSummary> =
-    if (picker) visibleShops(state.shops, state.pickerResultCriteria?.filters ?: state.filters).distinctBy { it.id }
-    else state.visibleShops
-
-internal fun iosRecentRows(state: SearchState, picker: Boolean): List<ShopSummary> {
-    val applied = state.pickerResultCriteria
-    val browsing = searchText(state.query) == null && !state.filters.nearbyOnly &&
-        searchText(applied?.text.orEmpty()) == null && applied?.filters?.nearbyOnly != true
-    return if (picker && browsing) state.pickerRecentShops.distinctBy { it.id } else emptyList()
-}
+/** The rows of the native list; outside the picker it has neither visited places nor headings. */
+internal fun SearchState.nativeSections(picker: Boolean): CheckInShopPickerSections =
+    if (picker) checkInShopPickerSections() else CheckInShopPickerSections(emptyList(), visibleShops, null, false)
 
 internal fun discoveryIosCanvas(state: MapState, preview: Boolean) = MapCanvasState(
-    state.markers, if (state.showZones && !preview) state.zones else emptyList(),
+    state.markers, if (preview) emptyList() else state.zones,
     state.selectedShop?.id, state.camera, state.myLocationRequest, preview,
-    clusters = state.canvasClusters(preview), heatmap = state.canvasHeatmap(preview),
+    clusters = state.canvasClusters(preview),
 )
 
 internal fun MapState.iosViewportCamera(): MapCamera? {

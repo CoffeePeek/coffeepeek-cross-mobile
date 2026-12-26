@@ -14,7 +14,6 @@ data class ShopDetails(
 )
 
 data class ShopMenu(
-    val capturedAtUtc: String? = null,
     val updatedAtUtc: String? = null,
     val currency: String = "BYN",
     val items: List<ShopMenuItem> = emptyList(),

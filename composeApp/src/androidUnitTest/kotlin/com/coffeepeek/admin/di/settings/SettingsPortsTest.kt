@@ -2,15 +2,17 @@
 
 package com.coffeepeek.admin.di.settings
 
-import kotlinx.coroutines.async
-import kotlinx.coroutines.CompletableDeferred
 import com.coffeepeek.admin.analytics.AnalyticsConsent
 import com.coffeepeek.admin.analytics.analytics
 import com.coffeepeek.admin.analytics.MemoryConsent
 import com.coffeepeek.feature.appupdate.domain.AppUpdate
 import com.coffeepeek.feature.appupdate.domain.AppUpdateRepository
+import com.coffeepeek.feature.appupdate.domain.InstallationStage
+import com.coffeepeek.feature.appupdate.domain.InstallationState
+import com.coffeepeek.feature.appupdate.domain.UpdateInstaller
 import com.coffeepeek.feature.appupdate.api.AppUpdateEnvironment
 import com.coffeepeek.feature.appupdate.impl.AppUpdateController
+import com.coffeepeek.feature.appupdate.impl.UpdateCoordinator
 import com.coffeepeek.admin.legal.LegalUrls
 import com.coffeepeek.admin.settings.CityPreference
 import com.coffeepeek.admin.settings.FakeSettingRepository
@@ -22,11 +24,12 @@ import com.coffeepeek.feature.discovery.api.PublicCatalogOption
 import com.coffeepeek.feature.discovery.api.PublicDiscoveryCatalogs
 import com.coffeepeek.feature.settings.domain.SettingsCity
 import com.coffeepeek.feature.settings.domain.ThemeMode
-import com.coffeepeek.feature.settings.domain.UpdateCheckOutcome
-import com.coffeepeek.feature.settings.domain.UpdateCheckState
+import com.coffeepeek.feature.settings.domain.UpdateRowState
+import com.coffeepeek.feature.settings.domain.UpdateStep
 import com.coffeepeek.feature.settings.domain.UsageConsentState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -165,44 +168,38 @@ class SettingsPortsTest {
 
     private class Updates(var update: AppUpdate?) : AppUpdateRepository {
         override suspend fun fetch() = update
+        override suspend fun lastKnown(): AppUpdate? = null
         override suspend fun dismissedVersion(): Long? = null
         override suspend fun dismiss(version: Long) = Unit
     }
 
-    @Test fun theUpdateRowMapsTheCheckStateAndACheckAnswersWithTheManualResult() = runTest {
-        val repository = Updates(AppUpdate(200, 0, "https://example.com/app.apk"))
-        val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
-        val state = AppUpdateController(repository, object : AppUpdateEnvironment { override val versionCode: Long? = 100; override val platform = "android"; override val channel: String? = "play" }, scope)
-        val port = AppUpdateCheckPort(state)
-        assertEquals(UpdateCheckState(), port.observe().first())
-        assertEquals(UpdateCheckOutcome.Available, port.check())
-        assertEquals(UpdateCheckState(checking = false, updateAvailable = true), port.observe().first())
-
-        repository.update = AppUpdate(100, 0, "https://example.com/app.apk")
-        assertEquals(UpdateCheckOutcome.UpToDate, port.check())
-        assertEquals(UpdateCheckState(), port.observe().first())
-        repository.update = null
-        assertEquals(UpdateCheckOutcome.Failed, port.check())
+    private class Installer : UpdateInstaller {
+        override val state = MutableStateFlow(InstallationState())
+        override fun download(update: AppUpdate) { state.value = InstallationState(update, InstallationStage.Downloading, 40, 100) }
+        override fun install() = Unit
+        override fun cancel() = Unit
+        override fun refresh() = Unit
     }
 
-    @Test fun aCheckThatStartsWhileAnAutomaticOneRunsWaitsForItAndThenAsksAgain() = runTest {
-        val release = CompletableDeferred<Unit>()
-        var fetches = 0
-        val repository = object : AppUpdateRepository {
-            override suspend fun fetch(): AppUpdate? { fetches++; if (fetches == 1) release.await(); return null }
-            override suspend fun dismissedVersion(): Long? = null
-            override suspend fun dismiss(version: Long) = Unit
-        }
+    @Test fun theUpdateRowFollowsTheSharedStatusAndATapDoesItsNextStep() = runTest {
+        val repository = Updates(AppUpdate(100, 0, "https://example.com/app.apk"))
         val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler))
-        val state = AppUpdateController(repository, object : AppUpdateEnvironment { override val versionCode: Long? = 100; override val platform = "android"; override val channel: String? = "play" }, scope)
-        state.check()                       // the automatic check on resume, still waiting
-        val port = AppUpdateCheckPort(state)
-        val result = async { port.check() }
-        runCurrent()
-        assertFalse(result.isCompleted)
-        release.complete(Unit)
-        assertEquals(UpdateCheckOutcome.Failed, result.await())   // the second, manual fetch also returned no policy
-        assertEquals(2, fetches)
+        val environment = object : AppUpdateEnvironment { override val versionCode: Long? = 100; override val platform = "android"; override val channel: String? = "play" }
+        val port = AppUpdateRowPort(UpdateCoordinator(AppUpdateController(repository, environment, scope), Installer(), environment, scope))
+        assertEquals(UpdateRowState(), port.observe().first())
+        port.activate(); runCurrent()
+        assertEquals(UpdateRowState(UpdateStep.UpToDate), port.observe().first())
+
+        repository.update = null
+        port.activate(); runCurrent()
+        assertEquals(UpdateRowState(UpdateStep.CheckFailed), port.observe().first())
+
+        repository.update = AppUpdate(200, 0, "https://example.com/app.apk")
+        port.activate(); runCurrent()
+        assertEquals(UpdateRowState(UpdateStep.Available), port.observe().first())
+        port.activate(); runCurrent()
+        assertEquals(UpdateRowState(UpdateStep.Downloading, .4f), port.observe().first())
+        scope.cancel()
     }
 
     // --- external actions --------------------------------------------------------------------------------------------------

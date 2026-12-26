@@ -25,7 +25,8 @@ internal fun shelfModule(
     includes(shelfProfileModule(apiBaseUrl))
     single<ShelfRepository> {
         val client = get<ApiClients>()
-        createShelfRepository(client.client, client.uploadClient, apiBaseUrl, SessionShelfAccount(get<SessionReader>()))
+        AnalyticsShelfRepository(
+            createShelfRepository(client.client, client.uploadClient, apiBaseUrl, SessionShelfAccount(get<SessionReader>())))
     }
     single<BagScanner> {
         val chosen = models(context)

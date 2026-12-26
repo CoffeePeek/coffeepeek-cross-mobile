@@ -14,6 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
 import com.coffeepeek.core.designsystem.component.CoffeePeekPaginationStatus
 import com.coffeepeek.core.designsystem.component.CoffeePeekTextButton
@@ -25,8 +27,6 @@ import com.coffeepeek.feature.discovery.impl.search.SearchAction
 import com.coffeepeek.feature.discovery.impl.search.SearchState
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
-import com.coffeepeek.feature.discovery.domain.rules.searchText
-import com.coffeepeek.feature.discovery.domain.rules.visibleShops
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -34,17 +34,9 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun CheckInShopPickerList(
     state: SearchState, onAction: (SearchAction) -> Unit, list: LazyListState, modifier: Modifier, reduceMotion: Boolean,
 ) {
-    val applied = state.pickerResultCriteria
-    val shops = remember(state.shops, applied) {
-        visibleShops(state.shops, applied?.filters ?: state.filters).distinctBy(ShopSummary::id)
-    }
-    val browse = searchText(state.query) == null && !state.filters.nearbyOnly &&
-        searchText(applied?.text.orEmpty()) == null && applied?.filters?.nearbyOnly != true
-    val recent = remember(browse, state.pickerRecentShops) {
-        if (browse) state.pickerRecentShops.distinctBy(ShopSummary::id) else emptyList()
-    }
-    val recentIds = remember(recent) { recent.mapTo(mutableSetOf(), ShopSummary::id) }
-    val remaining = remember(shops, recentIds) { shops.filterNot { it.id in recentIds } }
+    val sections = remember(state) { state.checkInShopPickerSections() }
+    val recent = sections.recent
+    val remaining = sections.shops
     val isPending = state.checkInShopPickerResults().pending
     KeepPickerTopAtRecents(list, recent.isNotEmpty())
     PickerPagination(state, list, isPending, onAction)
@@ -53,14 +45,27 @@ internal fun CheckInShopPickerList(
         contentPadding = coffeePeekScrollContentPadding(PaddingValues(CoffeePeekDimens.spacing4)),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
         if (recent.isNotEmpty()) item(key = "recent-heading") {
-            Text(stringResource(Res.string.discovery_picker_recent), style = MaterialTheme.typography.titleSmall)
+            PickerHeading(stringResource(Res.string.discovery_picker_recent))
         }
         pickerShopRows(recent, state.userLocation, reduceMotion, onAction)
-        if (recent.isNotEmpty() && remaining.isNotEmpty()) item(key = "shops-heading") {
-            Text(stringResource(Res.string.discovery_section_shops), style = MaterialTheme.typography.titleSmall)
-        }
+        sections.heading?.let { heading -> item(key = "shops-heading") { PickerShopsHeading(heading, sections.offersNearest, onAction) } }
         pickerShopRows(remaining, state.userLocation, reduceMotion, onAction)
-        pickerListStatus(state, shops.isEmpty() && recent.isEmpty(), isPending, onAction)
+        pickerListStatus(state, remaining.isEmpty() && recent.isEmpty(), isPending, onAction)
+    }
+}
+
+@Composable
+private fun PickerHeading(text: String, modifier: Modifier = Modifier) =
+    Text(text, modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+@Composable
+private fun PickerShopsHeading(heading: CheckInShopPickerHeading, offersNearest: Boolean, onAction: (SearchAction) -> Unit) {
+    val title = if (heading == CheckInShopPickerHeading.Nearby) Res.string.discovery_picker_nearby else Res.string.discovery_section_shops
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        PickerHeading(stringResource(title), Modifier.weight(1f))
+        if (offersNearest) CoffeePeekTextButton(onClick = { onAction(SearchAction.ToggleNearby) }) {
+            Text(stringResource(Res.string.discovery_picker_show_nearest))
+        }
     }
 }
 

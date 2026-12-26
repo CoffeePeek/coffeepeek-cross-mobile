@@ -13,6 +13,8 @@ struct DiscoveryShopCard: View {
     var showsOpenStatus = true
     var supportingText: String? = nil
     var detailsOnPhoto = false
+    /// The picker's one action on a map card.
+    var chooseTitle: String? = nil
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -24,38 +26,81 @@ struct DiscoveryShopCard: View {
     }
 
     private var row: some View {
+        VStack(spacing: 12) {
+            rowContent
+            if let chooseTitle {
+                CoffeePeekNativeActionButton(title: chooseTitle) { actions.call("map-open", shop.id) }
+            }
+        }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: picker ? 28 : 20))
+            .overlay { if !picker { RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) } }
+    }
+
+    private var rowContent: some View {
         HStack(spacing: 8) {
             Button { actions.call(action, shop.id) } label: {
                 HStack(spacing: 12) {
-                    photo.frame(width: picker ? 56 : 72, height: picker ? 56 : 72)
+                    photo.frame(width: picker ? 56 : 88, height: picker ? 56 : 88)
                         .clipShape(RoundedRectangle(cornerRadius: picker ? 8 : 12))
                     VStack(alignment: .leading, spacing: picker ? 2 : 4) {
-                        if !picker { rating }
                         Text(shop.title).font(CoffeePeekNativeStyle.font(picker ? 15 : 16, weight: "SemiBold"))
-                            .lineLimit(picker && !dynamicTypeSize.isAccessibilitySize ? 1 : 2)
-                        if picker { pickerDetails } else { details }
+                            .lineLimit(picker && dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                        if picker { pickerDetails } else { mapDetails }
                     }.frame(maxWidth: .infinity, alignment: .leading)
-                    if !picker {
+                    if !picker && chooseTitle == nil {
                         Image(systemName: "chevron.right").font(.system(size: 16))
                             .foregroundStyle(CoffeePeekNativeStyle.secondary)
                     }
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain)
             if !picker && action == "open" { favorite }
-        }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: picker ? 28 : 20))
-            .overlay { if !picker { RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) } }
+        }
     }
 
-    @ViewBuilder private var pickerDetails: some View {
-        if let wave = shop.decoration?.waveLabel { Text(wave).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary) }
-        if let address = shop.address, !address.isEmpty {
-            Text(address).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+    /// The same single-line rows for every map card: unknown values keep their line, so the carousel never resizes.
+    @ViewBuilder private var mapDetails: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "star.fill").accessibilityHidden(true)
+                .foregroundStyle(shop.rating == nil ? CoffeePeekNativeStyle.border : CoffeePeekNativeStyle.accent)
+            if shop.detailsPending {
+                Text(verbatim: "0.0 (00)").redacted(reason: .placeholder).accessibilityHidden(true)
+            } else if let rating = shop.rating {
+                Text(rating).foregroundStyle(CoffeePeekNativeStyle.foreground)
+                if let count = shop.decoration?.ratingCount, count > 0 { Text(verbatim: "(\(count))") }
+            } else {
+                Text(shop.detail ?? "—")
+            }
+            if let distance = shop.distance, !distance.isEmpty { Text(verbatim: "· \(distance)") }
         }
-        if let distance = shop.distance, !distance.isEmpty {
-            Text(distance).font(CoffeePeekNativeStyle.font(12, weight: "Medium"))
-                .foregroundStyle(CoffeePeekNativeStyle.secondary)
+        .font(CoffeePeekNativeStyle.font(13, weight: "Medium"))
+        .foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1)
+        Text([shop.kind, shop.decoration?.waveLabel].compactMap { $0 }.joined(separator: " · "))
+            .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1)
+        if shop.detailsPending {
+            Text(verbatim: "00:00 – 00:00 000").font(CoffeePeekNativeStyle.font(12)).lineLimit(1)
+                .redacted(reason: .placeholder).accessibilityLabel(labels["loading"] ?? "")
+        } else {
+            Text(shop.hours ?? "—").font(CoffeePeekNativeStyle.font(12)).lineLimit(1)
+                .foregroundStyle(shop.open ? statusForeground : CoffeePeekNativeStyle.secondary)
         }
+    }
+
+    /// A long address is cut before the distance, which tells two branches apart.
+    private var pickerDetails: some View {
+        let address = shop.address.flatMap { $0.isEmpty ? nil : $0 }
+        let distance = shop.distance.flatMap { $0.isEmpty ? nil : $0 }
+        return Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let address { Text(address).lineLimit(3) }
+                    if let distance { Text(distance) }
+                }
+            } else {
+                HStack(spacing: 0) {
+                    if let address { Text(address).lineLimit(1) }
+                    if let distance { Text(address == nil ? distance : " · \(distance)").fixedSize() }
+                }
+            }
+        }.font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
     }
 
     private var card: some View {
@@ -257,15 +302,6 @@ struct DiscoveryShopCard: View {
         CoffeePeekCardImage(url: shop.photoUrl, symbol: nil, loadImage: actions.image)
     }
 
-    @ViewBuilder private var rating: some View {
-        if let rating = shop.rating {
-            Label(rating, systemImage: "star.fill").font(CoffeePeekNativeStyle.font(13, weight: "SemiBold"))
-                .foregroundStyle(CoffeePeekNativeStyle.accent)
-        } else if let detail = shop.detail {
-            Text(detail).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
-        }
-    }
-
     private var details: some View { locationDetails(onPhoto: false) }
 
     @ViewBuilder private func locationDetails(onPhoto: Bool) -> some View {
@@ -274,7 +310,6 @@ struct DiscoveryShopCard: View {
             Text(locationSummary).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(foreground)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
         }
-        if compact, let wave = shop.decoration?.waveLabel { Text(wave).font(.caption).foregroundStyle(foreground) }
         if let hours = shop.hours {
             Text(hours).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(foreground).lineLimit(1)
         }
@@ -298,6 +333,27 @@ struct DiscoveryShopCard: View {
     }
 }
 
+/// The discovery card before its data arrives: the same cover and text rows, so the real card replaces it without a jump.
+struct DiscoveryShopCardSkeleton: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            CoffeePeekNativeStyle.surfaceVariant.aspectRatio(2, contentMode: .fit)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: "CoffeePeek shop").font(CoffeePeekNativeStyle.font(18, weight: "Bold", relativeTo: .headline))
+                Text(verbatim: "Street name, 10 · 500 m").font(CoffeePeekNativeStyle.font(13))
+                Text(verbatim: "Coffee shop").font(CoffeePeekNativeStyle.font(12))
+            }.lineLimit(1).foregroundStyle(CoffeePeekNativeStyle.secondary).redacted(reason: .placeholder)
+                .padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(CoffeePeekNativeStyle.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .overlay { RoundedRectangle(cornerRadius: 24).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
+    }
+}
+
+#Preview("Shop card loading light") { DiscoveryShopCardSkeleton().frame(width: 280).padding().preferredColorScheme(.light) }
+#Preview("Shop card loading dark") { DiscoveryShopCardSkeleton().frame(width: 280).padding().preferredColorScheme(.dark) }
+
 /// A large caption grows the photo instead of colliding with its rating/favorite controls.
 private struct DiscoveryShopPhotoLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -309,6 +365,18 @@ private struct DiscoveryShopPhotoLayout: Layout {
         subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: .init(width: bounds.width, height: bounds.height))
     }
 }
+
+@MainActor
+private func discoveryMapCardPreview() -> some View {
+    VStack(spacing: 8) {
+        ForEach([discoveryPreviewState().mapShops[0], discoveryPendingPreviewShop()], id: \.id) { shop in
+            DiscoveryShopCard(shop: shop, picker: false, compact: true, labels: discoveryPreviewState().labels,
+                actions: DiscoveryNativeActions(), action: "map-open")
+        }
+    }.padding()
+}
+#Preview("Map cards light") { discoveryMapCardPreview().preferredColorScheme(.light) }
+#Preview("Map cards dark") { discoveryMapCardPreview().preferredColorScheme(.dark) }
 
 #Preview("Discovery shop light") {
     DiscoveryShopCard(shop: discoveryPreviewState().shops[0], picker: false, compact: false,

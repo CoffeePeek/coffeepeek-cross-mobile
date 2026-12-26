@@ -3,6 +3,8 @@ package com.coffeepeek.feature.discovery.impl.ui
 import com.coffeepeek.feature.discovery.impl.*
 import com.coffeepeek.feature.discovery.api.DiscoveryRecentShops
 import com.coffeepeek.feature.discovery.api.DiscoveryAccount
+import com.coffeepeek.feature.discovery.api.MapFocus
+import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.*
@@ -79,16 +81,42 @@ class NativeDiscoverySessionTest {
         assertTrue(source.current().search.locationSettingsNeeded)
     }
 
-    @Test fun pickerMapDoesNotRequestLocationUntilNearbyIsExplicitlyChosen() = runTest(dispatcher) {
+    @Test fun pickerMapReturnsToTheListBeforeLeavingAndNeverAsksForLocationItself() = runTest(dispatcher) {
         val source = source(picker = true)
+        val events = mutableListOf<NativeDiscoveryEvent>()
+        backgroundScope.launch { source.events.toList(events) }
         source.perform("map", "")
         runCurrent()
         assertTrue(source.current().overlay.mapExpanded)
         assertEquals(0, source.current().map.locationPermissionRequest)
-        source.perform("nearby", "")
+        source.perform("back", "")
         runCurrent()
         assertFalse(source.current().overlay.mapExpanded)
+        assertFalse(NativeDiscoveryEvent.Back in events)
+        source.perform("nearby", "")
+        runCurrent()
         assertTrue(source.current().search.locationPermissionRequest > 0)
+        source.perform("back", "")
+        runCurrent()
+        assertTrue(NativeDiscoveryEvent.Back in events)
+    }
+
+    @Test fun pickerReopensOnTheMapAndPassesItsPlaceWithTheChoice() = runTest(dispatcher) {
+        val focus = MapFocus("chosen", "Chosen", Coordinates(53.9, 27.56))
+        val source = source(picker = true)
+        val events = mutableListOf<NativeDiscoveryEvent>()
+        backgroundScope.launch { source.events.toList(events) }
+        source.focus(focus)
+        runCurrent()
+        assertTrue(source.current().overlay.mapExpanded)
+        assertEquals("chosen", source.current().map.selectedShop?.id)
+        assertEquals(focus.coordinates, source.current().map.camera?.target)
+        source.map.onAction(com.coffeepeek.feature.discovery.impl.map.MapAction.OpenShop("chosen"))
+        runCurrent()
+        assertTrue(NativeDiscoveryEvent.OpenShop("chosen", focus) in events)
+        source.perform("back", "")
+        runCurrent()
+        assertFalse(source.current().overlay.mapExpanded)
     }
 
     @Test fun temporaryCoverageKeepsPickerRecentsAndDoesNotReloadPrivateHistory() = runTest(dispatcher) {

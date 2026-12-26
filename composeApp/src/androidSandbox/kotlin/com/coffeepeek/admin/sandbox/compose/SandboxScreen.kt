@@ -25,6 +25,7 @@ import com.coffeepeek.admin.AppContent
 import com.coffeepeek.admin.map.LocalMapStyleOverride
 import com.coffeepeek.admin.sandbox.SandboxApplication
 import com.coffeepeek.admin.sandbox.SandboxOwner
+import com.coffeepeek.admin.sandbox.SandboxUpdateInstaller
 import com.coffeepeek.admin.sandbox.SandboxViewModel
 import com.coffeepeek.admin.sandbox.sandboxImageBytes
 import com.coffeepeek.admin.sandbox.packscan.PackScanProbe
@@ -48,6 +49,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
     val updates = koinInject<AppUpdateController>()
     var packProbe by remember { mutableStateOf(false) }
     var staffOpen by rememberSaveable { mutableStateOf(false) }
+    SandboxUpdateCompletion(model, application)
     AppContent {
         SandboxStaffScreen(staffOpen, model.staff, model::staffAction) { staffOpen = false }
         SandboxApplicationContent(state.owner) { model.controls(true) }
@@ -59,6 +61,7 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
                         staffOpen = true
                     }) { Text(stringResource(R.string.trial_open)) }
                     SandboxScenarios(state, model, application, updates)
+                    SandboxUpdateDeliveryControls()
                     TextButton({ application.sessions.login(); model.refresh(state.scenario) }) { Text(stringResource(R.string.sandbox_login)) }
                     TextButton({ application.sessions.applySession(null); model.refresh(state.scenario) }) { Text(stringResource(R.string.sandbox_guest)) }
                     TextButton({ model.controls(false); packProbe = true }) { Text(stringResource(R.string.sandbox_pack_probe_open)) }
@@ -79,17 +82,19 @@ private fun SandboxScenarios(
     application: SandboxApplication,
     updates: AppUpdateController,
 ) {
+    // A leftover fake transfer would hide the scenario chosen next.
+    val installer = koinInject<SandboxUpdateInstaller>()
     SandboxControls(state.scenario, true, { scenario ->
         application.backend.scenario = scenario; model.refresh(scenario)
     }, { populated ->
         application.backend.reset(populated)
         model.refresh(SandboxScenario.Ready, SandboxUpdatePolicy.UpToDate, SandboxCities.Single, SandboxAuthPolicy.Works, SandboxFeed.Single, SandboxContributions.Seeded, SandboxDiscovery.Seeded)
-        updates.check()
+        installer.cancel(); updates.check()
     }, {
         ThemeManager.setTheme(if (ThemeManager.themeMode.value == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK)
     }, state.updatePolicy, { policy ->
         application.backend.updatePolicy = policy; model.refresh(state.scenario, updatePolicy = policy)
-        updates.check()
+        installer.cancel(); updates.check()
     }, state.cities, { cities ->
         application.backend.cities = cities; model.refresh(state.scenario, cities = cities)
     }, state.authPolicy, { policy ->

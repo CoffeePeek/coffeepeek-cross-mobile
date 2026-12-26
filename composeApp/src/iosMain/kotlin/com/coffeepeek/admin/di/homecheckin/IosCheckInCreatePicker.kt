@@ -1,46 +1,31 @@
-@file:OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-
 package com.coffeepeek.admin.di.homecheckin
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.uikit.LocalUIViewController
-import com.coffeepeek.admin.analytics.TrackNativeFeatureExposure
-import com.coffeepeek.admin.theme.ThemeManager
-import com.coffeepeek.admin.theme.uiKitStyle
-import com.coffeepeek.admin.ui.component.PresentNativeController
-import com.coffeepeek.core.designsystem.resources.LocalCoffeePeekLanguageTag
-import platform.UIKit.UIViewController
+import com.coffeepeek.feature.homecheckin.api.CheckInCreateShops
+import com.coffeepeek.feature.homecheckin.api.CheckInCreateShopsOrigin
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
-class IosCheckInCreatePicker internal constructor(
-    val languageTag: String,
-    private val actions: () -> CheckInCreatePickerActions,
-    private val onVisibility: (Boolean) -> Unit,
+/** The native create menu over the one shared flow; every choice after the first is ignored by the flow. */
+class IosCheckInCreatePicker internal constructor(val languageTag: String, private val flow: GlobalCheckInFlow,
+    private val scope: CoroutineScope, private val onVisibility: (Boolean) -> Unit,
 ) {
-    fun dismiss() = actions().onDismiss()
-    fun chooseShop() = actions().onShop()
-    fun chooseHome() = actions().onHome()
-    fun chooseShelfBag() = actions().onShelfBag()
+    fun currentShops() = flow.shops.value.toNative()
+    fun observeShops(receive: (IosCheckInCreateShops) -> Unit) =
+        IosHomeCheckInObservation(scope.launch { flow.shops.collect { receive(it.toNative()) } })
+    fun dismiss() = flow.cancel(GlobalCheckInDestination.Picker)
+    fun chooseShop(id: String) = flow.shop(id)
+    fun chooseOtherShop() = flow.shop()
+    fun chooseHome() = flow.home()
+    fun chooseShelfBag() = flow.shelfBag()
     fun visibilityChanged(visible: Boolean) = onVisibility(visible)
 }
 
-internal fun iosCheckInCreatePickerContent(
-    factory: (IosCheckInCreatePicker) -> UIViewController,
-): @Composable (CheckInCreatePickerActions) -> Unit = { actions ->
-    val host = LocalUIViewController.current
-    val actionsState = rememberUpdatedState(actions)
-    val language = LocalCoffeePeekLanguageTag.current
-    val theme by ThemeManager.themeMode.collectAsState()
-    val visible = remember(host, factory, language) { mutableStateOf(false) }
-    val controller = remember(visible) {
-        factory(IosCheckInCreatePicker(language, { actionsState.value }) { visible.value = it })
-    }
-    SideEffect { controller.overrideUserInterfaceStyle = theme.uiKitStyle }
-    TrackNativeFeatureExposure(visible.value, "home_check_in", "check_in_type_picker")
-    PresentNativeController(controller, host)
-}
+/** [hintKey] explains the shops: visited recently, the nearest ones, or none known yet. */
+data class IosCheckInCreateShops(val hintKey: String, val items: List<IosCheckInCreateShop>)
+data class IosCheckInCreateShop(val id: String, val title: String, val distance: String?)
+
+private fun CheckInCreateShops.toNative() = IosCheckInCreateShops(when {
+    items.isEmpty() -> "shop.hint"
+    origin == CheckInCreateShopsOrigin.Recent -> "shop.recent"
+    else -> "shop.nearby"
+}, items.map { IosCheckInCreateShop(it.id, it.title, it.distance) })

@@ -11,6 +11,8 @@ data class InstallationState(
     val totalBytes: Long = 0,
     val error: String? = null,
     val canCancel: Boolean = false,
+    /** The store took over: the app cannot follow the rest, so it must not keep offering the same version. */
+    val openedExternally: Boolean = false,
 ) {
     val progress: Float?
         get() = if (totalBytes > 0) (downloadedBytes.toDouble() / totalBytes).coerceIn(0.0, 1.0).toFloat() else null

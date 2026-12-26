@@ -5,6 +5,7 @@ interface CollectionsLibrarySession {
     fun current(): CollectionsLibrarySnapshot
     fun observe(onState: (CollectionsLibrarySnapshot) -> Unit, onEvent: (CollectionsLibraryEvent) -> Unit): CollectionsLibraryObservation
     fun reload()
+    fun refresh()
     fun query(value: String)
     fun openEditor(id: String?)
     fun signIn()
@@ -22,11 +23,13 @@ data class CollectionsLibrarySnapshot(
     val query: String,
     val items: List<CollectionsLibraryItem>,
     val matchingItems: List<CollectionsLibraryItem> = items,
+    val searchable: Boolean = false,
 )
 
 data class CollectionsLibraryItem(
     val id: String,
     val title: String,
+    val details: String,
     val isPublic: Boolean,
     val count: Int,
     val imageKey: String,

@@ -153,7 +153,7 @@ private struct OwnProfileScreen: View {
                 OwnProfileActivityView(state: activity, model: model, strings: model.strings, availableWidth: width - 32)
                     .padding(.horizontal, 16)
             }
-            OwnProfileTabs(selection: model.selected, strings: model.strings, select: model.select, equalWidth: true)
+            OwnProfileTabs(selection: model.selected, strings: model.strings, select: model.selectByUser, equalWidth: true)
                 .background(alignment: .bottom) {
                     Rectangle().fill(CoffeePeekNativeStyle.border.opacity(0.45)).frame(height: 1)
                 }
@@ -299,6 +299,11 @@ final class OwnProfileModel: ObservableObject {
         if tab == .shelf && shelf == nil { shelf = profile.makeShelf() }
         if tab == .collections && collections == nil { collections = profile.makeCollections() }
         selected = tab
+    }
+
+    func selectByUser(_ tab: OwnProfileTab) {
+        if tab == .collections && selected != .collections { profile.collectionsTabOpened() }
+        select(tab)
     }
 
     func selectStat(_ stat: OwnProfileStat) {

@@ -120,14 +120,14 @@ struct DiscoveryNativeScreen: View {
     }
 
     private var header: some View {
-        VStack(spacing: state.picker ? 12 : 8) {
-            if state.picker { pickerHeader }
+        VStack(spacing: 8) {
+            if state.picker && !state.mapExpanded { pickerHeader.transition(headerTransition) }
             searchHeader(expanded: state.mapExpanded)
-            if !state.roastersExpanded {
+            if !state.picker && !state.roastersExpanded {
                 chips.transition(headerTransition)
             }
         }
-        .padding(.top, state.picker ? 0 : 12)
+        .padding(.top, state.picker && !state.mapExpanded ? 0 : 12)
         .padding(.bottom, 8)
         .background { CoffeePeekNativeStyle.background.opacity(state.mapExpanded ? 0 : 1) }
         .overlay(alignment: .bottom) {
@@ -160,11 +160,8 @@ struct DiscoveryNativeScreen: View {
     }
 
     private var pickerHeader: some View {
-        VStack(spacing: 0) {
-            CoffeePeekNativeNavigationHeader(title: text("title"), backLabel: text("cancel"), back: { actions.call("back") })
-            ShopCheckInNativeProgress(step: 1, total: 3, caption: text("step-label"))
-        }
-        .accessibilityAction(named: Text(text("close"))) { actions.call("close") }
+        CoffeePeekNativeNavigationHeader(title: text("title"), backLabel: text("back"), back: { actions.call("back") })
+            .accessibilityAction(named: Text(text("close"))) { actions.call("close") }
     }
 
     private var listDrag: some Gesture {
@@ -175,17 +172,29 @@ struct DiscoveryNativeScreen: View {
         let showsCancel = expanded || state.roastersExpanded || (!state.picker && (!state.landing || queryFocused))
         return HStack(spacing: 8) {
             if showsCancel {
-                icon(expanded || queryFocused ? "xmark" : "chevron.left",
-                     label: text(expanded ? "collapse-map" : "cancel"), glass: true) {
+                icon(!state.picker && (expanded || queryFocused) ? "xmark" : "chevron.left",
+                     label: text(state.picker ? "back-to-list" : expanded ? "collapse-map" : "cancel"), glass: true) {
                     queryFocused = false
                     dismiss()
                 }
                 .transition(reduceMotion ? .identity : .offset(x: -12).combined(with: .opacity))
             }
             searchField(expanded: expanded)
+            if state.picker && !expanded { mapButton.transition(.opacity) }
             if !state.picker && !state.roastersExpanded { filterButton(expanded: expanded).transition(.opacity) }
         }.padding(.horizontal, 16)
             .animation(modeAnimation, value: showsCancel)
+    }
+
+    private var mapButton: some View {
+        Button {
+            queryFocused = false
+            actions.call("map")
+        } label: {
+            Image(systemName: "map").font(.system(size: 20)).foregroundStyle(CoffeePeekNativeStyle.onAccent)
+                .frame(width: searchControlHeight, height: searchControlHeight)
+                .background(CoffeePeekNativeStyle.accent, in: Circle())
+        }.buttonStyle(.plain).accessibilityLabel(text("map"))
     }
 
     private func searchField(expanded: Bool) -> some View {
@@ -246,23 +255,14 @@ struct DiscoveryNativeScreen: View {
     private var chips: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                if state.picker {
-                    DiscoveryQuickFilterChip(title: text("nearby"), id: "nearby",
-                        selected: !state.mapExpanded && state.chips.first(where: { $0.id == "nearby" })?.selected == true) {
-                        queryFocused = false
-                        actions.call("nearby")
-                    }
-                    DiscoveryQuickFilterChip(title: text(state.mapExpanded ? "list" : "map"),
-                        id: state.mapExpanded ? "list" : "map", selected: state.mapExpanded) {
-                        queryFocused = false; actions.call("map")
-                    }
-                } else {
-                    ForEach(state.chips, id: \.id) { item in
-                        DiscoveryQuickFilterChip(title: item.title, id: item.id, selected: item.selected) { actions.call(item.id) }
-                    }
+                ForEach(state.chips, id: \.id) { item in
+                    DiscoveryQuickFilterChip(title: item.title, id: item.id, selected: item.selected) { actions.call(item.id) }
                 }
-            }.padding(.horizontal, 16).padding(.vertical, state.picker ? 0 : 4)
-        }.scrollIndicators(.hidden)
+            }.padding(.horizontal, 16).padding(.vertical, 4)
+        }
+        .scrollIndicators(.hidden)
+        // Clipping cuts the glass shadow into a grey band with a hard edge over the map.
+        .scrollClipDisabled()
     }
 
     private func results(catalogueOffset: CGFloat) -> some View {
@@ -347,9 +347,7 @@ struct DiscoveryNativeScreen: View {
             section(text("shops"), action: "activate")
                 .discoveryExposure("shops", id: "shops-heading")
             if state.loading && state.shops.isEmpty && state.recent.isEmpty {
-                CoffeePeekNativeLoader(label: text("loading"))
-                    .frame(maxWidth: .infinity, minHeight: 220)
-                    .transition(.opacity)
+                shopSkeleton.transition(.opacity)
             } else {
                 searchStatus
             }
@@ -423,14 +421,25 @@ struct DiscoveryNativeScreen: View {
             emptySearchContent
         } else {
             ForEach(state.recent, id: \.id) { shop in shopRow(shop) }
-            if state.picker && !state.recent.isEmpty && !state.shops.isEmpty {
-                section(text("shops"), action: nil)
-            }
+            if let heading = state.pickerHeading { pickerShopsHeading(text(heading)) }
             ForEach(state.shops, id: \.id) { shop in shopRow(shop) }
             searchStatus
             pagination
             if state.canSuggestShop { contribution }
         }
+    }
+
+    private func pickerShopsHeading(_ title: String) -> some View {
+        HStack(spacing: 8) {
+            Text(title).font(CoffeePeekNativeStyle.font(15, weight: "SemiBold", relativeTo: .subheadline))
+                .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if state.pickerOffersNearest {
+                Button(text("show-nearest")) { actions.call("nearby") }
+                    .font(CoffeePeekNativeStyle.font(15, weight: "Medium")).frame(minHeight: 44)
+                    .buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
+            }
+        }.padding(.horizontal, 16)
     }
 
     private var roasterPreview: some View {
@@ -470,6 +479,13 @@ struct DiscoveryNativeScreen: View {
                 }
             }.padding(.horizontal, 16)
         }.scrollIndicators(.hidden)
+    }
+
+    private var shopSkeleton: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ForEach(0..<2) { _ in DiscoveryShopCardSkeleton().frame(width: 280) }
+        }.padding(.horizontal, 16).frame(minWidth: 0, maxWidth: .infinity, alignment: .leading).clipped()
+            .accessibilityElement(children: .ignore).accessibilityLabel(text("loading"))
     }
 
     private func shopRow(_ shop: IosDiscoveryShop) -> some View {
@@ -562,6 +578,7 @@ struct DiscoveryNativeScreen: View {
         HStack {
             Text(title).font(CoffeePeekNativeStyle.font(state.picker ? 15 : 22, weight: "SemiBold",
                                                        relativeTo: state.picker ? .subheadline : .title2))
+                .foregroundStyle(state.picker ? CoffeePeekNativeStyle.secondary : CoffeePeekNativeStyle.foreground)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if let action {
@@ -794,14 +811,16 @@ func discoveryPreviewState(picker: Bool = false, expanded: Bool = false, canCont
             : allShops ? discoveryCataloguePreviewShops() : [shop],
         recent: picker && emptyReason == nil ? [discoveryPreviewShop(id: "recent-preview", title: "CoffeePeek", distance: "")] : [],
         mapShops: [shop], selectedShopId: "preview", suggestions: [],
-        showSuggestions: false, searchFailed: false, searchLoading: false, selectedZone: nil, zonesVisible: true,
-        heatmapVisible: false, heatmapLoading: false, heatmapFailed: false, viewportFailed: false, truncated: false,
-        chips: discoveryPreviewChips(selected: picker ? (pickerNearby ? "nearby" : "") : "open-only"), activeFilterCount: 1,
-        labels: ["title": "Choose a coffee shop", "step-label": "Step 1 of 3", "search": "Search coffee shops and roasters…", "shops": "Coffee shops",
+        showSuggestions: false, searchFailed: false, searchLoading: false, selectedZone: nil, viewportFailed: false, truncated: false,
+        chips: picker ? [] : discoveryPreviewChips(selected: "open-only"), activeFilterCount: 1,
+        labels: ["title": "Where did you have coffee?", "search": "Search coffee shops and roasters…", "recent": "Recent",
+            "back": "Back", "back-to-list": "Back to the list", "here": "I was here", "show-nearest": "Show the nearest", "shops": "Coffee shops",
             "roasters": "Roasters", "all": "All", "show-all": "Show all", "open": "OPEN", "new": "New",
-            "nearby": "Near me", "map": "Map", "list": "List", "filters": "Filters",
+            "nearby": "Near you", "map": "Show on the map", "list": "List", "filters": "Filters",
             "continue": "Continue check-in"].merging(discoveryEmptyPreviewLabels) { _, next in next },
-        pickerResultQuery: nil, pickerResultNearby: picker && pickerNearby, allResultsEmpty: allResultsEmpty, editorial: nil, editorialExpanded: false)
+        pickerResultQuery: nil, pickerResultNearby: picker && pickerNearby,
+        pickerHeading: picker ? (pickerNearby ? "nearby" : "shops") : nil, pickerOffersNearest: picker && !pickerNearby,
+        allResultsEmpty: allResultsEmpty, editorial: nil, editorialExpanded: false)
 }
 
 private var discoveryEmptyPreviewLabels: [String: String] {
@@ -817,12 +836,18 @@ private var discoveryEmptyPreviewLabels: [String: String] {
      "edit-query": "Edit search", "reset": "Reset filters"]
 }
 
+func discoveryPendingPreviewShop() -> IosDiscoveryShop {
+    IosDiscoveryShop(id: "pending", title: "CoffeePeek Specialty", photoUrl: nil, address: nil, rating: nil, detail: "—",
+        distance: "350 m", kind: "Specialty", tags: [], favorite: false, favoriteBusy: false, favoriteLabel: "",
+        open: false, isNew: false, hours: nil, decoration: nil, detailsPending: true)
+}
+
 private func discoveryPreviewShop(id: String = "preview", title: String = "CoffeePeek Specialty",
                                   distance: String = "350 m") -> IosDiscoveryShop {
     IosDiscoveryShop(id: id, title: title, photoUrl: nil,
         address: "12 Quiet Street", rating: "4.8", detail: nil, distance: distance, kind: "Specialty",
         tags: ["V60", "Espresso"], favorite: true, favoriteBusy: false,
-        favoriteLabel: "Remove from favorites", open: true, isNew: true, hours: "Open · 09:00 – 22:00", decoration: nil)
+        favoriteLabel: "Remove from favorites", open: true, isNew: true, hours: "Open · 09:00 – 22:00", decoration: nil, detailsPending: false)
 }
 
 private func discoveryPickerPreviewShops(nearby: Bool) -> [IosDiscoveryShop] {
@@ -851,7 +876,7 @@ private func discoveryRoasterTransitionPreview(_ expanded: Bool) -> AnyView {
 private struct DiscoveryInteractionPreview: View {
     var picker = true
     private enum Mode { case landing, shops, roasters, map }
-    @State private var nearby = true
+    @State private var nearby = false
     @State private var mode = Mode.landing
 
     var body: some View {
@@ -864,9 +889,7 @@ private struct DiscoveryInteractionPreview: View {
 
     private func perform(_ name: String) {
         switch name {
-        case "nearby":
-            if mode != .map || !nearby { nearby.toggle() }
-            mode = .landing
+        case "nearby": nearby = true
         case "map": mode = mode == .map ? .landing : .map
         case "activate": mode = .shops
         case "roasters": mode = .roasters
@@ -949,39 +972,53 @@ private func discoveryEmptySearchPreview(_ reason: String = "Query", allResultsE
 struct EditorialCollectionsFeed: View {
     let state: IosEditorialCollectionsState
     let actions: DiscoveryNativeActions
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let cardWidth: CGFloat = 216
     private let cardRatio: CGFloat = 1.25
     var body: some View {
-        if !state.collections.isEmpty {
+        if !state.collections.isEmpty || state.loading && !state.failed {
+            // The title stays while the covers load, so the shops below never move.
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(state.labels["editorial-title"] ?? "")
-                        .font(CoffeePeekNativeStyle.font(20, weight: "Bold", relativeTo: .title3))
-                    Spacer(minLength: 0)
-                    CoffeePeekNativeSeeAllButton(title: state.labels["all"] ?? "",
-                        accessibilityTitle: state.labels["editorial-title"]) {
-                        actions.call("editorial-all")
-                    }
-                }.padding(.horizontal, 16)
-                ScrollView(.horizontal) {
-                    LazyHStack(spacing: 12) {
-                        ForEach(state.collections, id: \.slug) { item in
-                            EditorialCollectionCard(item: item, actions: actions, action: "editorial-open", aspectRatio: cardRatio)
-                                .frame(width: cardWidth)
-                        }
-                    }.padding(.horizontal, 16)
-                }.scrollIndicators(.hidden)
-                    .disabled(state.refreshing).discoveryExposure("editorial", id: "editorial-feed")
+                heading
+                ZStack(alignment: .topLeading) {
+                    if state.collections.isEmpty { skeleton.transition(.opacity) } else { cards.transition(.opacity) }
+                }.animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: state.collections.isEmpty)
             }.foregroundStyle(CoffeePeekNativeStyle.foreground)
-        } else if state.loading && !state.failed {
-            HStack(spacing: 12) {
-                ForEach(0..<3) { _ in
-                    RoundedRectangle(cornerRadius: 16).fill(CoffeePeekNativeStyle.surface)
-                        .aspectRatio(cardRatio, contentMode: .fit).frame(width: cardWidth)
-                }
-            }.padding(.horizontal, 16).frame(minWidth: 0, maxWidth: .infinity, alignment: .leading).clipped()
-                .redacted(reason: .placeholder).accessibilityHidden(true)
         }
+    }
+
+    private var heading: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(state.labels["editorial-title"] ?? "")
+                .font(CoffeePeekNativeStyle.font(20, weight: "Bold", relativeTo: .title3))
+            Spacer(minLength: 0)
+            CoffeePeekNativeSeeAllButton(title: state.labels["all"] ?? "",
+                accessibilityTitle: state.labels["editorial-title"]) {
+                actions.call("editorial-all")
+            }
+        }.padding(.horizontal, 16)
+    }
+
+    private var cards: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 12) {
+                ForEach(state.collections, id: \.slug) { item in
+                    EditorialCollectionCard(item: item, actions: actions, action: "editorial-open", aspectRatio: cardRatio)
+                        .frame(width: cardWidth)
+                }
+            }.padding(.horizontal, 16)
+        }.scrollIndicators(.hidden)
+            .disabled(state.refreshing).discoveryExposure("editorial", id: "editorial-feed")
+    }
+
+    private var skeleton: some View {
+        HStack(spacing: 12) {
+            ForEach(0..<3) { _ in
+                RoundedRectangle(cornerRadius: 16).fill(CoffeePeekNativeStyle.surface)
+                    .aspectRatio(cardRatio, contentMode: .fit).frame(width: cardWidth)
+            }
+        }.padding(.horizontal, 16).frame(minWidth: 0, maxWidth: .infinity, alignment: .leading).clipped()
+            .accessibilityHidden(true)
     }
 }
 

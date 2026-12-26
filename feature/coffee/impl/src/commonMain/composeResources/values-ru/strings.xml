@@ -1,20 +1,8 @@
 <resources>
     <!-- The active Coffee catalogue currently has Russian text only. -->
-    <string name="coffee_search">Название кофе</string>
-    <string name="coffee_clear_search">Очистить поиск</string>
-    <string name="coffee_filters">Фильтры</string>
-    <string name="coffee_filters_count">Фильтры: %1$d</string>
-    <string name="coffee_reset">Сбросить</string>
-    <string name="coffee_done">Готово</string>
-    <string name="coffee_close_filters">Закрыть фильтры</string>
-    <string name="coffee_available_only">Только в наличии</string>
-    <string name="coffee_filters_failed">Не удалось загрузить фильтры</string>
     <string name="coffee_load_failed">Не удалось загрузить кофе</string>
     <string name="coffee_retry">Попробовать снова</string>
     <string name="coffee_loading">Загрузка</string>
-    <string name="coffee_refresh">Обновить каталог</string>
-    <string name="coffee_empty">Кофе не найден</string>
-    <string name="coffee_empty_hint">Попробуйте изменить поиск или фильтры</string>
     <string name="coffee_photo_missing">Фото кофе отсутствует</string>
     <string name="coffee_price_missing">Цена не указана</string>
     <string name="coffee_weight_missing">Вес не указан</string>

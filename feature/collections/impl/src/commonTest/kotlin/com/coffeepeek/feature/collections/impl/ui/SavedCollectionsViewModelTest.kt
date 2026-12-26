@@ -605,6 +605,51 @@ class SavedCollectionsViewModelTest {
         assertEquals(listOf(publicList.summary), vm.state.value.lists)
     }
 
+    @Test fun existingCollectionOpensForReadingAndDiscardRestoresTheSavedVersion() = runTest(dispatcher) {
+        val vm = model(SavedCollectionsMode.Editor, "private")
+        runCurrent()
+        assertFalse(vm.state.value.editing)
+        vm.onAction(SavedCollectionsAction.StartEditing)
+        runCurrent()
+        assertTrue(vm.state.value.editing)
+        assertFalse(vm.state.value.hasUnsavedInput())
+        val version = vm.state.value.accountVersion
+        vm.onAction(SavedCollectionsAction.Title("Draft"))
+        vm.onAction(SavedCollectionsAction.TogglePlace(savedShop.key))
+        vm.onAction(SavedCollectionsAction.CoverPicked(cover, version))
+        runCurrent()
+        assertTrue(vm.state.value.hasUnsavedInput())
+        val retained = checkNotNull(vm.state.value.coverInput).bytes
+        vm.onAction(SavedCollectionsAction.DiscardEdits)
+        vm.onAction(SavedCollectionsAction.CoverPicked(cover, version))
+        runCurrent()
+        assertFalse(vm.state.value.editing)
+        assertFalse(vm.state.value.hasEdits())
+        assertEquals("Private", vm.state.value.title)
+        assertTrue(retained.all { it == 0.toByte() })
+        assertNull(vm.state.value.coverInput)
+        assertEquals(0, saved.updates + saved.itemWrites + saved.uploads)
+    }
+
+    @Test fun untouchedNewCollectionHasNothingToDiscard() = runTest(dispatcher) {
+        val vm = model(SavedCollectionsMode.Editor)
+        runCurrent()
+        assertFalse(vm.state.value.hasUnsavedInput())
+        vm.onAction(SavedCollectionsAction.Title("Weekend"))
+        runCurrent()
+        assertTrue(vm.state.value.hasUnsavedInput())
+    }
+
+    @Test fun pullToRefreshReadsTheLibraryAgain() = runTest(dispatcher) {
+        val vm = model(SavedCollectionsMode.Library)
+        runCurrent()
+        val reads = saved.mineReads
+        vm.onAction(SavedCollectionsAction.Refresh)
+        runCurrent()
+        assertEquals(reads + 1, saved.mineReads)
+        assertFalse(vm.state.value.refreshing)
+    }
+
     private fun model(mode: SavedCollectionsMode, id: String? = null): SavedCollectionsViewModel {
         saved.currentOwner = { account.currentId() }
         return SavedCollectionsViewModel(saved, snapshots, account, mode, id, target.takeIf { mode == SavedCollectionsMode.Picker },

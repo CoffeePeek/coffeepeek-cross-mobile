@@ -23,10 +23,10 @@ internal fun ShopCheckInFormFields(
     step: ShopCheckInEditorStep = ShopCheckInEditorStep.Ratings,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        ShopCheckInFormHeader(shopName, shopAddress)
         when (step) {
             ShopCheckInEditorStep.Ratings -> ShopCheckInExperienceFields(state, editable, photosPreparing, onAction, onGallery, onCamera)
             ShopCheckInEditorStep.Details -> {
-                ShopCheckInFormHeader(shopName, shopAddress)
                 ShopCheckInDateField(visitLabel, selectedVisitMillis, nowMillis, editable, onVisitDate)
                 ShopCheckInDrinkInput(state, editable, onAction)
                 ShopCheckInVisibilityField(state.input.visibility, editable) {

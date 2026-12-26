@@ -2,6 +2,7 @@ package com.coffeepeek.admin.di.discovery
 
 import com.coffeepeek.admin.di.shop.CheckInFlowHandoff
 import com.coffeepeek.admin.ui.Navigator
+import com.coffeepeek.feature.discovery.api.MapFocus
 
 /** One selection/close per live destination; disposed or replaced callbacks cannot change navigation. */
 internal class CheckInShopPickerNavigation(
@@ -11,10 +12,10 @@ internal class CheckInShopPickerNavigation(
 ) {
     private var ended = false
 
-    fun select(slug: String) {
+    fun select(slug: String, mapFocus: MapFocus? = null) {
         if (ended || !isCurrent() || slug.isBlank()) return
         ended = true
-        CheckInFlowHandoff.continueToShop()
+        CheckInFlowHandoff.continueToShop(mapFocus)
         open(Navigator.Screen.ShopCheckInEditorFromPicker(slug))
     }
 

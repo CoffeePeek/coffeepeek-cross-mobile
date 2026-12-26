@@ -18,6 +18,7 @@ struct ShopCheckInNativeFields: View {
 
     private var impressions: some View {
         VStack(alignment: .leading, spacing: 14) {
+            shop
             CheckInNativeField(title: "", error: validation("shop_checkin_form_invalid_rating")) { ratings }
             CheckInNativeField(title: strings["shop_checkin_form_note"], error: validation("shop_checkin_form_invalid_note"),
                 counter: "\(state.note.utf16.count)/1000") {

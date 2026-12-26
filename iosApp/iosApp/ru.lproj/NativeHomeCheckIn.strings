@@ -4,15 +4,6 @@
 "home_check_in_step_impressions" = "Оценки и впечатления";
 "home_check_in_step_progress" = "Шаг %1$d из %2$d";
 // Native presentation of the owning feature resources. Keep locale keys aligned.
-"home_check_in_create_title" = "Новый чекин";
-"home_check_in_create_prompt" = "Где вы пили кофе?";
-"home_check_in_create_shop" = "Чекин в кофейне";
-"home_check_in_create_shop_hint" = "Выбрать место и напиток";
-"home_check_in_create_home" = "Чекин дома";
-"home_check_in_create_home_hint" = "Записать приготовление";
-"home_check_in_create_what" = "Что добавим?";
-"home_check_in_create_shelf_title" = "Пачку на полку";
-"home_check_in_create_shelf_body" = "Сфотографируйте пачку кофе";
 "home_check_in_onboarding_cover_title" = "Открывай свой кофе";
 "home_check_in_onboarding_poster_cover" = "Находи новые места, пробуй кофе и записывай, что понравилось.";
 "home_check_in_onboarding_discovery_title" = "350+ проверенных кофеен";
@@ -68,6 +59,7 @@
 "home_check_in_save" = "Опубликовать";
 "home_check_in_saving" = "Сохраняем…";
 "home_check_in_save_failed" = "Не удалось сохранить чекин. Проверьте данные и попробуйте ещё раз.";
+"home_check_in_save_unconfirmed" = "Не удалось подтвердить, что чекин сохранён. Проверьте свои чекины, прежде чем сохранять ещё раз.";
 "home_check_in_save_error_title" = "Не удалось сохранить чекин";
 "home_check_in_save_unauthorized" = "Сессия истекла. Войдите в аккаунт и сохраните чекин снова.";
 "home_check_in_save_forbidden" = "Нет доступа к этой записи. Проверьте, в какой аккаунт вы вошли.";

@@ -19,7 +19,7 @@ struct DiscoveryMapControls: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if state.truncated { notice(text("truncated")) }
+            if state.truncated && !state.showSuggestions { notice(text("truncated")) }
             if state.viewportFailed && state.mapShops.isEmpty {
                 VStack(spacing: 6) {
                     Text(text("map-failed"))
@@ -38,46 +38,101 @@ struct DiscoveryMapControls: View {
     }
 
     private var mapActions: some View {
-        // Keep zoom in the rail: a separate centered overlay can cover heatmap when a card is shown.
-        VStack(spacing: 8) {
-            control("plus", label: text("zoom-in"), action: "zoom-in")
-            control("minus", label: text("zoom-out"), action: "zoom-out")
-            control("flame", label: text(state.heatmapVisible ? "heatmap-hide" : "heatmap"),
-                action: "heatmap", selected: state.heatmapVisible)
-                .overlay {
-                    if state.heatmapLoading {
-                        CoffeePeekNativeLoader(label: text("loading"), size: 22).allowsHitTesting(false)
-                    }
-                }
-            control("square.3.layers.3d", label: text(state.zonesVisible ? "zones-hide" : "zones-show"),
-                action: "zones", selected: state.zonesVisible)
+        HStack(spacing: 12) {
+            if state.picker { listButton }
+            Spacer(minLength: 0)
             control("location", label: text("location"), action: "location")
+        }.padding(.horizontal, 16)
+    }
+
+    private var listButton: some View {
+        Button { actions.call("map") } label: {
+            Label(text("list"), systemImage: "list.bullet")
+                .font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                .foregroundStyle(CoffeePeekNativeStyle.foreground)
+                .padding(.horizontal, 16).frame(minHeight: 48).discoveryGlass(in: Capsule())
+        }.buttonStyle(.plain)
+    }
+
+    /// As tall as its rows; it scrolls only when large text leaves no room for them.
+    private var suggestions: some View {
+        ViewThatFits(in: .vertical) {
+            suggestionRows
+            ScrollView { suggestionRows }
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1).allowsHitTesting(false) }
         .padding(.horizontal, 16)
     }
 
-    private var suggestions: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                if state.searchLoading { CoffeePeekNativeLoader(label: text("loading")).padding(12) }
-                if state.searchFailed { Text(text("map-search-failed")).padding(12) }
-                if !state.searchLoading && !state.searchFailed && state.suggestions.isEmpty {
-                    Text(text("map-search-empty")).padding(12)
+    @ViewBuilder private var suggestionRows: some View {
+        if state.searchLoading {
+            VStack(spacing: 0) {
+                ForEach(0..<3, id: \.self) { index in
+                    if index > 0 { suggestionDivider }
+                    suggestionRow {
+                        RoundedRectangle(cornerRadius: 12).fill(CoffeePeekNativeStyle.surfaceVariant).frame(width: 48, height: 48)
+                        suggestionText(title: "CoffeePeek", details: "000 m · CoffeePeek street").redacted(reason: .placeholder)
+                    }
                 }
+            }.accessibilityElement(children: .ignore).accessibilityLabel(text("loading"))
+        } else if state.searchFailed {
+            suggestionMessage("map-search-failed")
+        } else if state.suggestions.isEmpty {
+            suggestionMessage("map-search-empty")
+        } else {
+            VStack(spacing: 0) {
                 ForEach(state.suggestions, id: \.id) { shop in
-                    Button { actions.call("suggestion", shop.id) } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(shop.title).font(CoffeePeekNativeStyle.font(15, weight: "SemiBold"))
-                            if let wave = shop.decoration?.waveLabel { Text(wave).font(.caption) }
-                            if let address = shop.address { Text(address).foregroundStyle(CoffeePeekNativeStyle.secondary) }
-                        }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
-                    }.buttonStyle(.plain)
+                    if shop.id != state.suggestions.first?.id { suggestionDivider }
+                    suggestionButton(shop)
                 }
             }
         }
-        .frame(maxHeight: 220).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-        .padding(.horizontal, 16)
+    }
+
+    private func suggestionButton(_ shop: IosDiscoveryShop) -> some View {
+        Button { actions.call("suggestion", shop.id) } label: {
+            suggestionRow {
+                CoffeePeekCardImage(url: shop.photoUrl, symbol: nil, loadImage: actions.image)
+                    .frame(width: 48, height: 48).clipShape(RoundedRectangle(cornerRadius: 12)).accessibilityHidden(true)
+                suggestionText(title: shop.title, details: suggestionDetails(shop))
+                if let rating = shop.rating {
+                    HStack(spacing: 4) {
+                        Image(systemName: "star.fill").foregroundStyle(CoffeePeekNativeStyle.accent).accessibilityHidden(true)
+                        Text(rating).foregroundStyle(CoffeePeekNativeStyle.foreground)
+                    }.font(CoffeePeekNativeStyle.font(13)).fixedSize()
+                }
+            }.contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+
+    /// Never blank: the kind stands in when the shop has no distance, wave or address.
+    private func suggestionDetails(_ shop: IosDiscoveryShop) -> String {
+        let parts = [shop.distance, shop.decoration?.waveLabel, shop.address].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? shop.kind : parts.joined(separator: " · ")
+    }
+
+    private func suggestionText(title: String, details: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(CoffeePeekNativeStyle.font(15, weight: "SemiBold")).foregroundStyle(CoffeePeekNativeStyle.foreground)
+            Text(details).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }.lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func suggestionMessage(_ key: String) -> some View {
+        suggestionRow {
+            Image(systemName: "magnifyingglass").font(.system(size: 18)).accessibilityHidden(true)
+            Text(text(key)).font(CoffeePeekNativeStyle.font(15)).frame(maxWidth: .infinity, alignment: .leading)
+        }.foregroundStyle(CoffeePeekNativeStyle.secondary)
+    }
+
+    private func suggestionRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        HStack(spacing: 12, content: content).padding(.horizontal, 12).padding(.vertical, 10).frame(minHeight: 68)
+    }
+
+    private var suggestionDivider: some View {
+        Rectangle().fill(CoffeePeekNativeStyle.border).frame(height: 1).padding(.leading, 72)
     }
 
     @ViewBuilder private var selection: some View {
@@ -95,7 +150,7 @@ struct DiscoveryMapControls: View {
             }.padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24)).padding(.horizontal, 16)
         } else if !state.mapShops.isEmpty {
             DiscoveryMapCarousel(shops: state.mapShops, selectedId: state.selectedShopId,
-                labels: state.labels, actions: actions).id(state.mapShops.map(\.id))
+                labels: state.labels, actions: actions, picker: state.picker).id(state.mapShops.map(\.id))
         }
     }
 
@@ -104,12 +159,12 @@ struct DiscoveryMapControls: View {
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal, 16)
     }
 
-    private func control(_ symbol: String, label: String, action: String, selected: Bool = false) -> some View {
+    private func control(_ symbol: String, label: String, action: String) -> some View {
         Button { actions.call(action) } label: {
             Image(systemName: symbol).font(.system(size: 20))
-                .foregroundStyle(selected ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.foreground)
-                .frame(width: 48, height: 48).discoveryGlass(in: Circle(), selected: selected)
-        }.buttonStyle(.plain).accessibilityLabel(label).accessibilityAddTraits(selected ? .isSelected : [])
+                .foregroundStyle(CoffeePeekNativeStyle.foreground)
+                .frame(width: 48, height: 48).discoveryGlass(in: Circle())
+        }.buttonStyle(.plain).accessibilityLabel(label)
     }
 }
 
@@ -118,6 +173,7 @@ private struct DiscoveryMapCarousel: View {
     let selectedId: String?
     let labels: [String: String]
     let actions: DiscoveryNativeActions
+    let picker: Bool
     @State private var page = 0
     @State private var initialized = false
     @State private var recentering = false
@@ -131,7 +187,7 @@ private struct DiscoveryMapCarousel: View {
             ForEach(0..<(shops.count > 1 ? shops.count * 3 : shops.count), id: \.self) { index in
                 let shop = shops[index % shops.count]
                 DiscoveryShopCard(shop: shop, picker: false, compact: true, labels: labels, actions: actions,
-                    action: shop.id == selectedId ? "map-open" : "map-select")
+                    action: shop.id == selectedId ? "map-open" : "map-select", chooseTitle: picker ? labels["here"] : nil)
                     .fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured in
                         let rounded = ceil(measured)
@@ -177,13 +233,11 @@ private struct DiscoveryMapCarousel: View {
 
 extension View {
     @ViewBuilder
-    func discoveryGlass<S: Shape>(in shape: S, selected: Bool = false) -> some View {
+    func discoveryGlass<S: Shape>(in shape: S) -> some View {
         if #available(iOS 26.0, *) {
-            let glass: Glass = selected ? .regular.tint(CoffeePeekNativeStyle.accent.opacity(0.45)) : .regular
-            self.glassEffect(glass.interactive(), in: shape)
+            self.glassEffect(.regular.interactive(), in: shape)
         } else {
             self.background(.regularMaterial, in: shape)
-                .overlay { if selected { shape.stroke(CoffeePeekNativeStyle.accent, lineWidth: 1).allowsHitTesting(false) } }
         }
     }
 }
@@ -196,6 +250,16 @@ extension View {
 
 #Preview("Discovery map dark") {
     DiscoveryMapControls(state: discoveryPreviewState(expanded: true), actions: DiscoveryNativeActions(),
+        headerHeight: 100).background(CoffeePeekNativeStyle.border).preferredColorScheme(.dark)
+}
+
+#Preview("Check-in map light") {
+    DiscoveryMapControls(state: discoveryPreviewState(picker: true, expanded: true), actions: DiscoveryNativeActions(),
+        headerHeight: 100).background(CoffeePeekNativeStyle.border).preferredColorScheme(.light)
+}
+
+#Preview("Check-in map dark") {
+    DiscoveryMapControls(state: discoveryPreviewState(picker: true, expanded: true), actions: DiscoveryNativeActions(),
         headerHeight: 100).background(CoffeePeekNativeStyle.border).preferredColorScheme(.dark)
 }
 

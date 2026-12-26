@@ -22,6 +22,15 @@
     </array>
     <key>APIBaseURL</key>
     <string>https://api.coffeepeek.by/</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLSchemes</key>
+            <array><string>coffeepeek</string></array>
+        </dict>
+    </array>
     <key>CoffeePeekDebug</key>
     <true/>
     <key>CADisableMinimumFrameDurationOnPhone</key>

@@ -57,7 +57,7 @@ private fun HomePreparationIssue.analyticsError(status: Int? = null) = SafeAnaly
     HomePreparationIssue.NotFound -> "not_found"
     HomePreparationIssue.RateLimited -> "rate_limited"
     HomePreparationIssue.Unavailable -> "server"
-    HomePreparationIssue.Offline, HomePreparationIssue.Timeout -> "network"
+    HomePreparationIssue.Offline, HomePreparationIssue.Timeout, HomePreparationIssue.DeliveryUnconfirmed -> "network"
     HomePreparationIssue.RequestFailed -> if (status in 400..499) "validation" else "unknown"
     HomePreparationIssue.InvalidResponse, HomePreparationIssue.Conflict -> "unknown"
     else -> "validation"

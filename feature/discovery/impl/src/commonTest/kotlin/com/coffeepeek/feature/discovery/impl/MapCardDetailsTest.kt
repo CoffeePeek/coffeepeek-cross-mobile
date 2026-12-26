@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModelStore
 import com.coffeepeek.feature.discovery.api.MapFocus
 import com.coffeepeek.feature.discovery.api.MapShopDetails
 import com.coffeepeek.feature.discovery.domain.model.DiscoveryCriteria
+import com.coffeepeek.feature.discovery.domain.model.MapBounds
+import com.coffeepeek.feature.discovery.domain.model.MapContent
 import com.coffeepeek.feature.discovery.impl.map.MapAction
 import com.coffeepeek.feature.discovery.impl.map.MapViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -31,6 +33,7 @@ class MapCardDetailsTest {
     private val dispatcher = StandardTestDispatcher()
     private val store = ViewModelStore()
     private val details = FakeShopDetails()
+    private val repository = FakeRepository()
 
     @BeforeTest fun setUp() { Dispatchers.setMain(dispatcher) }
     @AfterTest fun tearDown() {
@@ -86,8 +89,45 @@ class MapCardDetailsTest {
         assertEquals(sampleDetails("a"), model.state.value.details)
     }
 
+    @Test fun theLeadingCardIsFilledInWithoutSelectingIt() = runTest(dispatcher) {
+        val model = shownMap("a", "b")
+        assertNull(model.state.value.selectedShop)
+        assertEquals(listOf("a"), details.requests)
+        assertFalse(model.state.value.isCardPending("a"))
+        assertTrue(model.state.value.isCardPending("b"))
+    }
+
+    @Test fun aCollapsedMapDoesNotReadCardDetailsUntilItIsExpanded() = runTest(dispatcher) {
+        val model = shownMap("a", active = false)
+        assertTrue(details.requests.isEmpty())
+        model.onAction(MapAction.PresentationChanged(true))
+        advanceUntilIdle()
+        assertEquals(listOf("a"), details.requests)
+    }
+
+    @Test fun aFailedCardStopsPendingAndIsReadAgainWhenSelected() = runTest(dispatcher) {
+        details.answer = { Result.failure(IllegalStateException("offline")) }
+        val model = shownMap("a")
+        assertFalse(model.state.value.isCardPending("a"))
+        assertNull(model.state.value.cardDetailsOf("a"))
+        details.answer = { Result.success(sampleDetails(it)) }
+        model.onAction(MapAction.SelectMarker("a"))
+        advanceUntilIdle()
+        assertEquals(sampleDetails("a"), model.state.value.cardDetailsOf("a"))
+        assertTrue(model.state.value.failedCards.isEmpty())
+    }
+
+    private fun TestScope.shownMap(vararg ids: String, active: Boolean = true): MapViewModel {
+        repository.map = { _, _, _ -> Result.success(MapContent(markers = ids.map(::marker))) }
+        return model().also {
+            it.onAction(MapAction.PresentationChanged(active))
+            it.onAction(MapAction.BoundsChanged(MapBounds(53.88, 27.50, 53.92, 27.60), 14f))
+            advanceUntilIdle()
+        }
+    }
+
     private fun TestScope.model(): MapViewModel =
-        MapViewModel(FakeRepository(), FakeLocation(), details, RecordingAnalytics(), FakeAccount(), FakeFavorites()).also {
+        MapViewModel(repository, FakeLocation(), details, RecordingAnalytics(), FakeAccount(), FakeFavorites()).also {
             store.put("map", it)
             runCurrent()
         }

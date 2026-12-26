@@ -7,9 +7,10 @@ import org.koin.compose.koinInject
 @Composable
 internal fun CheckInCreateFlow(
     onDismiss: () -> Unit,
-    onShop: () -> Unit,
+    onShop: (slug: String?) -> Unit,
     onHomeSaved: () -> Unit = {},
+    firstCheckIn: Boolean = false,
     renderer: CheckInCreateFlowRenderer = koinInject(),
 ) {
-    renderer.Content(onDismiss, onShop, onHomeSaved)
+    renderer.Content(onDismiss, onShop, onHomeSaved, firstCheckIn)
 }

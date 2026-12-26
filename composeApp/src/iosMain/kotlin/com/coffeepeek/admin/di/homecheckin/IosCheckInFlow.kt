@@ -15,9 +15,9 @@ import kotlinx.coroutines.flow.*
 /** Root presentation switches native controllers; the existing flow owns its one creation intent. */
 class IosCheckInFlow internal constructor(renderer: FeatureCheckInCreateFlowRenderer, bean: HomeCheckInBean?,
     private val language: LanguagePort, private val media: IosCatalogueMedia, private val accounts: SessionReader,
-    private val onSaved: () -> Unit, private val onFinished: () -> Unit,
+    firstCheckIn: Boolean = false, private val onSaved: () -> Unit, private val onFinished: () -> Unit,
 ) {
-    private val flow = renderer.nativeFlow(bean)
+    private val flow = renderer.nativeFlow(bean, firstCheckIn)
     private val store = ViewModelStore().apply { put("native-create-flow", flow) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val visible = MutableStateFlow(false)
@@ -53,7 +53,7 @@ class IosCheckInFlow internal constructor(renderer: FeatureCheckInCreateFlowRend
         when (completion.outcome) {
             GlobalCheckInOutcome.Shop -> {
                 CheckInFlowHandoff.tracker = completion.shopTracker
-                Navigator.navigate(Navigator.Screen.CreateCheckIn)
+                Navigator.navigate(Navigator.checkInScreen(completion.shopSlug))
             }
             GlobalCheckInOutcome.ShelfBag -> Navigator.navigate(Navigator.Screen.ShelfAddBag)
             GlobalCheckInOutcome.Saved -> onSaved()
@@ -71,7 +71,7 @@ class IosCheckInFlow internal constructor(renderer: FeatureCheckInCreateFlowRend
         scope.cancel()
         store.clear()
     }
-    private fun picker() = IosCheckInCreatePicker(language.current().languageTag, flow::pickerActions) { visible.value = it && flow.canAccess() }
+    private fun picker() = IosCheckInCreatePicker(language.current().languageTag, flow, scope) { visible.value = it && flow.canAccess() }
 
     private suspend fun home(destination: GlobalCheckInDestination.Home): Nothing = coroutineScope {
         val native = (destination.entry as NativeHomeCheckInEntry).createNative(null, 0, flow.homeBean)

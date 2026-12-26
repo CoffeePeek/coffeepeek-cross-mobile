@@ -45,12 +45,11 @@ internal fun ShopMenuSection(
     formatDate: (String) -> String = ::formatShopMenuDate,
 ) {
     val groups = groupedPresentMenuItems(menu.items)
-    val captured = menu.capturedAtUtc?.takeIf(String::isNotBlank)?.let(formatDate)
     val updated = menu.updatedAtUtc?.takeIf(String::isNotBlank)?.let(formatDate)
     val analytics = LocalShopAnalytics.current
     Column(modifier.shopExposure(ShopExposure.Menu).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
         ShopSectionTitle(stringResource(Res.string.shop_menu_title))
-        MenuCard(menu, groups, captured, updated, onOpenPhoto = { index ->
+        MenuCard(menu, groups, updated, onOpenPhoto = { index ->
             analytics.content(ShopContentMetric.Menu, ShopContentAction.Open)
             onOpenPhoto(index)
         })
@@ -58,7 +57,7 @@ internal fun ShopMenuSection(
 }
 
 @Composable
-private fun MenuCard(menu: ShopMenu, groups: List<List<ShopMenuItem>>, captured: String?, updated: String?,
+private fun MenuCard(menu: ShopMenu, groups: List<List<ShopMenuItem>>, updated: String?,
     onOpenPhoto: (Int) -> Unit) {
     CoffeePeekContentCard {
         Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
@@ -66,7 +65,7 @@ private fun MenuCard(menu: ShopMenu, groups: List<List<ShopMenuItem>>, captured:
                 val canPlaceBesideItems = maxWidth >= 280.dp && LocalDensity.current.fontScale <= 1.3f
                 val photoStack: @Composable () -> Unit = {
                     ShopMenuPhotoStack(menu.photos, onOpenPhoto) {
-                        ShopMenuFreshness(captured, updated,
+                        ShopMenuFreshness(updated,
                             Modifier.align(Alignment.BottomStart).padding(CoffeePeekDimens.spacing2)
                                 .background(CoffeePeekColors.PhotoBadgeOverlay, RoundedCornerShape(8.dp))
                                 .padding(CoffeePeekDimens.spacing2),
@@ -75,7 +74,7 @@ private fun MenuCard(menu: ShopMenu, groups: List<List<ShopMenuItem>>, captured:
                 }
                 MenuLayout(groups, menu.photos.isNotEmpty(), canPlaceBesideItems, photoStack)
             }
-            if (menu.photos.isEmpty()) ShopMenuFreshness(captured, updated)
+            if (menu.photos.isEmpty()) ShopMenuFreshness(updated)
         }
     }
 }
@@ -123,7 +122,6 @@ private fun MenuItems(groups: List<List<ShopMenuItem>>, modifier: Modifier = Mod
     ShopMenuSection(previewMenu().copy(photos = List(3) { MenuPhoto("preview-$it", "", "") }), {})
 }
 private fun previewMenu() = ShopMenu(
-    capturedAtUtc = "2026-10-02T10:00:00Z",
     updatedAtUtc = "2026-10-03T10:00:00Z",
     currency = "BYN",
     items = listOf(

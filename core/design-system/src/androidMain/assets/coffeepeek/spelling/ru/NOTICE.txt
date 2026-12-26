@@ -1,0 +1,15 @@
+These Android spelling assets are a modified form of Alexander I. Lebedev's
+Russian spelling dictionary. The original copyright and redistribution terms
+are in LICENSE.txt.
+
+The sources are ru.dic and ru.aff from Mozilla's Firefox Russian localization
+at revision 49a9608d5af35e853462abccb651a2929327c139.
+https://github.com/mozilla-l10n/firefox-l10n/tree/49a9608d5af35e853462abccb651a2929327c139/ru/extensions/spellcheck/hunspell
+
+The assets are sorted UTF-8 word forms expanded with Hunspell 1.7.2 unmunch,
+normalized to lowercase with ё folded into е, deduplicated and partitioned by
+initial letter. Regenerate from a repository checkout with the same sources.
+
+    unmunch ru.dic ru.aff > forms.koi8r
+    python3 core/design-system/tools/generate_russian_spelling_dictionary.py forms.koi8r \
+        core/design-system/src/androidMain/assets/coffeepeek/spelling/ru

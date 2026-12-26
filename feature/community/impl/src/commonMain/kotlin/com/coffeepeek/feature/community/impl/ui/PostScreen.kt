@@ -110,23 +110,38 @@ internal fun PostScreenContent(
         topBar = { PostTopBar(state, actions) { if (!state.isDeleting) callbacks.onBack() } },
         snackbarHost = { host.snackbar(snackbar, 0.dp) },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            val post = state.post
-            Crossfade(targetState = when {
-                post != null -> 0
-                state.error == PostError.Unavailable -> 1
-                state.error == PostError.Failed -> 2
-                else -> 3
-            }, animationSpec = tween(220), label = "post-status") { status ->
-                when (status) {
-                    0 -> PostBody(state.post!!, state, host, actions!!)
-                    1 -> PostUnavailable()
-                    2 -> ErrorBlock(onRetry = { onAction(PostAction.Retry) }, retryLabel = stringResource(Res.string.community_retry))
-                    else -> CenteredLoader()
-                }
+        PostStatus(state, actions, host, Modifier.padding(padding)) { onAction(PostAction.Retry) }
+    }
+}
+
+@Composable
+private fun PostStatus(state: PostState, actions: PostCardActions?, host: CommunityHost, modifier: Modifier, onRetry: () -> Unit) {
+    val body = rememberLastPost(state.post?.let { post -> actions?.let { ShownPost(post, state, it) } })
+    Box(modifier.fillMaxSize()) {
+        Crossfade(targetState = when {
+            state.post != null -> 0
+            state.error == PostError.Unavailable -> 1
+            state.error == PostError.Failed -> 2
+            else -> 3
+        }, animationSpec = tween(220), label = "post-status") { status ->
+            when (status) {
+                0 -> body?.let { PostBody(it.post, it.state, host, it.actions) }
+                1 -> PostUnavailable()
+                2 -> ErrorBlock(onRetry = onRetry, retryLabel = stringResource(Res.string.community_retry))
+                else -> CenteredLoader()
             }
         }
     }
+}
+
+private class ShownPost(val post: CommunityPost, val state: PostState, val actions: PostCardActions)
+
+/** A deleted or hidden post leaves the state at once, while the crossfade still draws its page for a moment. */
+@Composable
+private fun rememberLastPost(current: ShownPost?): ShownPost? {
+    val last = remember { arrayOfNulls<ShownPost>(1) }
+    if (current != null) last[0] = current
+    return last[0]
 }
 
 @Composable

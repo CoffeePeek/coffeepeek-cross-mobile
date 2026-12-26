@@ -62,12 +62,11 @@ internal class AppDiscoveryAnalytics : DiscoveryAnalytics {
         )
     }
 
-    override fun mapInteracted(action: MapInteraction, resultCount: Int?, durationMs: Long?, enabled: Boolean?) {
+    override fun mapInteracted(action: MapInteraction, resultCount: Int?, durationMs: Long?) {
         val properties = buildList {
             add("action" to action.wire)
             resultCount?.let { add("result_count" to it) }
             durationMs?.let { add("duration_ms" to it) }
-            enabled?.let { add("enabled" to it) }
         }
         Analytics.track(AnalyticsEvent.MAP_INTERACTION, *properties.toTypedArray())
     }
@@ -81,15 +80,10 @@ private val MapInteraction.wire: String
     get() = when (this) {
         MapInteraction.MarkerSelected -> "marker_selected"
         MapInteraction.SearchSelected -> "search_selected"
-        MapInteraction.Zoomed -> "zoomed"
-        MapInteraction.ZonesToggled -> "zones_toggled"
         MapInteraction.Loaded -> "loaded"
         MapInteraction.LoadFailed -> "load_failed"
         MapInteraction.NearbyLoaded -> "nearby_loaded"
         MapInteraction.NearbyFailed -> "nearby_failed"
         MapInteraction.Expanded -> "expanded"
         MapInteraction.Collapsed -> "collapsed"
-        MapInteraction.HeatmapToggled -> "heatmap_toggled"
-        MapInteraction.HeatmapLoaded -> "heatmap_loaded"
-        MapInteraction.HeatmapFailed -> "heatmap_failed"
     }

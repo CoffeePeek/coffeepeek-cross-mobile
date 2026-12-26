@@ -7,6 +7,8 @@ import com.coffeepeek.admin.analytics.*
 import com.coffeepeek.admin.di.shop.CheckInTestSessions
 import com.coffeepeek.core.session.Session
 import com.coffeepeek.core.session.SessionStore
+import com.coffeepeek.feature.homecheckin.api.CheckInCreateShop
+import com.coffeepeek.feature.homecheckin.api.CheckInCreateShops
 import com.coffeepeek.feature.homecheckin.api.HomeCheckInBean
 import com.coffeepeek.feature.homecheckin.api.HomeCheckInEditorEntry
 import kotlinx.coroutines.*
@@ -37,14 +39,15 @@ class GlobalCheckInFlowTest {
         val sdk: RecordingTransport, val service: AnalyticsService, val handoffs: MutableList<CheckInTracker?>)
 
     private suspend fun TestScope.fixture(sessions: SessionStore = CheckInTestSessions(), accepted: Boolean = false,
-        homeBean: HomeCheckInBean? = null): Fixture {
+        homeBean: HomeCheckInBean? = null, source: CheckInSource = CheckInSource.Global,
+        loadShops: suspend () -> Result<CheckInCreateShops> = { Result.success(CheckInCreateShops()) }): Fixture {
         val sdk = RecordingTransport()
         val service = analytics(MemoryConsent(if (accepted) AnalyticsConsent.Accepted else AnalyticsConsent.Declined), sdk)
             .also(services::add)
         service.setForeground(true); service.restoreConsent(); service.syncIdentity("fixture-owner")
         Analytics.install(service)
         val handoffs = mutableListOf<CheckInTracker?>()
-        val model = GlobalCheckInFlow(sessions, homeBean = homeBean) { lease, tracker ->
+        val model = GlobalCheckInFlow(sessions, homeBean = homeBean, source = source, loadShops = { loadShops() }) { lease, tracker ->
             assertTrue(lease.isCurrent() && lease.isLoggedIn)
             handoffs += tracker
             Entry()
@@ -85,6 +88,37 @@ class GlobalCheckInFlowTest {
         assertNull(completion.shopTracker)
         assertTrue(f.handoffs.isEmpty())
         assertNull(f.model.claim(f.model.closed()))
+        f.store.clear(); runCurrent()
+        assertEquals("shelf_bag", f.sdk.events.single { it.first == "check_in_cancelled" }.second["reason"])
+    }
+
+    @Test fun aShopOfTheMenuIsHandedOverWithTheIntent() = runTest(dispatcher) {
+        val f = fixture(accepted = true, source = CheckInSource.SignUp)
+        f.model.shop("room")
+        val completion = assertNotNull(f.model.claim(f.model.closed()))
+        assertEquals("room", completion.shopSlug)
+        assertNotNull(completion.shopTracker)
+        runCurrent()
+        assertEquals("sign_up", f.sdk.events.single { it.first == "check_in_flow_started" }.second["source"])
+        assertEquals(0, f.sdk.events.count { it.first == "check_in_start_attempted" })
+    }
+
+    @Test fun shopsAppearInTheOpenMenuAndFailureOrALateAnswerLeavesItUsable() = runTest(dispatcher) {
+        val shops = CheckInCreateShops(items = listOf(CheckInCreateShop("room", "Room", null)))
+        val open = fixture { Result.success(shops) }
+        runCurrent()
+        assertEquals(shops, open.model.shops.value)
+
+        val failed = fixture { Result.failure(IllegalStateException("Offline")) }
+        runCurrent()
+        assertTrue(failed.model.shops.value.items.isEmpty())
+        assertSame(GlobalCheckInDestination.Picker, failed.model.state.value)
+
+        val answer = CompletableDeferred<Unit>()
+        val left = fixture { withContext(NonCancellable) { answer.await() }; Result.success(shops) }
+        runCurrent()
+        left.model.home(); answer.complete(Unit); runCurrent()
+        assertTrue(left.model.shops.value.items.isEmpty())
     }
 
     @Test fun shopHandoffSkipsHomeAndCanBeDeliveredOnlyOnce() = runTest(dispatcher) {

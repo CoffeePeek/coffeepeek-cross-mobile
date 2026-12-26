@@ -1,64 +1,54 @@
-import AuthenticationServices
 import SwiftUI
-import UIKit
 
-/// Uses Apple's own control while keeping authentication in the existing app flow.
+/// Apple's system button takes its language from iOS, not from the app's own language setting,
+/// so this follows Apple's custom-button rules: Apple logo, system font, black or white fill.
 struct CoffeePeekAppleSignInButton: View {
+    let title: String
     let action: () -> Void
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        NativeAppleButton(style: colorScheme == .dark ? .white : .black, action: action)
-            .id(colorScheme)
-            .frame(maxWidth: .infinity)
-            .frame(height: 48)
-    }
-
-    private struct NativeAppleButton: UIViewRepresentable {
-        let style: ASAuthorizationAppleIDButton.Style
-        let action: () -> Void
-
-        func makeCoordinator() -> Coordinator { Coordinator(action: action) }
-
-        func makeUIView(context: Context) -> ASAuthorizationAppleIDButton {
-            let button = ASAuthorizationAppleIDButton(authorizationButtonType: .signIn, authorizationButtonStyle: style)
-            button.cornerRadius = 24
-            button.isEnabled = context.environment.isEnabled
-            button.addTarget(context.coordinator, action: #selector(Coordinator.activate(_:)), for: .touchUpInside)
-            return button
-        }
-
-        func updateUIView(_ button: ASAuthorizationAppleIDButton, context: Context) {
-            context.coordinator.action = action
-            button.isEnabled = context.environment.isEnabled
-        }
-
-        func sizeThatFits(_ proposal: ProposedViewSize, uiView: ASAuthorizationAppleIDButton, context: Context) -> CGSize? {
-            CGSize(width: proposal.width ?? uiView.intrinsicContentSize.width, height: 48)
-        }
-
-        @MainActor
-        final class Coordinator: NSObject {
-            var action: () -> Void
-
-            init(action: @escaping () -> Void) { self.action = action }
-
-            @objc func activate(_ sender: ASAuthorizationAppleIDButton) {
-                guard sender.isEnabled else { return }
-                action()
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "apple.logo").accessibilityHidden(true)
+                Text(title)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .font(.system(.title3, weight: .medium))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .foregroundStyle(colorScheme == .dark ? .black : .white)
+            .background(colorScheme == .dark ? .white : .black, in: Capsule())
+            .contentShape(Capsule())
         }
+        .buttonStyle(CoffeePeekAppleSignInButtonStyle())
     }
+}
+
+private struct CoffeePeekAppleSignInButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(!isEnabled ? 0.55 : configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+@MainActor
+private func appleSignInButtonPreview() -> some View {
+    VStack(spacing: 16) {
+        CoffeePeekAppleSignInButton(title: "Sign in with Apple", action: {})
+        CoffeePeekAppleSignInButton(title: "Войти через Apple", action: {}).disabled(true)
+    }
+    .padding(24)
+    .background(CoffeePeekNativeStyle.background)
 }
 
 #Preview("Apple sign-in light") {
-    CoffeePeekAppleSignInButton(action: {})
-        .padding(24).background(CoffeePeekNativeStyle.background)
-        .preferredColorScheme(.light)
+    appleSignInButtonPreview().preferredColorScheme(.light)
 }
 
 #Preview("Apple sign-in dark") {
-    CoffeePeekAppleSignInButton(action: {})
-        .padding(24).background(CoffeePeekNativeStyle.background)
-        .preferredColorScheme(.dark)
+    appleSignInButtonPreview().preferredColorScheme(.dark)
 }

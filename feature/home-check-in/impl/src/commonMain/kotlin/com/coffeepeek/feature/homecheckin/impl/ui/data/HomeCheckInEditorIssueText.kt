@@ -37,4 +37,5 @@ internal fun HomePreparationIssue.editorText(): String = stringResource(when (th
     HomePreparationIssue.InvalidInput -> Res.string.home_check_in_error_input
     HomePreparationIssue.InvalidResponse, HomePreparationIssue.Conflict,
     HomePreparationIssue.RequestFailed -> Res.string.home_check_in_save_failed
+    HomePreparationIssue.DeliveryUnconfirmed -> Res.string.home_check_in_save_unconfirmed
 })

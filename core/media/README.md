@@ -41,8 +41,11 @@ closed. An online-only grant authorizes that presentation, not a later cache hit
 Decoded protected painters have a separate 48-entry / 24 MiB LRU and require a
 reusable display grant. Retained bytes are not permission to render. Session/token
 changes, logout, author visibility, photo-affecting mutations and backgrounding
-revoke grants. Remove a painter at its actual deadline before reauthorization;
-resume rechecks clocks. Original/private/home/moderation responses retain their
+revoke grants. The first load of the author block list is not a revocation. Renew
+a grant shortly before its deadline and keep the photo until then; remove it at the
+actual deadline even if the renewal is still running, and at once when access is
+denied. Brief inactivity (a system banner or panel) is not backgrounding. Resume
+rechecks clocks. Original/private/home/moderation responses retain their
 no-store behavior. These policies must survive replacement of any UI renderer.
 
 ## Bounded work and iOS decoding
@@ -58,8 +61,8 @@ renew unseen grants. Protocol variant bodies have an 8 MiB limit.
 2048 pixels, preserves orientation/alpha, checks cancellation and serializes native
 decode. `ImageBitmapMemoryCache` defaults to a 48 MiB pixel budget and 100 entries.
 Those bounds do not cap active painters, decoder temporaries or GPU memory.
-The native `IosPhotoPresentation` observes access expiry/session changes and emits
-cleared frames before reauthorization. Keep raw HTTP channel consumption inside
+The native `IosPhotoPresentation` renews access before expiry (`authorizedPhotoFrames`)
+and emits a cleared frame on expiry, denial or a session change. Keep raw HTTP channel consumption inside
 the owning response scope; buffering across that boundary changes its lifetime.
 
 ## Verification and remaining gates

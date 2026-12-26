@@ -7,7 +7,6 @@ import com.coffeepeek.admin.di.collections.IosCollectionsLibrary
 import com.coffeepeek.admin.di.collections.IosCollectionsWorkspace
 import com.coffeepeek.admin.di.contentreport.IosContentReport
 import com.coffeepeek.admin.di.contributions.IosContributionsRoute
-import com.coffeepeek.admin.di.discovery.IosDiscoveryFilters
 import com.coffeepeek.admin.di.homecheckin.IosCheckInCreatePicker
 import com.coffeepeek.admin.di.notifications.IosNotificationInbox
 import com.coffeepeek.admin.di.profile.IosGuestProfile
@@ -23,7 +22,6 @@ import platform.UIKit.UIViewController
 
 /** Constructor-supplied Swift UI boundary, independent of any composition. */
 internal class IosNativeControllerFactories(
-    val makeDiscoveryFilterController: (IosDiscoveryFilters) -> UIViewController,
     val makeShopMenuGalleryController: (IosShopMenuGallery, String) -> UIViewController,
     val makeShopCheckInListController: (IosShopCheckInList, String) -> UIViewController,
     val makeCoffeeDetailController: (IosCoffeeDetail, String) -> UIViewController,

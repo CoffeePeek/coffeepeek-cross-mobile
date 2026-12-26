@@ -47,6 +47,8 @@ class CollectionsWorkspaceSession(
 
     fun reload() = dispatch(SavedCollectionsAction.Reload)
     fun back() = dispatch(SavedCollectionsAction.Back)
+    fun startEditing() = dispatch(SavedCollectionsAction.StartEditing)
+    fun discardEdits() = dispatch(SavedCollectionsAction.DiscardEdits)
     fun signIn() = dispatch(SavedCollectionsAction.SignIn)
     fun title(value: String) = dispatch(SavedCollectionsAction.Title(value))
     fun description(value: String) = dispatch(SavedCollectionsAction.Description(value))
@@ -207,7 +209,7 @@ private fun SavedCollectionsState.nativeState(mode: CollectionsWorkspaceMode): C
         summary?.id, if (mode == CollectionsWorkspaceMode.Editor) title else summary?.title.orEmpty(),
         if (mode == CollectionsWorkspaceMode.Editor) description else summary?.description.orEmpty(),
         visibility == SavedCollectionVisibility.Public, edits,
-        signedIn && !loading && !busy && !preparingCover && SavedCollectionRules.validMetadata(SavedCollectionMetadata(title, description)),
+        signedIn && !loading && !busy && !preparingCover && failure != SavedCollectionsFailure.Load && SavedCollectionRules.validMetadata(SavedCollectionMetadata(title, description)),
         !edits && summary?.visibility == SavedCollectionVisibility.Public && summary.url != null || mode == CollectionsWorkspaceMode.Public && summary?.url != null,
         !busy && collection?.places?.isNotEmpty() == true && (mode == CollectionsWorkspaceMode.Public || !edits),
         preparingCover, coverInput != null || summary?.cover != null && !removeCover, if (summary == null) coverInput?.let { "draft:${it.hashCode()}" } else summary.let { "$accountVersion:${it.id}:${it.revision}:${it.cover}:$removeCover:${coverInput?.hashCode()}" },
@@ -216,5 +218,6 @@ private fun SavedCollectionsState.nativeState(mode: CollectionsWorkspaceMode): C
             it.itemCount, "$accountVersion:${it.id}:${it.revision}:${it.cover}", it.id in memberships) },
         (if (mode == CollectionsWorkspaceMode.Editor) places else collection?.places.orEmpty()).map { it.nativePlace(it.key in selectedPlaces) },
         query, quickTitle, membershipsLoaded,
-        signedIn && !loading && !busy && membershipsLoaded && CollectionRules.validTitle(quickTitle.orEmpty()))
+        signedIn && !loading && !busy && membershipsLoaded && CollectionRules.validTitle(quickTitle.orEmpty()),
+        editing, hasUnsavedInput())
 }

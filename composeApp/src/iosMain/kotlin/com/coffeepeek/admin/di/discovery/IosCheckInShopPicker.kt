@@ -33,6 +33,7 @@ class IosCheckInShopPicker internal constructor(private val factory: NativeCheck
     private val identity = accounts.discoveryAccount()
     private val mutableState = MutableStateFlow(IosCheckInShopPickerState())
     private var closed = false
+    private var returnTo = CheckInFlowHandoff.takeMapReturn()
     private val navigation = CheckInShopPickerNavigation(::isCurrent, Navigator::popThenNavigate, Navigator::popBack)
 
     init {
@@ -63,11 +64,10 @@ class IosCheckInShopPicker internal constructor(private val factory: NativeCheck
         host.viewModelScope.launch { language.observe().collectLatest {
             val environment = getSystemResourceEnvironment()
             val title = nativeDiscoveryPickerTitle()
-            val stepLabel = nativeDiscoveryPickerStepLabel()
             val failure = getString(environment, Res.string.shop_session_unavailable)
             val retry = getString(environment, Res.string.shop_session_retry)
             val close = getString(environment, Res.string.check_in_create_close)
-            mutableState.update { it.copy(title = title, failure = failure, retry = retry, close = close, stepLabel = stepLabel) }
+            mutableState.update { it.copy(title = title, failure = failure, retry = retry, close = close) }
         } }
     }
 
@@ -78,6 +78,8 @@ class IosCheckInShopPicker internal constructor(private val factory: NativeCheck
             val history = CheckInHistorySession(accounts)
             val binding = NativeDiscoveryIosSession(factory.createNativeSession(session, history),
                 language.observe().map { it.languageTag })
+            binding.session.focus(returnTo)
+            returnTo = null
             val source = source(binding)
             mutableState.update { it.copy(discovery = source) }
             try { observeBinding(session, binding, source) } finally {
@@ -128,7 +130,7 @@ class IosCheckInShopPicker internal constructor(private val factory: NativeCheck
     private fun event(event: NativeDiscoveryEvent) {
         if (!isCurrent()) return
         when (event) {
-            is NativeDiscoveryEvent.OpenShop -> navigation.select(event.id)
+            is NativeDiscoveryEvent.OpenShop -> navigation.select(event.id, event.mapFocus)
             NativeDiscoveryEvent.Back -> back()
             NativeDiscoveryEvent.Close -> dismiss()
             NativeDiscoveryEvent.SignIn -> Navigator.navigate(Navigator.Screen.Auth)
@@ -141,5 +143,5 @@ class IosCheckInShopPicker internal constructor(private val factory: NativeCheck
 
 data class IosCheckInShopPickerState(
     val discovery: IosDiscovery? = null, val failed: Boolean = false, val title: String = "",
-    val failure: String = "", val retry: String = "", val close: String = "", val stepLabel: String = "",
+    val failure: String = "", val retry: String = "", val close: String = "",
 )

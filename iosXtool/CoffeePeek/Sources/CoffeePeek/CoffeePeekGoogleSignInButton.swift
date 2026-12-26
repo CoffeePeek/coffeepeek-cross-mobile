@@ -33,7 +33,6 @@ struct CoffeePeekGoogleSignInButton: View {
             .resizable()
             .scaledToFit()
             .frame(width: 20, height: 20)
-            .background(.white, in: Circle())
             .accessibilityHidden(true)
     }
 

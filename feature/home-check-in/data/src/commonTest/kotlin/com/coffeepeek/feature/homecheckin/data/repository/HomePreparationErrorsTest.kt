@@ -88,12 +88,24 @@ class HomePreparationErrorsTest {
         val uploader = HttpClient(MockEngine { error("No upload expected") })
         try {
             val error = assertIs<HomePreparationFailure>(
-                createHomePreparationRepository(gateway, uploader, "https://gateway.example.com").create(draft).exceptionOrNull())
+                createHomePreparationRepository(gateway, uploader, "https://gateway.example.com").update("00000000-0000-4000-8000-000000000001", draft).exceptionOrNull())
             assertEquals(Offline, error.issue)
             assertNull(error.cause)
             assertFalse(error.message.orEmpty().contains("private-host"))
         } finally { gateway.close(); uploader.close() }
         assertEquals(InvalidInput, failure(HttpStatusCode.BadRequest, """{"message":"InternalDto secret"}""").issue)
+    }
+
+    @Test fun anUnansweredCreateIsReportedAsUnconfirmedButARejectedOneKeepsItsReason() = runBlocking {
+        val lost = listOf<MockRequestHandler>(
+            { throw IOException("Connection lost") },
+            { respond("oops", HttpStatusCode.ServiceUnavailable) },
+            { respond("cut off", headers = headersOf(HttpHeaders.ContentType, "application/json")) },
+        )
+        lost.forEach { assertEquals(DeliveryUnconfirmed, createFailure(it).issue) }
+        assertEquals(RateLimited, createFailure { respond("", HttpStatusCode.TooManyRequests) }.issue)
+        val rejected = createFailure { respond("""{"isSuccess":false,"message":"Invalid home brew method."}""") }
+        assertEquals(mapOf(Method to InvalidMethod), rejected.fieldErrors)
     }
 
     @Test fun expectSuccessValidatorStillMapsHttpStatusAndFields() = runBlocking {
@@ -111,12 +123,21 @@ class HomePreparationErrorsTest {
         } finally { gateway.close(); uploader.close() }
     }
 
+    private suspend fun createFailure(answer: MockRequestHandler): HomePreparationFailure {
+        val gateway = client(MockEngine(answer))
+        val uploader = HttpClient(MockEngine { error("No upload expected") })
+        return try {
+            assertIs<HomePreparationFailure>(
+                createHomePreparationRepository(gateway, uploader, "https://gateway.example.com").create(draft).exceptionOrNull())
+        } finally { gateway.close(); uploader.close() }
+    }
+
     private suspend fun failure(status: HttpStatusCode, body: String, expectSuccess: Boolean = false): HomePreparationFailure {
         val gateway = client(MockEngine { respond(body, status, headersOf(HttpHeaders.ContentType, "application/json")) }, expectSuccess)
         val uploader = HttpClient(MockEngine { error("No upload expected") })
         return try {
             assertIs<HomePreparationFailure>(
-                createHomePreparationRepository(gateway, uploader, "https://gateway.example.com").create(draft).exceptionOrNull())
+                createHomePreparationRepository(gateway, uploader, "https://gateway.example.com").update("00000000-0000-4000-8000-000000000001", draft).exceptionOrNull())
         } finally { gateway.close(); uploader.close() }
     }
 

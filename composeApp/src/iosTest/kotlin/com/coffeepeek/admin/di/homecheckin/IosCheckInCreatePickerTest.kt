@@ -3,8 +3,12 @@ package com.coffeepeek.admin.di.homecheckin
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import com.coffeepeek.core.session.Session
 import com.coffeepeek.core.session.SessionReader
+import com.coffeepeek.feature.homecheckin.api.CheckInCreateShop
+import com.coffeepeek.feature.homecheckin.api.CheckInCreateShops
+import com.coffeepeek.feature.homecheckin.api.CheckInCreateShopsOrigin
 import com.coffeepeek.feature.homecheckin.api.HomeCheckInBean
 import com.coffeepeek.feature.homecheckin.api.HomeCheckInEditorEntry
 import kotlinx.coroutines.Dispatchers
@@ -42,16 +46,18 @@ class IosCheckInCreatePickerTest {
     @Test
     fun shopAndShelfChoicesDoNotOpenOrDuplicateTheHomeEditor() = runTest(dispatcher) {
         val shop = fixture()
-        shop.picker.chooseShop()
+        shop.picker.chooseShop("room")
         shop.picker.dismiss()
         shop.picker.chooseHome()
-        assertEquals(GlobalCheckInOutcome.Shop, shop.claim()?.outcome)
+        val chosen = shop.claim()
+        assertEquals(GlobalCheckInOutcome.Shop, chosen?.outcome)
+        assertEquals("room", chosen?.shopSlug)
         assertNull(shop.claim())
         assertEquals(0, shop.editors)
 
         val shelf = fixture()
         shelf.picker.chooseShelfBag()
-        shelf.picker.chooseShop()
+        shelf.picker.chooseOtherShop()
         assertEquals(GlobalCheckInOutcome.ShelfBag, shelf.claim()?.outcome)
         assertNull(shelf.claim())
         assertEquals(0, shelf.editors)
@@ -85,17 +91,30 @@ class IosCheckInCreatePickerTest {
         assertEquals(0, replaced.editors)
     }
 
+    @Test
+    fun shopsReachTheOpenMenuWithTheirExplanation() = runTest(dispatcher) {
+        val fixture = fixture()
+        assertEquals("shop.hint", fixture.picker.currentShops().hintKey)
+        var shown: IosCheckInCreateShops? = null
+        val observation = fixture.picker.observeShops { shown = it }
+        runCurrent()
+        assertEquals("shop.nearby", shown?.hintKey)
+        assertEquals(listOf("room"), shown?.items?.map { it.id })
+        observation.cancel()
+    }
+
     private fun fixture() = Fixture(ViewModelStore().also(stores::add))
 
     private class Fixture(store: ViewModelStore) {
         val sessions = TestSessions()
         var editors = 0
             private set
-        val model = GlobalCheckInFlow(sessions) { _, _ ->
+        val shops = CheckInCreateShops(CheckInCreateShopsOrigin.Nearby, listOf(CheckInCreateShop("room", "Room", "350 m")))
+        val model = GlobalCheckInFlow(sessions, loadShops = { Result.success(shops) }) { _, _ ->
             editors++
             Editor
         }
-        val picker = IosCheckInCreatePicker("ru", model::pickerActions) {}
+        val picker = IosCheckInCreatePicker("ru", model, model.viewModelScope) {}
 
         init {
             store.put("check-in-create-picker", model)

@@ -11,6 +11,7 @@ import com.coffeepeek.feature.shop.domain.model.ShopConsumedDrinkOption
 import com.coffeepeek.feature.shop.domain.model.ShopRating
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInCreationUnconfirmed
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopCheckInSubmitFailure
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInLimit
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInRejection
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInRepository
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInPublicationReader
@@ -352,6 +353,19 @@ class ShopCheckInCreateViewModelTest {
         viewModel.onAction(ShopCheckInFormAction.Submit)
         runCurrent()
         assertEquals(ShopCheckInSubmitFailure(), viewModel.state.value.submitFailure)
+    }
+
+    @Test fun aFrequencyLimitIsShownInTheAppsOwnWords() = runTest(dispatcher) {
+        val repository = Repository().apply {
+            writeResult = Result.failure(ShopCheckInRejection(400, "Once every 3 hours.", ShopCheckInLimit.SameShop))
+        }
+        val viewModel = viewModel(repository, Drafts())
+        runCurrent()
+        viewModel.onAction(ShopCheckInFormAction.TextChanged("Coffee"))
+        viewModel.onAction(ShopCheckInFormAction.Submit)
+        runCurrent()
+        assertEquals(ShopCheckInSubmitFailure(400, null, ShopCheckInLimit.SameShop), viewModel.state.value.submitFailure)
+        assertEquals("Coffee", viewModel.state.value.input.text)
     }
 
     @Test fun knownRejectionKeepsDraftAndAllowsExplicitRetry() = runTest(dispatcher) {

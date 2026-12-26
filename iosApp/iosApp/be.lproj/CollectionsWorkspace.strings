@@ -88,3 +88,12 @@
 "collections_profile_show" = "Паказваць падборку";
 "collections_profile_choose" = "Выбраць падборку";
 "collections_profile_no_public" = "Стварыце публічную падборку, каб паказаць яе ў профілі.";
+"collections_edit" = "Змяніць";
+"collections_edit_places_hint" = "Зніміце адзнаку, каб прыбраць месца, або змяніце парадак стрэлкамі.";
+"collections_add_places_hint" = "Каб дадаць месца, адкрыйце яго і націсніце на сэрца.";
+"collections_discard_title" = "Адмяніць змены?";
+"collections_discard_message" = "Незахаваныя змены будуць страчаны.";
+"collections_discard_confirm" = "Адмяніць змены";
+"collections_keep_editing" = "Працягнуць рэдагаванне";
+"collections_private_label" = "Асабістая";
+"collections_public_label" = "Публічная";

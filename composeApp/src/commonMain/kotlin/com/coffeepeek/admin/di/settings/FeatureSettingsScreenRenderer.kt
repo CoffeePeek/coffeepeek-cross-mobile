@@ -3,7 +3,7 @@ package com.coffeepeek.admin.di.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.coffeepeek.admin.config.AppConfig
-import com.coffeepeek.feature.appupdate.impl.AppUpdateController
+import com.coffeepeek.feature.appupdate.impl.UpdateCoordinator
 import com.coffeepeek.admin.settings.CityPreference
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.ui.component.LocalFloatingNavClearance
@@ -24,7 +24,7 @@ import com.coffeepeek.feature.settings.impl.createSettingsEntry
 import com.coffeepeek.feature.settings.impl.createThemeEntry
 import com.coffeepeek.feature.settings.impl.createUsagePolicyEntry
 
-/** The Settings tab and sub-screens on the migrated entries; Android and iOS differ only in how a short message is shown. Android routes the theme, city and usage-policy screens to the migrated entries; navigation and the ports' targets stay app-owned. */
+/** The Settings tab and sub-screens on the migrated entries. Navigation and the ports' targets stay app-owned. */
 internal class FeatureSettingsScreenRenderer(
     private val tab: SettingsEntry,
     private val theme: ThemeEntry,
@@ -66,18 +66,16 @@ internal class FeatureSettingsScreenRenderer(
 }
 
 internal fun featureSettingsScreenRenderer(
-    catalogs: PublicDiscoveryCatalogs, cityPreference: CityPreference, sessions: SessionReader, updates: AppUpdateController, language: LanguagePort,
-    /** A short message that does not take focus: a toast on Android. */
-    notify: (String) -> Unit,
+    catalogs: PublicDiscoveryCatalogs, cityPreference: CityPreference, sessions: SessionReader, updates: UpdateCoordinator, language: LanguagePort,
 ): FeatureSettingsScreenRenderer {
     val theme = AppThemePort()
     val cities = AppCityPort(catalogs, cityPreference)
     val external = AppSettingsExternalActions()
     return FeatureSettingsScreenRenderer(
         tab = createSettingsEntry(
-            account = AppSettingsAccountPort(sessions), theme = theme, language = language, cities = cities, updates = AppUpdateCheckPort(updates),
+            account = AppSettingsAccountPort(sessions), theme = theme, language = language, cities = cities, updates = AppUpdateRowPort(updates),
             external = external, appInfo = SettingsAppInfo(AppConfig.versionName, updates.checksEnabled),
-            slots = accountSlots(notify),
+            slots = accountSlots(),
         ),
         theme = createThemeEntry(theme),
         language = createLanguageEntry(language),
@@ -86,8 +84,7 @@ internal fun featureSettingsScreenRenderer(
     )
 }
 
-private fun accountSlots(notify: (String) -> Unit) = SettingsSlots(
-    notify = notify,
+private fun accountSlots() = SettingsSlots(
     notificationPreference = { label, description ->
         org.koin.compose.koinInject<com.coffeepeek.admin.ui.screen.notifications.NotificationsRenderer>().Preference(label, description)
     },

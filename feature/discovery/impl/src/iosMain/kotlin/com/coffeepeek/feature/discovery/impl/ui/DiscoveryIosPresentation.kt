@@ -47,10 +47,6 @@ data class DiscoveryIosState(
     val searchFailed: Boolean,
     val searchLoading: Boolean,
     val zone: DiscoveryIosZone?,
-    val zonesVisible: Boolean,
-    val heatmapVisible: Boolean,
-    val heatmapLoading: Boolean,
-    val heatmapFailed: Boolean,
     val viewportFailed: Boolean,
     val truncated: Boolean,
     val chips: List<DiscoveryIosChip>,
@@ -58,6 +54,9 @@ data class DiscoveryIosState(
     val labels: Map<String, String>,
     val pickerResultQuery: String?,
     val pickerResultNearby: Boolean,
+    /** Label key of the heading above the shops that were not visited. */
+    val pickerHeading: String?,
+    val pickerOffersNearest: Boolean,
     val allResultsEmpty: Boolean,
 )
 
@@ -66,6 +65,8 @@ data class DiscoveryIosShop(
     val rating: String?, val detail: String?, val distance: String?, val kind: String,
     val tags: List<String>, val favorite: Boolean, val favoriteBusy: Boolean,
     val favoriteLabel: String, val open: Boolean, val isNew: Boolean, val hours: String?, val decoration: DiscoveryIosShopDecoration?,
+    /** Map cards only: the details are still unknown, so their rows show placeholders. */
+    val detailsPending: Boolean = false,
 )
 
 data class DiscoveryIosChip(val id: String, val title: String, val selected: Boolean)

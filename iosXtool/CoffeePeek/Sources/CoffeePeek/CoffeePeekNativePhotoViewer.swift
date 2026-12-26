@@ -130,7 +130,7 @@ private struct CoffeePeekNativePhotoViewer: View {
         ZStack(alignment: .top) {
             Color.black.ignoresSafeArea()
             GeometryReader { proxy in
-                if scenePhase == .active && source.count > 0 {
+                if scenePhase != .background && source.count > 0 {
                     pages(viewport: proxy.size)
                 }
             }

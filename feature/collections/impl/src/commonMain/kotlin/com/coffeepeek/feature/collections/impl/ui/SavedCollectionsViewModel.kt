@@ -37,7 +37,10 @@ internal class SavedCollectionsViewModel(private val saved: SavedCollectionsRepo
             // An ON_RESUME tap re-reads the local source; the network fetch happens on the
             // first load, after a failure, or on pull-to-refresh — not on every tab entry.
             SavedCollectionsAction.Reload -> if (!currentState.busy && !currentState.loading) reload(force = !currentState.listsLoaded)
+            SavedCollectionsAction.Refresh -> if (!currentState.busy && !currentState.loading && !currentState.refreshing) reload(force = true)
             SavedCollectionsAction.Back -> back()
+            SavedCollectionsAction.StartEditing -> startEditing()
+            SavedCollectionsAction.DiscardEdits -> discardEdits()
             SavedCollectionsAction.SignIn -> sendEvent(SavedCollectionsEvent.SignIn)
             SavedCollectionsAction.Save -> save()
             SavedCollectionsAction.Delete -> delete()
@@ -139,14 +142,23 @@ internal class SavedCollectionsViewModel(private val saved: SavedCollectionsRepo
         if (epoch != generation) return
         if (detail?.isFailure == true) updateState { copy(failure = SavedCollectionsFailure.Load) }
         else {
-            val value = detail?.getOrNull()
             clearCover()
-            updateState { copy(collection = value, title = value?.summary?.title.orEmpty(), description = value?.summary?.description.orEmpty(),
-                visibility = value?.summary?.visibility ?: SavedCollectionVisibility.Private,
-                places = value?.places.orEmpty(),
-                selectedPlaces = value?.places.orEmpty().map { it.key }.toSet(), coverInput = null, uploadedCover = null, removeCover = false,
-                failure = null) }
+            updateState { withDraftFrom(detail?.getOrNull()) }
         }
+    }
+
+    private fun startEditing() {
+        if (!writable() || mode != SavedCollectionsMode.Editor || currentState.collection == null) return
+        updateState { copy(editing = true) }
+    }
+
+    /** Returns to the saved version; the new generation also rejects a gallery result requested by the dropped draft. */
+    private fun discardEdits() {
+        val value = currentState.collection ?: return
+        if (currentState.busy || !currentState.editing) return
+        generation++
+        clearCover()
+        updateState { withDraftFrom(value).copy(editing = false, preparingCover = false, accountVersion = generation) }
     }
 
     private suspend fun loadPublic(epoch: Int) {
@@ -199,6 +211,8 @@ internal class SavedCollectionsViewModel(private val saved: SavedCollectionsRepo
     }
 
     private fun save() {
+        // A requested collection that never loaded must not be saved as a second one.
+        if (initialId != null && currentState.collection == null) return
         if (!writable() || mode != SavedCollectionsMode.Editor || !SavedCollectionRules.validMetadata(metadata())) return
         val epoch = generation
         val completion = SavedCollectionsEvent.Saved(epoch, account.mediaScope() ?: return)
@@ -393,6 +407,12 @@ internal class SavedCollectionsViewModel(private val saved: SavedCollectionsRepo
         super.onCleared()
     }
 }
+
+private fun SavedCollectionsState.withDraftFrom(value: SavedCollection?): SavedCollectionsState = copy(collection = value,
+    title = value?.summary?.title.orEmpty(), description = value?.summary?.description.orEmpty(),
+    visibility = value?.summary?.visibility ?: SavedCollectionVisibility.Private, places = value?.places.orEmpty(),
+    selectedPlaces = value?.places.orEmpty().map { it.key }.toSet(), coverInput = null, uploadedCover = null,
+    removeCover = false, failure = null)
 
 private val cachedListModes = setOf(SavedCollectionsMode.Library, SavedCollectionsMode.Picker, SavedCollectionsMode.Preference)
 

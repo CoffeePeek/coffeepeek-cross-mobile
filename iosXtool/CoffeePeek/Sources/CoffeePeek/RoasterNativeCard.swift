@@ -59,6 +59,27 @@ struct RoasterNativeCard: View {
     }
 }
 
+/// The card before its data arrives: the same logo, text and counter places.
+struct RoasterCardSkeleton: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 12) {
+                RoundedRectangle(cornerRadius: 12).fill(CoffeePeekNativeStyle.surfaceVariant).frame(width: 64, height: 64)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: "CoffeePeek").font(CoffeePeekNativeStyle.font(17, weight: "Bold"))
+                    Text(verbatim: "Coffee roasted every single day").font(CoffeePeekNativeStyle.font(14))
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Text(verbatim: "Shops and coffee").font(CoffeePeekNativeStyle.font(16)).frame(minHeight: 20)
+        }.lineLimit(1).foregroundStyle(CoffeePeekNativeStyle.secondary).redacted(reason: .placeholder).padding(16)
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1))
+    }
+}
+
+#Preview("Roaster card loading light") { RoasterCardSkeleton().padding().preferredColorScheme(.light) }
+#Preview("Roaster card loading dark") { RoasterCardSkeleton().padding().preferredColorScheme(.dark) }
+
 #Preview("Roaster card light") {
     RoasterNativeCard(card: IosRoasterCard(slug: "fixture", name: "CoffeePeek", photo: nil, about: "Кофе каждый день",
         shops: 7, products: 21, favorite: false), strings: OwnProfileStrings(languageTag: "ru", table: "NativeRoaster"),

@@ -5,6 +5,8 @@ import com.coffeepeek.feature.discovery.impl.resources.Res
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_collapse
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_search_placeholder
 import com.coffeepeek.feature.discovery.impl.resources.discovery_map_truncated
+import com.coffeepeek.feature.discovery.impl.resources.discovery_picker_back_to_list
+import com.coffeepeek.feature.discovery.impl.resources.discovery_picker_search
 import com.coffeepeek.feature.discovery.impl.resources.discovery_search_clear
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.component.CoffeePeekCircularBackButton
 import com.coffeepeek.core.designsystem.component.CoffeePeekSearchField
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
@@ -33,11 +36,12 @@ internal fun MapSearchControls(
     state: MapState, dismissInput: () -> Unit, onAction: (MapAction) -> Unit,
     onToggleExpand: (() -> Unit)?, onOpenFilters: (() -> Unit)?, modifier: Modifier = Modifier,
     onSearchAction: (SearchAction) -> Unit,
-    showSearchField: Boolean = true,
+    picker: MapPickerActions? = null,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-        if (showSearchField) Row(Modifier.padding(horizontal = CoffeePeekDimens.spacing4), verticalAlignment = Alignment.CenterVertically,
+        Row(Modifier.padding(horizontal = CoffeePeekDimens.spacing4), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
+            if (picker != null) CoffeePeekCircularBackButton({ dismissInput(); picker.onShowList() }, stringResource(Res.string.discovery_picker_back_to_list))
             if (onToggleExpand != null) {
                 CoffeePeekGlassIconButton({ dismissInput(); onToggleExpand() }, stringResource(Res.string.discovery_map_collapse), hazeState = null) {
                     CoffeePeekIcon(CoffeePeekIcons.Close, null, Modifier.size(22.dp))
@@ -45,7 +49,7 @@ internal fun MapSearchControls(
             }
             CoffeePeekSearchField(
                 value = state.query, onValueChange = { onSearchAction(SearchAction.Query(it)) },
-                placeholder = stringResource(Res.string.discovery_map_search_placeholder),
+                placeholder = stringResource(if (picker != null) Res.string.discovery_picker_search else Res.string.discovery_map_search_placeholder),
                 clearDescription = stringResource(Res.string.discovery_search_clear),
                 fieldHeight = CoffeePeekDimens.buttonHeight, onSearch = dismissInput, modifier = Modifier.weight(1f),
             )
@@ -54,7 +58,7 @@ internal fun MapSearchControls(
         if (onOpenFilters != null) {
             DiscoveryQuickFilters(state.filters, onSearchAction)
         }
-        if (state.isTruncated) Box(Modifier.padding(horizontal = CoffeePeekDimens.spacing4)) { MapTruncationNotice() }
+        if (state.isTruncated && !state.showSuggestions) Box(Modifier.padding(horizontal = CoffeePeekDimens.spacing4)) { MapTruncationNotice() }
         if (state.showSuggestions) Box(Modifier.padding(horizontal = CoffeePeekDimens.spacing4)) {
             MapSuggestions(state, onSelect = { dismissInput(); onAction(MapAction.SelectSuggestion(it)) })
         }

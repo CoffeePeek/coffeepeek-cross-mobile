@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.shelf.data.backend
 
+import com.coffeepeek.core.network.HttpStatusFailure
 import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.shelf.domain.model.ShelfFailure
 import com.coffeepeek.feature.shelf.domain.model.ShelfIssue
@@ -21,8 +22,9 @@ internal fun Throwable.toShelfFailure(): ShelfFailure = when (this) {
     is HttpRequestTimeoutException -> ShelfFailure(ShelfIssue.Timeout)
     is IOException -> ShelfFailure(ShelfIssue.Offline)
     is SerializationException -> ShelfFailure(ShelfIssue.InvalidResponse)
-    // The gateway validator can reject 5xx before the feature reads the body.
-    else -> ShelfFailure(if (message == "Сервис временно недоступен. Попробуйте чуть позже.") ShelfIssue.Unavailable else ShelfIssue.RequestFailed)
+    // The shared transport rejects 5xx before the feature reads the body.
+    is HttpStatusFailure -> statusCode?.let(::shelfServerFailure) ?: ShelfFailure(ShelfIssue.RequestFailed)
+    else -> ShelfFailure(ShelfIssue.RequestFailed)
 }
 
 /** The shelf contract distinguishes outcomes by status alone (`docs/api/shelf-client.md`). */

@@ -27,6 +27,8 @@ class OwnProfileHistory(
 class OwnProfileSectionRequest(
     val requested: @Composable () -> Boolean,
     val onConsumed: () -> Unit,
+    /** The user switched to the section by hand; a consumed [requested] intent does not report it. */
+    val onUserSelected: () -> Unit = {},
 )
 
 /** Optional loyalty wallet entry surfaced inside the own-profile overflow menu. */

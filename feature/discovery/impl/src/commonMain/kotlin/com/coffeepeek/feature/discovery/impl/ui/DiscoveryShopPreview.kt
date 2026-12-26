@@ -20,13 +20,16 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekCatalogSuggestionCard
-import com.coffeepeek.core.designsystem.component.CoffeePeekLoader
+import com.coffeepeek.core.designsystem.component.CoffeePeekShopCardSkeleton
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.discovery.api.DiscoveryHost
@@ -56,9 +59,7 @@ internal fun DiscoveryShopPreview(
         label = "discovery-shop-preview",
     ) { currentPhase ->
         when (currentPhase) {
-            0 -> Box(Modifier.fillMaxWidth().height(220.dp).padding(CoffeePeekDimens.spacing4), contentAlignment = Alignment.Center) {
-                CoffeePeekLoader(stringResource(Res.string.discovery_loading))
-            }
+            0 -> DiscoveryShopSkeleton()
             1 -> CoffeePeekLoadErrorContent({ onAction(SearchAction.Refresh) }, Modifier)
             2 -> CoffeePeekCatalogSuggestionCard(
                 title = stringResource(Res.string.discovery_suggestion_title),
@@ -83,10 +84,26 @@ internal fun DiscoveryShopPreview(
 }
 
 @Composable
-private fun DiscoveryShopPreviewPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    DiscoveryShopPreview(SearchState(isLoading = false, shops = listOf(ShopSummary("sandbox-cafe", "Sandbox Cafe"))),
+private fun DiscoveryShopSkeleton() {
+    val description = stringResource(Res.string.discovery_loading)
+    LazyRow(
+        Modifier.fillMaxWidth().semantics {
+            contentDescription = description
+            progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+        },
+        contentPadding = PaddingValues(horizontal = CoffeePeekDimens.spacing4),
+        horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3), userScrollEnabled = false,
+    ) { items(2) { CoffeePeekShopCardSkeleton(Modifier.width(280.dp)) } }
+}
+
+@Composable
+private fun DiscoveryShopPreviewPreview(dark: Boolean, loading: Boolean = false) = CoffeePeekTheme(darkTheme = dark) {
+    DiscoveryShopPreview(SearchState(isLoading = loading,
+        shops = if (loading) emptyList() else listOf(ShopSummary("sandbox-cafe", "Sandbox Cafe"))),
         DiscoveryHost(), rememberLazyListState(), {}, {})
 }
 
 @Preview @Composable private fun DiscoveryShopPreviewPreviewLight() = DiscoveryShopPreviewPreview(false)
 @Preview @Composable private fun DiscoveryShopPreviewPreviewDark() = DiscoveryShopPreviewPreview(true)
+@Preview @Composable private fun DiscoveryShopPreviewLoadingLight() = DiscoveryShopPreviewPreview(false, true)
+@Preview @Composable private fun DiscoveryShopPreviewLoadingDark() = DiscoveryShopPreviewPreview(true, true)

@@ -175,7 +175,7 @@ class SandboxDiscoveryFixturesTest {
         // The repository fixes the nearby radius at 3 km, so other radii go through the raw search request.
         val origin = Coordinates(53.9006, 27.5590)
         fun nearby(pageSize: Int = 100, page: Int = 1, favoritesOnly: Boolean = false) =
-            query(filters = DiscoveryFilters(favoritesOnly = favoritesOnly), origin = origin, page = page, pageSize = pageSize)
+            query(filters = DiscoveryFilters(nearbyOnly = true, favoritesOnly = favoritesOnly), origin = origin, page = page, pageSize = pageSize)
         suspend fun rawNearbyTotal(radiusKm: Int): Int = client.client.post("/api/v1/coffee-shops/search") {
             contentType(ContentType.Application.Json)
             setBody(buildJsonObject {

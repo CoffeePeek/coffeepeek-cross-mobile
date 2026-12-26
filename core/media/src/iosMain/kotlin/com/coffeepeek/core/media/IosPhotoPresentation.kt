@@ -2,10 +2,11 @@
 
 package com.coffeepeek.core.media
 
+import com.coffeepeek.core.media.image.AuthorizedFrame
 import com.coffeepeek.core.media.image.PhotoDisplayPermission
-import com.coffeepeek.core.media.image.PhotoPermission
 import com.coffeepeek.core.media.image.ProtectedPhotoSession
 import com.coffeepeek.core.media.image.SystemPhotoCacheClock
+import com.coffeepeek.core.media.image.authorizedPhotoFrames
 import com.coffeepeek.core.media.image.isProtectedCheckInPhoto
 import com.coffeepeek.core.media.image.isImmutablePhotoVariant
 import io.kamel.core.config.ResourceConfigBuilder
@@ -17,7 +18,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.firstOrNull
@@ -29,15 +29,17 @@ import platform.Foundation.NSData
 import platform.Foundation.create
 import platform.UIKit.UIImage
 
-suspend fun ImageUrlFetcher.loadIosImage(source: ImageUrl): UIImage? = withContext(Dispatchers.Default) {
-    try {
-        val config = ResourceConfigBuilder(currentCoroutineContext()).build()
-        fetch(source, config).mapNotNull { it.getOrNull()?.toByteArray()?.toImage() }.firstOrNull()
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (_: Exception) {
-        null
-    }
+suspend fun ImageUrlFetcher.loadIosImage(source: ImageUrl): UIImage? = try {
+    fetchIosImage(source)
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (_: Exception) {
+    null
+}
+
+private suspend fun ImageUrlFetcher.fetchIosImage(source: ImageUrl): UIImage? = withContext(Dispatchers.Default) {
+    val config = ResourceConfigBuilder(currentCoroutineContext()).build()
+    fetch(source, config).mapNotNull { it.getOrNull()?.toByteArray()?.toImage() }.firstOrNull()
 }
 
 /** One-shot cache warming never renews a display grant or requests a protected original. */
@@ -54,7 +56,7 @@ suspend fun ImageUrlFetcher.prefetchIosImage(source: ImageUrl, canLoad: () -> Bo
     }
 }
 
-/** Emits cleared frames when an authorization expires or the photo access scope changes. */
+/** Renews an authorization before it expires; emits a cleared frame when it does expire, is denied, or the photo access scope changes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun ImageUrlFetcher.observeIosViewerImage(source: ImageUrl, canLoad: () -> Boolean): Flow<UIImage?> = flow {
     if (isProtectedCheckInPhoto(source.url)) {
@@ -70,32 +72,12 @@ fun ImageUrlFetcher.observeIosViewerImage(source: ImageUrl, canLoad: () -> Boole
     }
 }
 
-private fun ImageUrlFetcher.authorizedFrames(source: ImageUrl, scope: Any, canLoad: () -> Boolean) = flow {
-    var renew = false
-    while (canLoad() && ProtectedPhotoSession.current(scope)) {
-        val permission = PhotoDisplayPermission(revalidate = renew)
-        val image = loadIosImage(source.copy(permissionScope = scope, displayPermission = permission))
-        val grant = permission.permission.value
-        if (image == null || grant == null || !canLoad() || !ProtectedPhotoSession.current(scope) ||
-            grant.remaining(SystemPhotoCacheClock) == 0L
-        ) {
-            emit(null)
-            return@flow
-        }
-        emit(image)
-        waitForExpiry(grant) { canLoad() && ProtectedPhotoSession.current(scope) }
-        emit(null)
-        renew = true
+private fun ImageUrlFetcher.authorizedFrames(source: ImageUrl, scope: Any, canLoad: () -> Boolean) =
+    authorizedPhotoFrames(SystemPhotoCacheClock, { canLoad() && ProtectedPhotoSession.current(scope) }) { renew ->
+        val display = PhotoDisplayPermission(revalidate = renew)
+        val image = fetchIosImage(source.copy(permissionScope = scope, displayPermission = display))
+        AuthorizedFrame(checkNotNull(image), checkNotNull(display.permission.value))
     }
-}
-
-private suspend fun waitForExpiry(grant: PhotoPermission, current: () -> Boolean) {
-    while (current()) {
-        val remaining = grant.remaining(SystemPhotoCacheClock)
-        if (remaining <= 0L) return
-        delay(remaining.coerceAtMost(1000L))
-    }
-}
 
 private fun ByteArray.toImage(): UIImage? {
     if (isEmpty()) return null

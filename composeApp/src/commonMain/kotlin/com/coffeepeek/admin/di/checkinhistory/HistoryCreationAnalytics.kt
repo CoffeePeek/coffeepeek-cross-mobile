@@ -10,14 +10,15 @@ import com.coffeepeek.admin.analytics.CheckInTracker
 /** App-owned handoff of the existing flow. No history records, IDs or text enter analytics. */
 internal class HistoryCreationAnalytics(
     private val trackAttempt: Boolean = true,
+    private val source: CheckInSource = CheckInSource.Global,
     private val isCurrent: () -> Boolean,
 ) {
     private var picker: CheckInTracker? = null
 
     fun opened() {
         if (!isCurrent() || picker != null) return
-        if (trackAttempt) Analytics.track(AnalyticsEvent.CHECK_IN_START_ATTEMPTED, "source" to "global_create")
-        picker = CheckInTracker(CheckInKind.Undecided, CheckInSource.Global).also { it.step(CheckInStep.Type) }
+        if (trackAttempt) Analytics.track(AnalyticsEvent.CHECK_IN_START_ATTEMPTED, "source" to source.wire)
+        picker = CheckInTracker(CheckInKind.Undecided, source).also { it.step(CheckInStep.Type) }
     }
 
     fun home(): CheckInTracker? = select(CheckInKind.Home)
@@ -29,9 +30,9 @@ internal class HistoryCreationAnalytics(
         return tracker?.takeIf { isCurrent() }?.also { it.kind(kind) }
     }
 
-    fun cancelled() {
+    fun cancelled(reason: String = "close") {
         val tracker = picker
         picker = null
-        if (isCurrent()) tracker?.cancel("close")
+        if (isCurrent()) tracker?.cancel(reason)
     }
 }

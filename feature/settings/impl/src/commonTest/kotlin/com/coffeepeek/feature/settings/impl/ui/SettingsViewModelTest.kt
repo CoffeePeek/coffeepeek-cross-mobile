@@ -5,24 +5,19 @@ import com.coffeepeek.feature.settings.api.CityPort
 import com.coffeepeek.feature.settings.api.LanguagePort
 import com.coffeepeek.feature.settings.api.SettingsAccountPort
 import com.coffeepeek.feature.settings.api.ThemePort
-import com.coffeepeek.feature.settings.api.UpdateCheckPort
+import com.coffeepeek.feature.settings.api.AppUpdatePort
 import com.coffeepeek.feature.settings.domain.SettingsCity
 import com.coffeepeek.feature.settings.domain.AppLanguage
 import com.coffeepeek.feature.settings.domain.ThemeMode
-import com.coffeepeek.feature.settings.domain.UpdateCheckOutcome
-import com.coffeepeek.feature.settings.domain.UpdateCheckState
+import com.coffeepeek.feature.settings.domain.UpdateRowState
+import com.coffeepeek.feature.settings.domain.UpdateStep
 import com.coffeepeek.feature.settings.impl.ui.model.SettingsAction
-import com.coffeepeek.feature.settings.impl.ui.model.SettingsEvent
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -79,19 +74,11 @@ class SettingsViewModelTest {
         override suspend fun select(cityId: String) { selected.value = cityId }
     }
 
-    private class Updates : UpdateCheckPort {
-        val state = MutableStateFlow(UpdateCheckState())
-        var checks = 0
-        var outcome = UpdateCheckOutcome.UpToDate
-        var failure: Throwable? = null
-        var gate: CompletableDeferred<Unit>? = null
-        override fun observe(): Flow<UpdateCheckState> = state
-        override suspend fun check(): UpdateCheckOutcome {
-            checks++
-            gate?.await()
-            failure?.let { throw it }
-            return outcome
-        }
+    private class Updates : AppUpdatePort {
+        val state = MutableStateFlow(UpdateRowState())
+        var activations = 0
+        override fun observe(): Flow<UpdateRowState> = state
+        override fun activate() { activations++ }
     }
 
     private fun model(account: Account = Account(true), theme: Theme = Theme(ThemeMode.SYSTEM), cities: Cities = Cities(Result.success(listOf(minsk, brest))),
@@ -149,105 +136,14 @@ class SettingsViewModelTest {
         assertEquals(ThemeMode.SYSTEM, vm.state.value.theme)
     }
 
-    private fun TestScope.events(vm: SettingsViewModel) =
-        mutableListOf<SettingsEvent>().also { list -> backgroundScope.launch { vm.events.collect { list += it } } }
-
-    @Test fun theUpdateRowMirrorsThePortState() = runTest(dispatcher) {
+    @Test fun theUpdateRowMirrorsThePortAndATapIsLeftToTheApp() = runTest(dispatcher) {
         val updates = Updates(); val vm = model(updates = updates); runCurrent()
-        updates.state.value = UpdateCheckState(checking = true); runCurrent()
-        assertTrue(vm.state.value.updateBusy)
-        updates.state.value = UpdateCheckState(updateAvailable = true); runCurrent()
-        assertFalse(vm.state.value.updateBusy)
-        assertTrue(vm.state.value.update.updateAvailable)
-    }
-
-    @Test fun disabledChecksDoNotReportSuccessOrAnError() = runTest(dispatcher) {
-        val updates = Updates().apply { outcome = UpdateCheckOutcome.Disabled }
-        val vm = model(updates = updates)
-        val events = events(vm)
-        runCurrent()
-        vm.onAction(SettingsAction.CheckForUpdates)
-        runCurrent()
-        advanceTimeBy(1_000)
-        runCurrent()
-        assertTrue(events.isEmpty())
-        assertFalse(vm.state.value.updateBusy)
-    }
-
-    @Test fun aCheckLocksTheRowAndKeepsTheLoaderForAMinimumTimeBeforeTheToast() = runTest(dispatcher) {
-        val updates = Updates(); val vm = model(updates = updates); val events = events(vm); runCurrent()
-        assertFalse(vm.state.value.updateBusy)
-        vm.onAction(SettingsAction.CheckForUpdates); runCurrent()
-        assertEquals(1, updates.checks)
-        assertTrue(vm.state.value.updateBusy)
-        advanceTimeBy(699); runCurrent()
-        assertTrue(vm.state.value.updateBusy); assertTrue(events.isEmpty())
-        advanceTimeBy(1); runCurrent()
-        assertFalse(vm.state.value.updateBusy)
-        assertEquals(listOf<SettingsEvent>(SettingsEvent.UpToDate), events)
-    }
-
-    @Test fun aSlowCheckKeepsTheLoaderUntilThePortAnswers() = runTest(dispatcher) {
-        val updates = Updates().apply { gate = CompletableDeferred() }
-        val vm = model(updates = updates); val events = events(vm); runCurrent()
-        vm.onAction(SettingsAction.CheckForUpdates); runCurrent()
-        advanceTimeBy(30_000); runCurrent()
-        assertTrue(vm.state.value.updateBusy); assertTrue(events.isEmpty())
-        updates.gate!!.complete(Unit); runCurrent()
-        assertFalse(vm.state.value.updateBusy)
-        assertEquals(listOf<SettingsEvent>(SettingsEvent.UpToDate), events)
-    }
-
-    @Test fun aCancelledCheckIsNotAFailedCheckAndReleasesTheRow() = runTest(dispatcher) {
-        val updates = Updates().apply { failure = kotlinx.coroutines.CancellationException("the check was cancelled") }
-        val vm = model(updates = updates); val events = events(vm); runCurrent()
-        vm.onAction(SettingsAction.CheckForUpdates); runCurrent()
-        advanceTimeBy(1_000); runCurrent()
-        assertEquals(1, updates.checks)
-        assertTrue(events.isEmpty())
-        assertFalse(vm.state.value.updateBusy)
-    }
-
-    @Test fun anOrdinaryCheckErrorStillReportsTheFailure() = runTest(dispatcher) {
-        val updates = Updates().apply { failure = IllegalStateException("offline") }
-        val vm = model(updates = updates); val events = events(vm); runCurrent()
-        vm.onAction(SettingsAction.CheckForUpdates); runCurrent()
-        advanceTimeBy(1_000); runCurrent()
-        assertEquals(listOf<SettingsEvent>(SettingsEvent.UpdateCheckFailed), events)
-        assertFalse(vm.state.value.updateBusy)
-    }
-
-    @Test fun aSecondTapWhileBusyIsIgnored() = runTest(dispatcher) {
-        val updates = Updates(); val vm = model(updates = updates); val events = events(vm); runCurrent()
-        vm.onAction(SettingsAction.CheckForUpdates); runCurrent()
-        vm.onAction(SettingsAction.CheckForUpdates); runCurrent()
-        advanceTimeBy(1_000); runCurrent()
-        assertEquals(1, updates.checks); assertEquals(1, events.size)
-        vm.onAction(SettingsAction.CheckForUpdates); runCurrent()
-        assertEquals(2, updates.checks)
-    }
-
-    @Test fun anAutomaticCheckInFlightAlsoLocksTheRow() = runTest(dispatcher) {
-        val updates = Updates(); val vm = model(updates = updates); runCurrent()
-        updates.state.value = UpdateCheckState(checking = true); runCurrent()
-        vm.onAction(SettingsAction.CheckForUpdates); runCurrent()
-        assertEquals(0, updates.checks)
-    }
-
-    @Test fun aNewerVersionShowsNoToastBecauseTheAppPromptTakesOver() = runTest(dispatcher) {
-        val updates = Updates().apply { outcome = UpdateCheckOutcome.Available }
-        val vm = model(updates = updates); val events = events(vm); runCurrent()
-        vm.onAction(SettingsAction.CheckForUpdates); advanceTimeBy(1_000); runCurrent()
-        assertTrue(events.isEmpty()); assertFalse(vm.state.value.updateBusy)
-    }
-
-    @Test fun aFailedCheckAndAThrowingPortBothReportAFailure() = runTest(dispatcher) {
-        val updates = Updates().apply { outcome = UpdateCheckOutcome.Failed }
-        val vm = model(updates = updates); val events = events(vm); runCurrent()
-        vm.onAction(SettingsAction.CheckForUpdates); advanceTimeBy(1_000); runCurrent()
-        updates.failure = IllegalStateException("boom")
-        vm.onAction(SettingsAction.CheckForUpdates); advanceTimeBy(1_000); runCurrent()
-        assertEquals(listOf<SettingsEvent>(SettingsEvent.UpdateCheckFailed, SettingsEvent.UpdateCheckFailed), events)
-        assertFalse(vm.state.value.updateBusy)
+        assertEquals(UpdateRowState(), vm.state.value.update)
+        for (state in listOf(UpdateRowState(UpdateStep.Checking), UpdateRowState(UpdateStep.Downloading, .4f), UpdateRowState(UpdateStep.InstallFailed))) {
+            updates.state.value = state; runCurrent()
+            assertEquals(state, vm.state.value.update)
+        }
+        vm.onAction(SettingsAction.ActivateUpdate); runCurrent()
+        assertEquals(1, updates.activations)
     }
 }

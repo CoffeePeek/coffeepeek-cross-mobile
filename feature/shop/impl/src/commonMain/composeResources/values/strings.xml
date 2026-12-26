@@ -45,7 +45,6 @@
     <string name="shop_menu_title">Menu</string>
     <string name="shop_menu_no_items">No menu items yet</string>
     <string name="shop_menu_byn_price_description">%1$s Belarusian rubles</string>
-    <string name="shop_menu_captured">Current as of %1$s</string>
     <string name="shop_menu_updated">Updated %1$s</string>
     <string name="shop_schedule_title">Opening hours</string>
     <string name="shop_schedule_expand">Show opening hours</string>
@@ -194,6 +193,8 @@
     <string name="shop_checkin_error_shop_gone">This coffee shop is no longer available. Choose another one</string>
     <string name="shop_checkin_error_photos_too_large">The photos are too large. Reduce their size</string>
     <string name="shop_checkin_error_too_many_requests">Too many requests. Try again later</string>
+    <string name="shop_checkin_error_same_shop_limit">You checked in at this coffee shop less than 3 hours ago. The draft is saved, send it later</string>
+    <string name="shop_checkin_error_daily_limit">You have reached today\'s check-in limit. The draft is saved, send it tomorrow</string>
     <string name="shop_detail_dismiss">Close</string>
     <string name="shop_detail_load_error">Couldn’t load the coffee shop</string>
     <string name="shop_detail_load_error_body">Check your connection and try again.</string>

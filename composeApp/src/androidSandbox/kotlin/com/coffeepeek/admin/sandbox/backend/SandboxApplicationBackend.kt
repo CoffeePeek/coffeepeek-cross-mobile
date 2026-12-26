@@ -144,9 +144,6 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             return HttpStatusCode.NotFound to envelope(JsonNull, false)
         collectionsResponse(request, path, method, input)?.let { return it }
         notificationStore.handle(path, method, input)?.let { return it }
-        if (path == "/api/v1/leaderboard" && method == HttpMethod.Get) {
-            return sandboxLeaderboard(request, today, populated, username, FRIEND_ID !in blocked)
-        }
         handleOwnership(request, input)?.let { return it }
         if (path == "/api/v1/me/blocks" && method == HttpMethod.Get) return blockPage(request)
         if (path.startsWith("/api/v1/me/blocks/") && method in listOf(HttpMethod.Put, HttpMethod.Delete)) {

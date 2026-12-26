@@ -11,10 +11,13 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import coffeepeek.composeapp.generated.resources.Res
 import coffeepeek.composeapp.generated.resources.check_in_create_close
 import com.coffeepeek.admin.analytics.AnalyticsOverlay
+import com.coffeepeek.admin.analytics.CheckInSource
 import com.coffeepeek.admin.analytics.CheckInTracker
 import com.coffeepeek.admin.di.checkinhistory.CheckInHistorySession
 import com.coffeepeek.admin.di.shop.CheckInFlowHandoff
+import com.coffeepeek.feature.homecheckin.api.CheckInCreateActions
 import com.coffeepeek.feature.homecheckin.api.CheckInCreatePickerEntry
+import com.coffeepeek.feature.homecheckin.api.CheckInCreateShops
 import com.coffeepeek.feature.homecheckin.impl.createCheckInCreatePickerEntry
 import com.coffeepeek.admin.analytics.Analytics
 import com.coffeepeek.admin.analytics.analyticsExposure
@@ -28,35 +31,39 @@ import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as st
 
 /**
  * A new flow lifetime per opening. Never constructs Home state or a second writer.
- * The picker offers "Пачку на полку", which hands over to the shelf's scan.
+ * The menu offers "Пачку на полку", which hands over to the shelf's scan.
  */
 internal class FeatureCheckInCreateFlowRenderer(
     private val sessions: SessionReader,
     private val picker: CheckInCreatePickerEntry = createCheckInCreatePickerEntry(),
+    private val loadShops: suspend (CheckInHistorySession) -> Result<CheckInCreateShops> = { Result.success(CheckInCreateShops()) },
     private val onCreated: () -> Unit = {},
     private val createEditor: (CheckInHistorySession, CheckInTracker?) -> HomeCheckInEditorEntry,
 ) : CheckInCreateFlowRenderer {
-    internal fun nativeFlow(bean: HomeCheckInBean?) = GlobalCheckInFlow(sessions, onCreated, bean, createEditor)
+    internal fun nativeFlow(bean: HomeCheckInBean?, firstCheckIn: Boolean = false) = GlobalCheckInFlow(sessions, onCreated, bean,
+        if (firstCheckIn) CheckInSource.SignUp else CheckInSource.Global, loadShops, createEditor)
+
     @Composable
-    override fun Content(onDismiss: () -> Unit, onShop: () -> Unit, onHomeSaved: () -> Unit) = Flow("global-check-in-flow-store", null, onDismiss, onShop, onHomeSaved)
+    override fun Content(onDismiss: () -> Unit, onShop: (slug: String?) -> Unit, onHomeSaved: () -> Unit, firstCheckIn: Boolean) =
+        Flow("global-check-in-flow-store", { nativeFlow(null, firstCheckIn) }, onDismiss, onShop, onHomeSaved)
 
     /** The Home form straight away with [bean] already chosen: "Заварить чашку" from a shelf bag. */
     @Composable
     fun Home(bean: HomeCheckInBean, onDismiss: () -> Unit, onSaved: () -> Unit) =
-        Flow("shelf-brew-flow-store", bean, onDismiss, onShop = {}, onSaved)
+        Flow("shelf-brew-flow-store", { nativeFlow(bean) }, onDismiss, onShop = {}, onSaved)
 
     @Composable
-    private fun Flow(storeKey: String, homeBean: HomeCheckInBean?, onDismiss: () -> Unit, onShop: () -> Unit, onHomeSaved: () -> Unit) {
+    private fun Flow(storeKey: String, create: () -> GlobalCheckInFlow, onDismiss: () -> Unit, onShop: (slug: String?) -> Unit, onHomeSaved: () -> Unit) {
         val owner = viewModel(key = storeKey) { GlobalCheckInFlowStore() }
         GlobalCheckInFlowLifetimeEffect(owner)
-        val model = viewModel(viewModelStoreOwner = owner) { GlobalCheckInFlow(sessions, onCreated, homeBean, createEditor) }
+        val model = viewModel(viewModelStoreOwner = owner) { create() }
         val state by model.state.collectAsState()
         Completion(model, onDismiss, onShop, onHomeSaved)
         Destination(owner, model, state)
     }
 
     @Composable
-    private fun Completion(model: GlobalCheckInFlow, onDismiss: () -> Unit, onShop: () -> Unit, onHomeSaved: () -> Unit) {
+    private fun Completion(model: GlobalCheckInFlow, onDismiss: () -> Unit, onShop: (slug: String?) -> Unit, onHomeSaved: () -> Unit) {
         val currentDismiss by rememberUpdatedState(onDismiss)
         val currentShop by rememberUpdatedState(onShop)
         val currentSaved by rememberUpdatedState(onHomeSaved)
@@ -70,7 +77,7 @@ internal class FeatureCheckInCreateFlowRenderer(
                             GlobalCheckInOutcome.Saved -> try { currentSaved() } finally { currentDismiss() }
                             GlobalCheckInOutcome.Shop -> {
                                 CheckInFlowHandoff.tracker = completion.shopTracker
-                                currentShop()
+                                currentShop(completion.shopSlug)
                             }
                             GlobalCheckInOutcome.ShelfBag -> try { Navigator.navigate(Navigator.Screen.ShelfAddBag) } finally { currentDismiss() }
                         }
@@ -86,7 +93,6 @@ internal class FeatureCheckInCreateFlowRenderer(
         if (destination is GlobalCheckInDestination.Closed || !model.canAccess()) return
         val home = destination as? GlobalCheckInDestination.Home
         val dismissAllowed = home?.dismissAllowed?.collectAsState()?.value ?: true
-        val nativePicker = LocalCheckInCreatePicker.current
         AnalyticsOverlay {
             if (home != null) HomeCheckInFullScreenDialog({ if (dismissAllowed) model.cancel(home) }) {
                 CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
@@ -94,8 +100,6 @@ internal class FeatureCheckInCreateFlowRenderer(
                         { id, _ -> model.saved(home, id) }, { model.setDismissAllowed(home, it) },
                         Modifier.fillMaxSize(), bean = model.homeBean)
                 }
-            } else if (nativePicker != null) {
-                nativePicker(model.pickerActions())
             } else CoffeePeekSwipeDismissModalBottomSheet({ model.cancel(destination) },
                 stringResource(Res.string.check_in_create_close)) {
                 // UIKit sheets have their own Compose root; bind the flow store inside their body.
@@ -108,8 +112,8 @@ internal class FeatureCheckInCreateFlowRenderer(
     @Composable
     private fun Picker(model: GlobalCheckInFlow) {
         val page = Analytics.service?.state?.collectAsState()?.value?.page ?: "other"
-        picker.Content(model::shop, model::home,
-            Modifier.analyticsExposure("home_check_in", "check_in_type_picker", page),
-            model::shelfBag)
+        val shops by model.shops.collectAsState()
+        picker.Content(shops, CheckInCreateActions(model::shop, { model.shop() }, model::home, model::shelfBag),
+            Modifier.analyticsExposure("home_check_in", "check_in_type_picker", page))
     }
 }

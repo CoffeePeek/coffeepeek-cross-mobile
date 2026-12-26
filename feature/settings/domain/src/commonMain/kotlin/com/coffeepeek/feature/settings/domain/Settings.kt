@@ -16,8 +16,10 @@ data class UsageConsentState(val available: Boolean, val accepted: Boolean, val 
     }
 }
 
-/** The app-update row: [checking] while any check runs, [updateAvailable] when the app knows a newer version. */
-data class UpdateCheckState(val checking: Boolean = false, val updateAvailable: Boolean = false)
+/** Where the app update stands; the app's own update messages show the same step. */
+enum class UpdateStep {
+    Idle, Checking, UpToDate, Available, Downloading, Ready, Installing, CheckFailed, DownloadFailed, InstallFailed
+}
 
-/** Result of a manual check. [Available] is answered by the app's own update prompt, not by Settings. */
-enum class UpdateCheckOutcome { UpToDate, Available, Failed, Disabled }
+/** The app-update row. [progress] is 0..1 while downloading, or null when the size is unknown. */
+data class UpdateRowState(val step: UpdateStep = UpdateStep.Idle, val progress: Float? = null)

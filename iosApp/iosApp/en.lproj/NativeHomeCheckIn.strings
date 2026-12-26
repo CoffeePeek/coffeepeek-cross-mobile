@@ -4,15 +4,6 @@
 "home_check_in_step_impressions" = "Ratings and impressions";
 "home_check_in_step_progress" = "Step %1$d of %2$d";
 // Native presentation of the owning feature resources. Keep locale keys aligned.
-"home_check_in_create_title" = "New check-in";
-"home_check_in_create_prompt" = "Where did you have coffee?";
-"home_check_in_create_shop" = "Coffee shop check-in";
-"home_check_in_create_shop_hint" = "Choose a place and a drink";
-"home_check_in_create_home" = "Home check-in";
-"home_check_in_create_home_hint" = "Log a brew";
-"home_check_in_create_what" = "What would you like to add?";
-"home_check_in_create_shelf_title" = "Add a bag to the shelf";
-"home_check_in_create_shelf_body" = "Take a photo of a coffee bag";
 "home_check_in_onboarding_cover_title" = "Discover your coffee";
 "home_check_in_onboarding_poster_cover" = "Find new places, try new coffee, and note what you liked.";
 "home_check_in_onboarding_discovery_title" = "350+ verified coffee shops";
@@ -68,6 +59,7 @@
 "home_check_in_save" = "Publish";
 "home_check_in_saving" = "Saving…";
 "home_check_in_save_failed" = "Couldn’t save the check-in. Check the details and try again.";
+"home_check_in_save_unconfirmed" = "We couldn’t confirm that the check-in was saved. Look in your check-ins before saving again.";
 "home_check_in_save_error_title" = "Couldn’t save the check-in";
 "home_check_in_save_unauthorized" = "Your session has expired. Sign in and save the check-in again.";
 "home_check_in_save_forbidden" = "You don’t have access to this entry. Check which account you’re signed in to.";

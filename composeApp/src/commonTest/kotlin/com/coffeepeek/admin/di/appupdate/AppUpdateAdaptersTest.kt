@@ -1,6 +1,7 @@
 package com.coffeepeek.admin.di.appupdate
 
 import com.coffeepeek.admin.config.AppConfig
+import com.coffeepeek.feature.appupdate.domain.AppUpdate
 import com.coffeepeek.room.model.Setting
 import com.coffeepeek.room.repository.SettingRepository
 import kotlinx.coroutines.flow.Flow
@@ -13,9 +14,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AppUpdateAdaptersTest {
-    @Test fun debugInstallationsCannotCheckProductionUpdatesWhilePublishedBuildsCan() {
-        assertFalse(appUpdateChecksEnabled(debug = true))
-        assertTrue(appUpdateChecksEnabled(debug = false))
+    @Test fun debugInstallationsCannotCheckProductionUpdatesWhilePublishedAndSandboxBuildsCan() {
+        assertFalse(appUpdateChecksEnabled(debug = true, sandbox = false))
+        assertTrue(appUpdateChecksEnabled(debug = false, sandbox = false))
+        assertTrue(appUpdateChecksEnabled(debug = true, sandbox = true))
     }
     private class Settings : SettingRepository {
         val rows = mutableMapOf<String, String>()
@@ -42,6 +44,19 @@ class AppUpdateAdaptersTest {
         assertEquals(140L, store.read())
         for (unreadable in listOf("abc", "")) {
             settings.rows["dismissed_app_version"] = unreadable
+            assertNull(store.read(), unreadable)
+        }
+    }
+
+    @Test fun theKnownPolicySurvivesInTheSettingsTable() = runBlocking<Unit> {
+        val settings = Settings()
+        val store = SettingsKnownUpdateStore(settings)
+        assertNull(store.read())
+        val policy = AppUpdate(140, 120, "https://example.com/app.apk?a=1|2")
+        store.write(policy)
+        assertEquals(policy, store.read())
+        for (unreadable in listOf("", "140", "140|120", "x|120|https://example.com", "140|x|https://example.com")) {
+            settings.rows["known_app_update"] = unreadable
             assertNull(store.read(), unreadable)
         }
     }

@@ -241,7 +241,7 @@
     <string name="shelf_crop_right">Move right</string>
     <string name="shelf_crop_up">Move up</string>
     <string name="shelf_crop_down">Move down</string>
-    <string name="shelf_crop_position">Horizontal %1$d%%, vertical %2$d%%</string>
+    <string name="shelf_crop_position">Horizontal %1$d%, vertical %2$d%</string>
     <string name="shelf_use_original">Use original photo</string>
     <string name="shelf_original">Original</string>
     <string name="shelf_processed">Result</string>

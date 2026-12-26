@@ -5,6 +5,7 @@ package com.coffeepeek.admin.di.discovery
 import com.coffeepeek.admin.location.GeoPoint
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -48,6 +49,17 @@ class AppDiscoveryLocationTest {
         }
         runCurrent()
         assertNull(location.current.value)
+    }
+
+    @Test fun locateReturnsAFreshPositionAndDoesNotWaitForASlowOne() = runTest {
+        var slow = false
+        val location = AppDiscoveryLocation(backgroundScope, { true }) {
+            if (slow) awaitCancellation() else GeoPoint(1.0, 2.0)
+        }
+        assertEquals(Coordinates(1.0, 2.0), location.locate())
+        slow = true
+        assertEquals(Coordinates(1.0, 2.0), location.locate())
+        assertEquals(1_500L, testScheduler.currentTime)
     }
 
     @Test fun anUnavailablePositionClearsThePreviousOne() = runTest {

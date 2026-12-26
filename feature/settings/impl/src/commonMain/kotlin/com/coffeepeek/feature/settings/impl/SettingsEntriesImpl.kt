@@ -12,7 +12,7 @@ import com.coffeepeek.feature.settings.api.SettingsAppInfo
 import com.coffeepeek.feature.settings.api.SettingsEntry
 import com.coffeepeek.feature.settings.api.SettingsExternalActions
 import com.coffeepeek.feature.settings.api.SettingsSlots
-import com.coffeepeek.feature.settings.api.UpdateCheckPort
+import com.coffeepeek.feature.settings.api.AppUpdatePort
 import com.coffeepeek.feature.settings.api.ThemeEntry
 import com.coffeepeek.feature.settings.api.ThemePort
 import com.coffeepeek.feature.settings.api.UsageConsentPort
@@ -62,7 +62,7 @@ fun createSettingsEntry(
     theme: ThemePort,
     language: LanguagePort,
     cities: CityPort,
-    updates: UpdateCheckPort,
+    updates: AppUpdatePort,
     external: SettingsExternalActions,
     appInfo: SettingsAppInfo,
     slots: SettingsSlots,

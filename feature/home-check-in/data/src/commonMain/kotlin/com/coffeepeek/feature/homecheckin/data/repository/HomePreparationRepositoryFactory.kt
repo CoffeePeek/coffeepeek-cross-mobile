@@ -52,7 +52,8 @@ private class RemoteHomePreparationRepository(
     override suspend fun create(input: HomePreparationInput): Result<HomePreparation> = homeRequestResult {
         validateInput(input, editing = false)
         val photos = uploads.upload(input.photos)
-        backend.create(input.toCreateRequest(photos)).toDomain(apiBaseUrl)
+        val request = input.toCreateRequest(photos)
+        confirmedDelivery { backend.create(request).toDomain(apiBaseUrl) }
     }
 
     override suspend fun update(id: String, input: HomePreparationInput): Result<HomePreparation> = homeRequestResult {

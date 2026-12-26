@@ -39,6 +39,7 @@ internal class FeatureCheckInShopPickerRenderer(
         val historySession = remember(session) { CheckInHistorySession(sessions) }
         DisposableEffect(historySession) { onDispose { historySession.revoke() } }
         val entry = remember(session) { entry(session, historySession) }
+        val returnTo = remember(session) { CheckInFlowHandoff.takeMapReturn() }
         val focus = LocalFocusManager.current
         val keyboard = LocalSoftwareKeyboardController.current
         val navigation = remember(session) {
@@ -55,7 +56,7 @@ internal class FeatureCheckInShopPickerRenderer(
             tracker.step(CheckInStep.Shop)
         }
         entry.Content({ navigation.close(back = true) }, { navigation.close(back = false) }, navigation::select,
-            { if (session.lease.isCurrent()) Navigator.navigate(Navigator.Screen.Auth) }, Modifier)
+            { if (session.lease.isCurrent()) Navigator.navigate(Navigator.Screen.Auth) }, Modifier, returnTo)
     }
 
     private fun assembly(session: ShopBrowsingHostSession) =

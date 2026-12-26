@@ -366,8 +366,8 @@ internal class HomeCheckInEditorViewModel(
             currentCoroutineContext().ensureActive()
             if (!canAccess()) { revokeAccess(); return }
             if (saveJob !== job || expectedRevision != revision) return
-            if (entry.id.isBlank() || preparationId != null && entry.id != preparationId)
-                throw HomePreparationFailure(HomePreparationIssue.InvalidResponse)
+            if (entry.id.isBlank() || preparationId != null && entry.id != preparationId) throw HomePreparationFailure(
+                if (preparationId == null) HomePreparationIssue.DeliveryUnconfirmed else HomePreparationIssue.InvalidResponse)
             val unconfirmed = snapshot.draft.visibility != null && snapshot.draft.visibility != entry.visibility
             // An accepted write must not become a second create while waiting for navigation.
             revision++

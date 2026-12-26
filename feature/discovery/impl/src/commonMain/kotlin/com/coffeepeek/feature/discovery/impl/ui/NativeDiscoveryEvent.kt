@@ -1,7 +1,9 @@
 package com.coffeepeek.feature.discovery.impl.ui
 
+import com.coffeepeek.feature.discovery.api.MapFocus
+
 sealed interface NativeDiscoveryEvent {
-    data class OpenShop(val id: String) : NativeDiscoveryEvent
+    data class OpenShop(val id: String, val mapFocus: MapFocus? = null) : NativeDiscoveryEvent
     data class MapExpanded(val expanded: Boolean) : NativeDiscoveryEvent
     data object SignIn : NativeDiscoveryEvent
     data object AddShop : NativeDiscoveryEvent

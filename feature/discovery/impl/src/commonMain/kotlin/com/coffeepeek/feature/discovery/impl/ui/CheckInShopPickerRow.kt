@@ -19,13 +19,9 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekCard
 import com.coffeepeek.core.designsystem.component.CoffeePeekImagePlaceholder
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
-import com.coffeepeek.feature.discovery.domain.model.CoffeeWave
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import com.coffeepeek.feature.discovery.domain.model.ShopSummary
 import com.coffeepeek.feature.discovery.domain.rules.distanceMeters
-import com.coffeepeek.feature.discovery.impl.resources.Res
-import com.coffeepeek.feature.discovery.impl.resources.discovery_wave_value
-import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** A choice of place, with only the details needed to identify its branch. */
@@ -45,27 +41,30 @@ internal fun CheckInShopPickerRow(shop: ShopSummary, location: Coordinates?, mod
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(shop.title, style = MaterialTheme.typography.titleSmall,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                shop.coffeeWave?.let { Text(stringResource(Res.string.discovery_wave_value, it.level), style = MaterialTheme.typography.labelSmall) }
-                shop.address?.takeIf(String::isNotBlank)?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                distance?.let {
-                    Text(distanceLabel(it), style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                PickerRowPlace(shop.address?.takeIf(String::isNotBlank), distance?.let { distanceLabel(it) })
             }
         }
     }
 }
 
+/** A long address is cut before the distance, which tells two branches apart. */
+@Composable
+private fun PickerRowPlace(address: String?, distance: String?) {
+    val style = MaterialTheme.typography.bodySmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Row {
+        if (address != null) Text(address, Modifier.weight(1f, fill = false), style = style, color = color,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (distance != null) Text(if (address != null) " · $distance" else distance, style = style, color = color, maxLines = 1)
+    }
+}
+
 @Preview @Composable private fun CheckInShopPickerRowLightPreview() = CoffeePeekTheme(darkTheme = false) {
     CheckInShopPickerRow(ShopSummary("shop", "The Coffee Room", address = "20 Petra Mstislavtsa St",
-        coffeeWave = CoffeeWave.Third, distanceMeters = 850.0), null, onClick = {})
+        distanceMeters = 850.0), null, onClick = {})
 }
 
 @Preview @Composable private fun CheckInShopPickerRowDarkPreview() = CoffeePeekTheme(darkTheme = true) {
     CheckInShopPickerRow(ShopSummary("shop", "The Coffee Room", address = "20 Petra Mstislavtsa St",
-        coffeeWave = CoffeeWave.Third, distanceMeters = 850.0), null, onClick = {})
+        distanceMeters = 850.0), null, onClick = {})
 }

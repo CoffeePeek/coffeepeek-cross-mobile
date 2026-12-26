@@ -13,6 +13,7 @@ internal data class SavedCollectionsState(
     val refreshing: Boolean = false,
     val listsLoaded: Boolean = !loading,
     val busy: Boolean = false,
+    val editing: Boolean = false,
     val failure: SavedCollectionsFailure? = null,
     val lists: List<SavedCollectionSummary> = emptyList(),
     val collection: SavedCollection? = null,
@@ -40,6 +41,10 @@ internal fun SavedCollectionsState.hasEdits(): Boolean {
         visibility != original.summary.visibility || coverInput != null || removeCover ||
         places.filter { it.key in selectedPlaces }.map { it.key } != original.places.map { it.key }
 }
+
+/** A new collection has edits only once something was entered; an existing one is compared with its saved version. */
+internal fun SavedCollectionsState.hasUnsavedInput(): Boolean = if (collection == null)
+    title.isNotBlank() || description.isNotBlank() || coverInput != null else hasEdits()
 
 internal fun SavedCollection.toSharedPoster(): SharedCollection =
     SharedCollection(summary.id, summary.title,

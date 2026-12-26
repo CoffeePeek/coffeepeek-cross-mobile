@@ -1,7 +1,5 @@
 package com.coffeepeek.admin.di.community
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import com.coffeepeek.admin.analytics.NativeScreenAnalytics
 import com.coffeepeek.admin.di.media.IosCatalogueMedia
 import com.coffeepeek.admin.di.notifications.IosNotificationInbox
@@ -26,7 +24,6 @@ import com.coffeepeek.feature.notifications.impl.createIosNotificationInboxSessi
 import com.coffeepeek.feature.settings.api.LanguagePort
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import org.koin.compose.koinInject
 import platform.UIKit.UIViewController
 
 internal class IosNativeCommunityFactory(private val repository: CommunityRepository, private val account: CommunityAccount,
@@ -148,28 +145,4 @@ private fun postNavigation() = CommunityPostNavigation(Navigator::popBack, ::sig
 private fun NativeCommunityPost.visibility(shown: Boolean) {
     presentation(shown)
     if (shown) resumed()
-}
-
-@Composable
-internal fun iosNativeCommunityContent(registerRefresh: (() -> Unit) -> (() -> Unit)): (Navigator.Screen) -> (() -> UIViewController)? {
-    val repository = koinInject<CommunityRepository>()
-    val account = koinInject<CommunityAccount>()
-    val analytics = koinInject<CommunityAnalytics>()
-    val drinks = koinInject<ConsumedDrinks>()
-    val authors = koinInject<AuthorVisibility>()
-    val saved = koinInject<CommunitySavedPosts>()
-    val blocks = koinInject<AuthorBlockActions>()
-    val sessions = koinInject<SessionReader>()
-    val language = koinInject<LanguagePort>()
-    val fetcher = koinInject<ImageUrlFetcher>()
-    val notifications = koinInject<NotificationFeature>()
-    val routes = koinInject<NotificationsRenderer>()
-    val current = remember(repository, account, analytics, drinks, authors, saved, blocks, sessions, language, fetcher, notifications, routes) {
-        IosNativeCommunityFactory(repository, account, analytics, drinks, authors, saved, blocks, sessions, language, fetcher, notifications, routes)
-    }
-    return { route -> when (route) {
-        Navigator.Screen.CommunityTab -> { { current.feed(registerRefresh) } }
-        is Navigator.Screen.CheckInDetail -> { { current.post(route.id) } }
-        else -> null
-    } }
 }

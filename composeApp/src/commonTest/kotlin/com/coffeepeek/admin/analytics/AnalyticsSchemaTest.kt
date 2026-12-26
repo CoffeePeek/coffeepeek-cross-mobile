@@ -10,7 +10,7 @@ class AnalyticsSchemaTest {
     }
 
     @Test fun exactWireNamesAndNoArbitraryProperties() {
-        assertEquals(45, AnalyticsEvent.entries.size)
+        assertEquals(46, AnalyticsEvent.entries.size)
         assertEquals("catalog_search_failed", AnalyticsEvent.CATALOG_SEARCH_FAILED.wire)
         assertNull(AnalyticsSchema.validate(AnalyticsEvent.FAVORITE_CHANGED, mapOf("entity_type" to "coffee_shop", "is_favorite" to true, "shop_id" to "private")))
         assertNull(AnalyticsSchema.validate(AnalyticsEvent.FAVORITE_ATTEMPTED, mapOf("entity_type" to "coffee")))
@@ -26,6 +26,14 @@ class AnalyticsSchemaTest {
         assertNotNull(AnalyticsSchema.validate(AnalyticsEvent.NOTIFICATION_INBOX_OPENED, emptyMap()))
         assertEquals(business, AnalyticsSchema.validate(AnalyticsEvent.BUSINESS_ACTION_COMPLETED, business))
         assertNull(AnalyticsSchema.validate(AnalyticsEvent.BUSINESS_ACTION_COMPLETED, business + ("contact" to "private")))
+    }
+
+    @Test fun shelfChangesNameOnlyTheKindOfChange() {
+        listOf("bag_added", "bag_finished", "bag_restored", "bag_deleted").forEach {
+            assertNotNull(AnalyticsSchema.validate(AnalyticsEvent.SHELF_CHANGED, mapOf("action" to it)))
+        }
+        assertNull(AnalyticsSchema.validate(AnalyticsEvent.SHELF_CHANGED, mapOf("action" to "bag_added", "coffee" to "private")))
+        assertNotNull(AnalyticsSchema.validate(AnalyticsEvent.FEATURE_EXPOSED, mapOf("feature" to "coffee_shelf", "placement" to "profile")))
     }
 
     @Test fun fieldAndFilterAllowlistsSortAndRejectUnknownNames() {

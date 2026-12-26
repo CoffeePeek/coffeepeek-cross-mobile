@@ -45,7 +45,6 @@
     <string name="shop_menu_title">Меню</string>
     <string name="shop_menu_no_items">Позиций меню пока нет</string>
     <string name="shop_menu_byn_price_description">%1$s белорусских рублей</string>
-    <string name="shop_menu_captured">Актуально на %1$s</string>
     <string name="shop_menu_updated">Обновлено %1$s</string>
     <string name="shop_schedule_title">Часы работы</string>
     <string name="shop_schedule_expand">Показать часы работы</string>
@@ -194,6 +193,8 @@
     <string name="shop_checkin_error_shop_gone">Кофейня больше недоступна. Выберите другую</string>
     <string name="shop_checkin_error_photos_too_large">Фотографии слишком большие. Уменьшите их размер</string>
     <string name="shop_checkin_error_too_many_requests">Слишком много запросов. Попробуйте позже</string>
+    <string name="shop_checkin_error_same_shop_limit">Вы уже отмечались в этой кофейне меньше 3 часов назад. Черновик сохранён, отправьте его позже</string>
+    <string name="shop_checkin_error_daily_limit">На сегодня чекинов достаточно: достигнут дневной лимит. Черновик сохранён, отправьте его завтра</string>
     <string name="shop_detail_dismiss">Закрыть</string>
     <string name="shop_detail_load_error">Не удалось загрузить кофейню</string>
     <string name="shop_detail_load_error_body">Проверьте подключение и попробуйте снова.</string>

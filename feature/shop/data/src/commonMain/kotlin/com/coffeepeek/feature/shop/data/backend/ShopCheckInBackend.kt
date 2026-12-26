@@ -4,6 +4,7 @@ import com.coffeepeek.core.network.requestResult
 import com.coffeepeek.feature.shop.domain.model.ShopConsumedDrinkOption
 import com.coffeepeek.feature.shop.domain.model.ShopRating
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInCreationUnconfirmed
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInLimit
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInRejection
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -52,8 +53,8 @@ internal class ShopCheckInBackend(private val client: HttpClient) {
             throw ShopCheckInCreationUnconfirmed(error)
         }
         if (!response.status.isSuccess()) {
-            val message = response.readEnvelopeOrNull()?.message?.takeIf(String::isNotBlank)
-            throw ShopCheckInRejection(response.status.value, message)
+            val envelope = response.readEnvelopeOrNull()
+            throw ShopCheckInRejection(response.status.value, envelope?.message?.takeIf(String::isNotBlank), envelope?.limit())
         }
         val envelope = response.readEnvelopeOrNull() ?: throw ShopCheckInCreationUnconfirmed()
         if (!envelope.isSuccess) throw ShopCheckInRejection(response.status.value, envelope.message?.takeIf(String::isNotBlank))
@@ -105,8 +106,15 @@ private data class CheckInRatingRequest(
 private data class CheckInWriteResponse(
     @SerialName("isSuccess") val isSuccess: Boolean,
     @SerialName("message") val message: String? = null,
+    @SerialName("errorCode") val errorCode: String? = null,
     @SerialName("data") val data: CreatedCheckInDto? = null,
-)
+) {
+    fun limit(): ShopCheckInLimit? = when (errorCode) {
+        "CHECK_IN_TOO_SOON" -> ShopCheckInLimit.SameShop
+        "CHECK_IN_DAILY_LIMIT" -> ShopCheckInLimit.Daily
+        else -> null
+    }
+}
 
 @Serializable
 private data class CreatedCheckInDto(@SerialName("id") val id: String)

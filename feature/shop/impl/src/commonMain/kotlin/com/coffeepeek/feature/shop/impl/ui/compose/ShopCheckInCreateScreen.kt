@@ -49,6 +49,7 @@ import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.modifier.CoffeePeekGlassIconButton
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
+import com.coffeepeek.feature.shop.domain.repository.ShopCheckInLimit
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInCreateInput
 import com.coffeepeek.feature.shop.domain.model.ShopRating
 import com.coffeepeek.feature.shop.domain.usecase.ShopCheckInValidationError
@@ -65,6 +66,8 @@ import com.coffeepeek.feature.shop.impl.resources.shop_checkin_discard_cancel
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_forbidden
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_photos_too_large
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_shop_gone
+import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_daily_limit
+import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_same_shop_limit
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_too_many_requests
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_error_unauthorized
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_form_submit_error
@@ -134,7 +137,7 @@ internal fun ShopCheckInCreateScreen(
         viewModel.onAction(it)
     }
     CoffeePeekBackHandler(enabled = true, onBack = back)
-    ShopCheckInFormLayout(state, picker.isPreparing, step, shopSelectionIncluded, action,
+    ShopCheckInFormLayout(state, picker.isPreparing, step, action,
         onNext = { stepIndex.intValue = ShopCheckInEditorStep.Details.ordinal }, onBack = back) { modifier ->
         ShopCheckInCreateScreenContent(state, shopName, shopAddress, visitLabel, visitMillis, todayMillis,
             viewModel::onAction,
@@ -148,7 +151,7 @@ internal fun ShopCheckInCreateScreen(
 
 @Composable
 private fun ShopCheckInFormLayout(state: ShopCheckInFormState, photosPreparing: Boolean, step: ShopCheckInEditorStep,
-    shopSelectionIncluded: Boolean, onAction: (ShopCheckInFormAction) -> Unit,
+    onAction: (ShopCheckInFormAction) -> Unit,
     onNext: () -> Unit, onBack: () -> Unit, content: @Composable (Modifier) -> Unit) {
     if (state.submitted) {
         ShopCheckInSubmissionContent(state.input.visibility, state.draftFailed,
@@ -160,7 +163,7 @@ private fun ShopCheckInFormLayout(state: ShopCheckInFormState, photosPreparing: 
         topBar = {
             Column {
                 ShopCheckInEditorTopBar(state, step, onAction, onBack.takeIf { state.canLeaveEditor(photosPreparing) })
-                ShopCheckInStepProgress(step, shopSelectionIncluded)
+                ShopCheckInStepProgress(step)
                 if (!state.isLoading) {
                     com.coffeepeek.feature.shop.api.LocalCheckInLoyalty.current(
                         com.coffeepeek.feature.shop.api.LocalCheckInShopId.current, state.input.shopSlug,
@@ -175,9 +178,9 @@ private fun ShopCheckInFormLayout(state: ShopCheckInFormState, photosPreparing: 
 }
 
 @Composable
-private fun ShopCheckInStepProgress(step: ShopCheckInEditorStep, shopSelectionIncluded: Boolean) {
-    val position = step.ordinal + if (shopSelectionIncluded) 2 else 1
-    val total = if (shopSelectionIncluded) 3 else 2
+private fun ShopCheckInStepProgress(step: ShopCheckInEditorStep) {
+    val position = step.ordinal + 1
+    val total = ShopCheckInEditorStep.entries.size
     CoffeePeekCheckInProgress(position, total,
         stringResource(Res.string.shop_checkin_step_progress, position, total),
         Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2))
@@ -325,7 +328,7 @@ private fun ShopCheckInFormPreview(dark: Boolean, uncertain: Boolean = false,
         isLoading = loading, isSubmitting = submitting, deliveryUnconfirmed = uncertain,
         submitted = submitted, hasDraft = !loading && !submitted,
     )
-    ShopCheckInFormLayout(state, photosPreparing, step, true, {}, {}, {}) { modifier ->
+    ShopCheckInFormLayout(state, photosPreparing, step, {}, {}, {}) { modifier ->
         ShopCheckInCreateScreenContent(state, "The Coffee Room", "20 Petra Mstislavtsa St",
             "October 9, 2026", 1791504000000, 1791547200000, {}, {}, {}, {},
             modifier = modifier, photosPreparing = photosPreparing, step = step)
@@ -349,11 +352,13 @@ private fun ShopCheckInFormPreview(dark: Boolean, uncertain: Boolean = false,
 
 /** The server's own words win; otherwise a status the user can act on, else the generic "saved, try again" text. */
 @Composable
-private fun submitFailureText(failure: ShopCheckInSubmitFailure): String = failure.serverMessage ?: stringResource(when (failure.status) {
-    401 -> Res.string.shop_checkin_error_unauthorized
-    403 -> Res.string.shop_checkin_error_forbidden
-    404 -> Res.string.shop_checkin_error_shop_gone
-    413 -> Res.string.shop_checkin_error_photos_too_large
-    429 -> Res.string.shop_checkin_error_too_many_requests
+private fun submitFailureText(failure: ShopCheckInSubmitFailure): String = failure.serverMessage ?: stringResource(when {
+    failure.limit == ShopCheckInLimit.SameShop -> Res.string.shop_checkin_error_same_shop_limit
+    failure.limit == ShopCheckInLimit.Daily -> Res.string.shop_checkin_error_daily_limit
+    failure.status == 401 -> Res.string.shop_checkin_error_unauthorized
+    failure.status == 403 -> Res.string.shop_checkin_error_forbidden
+    failure.status == 404 -> Res.string.shop_checkin_error_shop_gone
+    failure.status == 413 -> Res.string.shop_checkin_error_photos_too_large
+    failure.status == 429 -> Res.string.shop_checkin_error_too_many_requests
     else -> Res.string.shop_checkin_form_submit_error
 })

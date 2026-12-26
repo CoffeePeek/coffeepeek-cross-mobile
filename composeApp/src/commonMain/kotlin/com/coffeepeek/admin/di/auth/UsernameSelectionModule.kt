@@ -18,7 +18,7 @@ import org.koin.dsl.module
 
 internal fun usernameSelectionModule() = module {
     single<com.coffeepeek.feature.auth.api.LocalUserData> { UserSessionLocalUserData(get()) }
-    single<com.coffeepeek.feature.auth.api.AuthAnalytics> { AppAuthAnalytics() }
+    single<com.coffeepeek.feature.auth.api.AuthAnalytics> { AppAuthAnalytics(com.coffeepeek.admin.di.shop.FirstCheckInInvitation::offer) }
     single<AuthRepository> {
         com.coffeepeek.feature.auth.data.createAuthRepository(get<ApiClients>().plainClient, get(), get())
     }

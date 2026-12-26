@@ -60,30 +60,38 @@ class AppUpdateControllerTest {
     }
 
     @Test
-    fun nativePromptIsConsumedOnceAndAnOptionalDeclineStillAllowsManualRetry() = runBlocking {
+    fun onlyARequiredUpdateOpensTheNativeFlowByItselfAndOnce() = runBlocking {
         val repository = Updates(AppUpdate(140, 0, "https://play.google.com/store/apps/details?id=com.coffeepeek"))
         val controller = AppUpdateController(repository, FakeEnvironment(100), this)
+        controller.check()
+        controller.state.first { !it.checking }
+        assertNull(controller.takeNativePrompt(InstallationState()))
+        assertTrue(controller.state.value.showPrompt)
+
+        repository.update = repository.update.copy(minVersionCode = 120)
         controller.check()
         controller.state.first { !it.checking }
         assertEquals(repository.update, controller.takeNativePrompt(InstallationState()))
         assertNull(controller.takeNativePrompt(InstallationState()))
         assertFalse(controller.state.value.showPrompt)
+    }
 
-        controller.dismiss()
-        controller.check()
-        controller.state.first { !it.checking }
+    @Test
+    fun aVersionHandedToTheStoreStaysQuietUntilANewerOneOrAManualCheck() = runBlocking {
+        val repository = Updates(AppUpdate(140, 0, "https://apps.apple.com/app/id6821851267"))
+        val controller = AppUpdateController(repository, FakeEnvironment(100), this)
+        suspend fun prompt(manual: Boolean = false): Boolean {
+            controller.check(manual)
+            return controller.state.first { !it.checking }.showPrompt
+        }
+        assertTrue(prompt())
+        controller.snooze()
         assertFalse(controller.state.value.showPrompt)
-        val recreated = AppUpdateController(repository, FakeEnvironment(100), this)
-        recreated.check()
-        recreated.state.first { !it.checking }
-        assertFalse(recreated.state.value.showPrompt)
-        controller.check(manual = true)
-        controller.state.first { !it.checking }
-        assertEquals(repository.update, controller.takeNativePrompt(InstallationState()))
+        assertFalse(prompt())
+        assertTrue(prompt(manual = true))
+        assertNull(repository.dismissed)
         repository.update = repository.update.copy(versionCode = 141)
-        controller.check()
-        controller.state.first { !it.checking }
-        assertEquals(repository.update, controller.takeNativePrompt(InstallationState()))
+        assertTrue(prompt())
     }
 
     @Test
@@ -106,7 +114,7 @@ class AppUpdateControllerTest {
 
     @Test
     fun resumeDoesNotStartASecondFlowDuringDownloadOrInstallation() = runBlocking {
-        val repository = Updates(AppUpdate(140, 0, "https://play.google.com/store/apps/details?id=com.coffeepeek"))
+        val repository = Updates(AppUpdate(140, 120, "https://play.google.com/store/apps/details?id=com.coffeepeek"))
         val controller = AppUpdateController(repository, FakeEnvironment(100), this)
         for (stage in InstallationStage.entries.filter { it != InstallationStage.Available }) {
             controller.check(manual = true)
@@ -137,6 +145,7 @@ class AppUpdateControllerTest {
             fetches++
             return update
         }
+        override suspend fun lastKnown(): AppUpdate? = null
         override suspend fun dismissedVersion() = dismissed
         override suspend fun dismiss(version: Long) { dismissed = version }
     }

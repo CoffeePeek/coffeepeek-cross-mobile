@@ -65,8 +65,10 @@ struct CoffeePeekCheckInPhotoStrip: View {
     }
 }
 
+/// A photo that was not ready at once fades in over a quiet tone; the brand is only for a missing or failed photo.
 struct CoffeePeekCardImage: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let url: String?
     var detail: String?
     let symbol: String?
@@ -84,6 +86,12 @@ struct CoffeePeekCardImage: View {
     @State private var hasShownDetail = false
     @State private var usesDetailFallback = false
     @State private var visible = false
+    @State private var failed = false
+    @State private var requestedAt = Date.distantPast
+
+    private var missing: Bool {
+        [url, detail].allSatisfy { ($0 ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -95,8 +103,10 @@ struct CoffeePeekCardImage: View {
                     CoffeePeekNativeStyle.surface.overlay {
                         Image(systemName: symbol).foregroundStyle(CoffeePeekNativeStyle.secondary)
                     }
-                } else {
+                } else if failed || missing {
                     CoffeePeekPhotoPlaceholder()
+                } else {
+                    CoffeePeekNativeStyle.surfaceVariant
                 }
             }.clipped()
         }
@@ -106,7 +116,7 @@ struct CoffeePeekCardImage: View {
             load()
         }
         .onChange(of: [url, detail]) { _, _ in load() }
-        .onChange(of: scenePhase) { _, _ in load() }
+        .onChange(of: scenePhase == .background) { _, _ in load() }
         .onDisappear {
             visible = false
             cancel()
@@ -115,12 +125,13 @@ struct CoffeePeekCardImage: View {
 
     private func load() {
         cancel()
-        guard visible, scenePhase == .active else { return }
+        guard visible, scenePhase != .background else { return }
         let source = url?.trimmingCharacters(in: .whitespacesAndNewlines)
         let target = source?.isEmpty == false ? source : detail
         guard let target, !target.isEmpty else { return }
         let id = UUID()
         requestID = id
+        requestedAt = Date()
         let handle = loadImage(target) { next in
             receivePreview(next, id: id, target: target)
         }
@@ -130,7 +141,12 @@ struct CoffeePeekCardImage: View {
     private func receivePreview(_ next: UIImage?, id: UUID, target: String) {
         guard requestID == id, !usesDetailFallback else { return }
         previewImage = next
-        image = next
+        if next != nil && detailRequest != nil {
+            // A renewed preview must not replace the sharper photo or restart its loading.
+            if !hasShownDetail { image = next }
+            return
+        }
+        show(next)
         cancelDetail()
         if let next {
             hasShownPreview = true
@@ -138,13 +154,23 @@ struct CoffeePeekCardImage: View {
         } else if hasShownPreview {
             return
         }
-        guard let detail, !detail.isEmpty, detail != target else { return }
+        guard let detail, !detail.isEmpty, detail != target else {
+            failed = next == nil
+            return
+        }
         if next == nil {
             usesDetailFallback = true
             previewRequest?.cancel()
             previewRequest = nil
         }
         upgrade(detail, id: id)
+    }
+
+    /// Only the first picture fades, and only when it took a noticeable time: a cached one is shown at once.
+    private func show(_ next: UIImage?) {
+        let fades = image == nil && next != nil && !reduceMotion && Date().timeIntervalSince(requestedAt) > 0.08
+        withAnimation(fades ? .easeOut(duration: 0.22) : nil) { image = next }
+        if next != nil { failed = false }
     }
 
     private func upgrade(_ url: String, id: UUID) {
@@ -154,10 +180,13 @@ struct CoffeePeekCardImage: View {
             guard requestID == id, detailRequestID == detailID else { return }
             if let next {
                 hasShownDetail = true
-                image = next
+                show(next)
                 decoded(next.size)
             } else {
                 image = hasShownDetail ? nil : previewImage
+                failed = image == nil
+                // The next preview renewal starts the sharper photo again; without a preview it renews itself.
+                if !usesDetailFallback { cancelDetail() }
             }
         }
     }
@@ -176,6 +205,7 @@ struct CoffeePeekCardImage: View {
         previewRequest = nil
         image = nil
         previewImage = nil
+        failed = false
         hasShownPreview = false
         usesDetailFallback = false
     }

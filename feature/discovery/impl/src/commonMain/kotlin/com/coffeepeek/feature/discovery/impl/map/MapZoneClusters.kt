@@ -7,9 +7,9 @@ import com.coffeepeek.feature.discovery.domain.model.MapZone
 import kotlin.math.PI
 import kotlin.math.cos
 
-/** At group zooms, hiding zone overlays must still leave their shops represented on the map. */
+/** The preview draws no zone overlays, so at group zooms their shops are represented by clusters. */
 internal fun MapState.canvasClusters(preview: Boolean): List<MapCluster> =
-    clusters + if (showZones && !preview) emptyList() else zoneGroups.filter { it.shopCount > 0 }.map { zone ->
+    clusters + if (!preview) emptyList() else zoneGroups.filter { it.shopCount > 0 }.map { zone ->
         val points = zone.clusterBoundsPoints()
         MapCluster("zone:${zone.id}", zone.center, zone.shopCount,
             MapBounds(points.minOf { it.latitude }, points.minOf { it.longitude }, points.maxOf { it.latitude }, points.maxOf { it.longitude }))

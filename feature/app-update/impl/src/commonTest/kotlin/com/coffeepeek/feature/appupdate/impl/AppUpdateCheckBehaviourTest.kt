@@ -28,11 +28,14 @@ class AppUpdateCheckBehaviourTest {
     private class Repo(var update: AppUpdate? = null, var dismissedStored: Long? = null) : AppUpdateRepository {
         var fetches = 0
         var dismissReads = 0
+        var known: AppUpdate? = null
+        var knownError: Throwable? = null
         var dismissWrites = 0
         var gate: CompletableDeferred<Unit>? = null
         var fetchError: Throwable? = null
         var dismissError: Throwable? = null
         override suspend fun fetch(): AppUpdate? { fetches++; gate?.await(); fetchError?.let { throw it }; return update }
+        override suspend fun lastKnown(): AppUpdate? { knownError?.let { throw it }; return known }
         override suspend fun dismissedVersion(): Long? { dismissReads++; return dismissedStored }
         override suspend fun dismiss(version: Long) { dismissWrites++; dismissError?.let { throw it }; dismissedStored = version }
     }
@@ -82,7 +85,7 @@ class AppUpdateCheckBehaviourTest {
         } finally { scope.cancel() }
     }
 
-    @Test fun aSecondCheckWhileOneRunsIsIgnored() = runBlocking {
+    @Test fun aManualCheckJoinsTheAutomaticOneThatIsAlreadyRunning() = runBlocking {
         val scope = scope()
         try {
             val repo = Repo(AppUpdate(140, 0, url)).apply { gate = CompletableDeferred() }
@@ -93,7 +96,7 @@ class AppUpdateCheckBehaviourTest {
             repo.gate!!.complete(Unit)
             val result = state.state.first { !it.checking }
             assertEquals(1, repo.fetches)
-            assertFalse(result.manual)
+            assertTrue(result.manual)
         } finally { scope.cancel() }
     }
 
@@ -121,6 +124,49 @@ class AppUpdateCheckBehaviourTest {
             assertTrue(state.state.value.showPrompt)
             assertEquals(0, repo.dismissWrites)
             assertTrue(state.run(manual = false).showPrompt)
+        } finally { scope.cancel() }
+    }
+
+    @Test fun aFailedCheckKeepsARequiredUpdateInForce() = runBlocking {
+        val scope = scope()
+        try {
+            val required = AppUpdate(140, 120, url)
+            val repo = Repo(required)
+            val state = AppUpdateController(repo, FakeEnvironment(100), scope)
+            state.run(manual = false)
+            repo.fetchError = IllegalStateException("offline")
+            state.run(manual = false).let { assertTrue(it.showPrompt); assertEquals(required, it.update); assertNull(it.feedback) }
+            repo.fetchError = null
+            repo.update = null                                          // an unusable answer is a failed check too
+            state.run(manual = false).let { assertTrue(it.showPrompt); assertEquals(required, it.update) }
+            repo.update = AppUpdate(140, 0, url)                        // the server lifts the requirement
+            state.run(manual = false).let { assertFalse(it.update!!.isRequired(100)) }
+        } finally { scope.cancel() }
+    }
+
+    @Test fun aFailedAutomaticCheckKeepsTheOfferButAManualOneReportsTheFailure() = runBlocking {
+        val scope = scope()
+        try {
+            val offer = AppUpdate(140, 0, url)
+            val repo = Repo(offer)
+            val state = AppUpdateController(repo, FakeEnvironment(100), scope)
+            state.run(manual = false)
+            repo.fetchError = IllegalStateException("offline")
+            state.run(manual = false).let { assertTrue(it.showPrompt); assertEquals(offer, it.update); assertNull(it.feedback) }
+            state.run(manual = true).let { assertNull(it.update); assertEquals(failure, it.feedback) }
+        } finally { scope.cancel() }
+    }
+
+    @Test fun anOfflineColdStartEnforcesOnlyAStillRequiredKnownUpdate() = runBlocking {
+        val scope = scope()
+        try {
+            val repo = Repo().apply { fetchError = IllegalStateException("offline"); known = AppUpdate(140, 120, url) }
+            suspend fun start(version: Long) = AppUpdateController(repo, FakeEnvironment(version), scope).run(manual = false)
+            start(100).let { assertTrue(it.showPrompt); assertEquals(repo.known, it.update) }
+            start(120).let { assertFalse(it.showPrompt); assertNull(it.update) }
+            start(140).let { assertFalse(it.showPrompt); assertNull(it.update) }
+            repo.knownError = IllegalStateException("database")
+            start(100).let { assertFalse(it.showPrompt); assertFalse(it.checking) }
         } finally { scope.cancel() }
     }
 

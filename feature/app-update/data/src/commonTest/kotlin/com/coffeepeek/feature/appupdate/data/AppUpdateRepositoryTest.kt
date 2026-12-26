@@ -2,6 +2,7 @@ package com.coffeepeek.feature.appupdate.data
 
 import com.coffeepeek.feature.appupdate.api.AppUpdateEnvironment
 import com.coffeepeek.feature.appupdate.api.DismissedUpdateStore
+import com.coffeepeek.feature.appupdate.api.KnownUpdateStore
 import com.coffeepeek.feature.appupdate.domain.AppUpdate
 import com.coffeepeek.core.network.HttpClientFactory
 import io.ktor.client.engine.mock.MockEngine
@@ -25,6 +26,11 @@ class AppUpdateRepositoryTest {
         override suspend fun read() = stored
         override suspend fun write(version: Long) { stored = version }
     }
+    private class KnownStore(private val failing: Boolean = false) : KnownUpdateStore {
+        var stored: AppUpdate? = null
+        override suspend fun read() = stored
+        override suspend fun write(update: AppUpdate) { check(!failing); stored = update }
+    }
     private class Environment(override val channel: String? = "play") : AppUpdateEnvironment {
         override val versionCode: Long? = 100
         override val platform = "android"
@@ -33,14 +39,14 @@ class AppUpdateRepositoryTest {
     private val body = """{"isSuccess":true,"data":{"versionCode":140,"minVersionCode":120,"url":"https://example.com/app.apk"}}"""
     private val json = headersOf(HttpHeaders.ContentType, "application/json")
 
-    private fun repository(store: Store = Store(), environment: Environment = Environment(), respond: (HttpRequestData) -> Pair<HttpStatusCode, String>, seen: MutableList<HttpRequestData> = mutableListOf()): AppUpdateRepositoryImpl {
+    private fun repository(store: Store = Store(), environment: Environment = Environment(), known: KnownStore = KnownStore(), respond: (HttpRequestData) -> Pair<HttpStatusCode, String>, seen: MutableList<HttpRequestData> = mutableListOf()): AppUpdateRepositoryImpl {
         // The shared factory client is what production uses for the unauthenticated update check.
         val client = HttpClientFactory(MockEngine { request ->
             seen += request
             val (status, content) = respond(request)
             respond(content, status, json)
         }).api("https://api.example")
-        return AppUpdateRepositoryImpl(client, environment, store)
+        return AppUpdateRepositoryImpl(client, environment, store, known)
     }
 
     @Test fun theRequestAsksTheBackendForThisPlatformAndChannelWithoutCaching() = runBlocking<Unit> {
@@ -71,6 +77,21 @@ class AppUpdateRepositoryTest {
         assertFailsWith<Exception> { repository(respond = { HttpStatusCode.NotFound to body }).fetch() }
         assertFailsWith<Exception> { repository(respond = { HttpStatusCode.ServiceUnavailable to "" }).fetch() }
         assertFailsWith<Exception> { repository(respond = { HttpStatusCode.OK to "not json" }).fetch() }
+    }
+
+    @Test fun onlyAValidPolicyReplacesTheKnownOne() = runBlocking<Unit> {
+        val known = KnownStore()
+        val policy = AppUpdate(140, 120, "https://example.com/app.apk")
+        assertNull(repository(known = known, respond = { HttpStatusCode.OK to body }).lastKnown())
+        repository(known = known, respond = { HttpStatusCode.OK to body }).fetch()
+        assertEquals(policy, known.stored)
+        repository(known = known, respond = { HttpStatusCode.OK to """{"isSuccess":false,"data":null}""" }).fetch()
+        assertFailsWith<Exception> { repository(known = known, respond = { HttpStatusCode.ServiceUnavailable to "" }).fetch() }
+        assertEquals(policy, repository(known = known, respond = { HttpStatusCode.OK to body }).lastKnown())
+    }
+
+    @Test fun aPolicyThatCannotBeStoredIsStillReturned() = runBlocking<Unit> {
+        assertEquals(140L, repository(known = KnownStore(failing = true), respond = { HttpStatusCode.OK to body }).fetch()?.versionCode)
     }
 
     @Test fun theDismissedVersionGoesThroughTheStore() = runBlocking<Unit> {

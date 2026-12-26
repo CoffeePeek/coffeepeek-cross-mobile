@@ -54,6 +54,7 @@ class DisabledUpdateControllerTest {
             gate?.await()
             return AppUpdate(9999, 9999, "https://apps.apple.com/app/fixture")
         }
+        override suspend fun lastKnown(): AppUpdate? = error("Disabled updates must not read the known policy")
         override suspend fun dismissedVersion(): Long? {
             storageReads++
             return null

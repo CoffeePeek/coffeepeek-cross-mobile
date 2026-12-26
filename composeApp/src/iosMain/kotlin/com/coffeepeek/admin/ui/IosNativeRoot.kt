@@ -9,6 +9,8 @@ import com.coffeepeek.admin.analytics.correlationId
 import com.coffeepeek.admin.analytics.NativeScreenAnalytics
 import com.coffeepeek.admin.di.IosNativeControllerFactories
 import com.coffeepeek.admin.di.IosNativeDestinations
+import com.coffeepeek.admin.di.appupdate.IosUpdateToast
+import com.coffeepeek.admin.di.appupdate.IosUpdateToastState
 import com.coffeepeek.admin.di.attribution.observeNativeAppLinks
 import com.coffeepeek.admin.di.community.CommunityFeedRefresh
 import com.coffeepeek.admin.utils.ErrorHandler
@@ -64,6 +66,7 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
     private var sessionJob: Job? = null
     private var closed = false
     private var signalledReady = false
+    private val updateToast = IosUpdateToast(dependencies.get(), dependencies.get())
     internal val modals = IosRootModals(this, dependencies, ui, lifecycle, foreground)
 
     init {
@@ -145,6 +148,11 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
         } }
     }
     fun resetLogin() { scope.launch { transition { it.planLink(Navigator.Screen.Auth) } } }
+    fun observeUpdateToast(receive: (IosUpdateToastState?) -> Unit) = IosRootObservation(scope.launch {
+        combine(output, updateToast.state) { root, toast -> toast?.takeIf { root.ready } }.distinctUntilChanged().collect(receive)
+    })
+    fun performUpdate() { if (!closed) updateToast.perform() }
+    fun closeUpdateToast() { if (!closed) updateToast.close() }
     fun currentModals() = modals.current()
     fun observeModals(receive: (IosRootModalState) -> Unit) = modals.observe(receive)
     fun modalController(presentation: IosRootPresentation) = modals.controller(presentation)
@@ -238,11 +246,20 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
             if (tab != null && ready != null && guardedTransition(ready) { it.plan(Navigator.NavEvent.SelectTab(tab)) }) Navigator.consumeNativeTab(tab)
         } }
         scope.launch { combine(Navigator.nativePendingLink, readiness) { link, ready -> link to ready }.collectLatest { (link, ready) ->
-            if (link != null && ready != null && guardedTransition(ready) { it.planLink(link) }) Navigator.consumeNativeLink(link)
+            if (link == null || ready == null) return@collectLatest
+            uncoverLink(ready)
+            if (guardedTransition(ready) { it.planLink(link) }) Navigator.consumeNativeLink(link)
         } }
     }
     private fun currentLinkOwner(generation: Long): Boolean =
         generation == epoch && output.value.ready && owner?.session == sessions.currentRootNavigationSession()
+
+    /** A destination opened behind a sheet looks like a link that did nothing. */
+    private fun uncoverLink(generation: Long) {
+        if (generation != epoch) return
+        modals.closeForLink()
+        output.update { it.copy(openedLinks = it.openedLinks + 1) }
+    }
 
     private fun linkFailed() {
         scope.launch { ErrorHandler.showError(getString(Res.string.native_link_open_failed)) }

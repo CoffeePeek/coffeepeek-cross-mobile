@@ -1,6 +1,7 @@
 package com.coffeepeek.admin.ui
 
 import com.coffeepeek.core.designsystem.theme.reducedMotionDuration
+import com.coffeepeek.admin.di.shop.FirstCheckInInvitation
 import com.coffeepeek.admin.di.collections.CollectionsComposerDestination
 import com.coffeepeek.admin.di.collections.PublicCollectionDestination
 import com.coffeepeek.admin.di.collections.CollectionsLibraryDestination
@@ -149,7 +150,8 @@ private fun RootNavHost(
 
     sealed interface NavEvent {
         data class NavigateTo(val screen: Screen) : NavEvent
-        data class SelectTab(val tab: Screen) : NavEvent
+        /** [closeAbove]: Android also closes every root screen above the tabs; iOS always resets the selected tab's stack. */
+        data class SelectTab(val tab: Screen, val closeAbove: Boolean = false) : NavEvent
         data object PopBack : NavEvent
         data object NavigateUp : NavEvent
         class ReturnToProfile internal constructor(internal val origin: RootNavigationOrigin) : NavEvent
@@ -338,7 +340,7 @@ private fun RootNavHost(
             _pendingMapFocus.value = MapShopFocus(shopId, latitude, longitude, title)
             _navigationEvents.emit(NavEvent.PopBack)
             _pendingTabSelection.value = Screen.FeedTab
-            _navigationEvents.emit(NavEvent.SelectTab(Screen.FeedTab))
+            _navigationEvents.emit(NavEvent.SelectTab(Screen.FeedTab, closeAbove = true))
         }
     }
 
@@ -426,6 +428,10 @@ private fun RootNavHost(
         popBack()
     }
 
+    /** The check-in form of a chosen coffee shop, or the full choice of one. */
+    internal fun checkInScreen(shopSlug: String?): Screen =
+        if (shopSlug == null) Screen.CreateCheckIn else Screen.ShopCheckInEditor(shopSlug)
+
     /** Pop current screen, then navigate (ordered in one coroutine). */
     fun popThenNavigate(screen: Screen) {
         navigatorScope.launch {
@@ -438,7 +444,7 @@ private fun RootNavHost(
         navigatorScope.launch {
             _navigationEvents.emit(NavEvent.PopBack)
             _pendingTabSelection.value = tab
-            _navigationEvents.emit(NavEvent.SelectTab(tab))
+            _navigationEvents.emit(NavEvent.SelectTab(tab, closeAbove = true))
         }
     }
 
@@ -450,7 +456,9 @@ private fun RootNavHost(
     internal suspend fun acceptRootTransition(transition: RootSessionTransition) {
         if (transition.current.isLoggedIn) {
             checkInSignInHandoff.take()?.let { pendingAppLink.compareAndSet(null, it) }
+            FirstCheckInInvitation.accept(transition.current.accountId, free = pendingAppLink.value == null)
         } else {
+            FirstCheckInInvitation.accept(null, free = false)
             ErrorHandler.clearError()
             LoadingHandler.clearLoading()
         }
@@ -851,7 +859,7 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
                 _pendingTabSelection.value = Screen.ProfileTab
             }
             is NavEvent.NavigateTo -> if (event.screen.isHandledByRootNav()) navigateFromRoot(event.screen)
-            is NavEvent.SelectTab -> Unit
+            is NavEvent.SelectTab -> if (event.closeAbove) popBackStack<Screen.Main>(inclusive = false)
         }
     }
 

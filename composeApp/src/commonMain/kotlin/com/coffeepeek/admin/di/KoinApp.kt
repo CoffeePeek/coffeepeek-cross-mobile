@@ -44,6 +44,7 @@ import com.coffeepeek.admin.ui.screen.shop.ShopCheckInListScreenRenderer
 import com.coffeepeek.admin.ui.screen.checkins.HomeCheckInDetailRenderer
 import com.coffeepeek.admin.ui.screen.checkins.CheckInCreateFlowRenderer
 import com.coffeepeek.admin.ui.screen.review.ContentReportScreenRenderer
+import kotlinx.coroutines.flow.filter
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.scope.Scope
@@ -98,14 +99,14 @@ fun initKoin(
     if (analyticsEnabled) com.coffeepeek.admin.analytics.installAnalytics(database.settingRepository, application.koin.get(), application.koin.get())
     com.coffeepeek.core.media.installImageAccess(
         application.koin.get(), application.koin.get<ApiClients>().client,
-        application.koin.get<com.coffeepeek.feature.authorblocking.api.AuthorVisibility>().visibility,
+        // Loading the block list for the first time revokes nothing: the server already applied it to every photo.
+        application.koin.get<com.coffeepeek.feature.authorblocking.api.AuthorVisibility>().visibility.filter { it.ready },
     )
 }
 
 private fun featureModules(): List<Module> {
     return listOf(
         roasterModule(),
-        com.coffeepeek.admin.di.leaderboard.leaderboardModule(),
         com.coffeepeek.admin.di.loyalty.loyaltyModule(),
         com.coffeepeek.admin.di.ownership.businessOwnershipModule(),
         updateInstallerModule(),
@@ -163,7 +164,7 @@ private fun appModule(
     single<ShopMenuGalleryScreenRenderer> { shopGalleryRendererFactory(get()) }
     registerNotifications()
     single<BrewMethodCatalog> { BrewMethodCatalogAdapter(get()) }
-    single { com.coffeepeek.feature.authorblocking.impl.createAuthorBlockingFeature(get<ApiClients>().client, com.coffeepeek.admin.di.authorblocking.SessionAuthorBlockingAccount(get())) }
+    single { com.coffeepeek.admin.di.authorblocking.authorBlockingFeature(get<ApiClients>().client, get()) }
     single<com.coffeepeek.feature.authorblocking.api.AuthorVisibility> { get<com.coffeepeek.feature.authorblocking.impl.AuthorBlockingFeature>().visibility }
     single<com.coffeepeek.feature.authorblocking.api.AuthorBlockingPresenter> { get<com.coffeepeek.feature.authorblocking.impl.AuthorBlockingFeature>().presenter }
     single<com.coffeepeek.feature.authorblocking.api.AuthorBlockingEntry> { com.coffeepeek.feature.authorblocking.impl.createAuthorBlockingEntry(get()) }
@@ -190,14 +191,7 @@ private fun appModule(
     }
     includes(com.coffeepeek.admin.di.profile.profileCheckInsModule())
     single<RoasterFavorites> { ServerRoasterFavorites(get(), get(), get()) }
-    single<com.coffeepeek.feature.appupdate.domain.AppUpdateRepository> {
-        com.coffeepeek.feature.appupdate.data.AppUpdateRepositoryImpl(
-            get<ApiClients>().plainClient,
-            com.coffeepeek.admin.di.appupdate.AppConfigUpdateEnvironment,
-            com.coffeepeek.admin.di.appupdate.SettingsDismissedUpdateStore(settingRepository),
-        )
-    }
-    single { com.coffeepeek.feature.appupdate.impl.AppUpdateController(get(), com.coffeepeek.admin.di.appupdate.AppConfigUpdateEnvironment) }
+    includes(com.coffeepeek.admin.di.appupdate.appUpdateModule(settingRepository))
     single<ImageUrlFetcher> {
         val gateway = get<ApiClients>()
         createImageUrlFetcher(gateway.client, gateway.imageClient)

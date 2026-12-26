@@ -22,6 +22,15 @@ internal actual fun rememberAppReviewPlatform(): AppReviewPlatform? {
 fun createIosAppReviewPrompt(scope: CoroutineScope, controller: () -> UIViewController?): NativeAppReviewPrompt =
     NativeAppReviewPrompt(iosAppReviewPlatform(controller), scope)
 
+/** Call once for every check-in the server accepted. */
+fun recordIosAppReviewCheckIn() {
+    val defaults = NSUserDefaults.standardUserDefaults
+    recordAppReviewCheckIn(
+        read = { defaults.stringForKey(AppReviewUsageKey) },
+        save = { defaults.setObject(it, forKey = AppReviewUsageKey) },
+    )
+}
+
 private fun iosAppReviewPlatform(controller: () -> UIViewController?): AppReviewPlatform {
     val defaults = NSUserDefaults.standardUserDefaults
     return AppReviewPlatform(

@@ -95,10 +95,6 @@ kotlin {
             implementation(project(module.feature.shopReport.impl))
             implementation(project(module.feature.shopReport.data))
             implementation(project(module.feature.shopReport.api))
-            implementation(project(module.feature.leaderboard.api))
-            implementation(project(module.feature.leaderboard.domain))
-            implementation(project(module.feature.leaderboard.data))
-            implementation(project(module.feature.leaderboard.impl))
             implementation(project(module.feature.collections.api))
             implementation(project(module.feature.collections.domain))
             implementation(project(module.feature.collections.data))
@@ -162,6 +158,7 @@ kotlin {
             implementation(project(module.feature.appUpdate.data))
             implementation(project(module.feature.appUpdate.impl))
             implementation(project(module.feature.authorBlocking.api))
+            implementation(project(module.feature.authorBlocking.data))
             implementation(project(module.feature.authorBlocking.impl))
             implementation(project(module.feature.notifications.api))
             implementation(project(module.feature.notifications.impl))
@@ -429,10 +426,7 @@ androidComponents.onVariants(androidComponents.selector().withBuildType("sandbox
             "com.coffeepeek.feature.ownership.impl.ui.OwnershipViewModel",
             "com.coffeepeek.admin.sandbox.backend.SandboxBackend", "com.coffeepeek.admin.sandbox.SandboxApplication",
             "com.coffeepeek.feature.homecheckin.data.repository.HomePreparationRepositoryFactoryKt",
-            "com.coffeepeek.admin.ui.Navigator",
-            "com.coffeepeek.admin.di.leaderboard.LeaderboardModuleKt",
-            "com.coffeepeek.feature.leaderboard.impl.LeaderboardEntryImplKt",
-            "com.coffeepeek.feature.leaderboard.data.repository.LeaderboardRepositoryFactoryKt"))
+            "com.coffeepeek.admin.ui.Navigator"))
     }
     val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
     val verification = tasks.register("verify${variant.name.replaceFirstChar { it.uppercaseChar() }}Isolation") {
@@ -502,9 +496,6 @@ androidComponents {
                 "com.coffeepeek.feature.ownership.impl.BusinessOwnershipEntryImplKt",
                 "com.coffeepeek.feature.ownership.impl.ui.OwnershipViewModel",
                 "com.coffeepeek.admin.di.roaster.RoasterModuleKt",
-                "com.coffeepeek.admin.di.leaderboard.LeaderboardModuleKt",
-                "com.coffeepeek.feature.leaderboard.impl.LeaderboardEntryImplKt",
-                "com.coffeepeek.feature.leaderboard.data.repository.LeaderboardRepositoryFactoryKt",
                 "com.coffeepeek.admin.di.roaster.FeatureRoasterScreenRenderer",
                 "com.coffeepeek.admin.di.community.FeatureCommunityScreenRenderer",
                 "com.coffeepeek.admin.di.community.CommunityFeatureScreenRendererKt",
@@ -528,7 +519,6 @@ androidComponents {
                 "com.coffeepeek.admin.di.coffee.FeatureCoffeeScreenRenderer",
                 "com.coffeepeek.admin.di.coffee.CoffeeCatalogueScreenRendererKt",
                 "com.coffeepeek.admin.di.coffee.CoffeeModuleKt",
-                "com.coffeepeek.feature.coffee.impl.CoffeeListApiImplKt",
                 "com.coffeepeek.feature.coffee.impl.CoffeeDetailApiImplKt",
                 "com.coffeepeek.admin.di.profile.FeatureOwnProfileScreenRenderer",
                 "com.coffeepeek.admin.di.profile.FeaturePublicProfileScreenRenderer",

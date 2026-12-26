@@ -12,7 +12,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 
 internal fun ShopMenuDto.toDomain(): ShopMenu = ShopMenu(
-    capturedAtUtc = capturedAtUtc,
     updatedAtUtc = updatedAtUtc,
     currency = currency.ifBlank { "BYN" },
     items = items.map { item ->

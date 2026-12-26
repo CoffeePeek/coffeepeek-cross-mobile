@@ -163,7 +163,7 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
     CheckInCreateHost(
         canCreate = { sessions.isActiveSession(sessions.peekSession()) },
         resetKey = session?.userId ?: session?.accessToken,
-        onShop = { Navigator.navigate(Navigator.Screen.CreateCheckIn) },
+        onShop = { slug -> Navigator.navigate(Navigator.checkInScreen(slug)) },
         onHomeSaved = { refreshCommunity?.invoke() },
     ) { onCreate -> ProvideFloatingNavClearance(clearance = floatingClearance) {
         Box(modifier = Modifier.fillMaxSize()) {

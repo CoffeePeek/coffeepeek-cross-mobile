@@ -1,7 +1,5 @@
 package com.coffeepeek.admin.di.discovery
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.coffeepeek.admin.analytics.NativeScreenAnalytics
 import com.coffeepeek.admin.config.AppConfig
@@ -12,12 +10,10 @@ import com.coffeepeek.admin.di.roaster.roasterDiscoveryDestination
 import com.coffeepeek.admin.di.shop.AppShopCheckInDraftStore
 import com.coffeepeek.admin.location.IosLocationPermission
 import com.coffeepeek.admin.location.openAppLocationSettings
-import com.coffeepeek.admin.locator.Constants
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.ui.NavMetrics
 import com.coffeepeek.admin.ui.component.HapticEvent
 import com.coffeepeek.admin.ui.component.platformHaptic
-import com.coffeepeek.core.media.ImageUrlFetcher
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.discovery.api.DiscoveryRoasterContext
 import com.coffeepeek.feature.discovery.api.MapFocus
@@ -32,8 +28,6 @@ import com.coffeepeek.feature.settings.api.LanguagePort
 import com.coffeepeek.feature.settings.impl.createIosAppReviewPrompt
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.*
-import org.koin.compose.koinInject
-import platform.UIKit.UIViewController
 
 /** Root platform assembly only; feature sessions retain all business state and repository access. */
 internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, private val accounts: SessionReader,
@@ -236,22 +230,5 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
         catalogSource?.close()
         catalogSource = null
         mapExpanded(false)
-    }
-}
-
-@Composable
-internal fun iosDiscoveryContent(mapExpanded: (Boolean) -> Unit, reselections: Flow<Unit>): () -> UIViewController {
-    val factory = koinInject<NativeDiscoverySessionFactory>()
-    val accounts = koinInject<SessionReader>()
-    val language = koinInject<LanguagePort>()
-    val fetcher = koinInject<ImageUrlFetcher>()
-    val drafts = koinInject<AppShopCheckInDraftStore>()
-    val roasters = koinInject<RoasterRepository>()
-    val favorites = koinInject<RoasterFavoritesPort>()
-    val editorial = koinInject<NativeEditorialCollectionsSessionFactory>()
-    val city = koinInject<PreferenceDiscoveryCity>()
-    return remember(factory, accounts, language, fetcher, drafts, roasters, favorites, mapExpanded, reselections, editorial, city) {
-        { discoveryControllerFactory(IosNativeDiscoveryOwner(factory, accounts, language, IosCatalogueMedia(fetcher, Constants.BASE_URL),
-            drafts, roasters, favorites, reselections, mapExpanded, editorial, city).source) }
     }
 }

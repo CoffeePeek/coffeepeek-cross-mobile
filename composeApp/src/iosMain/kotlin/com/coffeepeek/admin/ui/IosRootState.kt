@@ -9,5 +9,7 @@ data class IosRootStack(val index: Int, val routes: List<IosRootRoute>)
 data class IosRootState(val ready: Boolean = false, val failed: Boolean = false, val generation: Long = 0,
     val command: Long = 0, val selected: Int = 0, val stacks: List<IosRootStack> = emptyList(),
     val visibleTabs: List<Int> = emptyList(), val labels: List<String> = emptyList(), val createTitle: String = "",
-    val theme: String = "SYSTEM", val expandedMap: Boolean = false, val failure: String = "", val retry: String = "")
+    val theme: String = "SYSTEM", val expandedMap: Boolean = false, val failure: String = "", val retry: String = "",
+    /** Grows with every opened link, so UIKit can close a sheet that would cover its destination. */
+    val openedLinks: Long = 0)
 class IosRootObservation internal constructor(private val job: Job) { fun cancel() = job.cancel() }

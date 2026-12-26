@@ -6,7 +6,7 @@
 
 `api` предоставляет tab/picker entries, map canvas, catalog и account/city/location/
 favorites/analytics ports; `domain` — criteria, геометрию и repository contracts;
-`data` — search/map/catalog HTTP и heatmap reads; `impl` — `SearchViewModel`,
+`data` — search/map/catalog HTTP; `impl` — `SearchViewModel`,
 `MapViewModel`, Android Compose и shared/native presentation sessions.
 Composition соединяет их с session, выбранным городом, permission effects,
 MapLibre и Roaster API. Root владеет tab/navigation, auth и check-in continuation.
@@ -17,6 +17,14 @@ Android использует feature Compose. iOS Discovery tab и CreateCheckIn
 неподключённым Compose checkpoint. Один native map остаётся смонтированным при
 preview expansion/collapse, а списки/controls/zone cards/carousel рисует SwiftUI.
 Global plus/type-choice sheet — отдельный app route, не этот shop picker.
+
+Shop picker чекина («Где вы пили кофе?») не имеет фильтров. Пока ничего не введено,
+он показывает «Недавние» и остальные кофейни; как только позиция известна, и список,
+и текстовый поиск упорядочены по расстоянию без учёта города (`nearestFirst`, без
+радиуса), смещение меньше 100 м список не перезагружает. Разрешение запрашивает только
+«Показать ближайшие» или кнопка позиции на карте. Карта занимает весь экран: «Списком»
+и Back возвращают к списку, «Я был здесь» выбирает кофейню. Общее содержание списка для
+обеих платформ — `checkInShopPickerSections()`.
 
 ## Поиск, город, permission и favorites
 
@@ -44,7 +52,7 @@ Global plus/type-choice sheet — отдельный app route, не этот sh
 - Retap Search закрывает overlays/keyboard и запрашивает top-scroll, сохраняя
   query/city/filters; обычный переход вкладок не воспроизводит старый retap.
 
-## Карта, clusters и heatmap
+## Карта, clusters и карточки
 
 Map читает `POST /api/v1/coffee-shops/map` по camera bounds и фактическому zoom;
 query/filters/Nearby origin согласованы с search. Camera center не подменяет GPS
@@ -59,30 +67,43 @@ viewport, сохраняя surviving card order; поздний coarse response 
 более актуальные detailed cards. Viewport/filter changes обновляют карту
 автоматически; старой кнопки «Искать в этой области» нет.
 
-Heatmap использует только публичные CoffeePeek check-in counts: detailed map
-points соединяются с paged search counters по slug. Невалидные координаты и
-неположительные counts исключаются, missing/truncated data отмечается partial.
-Полностью загруженные публичные counters кэшируются на 60 секунд; personalized
-visited/favorites selections не используют этот cache. Ошибки/отмена не публикуют
-частичный cache. Camera-only refresh сохраняет старые точки до успешного ответа;
-успешный empty очищает их. Filter/account invalidation и toggle-off отзывают
-старое состояние. Heatmap и zones взаимоисключающие; легенда/выбор dataset удалены.
+Heatmap, кнопки +/− и переключатель районов удалены по решению владельца
+(2026-12-25). Районы на развёрнутой карте показаны всегда, масштаб меняется
+жестами; единственная кнопка поверх карты — «Моё местоположение».
+
+Карточка магазина на обеих платформах всегда состоит из одних и тех же
+однострочных рядов: название, рейтинг и расстояние, тип и волна, часы. Пока
+детали неизвестны, ряды держат placeholders; отсутствующие значения и ошибка
+названы текстом. Высота карусели поэтому не зависит от полноты данных. Без
+выбранной кофейни развёрнутая карта читает детали только первой карточки,
+остальные загружаются при выборе и кэшируются.
+
+## Загрузка главного экрана
+
+Пока данные грузятся, заголовки разделов стоят на местах, а карточки заменяют
+заготовки того же размера: содержимое проявляется на их месте и ничего не
+сдвигает. Карта закрыта ровным тоном до первого полностью нарисованного кадра,
+но не дольше 2,5 секунды. Фирменная заглушка фото означает только отсутствие
+или ошибку, а не загрузку. При уменьшенной анимации смена мгновенная.
+
+Кофейня, выбранная на карте в чекине, передаёт форме положение карты: «Назад»
+с формы открывает ту же карту, а не список.
 
 ## Источники и проверка
 
-[Entry contracts](api/src/), [data/map/heatmap](data/src/),
+[Entry contracts](api/src/), [data/map](data/src/),
 [ViewModels/native sessions/unit tests](impl/src/),
 [native composition](../../composeApp/src/iosMain/kotlin/com/coffeepeek/admin/di/discovery/),
 [SwiftUI и MapLibre](../../iosXtool/CoffeePeek/Sources/CoffeePeek/).
 
 Unit/contracts покрывают debounce/accepted rows/paging, empty/catalog/error retry,
-city/permission recovery, map viewport/cache races, clusters, heatmap и account
+city/permission recovery, map viewport/cache races, clusters, карточки и account
 replacement. Изменения требуют затронутых suites, Android assembly/packaged DEX,
 а native части — macOS Swift/Native checks в
 [ios-verify.yml](../../.github/workflows/ios-verify.yml).
 
 Ручные gates: rapid list/map/roaster open-close, scroll restoration, keyboard,
-permission/settings/real GPS, marker/cluster/zone/heatmap/carousel gestures,
+permission/settings/real GPS, marker/cluster/zone/carousel gestures,
 ru/be/themes, large text и screen readers. Sandbox не заверяет live geography,
 OAuth или backend filtering. Документационная сверка не выполняла эти gates
 заново; прошлые rollout/failure records доступны в Git history.

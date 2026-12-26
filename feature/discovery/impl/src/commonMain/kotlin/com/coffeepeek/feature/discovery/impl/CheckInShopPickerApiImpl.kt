@@ -17,8 +17,8 @@ fun createCheckInShopPickerEntry(
     recentShops: DiscoveryRecentShops,
 ): CheckInShopPickerEntry = object : CheckInShopPickerEntry {
     @Composable
-    override fun Content(onBack: () -> Unit, onClose: () -> Unit, onSelectShop: (String) -> Unit,
-        onSignIn: () -> Unit, modifier: Modifier) {
+    override fun Content(onBack: () -> Unit, onClose: () -> Unit, onSelectShop: (String, MapFocus?) -> Unit,
+        onSignIn: () -> Unit, modifier: Modifier, returnTo: MapFocus?) {
         val search = viewModel(key = "check-in-shop-search") {
             SearchViewModel(repository, favorites, city, location, account, analytics, SearchPurpose.CheckInPicker, recentShops)
         }
@@ -26,6 +26,6 @@ fun createCheckInShopPickerEntry(
             MapViewModel(repository, location, details, analytics, account, favorites,
                 requestLocationOnMapInteraction = false)
         }
-        CheckInShopPickerScreen(search, map, host, onBack, onClose, onSelectShop, onSignIn, modifier)
+        CheckInShopPickerScreen(search, map, host, onBack, onClose, onSelectShop, onSignIn, modifier, returnTo)
     }
 }

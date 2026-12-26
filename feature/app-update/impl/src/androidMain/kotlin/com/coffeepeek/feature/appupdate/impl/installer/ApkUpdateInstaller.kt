@@ -185,7 +185,10 @@ internal class ApkUpdateInstaller(private val context: Context) : AndroidUpdateI
             awaitingPermission = false
             if (context.packageManager.canRequestPackageInstalls()) install()
             else mutableState.value = state.value.copy(error = context.getString(R.string.appupdate_install_permission_required))
-        } else mutableState.value = state.value.copy(stage = InstallationStage.Ready)
+        } else if (state.value.stage == InstallationStage.Installing) {
+            // After process death there is nothing to restore here: refresh() finds the download again.
+            mutableState.value = state.value.copy(stage = InstallationStage.Ready)
+        }
     }
 
     override fun consentResult(resultCode: Int) = Unit

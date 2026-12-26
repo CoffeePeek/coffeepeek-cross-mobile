@@ -61,6 +61,7 @@ private struct CollectionsLibraryHost: View {
             strings: strings,
             onQuery: { model.library.query(value: $0) },
             onReload: model.library.reload,
+            onRefresh: model.library.refresh,
             onBack: model.library.back,
             onSignIn: model.library.signIn,
             onEditor: { model.library.openEditor(id: $0) }
@@ -82,6 +83,7 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
     let strings: CollectionsLibraryStrings
     let onQuery: (String) -> Void
     let onReload: () -> Void
+    let onRefresh: () -> Void
     let onBack: () -> Void
     let onSignIn: () -> Void
     let onEditor: (String?) -> Void
@@ -92,13 +94,14 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
             VStack(alignment: .leading, spacing: 16) {
                 status
                 if state.signedIn {
-                    search
+                    if state.searchable { search }
                     section(isPublic: true)
                     section(isPublic: false)
                     emptyState
                 }
             }
             .padding(16)
+            .coffeePeekRefreshable(isRefreshing: state.refreshing, label: strings.text("library.loading")) { onRefresh() }
         }
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
@@ -120,7 +123,7 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
     }
 
     @ViewBuilder private var status: some View {
-        if state.loading || state.refreshing {
+        if state.loading {
             CoffeePeekNativeLoader(label: strings.text("library.loading"), size: 32, showsLabel: true).frame(maxWidth: .infinity)
         }
         if !state.signedIn {
@@ -153,12 +156,17 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
     @ViewBuilder private func section(isPublic: Bool) -> some View {
         let items = filteredItems.filter { $0.isPublic == isPublic }
         if !items.isEmpty {
-            Text(strings.text(isPublic ? "library.public" : "library.private"))
-                .font(.headline).accessibilityAddTraits(.isHeader)
-            LazyVStack(spacing: 16) {
-                ForEach(items, id: \.id) { item in
-                    Button { onEditor(item.id) } label: { card(item) }.buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(strings.text(isPublic ? "library.public" : "library.private"))
+                    .font(CoffeePeekNativeStyle.font(14, weight: "Semibold", relativeTo: .subheadline))
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    .padding(.horizontal, 16).accessibilityAddTraits(.isHeader)
+                LazyVStack(spacing: 0) {
+                    ForEach(items, id: \.id) { item in
+                        Button { onEditor(item.id) } label: { row(item, last: item.id == items.last?.id) }.buttonStyle(.plain)
+                    }
                 }
+                .background(CoffeePeekNativeStyle.surface).clipShape(RoundedRectangle(cornerRadius: 16))
             }
         }
     }
@@ -169,14 +177,40 @@ private struct CollectionsLibraryScreen<Cover: View>: View {
 
     @ViewBuilder private var emptyState: some View {
         if !state.loading && !state.failed && state.items.isEmpty {
-            Text(strings.text("library.empty"))
+            VStack(spacing: 12) {
+                Image(systemName: "list.star").font(.largeTitle)
+                    .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)
+                Text(strings.text("library.empty")).font(CoffeePeekNativeStyle.font(18, weight: "Semibold", relativeTo: .headline))
+                Text(strings.text("library.emptyHint")).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                CoffeePeekNativeActionButton(title: strings.text("library.new")) { onEditor(nil) }.padding(.top, 8)
+            }
+            .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 48)
         } else if !state.items.isEmpty && filteredItems.isEmpty {
-            Text(strings.text("library.noMatches"))
+            Text(strings.text("library.noMatches")).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                .frame(maxWidth: .infinity).padding(.vertical, 32)
         }
     }
 
-    private func card(_ item: IosCollectionsLibraryItem) -> some View {
-        CoffeePeekCollectionCard(title: item.title, subtitle: strings.count(item.count)) { cover(item) }
+    private func row(_ item: IosCollectionsLibraryItem, last: Bool) -> some View {
+        HStack(spacing: 12) {
+            cover(item).frame(width: 56, height: 56).clipped().clipShape(RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title).font(CoffeePeekNativeStyle.font(16, weight: "Semibold", relativeTo: .headline)).lineLimit(2)
+                Group {
+                    if !item.details.isEmpty { Text(item.details).lineLimit(1) }
+                    Text(strings.count(item.count))
+                }
+                .font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            }
+            .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold))
+                .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10).contentShape(Rectangle())
+        .overlay(alignment: .bottom) {
+            if !last { Rectangle().fill(CoffeePeekNativeStyle.border).frame(height: 0.5).padding(.leading, 84) }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -233,10 +267,10 @@ private struct CollectionsLibraryStrings {
 
 private var libraryPreviewState: IosCollectionsLibraryState {
     let items = [
-        IosCollectionsLibraryItem(id: "one", title: "Кофейни выходного дня", isPublic: true, count: 7, imageKey: "one"),
-        IosCollectionsLibraryItem(id: "three", title: "Эспрессо и завтраки", isPublic: true, count: 4, imageKey: "three"),
-        IosCollectionsLibraryItem(id: "four", title: "Новые кофейни у парка", isPublic: true, count: 2, imageKey: "four"),
-        IosCollectionsLibraryItem(id: "two", title: "Избранное", isPublic: false, count: 3, imageKey: "two")
+        IosCollectionsLibraryItem(id: "one", title: "Кофейни выходного дня", details: "Для неспешного утра", isPublic: true, count: 7, imageKey: "one"),
+        IosCollectionsLibraryItem(id: "three", title: "Эспрессо и завтраки", details: "", isPublic: true, count: 4, imageKey: "three"),
+        IosCollectionsLibraryItem(id: "four", title: "Новые кофейни у парка", details: "", isPublic: true, count: 2, imageKey: "four"),
+        IosCollectionsLibraryItem(id: "two", title: "Избранное", details: "", isPublic: false, count: 3, imageKey: "two")
     ]
     return IosCollectionsLibraryState(
         accountVersion: 0,
@@ -245,7 +279,7 @@ private var libraryPreviewState: IosCollectionsLibraryState {
         refreshing: false,
         failed: false,
         query: "",
-        items: items, matchingItems: items
+        items: items, matchingItems: items, searchable: false
     )
 }
 
@@ -255,6 +289,7 @@ private var libraryPreviewState: IosCollectionsLibraryState {
         strings: CollectionsLibraryStrings(languageTag: "ru"),
         onQuery: { _ in },
         onReload: {},
+        onRefresh: {},
         onBack: {},
         onSignIn: {},
         onEditor: { _ in }
@@ -268,6 +303,7 @@ private var libraryPreviewState: IosCollectionsLibraryState {
         strings: CollectionsLibraryStrings(languageTag: "be"),
         onQuery: { _ in },
         onReload: {},
+        onRefresh: {},
         onBack: {},
         onSignIn: {},
         onEditor: { _ in }

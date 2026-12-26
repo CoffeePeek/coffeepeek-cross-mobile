@@ -140,7 +140,6 @@ actual fun CoffeeMap(
     onLocationPermissionDenied: () -> Unit,
     requestLocationPermissionOnLoad: Boolean,
     onCameraCenterChanged: (Double, Double) -> Unit,
-    heatmap: List<MapHeatPoint>,
 ) {
     val styleOverride = LocalMapStyleOverride.current
     val context = LocalContext.current
@@ -361,8 +360,6 @@ actual fun CoffeeMap(
         currentLocationMarker = updateLocationMarker(activeMap, appContext, position, currentLocationMarker)
     }
 
-    MapHeatmapEffect(map, styleGeneration, heatmap)
-
     LaunchedEffect(shops, clusters, zones, selectedShopId, isDarkTheme, styleGeneration, map) {
         val activeMap = map ?: return@LaunchedEffect
         if (styleGeneration == 0) return@LaunchedEffect
@@ -377,7 +374,7 @@ actual fun CoffeeMap(
 
     val mapDescription = androidx.compose.ui.res.stringResource(com.coffeepeek.R.string.map_accessibility_description)
     AndroidView(
-        modifier = modifier,
+        modifier = modifier.revealWhenRendered(mapView, styleGeneration > 0),
         update = { it.contentDescription = mapDescription },
         factory = {
             mapView.apply {

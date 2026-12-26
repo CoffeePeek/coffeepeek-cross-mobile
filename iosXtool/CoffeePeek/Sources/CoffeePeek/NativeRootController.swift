@@ -49,6 +49,7 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
     private var failure: UIViewController?
     private let navigationLog = Logger(subsystem: "com.coffeepeek", category: "NativeNavigation")
     private lazy var modals = CoffeePeekRootModalPresenter(source: source, host: self)
+    private lazy var updateToast = CoffeePeekUpdateToastPresenter(source: source, host: self)
 
     init(source: IosNativeRoot) {
         self.source = source
@@ -71,6 +72,7 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
         observeLifecycle()
         observation = source.observe { [weak self] in self?.receive($0) }
         modals.start()
+        updateToast.start()
         receive(source.current())
     }
     override func viewDidAppear(_ animated: Bool) {
@@ -81,7 +83,9 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
         modals.flush()
     }
     private func receive(_ next: IosRootState) {
+        let linkOpened = next.openedLinks != state.openedLinks
         state = next
+        if linkOpened { dismissScreenPresentation() }
         applyAppearance()
         view.tintColor = UIColor(CoffeePeekNativeStyle.accent)
         if !next.ready { showUnavailable(next); return }
@@ -90,6 +94,14 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
         updateLabels()
         syncTabBar()
         modals.flush()
+    }
+    /// Closes a sheet owned by the current screen. Root modals close through their own Kotlin policy.
+    private func dismissScreenPresentation() {
+        guard !modals.isPresenting, let presented = presentedViewController ?? tabs.presentedViewController ??
+            tabs.selectedViewController?.presentedViewController, !presented.isBeingDismissed else { return }
+        presented.presentingViewController?.dismiss(animated: !UIAccessibility.isReduceMotionEnabled) { [weak self] in
+            self?.modals.flush()
+        }
     }
     private func applyAppearance() {
         let style: UIUserInterfaceStyle = state.theme == "DARK" ? .dark : state.theme == "LIGHT" ? .light : .unspecified

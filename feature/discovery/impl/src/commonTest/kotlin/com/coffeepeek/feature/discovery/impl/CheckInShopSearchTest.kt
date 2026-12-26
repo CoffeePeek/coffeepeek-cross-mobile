@@ -41,50 +41,54 @@ class CheckInShopSearchTest {
         return model
     }
 
-    @Test fun openingAndReceivingTheFirstPositionKeepsTheCityWithoutPermissionRequest() = runTest(dispatcher) {
+    @Test fun theFirstPositionReordersTheCityListByDistanceWithoutAPermissionRequest() = runTest(dispatcher) {
         val model = model()
-        assertFalse(model.state.value.filters.nearbyOnly)
+        assertNull(repository.queries.single().origin)
+        assertEquals("brest", repository.queries.single().filters.cityId)
         location.flow.value = here
         runCurrent()
         assertEquals(here, model.state.value.userLocation)
+        assertEquals(here, repository.queries.last().origin)
+        assertNull(repository.queries.last().filters.cityId)
         assertFalse(model.state.value.filters.nearbyOnly)
         assertEquals(0, model.state.value.locationPermissionRequest)
-        assertNull(repository.queries.single().origin)
-        assertEquals("brest", repository.queries.single().filters.cityId)
         assertTrue(analytics.filters.isEmpty())
     }
 
-    @Test fun cachedPositionIsAvailableWithoutSelectingNearby() = runTest(dispatcher) {
+    @Test fun aKnownPositionOrdersTheListAndTheNearestActionOnlyRefreshesIt() = runTest(dispatcher) {
         location.flow.value = here
         val model = model()
-        assertTrue(model.state.value.canUseNearby)
-        assertFalse(model.state.value.filters.nearbyOnly)
-        assertEquals(0, model.state.value.locationPermissionRequest)
-        assertEquals("brest", repository.queries.single().filters.cityId)
-        assertNull(repository.queries.single().origin)
+        assertEquals(here, repository.queries.last().origin)
+        val requests = repository.queries.size
         model.onAction(SearchAction.ToggleNearby)
         runCurrent()
-        assertTrue(model.state.value.filters.nearbyOnly)
+        assertEquals(1, location.refreshes)
+        assertFalse(model.state.value.filters.nearbyOnly)
         assertEquals(0, model.state.value.locationPermissionRequest)
-        assertEquals(here, repository.queries.last().origin)
-        assertNull(repository.queries.last().filters.cityId)
+        assertEquals(requests, repository.queries.size)
     }
 
-    @Test fun furtherPositionsDoNotUndoTheUsersNearbyChoice() = runTest(dispatcher) {
+    @Test fun onlyARealMoveReordersTheList() = runTest(dispatcher) {
         location.flow.value = here
-        val model = model()
-        model.onAction(SearchAction.ToggleNearby)
-        runCurrent()
-        assertTrue(model.state.value.filters.nearbyOnly)
-        model.onAction(SearchAction.ToggleNearby)
-        runCurrent()
+        model()
         val requests = repository.queries.size
+        location.flow.value = Coordinates(53.9004, 27.56)
+        runCurrent()
+        assertEquals(requests, repository.queries.size)
         location.flow.value = Coordinates(53.91, 27.57)
         runCurrent()
-        assertFalse(model.state.value.filters.nearbyOnly)
-        assertEquals(requests, repository.queries.size)
+        assertEquals(requests + 1, repository.queries.size)
+        assertEquals(Coordinates(53.91, 27.57), repository.queries.last().origin)
+    }
+
+    @Test fun losingThePositionReturnsToTheCity() = runTest(dispatcher) {
+        location.flow.value = here
+        val model = model()
+        location.flow.value = null
+        runCurrent()
+        assertNull(model.state.value.userLocation)
+        assertNull(repository.queries.last().origin)
         assertEquals("brest", repository.queries.last().filters.cityId)
-        assertEquals(2, analytics.filters.size)
     }
 
     @Test fun deniedOrInvalidLocationKeepsCitySearchWithoutDiscoveryGeoEvents() = runTest(dispatcher) {
@@ -116,7 +120,8 @@ class CheckInShopSearchTest {
         assertFalse(model.state.value.filters.nearbyOnly)
         location.flow.value = here
         runCurrent()
-        assertTrue(model.state.value.filters.nearbyOnly)
+        assertFalse(model.state.value.nearbyRequested)
+        assertFalse(model.state.value.filters.nearbyOnly)
         assertEquals(here, repository.queries.last().origin)
         assertNull(repository.queries.last().filters.cityId)
     }
@@ -131,12 +136,10 @@ class CheckInShopSearchTest {
         assertEquals(listOf(2), analytics.results)
     }
 
-    @Test fun queryKeepsNearbyAndGuestFavoriteRequiresSignIn() = runTest(dispatcher) {
+    @Test fun textSearchIsOrderedByDistanceAndGuestFavoriteRequiresSignIn() = runTest(dispatcher) {
         account.key.value = null
         location.flow.value = here
         val model = model()
-        model.onAction(SearchAction.ToggleNearby)
-        runCurrent()
         model.onAction(SearchAction.Query("coffee"))
         runCurrent()
         advanceTimeBy(401)
@@ -183,7 +186,7 @@ class CheckInShopSearchTest {
         assertEquals(listOf("", "coffee", "coffee"), repository.queries.map { it.text?.trim() })
     }
 
-    @Test fun newNearbyLocationKeepsCityRowsUntilItAcceptsTheCurrentOrigin() = runTest(dispatcher) {
+    @Test fun aNewPositionKeepsCityRowsUntilItAcceptsTheCurrentOrigin() = runTest(dispatcher) {
         val old = CompletableDeferred<Unit>()
         val latest = CompletableDeferred<Unit>()
         val moved = Coordinates(53.91, 27.57)
@@ -200,9 +203,8 @@ class CheckInShopSearchTest {
                 else -> page(listOf(shop("city")))
             }
         }
-        location.flow.value = here
         val model = model()
-        model.onAction(SearchAction.ToggleNearby)
+        location.flow.value = here
         runCurrent()
         location.flow.value = moved
         runCurrent()
@@ -257,6 +259,25 @@ class CheckInShopSearchTest {
         runCurrent()
         assertTrue(model.state.value.pickerRecentShops.isEmpty())
         assertEquals(listOf("one", "two"), owners)
+    }
+
+    @Test fun slowVisitedPlacesStopHoldingTheListAndStillAppearLater() = runTest(dispatcher) {
+        val visits = CompletableDeferred<List<ShopSummary>>()
+        val model = model(DiscoveryRecentShops { Result.success(visits.await()) })
+        runCurrent()
+        assertTrue(model.state.value.pickerRecentsLoading)
+        advanceTimeBy(1_501)
+        runCurrent()
+        assertFalse(model.state.value.pickerRecentsLoading)
+        visits.complete(listOf(shop("visited")))
+        runCurrent()
+        assertEquals(listOf("visited"), model.state.value.pickerRecentShops.map { it.id })
+    }
+
+    @Test fun failedVisitedPlacesReleaseTheListAtOnce() = runTest(dispatcher) {
+        val model = model(DiscoveryRecentShops { Result.failure(IllegalStateException("offline")) })
+        runCurrent()
+        assertFalse(model.state.value.pickerRecentsLoading)
     }
 
     private fun TestScope.finishDebounce() {

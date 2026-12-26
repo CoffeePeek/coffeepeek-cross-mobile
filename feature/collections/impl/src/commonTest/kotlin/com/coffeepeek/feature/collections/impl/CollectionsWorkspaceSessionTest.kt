@@ -47,6 +47,49 @@ class CollectionsWorkspaceSessionTest {
         assertEquals(listOf("saved"), events)
     }
 
+    @Test fun nativeCollectionOpensForReadingAndDiscardReturnsToIt() = runTest(dispatcher) {
+        val session = session(CollectionsWorkspaceMode.Editor, "private")
+        runCurrent()
+        assertFalse(session.current().editing)
+        session.startEditing()
+        session.title("Draft")
+        runCurrent()
+        assertTrue(session.current().editing)
+        assertTrue(session.current().hasUnsavedInput)
+        session.discardEdits()
+        runCurrent()
+        assertFalse(session.current().editing)
+        assertFalse(session.current().hasUnsavedInput)
+        assertEquals("Private", session.current().title)
+        assertEquals(0, saved.updates)
+        assertTrue(events.isEmpty())
+    }
+
+    @Test fun untouchedNativeDraftHasNothingToConfirm() = runTest(dispatcher) {
+        val session = session(CollectionsWorkspaceMode.Editor)
+        runCurrent()
+        assertFalse(session.current().hasUnsavedInput)
+        session.title("Weekend")
+        runCurrent()
+        assertTrue(session.current().hasUnsavedInput)
+    }
+
+    @Test fun collectionThatFailedToLoadCannotBeSavedAsASecondOne() = runTest(dispatcher) {
+        val repository = object : SavedCollectionsRepository by saved {
+            override suspend fun owned(id: String) = Result.failure<SavedCollection>(IllegalStateException("Offline"))
+        }
+        val session = session(CollectionsWorkspaceMode.Editor, "private", repository)
+        runCurrent()
+        assertEquals("Load", session.current().failure)
+        assertFalse(session.current().canSave)
+        // An edit clears the error message, but must not turn the missing collection into a new one.
+        session.title("Duplicate")
+        session.save()
+        runCurrent()
+        assertEquals(0, saved.creates)
+        assertTrue(events.isEmpty())
+    }
+
     @Test fun nativeCreationUsesSavedCallbackInsteadOfBack() = runTest(dispatcher) {
         val session = session(CollectionsWorkspaceMode.Editor)
         runCurrent()

@@ -33,7 +33,6 @@ import com.coffeepeek.admin.di.favorites.serverFavoritesModule
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.admin.di.notifications.featureNotificationsRenderer
 import com.coffeepeek.admin.di.settings.featureSettingsScreenRenderer
-import com.coffeepeek.admin.utils.ErrorHandler
 import com.coffeepeek.admin.di.profile.profileSnapshotModule
 import com.coffeepeek.admin.di.shelf.iosShelfScreenRenderer
 import com.coffeepeek.admin.di.shelf.iosShelfModule
@@ -103,4 +102,4 @@ private fun Scope.iosShopCheckInListRenderer() =
         visibility = get(), blockActions = get())
 
 private fun Scope.iosSettingsRenderer() =
-    featureSettingsScreenRenderer(get(), get(), get(), get(), get(), notify = ErrorHandler::showError)
+    featureSettingsScreenRenderer(get(), get(), get(), get(), get())

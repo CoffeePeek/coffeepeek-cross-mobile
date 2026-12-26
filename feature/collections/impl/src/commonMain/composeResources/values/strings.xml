@@ -89,4 +89,15 @@
     <string name="collections_profile_show">Show collection</string>
     <string name="collections_profile_choose">Choose collection</string>
     <string name="collections_profile_no_public">Create a public collection to show it on your profile.</string>
+    <string name="collections_edit">Edit</string>
+    <string name="collections_refresh">Refresh collections</string>
+    <string name="collections_library_empty_hint">Group coffee shops and roasters by mood, city or route.</string>
+    <string name="collections_edit_places_hint">Clear a checkmark to remove a place, or drag to change the order.</string>
+    <string name="collections_add_places_hint">To add a place, open it and tap the heart.</string>
+    <string name="collections_discard_title">Discard changes?</string>
+    <string name="collections_discard_message">Your unsaved changes will be lost.</string>
+    <string name="collections_discard_confirm">Discard changes</string>
+    <string name="collections_keep_editing">Keep editing</string>
+    <string name="collections_private_label">Private</string>
+    <string name="collections_public_label">Public</string>
 </resources>

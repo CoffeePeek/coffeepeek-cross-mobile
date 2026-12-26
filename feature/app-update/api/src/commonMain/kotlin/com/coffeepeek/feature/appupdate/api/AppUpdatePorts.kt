@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.appupdate.api
 
+import com.coffeepeek.feature.appupdate.domain.AppUpdate
+
 /** What the app tells the update feature about itself. */
 interface AppUpdateEnvironment {
     /** Whether this installed build can be updated through its configured distribution channel. */
@@ -19,4 +21,10 @@ interface AppUpdateEnvironment {
 interface DismissedUpdateStore {
     suspend fun read(): Long?
     suspend fun write(version: Long)
+}
+
+/** Where the last update policy the server returned is remembered across launches. */
+interface KnownUpdateStore {
+    suspend fun read(): AppUpdate?
+    suspend fun write(update: AppUpdate)
 }
