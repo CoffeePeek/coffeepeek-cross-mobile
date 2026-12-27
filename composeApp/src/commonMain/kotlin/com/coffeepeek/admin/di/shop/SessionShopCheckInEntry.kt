@@ -97,13 +97,9 @@ private fun SessionShopCheckInContent(form: ShopCheckInNativeForm) {
                 createShopCheckInCreateEntry(form.repository, { _, _ -> form.drafts }, form.dates, form.photos,
                     analytics = { AppShopCheckInAnalytics(form.isCurrent) }, publication = form.publication)
             }
-            androidx.compose.runtime.CompositionLocalProvider(
-                com.coffeepeek.feature.shop.api.LocalCheckInShopId provides form.shopId,
-            ) {
-                entry.Content(form.shopId, form.shopSlug, form.shopName, form.shopAddress,
-                    form.callbacks.dismiss, form.callbacks.changeShop, form.callbacks.submitted,
-                    form.callbacks.goToFeed, form.callbacks.openHistory, form.shopSelectionIncluded)
-            }
+            entry.Content(form.shopId, form.shopSlug, form.shopName, form.shopAddress,
+                form.callbacks.dismiss, form.callbacks.changeShop, form.callbacks.submitted,
+                form.callbacks.goToFeed, form.callbacks.openHistory, form.shopSelectionIncluded)
         }
     }
 }

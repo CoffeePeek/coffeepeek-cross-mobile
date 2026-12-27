@@ -1,5 +1,8 @@
 # Loyalty V1 — P-02: сценарии и wireframe
 
+> **История.** Модель с купонами, кошельком и кассой отменена 27.12.2026 и удалена из приложений.
+> Действует [README фичи](../feature/loyalty/README.md) и эпик [tracker #108](https://github.com/CoffeePeek/coffeepeek-tracker/issues/108).
+
 Дата: 2026-12-12. [Открыть интерактивный прототип](prototypes/loyalty-v1.html).
 
 Актуализация 2026-12-18: wireframe относится к покупке и купонам по решению

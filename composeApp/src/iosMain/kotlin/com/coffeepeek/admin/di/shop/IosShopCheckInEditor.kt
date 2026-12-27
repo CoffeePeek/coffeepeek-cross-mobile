@@ -2,6 +2,8 @@
 
 package com.coffeepeek.admin.di.shop
 
+import com.coffeepeek.admin.di.loyalty.IosLoyaltyVisit
+import com.coffeepeek.admin.di.loyalty.openIosLoyaltyVisit
 import com.coffeepeek.feature.settings.api.LanguagePort
 import com.coffeepeek.feature.shop.domain.model.MAX_SHOP_CHECK_IN_PHOTOS
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInCreateInput
@@ -33,8 +35,6 @@ class IosShopCheckInEditor internal constructor(
     private val picker: () -> ShopCheckInPhotoPickerController?,
     private val callbacks: () -> ShopCheckInNativeCallbacks,
 ) {
-    val loyaltyShopId: String get() = form.shopId
-    val loyaltyShopSlug: String get() = form.shopSlug
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var presenter: () -> platform.UIKit.UIViewController? = { null }
     private var release: () -> Unit = {}
@@ -48,7 +48,14 @@ class IosShopCheckInEditor internal constructor(
     private var revoked = false
     private var photoRequest = 0
 
+    private val loyaltyVisit = lazy {
+        if (isCurrent()) openIosLoyaltyVisit(form.shopSlug, language) { slug -> action { presentation.drinkSuggested(slug) } } else null
+    }
+
     init { scope.launch { presentation.events.collect(::handleEvent) } }
+
+    /** Null without a signed-in account; stays invisible while the café has no program. */
+    fun loyalty(): IosLoyaltyVisit? = loyaltyVisit.value
 
     fun current() = presentation.current().toIos()
     fun languageTag() = language.current().languageTag
@@ -110,6 +117,7 @@ class IosShopCheckInEditor internal constructor(
         photoRequest++
         preparing.value = false
         presentation.close()
+        if (loyaltyVisit.isInitialized()) loyaltyVisit.value?.close()
         imageCache.clear()
         presenter = { null }
         val release = release

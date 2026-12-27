@@ -23,15 +23,11 @@ import com.coffeepeek.feature.profile.impl.resources.*
 @Composable
 internal fun OwnProfileActions(
     onEditProfile: () -> Unit, onContributions: (ProfileContribution) -> Unit,
-    onBlockedAuthors: () -> Unit, onLogout: () -> Unit, onLoyalty: (() -> Unit)? = null,
+    onBlockedAuthors: () -> Unit, onLogout: () -> Unit,
 ) {
     val actions = buildList {
         add(CoffeePeekMenuAction(stringResource(Res.string.profile_edit), CoffeePeekIcons.Edit,
             onClick = onEditProfile))
-        if (onLoyalty != null) {
-            add(CoffeePeekMenuAction(stringResource(Res.string.profile_menu_loyalty_wallet), CoffeePeekIcons.Star,
-                onClick = onLoyalty))
-        }
         add(CoffeePeekMenuAction(stringResource(Res.string.profile_menu_shop_changes), CoffeePeekIcons.NoteEdit,
             nativeIcon = CoffeePeekMenuIcon.NoteEdit, onClick = { onContributions(ProfileContribution.Changes) }))
         add(CoffeePeekMenuAction(stringResource(Res.string.profile_menu_submitted_shops), CoffeePeekIcons.Add,

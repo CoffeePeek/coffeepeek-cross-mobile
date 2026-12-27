@@ -7,6 +7,7 @@ import com.coffeepeek.core.media.ImageUrlFetcher
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.authorblocking.api.*
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
+import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
 import com.coffeepeek.feature.settings.api.LanguagePort
@@ -36,9 +37,10 @@ internal fun iosShopDetailContent(): (String, Boolean) -> UIViewController {
     val language = koinInject<LanguagePort>()
     val fetcher = koinInject<ImageUrlFetcher>()
     val ownership = koinInject<BusinessOwnershipEntry>()
-    val factory = remember(accounts, profiles, visibility, details, votes, favorites, favoriteIntent, collections, blocks, forms, language, fetcher, ownership) {
+    val scans = koinInject<LoyaltyScans>()
+    val factory = remember(accounts, profiles, visibility, details, votes, favorites, favoriteIntent, collections, blocks, forms, language, fetcher, ownership, scans) {
         IosNativeShopDetailFactory(accounts, profiles, visibility, details, votes, favorites, favoriteIntent, collections,
-            blocks, forms, language, fetcher, ownership)
+            blocks, forms, language, fetcher, ownership, scans)
     }
     return factory::controller
 }

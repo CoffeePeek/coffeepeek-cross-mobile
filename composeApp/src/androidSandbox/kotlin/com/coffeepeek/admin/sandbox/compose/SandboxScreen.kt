@@ -7,7 +7,6 @@ import com.coffeepeek.admin.di.collections.CollectionsPickerHost
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.saveable.rememberSaveable
 import com.coffeepeek.admin.sandbox.SandboxState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import org.koin.compose.koinInject
 import com.coffeepeek.R
 import com.coffeepeek.admin.AppContent
+import com.coffeepeek.admin.ProvideAndroidLoyalty
 import com.coffeepeek.admin.map.LocalMapStyleOverride
 import com.coffeepeek.admin.sandbox.SandboxApplication
 import com.coffeepeek.admin.sandbox.SandboxOwner
@@ -48,18 +48,12 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
     val state by model.state.collectAsStateWithLifecycle()
     val updates = koinInject<AppUpdateController>()
     var packProbe by remember { mutableStateOf(false) }
-    var staffOpen by rememberSaveable { mutableStateOf(false) }
     SandboxUpdateCompletion(model, application)
     AppContent {
-        SandboxStaffScreen(staffOpen, model.staff, model::staffAction) { staffOpen = false }
         SandboxApplicationContent(state.owner) { model.controls(true) }
         if (state.controls) Dialog({ model.controls(false) }) {
             Surface(shape = MaterialTheme.shapes.large) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
-                    TextButton({
-                        model.controls(false)
-                        staffOpen = true
-                    }) { Text(stringResource(R.string.trial_open)) }
                     SandboxScenarios(state, model, application, updates)
                     SandboxUpdateDeliveryControls()
                     TextButton({ application.sessions.login(); model.refresh(state.scenario) }) { Text(stringResource(R.string.sandbox_login)) }
@@ -126,7 +120,9 @@ private fun SandboxApplicationContent(owner: SandboxOwner, onControls: () -> Uni
     ) {
         SandboxScreenContent(onControls) {
             key(owner) {
-                CompositionLocalProvider(LocalViewModelStoreOwner provides owner) { Navigator() }
+                CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                    ProvideAndroidLoyalty(scanner = { onRead, onClose -> SandboxLoyaltyScanner(onRead, onClose) }) { Navigator() }
+                }
             }
             CollectionsPickerHost()
             AuthorBlockingRootHost()

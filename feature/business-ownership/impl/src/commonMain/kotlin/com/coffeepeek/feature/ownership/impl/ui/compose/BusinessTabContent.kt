@@ -40,7 +40,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun BusinessTabContent(state: OwnershipState, action: (OwnershipAction) -> Unit,
     image: OwnershipImage, checkInLink: (String) -> String?, shareQr: (ByteArray, String) -> Unit,
-    open: (BusinessKind, String) -> Unit) {
+    tools: @Composable () -> Unit = {}, open: (BusinessKind, String) -> Unit) {
     state.shelf?.let { shelf ->
         OwnerShelfSheet(shelf) { command, value ->
             action(OwnershipAction.Shelf(shelf.shopId, state.generation, command, value))
@@ -53,15 +53,16 @@ internal fun BusinessTabContent(state: OwnershipState, action: (OwnershipAction)
         LazyColumn(Modifier.fillMaxSize().then(scrollModifier), state = listState,
             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 116.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            businessTabItems(state, action, image, checkInLink, shareQr, open)
+            businessTabItems(state, action, image, checkInLink, shareQr, tools, open)
         }
     }
 }
 
 private fun LazyListScope.businessTabItems(state: OwnershipState, action: (OwnershipAction) -> Unit,
     image: OwnershipImage, checkInLink: (String) -> String?, shareQr: (ByteArray, String) -> Unit,
-    open: (BusinessKind, String) -> Unit) {
+    tools: @Composable () -> Unit, open: (BusinessKind, String) -> Unit) {
     item { Text(stringResource(Res.string.ownership_business), style = MaterialTheme.typography.headlineLarge) }
+    item { tools() }
     if (state.saved || state.problem != null || state.busy) item { OwnershipFeedback(state, action) }
     item { Text(stringResource(Res.string.ownership_shops), style = MaterialTheme.typography.titleLarge) }
     items(state.shops, key = { "shop:${it.id}" }) { business ->
@@ -100,7 +101,7 @@ private fun BusinessShopItem(business: OwnedBusiness, profile: BusinessProfile?,
     BusinessTabContent(OwnershipState(account = "preview", shops = listOf(shop),
         roasters = BusinessPage(listOf(roaster), 1, 1, 20)), {},
         { _, _, modifier, _ -> CoffeePeekImagePlaceholder(modifier) },
-        { "https://coffeepeek.by/coffee-shops/$it?checkin=1" }, { _, _ -> }, { _, _ -> })
+        { "https://coffeepeek.by/coffee-shops/$it?checkin=1" }, { _, _ -> }) { _, _ -> }
 }
 
 @Preview @Composable private fun BusinessTabLightPreview() = BusinessTabPreview(false)

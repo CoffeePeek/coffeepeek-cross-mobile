@@ -45,6 +45,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         ownershipStore::shopRevision, ownershipStore::bumpShopRevision, ::shelfCoffeeName)
     private val contributionStore = SandboxContributionsBackend(today, shopNames.keys, ownerCoffeeShelf::validateProposal)
     private val notificationStore = SandboxNotificationsBackend(today)
+    private val loyaltyStore = SandboxLoyaltyBackend()
     private val discoveryStore = SandboxDiscoveryBackend({ populated }, { favorites }, ::photo, ::address, ::catalog)
     private val editorialStore = SandboxEditorialCollectionsBackend(today, { populated }, ::photo, ::address)
     private val favorites = linkedSetOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
@@ -86,6 +87,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         this.populated = populated
         contributionStore.reset(populated)
         notificationStore.reset(populated)
+        loyaltyStore.reset(populated)
         ownerCoffeeShelf.reset()
         ownershipStore.reset(populated)
         discoveryStore.reset()
@@ -143,7 +145,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         if (path == "/api/v1/profiles/$FRIEND_SLUG/collection" && FRIEND_ID in blocked)
             return HttpStatusCode.NotFound to envelope(JsonNull, false)
         collectionsResponse(request, path, method, input)?.let { return it }
-        notificationStore.handle(path, method, input)?.let { return it }
+        (notificationStore.handle(path, method, input) ?: loyaltyStore.handle(path, method, input))?.let { return it }
         handleOwnership(request, input)?.let { return it }
         if (path == "/api/v1/me/blocks" && method == HttpMethod.Get) return blockPage(request)
         if (path.startsWith("/api/v1/me/blocks/") && method in listOf(HttpMethod.Put, HttpMethod.Delete)) {

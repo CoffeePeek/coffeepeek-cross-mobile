@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>NSCameraUsageDescription</key>
-    <string>coffeepeek uses the camera so you can add photos of coffee shops and reviews and photograph coffee bags for your shelf.</string>
+    <string>coffeepeek uses the camera so you can scan a coffee shop QR code, add photos of coffee shops and reviews, and photograph coffee bags for your shelf.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>coffeepeek uses your location to find coffee shops near you.</string>
     <key>NSPhotoLibraryUsageDescription</key>

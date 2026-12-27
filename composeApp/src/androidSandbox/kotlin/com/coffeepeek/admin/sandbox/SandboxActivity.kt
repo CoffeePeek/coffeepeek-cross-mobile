@@ -22,7 +22,7 @@ import com.coffeepeek.admin.ui.component.AndroidHapticFeedback
 class SandboxActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) com.coffeepeek.admin.notifications.openNotificationIntent(intent)
+        if (savedInstanceState == null) openIntent(intent)
         enableEdgeToEdge()
         val fresh = savedInstanceState == null
         setContent(parent = sandboxMotionContext()) {
@@ -68,6 +68,7 @@ class SandboxActivity : ComponentActivity() {
     }
 
     private companion object {
+        const val EXTRA_LINK = "sandbox_link"
         const val EXTRA_CITIES = "sandbox_cities"
         const val EXTRA_UPDATE = "sandbox_update"
         const val EXTRA_AUTH = "sandbox_auth"
@@ -83,6 +84,12 @@ class SandboxActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        openIntent(intent)
+    }
+
+    /** `--es sandbox_link "https://coffeepeek.by/…"` stands in for a link opened by the system camera. */
+    private fun openIntent(intent: Intent) {
         com.coffeepeek.admin.notifications.openNotificationIntent(intent)
+        intent.getStringExtra(EXTRA_LINK)?.let(com.coffeepeek.admin.di.attribution.AppAttribution::open)
     }
 }

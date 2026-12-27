@@ -42,8 +42,10 @@
 		53E771650000000000000003 /* SettingsNativeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E771650000000000000004 /* SettingsNativeComponents.swift */; };
 		FA9203CC4259429F00000001 /* CoffeePeekCityLandmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9203CC4259429F00000002 /* CoffeePeekCityLandmark.swift */; };
 		53E771650000000000000005 /* SettingsNativeTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E771650000000000000006 /* SettingsNativeTab.swift */; };
-		C0FFEE880000000000000001 /* LoyaltyStaffPreviewOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE880000000000000002 /* LoyaltyStaffPreviewOrder.swift */; };
-		C0FFEE880000000000000011 /* LoyaltyStaffPreviewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE880000000000000012 /* LoyaltyStaffPreviewScreen.swift */; };
+		C0FFEE880000000000000001 /* LoyaltyNativeCheckIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE880000000000000002 /* LoyaltyNativeCheckIn.swift */; };
+		C0FFEE880000000000000011 /* LoyaltyNativeWork.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE880000000000000012 /* LoyaltyNativeWork.swift */; };
+		C0FFEE880000000000000031 /* LoyaltyNativeScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE880000000000000032 /* LoyaltyNativeScanner.swift */; };
+		C0FFEE880000000000000021 /* LoyaltyNativeQrScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE880000000000000022 /* LoyaltyNativeQrScreen.swift */; };
 		53E771650000000000000007 /* CitySettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E771650000000000000008 /* CitySettingsScreen.swift */; };
 		53E771650000000000000009 /* LanguageSettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E77165000000000000000A /* LanguageSettingsScreen.swift */; };
 		53E77165000000000000000B /* UsagePolicyScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E77165000000000000000C /* UsagePolicyScreen.swift */; };
@@ -146,7 +148,7 @@
 		B0510A100000000000000004 /* OwnershipNativeQrSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0510A200000000000000004 /* OwnershipNativeQrSheet.swift */; };
 		B0510A100000000000000005 /* OwnershipNativeActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0510A200000000000000005 /* OwnershipNativeActions.swift */; };
 		B0510A300000000000000001 /* NativeOwnership.strings in Resources */ = {isa = PBXBuildFile; fileRef = B0510A300000000000000004 /* NativeOwnership.strings */; };
-		C0FFEE889000000000000001 /* LoyaltyStaffPreview.strings in Resources */ = {isa = PBXBuildFile; fileRef = C0FFEE889000000000000004 /* LoyaltyStaffPreview.strings */; };
+		C0FFEE889000000000000001 /* NativeLoyalty.strings in Resources */ = {isa = PBXBuildFile; fileRef = C0FFEE889000000000000004 /* NativeLoyalty.strings */; };
 		B10000000000000000000001 /* BlockedAuthorsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* BlockedAuthorsScreen.swift */; };
 		B10000000000000000000002 /* BlockedAuthors.strings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* BlockedAuthors.strings */; };
 		B20000000000000000000001 /* CollectionsLibraryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* CollectionsLibraryScreen.swift */; };
@@ -255,8 +257,10 @@
 		53E771650000000000000004 /* SettingsNativeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsNativeComponents.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/SettingsNativeComponents.swift; sourceTree = "<group>"; };
 		FA9203CC4259429F00000002 /* CoffeePeekCityLandmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CoffeePeekCityLandmark.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekCityLandmark.swift; sourceTree = "<group>"; };
 		53E771650000000000000006 /* SettingsNativeTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsNativeTab.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/SettingsNativeTab.swift; sourceTree = "<group>"; };
-		C0FFEE880000000000000002 /* LoyaltyStaffPreviewOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoyaltyStaffPreviewOrder.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/LoyaltyStaffPreviewOrder.swift; sourceTree = "<group>"; };
-		C0FFEE880000000000000012 /* LoyaltyStaffPreviewScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoyaltyStaffPreviewScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/LoyaltyStaffPreviewScreen.swift; sourceTree = "<group>"; };
+		C0FFEE880000000000000002 /* LoyaltyNativeCheckIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoyaltyNativeCheckIn.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/LoyaltyNativeCheckIn.swift; sourceTree = "<group>"; };
+		C0FFEE880000000000000012 /* LoyaltyNativeWork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoyaltyNativeWork.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/LoyaltyNativeWork.swift; sourceTree = "<group>"; };
+		C0FFEE880000000000000032 /* LoyaltyNativeScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoyaltyNativeScanner.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/LoyaltyNativeScanner.swift; sourceTree = "<group>"; };
+		C0FFEE880000000000000022 /* LoyaltyNativeQrScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoyaltyNativeQrScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/LoyaltyNativeQrScreen.swift; sourceTree = "<group>"; };
 		53E771650000000000000008 /* CitySettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CitySettingsScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CitySettingsScreen.swift; sourceTree = "<group>"; };
 		53E77165000000000000000A /* LanguageSettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LanguageSettingsScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/LanguageSettingsScreen.swift; sourceTree = "<group>"; };
 		53E77165000000000000000C /* UsagePolicyScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UsagePolicyScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/UsagePolicyScreen.swift; sourceTree = "<group>"; };
@@ -369,9 +373,9 @@
 		B0510A200000000000000004 /* OwnershipNativeQrSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OwnershipNativeQrSheet.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/OwnershipNativeQrSheet.swift; sourceTree = "<group>"; };
 		B0510A200000000000000005 /* OwnershipNativeActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OwnershipNativeActions.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/OwnershipNativeActions.swift; sourceTree = "<group>"; };
 		B0510A300000000000000002 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/NativeOwnership.strings; sourceTree = "<group>"; };
-		C0FFEE889000000000000002 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/LoyaltyStaffPreview.strings; sourceTree = "<group>"; };
+		C0FFEE889000000000000002 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/NativeLoyalty.strings; sourceTree = "<group>"; };
 		B0510A300000000000000003 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/NativeOwnership.strings; sourceTree = "<group>"; };
-		C0FFEE889000000000000003 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/LoyaltyStaffPreview.strings; sourceTree = "<group>"; };
+		C0FFEE889000000000000003 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/NativeLoyalty.strings; sourceTree = "<group>"; };
 		B10000000000000000000003 /* BlockedAuthorsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BlockedAuthorsScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/BlockedAuthorsScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/BlockedAuthors.strings; sourceTree = "<group>"; };
 		B10000000000000000000005 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/BlockedAuthors.strings; sourceTree = "<group>"; };
@@ -459,7 +463,7 @@
 		04661730AE03D6927109F593 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeOwnProfile.strings; sourceTree = "<group>"; };
 		AEC656BDE0595AE9DFF8C92B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ShopMenuGallery.strings; sourceTree = "<group>"; };
 		F48F6B3A94447DC99E4D7779 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeOwnership.strings; sourceTree = "<group>"; };
-		953CEC757DD657E4CA6D1EC0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/LoyaltyStaffPreview.strings; sourceTree = "<group>"; };
+		953CEC757DD657E4CA6D1EC0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeLoyalty.strings; sourceTree = "<group>"; };
 		41DFAEA2087888F3969B95E5 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/BlockedAuthors.strings; sourceTree = "<group>"; };
 		42B2B7E0D2F4DC098BCED8B7 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/CollectionsLibrary.strings; sourceTree = "<group>"; };
 		8FC2989DBFE55448AC2B0F6E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/NativeContributions.strings; sourceTree = "<group>"; };
@@ -605,7 +609,7 @@
 				B20000000000000000000003 /* CollectionsLibraryScreen.swift */,
 				5E1FA2200000000000000006 /* NativeShelfArchive.strings */,
 				B0510A300000000000000004 /* NativeOwnership.strings */,
-				C0FFEE889000000000000004 /* LoyaltyStaffPreview.strings */,
+				C0FFEE889000000000000004 /* NativeLoyalty.strings */,
 				86C051CE0000000000000003 /* CollectionsWorkspaceScreen.swift */,
 				B23122000000000000000003 /* CollectionPosterScreen.swift */,
 				B23122000000000000000023 /* CoffeePeekLocalBackProtection.swift */,
@@ -617,8 +621,10 @@
 				53E771650000000000000004 /* SettingsNativeComponents.swift */,
 				FA9203CC4259429F00000002 /* CoffeePeekCityLandmark.swift */,
 				53E771650000000000000006 /* SettingsNativeTab.swift */,
-				C0FFEE880000000000000002 /* LoyaltyStaffPreviewOrder.swift */,
-				C0FFEE880000000000000012 /* LoyaltyStaffPreviewScreen.swift */,
+				C0FFEE880000000000000002 /* LoyaltyNativeCheckIn.swift */,
+				C0FFEE880000000000000012 /* LoyaltyNativeWork.swift */,
+				C0FFEE880000000000000032 /* LoyaltyNativeScanner.swift */,
+				C0FFEE880000000000000022 /* LoyaltyNativeQrScreen.swift */,
 				53E771650000000000000008 /* CitySettingsScreen.swift */,
 				53E77165000000000000000A /* LanguageSettingsScreen.swift */,
 				53E77165000000000000000C /* UsagePolicyScreen.swift */,
@@ -855,7 +861,7 @@
 				5E1FA2500000000000000001 /* NativeShelf.strings in Resources */,
 				5E1FA2200000000000000002 /* NativeShelfArchive.strings in Resources */,
 				B0510A300000000000000001 /* NativeOwnership.strings in Resources */,
-				C0FFEE889000000000000001 /* LoyaltyStaffPreview.strings in Resources */,
+				C0FFEE889000000000000001 /* NativeLoyalty.strings in Resources */,
 				B20000000000000000000002 /* CollectionsLibrary.strings in Resources */,
 				86C051CE0000000000000002 /* CollectionsWorkspace.strings in Resources */,
 				53E77165000000000000000D /* SettingsNative.strings in Resources */,
@@ -1054,8 +1060,10 @@
 				53E771650000000000000003 /* SettingsNativeComponents.swift in Sources */,
 				FA9203CC4259429F00000001 /* CoffeePeekCityLandmark.swift in Sources */,
 				53E771650000000000000005 /* SettingsNativeTab.swift in Sources */,
-				C0FFEE880000000000000001 /* LoyaltyStaffPreviewOrder.swift in Sources */,
-				C0FFEE880000000000000011 /* LoyaltyStaffPreviewScreen.swift in Sources */,
+				C0FFEE880000000000000001 /* LoyaltyNativeCheckIn.swift in Sources */,
+				C0FFEE880000000000000011 /* LoyaltyNativeWork.swift in Sources */,
+				C0FFEE880000000000000031 /* LoyaltyNativeScanner.swift in Sources */,
+				C0FFEE880000000000000021 /* LoyaltyNativeQrScreen.swift in Sources */,
 				53E771650000000000000007 /* CitySettingsScreen.swift in Sources */,
 				53E771650000000000000009 /* LanguageSettingsScreen.swift in Sources */,
 				53E77165000000000000000B /* UsagePolicyScreen.swift in Sources */,
@@ -1267,14 +1275,14 @@
 			name = NativeOwnership.strings;
 			sourceTree = "<group>";
 		};
-		C0FFEE889000000000000004 /* LoyaltyStaffPreview.strings */ = {
+		C0FFEE889000000000000004 /* NativeLoyalty.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
 				953CEC757DD657E4CA6D1EC0 /* en */,
 				C0FFEE889000000000000002 /* ru */,
 				C0FFEE889000000000000003 /* be */,
 			);
-			name = LoyaltyStaffPreview.strings;
+			name = NativeLoyalty.strings;
 			sourceTree = "<group>";
 		};
 		B10000000000000000000006 /* BlockedAuthors.strings */ = {
