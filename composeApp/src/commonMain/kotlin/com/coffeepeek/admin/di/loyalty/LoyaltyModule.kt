@@ -1,5 +1,6 @@
 package com.coffeepeek.admin.di.loyalty
 
+import com.coffeepeek.admin.locator.Locator
 import com.coffeepeek.admin.ui.loyaltyQrLink
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.session.SessionReader
@@ -15,9 +16,10 @@ import com.coffeepeek.room.model.Setting
 import com.coffeepeek.room.repository.SettingRepository
 import org.koin.dsl.module
 
-internal fun loyaltyModule() = module {
+/** [settings] is not a Koin definition anywhere in the app, so the module takes it directly. */
+internal fun loyaltyModule(settings: () -> SettingRepository = { Locator.database.settingRepository }) = module {
     single { LoyaltyScans() }
-    single { LoyaltyViewModels(get(), get(), get(), get()) }
+    single { LoyaltyViewModels(get(), get(), get(), settings()) }
 }
 
 internal typealias LoyaltyAccount = Pair<String, Long>
