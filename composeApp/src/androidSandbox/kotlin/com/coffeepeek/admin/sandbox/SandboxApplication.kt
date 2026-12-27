@@ -2,6 +2,7 @@ package com.coffeepeek.admin.sandbox
 
 import android.app.Application
 import android.content.ContextWrapper
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -11,6 +12,7 @@ import com.coffeepeek.admin.di.initAndroidKoin
 import com.coffeepeek.admin.sandbox.di.sandboxCollectionsModule
 import com.coffeepeek.admin.di.shelf.shelfModels
 import com.coffeepeek.admin.sandbox.backend.SandboxBackend
+import com.coffeepeek.admin.sandbox.backend.SandboxModes
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.admin.session.SessionStoreCredentials
 import com.coffeepeek.core.session.SessionStore
@@ -69,6 +71,12 @@ internal class SandboxApplication : Application() {
         val pushed = BagScannerModelSource.directory { getExternalFilesDir(null) }
         val models = shelfModels(pushed, pushed)
         return createAndroidBagScanner({ this }, models.segmenter, models.inpainter, preferPlatformSegmenter = false, recognizeLabels = false)
+    }
+
+    /** A new process with the chosen modes; what was created in memory is lost, as after closing the app. */
+    fun restart(modes: SandboxModes, place: SandboxPlace) {
+        startActivity(SandboxLaunch.intent(ComponentName(this, SandboxActivity::class.java), modes, place))
+        Runtime.getRuntime().exit(0)
     }
 
     fun blockedExternalAction() {

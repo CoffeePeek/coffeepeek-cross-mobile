@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,18 +29,21 @@ import kotlin.math.roundToInt
 /** The purple of the Sandbox launcher icon: the one colour the real app never uses. */
 private val SandboxPurple = Color(0xFF5C2D91)
 
-/** A bookmark on the screen edge: always says this is Sandbox, opens its controls and slides away from real buttons. */
-@Composable internal fun SandboxMenuButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+private val SandboxDot = Color(0xFFFACC15)
+
+/** A bookmark on the screen edge: always says this is Sandbox, opens its settings and slides away from real buttons. A dot reminds of a special mode. */
+@Composable internal fun SandboxMenuButton(changed: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier) {
         val limit = with(LocalDensity.current) { (maxHeight / 2 - 96.dp).coerceAtLeast(0.dp).toPx() }
         var position by remember { mutableFloatStateOf(0f) }
         val drag = rememberDraggableState { position = (position + it).coerceIn(-limit, limit) }
-        Box(Modifier.align(Alignment.CenterEnd).offset { IntOffset(0, position.roundToInt()) }
+        Column(Modifier.align(Alignment.CenterEnd).offset { IntOffset(0, position.roundToInt()) }
             .draggable(drag, Orientation.Vertical)
-            .clickable(onClickLabel = stringResource(R.string.sandbox_controls), role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = stringResource(if (changed) R.string.sandbox_panel_controls_changed else R.string.sandbox_controls), role = Role.Button, onClick = onClick)
             .padding(start = 8.dp)
             .background(SandboxPurple, RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp))
-            .padding(horizontal = 2.dp, vertical = 12.dp)) {
+            .padding(horizontal = 2.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+            if (changed) Box(Modifier.size(8.dp).background(SandboxDot, CircleShape))
             Text(stringResource(R.string.sandbox_short_banner), Modifier.vertical(), Color.White, style = MaterialTheme.typography.labelSmall)
         }
     }
@@ -52,5 +56,5 @@ private fun Modifier.vertical() = layout { measurable, _ ->
 }.rotate(-90f)
 
 @PreviewLightDark @Composable private fun SandboxMenuButtonPreview() = CoffeePeekTheme {
-    Surface { SandboxMenuButton({}, Modifier.size(320.dp, 480.dp)) }
+    Surface { SandboxMenuButton(changed = true, {}, Modifier.size(320.dp, 480.dp)) }
 }
