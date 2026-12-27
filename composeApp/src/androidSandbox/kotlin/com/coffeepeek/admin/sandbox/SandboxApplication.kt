@@ -18,6 +18,7 @@ import com.coffeepeek.feature.auth.data.createTokenRefresh
 import com.coffeepeek.feature.shelf.data.scan.BagScannerModelSource
 import com.coffeepeek.feature.shelf.data.scan.createAndroidBagScanner
 import com.coffeepeek.feature.shelf.domain.repository.BagScanner
+import com.coffeepeek.feature.roaster.data.repository.RoasterCatalogStore
 import org.koin.dsl.module
 import org.maplibre.android.MapLibre
 
@@ -31,8 +32,7 @@ internal class SandboxApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        photoBytes = sandboxImageBytes()
-        backend = SandboxBackend(photoBytes, shelfAccount = { sessions.peekSession()?.userId }, bagCard = ::sandboxBagCardBytes)
+        createBackend()
         CoffeePeekApplication.bindContext(object : ContextWrapper(this) {
             override fun startActivity(intent: Intent) = blockedExternalAction()
             override fun startActivity(intent: Intent, options: Bundle?) = blockedExternalAction()
@@ -49,7 +49,14 @@ internal class SandboxApplication : Application() {
             single { sandboxUpdateInstaller() }
             single<com.coffeepeek.feature.appupdate.api.AndroidUpdateInstaller> { get<SandboxUpdateInstaller>() }
             single<BagScanner> { sandboxBagScanner() }
+            single<RoasterCatalogStore> { MemoryRoasterCatalogStore() }
         }))
+    }
+
+    private fun createBackend() {
+        photoBytes = checkNotNull(sandboxPhoto("drink-cappuccino.jpg"))
+        backend = SandboxBackend(photoBytes, shelfAccount = { sessions.peekSession()?.userId }, photoFile = ::sandboxPhoto,
+            wholeCity = true, bagCard = ::sandboxBagCardBytes)
     }
 
     private fun sandboxUpdateInstaller() = SandboxUpdateInstaller(
@@ -67,4 +74,11 @@ internal class SandboxApplication : Application() {
     fun blockedExternalAction() {
         android.os.Handler(mainLooper).post { Toast.makeText(this, R.string.sandbox_external_blocked, Toast.LENGTH_SHORT).show() }
     }
+}
+
+/** The fixtures start anew with the process, so their cache must not outlive it either. */
+private class MemoryRoasterCatalogStore : RoasterCatalogStore {
+    private var value: String? = null
+    override suspend fun read() = value
+    override suspend fun write(value: String) { this.value = value }
 }

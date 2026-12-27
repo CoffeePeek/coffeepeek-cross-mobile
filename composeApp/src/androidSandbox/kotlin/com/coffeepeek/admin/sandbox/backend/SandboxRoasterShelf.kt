@@ -10,7 +10,7 @@ import kotlinx.serialization.json.putJsonObject
 
 /**
  * Roaster coffee shelves (`coffeeShelf` of the detail and `GET /api/roasters/{slug}/coffees`): the first 9 bags,
- * then pages of up to 18, each with up to 3 preview bags. Sandbox Roaster has 32 bags (cutouts, cards, one cutout
+ * then pages of up to 18, each with up to 3 preview bags. [SandboxCity.ROASTER] has 32 bags (cutouts, cards, one cutout
  * that cannot load, one bag without a photo), Light Lab 4, Decaf none. Bags open the existing Sandbox coffees.
  */
 internal object SandboxRoasterShelf {
@@ -57,10 +57,11 @@ internal object SandboxRoasterShelf {
     }
 
     private fun kotlinx.serialization.json.JsonObjectBuilder.image(index: Int) {
-        val photo = "${SandboxBackend.BASE_URL}/media/sample"
+        val cutout = SandboxBackend.BASE_URL + SandboxCity.photoUrl("coffee-bag.webp")
+        val photo = "${SandboxBackend.BASE_URL}/media/coffee-${if (index % 2 == 0) "sandbox-ethiopia" else "sandbox-brazil"}"
         when {
             index == 5 -> { put("presentation", "cutout"); put("cutoutUrl", "${SandboxBackend.BASE_URL}/media/missing-cutout"); put("fallbackUrl", photo); put("aspectRatio", .72) }
-            index % 3 == 0 -> { put("presentation", "cutout"); put("cutoutUrl", photo); put("fallbackUrl", photo); put("aspectRatio", .72) }
+            index % 3 == 0 -> { put("presentation", "cutout"); put("cutoutUrl", cutout); put("fallbackUrl", photo); put("aspectRatio", .72) }
             index == 7 -> { put("presentation", "card"); put("fallbackUrl", null as String?) }
             else -> { put("presentation", "card"); put("fallbackUrl", photo) }
         }

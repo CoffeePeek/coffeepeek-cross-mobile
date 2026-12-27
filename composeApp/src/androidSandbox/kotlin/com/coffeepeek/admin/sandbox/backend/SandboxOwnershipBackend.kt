@@ -16,8 +16,8 @@ internal class SandboxOwnershipBackend(private val today: LocalDate) {
         profiles.clear()
         claims.clear()
         if (!populated) return
-        profiles["coffee-shops/$SHOP"] = profile(SHOP, "Sandbox Cafe", shop = true)
-        profiles["roasters/$ROASTER"] = profile(ROASTER, "Sandbox Roaster", shop = false)
+        profiles["coffee-shops/$SHOP"] = profile(SHOP, SandboxCity.CAFE, shop = true)
+        profiles["roasters/$ROASTER"] = profile(ROASTER, SandboxCity.ROASTER, shop = false)
         claims["sandbox-approved"] = claim("sandbox-approved", "Roaster", ROASTER, "sandbox-roaster", "Approved", true)
         claims["sandbox-rejected"] = claim("sandbox-rejected", "CoffeeShop", SHOP, "sandbox-cafe", "Rejected", false)
     }
@@ -126,23 +126,27 @@ internal class SandboxOwnershipBackend(private val today: LocalDate) {
         put("publicSlug", if (shop) "sandbox-cafe" else "sandbox-roaster")
         put("profileRevision", 1)
         put("cityId", "sandbox-minsk")
-        put(if (shop) "description" else "about", "Локальный профиль бизнеса для проверки Sandbox")
-        putJsonObject("location") { put("address", "Минск"); put("latitude", 53.9); put("longitude", 27.5) }
+        put(if (shop) "description" else "about", if (shop) SandboxCity.core.first().about else "Жарим небольшими партиями по вторникам и пятницам.")
+        putJsonObject("location") { put("address", if (shop) SandboxCity.core.first().street else "ул. Октябрьская, 5"); put("latitude", 53.9); put("longitude", 27.5) }
         putJsonObject(if (shop) "contacts" else "contact") { put("siteLink", "https://example.test") }
-        put("photos", JsonArray(emptyList()))
+        val cover = if (shop) "cafe-bar.jpg" else "roastery.jpg"
+        putJsonArray("photos") { add(buildJsonObject {
+            put("id", "sandbox-cover"); put("storageKey", "sandbox-cover"); put("fileName", cover); put("contentType", "image/jpeg")
+            put("fullUrl", SandboxBackend.BASE_URL + SandboxCity.photoUrl(cover)); put("sizeBytes", 100_000)
+        }) }
     }
     private fun claim(id: String, kind: String, business: String, slug: String, status: String, access: Boolean) = buildJsonObject {
         put("id", id)
         put("businessType", kind)
         put("businessId", business)
-        put("businessNameSnapshot", "Sandbox business")
+        put("businessNameSnapshot", if (kind == "CoffeeShop") SandboxCity.CAFE else SandboxCity.ROASTER)
         put("businessSlugSnapshot", slug)
         put("contact", "owner@example.test")
-        put("evidence", "Локальное подтверждение полномочий")
+        put("evidence", "Я управляющий, могу показать договор аренды.")
         put("status", status)
         put("createdAtUtc", "${today}T10:00:00Z")
         put("hasCurrentAccess", access)
-        put("decisionReason", if (status == "Rejected") "Локальный пример отказа" else "Локальный пример решения")
+        put("decisionReason", if (status == "Rejected") "Не хватает документов" else "Документы проверены")
     }
     private fun envelope(data: JsonElement) = buildJsonObject { put("isSuccess", true); put("data", data) }
     private fun ok(data: JsonElement) = HttpStatusCode.OK to envelope(data)

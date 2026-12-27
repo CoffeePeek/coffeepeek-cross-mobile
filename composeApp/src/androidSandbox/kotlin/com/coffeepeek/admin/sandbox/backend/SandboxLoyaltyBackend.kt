@@ -16,8 +16,8 @@ import java.time.Instant
 import java.util.UUID
 
 /**
- * Loyalty of "Sandbox Cafe": every seventh drink is free and the card already holds five stamps, so one visit shows a
- * stamp and the next one the gift. The limit lasts a minute instead of three hours. "Sandbox Lab" has no program.
+ * Loyalty of [SandboxCity.CAFE]: every seventh drink is free and the card already holds five stamps, so one visit shows a
+ * stamp and the next one the gift. The limit lasts a minute instead of three hours. [SandboxCity.LAB] has no program.
  */
 internal class SandboxLoyaltyBackend(private val now: () -> Instant = Instant::now) {
     private class Visit(val at: Instant, val answer: JsonObject)
@@ -167,9 +167,9 @@ internal class SandboxLoyaltyBackend(private val now: () -> Instant = Instant::n
         const val EXPIRED = "expired"
         fun link(slug: String, code: String) = "https://coffeepeek.by/coffee-shops/$slug?checkin=1&qr=$code"
 
-        private const val CAFE_NAME = "Sandbox Cafe"
+        private const val CAFE_NAME = SandboxCity.CAFE
         private const val BAR = "44444444-4444-4444-8444-444444444444"
-        private const val BAR_NAME = "Sandbox Bar"
+        private const val BAR_NAME = SandboxCity.BAR
         private const val START_STAMPS = 5
         private const val THRESHOLD = 6
         private val LIMIT = Duration.ofMinutes(1)

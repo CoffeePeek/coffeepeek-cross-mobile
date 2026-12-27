@@ -178,7 +178,7 @@ class SandboxApplicationBackendTest {
         val full = roasters.getRoaster("sandbox-roaster").getOrThrow()
         assertEquals("@sandbox.roaster", full.contact?.instagramLink)
         assertEquals("sandbox-roaster.example/about", full.contact?.siteLink)
-        assertEquals("Минск, Тестовая улица, 5", full.location?.address)
+        assertEquals("Минск, ул. Октябрьская, 5", full.location?.address)
         assertEquals(2, full.photos.size)
         assertEquals(listOf("sandbox-cafe" to true, "sandbox-lab" to false), full.shops.map { it.slug to (it.photoUrl != null) })
         val partial = roasters.getRoaster("sandbox-light").getOrThrow()
@@ -228,8 +228,8 @@ class SandboxApplicationBackendTest {
 
     @Test fun actualCoffeeRepositoryUsesOfflineSearchFiltersOffersAndDetailContracts() = runTest { fixture { _, client ->
         val coffee = createCoffeeRepository(client.plainClient)
-        assertEquals(listOf("Sandbox Ethiopia", "Sandbox Kenya", "Sandbox Brazil"), coffee.search("", CoffeeFilters(), 1).getOrThrow().items.map { it.name })
-        assertEquals(listOf("Sandbox Kenya"), coffee.search("ken", CoffeeFilters(), 1).getOrThrow().items.map { it.name })
+        assertEquals(listOf(SandboxCity.ETHIOPIA, SandboxCity.KENYA, SandboxCity.BRAZIL), coffee.search("", CoffeeFilters(), 1).getOrThrow().items.map { it.name })
+        assertEquals(listOf(SandboxCity.KENYA), coffee.search("кен", CoffeeFilters(), 1).getOrThrow().items.map { it.name })
         assertTrue(coffee.search("not-present", CoffeeFilters(), 1).getOrThrow().items.isEmpty())
         val fruity = coffee.search("", CoffeeFilters(mapOf("taste" to setOf("fruity"))), 1).getOrThrow().items.map { it.slug }
         assertEquals(listOf("sandbox-ethiopia", "sandbox-kenya"), fruity)

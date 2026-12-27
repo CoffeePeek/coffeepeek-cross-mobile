@@ -88,7 +88,7 @@ class SandboxCheckInFixturesTest {
         val history = history(client.client)
         val created = history.page(1, 20).getOrThrow().items.last()
         assertEquals("sandbox-lab", created.shop?.slug)
-        assertEquals("Sandbox Lab", created.shopName)
+        assertEquals(SandboxCity.LAB, created.shopName)
         val shops = shops(client.client)
         assertEquals(listOf(created.id), shops.getDetails("sandbox-lab").getOrThrow().userCheckIns.map { it.id })
         assertTrue(shops.getDetails("sandbox-cafe").getOrThrow().userCheckIns.none { it.id == created.id })

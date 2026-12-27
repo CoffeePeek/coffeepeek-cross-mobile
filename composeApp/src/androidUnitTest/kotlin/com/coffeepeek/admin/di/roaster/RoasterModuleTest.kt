@@ -4,6 +4,7 @@ import com.coffeepeek.admin.di.shop.shopBrowsingModule
 import com.coffeepeek.admin.di.favorites.RoasterFavorites
 import com.coffeepeek.admin.di.collections.FavoriteCollectionsPrompt
 import com.coffeepeek.admin.sandbox.backend.SandboxBackend
+import com.coffeepeek.admin.sandbox.backend.SandboxCity
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.network.SessionCredentials
 import com.coffeepeek.core.network.SessionTokens
@@ -64,9 +65,9 @@ class RoasterModuleTest {
             val slugs = repository.getRoasters().getOrThrow().map { it.slug }
             assertEquals(listOf("sandbox-roaster", "sandbox-light", "sandbox-decaf"), slugs)
             assertEquals(setOf(roasterCatalogCacheKey(SandboxBackend.BASE_URL)), fixture.settings.values.keys)
-            assertEquals("Sandbox Roaster", repository.getRoaster("sandbox-roaster").getOrThrow().name)
+            assertEquals(SandboxCity.ROASTER, repository.getRoaster("sandbox-roaster").getOrThrow().name)
             assertEquals(
-                listOf("sandbox-decaf", "sandbox-light", "sandbox-roaster"),
+                listOf("sandbox-light", "sandbox-roaster", "sandbox-decaf"),
                 koin.get<PublicRoasterCatalog>().load().getOrThrow().map { it.slug },
             )
             val photo = koin.get<PublicShopPreviews>().load("sandbox-cafe").getOrThrow().detailPhotoUrl

@@ -8,7 +8,7 @@ For choosing between Sandbox and live Debug, Android Studio launch steps and
 explicit-device commands, see [Android run modes](ANDROID_RUN_MODES.md). Sandbox
 is the default for safe development tests; ordinary Debug is not a fake backend.
 
-Reviewed against Sandbox sources on 2026-11-27. Historical device results are not current acceptance.
+Reviewed against Sandbox sources on 2026-12-28. Historical device results are not current acceptance.
 
 Build/select `directSandbox` in Android Studio, or run:
 
@@ -19,6 +19,18 @@ Build/select `directSandbox` in Android Studio, or run:
 APK: `composeApp/build/outputs/apk/direct/sandbox/composeApp-direct-sandbox.apk`.
 `playSandbox` is also available; both delivery variants have the same Sandbox
 package, so install only the preferred one. Normal debug/release IDs are unchanged.
+
+## What it shows
+
+The app opens on an invented slice of Minsk so that screens look the way guests see them: 12 cafés on real streets, four authors
+with posts and profiles, an account with a few weeks of visits, stock photos and an offline map of the city. The purple icon
+and the purple **SANDBOX** tab on the screen edge tell it apart from the real app.
+
+- Names, people and texts live in `backend/SandboxCity.kt`; photos and the map in `src/sandbox/assets`, whose README lists
+  every source and licence. Only Sandbox packs them.
+- `SandboxBackend(wholeCity = false)`, the default in unit tests, keeps the small set that contract tests count: two cafés and one author.
+- The map is a cut of the real one. Streets of the whole city are there up to zoom 13, closer zoom covers the centre only.
+  Rebuild it with `tools/sandbox/build_map_extract.py`.
 
 ## Application coverage
 
@@ -33,7 +45,7 @@ package, so install only the preferred one. Normal debug/release IDs are unchang
   out of stock, Brazil nutty/medium) plus taste/roast filter groups. Search honours query, selected
   taste/roast and "available only"; detail offers have seller links (blocked by the external-app
   guard) and taste-based "similar" coffees. Empty/reset mode returns no coffees or groups.
-- Author blocking: a second synthetic author (**Sandbox Friend**) has one public
+- Author blocking: a synthetic author (**anya.filter**, `sandbox-friend`) has one public
   visit with a protected-style photo (original plus thumb/feed/detail variants).
   `GET/PUT/DELETE /api/v1/me/blocks` follow the real client contract (cursor pages,
   idempotent writes, self → 400, unknown → 404). Blocking hides that visit from the
@@ -41,9 +53,9 @@ package, so install only the preferred one. Normal debug/release IDs are unchang
   `GET /api/Users/sandbox-friend` returns `authorId`/`isBlockedByViewer`. The
   protected photo URL supports ETag revalidation and returns 404 (even with a valid
   validator) while the author is blocked. Write-error/500/offline scenarios apply.
-- Tap the movable **SANDBOX** handle for normal/delayed/offline/500, write/upload
+- Tap the **SANDBOX** tab on the right edge for normal/delayed/offline/500, write/upload
   errors, empty/populated reset, theme and local-account/guest controls. Drag the
-  handle out of the way of real UI controls. Close a form before changing fixtures.
+  tab up or down when it covers a real control. Close a form before changing fixtures.
 - App updates: choose **Есть версия**, **Обязательное** or **Сбой проверки** under
   «Обновление приложения», and how the fake delivery ends (success, download failure,
   install failure) under «Загрузка и установка обновления». Close the handle to watch the
@@ -55,14 +67,14 @@ package, so install only the preferred one. Normal debug/release IDs are unchang
 
 ## Loyalty
 
-"Sandbox Cafe" has a program (every seventh drink is free) and the guest already holds five stamps; "Sandbox Lab" has none.
+«Зерно и двор» has a program (every seventh drink is free) and the guest already holds five stamps; «Лаборатория вкуса» has none.
 
-- **Guest:** open a check-in at Sandbox Cafe and tap «Сканировать QR». Sandbox has no camera, so a list offers the barista's
+- **Guest:** open a check-in at «Зерно и двор» and tap «Сканировать QR». Sandbox has no camera, so a list offers the barista's
   code, the printed one, an expired one, another café's and a foreign QR. The first visit gives the sixth stamp, the next one
   the free drink. The limit between visits lasts a minute instead of three hours.
 - **From the system camera:** `adb shell am start -n com.coffeepeek.sandbox/com.coffeepeek.admin.sandbox.SandboxActivity --es sandbox_link
   "'https://coffeepeek.by/coffee-shops/sandbox-cafe?checkin=1&qr=phone'"`. Works for a signed-out guest too: the check-in opens after sign-in.
-- **Barista:** Настройки → «Работа в кофейне» shows an invitation from "Sandbox Bar". After accepting it, «Показать QR» appears.
+- **Barista:** Настройки → «Работа в кофейне» shows an invitation from «Вторая чашка». After accepting it, «Показать QR» appears.
 - **Owner:** the business tab shows «Показать QR». Two imaginary guests scan the code a few seconds after it appears.
 - Turn the network off with the scenario chips while the QR is open: the code disappears when it expires.
 
@@ -90,7 +102,7 @@ package, so install only the preferred one. Normal debug/release IDs are unchang
 
 ## Deliberate limits
 
-The shared photo-picker port returns **synthetic local PNGs**. Camera/gallery launch,
+The shared photo-picker port hands over the **bundled stock photos** in turn. Camera/gallery launch,
 URI decoding are not exercised; no private photos are bundled. Drink cutouts/ML
 extraction were retired with develop `fc85f8e5`; Sandbox does not recreate them.
 Ordinary photo reservation and upload requests do
@@ -107,7 +119,7 @@ recovery email delivery, follow/account-deletion lifecycle and update delivery
 are not complete fixtures yet; unsupported calls fail rather than pretending to
 save. Local email/password login does not store or transmit either field. OAuth
 is disabled. External browsers, map providers and share targets are blocked;
-the map has an inline background plus local markers, not real geographic tiles.
+the map draws bundled tiles of Minsk, so other cities stay empty.
 Synthetic success/error responses are not evidence of server contract acceptance,
 production persistence, permissions, live analytics, moderation or iOS readiness.
 
@@ -131,10 +143,10 @@ API update (2026-10-26): `POST /api/v1/discovery/search` has been removed with i
 
 `SandboxDiscoveryBackend` serves ordinary and nearby shop search (`POST /api/v1/coffee-shops/search`) and the map (`GET /api/Map`). Choose the fixture with the controls row «Поиск и карта» or at launch with
 `--es sandbox_discovery <mode>`:
-`Seeded` (default: the two core shops and the one-marker map, as before), `Paged` (47 shops in Минск and Брест with types, price levels, ratings, open/new/visited flags, tags, roasters, brew methods, equipment and beans; JSON search
+`Seeded` (default: the 12 cafés of `SandboxCity`, the same ones on the map), `Paged` (47 shops in Минск and Брест with types, price levels, ratings, open/new/visited flags, tags, roasters, brew methods, equipment and beans; JSON search
 filters, paging, the nearby search sorted by distance and limited to the radius, map content by bounds and filters, two zones with polygons, no clusters), `Truncated` (`Paged` whose map keeps 25 shops and sets `isTruncated`), `Empty`, `SearchFailure` (both
 searches answer 500, the map works) and `MapFailure` (the map answers 500, the searches work). Favorite flags follow the favorites of the application backend (the core cafe starts as a favorite); Reset returns the default.
-Not covered: shop details for the generated shops (only the two core shops have details, opening another one shows the not found state), server-side clusters, the real map tiles, location (the device decides), and the query semantics of the real server for lists of ids (here: any of a group, all groups together).
+Not covered: shop details for the generated shops (only the cafés of `SandboxCity` have details, opening another one shows the not found state), server-side clusters, location (the device decides), and the query semantics of the real server for lists of ids (here: any of a group, all groups together).
 
 Manual recovery fixtures: `PageFailure` fails the first request for page two and
 allows an explicit retry; loading page one rearms it. `RefreshFailure` succeeds

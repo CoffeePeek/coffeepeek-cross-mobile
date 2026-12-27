@@ -1,5 +1,6 @@
 package com.coffeepeek.admin.sandbox.compose
 
+import android.content.Context
 import com.coffeepeek.admin.ui.screen.appupdate.AppUpdateRenderer
 import com.coffeepeek.feature.appupdate.impl.AppUpdateController
 import com.coffeepeek.admin.di.authorblocking.AuthorBlockingRootHost
@@ -11,6 +12,8 @@ import com.coffeepeek.admin.sandbox.SandboxState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -27,7 +30,8 @@ import com.coffeepeek.admin.sandbox.SandboxApplication
 import com.coffeepeek.admin.sandbox.SandboxOwner
 import com.coffeepeek.admin.sandbox.SandboxUpdateInstaller
 import com.coffeepeek.admin.sandbox.SandboxViewModel
-import com.coffeepeek.admin.sandbox.sandboxImageBytes
+import com.coffeepeek.admin.sandbox.sandboxPhoto
+import com.coffeepeek.admin.sandbox.sandboxPickedPhotos
 import com.coffeepeek.admin.sandbox.packscan.PackScanProbe
 import com.coffeepeek.admin.sandbox.backend.SandboxAuthPolicy
 import com.coffeepeek.admin.sandbox.backend.SandboxCities
@@ -102,17 +106,24 @@ private fun SandboxScenarios(
     })
 }
 
+/** The styles and tiles of the real map, cut to Minsk and read from the APK: Sandbox has no network. */
+private fun Context.sandboxMapStyle(dark: Boolean): String =
+    assets.open("sandbox-map/${if (dark) "dark" else "light"}.json").bufferedReader().use { it.readText() }
+
 @Composable
 private fun SandboxApplicationContent(owner: SandboxOwner, onControls: () -> Unit) {
     val updateRenderer = koinInject<AppUpdateRenderer>()
     var nextPhoto by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val dark = MaterialTheme.colorScheme.background.luminance() < .5f
+    val mapStyle = remember(dark) { context.sandboxMapStyle(dark) }
     CompositionLocalProvider(
-        LocalMapStyleOverride provides """{"version":8,"sources":{},"layers":[{"id":"sandbox-background","type":"background","paint":{"background-color":"#716552"}}]}""",
+        LocalMapStyleOverride provides mapStyle,
         LocalPhotoPickerOverride provides { limit, deliver ->
             val photo = {
                 if (limit > 0) {
-                    val variant = nextPhoto++
-                    deliver(listOf(PickedImage(sandboxImageBytes(variant), "sandbox-$variant.png", "image/png")))
+                    val name = sandboxPickedPhotos[nextPhoto++ % sandboxPickedPhotos.size]
+                    context.sandboxPhoto(name)?.let { deliver(listOf(PickedImage(it, name, "image/jpeg"))) }
                 }
             }
             PhotoPickerController(photo, photo)

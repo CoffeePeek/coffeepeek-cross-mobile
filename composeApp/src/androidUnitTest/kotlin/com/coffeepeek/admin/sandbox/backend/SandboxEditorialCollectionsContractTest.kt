@@ -149,7 +149,7 @@ class SandboxEditorialCollectionsContractTest {
         withSandboxFixture(temporary) { backend, client ->
             val detail = repository(client).detail("sandbox-filter", "ru").getOrThrow()
             val cover = assertNotNull(detail.summary.coverUrl)
-            assertEquals("${SandboxBackend.BASE_URL}/media/sample", cover)
+            assertEquals(SandboxBackend.BASE_URL + SandboxCity.photoUrl("drink-v60.jpg"), cover)
             assertContentEquals(byteArrayOf(1, 2, 3), client.imageClient.get(cover).body<ByteArray>())
             assertContentEquals(byteArrayOf(1, 2, 3), backend.photo(assertNotNull(detail.items.first().shop.photoUrl)))
             assertNull(backend.photo("https://example.org/media/sample"))

@@ -12,7 +12,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * What the shop search and the map answer. `Seeded` (default) leaves the two core shops and the one-marker map of [SandboxApplicationBackend] untouched; `Paged` serves
+ * What the shop search and the map answer. `Seeded` (default) serves the places of [SandboxCity]; `Paged` serves
  * 47 shops in two cities with every filter, paging, nearby search by distance, map content by bounds and two zones; `Truncated` is `Paged` with a map that cuts the
  * shops and says so; `Empty` has no shops; `SearchFailure` and `MapFailure` answer 500 for the search or for the map.
  */
@@ -20,7 +20,7 @@ internal enum class SandboxDiscovery { Seeded, Paged, Truncated, Empty, SearchFa
 
 private data class Spot(
     val slug: String, val name: String, val city: String, val type: String, val coffeeWave: Int, val rating: Double,
-    val open: Boolean, val new: Boolean, val visited: Boolean, val lat: Double, val lon: Double,
+    val open: Boolean, val new: Boolean, val visited: Boolean, val lat: Double, val lon: Double, val street: String, val photo: String,
     val tags: Set<String>, val roasters: Set<String>, val brewMethods: Set<String>, val equipment: Set<String>, val beans: Set<String>,
 )
 
@@ -36,7 +36,8 @@ private class Query(
 internal class SandboxDiscoveryBackend(
     private val populated: () -> Boolean,
     private val favorites: () -> Set<String>,
-    private val photo: () -> JsonObject,
+    private val places: List<SandboxPlace>,
+    private val photo: (file: String) -> JsonObject,
     private val address: (slug: String, path: String) -> JsonObject,
     private val catalog: (slug: String, name: String) -> JsonObject,
 ) {
@@ -45,14 +46,16 @@ internal class SandboxDiscoveryBackend(
         const val MAP_FAILURE = "Не удалось загрузить карту"
         const val MAP_LIMIT = 25
         const val EXTRA_SHOPS = 45
+        private const val DETAIL_ZOOM = 22
         val MINSK = 53.9006 to 27.5590
         val BREST = 52.0976 to 23.7341
         private val names = mapOf(
             "wifi" to "Wi-Fi", "pets" to "Можно с животными", "hario-v60" to "Hario V60", "aeropress" to "AeroPress",
             "espresso-machine" to "Эспрессо-машина", "grinder" to "Кофемолка", "arabica" to "Арабика", "robusta" to "Робуста",
-            "sandbox-roaster" to "Sandbox Roaster", "sandbox-light" to "Sandbox Light Lab", "sandbox-decaf" to "Sandbox Decaf",
+            "sandbox-roaster" to SandboxCity.ROASTER, "sandbox-light" to SandboxCity.LIGHT_ROASTER, "sandbox-decaf" to SandboxCity.DECAF_ROASTER,
         )
         private val types = listOf("Specialty", "CoffeeBar", "Cafe")
+        private val generatedPhotos = SandboxCity.places.map { it.photos.first() }.distinct()
         private val roasterSlugs = listOf("sandbox-roaster", "sandbox-light", "sandbox-decaf")
     }
 
@@ -66,20 +69,23 @@ internal class SandboxDiscoveryBackend(
         }
     private var pageFailureSent = false
 
-    private val core = listOf(
-        Spot("sandbox-cafe", "Sandbox Cafe", "minsk", "CoffeeBar", 2, 4.5, open = true, new = false, visited = true, 53.9, 27.56,
-            setOf("wifi"), setOf("sandbox-roaster"), setOf("hario-v60"), setOf("espresso-machine"), setOf("arabica")),
-        Spot("sandbox-lab", "Sandbox Lab", "minsk", "Specialty", 3, 4.5, open = false, new = true, visited = false, 53.9, 27.56,
-            setOf("wifi", "pets"), setOf("sandbox-roaster"), setOf("aeropress"), setOf("grinder"), setOf("robusta")),
-    )
+    /** The lab differs in every filter, the other places repeat the cafe's equipment. */
+    private val seeded = places.map { place ->
+        val lab = place.slug == "sandbox-lab"
+        Spot(place.slug, place.name, "minsk", place.type, place.wave, place.rating, place.open, place.new, visited = place.slug == "sandbox-cafe",
+            place.lat, place.lon, place.street, place.photos.first(), if (lab) setOf("wifi", "pets") else setOf("wifi"), place.roasters,
+            setOf(if (lab) "aeropress" else "hario-v60"), setOf(if (lab) "grinder" else "espresso-machine"), setOf(if (lab) "robusta" else "arabica"))
+    }
+    private val core = seeded.take(SandboxCity.core.size)
 
     private val extras = (0 until EXTRA_SHOPS).map { i ->
         val (centerLat, centerLon) = if (i % 5 == 4) BREST else MINSK
         Spot(
-            slug = "discovery-${i + 1}", name = "Discovery Shop ${i + 1}", city = if (i % 5 == 4) "brest" else "minsk",
+            slug = "discovery-${i + 1}", name = "Кофейня ${i + 1}", city = if (i % 5 == 4) "brest" else "minsk",
             type = types[i % 3], coffeeWave = i % 4 + 1, rating = 3.0 + (i % 21) / 10.0,
             open = i % 2 == 0, new = i % 7 == 0, visited = i % 5 == 0,
             lat = centerLat + ((i % 9) - 4) * 0.004, lon = centerLon + ((i / 9) - 2) * 0.006,
+            street = "Примерный переулок, ${i + 1}", photo = generatedPhotos[i % generatedPhotos.size],
             tags = buildSet { add(if (i % 2 == 0) "wifi" else "pets"); if (i % 6 == 0) add("pets") },
             roasters = setOf(roasterSlugs[i % 3]), brewMethods = setOf(if (i % 2 == 0) "hario-v60" else "aeropress"),
             equipment = setOf(if (i % 3 == 0) "grinder" else "espresso-machine"), beans = setOf(if (i % 4 == 0) "robusta" else "arabica"),
@@ -95,10 +101,12 @@ internal class SandboxDiscoveryBackend(
 
     fun waveFor(slug: String): Int? = spots().firstOrNull { it.slug == slug }?.coffeeWave
 
+    fun nameOf(slug: String): String? = extras.firstOrNull { it.slug == slug }?.name
+
     private fun spots(): List<Spot> = when {
         !populated() || mode == SandboxDiscovery.Empty -> emptyList()
-        mode == SandboxDiscovery.Seeded -> core
-        mode == SandboxDiscovery.LongText -> core.map { it.copy(name = "Кофейня с собственной обжаркой на длинной городской улице") }
+        mode == SandboxDiscovery.Seeded -> seeded
+        mode == SandboxDiscovery.LongText -> seeded.map { it.copy(name = "Кофейня с собственной обжаркой на длинной городской улице") }
         else -> core + extras
     }
 
@@ -191,6 +199,8 @@ internal class SandboxDiscoveryBackend(
         val inside = selected(input).map { it.first }.filter { it.lat in minLat..maxLat && it.lon in minLon..maxLon }
         val truncated = mode == SandboxDiscovery.Truncated && inside.size > MAP_LIMIT
         val shown = if (truncated) inside.take(MAP_LIMIT) else inside
+        // The dozen places of the city stay separate pins, like a map opened in a neighbourhood.
+        if (mode == SandboxDiscovery.Seeded) return ok(mapRows(shown, DETAIL_ZOOM, emptyList(), truncated))
         val visibleZones = zones.filter { zone -> inside.any { distance(zone.lat, zone.lon, it.lat, it.lon) <= zone.radius } }
         return ok(mapRows(shown, zoom, visibleZones, truncated))
     }
@@ -300,7 +310,7 @@ internal class SandboxDiscoveryBackend(
 
     private fun searchItem(spot: Spot, distance: Double?) = buildJsonObject {
         put("address", address(spot.slug, "/coffee-shops/${spot.slug}")); put("name", spot.name)
-        put("addressLine", if (mode == SandboxDiscovery.LongText) "Проспект Независимости, 123, вход со стороны внутреннего двора" else "Тестовая улица"); put("coverPhoto", photo()); put("rating", spot.rating); put("checkInCount", 3)
+        put("addressLine", if (mode == SandboxDiscovery.LongText) "Проспект Независимости, 123, вход со стороны внутреннего двора" else spot.street); put("coverPhoto", photo(spot.photo)); put("rating", spot.rating); put("checkInCount", 3)
         put("coffeeWave", spot.coffeeWave)
         put("isOpen", spot.open); put("isVisited", spot.visited); put("isFavorite", isFavorite(spot))
         distance?.let { put("distanceMeters", it) }
