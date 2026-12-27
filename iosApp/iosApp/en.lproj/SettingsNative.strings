@@ -74,20 +74,3 @@
 "settings_update_check_failed" = "Couldn’t check for updates";
 "settings_update_store_failed" = "Couldn’t open the App Store";
 "settings_version" = "Version %@";
-"loyalty_register" = "Loyalty checkout";
-"loyalty_guest_order" = "Guest order";
-"loyalty_point" = "Location";
-"loyalty_scan" = "Scan guest QR code";
-"loyalty_camera_unavailable" = "Camera unavailable";
-"loyalty_drink" = "Drink";
-"loyalty_quote" = "Calculate order";
-"loyalty_retry" = "Couldn’t load data";
-"loyalty_check_order" = "Check order";
-"loyalty_progress" = "Stamps after payment";
-"loyalty_free" = "Free drinks";
-"loyalty_paid" = "Confirm payment received";
-"loyalty_cancel_order" = "Cancel unpaid order";
-"loyalty_next_guest" = "Next guest";
-"loyalty_committed" = "Order confirmed";
-
-"loyalty_checkin_success" = "Check-in counted";

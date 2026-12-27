@@ -4,6 +4,7 @@ import com.coffeepeek.admin.di.attribution.AppAttribution
 import com.coffeepeek.admin.di.attribution.observeNativeAppLinks
 import com.coffeepeek.admin.ui.NativeRootNavigationModel
 import com.coffeepeek.admin.ui.Navigator
+import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -26,7 +27,7 @@ class AppLinkHandlingTest {
     @Test fun swiftCallbackBeforeStartupReachesTheGuestShopInsteadOfStoppingAtAcceptance() = runTest {
         assertTrue(handleAppLink("https://coffeepeek.by/coffee-shops/1801"))
         val ready = MutableStateFlow<Long?>(null)
-        backgroundScope.launch { observeNativeAppLinks(ready, { ready.value == it }, { error("Link failed") }) }
+        backgroundScope.launch { observeNativeAppLinks(ready, LoyaltyScans(), { ready.value == it }, { error("Link failed") }) }
         runCurrent()
         assertNull(Navigator.nativePendingLink.value)
         ready.value = 1L

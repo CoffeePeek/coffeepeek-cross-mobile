@@ -1,6 +1,7 @@
 package com.coffeepeek.admin.ui
 
 import com.coffeepeek.admin.di.attribution.observeNativeAppLinks
+import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -123,15 +124,35 @@ class AppLinksTest {
         assertNull(appLinkScreen("ftp://coffeepeek.by/users/glasha"))
     }
 
+    @Test fun cafeQrCarriesItsCodeOnlyForAShopLink() {
+        val scanned = checkNotNull(loyaltyQrLink("https://coffeepeek.by/coffee-shops/moka?checkin=1&qr=a.b-c_d"))
+        assertEquals("moka" to "a.b-c_d", scanned.shopSlug to scanned.code)
+        for (text in listOf("not a link", "https://example.com/coffee-shops/moka?qr=1", "https://coffeepeek.by/roasters/moka?qr=1",
+            "https://coffeepeek.by/coffee-shops/moka?checkin=1", "https://coffeepeek.by/coffee-shops/moka?qr=",
+            "https://coffeepeek.by/coffee-shops/moka?qr=${"x".repeat(1001)}")) assertNull(loyaltyQrLink(text), text)
+    }
+
+    @Test fun nativeLinkHandsTheCodeOverOutsideTheRoute() = runTest {
+        val links = NativeLinks()
+        links.ready.value = 1L
+        links.start(this)
+        links.pending.value = "https://coffeepeek.by/coffee-shops/moka?checkin=1&qr=code"
+        runCurrent()
+        assertEquals(listOf<Navigator.Screen>(Navigator.Screen.ShopDetail("moka", openCheckIn = true)), links.destinations)
+        assertEquals("code", links.scans.arrivals.value?.codeFor("moka"))
+        assertNull(links.scans.arrivals.value?.codeFor("other"))
+    }
+
     private class NativeLinks {
         val pending = MutableStateFlow<String?>(null)
         val ready = MutableStateFlow<Long?>(null)
         val destinations = mutableListOf<Navigator.Screen>()
+        val scans = LoyaltyScans()
         var failures = 0
 
         fun start(scope: TestScope, resolve: suspend (String) -> String? = { error("Unexpected resolver") }) {
             scope.backgroundScope.launch {
-                observeNativeAppLinks(ready, { ready.value == it }, { failures++ }, pending, resolve, { destinations += it })
+                observeNativeAppLinks(ready, scans, { ready.value == it }, { failures++ }, pending, resolve, { destinations += it })
             }
         }
     }

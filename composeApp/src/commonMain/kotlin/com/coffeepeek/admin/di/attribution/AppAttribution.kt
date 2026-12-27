@@ -3,8 +3,10 @@ package com.coffeepeek.admin.di.attribution
 import androidx.compose.runtime.*
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.ui.appLinkScreen
+import com.coffeepeek.admin.ui.openPlainAppLink
 import com.coffeepeek.admin.utils.ShareHelper
 import com.coffeepeek.feature.attribution.api.AttributionFeature
+import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -12,6 +14,7 @@ import kotlinx.coroutines.launch
 import com.coffeepeek.core.session.SessionReader
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.koin.compose.koinInject
 
 internal object AppAttribution {
     var feature: AttributionFeature? = null
@@ -66,6 +69,7 @@ internal object AppAttribution {
 @Composable
 internal fun AttributionAppLinks() {
     val link by AppAttribution.pending.collectAsState()
+    val scans = koinInject<LoyaltyScans>()
     val value = link ?: return
     val code = attributionCode(Url(value))
     if (code != null) {
@@ -75,7 +79,7 @@ internal fun AttributionAppLinks() {
         return
     }
     LaunchedEffect(link) {
-        if (AppAttribution.pending.compareAndSet(value, null)) appLinkScreen(value)?.let(Navigator::openAppLink)
+        if (AppAttribution.pending.compareAndSet(value, null)) openPlainAppLink(value, scans, Navigator::openAppLink)
     }
 }
 

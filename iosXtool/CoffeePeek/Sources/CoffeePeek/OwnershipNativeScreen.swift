@@ -86,9 +86,26 @@ enum OwnershipNativeIntent {
 private struct OwnershipNativeHost: View {
     @ObservedObject var model: OwnershipNativeModel
     var body: some View {
+        if model.screen.tab { OwnershipNativeLoyaltyHost(model: model) } else { OwnershipNativeModelContent(model: model, loyalty: nil) }
+    }
+}
+
+/// Only the business tab shows the loyalty QR.
+private struct OwnershipNativeLoyaltyHost: View {
+    @ObservedObject var model: OwnershipNativeModel
+    @StateObject private var loyalty = LoyaltyNativeWorkModel()
+    var body: some View {
+        OwnershipNativeModelContent(model: model, loyalty: loyalty).loyaltyNativeQr(loyalty, languageTag: model.strings.language)
+    }
+}
+
+private struct OwnershipNativeModelContent: View {
+    @ObservedObject var model: OwnershipNativeModel
+    let loyalty: LoyaltyNativeWorkModel?
+    var body: some View {
         OwnershipNativeContent(state: model.state, tab: model.screen.tab, strings: model.strings,
             send: model.send, imageLoader: model.imageLoader, qrLink: { model.screen.qrLink(id: $0, generation: model.state.generation) },
-            shareQr: { image, name in model.screen.shareQr(image: image, name: name, generation: model.state.generation) })
+            shareQr: { image, name in model.screen.shareQr(image: image, name: name, generation: model.state.generation) }, loyalty: loyalty)
             .sheet(isPresented: Binding(get: { model.screen.tab && model.state.shelf != nil }, set: { _ in })) {
                 OwnershipNativeShelfHost(model: model)
             }
@@ -104,6 +121,7 @@ struct OwnershipNativeContent: View {
     let imageLoader: CoffeePeekCardImageLoader
     let qrLink: (String) -> String?
     let shareQr: (UIImage, String) -> Void
+    var loyalty: LoyaltyNativeWorkModel? = nil
 
     var body: some View {
         ScrollView {
@@ -162,6 +180,7 @@ struct OwnershipNativeContent: View {
     }
     @ViewBuilder private var destination: some View {
         if tab || state.destination == "Overview" {
+            if let loyalty { LoyaltyNativeOwnerButton(model: loyalty, languageTag: strings.language) }
             OwnershipNativeOverview(state: state, tab: tab, strings: strings, send: send, imageLoader: imageLoader, qrLink: qrLink, shareQr: shareQr)
         } else if state.destination == "Submit" {
             OwnershipNativeClaimForm(state: state, strings: strings, send: send, imageLoader: imageLoader)

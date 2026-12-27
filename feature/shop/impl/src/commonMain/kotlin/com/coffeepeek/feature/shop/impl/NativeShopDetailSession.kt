@@ -8,6 +8,7 @@ import com.coffeepeek.feature.shop.impl.ui.ShopDetailViewModel
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailAction
 import com.coffeepeek.feature.shop.impl.ui.data.trackShopAction
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filter
 
 fun createNativeShopDetailSession(shopId: String, details: ShopDetailsRepository, votes: ShopCheckInVoteRepository,
@@ -54,10 +55,9 @@ class NativeShopDetailSession internal constructor(private val model: ShopDetail
 
 /** Construct once per route, so a new account/visibility binding cannot replay the same intent. */
 class NativeShopLinkedCheckIn(requested: Boolean) {
-    private var pending = requested
-    internal fun consume(): Boolean {
-        if (!pending) return false
-        pending = false
-        return true
-    }
+    internal val pending = MutableStateFlow(requested)
+    internal fun consume(): Boolean = pending.compareAndSet(expect = true, update = false)
+
+    /** The café's QR was scanned again while its page is still open. */
+    fun repeat() { pending.value = true }
 }

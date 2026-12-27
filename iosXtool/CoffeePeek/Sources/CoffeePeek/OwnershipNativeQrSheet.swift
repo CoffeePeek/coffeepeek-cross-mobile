@@ -26,7 +26,7 @@ struct OwnershipNativeQrSheet: View {
     }
 }
 
-private func printableCheckInQr(_ link: String) -> UIImage? {
+func printableCheckInQr(_ link: String) -> UIImage? {
     guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
     filter.setValue(Data(link.utf8), forKey: "inputMessage")
     filter.setValue("M", forKey: "inputCorrectionLevel")

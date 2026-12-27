@@ -31,6 +31,7 @@ class NativeShopDetailIosSession(val core: NativeShopDetailSession, languages: F
         core.scope.launch { languages.collectLatest { resources.value = ShopDetailIosResources(it) } }
         observeState()
         observeEvents()
+        core.scope.launch { linkedCheckIn.pending.collect { core.openLinkedCheckIn(linkedCheckIn) } }
     }
     fun visibility(shown: Boolean) {
         visible.value = shown && core.isCurrent()

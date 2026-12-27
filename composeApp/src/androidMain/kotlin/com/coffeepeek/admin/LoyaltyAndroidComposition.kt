@@ -1,89 +1,55 @@
 package com.coffeepeek.admin
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.coffeepeek.BuildConfig
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.coffeepeek.admin.di.attribution.AppAttribution
 import com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots
+import com.coffeepeek.admin.di.loyalty.LoyaltyAccount
 import com.coffeepeek.admin.di.loyalty.LoyaltyAppSlots
+import com.coffeepeek.admin.di.loyalty.LoyaltyViewModels
 import com.coffeepeek.admin.di.loyalty.loyaltyAccount
-import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.session.SessionReader
-import com.coffeepeek.feature.loyalty.api.LoyaltyEntry
-import com.coffeepeek.feature.loyalty.api.LoyaltyRegisterLookup
-import com.coffeepeek.feature.loyalty.api.LoyaltyStaffSession
-import com.coffeepeek.feature.loyalty.api.LoyaltyStaffSessionProvider
-import com.coffeepeek.feature.loyalty.data.LoyaltyCustomerTransport
-import com.coffeepeek.feature.loyalty.domain.WorkAccess
-import com.coffeepeek.feature.loyalty.domain.WorkAccessRepository
-import com.coffeepeek.feature.loyalty.impl.ui.AndroidLoyaltyRegisterEntry
-import com.coffeepeek.feature.loyalty.impl.ui.AndroidLoyaltyWalletSheet
-import com.coffeepeek.feature.loyalty.impl.ui.CheckInLoyaltyEntry
+import com.coffeepeek.feature.loyalty.impl.ui.LoyaltyOwnerQrEntry
+import com.coffeepeek.feature.loyalty.impl.ui.LoyaltyScanner
+import com.coffeepeek.feature.loyalty.impl.ui.LoyaltyScannerScreen
+import com.coffeepeek.feature.loyalty.impl.ui.LoyaltyShopQrScreen
+import com.coffeepeek.feature.loyalty.impl.ui.LoyaltyVisitEntry
+import com.coffeepeek.feature.loyalty.impl.ui.LoyaltyWorkEntry
+import com.coffeepeek.feature.shop.api.CheckInLoyaltySlot
 import com.coffeepeek.feature.shop.api.LocalCheckInLoyalty
 import kotlinx.coroutines.flow.map
-import org.koin.core.context.GlobalContext
+import org.koin.compose.koinInject
 
+/** Supplies loyalty to the check-in, Settings and the business tab. Sandbox passes its own [scanner]: it has no camera. */
 @Composable
-internal fun ProvideAndroidLoyalty(content: @Composable () -> Unit) {
-    if (BuildConfig.BUILD_TYPE == "sandbox") {
-        content()
-        return
-    }
-    val graph = remember { GlobalContext.get() }
-    val sessions = remember { graph.get<SessionReader>() }
-    val identities = remember(sessions) { sessions.observeSession().map { sessions.loyaltyAccount() } }
-    val owner by identities.collectAsState(sessions.loyaltyAccount())
-    val programs = remember { graph.get<LoyaltyEntry>() }
-    val customer = remember(owner) {
-        owner?.let { LoyaltyCustomerTransport(graph.get<ApiClients>().client, sessions::loyaltyAccount) }
-    }
-    val slots = remember(customer) {
-        if (customer == null) LoyaltyAppSlots()
-        else signedInSlots(customer, graph.get(), graph.get())
-    }
-    val checkIn: @Composable (String, String, Boolean) -> Unit = { shopId, slug, available ->
-        if (customer != null && slug.isNotBlank()) key(customer, shopId, slug) {
-            CheckInLoyaltyEntry(shopId, slug, available, programs, customer)
-        }
-    }
-    CompositionLocalProvider(
-        LocalLoyaltyAppSlots provides slots, LocalCheckInLoyalty provides checkIn, content = content,
-    )
-}
-
-private fun signedInSlots(
-    customer: LoyaltyCustomerTransport,
-    access: WorkAccessRepository,
-    staff: LoyaltyStaffSessionProvider,
-): LoyaltyAppSlots {
-    val lookup = customer.registerLookup()
-    return LoyaltyAppSlots(
-        walletAvailable = true,
-        walletSheet = { opened, onDismiss -> AndroidLoyaltyWalletSheet(customer, opened, onDismiss) },
-        register = { key(customer) { StaffRegister(access, staff, lookup, customer) } },
-    )
-}
-
-@Composable
-private fun StaffRegister(
-    access: WorkAccessRepository,
-    staff: LoyaltyStaffSessionProvider,
-    lookup: LoyaltyRegisterLookup,
-    customer: LoyaltyCustomerTransport,
+internal fun ProvideAndroidLoyalty(
+    scanner: LoyaltyScanner = { onRead, onClose -> LoyaltyScannerScreen(onRead, onClose) }, content: @Composable () -> Unit,
 ) {
-    val grants by produceState(emptyList<WorkAccess>(), access) {
-        value = access.currentPoints().getOrNull().orEmpty().filter {
-            "quote" in it.capabilities && "confirm" in it.capabilities
-        }
+    val sessions = koinInject<SessionReader>()
+    val models = koinInject<LoyaltyViewModels>()
+    val accounts = remember(sessions) { sessions.observeSession().map { sessions.loyaltyAccount() } }
+    val account by accounts.collectAsState(sessions.loyaltyAccount())
+    val slots = remember(account) { account?.let { workSlots(it, models) } ?: LoyaltyAppSlots() }
+    val checkIn = remember<CheckInLoyaltySlot>(account, scanner) { account?.let { checkInSlot(it, models, scanner) } ?: { _, _ -> } }
+    CompositionLocalProvider(LocalLoyaltyAppSlots provides slots, LocalCheckInLoyalty provides checkIn, content = content)
+}
+
+private fun checkInSlot(account: LoyaltyAccount, models: LoyaltyViewModels, scanner: LoyaltyScanner): CheckInLoyaltySlot =
+    { slug, onDrink ->
+        if (slug.isNotBlank()) LoyaltyVisitEntry(viewModel(key = "loyalty-visit:$account:$slug") { models.visit(slug) },
+            scanner, openLink = { AppAttribution.open(it) }, onDrink = onDrink)
     }
-    val session by produceState<LoyaltyStaffSession?>(null, grants, staff) {
-        if (grants.isNotEmpty()) value = staff.open()
+
+private fun workSlots(account: LoyaltyAccount, models: LoyaltyViewModels): LoyaltyAppSlots {
+    val qr: @Composable (() -> Unit) -> Unit = { onClose ->
+        LoyaltyShopQrScreen(viewModel(key = "loyalty-qr:$account") { models.shopQr(account) }, onClose)
     }
-    session?.takeIf { grants.isNotEmpty() }?.let { active ->
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-            AndroidLoyaltyRegisterEntry(active, grants, lookup, customer)
-        }
-    }
+    return LoyaltyAppSlots(
+        work = { LoyaltyWorkEntry(viewModel(key = "loyalty-work:$account") { models.work() }, qr) },
+        ownerQr = { LoyaltyOwnerQrEntry(viewModel(key = "loyalty-work:$account") { models.work() }, qr) },
+    )
 }

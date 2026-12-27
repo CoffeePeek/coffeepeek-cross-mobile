@@ -99,14 +99,3 @@
 "profile_close" = "Close";
 
 "profile_open_user" = "Open profile";
-"loyalty_wallet" = "Loyalty cards";
-"loyalty_earn" = "QR to collect stamps";
-"loyalty_redeem" = "Redeem reward";
-"loyalty_more" = "Show more";
-"loyalty_retry" = "Couldn’t load. Retry";
-"loyalty_empty" = "You don’t have any loyalty cards yet.";
-"loyalty_qr" = "Loyalty QR code";
-"loyalty_threshold" = "Stamps to reward";
-"loyalty_join" = "Join";
-"loyalty_joined" = "Card added to your profile";
-"loyalty_join_login" = "Sign in to get a card";

@@ -21,9 +21,11 @@ fun createBusinessOwnershipEntry(
     onEdit: (String, String) -> Unit = { _, _ -> },
     onOpenBusiness: (String, String) -> Unit = { _, _ -> },
     onLogin: () -> Unit = {},
+    /** Shown above the cafés in the business tab. */
+    tools: @Composable () -> Unit = {},
 ): BusinessOwnershipEntry {
     return OwnershipEntry(repository, account, image, picker, backHandler, checkInLink, shareCheckInQr,
-        onEdit, onOpenBusiness, onLogin)
+        onEdit, onOpenBusiness, onLogin, tools)
 }
 
 internal class OwnershipEntry(
@@ -34,6 +36,7 @@ internal class OwnershipEntry(
     private val onEdit: (String, String) -> Unit,
     private val onOpenBusiness: (String, String) -> Unit,
     private val onLogin: () -> Unit,
+    private val tools: @Composable () -> Unit,
 ) : BusinessOwnershipEntry {
     private val access = OwnershipAccess(repository, account)
     private val mutableProfileChanges = kotlinx.coroutines.flow.MutableStateFlow(0L)
@@ -85,7 +88,7 @@ internal class OwnershipEntry(
         val open = { kind: String, id: String -> openBusiness(state, kind, id) }
         if (PlatformOwnershipContent(model, account, picker, tab = true,
                 checkInLink = checkInLink, shareQr = shareCheckInQr, openBusiness = open)) return
-        BusinessTabContent(state, model::onAction, image, checkInLink, shareCheckInQr) { kind, id -> open(kind.name, id) }
+        BusinessTabContent(state, model::onAction, image, checkInLink, shareCheckInQr, tools) { kind, id -> open(kind.name, id) }
     }
 
     private fun openBusiness(state: com.coffeepeek.feature.ownership.impl.ui.compose.model.OwnershipState, kind: String, id: String) {

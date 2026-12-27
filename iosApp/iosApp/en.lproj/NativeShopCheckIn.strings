@@ -79,9 +79,3 @@
 "shop_checkin_step_details" = "Check-in details";
 "shop_checkin_step_continue" = "Next";
 "shop_checkin_step_back" = "Back";
-
-"loyalty_checkin_show" = "Show QR code to barista";
-"loyalty_checkin_success" = "Check-in counted";
-"loyalty_checkin_retry" = "Couldn’t confirm. Retry";
-"loyalty_checkin_close" = "Close";
-"loyalty_checkin_expired" = "Code expired. Refresh";

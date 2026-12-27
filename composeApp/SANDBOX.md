@@ -50,11 +50,21 @@ package, so install only the preferred one. Normal debug/release IDs are unchang
   top toast; **Настройки → Обновление приложения** shows the same step. A successful fake
   installation returns the fixture to **Актуально**. Real Google Play and Package Installer
   screens are not part of this scenario.
-- Open **Лояльность · сотрудник** from the handle to rehearse a purchase, coupon
-  redemption, lost response recovery and the next guest using the shared staff
-  client and an isolated in-process fixture. See [Loyalty](../feature/loyalty/README.md).
 - Main content and session are in memory; process death/reset restores fixtures.
   Preferences use Sandbox's own Android storage, isolated by its package ID.
+
+## Loyalty
+
+"Sandbox Cafe" has a program (every seventh drink is free) and the guest already holds five stamps; "Sandbox Lab" has none.
+
+- **Guest:** open a check-in at Sandbox Cafe and tap «Сканировать QR». Sandbox has no camera, so a list offers the barista's
+  code, the printed one, an expired one, another café's and a foreign QR. The first visit gives the sixth stamp, the next one
+  the free drink. The limit between visits lasts a minute instead of three hours.
+- **From the system camera:** `adb shell am start -n com.coffeepeek.sandbox/com.coffeepeek.admin.sandbox.SandboxActivity --es sandbox_link
+  "'https://coffeepeek.by/coffee-shops/sandbox-cafe?checkin=1&qr=phone'"`. Works for a signed-out guest too: the check-in opens after sign-in.
+- **Barista:** Настройки → «Работа в кофейне» shows an invitation from "Sandbox Bar". After accepting it, «Показать QR» appears.
+- **Owner:** the business tab shows «Показать QR». Two imaginary guests scan the code a few seconds after it appears.
+- Turn the network off with the scenario chips while the QR is open: the code disappears when it expires.
 
 ## Safety boundary
 

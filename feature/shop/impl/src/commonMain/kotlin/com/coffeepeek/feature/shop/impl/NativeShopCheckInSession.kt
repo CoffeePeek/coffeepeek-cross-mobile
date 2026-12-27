@@ -43,6 +43,7 @@ class NativeShopCheckInSession(
     fun visitChanged(iso: String) = send(ShopCheckInFormAction.VisitDateChanged(iso))
     fun visibilityChanged(public: Boolean) = send(ShopCheckInFormAction.VisibilityChanged(if (public) ShopCheckInVisibility.Public else ShopCheckInVisibility.Private))
     fun drinkChanged(slug: String?) = send(ShopCheckInFormAction.DrinkChanged(slug))
+    fun drinkSuggested(slug: String) = send(ShopCheckInFormAction.DrinkSuggested(slug))
     fun photosAdded(photos: List<ShopCheckInPhoto>) = send(ShopCheckInFormAction.PhotosAdded(photos))
     fun removePhoto(index: Int) = send(ShopCheckInFormAction.RemovePhoto(index))
     fun movePhoto(from: Int, to: Int) = send(ShopCheckInFormAction.MovePhoto(from, to))

@@ -12,6 +12,8 @@ internal sealed interface ShopCheckInFormAction {
     data class VisitDateChanged(val isoTimestamp: String) : ShopCheckInFormAction
     data class VisibilityChanged(val visibility: ShopCheckInVisibility) : ShopCheckInFormAction
     data class DrinkChanged(val slug: String?) : ShopCheckInFormAction
+    /** A drink known from outside the form: never replaces the guest's own choice. */
+    data class DrinkSuggested(val slug: String) : ShopCheckInFormAction
     data class PhotosAdded(val photos: List<ShopCheckInPhoto>) : ShopCheckInFormAction
     data class RemovePhoto(val index: Int) : ShopCheckInFormAction
     data class MovePhoto(val from: Int, val to: Int) : ShopCheckInFormAction

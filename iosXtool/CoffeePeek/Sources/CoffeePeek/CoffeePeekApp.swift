@@ -2,14 +2,6 @@ import SwiftUI
 import GoogleSignIn
 import ComposeApp
 
-#if DEBUG && COFFEEPEEK_LOYALTY_PREVIEW && targetEnvironment(simulator)
-@main
-struct CoffeePeekPreviewApp: App {
-    var body: some Scene {
-        WindowGroup { LoyaltyStaffPreviewScreen() }
-    }
-}
-#else
 @main
 struct CoffeePeekApp: App {
     @State private var isReady = false
@@ -400,5 +392,4 @@ final class PushAppDelegate: NSObject, UIApplicationDelegate {
         platformRun?.continuation.yield(.token)
     }
 }
-#endif
 #endif
