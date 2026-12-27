@@ -16,6 +16,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.compose.koinInject
 
+/** Placements the share-links endpoint accepts; any other value is rejected and the link goes out untracked. */
+internal enum class SharePlacement(val wire: String) {
+    Shop("shop_detail"), Coffee("coffee_detail"), Roaster("roaster_detail"),
+    Profile("profile"), CheckIn("check_in"), Settings("settings"),
+}
+
 internal object AppAttribution {
     var feature: AttributionFeature? = null
     var actionScope: CoroutineScope? = null
@@ -37,30 +43,30 @@ internal object AppAttribution {
         catch (_: Exception) { /* Attribution must not fail a loaded destination. */ }
     }
 
-    fun shareAction(path: String, placement: String, title: String = "") {
+    fun shareAction(path: String, placement: SharePlacement, title: String = "") {
         dispatchShare(path, placement) { if (title.isBlank()) it else "$title — $it" }
     }
 
-    private fun dispatchShare(path: String, placement: String, render: (String) -> String) {
+    private fun dispatchShare(path: String, placement: SharePlacement, render: (String) -> String) {
         val generation = sessions?.accountGeneration()
         val scope = actionScope ?: return ShareHelper.shareText(render("https://coffeepeek.by$path"))
         scope.launch {
             if (sessions?.accountGeneration() != generation) return@launch
-            val url = withTimeoutOrNull(3_000) { feature?.share(path, placement)?.getOrNull() } ?: "https://coffeepeek.by$path"
+            val url = withTimeoutOrNull(3_000) { feature?.share(path, placement.wire)?.getOrNull() } ?: "https://coffeepeek.by$path"
             if (sessions?.accountGeneration() == generation) ShareHelper.shareText(render(url))
         }
     }
 
-    fun shareTextAction(text: String, placement: String) {
+    fun shareTextAction(text: String, placement: SharePlacement) {
         val url = Regex("https://coffeepeek\\.by(/[^\\s?#]*)?(?=[\\s?#]|$)").find(text) ?: return ShareHelper.shareText(text)
         dispatchShare(url.groupValues[1].ifEmpty { "/" }, placement) { text.replaceRange(url.range, it) }
     }
 
-    suspend fun shareCaption(text: String, placement: String): String? {
+    suspend fun shareCaption(text: String, placement: SharePlacement): String? {
         val generation = sessions?.accountGeneration()
         val match = Regex("https://coffeepeek\\.by(/[^\\s?#]*)?(?=[\\s?#]|$)").find(text) ?: return text
         val path = match.groupValues[1].ifEmpty { "/" }
-        val url = withTimeoutOrNull(3_000) { feature?.share(path, placement)?.getOrNull() } ?: match.value
+        val url = withTimeoutOrNull(3_000) { feature?.share(path, placement.wire)?.getOrNull() } ?: match.value
         if (sessions?.accountGeneration() != generation) return null
         return text.replaceRange(match.range, url)
     }
