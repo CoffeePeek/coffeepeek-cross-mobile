@@ -3,7 +3,6 @@ package com.coffeepeek.admin.ui
 import com.coffeepeek.feature.loyalty.api.LoyaltyQrLink
 import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import io.ktor.http.Url
-import io.ktor.http.encodeURLPathPart
 
 internal fun appLinkScreen(link: String): Navigator.Screen? {
     val url = runCatching { Url(link) }.getOrNull() ?: return null
@@ -47,11 +46,6 @@ private fun appLinkDetail(path: List<String>, openCheckIn: Boolean): Navigator.S
         "check-ins" -> if (CHECK_IN_ID.matches(slug)) Navigator.Screen.CheckInDetail(slug) else Navigator.Screen.Main
         else -> Navigator.Screen.Main
     }
-}
-
-internal fun shopCheckInLink(slug: String): String? {
-    if (slug.length > 200 || !validAppLinkSlug(slug)) return null
-    return "https://coffeepeek.by/coffee-shops/${slug.encodeURLPathPart()}?checkin=1"
 }
 
 internal fun Navigator.Screen.appLinkDestination(isLoggedIn: Boolean): Navigator.Screen =

@@ -39,11 +39,11 @@ class AppLinksTest {
     }
 
     @Test
-    fun exportedQrRoundTripsAndRoutesGuestsToTheMatchingSignIn() {
+    fun printedCheckInQrStillRoutesGuestsToTheMatchingSignIn() {
         val slug = "кава-42"
         val destination = Navigator.Screen.ShopDetail(slug, openCheckIn = true)
 
-        assertEquals(destination, appLinkScreen(checkNotNull(shopCheckInLink(slug))))
+        assertEquals(destination, appLinkScreen("https://coffeepeek.by/coffee-shops/%D0%BA%D0%B0%D0%B2%D0%B0-42?checkin=1"))
         assertEquals(destination, destination.appLinkDestination(isLoggedIn = true))
         assertEquals(Navigator.Screen.ShopCheckInSignIn(slug), destination.appLinkDestination(isLoggedIn = false))
         assertEquals(Navigator.Screen.ShopDetail(slug), Navigator.Screen.ShopDetail(slug).appLinkDestination(isLoggedIn = false))
@@ -56,8 +56,6 @@ class AppLinksTest {
         assertEquals(regular, appLinkScreen("$shop?checkin=0"))
         assertEquals(regular, appLinkScreen("$shop?checkin=0&checkin=0"))
         assertEquals(Navigator.Screen.RoasterDetail("roast"), appLinkScreen("https://coffeepeek.by/roasters/roast?checkin=1"))
-        assertNull(shopCheckInLink("../marks"))
-        assertNull(shopCheckInLink(""))
     }
 
     @Test

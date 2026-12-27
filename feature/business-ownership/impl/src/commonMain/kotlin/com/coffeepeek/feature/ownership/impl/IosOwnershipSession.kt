@@ -9,7 +9,6 @@ import kotlinx.coroutines.launch
 /** Platform-independent native presentation session; controls dispatch to the existing feature model. */
 class IosOwnershipSession internal constructor(private val model: OwnershipViewModel, private val account: OwnershipAccount,
     val tab: Boolean, val claimSheet: Boolean, private val choosePhotos: () -> Unit,
-    private val checkInLink: (String) -> String?, private val shareQr: (ByteArray, String) -> Unit,
     private val open: (String, String) -> Unit, private val dispose: () -> Unit = {}) {
     private var closed = false
     fun current(): OwnershipNativeSnapshot {
@@ -82,12 +81,6 @@ class IosOwnershipSession internal constructor(private val model: OwnershipViewM
         if (!isCurrent(generation) || model.state.value.account == null) return null
         return nativePhoto(model.state.value, key)?.let { OwnershipNativePhotoSource(it.url, it.bytes) }
     }
-    fun qrLink(id: String, generation: Int): String? {
-        if (!isCurrent(generation)) return null
-        val shop = model.state.value.shops.firstOrNull { it.id == id } ?: return null
-        return shop.slug?.let(checkInLink)
-    }
-    fun shareQr(bytes: ByteArray, name: String, generation: Int) { if (isCurrent(generation)) shareQr(bytes, name) }
 }
 
 class OwnershipNativePhotoSource internal constructor(val url: String?, val bytes: ByteArray?)

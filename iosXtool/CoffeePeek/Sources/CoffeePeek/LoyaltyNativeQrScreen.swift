@@ -1,4 +1,5 @@
 import ComposeApp
+import CoreImage
 import SwiftUI
 
 @MainActor
@@ -126,5 +127,22 @@ private func loyaltyQrPreview(offline: Bool) -> some View {
         visits: offline ? [] : [IosLoyaltyShownVisit(id: "v", title: IosLoyaltyText(key: "loyalty_received_stamp", arguments: ["4", "7"]), detail: "Латте · 14:05:09")]),
         strings: .loyalty("ru"), choose: { _ in }, close: {})
 }
+
+private func printableCheckInQr(_ link: String) -> UIImage? {
+    guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+    filter.setValue(Data(link.utf8), forKey: "inputMessage")
+    filter.setValue("M", forKey: "inputCorrectionLevel")
+    guard let output = filter.outputImage, let bitmap = CIContext().createCGImage(output, from: output.extent) else { return nil }
+    let code = UIImage(cgImage: bitmap)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    return UIGraphicsImageRenderer(size: CGSize(width: 1024, height: 1024), format: format).image { context in
+        UIColor.white.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
+        context.cgContext.interpolationQuality = .none
+        code.draw(in: CGRect(x: 164, y: 164, width: 696, height: 696))
+    }
+}
+
 #Preview("Loyalty QR light") { loyaltyQrPreview(offline: false).preferredColorScheme(.light) }
 #Preview("Loyalty QR offline dark") { loyaltyQrPreview(offline: true).preferredColorScheme(.dark) }

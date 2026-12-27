@@ -61,11 +61,6 @@
 "ownership_switch_business" = "Switch to business account";
 "ownership_switch_personal" = "Switch to personal account";
 "ownership_evidence_photos" = "Proof of authority photos";
-"ownership_checkin_qr_action" = "Check-in QR";
-"ownership_checkin_qr_hint" = "Scan to open the check-in form for this coffee shop.";
-"ownership_checkin_qr_description" = "Check-in QR code for coffee shop %@";
-"ownership_checkin_qr_share" = "Share PNG";
-"ownership_checkin_qr_error" = "Couldn’t generate the QR code. Try again.";
 "ownership_photo_previous" = "Move photo left";
 "ownership_photo_next" = "Move photo right";
 "ownership_photo_remove" = "Remove photo";

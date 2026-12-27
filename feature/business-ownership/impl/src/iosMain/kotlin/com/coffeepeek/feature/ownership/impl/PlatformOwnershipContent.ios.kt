@@ -23,14 +23,14 @@ val LocalIosOwnershipContent = staticCompositionLocalOf<@Composable (IosOwnershi
 
 @Composable
 internal actual fun PlatformOwnershipContent(model: OwnershipViewModel, account: OwnershipAccount,
-    picker: OwnershipPhotoPicker, tab: Boolean, claim: Boolean, checkInLink: (String) -> String?,
-    shareQr: (ByteArray, String) -> Unit, openBusiness: (String, String) -> Unit): Boolean {
+    picker: OwnershipPhotoPicker, tab: Boolean, claim: Boolean,
+    openBusiness: (String, String) -> Unit): Boolean {
     val factory = LocalIosOwnershipContent.current
     val state by model.state.collectAsState()
     var choosePhotos by remember { mutableStateOf<() -> Unit>({}) }
     val open by rememberUpdatedState(openBusiness)
     val session = remember(model) { IosOwnershipSession(model, account, tab, claim,
-        { choosePhotos() }, checkInLink, shareQr, { kind, id -> open(kind, id) }) }
+        { choosePhotos() }, { kind, id -> open(kind, id) }) }
     val controller = factory(session)
     CompositionLocalProvider(LocalUIViewController provides controller) {
         OwnershipNativePhotoInput(state, model::onAction, picker) { choosePhotos = it }
