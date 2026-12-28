@@ -19,7 +19,7 @@ struct ShelfNativeCropEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(strings["shelf_crop_title"]).font(.title2.weight(.semibold))
+            Text(strings["shelf_crop_title"]).font(CoffeePeekNativeStyle.font(.title3))
             Text(strings["shelf_crop_hint"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
             canvas.frame(maxWidth: .infinity, maxHeight: .infinity)
             DisclosureGroup(strings["shelf_crop_corner"]) { adjustment }
@@ -54,7 +54,7 @@ struct ShelfNativeCropEditor: View {
         .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { value in
             if !draggingCorner { pan = CGSize(width: panStart.width + value.translation.width, height: panStart.height + value.translation.height) }
         }.onEnded { _ in panStart = pan })
-        .background(CoffeePeekNativeStyle.surfaceVariant, in: RoundedRectangle(cornerRadius: 16))
+        .background(CoffeePeekNativeStyle.surfaceVariant, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
     }
 
     private func focusSelection(in size: CGSize) {
@@ -134,7 +134,7 @@ struct ShelfNativeCropEditor: View {
 
     private func axis(_ key: String, horizontal: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(strings[key]).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(strings[key]).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             Slider(value: Binding(get: {
                 guard points.indices.contains(selected) else { return 0.5 }
                 return Double(horizontal ? points[selected].x : points[selected].y)

@@ -3,6 +3,7 @@ package com.coffeepeek.admin.di.settings
 import com.coffeepeek.admin.analytics.Analytics
 import com.coffeepeek.admin.analytics.AnalyticsConsent
 import com.coffeepeek.admin.analytics.AnalyticsService
+import com.coffeepeek.admin.di.attribution.SharePlacement
 import com.coffeepeek.feature.appupdate.impl.UpdateCoordinator
 import com.coffeepeek.feature.appupdate.impl.UpdatePhase
 import com.coffeepeek.admin.legal.LegalUrls
@@ -106,7 +107,7 @@ internal fun UpdatePhase.toStep() = when (this) {
 
 internal class AppSettingsExternalActions(
     private val openUrl: (String) -> Unit = { OpenInBrowser.openInBrowser(it) },
-    private val shareText: (String) -> Unit = { com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(it, "settings") },
+    private val shareText: (String) -> Unit = { com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(it, SharePlacement.Settings) },
     private val reviewUrl: String? = appReviewUrl(AppConfig.updatePlatform, AppConfig.updateChannel),
 ) : SettingsExternalActions {
     override val canRateApp: Boolean = reviewUrl != null

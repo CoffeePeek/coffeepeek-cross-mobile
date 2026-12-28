@@ -40,7 +40,7 @@ struct ShopDetailNativeScreen: View {
                 actions.visible(names)
             }
         }
-        .font(CoffeePeekNativeStyle.font(15)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background).tint(CoffeePeekNativeStyle.accent)
         .allowsHitTesting(state.active)
         .sheet(isPresented: Binding(get: { state.priceVisible }, set: { if !$0 { actions.call("dismiss-price") } })) {
@@ -72,12 +72,12 @@ struct ShopDetailNativeScreen: View {
                 checkIns
                 Button { actions.call("report-shop") } label: {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(text("report")).font(CoffeePeekNativeStyle.font(16, weight: "SemiBold"))
+                        Text(text("report")).font(CoffeePeekNativeStyle.font(.headline))
                         Text(text("report-body")).foregroundStyle(CoffeePeekNativeStyle.secondary)
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(16)
                 }.buttonStyle(.plain)
-                    .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 24))
-                    .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
+                    .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+                    .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
                     .padding(.horizontal, 16)
             }
             .padding(.bottom, 16)
@@ -130,7 +130,7 @@ struct ShopDetailNativeScreen: View {
 
     private func heroNameAddress(_ details: IosShopDetails) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(details.title).font(CoffeePeekNativeStyle.font(28, weight: "Bold", relativeTo: .title)).lineLimit(3)
+            Text(details.title).font(CoffeePeekNativeStyle.font(.title3)).lineLimit(3)
                 .accessibilityAddTraits(.isHeader)
             if let address = details.address, !address.isEmpty {
                 Button { actions.call("map") } label: { Label(address, systemImage: "mappin.and.ellipse") }
@@ -243,17 +243,17 @@ struct ShopDetailNativeScreen: View {
                 }
                     .foregroundStyle(symbol == "star.fill" ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary)
                     .accessibilityHidden(true)
-                Text(value).font(CoffeePeekNativeStyle.font(14, weight: "SemiBold"))
+                Text(value).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                     .fixedSize(horizontal: compact, vertical: false)
             }.foregroundStyle(CoffeePeekNativeStyle.foreground)
-            Text(subtitle).font(CoffeePeekNativeStyle.font(11, relativeTo: .caption2))
+            Text(subtitle).font(CoffeePeekNativeStyle.font(.small))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 .fixedSize(horizontal: compact, vertical: false)
         }
         .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
         .padding(8)
-        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 14))
-        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
+        .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -261,7 +261,7 @@ struct ShopDetailNativeScreen: View {
     private var status: some View {
         VStack(spacing: 16) {
             if state.loading { CoffeePeekNativeLoader(label: text("loading")) }
-            else { Text(text("error")).font(CoffeePeekNativeStyle.font(20, weight: "SemiBold")); recovery }
+            else { Text(text("error")).font(CoffeePeekNativeStyle.font(.title3)); recovery }
         }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -325,11 +325,11 @@ struct ShopDetailNativeScreen: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.black)
+            .foregroundStyle(CoffeePeekNativeStyle.onAccent)
             .shopDetailGlassPrimary()
             .shopDetailExposure("CheckIn", id: "check-in")
         }
-        .font(CoffeePeekNativeStyle.font(16, weight: "SemiBold"))
+        .font(CoffeePeekNativeStyle.font(.headline))
         .frame(maxWidth: .infinity).padding(.horizontal, 16).padding(.vertical, 12).padding(.bottom, bottomInset)
     }
 
@@ -337,7 +337,7 @@ struct ShopDetailNativeScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Text(text("price")).font(CoffeePeekNativeStyle.font(22, weight: "SemiBold", relativeTo: .title2))
+                    Text(text("price")).font(CoffeePeekNativeStyle.font(.title3))
                     Spacer()
                     Button { actions.call("dismiss-price") } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                         .accessibilityLabel(text("price-dismiss"))
@@ -349,7 +349,7 @@ struct ShopDetailNativeScreen: View {
                         Text(tier.label).frame(maxWidth: .infinity, alignment: .leading)
                         if tier.selected { Image(systemName: "checkmark").foregroundStyle(CoffeePeekNativeStyle.accent) }
                     }.padding(12).background(tier.selected ? CoffeePeekNativeStyle.accent.opacity(0.15) : .clear,
-                        in: RoundedRectangle(cornerRadius: 16))
+                        in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                         .accessibilityElement(children: .combine)
                         .accessibilityValue(tier.selected ? text("price-selected") : "")
                 }
@@ -362,7 +362,7 @@ struct ShopDetailNativeScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Text(text("wave")).font(CoffeePeekNativeStyle.font(22, weight: "SemiBold", relativeTo: .title2))
+                    Text(text("wave")).font(CoffeePeekNativeStyle.font(.title3))
                     Spacer()
                     Button { actions.call("dismiss-wave") } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                         .accessibilityLabel(text("wave-dismiss"))
@@ -373,7 +373,7 @@ struct ShopDetailNativeScreen: View {
                         Text(tier.label).frame(maxWidth: .infinity, alignment: .leading)
                         if tier.selected { Image(systemName: "checkmark").foregroundStyle(CoffeePeekNativeStyle.accent) }
                     }.padding(12).background(tier.selected ? CoffeePeekNativeStyle.accent.opacity(0.15) : .clear,
-                        in: RoundedRectangle(cornerRadius: 16))
+                        in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                         .accessibilityElement(children: .combine)
                         .accessibilityValue(tier.selected ? text("wave-selected") : "")
                 }
@@ -389,14 +389,14 @@ private struct ShopHeroPhotoMetadata: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 8) {
-            Text(kind).font(CoffeePeekNativeStyle.font(11, weight: "Bold", relativeTo: .caption2))
+            Text(kind).font(CoffeePeekNativeStyle.font(.small, weight: "Bold"))
                 .foregroundStyle(CoffeePeekNativeStyle.accent)
                 .multilineTextAlignment(.trailing)
                 .padding(.horizontal, 10).padding(.vertical, 6)
                 .background(.black.opacity(0.3), in: Capsule())
                 .overlay { Capsule().strokeBorder(CoffeePeekNativeStyle.accent, lineWidth: 1) }
             if let position {
-                Text(position).font(CoffeePeekNativeStyle.font(12, relativeTo: .caption)).foregroundStyle(.white)
+                Text(position).font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(.white)
             }
         }
     }
@@ -412,7 +412,7 @@ private struct ShopHeroPhotoMetadata: View {
 @MainActor
 private func shopDetailCheckInsHeader(title: String, label: String, showAll: Bool, onOpen: @escaping () -> Void) -> some View {
     HStack {
-        Text(title).font(CoffeePeekNativeStyle.font(22, weight: "SemiBold", relativeTo: .title2))
+        Text(title).font(CoffeePeekNativeStyle.font(.title3))
             .accessibilityAddTraits(.isHeader)
         Spacer()
         if showAll {

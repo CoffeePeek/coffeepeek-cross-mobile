@@ -78,7 +78,7 @@ private struct GuestProfileScreen: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 16).padding(.bottom, 100)
         }
-        .font(CoffeePeekNativeStyle.font(17))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())

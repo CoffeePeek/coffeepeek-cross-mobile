@@ -3,6 +3,7 @@ package com.coffeepeek.admin.di.profile
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import com.coffeepeek.admin.di.attribution.SharePlacement
 import com.coffeepeek.feature.profile.domain.PublicProfileData
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.di.media.PlatformPhotoViewer
@@ -35,7 +36,7 @@ internal class FeaturePublicProfileScreenRenderer(private val entry: PublicProfi
             onOpenRoaster = { Navigator.navigate(Navigator.Screen.RoasterDetail(it)) },
             onLogin = { Navigator.navigate(Navigator.Screen.Auth) },
             onOpenUser = { userSlug, userNickname, avatar -> Navigator.navigate(Navigator.Screen.UserProfile(userSlug, userNickname, avatar)) },
-            onShare = { url -> com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(url, "public_profile") },
+            onShare = { url -> com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(url, SharePlacement.Profile) },
             checkInsOnly = checkInsOnly, modifier = Modifier)
     }
 }

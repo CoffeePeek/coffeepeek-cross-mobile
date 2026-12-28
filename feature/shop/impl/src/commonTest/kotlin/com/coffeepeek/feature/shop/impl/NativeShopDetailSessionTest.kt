@@ -58,6 +58,11 @@ class NativeShopDetailSessionTest {
         runCurrent()
         assertEquals(1, events.count { it.event is ShopDetailEvent.CreateCheckIn })
         assertEquals(3, events.single().sessionGeneration)
+        request.repeat()
+        owner.openLinkedCheckIn(request)
+        owner.openLinkedCheckIn(request)
+        runCurrent()
+        assertEquals(2, events.count { it.event is ShopDetailEvent.CreateCheckIn })
         job.cancel()
     }
     @Test fun quickNativeReturnsRetainTheLoadedSnapshot() = runTest(dispatcher) {

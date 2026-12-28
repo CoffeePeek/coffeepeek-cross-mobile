@@ -114,7 +114,7 @@ struct CoffeeDetailField: View {
             Spacer(minLength: 8)
             Text(value).multilineTextAlignment(.trailing)
         }
-        .font(.subheadline)
+        .font(CoffeePeekNativeStyle.font(.callout))
         .accessibilityElement(children: .combine)
     }
 }
@@ -127,20 +127,20 @@ struct CoffeeDetailOfferCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(coffeeWeight(offer.weight, strings)).font(.headline)
+                Text(coffeeWeight(offer.weight, strings)).font(CoffeePeekNativeStyle.font(.headline))
                 Spacer()
                 Text(strings.text("coffee_availability_" + offer.availability))
-                    .font(.subheadline)
+                    .font(CoffeePeekNativeStyle.font(.callout))
                     .foregroundStyle(availabilityColor)
             }
-            Text(coffeePrice(offer, strings)).font(.title3.bold())
+            Text(coffeePrice(offer, strings)).font(CoffeePeekNativeStyle.font(.title3))
             Button(strings.text("coffee_open_seller"), action: open)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(CoffeePeekProminentButtonStyle())
                 .disabled(!offer.canOpenSeller)
             fields
         }
         .padding(14)
-        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
     }
 
     private var fields: some View {
@@ -155,10 +155,10 @@ struct CoffeeDetailOfferCard: View {
 
     private var availabilityColor: Color {
         switch offer.availability {
-        case "InStock": .green
-        case "OutOfStock": .red
-        case "PreOrder": .accentColor
-        default: .secondary
+        case "InStock": CoffeePeekNativeStyle.successText
+        case "OutOfStock": CoffeePeekNativeStyle.secondary
+        case "PreOrder": CoffeePeekNativeStyle.secondaryAccent
+        default: CoffeePeekNativeStyle.secondary
         }
     }
 
@@ -191,14 +191,14 @@ struct CoffeeSimilarCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Button(action: open) { summary }.buttonStyle(.plain)
             HStack {
-                Text(coffeePrice(selectedOffer, strings)).font(.headline)
+                Text(coffeePrice(selectedOffer, strings)).font(CoffeePeekNativeStyle.font(.headline))
                 Spacer()
                 weights
             }
         }
         .padding(12)
         .frame(width: 246)
-        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
     }
 
     private var selectedOffer: IosCoffeeOffer? {
@@ -209,12 +209,12 @@ struct CoffeeSimilarCard: View {
         VStack(alignment: .leading, spacing: 6) {
             CoffeeDetailImage(url: coffee.photo, images: images)
                 .aspectRatio(1.4, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
                 .overlay(alignment: .bottomTrailing) { roasterBadge.padding(8) }
-            Text(coffee.name).font(.headline).lineLimit(1)
-            if !coffee.countries.isEmpty { Text(coffee.countries).font(.footnote).foregroundStyle(.secondary) }
+            Text(coffee.name).font(CoffeePeekNativeStyle.font(.headline)).lineLimit(1)
+            if !coffee.countries.isEmpty { Text(coffee.countries).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(.secondary) }
             if !coffee.tastes.isEmpty {
-                Text(coffee.tastes.joined(separator: " · ")).font(.footnote).foregroundStyle(.secondary)
+                Text(coffee.tastes.joined(separator: " · ")).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,7 +226,7 @@ struct CoffeeSimilarCard: View {
             if let logo = coffee.roasterPhoto, !logo.isEmpty {
                 CoffeeDetailImage(url: logo, images: images)
             } else {
-                Text(String(coffee.roasterName.prefix(2)).uppercased()).font(.caption.bold())
+                Text(String(coffee.roasterName.prefix(2)).uppercased()).font(CoffeePeekNativeStyle.font(.caption, weight: "SemiBold"))
             }
         }
         .frame(width: 40, height: 40)
@@ -246,7 +246,7 @@ struct CoffeeSimilarCard: View {
                 }
             }
         } else {
-            Text(coffeeWeight(selectedOffer?.weight, strings)).font(.caption)
+            Text(coffeeWeight(selectedOffer?.weight, strings)).font(CoffeePeekNativeStyle.font(.caption))
         }
     }
 }

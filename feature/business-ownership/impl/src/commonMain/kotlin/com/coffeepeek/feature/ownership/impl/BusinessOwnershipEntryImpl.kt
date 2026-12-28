@@ -17,23 +17,22 @@ import com.coffeepeek.feature.ownership.impl.ui.compose.model.OwnershipEvent
 fun createBusinessOwnershipEntry(
     repository: BusinessOwnershipRepository, account: OwnershipAccount,
     image: OwnershipImage, picker: OwnershipPhotoPicker, backHandler: OwnershipBackHandler,
-    checkInLink: (String) -> String?, shareCheckInQr: (ByteArray, String) -> Unit,
     onEdit: (String, String) -> Unit = { _, _ -> },
     onOpenBusiness: (String, String) -> Unit = { _, _ -> },
     onLogin: () -> Unit = {},
+    /** Shown above the cafés in the business tab. */
+    tools: @Composable () -> Unit = {},
 ): BusinessOwnershipEntry {
-    return OwnershipEntry(repository, account, image, picker, backHandler, checkInLink, shareCheckInQr,
-        onEdit, onOpenBusiness, onLogin)
+    return OwnershipEntry(repository, account, image, picker, backHandler, onEdit, onOpenBusiness, onLogin, tools)
 }
 
 internal class OwnershipEntry(
     private val repository: BusinessOwnershipRepository, private val account: OwnershipAccount,
     private val image: OwnershipImage, private val picker: OwnershipPhotoPicker, private val backHandler: OwnershipBackHandler,
-    private val checkInLink: (String) -> String?,
-    private val shareCheckInQr: (ByteArray, String) -> Unit,
     private val onEdit: (String, String) -> Unit,
     private val onOpenBusiness: (String, String) -> Unit,
     private val onLogin: () -> Unit,
+    private val tools: @Composable () -> Unit,
 ) : BusinessOwnershipEntry {
     private val access = OwnershipAccess(repository, account)
     private val mutableProfileChanges = kotlinx.coroutines.flow.MutableStateFlow(0L)
@@ -43,7 +42,7 @@ internal class OwnershipEntry(
         OwnershipViewModel(repository, account, kind, slug, id, tab)
     internal fun nativeSession(model: OwnershipViewModel, tab: Boolean, claim: Boolean,
         choosePhotos: () -> Unit, dispose: () -> Unit) =
-        IosOwnershipSession(model, account, tab, claim, choosePhotos, checkInLink, shareCheckInQr,
+        IosOwnershipSession(model, account, tab, claim, choosePhotos,
             { kind, id -> openBusiness(model.state.value, kind, id) }, dispose)
     internal fun profileEditorId(kind: BusinessKind, id: String, slug: String,
         identities: Set<String> = access.state.value.ownedIdentities): String? {
@@ -83,9 +82,8 @@ internal class OwnershipEntry(
         val model = viewModel(key = "business-tab") { OwnershipViewModel(repository, account, businessTab = true) }
         val state by model.state.collectAsState()
         val open = { kind: String, id: String -> openBusiness(state, kind, id) }
-        if (PlatformOwnershipContent(model, account, picker, tab = true,
-                checkInLink = checkInLink, shareQr = shareCheckInQr, openBusiness = open)) return
-        BusinessTabContent(state, model::onAction, image, checkInLink, shareCheckInQr) { kind, id -> open(kind.name, id) }
+        if (PlatformOwnershipContent(model, account, picker, tab = true, openBusiness = open)) return
+        BusinessTabContent(state, model::onAction, image, tools) { kind, id -> open(kind.name, id) }
     }
 
     private fun openBusiness(state: com.coffeepeek.feature.ownership.impl.ui.compose.model.OwnershipState, kind: String, id: String) {

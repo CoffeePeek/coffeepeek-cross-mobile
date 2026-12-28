@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>CoffeePeek</string>
+    <string>coffeepeek.</string>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleLocalizations</key>
@@ -36,7 +36,7 @@
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
     <key>NSCameraUsageDescription</key>
-    <string>Камера нужна, чтобы добавлять фотографии кофеен и отзывов и снимать пачки кофе для вашей полки.</string>
+    <string>Камера нужна, чтобы сканировать QR кофейни, добавлять фотографии кофеен и отзывов и снимать пачки кофе для вашей полки.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Геопозиция нужна, чтобы находить кофейни рядом с вами.</string>
     <key>NSPhotoLibraryUsageDescription</key>

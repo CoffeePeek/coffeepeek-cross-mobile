@@ -53,7 +53,7 @@ private struct StreakLockScreen: View {
 private struct StreakTitle: View {
     let state: CoffeePeekStreakAttributes.ContentState
     var body: some View {
-        Text("\(StreakCopy.title(state.days, state.language))  ·  CoffeePeek")
+        Text("\(StreakCopy.title(state.days, state.language))  ·  coffeepeek.")
             .font(.system(size: 14, weight: .bold)).foregroundStyle(StreakStyle.title)
             .lineLimit(1).minimumScaleFactor(0.75)
     }

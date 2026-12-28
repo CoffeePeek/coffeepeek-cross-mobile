@@ -1,6 +1,7 @@
 package com.coffeepeek.admin.di.coffee
 
 import com.coffeepeek.admin.sandbox.backend.SandboxBackend
+import com.coffeepeek.admin.sandbox.backend.SandboxCity
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.network.SessionCredentials
 import com.coffeepeek.core.network.SessionTokens
@@ -37,9 +38,9 @@ class CoffeeModuleTest {
         try {
             val repository = app.koin.get<CoffeeRepository>()
             assertSame(repository, app.koin.get<CoffeeRepository>())
-            assertEquals("Sandbox Ethiopia", repository.search("", CoffeeFilters(), 1).getOrThrow().items.first().name)
+            assertEquals(SandboxCity.ETHIOPIA, repository.search("", CoffeeFilters(), 1).getOrThrow().items.first().name)
             val picker = app.koin.get<CoffeePicker>()
-            assertEquals(listOf("sandbox-kenya"), picker.search("  Kenya ").getOrThrow().map { it.slug })
+            assertEquals(listOf("sandbox-kenya"), picker.search("  Кения ").getOrThrow().map { it.slug })
             assertNotNull(featureCoffeeScreenRenderer(repository))
         } finally {
             app.close()

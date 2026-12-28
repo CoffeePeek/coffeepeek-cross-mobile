@@ -45,7 +45,7 @@ internal fun ShopContactSection(
     if (phone == null && links.isEmpty()) return
     Column(modifier.shopExposure(ShopExposure.Contacts).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
         ShopSectionTitle(stringResource(Res.string.shop_contact_title))
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.radius2xl),
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
             phone?.let { link ->

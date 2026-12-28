@@ -96,7 +96,7 @@ private fun LazyListScope.section(title: String) = item(key = "section-$title") 
 
 @Composable
 private fun HomeCheckInBeanRow(title: String, subtitle: String?, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(CoffeePeekDimens.radiusMd)).clickable(role = Role.Button, onClick = onClick)
         .padding(horizontal = 8.dp, vertical = 12.dp)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -112,7 +112,7 @@ private val BagCardShape = RoundedCornerShape(4.dp)
 private fun HomeCheckInShelfBagRow(
     bag: HomeCheckInShelfBag, unnamed: String, image: @Composable (url: String, Modifier) -> Unit, onClick: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(CoffeePeekDimens.radiusMd)).clickable(role = Role.Button, onClick = onClick)
         .padding(horizontal = 8.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         // The slot only bounds the card: the card keeps its own proportions, so the clip follows the card, not the slot.

@@ -14,7 +14,7 @@
 "notifications_read_all" = "Прачытаць усе";
 "notifications_empty_title" = "Пакуль ціха";
 "notifications_empty_description" = "Новыя апавяшчэнні з’явяцца тут. Зазірніце на кубак кавы крыху пазней.";
-"notifications_sign_in_title" = "Увайдзіце ў CoffeePeek";
+"notifications_sign_in_title" = "Увайдзіце ў coffeepeek";
 "notifications_sign_in_description" = "Тут будуць рашэнні мадэрацыі, новыя кавярні і навіны.";
 "notifications_sign_in" = "Увайсці";
 "notifications_inbox_load_failed" = "Не ўдалося загрузіць апавяшчэнні";

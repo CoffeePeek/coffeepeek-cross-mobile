@@ -14,7 +14,7 @@ struct CollectionPosterPreview: View {
             VStack(spacing: 16) {
                 if model.state.loading { CoffeePeekNativeLoader(label: strings["collections_loading"], size: 32, showsLabel: true) }
                 if model.state.failure != nil {
-                    Text(strings["collections_load_failed"]).foregroundStyle(.red)
+                    Text(strings["collections_load_failed"]).foregroundStyle(CoffeePeekNativeStyle.error)
                     Button(strings["collections_retry"], action: model.workspace.reload)
                 }
                 if let poster = model.workspace.poster() {

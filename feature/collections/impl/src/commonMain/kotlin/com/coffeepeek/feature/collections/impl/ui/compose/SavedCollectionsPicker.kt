@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.*
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.collections.domain.model.*
 import com.coffeepeek.feature.collections.impl.ui.model.*
@@ -83,7 +84,7 @@ internal fun SavedMembershipRow(value: SavedCollectionSummary, checked: Boolean,
     Column {
         Row(Modifier.fillMaxWidth().toggleable(checked, enabled, role = Role.Checkbox, onValueChange = { onClick() }).padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            image(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
+            image(Modifier.size(48.dp).clip(RoundedCornerShape(CoffeePeekDimens.radiusMd)))
             Column(Modifier.weight(1f)) {
                 Text(value.title, style = MaterialTheme.typography.bodyLarge)
                 Text(stringResource(Res.string.collections_saved_count, value.itemCount), style = MaterialTheme.typography.bodySmall,

@@ -71,6 +71,7 @@ private final class SettingsTabLayout: ObservableObject {
 private struct SettingsTabHost: View {
     let model: IosSettingsTab
     @ObservedObject var layout: SettingsTabLayout
+    @StateObject private var loyalty = LoyaltyNativeWorkModel()
 
     var body: some View {
         SettingsStateHost(
@@ -85,8 +86,9 @@ private struct SettingsTabHost: View {
             SettingsNativeTab(
                 state: state, strings: strings, open: model.open, activateUpdate: model.activateUpdate,
                 setPushEnabled: model.setPushEnabled, refreshNotifications: model.refreshNotifications,
-                switchAccount: model.switchAccount, headerTopInset: layout.headerTopInset
+                switchAccount: model.switchAccount, loyalty: loyalty, headerTopInset: layout.headerTopInset
             )
+            .loyaltyNativeQr(loyalty, languageTag: state.languageTag)
         }
     }
 }

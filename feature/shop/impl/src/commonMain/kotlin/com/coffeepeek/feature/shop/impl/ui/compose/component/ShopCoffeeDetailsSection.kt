@@ -37,7 +37,7 @@ internal fun ShopCoffeeDetailsSection(
     Column(section.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
         if (coffee.roasters.isNotEmpty()) {
             ShopSectionTitle(stringResource(Res.string.shop_coffee_roasters))
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.radius2xl),
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
                 coffee.roasters.forEachIndexed { index, roaster ->

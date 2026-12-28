@@ -3,7 +3,7 @@
 "roaster_search_clear" = "Ачысціць пошук";
 "roaster_search_back" = "Назад";
 "roaster_suggestion_title" = "Не знайшлі патрэбнага абсмажчыка?";
-"roaster_suggestion_description" = "Прапануйце дадаць яго ў CoffeePeek — пасля праверкі ён з’явіцца ў каталогу.";
+"roaster_suggestion_description" = "Прапануйце дадаць яго ў coffeepeek — пасля праверкі ён з’явіцца ў каталогу.";
 "roaster_suggestion_action" = "Дадаць абсмажчыка";
 "roaster_loading" = "Загрузка";
 "roaster_refresh" = "Абнавіць абсмажчыкаў";

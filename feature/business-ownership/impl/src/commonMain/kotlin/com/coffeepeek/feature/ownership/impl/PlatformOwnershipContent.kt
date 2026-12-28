@@ -9,5 +9,4 @@ import com.coffeepeek.feature.ownership.impl.ui.OwnershipViewModel
 @Composable
 internal expect fun PlatformOwnershipContent(model: OwnershipViewModel, account: OwnershipAccount,
     picker: OwnershipPhotoPicker, tab: Boolean = false, claim: Boolean = false,
-    checkInLink: (String) -> String? = { null }, shareQr: (ByteArray, String) -> Unit = { _, _ -> },
     openBusiness: (String, String) -> Unit = { _, _ -> }): Boolean

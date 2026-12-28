@@ -14,7 +14,7 @@
 "notifications_read_all" = "Прочитать всё";
 "notifications_empty_title" = "Пока тихо";
 "notifications_empty_description" = "Новые уведомления появятся здесь. Загляните за чашкой кофе чуть позже.";
-"notifications_sign_in_title" = "Войдите в CoffeePeek";
+"notifications_sign_in_title" = "Войдите в coffeepeek";
 "notifications_sign_in_description" = "Здесь будут решения модерации, новые кофейни и новости.";
 "notifications_sign_in" = "Войти";
 "notifications_inbox_load_failed" = "Не удалось загрузить уведомления";

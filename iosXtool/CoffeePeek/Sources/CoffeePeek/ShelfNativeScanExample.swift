@@ -12,7 +12,7 @@ struct ShelfNativeScanExample: View {
                 Text(strings["shelf_scan_example_before"]).frame(maxWidth: .infinity)
                 Text(strings["shelf_scan_example_after"]).frame(maxWidth: .infinity)
             }
-            .font(CoffeePeekNativeStyle.font(12, weight: "Medium", relativeTo: .caption))
+            .font(CoffeePeekNativeStyle.font(.small))
             .multilineTextAlignment(.center)
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
         }

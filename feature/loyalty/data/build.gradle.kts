@@ -11,7 +11,6 @@ plugins {
 android.namespace = "com.coffeepeek.feature.loyalty.data"
 
 dependencies {
-    api(project(module.feature.loyalty.api))
     api(project(module.feature.loyalty.domain))
     api(libs.ktor.client.core)
     implementation(project(module.core.network))

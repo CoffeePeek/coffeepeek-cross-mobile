@@ -141,7 +141,7 @@ struct RegisterScreen: View {
     private var socialOptions: some View {
         VStack(spacing: 10) {
             Text(strings.text("auth_or"))
-                .font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                .font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             if let apple = actions.apple {
                 CoffeePeekAppleSignInButton(title: strings.text("auth_sign_in_apple"), action: apple)
             }

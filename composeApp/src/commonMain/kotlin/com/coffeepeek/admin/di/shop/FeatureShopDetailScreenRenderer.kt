@@ -1,5 +1,6 @@
 package com.coffeepeek.admin.di.shop
 
+import com.coffeepeek.admin.di.attribution.SharePlacement
 import com.coffeepeek.admin.di.collections.FavoriteCollectionsPrompt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -178,7 +179,7 @@ internal class FeatureShopDetailScreenRenderer(
     }
 
     private suspend fun share(effect: ShopDetailEffect.ShareShop, session: ShopBrowsingHostSession) {
-        if (session.lease.isCurrent()) com.coffeepeek.admin.di.attribution.AppAttribution.shareAction(effect.canonicalPath, "shop_header", effect.title)
+        if (session.lease.isCurrent()) com.coffeepeek.admin.di.attribution.AppAttribution.shareAction(effect.canonicalPath, SharePlacement.Shop, effect.title)
     }
 }
 

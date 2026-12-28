@@ -105,7 +105,7 @@ private fun CoffeePeekRatingStars(value: Double, starSize: Dp, enabled: Boolean,
 @Composable
 private fun CoffeePeekRatingChoice(score: Int, value: Double, starSize: Dp, enabled: Boolean,
     active: Color, inactive: Color, description: String, onChange: (Int) -> Unit, modifier: Modifier) {
-    Box(modifier.clip(RoundedCornerShape(8.dp))
+    Box(modifier.clip(RoundedCornerShape(CoffeePeekDimens.radiusSm))
         .selectable(selected = value == score.toDouble(), enabled = enabled, role = Role.Button) { onChange(score) }
         .semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         CoffeePeekRatingStar(coffeePeekRatingStarFill(value, score - 1), starSize, active, inactive)

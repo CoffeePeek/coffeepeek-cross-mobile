@@ -1,7 +1,6 @@
 import ComposeApp
 import SwiftUI
 import UIKit
-import CoreImage
 
 @MainActor
 func makeShopCheckInRouteController(route: IosShopCheckInRoute) -> UIViewController {
@@ -97,7 +96,7 @@ private struct ShopCheckInNativeHost: View {
     }
 
     var body: some View {
-        ShopCheckInNativeScreen(state: model.state, strings: model.strings, actions: model.actions, loyaltyEditor: model.editor, checkInAttempt: model.checkInAttempt)
+        ShopCheckInNativeScreen(state: model.state, strings: model.strings, actions: model.actions, loyalty: model.loyalty)
             .onAppear(perform: model.observe)
             .background(CoffeePeekLocalBackProtection(protected: true))
     }
@@ -106,13 +105,14 @@ private struct ShopCheckInNativeHost: View {
 @MainActor
 final class ShopCheckInNativeModel: ObservableObject {
     let editor: IosShopCheckInEditor
-    let checkInAttempt = UUID().uuidString
+    let loyalty: LoyaltyNativeVisitModel?
     @Published private(set) var state: IosShopCheckInState
     @Published private(set) var strings: CheckInNativeStrings
     private var observation: IosShopCheckInObservation?
 
     init(editor: IosShopCheckInEditor) {
         self.editor = editor
+        loyalty = editor.loyalty().map(LoyaltyNativeVisitModel.init)
         state = editor.current()
         strings = CheckInNativeStrings(languageTag: editor.languageTag(), table: "NativeShopCheckIn")
     }
@@ -145,15 +145,13 @@ struct ShopCheckInNativeScreen: View {
     let state: IosShopCheckInState
     let strings: CheckInNativeStrings
     let actions: ShopCheckInNativeActions
-    let loyaltyEditor: IosShopCheckInEditor?
-    let checkInAttempt: String
+    let loyalty: LoyaltyNativeVisitModel?
     @State private var keyboardVisible = false
     @State private var phase: ShopCheckInNativePhase
 
     init(state: IosShopCheckInState, strings: CheckInNativeStrings, actions: ShopCheckInNativeActions,
-         initialPhase: ShopCheckInNativePhase? = nil, loyaltyEditor: IosShopCheckInEditor? = nil, checkInAttempt: String = "") {
-        self.checkInAttempt = checkInAttempt
-        self.loyaltyEditor = loyaltyEditor
+         initialPhase: ShopCheckInNativePhase? = nil, loyalty: LoyaltyNativeVisitModel? = nil) {
+        self.loyalty = loyalty
         self.state = state
         self.strings = strings
         self.actions = actions
@@ -168,9 +166,6 @@ struct ShopCheckInNativeScreen: View {
             } else {
                 header
                 if state.active { progress.padding(.horizontal, 16).padding(.bottom, 8) }
-                if let loyaltyEditor, state.active, !state.loading, !state.submitting, !state.deliveryUnconfirmed {
-                    CheckInLoyaltyButton(editor: loyaltyEditor, strings: strings, attempt: checkInAttempt).id(ObjectIdentifier(loyaltyEditor))
-                }
                 scrollContent
             }
         }
@@ -178,7 +173,7 @@ struct ShopCheckInNativeScreen: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if state.active && !state.loading && !state.submitting && !state.submitted && !keyboardVisible { footer }
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
         .tint(CoffeePeekNativeStyle.accent)
@@ -211,6 +206,7 @@ struct ShopCheckInNativeScreen: View {
             CoffeePeekNativeLoader(label: strings["shop_checkin_form_sending"], size: 32, showsLabel: true)
                 .frame(maxWidth: .infinity).padding(.vertical, 32)
         } else {
+            if let loyalty { LoyaltyNativeCheckIn(model: loyalty, languageTag: strings.languageTag) }
             if hasWarnings { warnings }
             ShopCheckInNativeFields(state: state, strings: strings, actions: actions, phase: phase)
         }
@@ -228,7 +224,7 @@ struct ShopCheckInNativeScreen: View {
             } else {
                 CoffeePeekNativeChevronButton(label: strings["shop_checkin_form_dismiss"], symbol: "xmark", action: actions.dismiss)
             }
-            Text(stepTitle).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+            Text(stepTitle).font(CoffeePeekNativeStyle.font(.title3))
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity).accessibilityAddTraits(.isHeader)
             if state.active && state.hasDraft && !state.loading && !state.submitting {
@@ -255,13 +251,13 @@ struct ShopCheckInNativeScreen: View {
                 Button(strings["shop_checkin_form_history"], action: actions.openHistory)
                 Button(strings["shop_checkin_form_history_checked"], action: actions.historyChecked)
             }
-            if state.draftFailed { Text(strings["shop_checkin_form_draft_error"]).foregroundStyle(.red) }
+            if state.draftFailed { Text(strings["shop_checkin_form_draft_error"]).foregroundStyle(CoffeePeekNativeStyle.error) }
             if let message = state.serverMessage, !message.isEmpty {
-                Text(message).foregroundStyle(.red)
+                Text(message).foregroundStyle(CoffeePeekNativeStyle.error)
             } else if let key = state.failureKey {
-                Text(strings[key]).foregroundStyle(.red)
+                Text(strings[key]).foregroundStyle(CoffeePeekNativeStyle.error)
             }
-            if let key = state.validationKey { Text(strings[key]).foregroundStyle(.red) }
+            if let key = state.validationKey { Text(strings[key]).foregroundStyle(CoffeePeekNativeStyle.error) }
         }.accessibilityElement(children: .contain)
     }
 
@@ -387,89 +383,4 @@ func shopCheckInPreviewState(uncertain: Bool = false, submitted: Bool = false, s
     ShopCheckInNativeScreen(state: shopCheckInPreviewState(shopSelectionIncluded: true),
         strings: CheckInNativeStrings(languageTag: "be", table: "NativeShopCheckIn"),
         actions: ShopCheckInNativeActions()).preferredColorScheme(.dark)
-}
-
-private struct CheckInLoyaltyButton: View {
-    let editor: IosShopCheckInEditor
-    let strings: CheckInNativeStrings
-    @Environment(\.scenePhase) private var scenePhase
-    let attempt: String
-    @State private var wallet: IosLoyaltyWallet?
-    @State private var programShopId: String?
-    @State private var presented = false
-    @State private var credited = false
-    @State private var image: UIImage?
-    @State private var retry = 0
-    @State private var errorKey: String?
-
-    var body: some View {
-        Group {
-            if let wallet {
-                Button(strings[credited ? "loyalty_checkin_success" : "loyalty_checkin_show"],
-                       systemImage: credited ? "checkmark.circle" : "qrcode") {
-                    image = nil
-                    errorKey = nil
-                    presented = true
-                }
-                .disabled(credited)
-                .foregroundStyle(CoffeePeekNativeStyle.foreground)
-                .frame(minHeight: 44)
-                .sheet(isPresented: $presented) {
-                    VStack(spacing: 16) {
-                        if credited {
-                            Label(strings["loyalty_checkin_success"], systemImage: "checkmark.circle")
-                        } else if let image {
-                            Text(strings["loyalty_checkin_show"])
-                            Image(uiImage: image).interpolation(.none).resizable().scaledToFit()
-                                .frame(maxWidth: 240, maxHeight: 240).padding().background(.white)
-                                .accessibilityLabel(strings["loyalty_checkin_show"])
-                        } else if let errorKey {
-                            Button(strings[errorKey]) { retry += 1 }
-                        } else { ProgressView() }
-                        Button(strings["loyalty_checkin_close"]) { presented = false }
-                    }
-                    .presentationDetents([.medium, .large])
-                    .task(id: retry) { await display(wallet) }
-                }
-            }
-        }
-        .task {
-            guard let active = IosLoyaltyWalletKt.openIosCheckInWallet(),
-                  let program = try? await IosLoyaltyWalletKt.findIosLoyaltyProgram(slug: editor.loyaltyShopSlug),
-                  !Task.isCancelled, active.isActive() else { return }
-            programShopId = program.shopId
-            wallet = active
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase != .active { presented = false; image = nil }
-        }
-    }
-
-    private func display(_ wallet: IosLoyaltyWallet) async {
-        guard !credited else { return }
-        errorKey = nil
-        image = nil
-        let shopId = programShopId ?? editor.loyaltyShopId
-        let start = ContinuousClock.now
-        guard let qr = try? await wallet.issueCheckIn(attemptId: attempt, shopId: shopId),
-              !Task.isCancelled, wallet.isActive() else { errorKey = "loyalty_checkin_retry"; return }
-        if qr.status == "credited" { credited = true; return }
-        guard qr.status == "pending", let token = qr.token, let filter = CIFilter(name: "CIQRCodeGenerator") else {
-            errorKey = "loyalty_checkin_retry"; return
-        }
-        filter.setValue(Data(token.utf8), forKey: "inputMessage")
-        guard let output = filter.outputImage, let cg = CIContext().createCGImage(output, from: output.extent) else {
-            errorKey = "loyalty_checkin_retry"; return
-        }
-        image = UIImage(cgImage: cg)
-        let deadline = start + .milliseconds(qr.lifetimeMillis)
-        while ContinuousClock.now < deadline, wallet.isActive(), !Task.isCancelled {
-            do { try await Task.sleep(for: .seconds(2)) } catch { return }
-            guard let result = try? await wallet.checkInStatus(attemptId: attempt, shopId: shopId) else { continue }
-            if Task.isCancelled { return }
-            if result.status == "credited" { image = nil; credited = true; return }
-            if result.status != "pending" { break }
-        }
-        if !Task.isCancelled { image = nil; errorKey = "loyalty_checkin_expired" }
-    }
 }

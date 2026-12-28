@@ -31,12 +31,6 @@ class OwnProfileSectionRequest(
     val onUserSelected: () -> Unit = {},
 )
 
-/** Optional loyalty wallet entry surfaced inside the own-profile overflow menu. */
-class OwnProfileMembership(
-    val available: @Composable () -> Boolean = { false },
-    val sheet: @Composable (opened: Boolean, onDismiss: () -> Unit) -> Unit = { _, _ -> },
-)
-
 /** App-rendered pieces that only the owner's own profile shows. */
 class OwnProfileSlots(
     val shared: ProfileSlots,
@@ -48,7 +42,6 @@ class OwnProfileSlots(
     val loadError: @Composable (onRetry: () -> Unit) -> Unit,
     val shelf: OwnProfileShelf? = null,
     val collectionsRequest: OwnProfileSectionRequest? = null,
-    val membership: OwnProfileMembership = OwnProfileMembership(),
 )
 
 /** The Profile tab. Caller owns the tab, navigation, sign-in and the floating bar clearance. *

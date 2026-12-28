@@ -1,5 +1,8 @@
 # Loyalty V1 — P-04: границы и порядок реализации
 
+> **История.** Модель с купонами, кошельком и кассой отменена 27.12.2026 и удалена из приложений.
+> Действует [README фичи](../feature/loyalty/README.md) и эпик [tracker #108](https://github.com/CoffeePeek/coffeepeek-tracker/issues/108).
+
 Дата: 2026-12-12. Mobile source: `01a847274a7e04a14aa9c2b0aeed23c20f07bcba`.
 Ветка подготовки: `codex/migration-loyalty-preparation` от этого checkpoint.
 

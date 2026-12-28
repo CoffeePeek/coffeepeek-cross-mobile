@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.*
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.collections.domain.model.*
 import com.coffeepeek.feature.collections.impl.ui.compose.component.CollectionReorderablePlaceRow
@@ -93,7 +94,7 @@ private fun SavedEditorSaveButton(state: SavedCollectionsState, action: (SavedCo
         isLoading = state.busy, loadingDescription = stringResource(Res.string.collections_preparing),
         modifier = modifier.fillMaxWidth().coffeePeekViewportBottomPadding().coffeePeekScreenBottomPadding()
             .padding(start = 16.dp, end = 16.dp, bottom = 28.dp)
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(28.dp)))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(CoffeePeekDimens.cardRadius)))
 }
 
 @Composable

@@ -68,18 +68,18 @@ struct HomeCheckInNativeBeanPicker: View {
         }
         if state.catalog.beansLoading { CoffeePeekNativeLoader(label: strings["home_check_in_beans_loading"], size: 32, showsLabel: true).padding() }
         else if let key = state.catalog.beansIssueKey {
-            Text(strings[key]).foregroundStyle(.red)
+            Text(strings[key]).foregroundStyle(CoffeePeekNativeStyle.error)
             Button(strings["home_check_in_retry"], action: actions.search).frame(minHeight: 44)
         } else if bags.isEmpty && state.catalog.beans.isEmpty {
             VStack(spacing: 12) {
                 Image(systemName: "magnifyingglass").font(.system(size: 40)).accessibilityHidden(true)
-                Text(strings["home_check_in_beans_empty"]).font(CoffeePeekNativeStyle.font(17, weight: "Semibold"))
+                Text(strings["home_check_in_beans_empty"]).font(CoffeePeekNativeStyle.font(.headline))
                 Text(strings["home_check_in_beans_empty_hint"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }.frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.vertical, 24)
         }
     }
     private func section(_ key: String) -> some View {
-        Text(strings[key]).font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+        Text(strings[key]).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
             .foregroundStyle(CoffeePeekNativeStyle.secondary).padding(.top, 8).accessibilityAddTraits(.isHeader)
     }
     private func row(_ option: IosHomeCheckInOption, shelf: Bool) -> some View {
@@ -99,8 +99,8 @@ struct HomeCheckInNativeBeanPicker: View {
                     .frame(width: 44, height: 56).clipShape(RoundedRectangle(cornerRadius: 4))
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(option.name ?? strings["home_check_in_shelf_bag_unnamed"]).font(CoffeePeekNativeStyle.font(17))
-                if let detail = option.detail { Text(detail).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+                Text(option.name ?? strings["home_check_in_shelf_bag_unnamed"]).font(CoffeePeekNativeStyle.font(.body))
+                if let detail = option.detail { Text(detail).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
             }.frame(maxWidth: .infinity, alignment: .leading)
         }.padding(.horizontal, 8).padding(.vertical, shelf ? 8 : 12).contentShape(Rectangle())
     }

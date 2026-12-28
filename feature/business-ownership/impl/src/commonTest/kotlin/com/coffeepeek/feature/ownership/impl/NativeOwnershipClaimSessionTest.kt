@@ -74,8 +74,7 @@ class NativeOwnershipClaimSessionTest {
 
     private fun session(): IosOwnershipSession {
         val entry = createBusinessOwnershipEntry(NoClaimWrites, account, image = { _, _, _, _ -> },
-            picker = { _, _, content -> content {} }, backHandler = {},
-            checkInLink = { null }, shareCheckInQr = { _, _ -> })
+            picker = { _, _, content -> content {} }, backHandler = {})
         return createIosOwnershipClaimSession(entry, "CoffeeShop", "fixture", { _, receive -> photoDelivery = receive },
             { closes++ }, { logins++ }).also(sessions::add)
     }

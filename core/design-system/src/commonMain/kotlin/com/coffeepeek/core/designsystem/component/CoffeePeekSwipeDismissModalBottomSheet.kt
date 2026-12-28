@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -105,7 +106,7 @@ fun CoffeePeekSwipeDismissModalBottomSheet(
         // This fallback uses a separate modal window without a verified backdrop blur.
         // Keep the surface opaque so text behind the sheet cannot bleed through.
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         tonalElevation = 0.dp,
         contentWindowInsets = contentWindowInsets,
     ) {

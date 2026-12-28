@@ -11,7 +11,7 @@ struct CoffeePeekProfileSheetHeader: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(title).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+            Text(title).font(CoffeePeekNativeStyle.font(.title3))
                 .frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
             Button(action: close) { Image(systemName: "xmark").frame(width: 44, height: 44) }
                 .buttonStyle(.plain).shopDetailGlassCircle().accessibilityLabel(closeLabel)
@@ -141,7 +141,7 @@ struct OwnProfileHeader: View {
     }
 
     private var name: some View {
-        Text("@" + String(identity.name.drop(while: { $0 == "@" }))).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+        Text("@" + String(identity.name.drop(while: { $0 == "@" }))).font(CoffeePeekNativeStyle.font(.title3))
             .lineLimit(2)
             .accessibilityAddTraits(.isHeader)
     }
@@ -149,7 +149,7 @@ struct OwnProfileHeader: View {
     @ViewBuilder
     private var bio: some View {
         if let about = identity.about, !about.isEmpty {
-            Text(about).font(CoffeePeekNativeStyle.font(15, relativeTo: .subheadline))
+            Text(about).font(CoffeePeekNativeStyle.font(.callout))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
     }
@@ -176,7 +176,7 @@ struct OwnProfileHeader: View {
                            startPoint: .topLeading, endPoint: .bottomTrailing)
                 .overlay {
                     Text(String(identity.name.drop(while: { $0 == "@" }).prefix(1)).uppercased())
-                        .font(CoffeePeekNativeStyle.font(34, weight: "Semibold", relativeTo: .largeTitle))
+                        .font(CoffeePeekNativeStyle.font(.title1))
                         .foregroundStyle(CoffeePeekNativeStyle.color(0x1A1412))
                 }
         }
@@ -197,10 +197,10 @@ struct OwnProfileHeader: View {
     private func statLabel(_ data: (count: Int32, key: String)) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(data.count.formatted())
-                .font(CoffeePeekNativeStyle.font(22, weight: "Semibold", relativeTo: .title2))
+                .font(CoffeePeekNativeStyle.font(.title3))
                 .lineLimit(1)
             Text(strings[data.key])
-                .font(CoffeePeekNativeStyle.font(12, weight: "Medium", relativeTo: .caption))
+                .font(CoffeePeekNativeStyle.font(.small))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -234,7 +234,7 @@ struct CoffeePeekProfileConnectionsRow: View {
                 Image(systemName: followers ? "person.2" : "person").font(.system(size: 22)).accessibilityHidden(true)
                 Text(strings.connectionCount(count, followers: followers)).fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity, minHeight: 48).padding(.horizontal, 12).contentShape(Capsule())
-        }.buttonStyle(.plain).font(CoffeePeekNativeStyle.font(15, relativeTo: .subheadline))
+        }.buttonStyle(.plain).font(CoffeePeekNativeStyle.font(.callout))
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
             .background(CoffeePeekNativeStyle.surface, in: Capsule())
             .overlay { Capsule().strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
@@ -269,7 +269,7 @@ struct OwnProfileTabs: View {
             VStack(spacing: 8) {
                 if equalWidth {
                     Text(strings[tab.rawValue])
-                        .font(CoffeePeekNativeStyle.font(15, weight: selection == tab ? "Semibold" : "Regular"))
+                        .font(CoffeePeekNativeStyle.font(.callout, weight: selection == tab ? "SemiBold" : "Regular"))
                         .foregroundStyle(selection == tab ? CoffeePeekNativeStyle.foreground : CoffeePeekNativeStyle.secondary)
                         .fixedSize(horizontal: !fillsWidth, vertical: false)
                         .frame(maxWidth: fillsWidth ? .infinity : nil)
@@ -427,7 +427,7 @@ struct CoffeePeekPhotoPlaceholder: View {
         GeometryReader { geometry in
             let dark = colorScheme == .dark
             Text(verbatim: "COFFEEPEEK")
-                .font(CoffeePeekNativeStyle.font(min(28, max(7, geometry.size.width * 0.15)), weight: "Bold"))
+                .font(CoffeePeekNativeStyle.font(size: min(28, max(7, geometry.size.width * 0.15)), weight: "Bold"))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(dark ? Color.black : Color.white)

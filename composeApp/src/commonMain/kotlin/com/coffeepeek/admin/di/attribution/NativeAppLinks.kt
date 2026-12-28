@@ -1,9 +1,10 @@
 package com.coffeepeek.admin.di.attribution
 
 import com.coffeepeek.admin.ui.Navigator
-import com.coffeepeek.admin.ui.appLinkScreen
+import com.coffeepeek.admin.ui.openPlainAppLink
 import com.coffeepeek.feature.attribution.domain.validAttributionCode
 import com.coffeepeek.feature.attribution.domain.validCanonicalAttributionPath
+import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import io.ktor.http.Url
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 /** Swift can deliver a URL before setup. A native root has no AttributionAppLinks composition. */
 internal suspend fun observeNativeAppLinks(
     readiness: Flow<Long?>,
+    scans: LoyaltyScans,
     isCurrent: (Long) -> Boolean,
     onFailure: () -> Unit,
     pending: MutableStateFlow<String?> = AppAttribution.pending,
@@ -28,7 +30,7 @@ internal suspend fun observeNativeAppLinks(
         currentCoroutineContext().ensureActive()
         if (!isCurrent(generation) || !pending.compareAndSet(link, null)) return@collectLatest
         when {
-            code == null -> appLinkScreen(link)?.let(open)
+            code == null -> openPlainAppLink(link, scans, open)
             path != null -> openResolvedLink(path, code, open)
             else -> onFailure()
         }

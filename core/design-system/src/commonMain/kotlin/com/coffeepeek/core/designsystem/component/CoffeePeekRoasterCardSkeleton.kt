@@ -23,7 +23,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 /** [CoffeePeekRoasterCard] before its data arrives: the same logo, text and counter places. */
 @Composable
 fun CoffeePeekRoasterCardSkeleton(modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(CoffeePeekDimens.radiusXl)
+    val shape = RoundedCornerShape(CoffeePeekDimens.cardRadius)
     val line = RoundedCornerShape(CoffeePeekDimens.radiusSm)
     Column(
         modifier.clip(shape).background(MaterialTheme.colorScheme.surface).border(coffeePeekCardBorder(), shape)

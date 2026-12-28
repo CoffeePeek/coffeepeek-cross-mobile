@@ -46,7 +46,7 @@ struct CoffeePeekProfileActivityCard: View {
             monthHeader.padding(.bottom, 8)
             if state.streakPending {
                 Text(strings["history_streak_reminder"])
-                    .font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
+                    .font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.leading, 8).padding(.bottom, 8)
@@ -64,9 +64,9 @@ struct CoffeePeekProfileActivityCard: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 10)
-        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 28))
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
         .overlay {
-            RoundedRectangle(cornerRadius: 28).strokeBorder(CoffeePeekNativeStyle.border)
+            RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border)
                 .allowsHitTesting(false)
         }
     }
@@ -105,7 +105,7 @@ struct CoffeePeekProfileActivityCard: View {
 
     private var monthTitle: some View {
         Text(monthLabel)
-            .font(CoffeePeekNativeStyle.font(17, weight: "Semibold", relativeTo: .headline))
+            .font(CoffeePeekNativeStyle.font(.headline))
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
             .padding(.leading, state.expanded ? 0 : 8)
             .accessibilityAddTraits(.isHeader)
@@ -145,7 +145,7 @@ struct CoffeePeekProfileActivityCard: View {
         LazyVGrid(columns: columns, spacing: 0) {
             ForEach(0..<7) { index in
                 Text(strings["history_weekday_\(index)"])
-                    .font(CoffeePeekNativeStyle.font(12, weight: "Medium", relativeTo: .caption))
+                    .font(CoffeePeekNativeStyle.font(.small))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
@@ -286,10 +286,10 @@ private struct OwnProfileActivityCell: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(day.selected && day.photo == nil ? CoffeePeekNativeStyle.accent : .clear,
-                        in: RoundedRectangle(cornerRadius: 12))
+                        in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
             .overlay {
                 if (day.today && !day.selected) || (day.selected && day.photo != nil) {
-                    RoundedRectangle(cornerRadius: 12).strokeBorder(CoffeePeekNativeStyle.accent, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).strokeBorder(CoffeePeekNativeStyle.accent, lineWidth: 1)
                         .allowsHitTesting(false)
                 }
             }
@@ -302,11 +302,11 @@ private struct OwnProfileActivityCell: View {
         if let photo = day.photo {
             OwnProfileImage(url: photo, loadImage: loadImage)
                 .frame(width: photoSide, height: photoSide)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge))
                 .padding(.bottom, visitCount > 0 ? 6 : 0)
         } else {
             Text(date.suffix(2).drop(while: { $0 == "0" }))
-                .font(CoffeePeekNativeStyle.font(15, weight: day.today || day.selected ? "Semibold" : "Regular"))
+                .font(CoffeePeekNativeStyle.font(.callout, weight: day.today || day.selected ? "SemiBold" : "Regular"))
                 .foregroundStyle(day.selected ? CoffeePeekNativeStyle.color(0x1A1412) : CoffeePeekNativeStyle.foreground)
                 .padding(.bottom, visitCount > 0 ? 6 : 0)
                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -332,13 +332,12 @@ private struct OwnProfileActivityCell: View {
 struct CoffeePeekStreakBadge: View {
     let days: Int
     var label: String? = nil
-    var size: CGFloat = 13
 
     var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: "flame.fill").font(.system(size: label == nil ? size - 1 : 14, weight: .semibold))
+            Image(systemName: "flame.fill").font(.system(size: label == nil ? 12 : 14, weight: .semibold))
             Text(label ?? days.formatted())
-                .font(CoffeePeekNativeStyle.font(label == nil ? size : 14, weight: "Semibold", relativeTo: .footnote))
+                .font(CoffeePeekNativeStyle.font(label == nil ? .caption : .callout, weight: "SemiBold"))
                 .lineLimit(1)
         }
         .foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)

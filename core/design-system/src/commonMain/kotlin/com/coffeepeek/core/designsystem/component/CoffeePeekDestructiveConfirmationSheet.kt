@@ -73,7 +73,7 @@ private fun DestructiveConfirmationContent(
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
         Surface(shape = shape, color = colors.surface, border = border) {
             Column {
-                Column(Modifier.padding(CoffeePeekDimens.cardPadding),
+                Column(Modifier.padding(CoffeePeekDimens.spacing6),
                     verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
                     Text(title, Modifier.fillMaxWidth().semantics { heading() },
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,

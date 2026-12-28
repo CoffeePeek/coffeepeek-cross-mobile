@@ -20,7 +20,7 @@ private data class EditorialCursor(val context: String, val offset: Int)
 internal class SandboxEditorialCollectionsBackend(
     private val today: LocalDate,
     private val populated: () -> Boolean,
-    private val photo: () -> JsonObject,
+    private val photo: (file: String) -> JsonObject,
     private val address: (String, String) -> JsonObject,
 ) {
     companion object { const val ROOT = "/api/v1/editorial-collections" }
@@ -93,18 +93,22 @@ internal class SandboxEditorialCollectionsBackend(
         return value
     }
 
+    private val covers = mapOf("sandbox-filter" to "drink-v60.jpg", "sandbox-breakfast" to "drink-flat-white.jpg",
+        "sandbox-work" to "cafe-wood.jpg", "sandbox-routes" to "cafe-gallery.jpg")
+
     private fun summary(fixture: EditorialFixture, locale: String) = buildJsonObject {
         put("id", "editorial-${fixture.slug}")
         put("slug", fixture.slug)
         put("canonicalPath", "/picks/${fixture.slug}")
         put("title", if (locale == "be") fixture.titleBe ?: fixture.titleRu else fixture.titleRu)
-        put("description", if (locale == "be") "Выбар рэдакцыі CoffeePeek" else "Выбор редакции CoffeePeek")
+        put("description", if (locale == "be") "Выбар рэдакцыі coffeepeek" else "Выбор редакции coffeepeek")
         put("scope", if (fixture.city == null) "Global" else "City")
         put("cityId", fixture.city?.let(::JsonPrimitive) ?: JsonNull)
         put("cityName", fixture.city?.let { JsonPrimitive("Минск") } ?: JsonNull)
         put("cover", buildJsonObject {
-            put("url", "/media/sample")
-            put("thumbnailUrl", "/media/sample")
+            val file = covers.getOrDefault(fixture.slug, "cafe-hall.jpg")
+            put("url", SandboxCity.photoUrl(file))
+            put("thumbnailUrl", SandboxCity.photoUrl(file))
         })
         put("visibleShopCount", fixture.shops.size)
         put("publishedRevisionId", "published-${fixture.slug}-$revision")
@@ -116,15 +120,16 @@ internal class SandboxEditorialCollectionsBackend(
 
     private fun item(slug: String, locale: String) = buildJsonObject {
         val cafe = slug == "sandbox-cafe"
+        val place = SandboxCity.core.first { it.slug == slug }
         put("shopId", if (cafe) "11111111-1111-4111-8111-111111111111" else "22222222-2222-4222-8222-222222222222")
         put("address", address(slug, "/coffee-shops/$slug"))
-        put("name", if (cafe) "Sandbox Cafe" else "Sandbox Lab")
-        put("coverPhoto", photo())
+        put("name", place.name)
+        put("coverPhoto", photo(place.photos.first()))
         put("rating", if (cafe) 4.7 else 4.5)
         put("checkInCount", if (cafe) 12 else 8)
         put("isOpen", if (cafe) JsonPrimitive(true) else JsonNull)
         put("cityName", "Минск")
-        put("streetAddress", if (cafe) "ул. Тестовая, 1" else "ул. Тестовая, 2")
+        put("streetAddress", place.street)
         put("note", note(locale))
     }
 

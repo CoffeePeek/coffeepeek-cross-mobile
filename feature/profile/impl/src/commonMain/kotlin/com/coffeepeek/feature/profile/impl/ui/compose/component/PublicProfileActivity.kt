@@ -1,5 +1,6 @@
 package com.coffeepeek.feature.profile.impl.ui.compose.component
 
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.profile.impl.ui.data.publicStreakRange
 import com.coffeepeek.core.designsystem.component.coffeePeekStreakSegments
 import com.coffeepeek.core.designsystem.component.coffeePeekStreakSegment
@@ -138,7 +139,7 @@ private fun ProfileMonthDay(day: PublicProfileWeekDay, selected: Boolean, onSele
     val number = day.date.takeLast(2).toInt()
     val photo = day.photos.firstOrNull()
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(CoffeePeekDimens.radiusMd)
     val description = if (day.known) stringResource(
         if (day.count > 0) Res.string.profile_day_active else Res.string.profile_day_inactive, number,
     ) else day.date

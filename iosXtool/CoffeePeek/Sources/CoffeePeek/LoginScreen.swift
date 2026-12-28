@@ -107,7 +107,7 @@ struct LoginScreen: View {
             HStack(spacing: 12) {
                 Rectangle().fill(CoffeePeekNativeStyle.border).frame(height: 0.5)
                 Text(strings.text("auth_or"))
-                    .font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote))
+                    .font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 Rectangle().fill(CoffeePeekNativeStyle.border).frame(height: 0.5)
             }

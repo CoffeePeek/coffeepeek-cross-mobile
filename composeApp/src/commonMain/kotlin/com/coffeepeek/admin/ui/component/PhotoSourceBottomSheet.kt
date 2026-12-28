@@ -80,7 +80,7 @@ private fun PhotoSourceRows(onGallery: () -> Unit, onCamera: () -> Unit) {
     Column(
         modifier = Modifier
             .padding(horizontal = CoffeePeekDimens.spacing4)
-            .clip(RoundedCornerShape(CoffeePeekDimens.radius2xl))
+            .clip(RoundedCornerShape(CoffeePeekDimens.cardRadius))
             .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
         PhotoSourceRow(CoffeePeekIcons.Gallery, stringResource(Res.string.photo_source_gallery), onGallery)

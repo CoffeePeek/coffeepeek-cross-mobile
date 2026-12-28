@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -25,7 +24,7 @@ fun CoffeePeekTonalButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(28.dp),
+    shape: Shape = RoundedCornerShape(CoffeePeekDimens.buttonRadius),
     colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(
         containerColor = Color.Transparent, disabledContainerColor = Color.Transparent),
     elevation: ButtonElevation? = ButtonDefaults.filledTonalButtonElevation(),

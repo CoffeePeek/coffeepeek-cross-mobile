@@ -107,7 +107,7 @@ internal class MapMarkerViews(context: Context, private val mapView: MapView) : 
     private fun focusRing() = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(Color.TRANSPARENT)
-        setStroke((2 * resources.displayMetrics.density).roundToInt(), CoffeePeekColors.GoldWarm.toArgb())
+        setStroke((2 * resources.displayMetrics.density).roundToInt(), CoffeePeekColors.Primary.toArgb())
     }
 
     private fun configure(entry: Entry) {

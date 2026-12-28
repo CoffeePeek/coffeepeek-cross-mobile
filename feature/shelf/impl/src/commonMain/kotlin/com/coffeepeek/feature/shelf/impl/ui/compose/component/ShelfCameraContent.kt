@@ -173,7 +173,7 @@ private fun ShelfCameraShutterBar(ready: Boolean, capturing: Boolean, torchAvail
     Row(Modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.spacing6, vertical = CoffeePeekDimens.spacing6),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         val gallery = stringResource(Res.string.shelf_camera_gallery)
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).border(2.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(CoffeePeekDimens.radiusMd)).border(2.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(CoffeePeekDimens.radiusMd))
             .background(Scrim).clickable(enabled = !capturing, role = Role.Button, onClickLabel = gallery, onClick = actions.onGallery),
             contentAlignment = Alignment.Center) { CoffeePeekIcon(CoffeePeekIcons.Gallery, gallery, tint = Color.White) }
         ShelfShutter(ready, capturing, actions.onShutter)

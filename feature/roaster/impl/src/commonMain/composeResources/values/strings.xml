@@ -3,7 +3,7 @@
     <string name="roaster_search_clear">Clear search</string>
     <string name="roaster_search_back">Back</string>
     <string name="roaster_suggestion_title">Can’t find a roaster?</string>
-    <string name="roaster_suggestion_description">Suggest adding it to CoffeePeek — it will appear in the catalog once reviewed.</string>
+    <string name="roaster_suggestion_description">Suggest adding it to coffeepeek — it will appear in the catalog once reviewed.</string>
     <string name="roaster_suggestion_action">Add a roaster</string>
     <!-- Roasters list and detail UI. -->
     <string name="roaster_loading">Loading</string>

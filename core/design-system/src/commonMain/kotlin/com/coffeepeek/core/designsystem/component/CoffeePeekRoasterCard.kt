@@ -74,7 +74,7 @@ fun CoffeePeekRoasterCard(
             onClick = { onClick?.invoke() },
             enabled = onClick != null,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(CoffeePeekDimens.radiusXl),
+            shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

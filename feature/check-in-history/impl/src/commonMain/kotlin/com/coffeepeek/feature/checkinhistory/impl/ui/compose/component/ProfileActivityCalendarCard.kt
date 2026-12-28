@@ -26,6 +26,7 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekIconButton
 import com.coffeepeek.core.designsystem.component.CoffeePeekStreakBadge
 import com.coffeepeek.core.designsystem.component.coffeePeekStreakSegment
 import com.coffeepeek.core.designsystem.component.coffeePeekStreakSegments
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryStreak
 import com.coffeepeek.feature.checkinhistory.impl.ui.data.HistoryStreakRange
 import com.coffeepeek.feature.checkinhistory.impl.ui.data.historyStreakLabel
@@ -47,7 +48,7 @@ internal fun ProfileHistoryCalendarCard(state: CombinedHistoryState, expanded: B
     onToggle: () -> Unit, onAction: (CombinedHistoryAction) -> Unit, image: HistoryImageContent,
     streak: ProfileHistoryStreak? = null) {
     val range = streak?.let { historyStreakRange(state.today, it.days, it.checkedInToday) }
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Box {

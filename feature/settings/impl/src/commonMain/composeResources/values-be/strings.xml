@@ -13,7 +13,7 @@
     <string name="settings_selected">Абрана</string>
     <string name="settings_theme_title">Тэма</string>
     <string name="settings_theme_heading">Выгляд</string>
-    <string name="settings_theme_description">Абярыце, як CoffeePeek будзе выглядаць на вашай прыладзе.</string>
+    <string name="settings_theme_description">Абярыце, як coffeepeek будзе выглядаць на вашай прыладзе.</string>
     <string name="settings_theme_system">Сістэмная</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Цёмная</string>
@@ -28,15 +28,15 @@
     <string name="settings_policy_title">Палітыка выкарыстання</string>
     <string name="settings_policy_section">КАНФІДЭНЦЫЙНАСЦЬ</string>
     <string name="settings_policy_analytics_title">Аналітыка выкарыстання</string>
-    <string name="settings_policy_analytics_text">Аналітыка ўключана па змаўчанні. Падзеі выкарыстання адпраўляюцца ў PostHog (ЕС), каб паляпшаць CoffeePeek. Без тэкстаў пошуку, нататак, фота і дакладных каардынат. Выбар захоўваецца ва ўліковым запісе і аднаўляецца пасля ўваходу.</string>
+    <string name="settings_policy_analytics_text">Аналітыка ўключана па змаўчанні. Падзеі выкарыстання адпраўляюцца ў PostHog (ЕС), каб паляпшаць coffeepeek. Без тэкстаў пошуку, нататак, фота і дакладных каардынат. Выбар захоўваецца ва ўліковым запісе і аднаўляецца пасля ўваходу.</string>
     <string name="settings_policy_terms_title">Правілы выкарыстання</string>
-    <string name="settings_policy_terms_description">Даведайцеся, як працуе CoffeePeek.</string>
+    <string name="settings_policy_terms_description">Даведайцеся, як працуе coffeepeek.</string>
     <string name="settings_policy_privacy_title">Палітыка канфідэнцыйнасці</string>
     <string name="settings_policy_privacy_description">Як мы апрацоўваем і абараняем вашы даныя.</string>
     <string name="settings_tab_title">Налады</string>
     <string name="settings_section_add">Дадаць</string>
     <string name="settings_add_shop">Дадаць кавярню</string>
-    <string name="settings_add_shop_description">Прапанаваць новае месца для CoffeePeek</string>
+    <string name="settings_add_shop_description">Прапанаваць новае месца для coffeepeek</string>
     <string name="settings_add_roaster">Дадаць абсмажчыка</string>
     <string name="settings_add_roaster_description">Дапамажыце супольнасці адкрыць новых абсмажчыкаў</string>
     <string name="settings_section_settings">Налады</string>
@@ -60,7 +60,7 @@
     <string name="settings_update_check">Праверыць абнаўленні</string>
     <string name="settings_update_checking">Правяраем абнаўленні…</string>
     <string name="settings_update_up_to_date">У вас усталявана актуальная версія</string>
-    <string name="settings_update_get">Абнавіць CoffeePeek</string>
+    <string name="settings_update_get">Абнавіць coffeepeek</string>
     <string name="settings_update_available">Даступная новая версія</string>
     <string name="settings_update_downloading">Спампоўваем абнаўленне</string>
     <string name="settings_update_preparing">Падрыхтоўка…</string>

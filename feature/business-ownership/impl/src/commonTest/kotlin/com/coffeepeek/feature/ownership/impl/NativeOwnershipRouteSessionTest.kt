@@ -13,7 +13,7 @@ class NativeOwnershipRouteSessionTest {
     private val account = RouteAccount()
     private val repository = RouteRepository()
     private val entry = createBusinessOwnershipEntry(repository, account, image = { _, _, _, _ -> },
-        picker = { _, _, content -> content {} }, backHandler = {}, checkInLink = { null }, shareCheckInQr = { _, _ -> })
+        picker = { _, _, content -> content {} }, backHandler = {})
     private val sessions = mutableListOf<IosOwnershipSession>()
     private var closes = 0
     private var disposals = 0

@@ -61,7 +61,7 @@ struct HomeCheckInNativeRecipe: View {
                     Toggle(isOn: Binding(get: { state.draft.showShelfBag }, set: { actions.showBag($0) })) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(strings["home_check_in_show_bag_title"])
-                            Text(strings["home_check_in_show_bag_hint"]).font(CoffeePeekNativeStyle.font(13))
+                            Text(strings["home_check_in_show_bag_hint"]).font(CoffeePeekNativeStyle.font(.caption))
                                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
                         }
                     }.tint(CoffeePeekNativeStyle.accent)
@@ -82,13 +82,13 @@ struct HomeCheckInNativeSelection: View {
         HStack(spacing: 8) {
             Image(systemName: symbol).font(.system(size: 18))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)
-            Text(label).font(CoffeePeekNativeStyle.font(15)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(label).font(CoffeePeekNativeStyle.font(.callout)).frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.up.chevron.down").font(.system(size: 16))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)
         }.padding(.horizontal, 14).padding(.vertical, 12).frame(minHeight: 44)
             .background(error == nil ? CoffeePeekNativeStyle.foreground.opacity(0.04) : CoffeePeekNativeStyle.error.opacity(0.05),
-                        in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(error == nil ? CheckInNativeFormStyle.homeOutline : CoffeePeekNativeStyle.error))
+                        in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).stroke(error == nil ? CheckInNativeFormStyle.homeOutline : CoffeePeekNativeStyle.error))
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
     }
 }
@@ -113,7 +113,7 @@ struct HomeCheckInNativeDuration: View {
     }
     private func number(_ label: String, accessibility: String, value: Binding<String>, maximum: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(strings[label]).font(CoffeePeekNativeStyle.font(13))
+            Text(strings[label]).font(CoffeePeekNativeStyle.font(.caption))
             CheckInNativeInput(title: strings[accessibility], placeholder: maximum == 59 ? "00" : "0", value: Binding(get: { value.wrappedValue }, set: {
                 let digits = String($0.filter(\.isNumber).prefix(8))
                 guard digits.isEmpty || (Int(digits) ?? maximum + 1) <= maximum else { return }

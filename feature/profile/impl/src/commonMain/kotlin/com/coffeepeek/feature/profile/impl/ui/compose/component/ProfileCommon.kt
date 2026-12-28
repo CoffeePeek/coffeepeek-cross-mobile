@@ -2,6 +2,7 @@ package com.coffeepeek.feature.profile.impl.ui.compose.component
 
 
 import androidx.compose.foundation.BorderStroke
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.profile.impl.resources.Res
 import com.coffeepeek.feature.profile.impl.resources.profile_loading
 import com.coffeepeek.feature.profile.impl.resources.profile_retry
@@ -37,7 +38,7 @@ import com.coffeepeek.feature.profile.impl.resources.*
 internal fun ProfileCard(modifier: Modifier = Modifier.fillMaxWidth(), content: @Composable () -> Unit) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
         border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)),
         content = content,

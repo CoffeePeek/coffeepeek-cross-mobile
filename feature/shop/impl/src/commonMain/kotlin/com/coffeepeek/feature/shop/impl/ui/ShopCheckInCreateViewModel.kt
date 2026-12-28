@@ -55,6 +55,9 @@ internal class ShopCheckInCreateViewModel(
             is ShopCheckInFormAction.VisitDateChanged, is ShopCheckInFormAction.VisibilityChanged,
             is ShopCheckInFormAction.DrinkChanged,
             is ShopCheckInFormAction.PhotosAdded, is ShopCheckInFormAction.RemovePhoto -> edit { changedInput(action) }
+            is ShopCheckInFormAction.DrinkSuggested -> if (!currentState.input.hasDrink) {
+                edit { changedInput(ShopCheckInFormAction.DrinkChanged(action.slug)) }
+            }
             is ShopCheckInFormAction.MovePhoto -> movePhoto(action.from, action.to)
             ShopCheckInFormAction.Submit -> submit()
             ShopCheckInFormAction.ChangeShop -> changeShop()
@@ -245,6 +248,8 @@ internal class ShopCheckInCreateViewModel(
     private fun ShopCheckInRejection?.toFailure() =
         ShopCheckInSubmitFailure(this?.status, this?.serverMessage?.takeIf { limit == null }, this?.limit)
 }
+
+private val ShopCheckInCreateInput.hasDrink get() = drinkSlug != null || !customDrinkName.isNullOrBlank()
 
 private suspend fun <T> draftResult(block: suspend () -> Result<T>): Result<T> {
     val result = try { block() } catch (cancelled: CancellationException) { throw cancelled }

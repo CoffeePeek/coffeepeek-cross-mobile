@@ -97,7 +97,7 @@ struct ContributionStatusLabel: View {
 
     var body: some View {
         Label(strings.text("status_\(status)"), systemImage: icon)
-            .font(.caption.weight(.semibold))
+            .font(CoffeePeekNativeStyle.font(.caption, weight: "SemiBold"))
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(Color.primary.opacity(0.07), in: Capsule())
@@ -117,9 +117,9 @@ extension View {
         self
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
             .overlay {
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock)
                     .strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1)
                     .allowsHitTesting(false)
             }

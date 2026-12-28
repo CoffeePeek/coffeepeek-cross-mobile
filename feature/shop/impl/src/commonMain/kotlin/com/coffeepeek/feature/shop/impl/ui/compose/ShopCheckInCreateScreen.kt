@@ -49,6 +49,7 @@ import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.modifier.CoffeePeekGlassIconButton
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
+import com.coffeepeek.feature.shop.api.LocalCheckInLoyalty
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInLimit
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInCreateInput
 import com.coffeepeek.feature.shop.domain.model.ShopRating
@@ -144,7 +145,9 @@ internal fun ShopCheckInCreateScreen(
             { viewModel.onAction(ShopCheckInFormAction.VisitDateChanged(dates.visitInstant(it, state.input.visitedAtIso))) },
             { remaining -> picker.pickFromGallery(remaining) { viewModel.onAction(ShopCheckInFormAction.PhotosAdded(it)) } },
             { picker.takePhoto { viewModel.onAction(ShopCheckInFormAction.PhotosAdded(it)) } },
-            modifier, picker.isPreparing, step)
+            modifier, picker.isPreparing, step) {
+            LocalCheckInLoyalty.current(state.input.shopSlug) { viewModel.onAction(ShopCheckInFormAction.DrinkSuggested(it)) }
+        }
     }
     if (state.confirmDiscard) ShopCheckInDiscardConfirmation(viewModel::onAction)
 }
@@ -164,12 +167,6 @@ private fun ShopCheckInFormLayout(state: ShopCheckInFormState, photosPreparing: 
             Column {
                 ShopCheckInEditorTopBar(state, step, onAction, onBack.takeIf { state.canLeaveEditor(photosPreparing) })
                 ShopCheckInStepProgress(step)
-                if (!state.isLoading) {
-                    com.coffeepeek.feature.shop.api.LocalCheckInLoyalty.current(
-                        com.coffeepeek.feature.shop.api.LocalCheckInShopId.current, state.input.shopSlug,
-                        !state.isSubmitting && !state.deliveryUnconfirmed && !keyboardVisible,
-                    )
-                }
             }
         },
         bottomBar = { if (!keyboardVisible && !state.isSubmitting)
@@ -202,6 +199,7 @@ internal fun ShopCheckInCreateScreenContent(
     modifier: Modifier = Modifier,
     photosPreparing: Boolean = false,
     step: ShopCheckInEditorStep = ShopCheckInEditorStep.Ratings,
+    loyalty: @Composable () -> Unit = {},
 ) {
     if (state.isSubmitting) {
         ShopCheckInSendingPane(modifier)
@@ -228,6 +226,7 @@ internal fun ShopCheckInCreateScreenContent(
         if (state.isLoading) {
             CoffeePeekLoader(size = 40.dp, color = MaterialTheme.colorScheme.primary, strokeWidth = 4.dp)
         } else {
+            loyalty()
             ShopCheckInFormFields(state, shopName, shopAddress, visitLabel,
                 selectedVisitMillis, nowMillis, editable, photosPreparing,
                 onAction, onVisitDate, onGallery, onCamera, step)

@@ -60,17 +60,17 @@ struct EditProfileNativeFields: View {
     private func field<Content: View>(title: String, issue: String?, count: Int, limit: Int,
                                       @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(strings[title]).font(CoffeePeekNativeStyle.font(14, weight: "Medium"))
+            Text(strings[title]).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
-            content().font(CoffeePeekNativeStyle.font(16)).textFieldStyle(.plain)
-                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(issue == nil ? CoffeePeekNativeStyle.border : .red))
+            content().font(CoffeePeekNativeStyle.font(.body)).textFieldStyle(.plain)
+                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+                .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(issue == nil ? CoffeePeekNativeStyle.border : CoffeePeekNativeStyle.error))
                 .accessibilityLabel(strings[title])
             HStack(alignment: .top) {
-                if let issue { Text(strings[issue]).foregroundStyle(.red) }
+                if let issue { Text(strings[issue]).foregroundStyle(CoffeePeekNativeStyle.error) }
                 Spacer(minLength: 8)
                 Text("\(count)/\(limit)").foregroundStyle(CoffeePeekNativeStyle.secondary)
-            }.font(CoffeePeekNativeStyle.font(12))
+            }.font(CoffeePeekNativeStyle.font(.small))
         }
     }
 }
@@ -90,7 +90,7 @@ struct EditProfileNativeAvatar: View {
                 ZStack {
                     Circle().fill(CoffeePeekNativeStyle.accent.gradient)
                     if let image { Image(uiImage: image).resizable().scaledToFill() }
-                    else { Text(String(state.username.prefix(2)).uppercased()).font(CoffeePeekNativeStyle.font(30, weight: "Bold")) }
+                    else { Text(String(state.username.prefix(2)).uppercased()).font(CoffeePeekNativeStyle.font(.title3)) }
                     if state.photoLoading { CoffeePeekNativeLoader(color: .black, size: 24) }
                 }.frame(width: 96, height: 96).clipShape(Circle())
                 Image(systemName: "camera").font(.system(size: 16)).frame(width: 32, height: 32)

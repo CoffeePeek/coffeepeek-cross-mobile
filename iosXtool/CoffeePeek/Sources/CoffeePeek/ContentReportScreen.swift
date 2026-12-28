@@ -137,12 +137,12 @@ private struct ContentReportScreen: View {
         Section {
             if state.preview {
                 Text(strings.text("content_report_preview_hint"))
-                    .font(.footnote)
+                    .font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(.secondary)
             }
             editor
             if let error = state.serverMessage ?? state.errorKey.map(strings.text) {
-                Text(error).foregroundStyle(.red)
+                Text(error).foregroundStyle(CoffeePeekNativeStyle.error)
             }
             if state.submitting {
                 CoffeePeekNativeLoader(label: strings.text("content_report_loading"), size: 32, showsLabel: true)
@@ -179,7 +179,7 @@ private struct ContentReportScreen: View {
     private var confirmation: some View {
         Section {
             Text(strings.text(state.preview ? "content_report_preview_title" : "content_report_success_title"))
-                .font(.headline)
+                .font(CoffeePeekNativeStyle.font(.headline))
                 .accessibilityAddTraits(.isHeader)
             Text(strings.text(state.preview ? "content_report_preview_success" : "content_report_success"))
                 .foregroundStyle(.secondary)

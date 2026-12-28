@@ -86,9 +86,25 @@ enum OwnershipNativeIntent {
 private struct OwnershipNativeHost: View {
     @ObservedObject var model: OwnershipNativeModel
     var body: some View {
+        if model.screen.tab { OwnershipNativeLoyaltyHost(model: model) } else { OwnershipNativeModelContent(model: model, loyalty: nil) }
+    }
+}
+
+/// Only the business tab shows the loyalty QR.
+private struct OwnershipNativeLoyaltyHost: View {
+    @ObservedObject var model: OwnershipNativeModel
+    @StateObject private var loyalty = LoyaltyNativeWorkModel()
+    var body: some View {
+        OwnershipNativeModelContent(model: model, loyalty: loyalty).loyaltyNativeQr(loyalty, languageTag: model.strings.language)
+    }
+}
+
+private struct OwnershipNativeModelContent: View {
+    @ObservedObject var model: OwnershipNativeModel
+    let loyalty: LoyaltyNativeWorkModel?
+    var body: some View {
         OwnershipNativeContent(state: model.state, tab: model.screen.tab, strings: model.strings,
-            send: model.send, imageLoader: model.imageLoader, qrLink: { model.screen.qrLink(id: $0, generation: model.state.generation) },
-            shareQr: { image, name in model.screen.shareQr(image: image, name: name, generation: model.state.generation) })
+            send: model.send, imageLoader: model.imageLoader, loyalty: loyalty)
             .sheet(isPresented: Binding(get: { model.screen.tab && model.state.shelf != nil }, set: { _ in })) {
                 OwnershipNativeShelfHost(model: model)
             }
@@ -102,8 +118,7 @@ struct OwnershipNativeContent: View {
     let strings: OwnershipNativeStrings
     let send: (OwnershipNativeIntent) -> Void
     let imageLoader: CoffeePeekCardImageLoader
-    let qrLink: (String) -> String?
-    let shareQr: (UIImage, String) -> Void
+    var loyalty: LoyaltyNativeWorkModel? = nil
 
     var body: some View {
         ScrollView {
@@ -120,7 +135,7 @@ struct OwnershipNativeContent: View {
                 .coffeePeekRefreshable(isRefreshing: state.loading, label: strings["ownership_loading"]) { send(.action("refresh")) }
         }
         .safeAreaInset(edge: .top) { header }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground).tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background)
         .id(state.generation)
@@ -137,7 +152,7 @@ struct OwnershipNativeContent: View {
         Group {
             if tab {
                 HStack {
-                    Text(title).font(.largeTitle.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    Text(title).font(CoffeePeekNativeStyle.font(.title1)).accessibilityAddTraits(.isHeader)
                     Spacer()
                 }.padding(.horizontal, 16).padding(.vertical, 8)
             } else {
@@ -151,18 +166,19 @@ struct OwnershipNativeContent: View {
         return strings[state.destination == "Editor" ? "ownership_editor_title" : state.destination == "Overview" ? "ownership_title" : "ownership_claim_title"]
     }
     @ViewBuilder private var feedback: some View {
-        if state.saved { Text(strings["ownership_saved"]).foregroundStyle(CoffeePeekNativeStyle.accent) }
+        if state.saved { Text(strings["ownership_saved"]).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent) }
         if let problem = state.problem {
             VStack(alignment: .leading, spacing: 12) {
-                Text(strings.problem(problem)).foregroundStyle(.red)
+                Text(strings.problem(problem)).foregroundStyle(CoffeePeekNativeStyle.error)
                 CoffeePeekNativeActionButton(title: strings["ownership_retry"], enabled: !state.busy && !state.loading) { send(.action("retry")) }
-            }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+            }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
         }
         if state.busy { CoffeePeekNativeLoader(label: strings["ownership_loading"], size: 32, showsLabel: true) }
     }
     @ViewBuilder private var destination: some View {
         if tab || state.destination == "Overview" {
-            OwnershipNativeOverview(state: state, tab: tab, strings: strings, send: send, imageLoader: imageLoader, qrLink: qrLink, shareQr: shareQr)
+            if let loyalty { LoyaltyNativeOwnerButton(model: loyalty, languageTag: strings.language) }
+            OwnershipNativeOverview(state: state, tab: tab, strings: strings, send: send, imageLoader: imageLoader)
         } else if state.destination == "Submit" {
             OwnershipNativeClaimForm(state: state, strings: strings, send: send, imageLoader: imageLoader)
         } else if state.destination == "Claim", let claim = state.claim {
@@ -211,7 +227,7 @@ func ownershipPreviewState(_ destination: String = "Overview") -> IosOwnershipSt
 @MainActor
 private func ownershipTabPreview() -> some View {
     OwnershipNativeContent(state: ownershipPreviewState(), tab: true, strings: OwnershipNativeStrings("ru"),
-        send: { _ in }, imageLoader: { _, _ in nil }, qrLink: { _ in nil }, shareQr: { _, _ in })
+        send: { _ in }, imageLoader: { _, _ in nil })
 }
 #Preview("Business tab light") { ownershipTabPreview().preferredColorScheme(.light) }
 #Preview("Business tab dark") { ownershipTabPreview().preferredColorScheme(.dark) }

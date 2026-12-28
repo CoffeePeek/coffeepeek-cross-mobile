@@ -29,8 +29,8 @@ struct CheckInNativeDateField: View {
                         .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)
                 }
                 .padding(.horizontal, 16).frame(minHeight: 48)
-                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(CoffeePeekNativeStyle.border))
+                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
+                .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).stroke(CoffeePeekNativeStyle.border))
             }
         }
         .buttonStyle(.plain).accessibilityLabel(title).accessibilityValue(label)

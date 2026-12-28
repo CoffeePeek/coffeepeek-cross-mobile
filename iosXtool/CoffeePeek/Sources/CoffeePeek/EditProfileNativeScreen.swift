@@ -16,7 +16,7 @@ struct EditProfileNativeContent: View {
             else if state.loadFailed { Color.clear }
             else { form }
         }
-        .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea()).tint(CoffeePeekNativeStyle.accent)
         .confirmationDialog(strings["profile_edit_photo_title"], isPresented: $photoSources, titleVisibility: .visible) {
             Button(strings["profile_edit_gallery"]) { actions.choosePhoto(false) }
@@ -52,11 +52,11 @@ struct EditProfileNativeContent: View {
                         if state.saving { CoffeePeekNativeLoader(label: strings["profile_edit_saving"], color: .black, size: 24, showsLabel: true) }
                         else { Text(strings["profile_edit_save"]) }
                     }.frame(maxWidth: .infinity).frame(minHeight: 48)
-                }.buttonStyle(.plain).font(CoffeePeekNativeStyle.font(16, weight: "SemiBold"))
-                    .foregroundStyle(.black).background(CoffeePeekNativeStyle.accent, in: Capsule())
+                }.buttonStyle(.plain).font(CoffeePeekNativeStyle.font(.headline))
+                    .foregroundStyle(CoffeePeekNativeStyle.onAccent).background(CoffeePeekNativeStyle.accent, in: Capsule())
                     .opacity(state.canSave || state.saving ? 1 : 0.4).disabled(!state.canSave)
                 Button(strings["profile_edit_delete_account"], role: .destructive) { deleteConfirmation = true }
-                    .buttonStyle(.plain).foregroundStyle(.red).frame(minHeight: 44).disabled(state.saving)
+                    .buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.error).frame(minHeight: 44).disabled(state.saving)
             }.padding(.horizontal, 20).padding(.bottom, 32)
         }.scrollDismissesKeyboard(.interactively)
     }

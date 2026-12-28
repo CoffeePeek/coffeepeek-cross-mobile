@@ -24,7 +24,7 @@ internal class SandboxOwnerCoffeeShelf(
                     put("coffeeSlug", pack.slug)
                     put("coffeeName", pack.name)
                     put("weightGrams", pack.grams)
-                    put("roasterName", "Sandbox Roaster")
+                    put("roasterName", SandboxCity.ROASTER)
                 })
             }
         }

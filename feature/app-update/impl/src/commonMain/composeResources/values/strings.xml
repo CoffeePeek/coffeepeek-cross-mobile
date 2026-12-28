@@ -5,7 +5,7 @@
     <string name="appupdate_title_verifying">Verifying update</string>
     <string name="appupdate_title_ready">Ready to install</string>
     <string name="appupdate_title_installing">Installing update</string>
-    <string name="appupdate_title_required">Update CoffeePeek</string>
+    <string name="appupdate_title_required">Update coffeepeek</string>
     <string name="appupdate_title_available">Update available</string>
     <string name="appupdate_body_starting">Confirm the update download.</string>
     <string name="appupdate_body_downloading_percent">Downloaded %1$s</string>

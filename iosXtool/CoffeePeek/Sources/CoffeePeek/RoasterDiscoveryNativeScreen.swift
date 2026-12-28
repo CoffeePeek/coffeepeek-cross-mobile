@@ -62,7 +62,7 @@ struct RoasterDiscoveryNativeScreen: View {
                 }
             }
         }
-        .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background).tint(CoffeePeekNativeStyle.accent)
     }
 

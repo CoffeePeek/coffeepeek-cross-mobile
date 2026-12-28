@@ -24,7 +24,7 @@ private struct DiscoveryRouteHost: View {
                         Button(model.state.retry) { model.route.retry() }.buttonStyle(.bordered)
                     } else { CoffeePeekNativeLoader(label: "") }
                 }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+                    .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
                     .background(CoffeePeekNativeStyle.background)
             }
         }.background(CoffeePeekNativeStyle.background.ignoresSafeArea()).onAppear(perform: model.observe)
@@ -180,7 +180,7 @@ private struct CheckInShopPickerStatus: View {
                 } else { CoffeePeekNativeLoader(label: "") }
             }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .background(CoffeePeekNativeStyle.background)
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)

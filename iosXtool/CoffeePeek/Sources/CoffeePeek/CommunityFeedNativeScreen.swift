@@ -22,7 +22,7 @@ struct CommunityFeedNativeContent: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
-        .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)
         .ignoresSafeArea(.container, edges: .bottom)
         .allowsHitTesting(state.active && state.interactive)
@@ -102,7 +102,7 @@ struct CommunityFeedNativeContent: View {
     private var pinnedSignIn: Bool { state.guest && !state.rows.isEmpty }
 
     private var signInButton: some View {
-        CoffeePeekNativeActionButton(title: state.labels.signIn, fontSize: 16) { actions.perform("signIn") }
+        CoffeePeekNativeActionButton(title: state.labels.signIn) { actions.perform("signIn") }
         .fixedSize(horizontal: false, vertical: true)
         .background {
             GeometryReader { geometry in

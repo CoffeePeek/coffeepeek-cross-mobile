@@ -82,7 +82,7 @@ class OwnershipViewModelTest {
     private fun TestScope.tab(repository: Repository, account: Account = Account()): IosOwnershipSession {
         val model = model(repository, account, businessTab = true)
         runCurrent()
-        return IosOwnershipSession(model, account, true, false, {}, { null }, { _, _ -> }, { _, _ -> })
+        return IosOwnershipSession(model, account, true, false, {}, { _, _ -> })
     }
     private fun TestScope.send(tab: IosOwnershipSession, command: String, value: String = "") {
         tab.shelf("business", command, value, tab.current().generation)

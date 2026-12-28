@@ -189,7 +189,7 @@
 "shelf_form_coffee" = "Кава";
 "shelf_form_coffee_failed" = "Не ўдалося знайсці каву. Паўтарыце запыт";
 "shelf_form_coffee_hint" = "Назва або пошук па каталогу";
-"shelf_form_catalog_match" = "З каталога CoffeePeek";
+"shelf_form_catalog_match" = "З каталога coffeepeek";
 "shelf_form_roaster" = "Абсмажчык";
 "shelf_form_roasted" = "Дата абсмажвання · неабавязкова";
 "shelf_form_roasted_pick" = "Указаць";

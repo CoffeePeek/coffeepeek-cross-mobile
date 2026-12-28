@@ -67,7 +67,7 @@ private fun MenuCard(menu: ShopMenu, groups: List<List<ShopMenuItem>>, updated: 
                     ShopMenuPhotoStack(menu.photos, onOpenPhoto) {
                         ShopMenuFreshness(updated,
                             Modifier.align(Alignment.BottomStart).padding(CoffeePeekDimens.spacing2)
-                                .background(CoffeePeekColors.PhotoBadgeOverlay, RoundedCornerShape(8.dp))
+                                .background(CoffeePeekColors.PhotoBadgeOverlay, RoundedCornerShape(CoffeePeekDimens.radiusSm))
                                 .padding(CoffeePeekDimens.spacing2),
                             contentColor = Color.White)
                     }

@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.homecheckin.impl.ui.compose.component
 
 import androidx.compose.foundation.layout.*
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.homecheckin.impl.resources.Res
 import com.coffeepeek.feature.homecheckin.impl.resources.home_check_in_choose_method
@@ -38,7 +39,7 @@ internal fun HomeCheckInEditorMethod(
                 else CoffeePeekCoffeeIcon(null, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
             }) { expanded = true }
         DropdownMenu(expanded && enabled, { expanded = false }, modifier = Modifier.widthIn(min = 240.dp, max = 320.dp)
-            .heightIn(max = 360.dp), shape = RoundedCornerShape(12.dp), containerColor = MaterialTheme.colorScheme.surface,
+            .heightIn(max = 360.dp), shape = RoundedCornerShape(CoffeePeekDimens.radiusMd), containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp) {
             DropdownMenuItem(text = { Text(stringResource(Res.string.home_check_in_omit)) },
                 onClick = { expanded = false; onSelect(null) })

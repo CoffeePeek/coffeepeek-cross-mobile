@@ -3,7 +3,7 @@
 "roaster_search_clear" = "Очистить поиск";
 "roaster_search_back" = "Назад";
 "roaster_suggestion_title" = "Не нашли нужного обжарщика?";
-"roaster_suggestion_description" = "Предложите добавить его в CoffeePeek — после проверки он появится в каталоге.";
+"roaster_suggestion_description" = "Предложите добавить его в coffeepeek — после проверки он появится в каталоге.";
 "roaster_suggestion_action" = "Добавить обжарщика";
 "roaster_loading" = "Загрузка";
 "roaster_refresh" = "Обновить обжарщиков";
