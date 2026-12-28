@@ -145,7 +145,6 @@
 		B0510A100000000000000001 /* OwnershipNativeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0510A200000000000000001 /* OwnershipNativeScreen.swift */; };
 		B0510A100000000000000002 /* OwnershipNativeOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0510A200000000000000002 /* OwnershipNativeOverview.swift */; };
 		B0510A100000000000000003 /* OwnershipNativeForms.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0510A200000000000000003 /* OwnershipNativeForms.swift */; };
-		B0510A100000000000000004 /* OwnershipNativeQrSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0510A200000000000000004 /* OwnershipNativeQrSheet.swift */; };
 		B0510A100000000000000005 /* OwnershipNativeActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0510A200000000000000005 /* OwnershipNativeActions.swift */; };
 		B0510A300000000000000001 /* NativeOwnership.strings in Resources */ = {isa = PBXBuildFile; fileRef = B0510A300000000000000004 /* NativeOwnership.strings */; };
 		C0FFEE889000000000000001 /* NativeLoyalty.strings in Resources */ = {isa = PBXBuildFile; fileRef = C0FFEE889000000000000004 /* NativeLoyalty.strings */; };
@@ -370,7 +369,6 @@
 		B0510A200000000000000001 /* OwnershipNativeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OwnershipNativeScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/OwnershipNativeScreen.swift; sourceTree = "<group>"; };
 		B0510A200000000000000002 /* OwnershipNativeOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OwnershipNativeOverview.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/OwnershipNativeOverview.swift; sourceTree = "<group>"; };
 		B0510A200000000000000003 /* OwnershipNativeForms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OwnershipNativeForms.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/OwnershipNativeForms.swift; sourceTree = "<group>"; };
-		B0510A200000000000000004 /* OwnershipNativeQrSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OwnershipNativeQrSheet.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/OwnershipNativeQrSheet.swift; sourceTree = "<group>"; };
 		B0510A200000000000000005 /* OwnershipNativeActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OwnershipNativeActions.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/OwnershipNativeActions.swift; sourceTree = "<group>"; };
 		B0510A300000000000000002 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/NativeOwnership.strings; sourceTree = "<group>"; };
 		C0FFEE889000000000000002 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/NativeLoyalty.strings; sourceTree = "<group>"; };
@@ -602,7 +600,6 @@
 				5E1FA2500000000000000003 /* NativeShelf.strings */,
 				5E1FA2200000000000000003 /* ShelfArchiveScreen.swift */,
 				B0510A200000000000000005 /* OwnershipNativeActions.swift */,
-				B0510A200000000000000004 /* OwnershipNativeQrSheet.swift */,
 				B0510A200000000000000003 /* OwnershipNativeForms.swift */,
 				B0510A200000000000000002 /* OwnershipNativeOverview.swift */,
 				B0510A200000000000000001 /* OwnershipNativeScreen.swift */,
@@ -1046,7 +1043,6 @@
 				5E1FA2300000000000000001 /* ShelfNativeScreen.swift in Sources */,
 				5E1FA2200000000000000001 /* ShelfArchiveScreen.swift in Sources */,
 				B0510A100000000000000005 /* OwnershipNativeActions.swift in Sources */,
-				B0510A100000000000000004 /* OwnershipNativeQrSheet.swift in Sources */,
 				B0510A100000000000000003 /* OwnershipNativeForms.swift in Sources */,
 				B0510A100000000000000002 /* OwnershipNativeOverview.swift in Sources */,
 				B0510A100000000000000001 /* OwnershipNativeScreen.swift in Sources */,

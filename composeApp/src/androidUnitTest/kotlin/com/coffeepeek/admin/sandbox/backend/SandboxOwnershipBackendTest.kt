@@ -37,7 +37,7 @@ class SandboxOwnershipBackendTest {
                 }
             }
             assertEquals(HttpStatusCode.Conflict, failure.response.status)
-            assertEquals("Sandbox Roaster", backend.gateway.get(path).body<JsonObject>()["data"]!!.jsonObject["name"]!!.jsonPrimitive.content)
+            assertEquals(SandboxCity.ROASTER, backend.gateway.get(path).body<JsonObject>()["data"]!!.jsonObject["name"]!!.jsonPrimitive.content)
         }
     }
 }

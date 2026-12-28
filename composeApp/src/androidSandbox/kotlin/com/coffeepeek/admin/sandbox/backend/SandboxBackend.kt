@@ -20,13 +20,22 @@ internal enum class SandboxScenario { Ready, Slow, Offline, ServerError, SaveErr
 
 /**
  * Stateful HTTP fixture only. Both engines have no network delegate, even for unknown URLs.
- * [bagCard] draws a fixture bag's front; without it (tests) every front is the sample image.
+ * [bagCard] draws a fixture bag's front and [photoFile] reads a bundled photo; without them (tests) every image is the sample.
+ * [wholeCity] adds the places, people and posts of [SandboxCity] to the small set that the contract tests count.
  */
 internal class SandboxBackend(private val samplePhoto: ByteArray,
     private val today: LocalDate = LocalDate.now(), private val engineDispatcher: CoroutineDispatcher? = null,
     shelfAccount: () -> String? = { null },
+    private val photoFile: (String) -> ByteArray? = { null },
+    private val wholeCity: Boolean = false,
     private val bagCard: (SandboxBagCard) -> ByteArray = { samplePhoto }) {
-    companion object { const val BASE_URL = "https://sandbox.coffeepeek.invalid" }
+    companion object {
+        const val BASE_URL = "https://sandbox.coffeepeek.invalid"
+        /** Days before today with a home preparation; the first three are the small set. */
+        private val HOME_DAYS = listOf(0L, 0L, 1L, 3L, 4L, 7L, 9L, 13L, 16L)
+        private val HOME_NOTES = listOf("Лучшая чашка недели: персик и жасмин.", "Помол чуть крупнее, и смородина стала ярче.", "Перелил на десять секунд, но всё равно вкусно.")
+        private val SELF = SandboxAuthor(SandboxApplicationBackend.SELF_ID, "sandbox", "Sandbox", SandboxApplicationBackend.OWN_AVATAR, "")
+    }
     @Volatile var scenario = SandboxScenario.Ready
     private val lock = Any()
     private val rows = linkedMapOf<String, JsonObject>()
@@ -35,7 +44,7 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
     private val reservations = mutableSetOf<String>()
     private val uploaded = mutableSetOf<String>()
     private val application = SandboxApplicationBackend(today, shopRows,
-        homePosts = { rows.values.map { read(it).asSandboxHomePost() } }, shelfAccount = shelfAccount) { key, size ->
+        homePosts = { rows.values.map { read(it).asSandboxHomePost() } }, shelfAccount = shelfAccount, wholeCity = wholeCity) { key, size ->
         key in uploaded && images["/media/$key"]?.size?.toLong() == size
     }
     val contentReportCount get() = synchronized(lock) { application.submittedReports.size }
@@ -209,41 +218,50 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         rows.clear(); shopRows.clear(); images.clear(); reservations.clear(); uploaded.clear()
         images["/media/sample"] = samplePhoto.copyOf()
         scenario = SandboxScenario.Ready
-        if (populated) repeat(3) { index ->
+        if (populated) repeat(if (wholeCity) HOME_DAYS.size else 3) { index ->
             val id = UUID.randomUUID().toString()
             rows[id] = homeFixture(id, index)
         }
-        if (populated) shopRows += buildJsonObject {
-            put("id", UUID.randomUUID().toString()); put("shopName", "Sandbox Cafe"); put("username", "Sandbox")
-            put("authorId", SandboxApplicationBackend.SELF_ID)
-            putJsonObject("author") { put("slug", "sandbox"); put("canonicalPath", "/users/sandbox"); put("revision", 0); put("isAlias", false) }
-            putJsonObject("shop") { put("slug", "sandbox-cafe"); put("canonicalPath", "/coffee-shops/sandbox-cafe"); put("revision", 0); put("isAlias", false) }
-            put("createdAt", "${today}T07:00:00Z"); put("visitedAt", "${today}T07:00:00Z")
-            put("note", "Локальное тестовое посещение"); put("visibility", "Public"); put("moderationState", "Approved")
-            putJsonObject("rating") { put("coffee", 4); put("service", 5); put("place", 4) }
-            putJsonArray("photos") { add(buildJsonObject { put("url", "/media/sample"); put("sortIndex", 0) }) }
-        }
+        if (populated) shopRows += cafeVisit()
+        if (populated && wholeCity) shopRows += SandboxCity.ownVisits(today, SELF)
         application.reset(populated)
         shelf.reset(populated)
         shelfProfile.reset()
         shelf.fixtureCards.forEach { (key, front) -> images["/media/$key"] = bagCard(front) }
+        SandboxApplicationBackend.COFFEES.entries.forEachIndexed { index, (slug, name) ->
+            images["/media/coffee-$slug"] = bagCard(SandboxBagCard(name, SandboxCity.ROASTER, "250 г", index))
+        }
+    }
+
+    private fun cafeVisit() = buildJsonObject {
+        put("id", UUID.randomUUID().toString()); put("shopName", SandboxCity.CAFE); put("username", "Sandbox")
+        put("authorId", SandboxApplicationBackend.SELF_ID)
+        putJsonObject("author") { put("slug", "sandbox"); put("canonicalPath", "/users/sandbox"); put("revision", 0); put("isAlias", false) }
+        putJsonObject("shop") { put("slug", "sandbox-cafe"); put("canonicalPath", "/coffee-shops/sandbox-cafe"); put("revision", 0); put("isAlias", false) }
+        put("createdAt", "${today}T07:00:00Z"); put("visitedAt", "${today}T07:00:00Z")
+        put("note", "Капучино у окна, пока льёт дождь. Вернусь за фильтром."); put("visibility", "Public"); put("moderationState", "Approved")
+        putJsonObject("rating") { put("coffee", 4); put("service", 5); put("place", 4) }
+        putJsonArray("photos") { add(buildJsonObject { put("url", "/media/sample"); put("sortIndex", 0) }) }
     }
 
     private fun homeFixture(id: String, index: Int): JsonObject = buildJsonObject {
-        val day = today.minusDays(if (index < 2) 0 else 1)
-        put("id", id); put("preparedOn", day.toString()); put("preparedAtUtc", "${day}T${(8 + index).toString().padStart(2, '0')}:00:00Z")
-        put("createdAtUtc", "${day}T08:00:00Z"); put("beanName", "Sandbox Ethiopia ${index + 1}")
+        val day = today.minusDays(HOME_DAYS[index])
+        put("id", id); put("preparedOn", day.toString()); put("preparedAtUtc", "${day}T${(8 + index % 3).toString().padStart(2, '0')}:00:00Z")
+        put("createdAtUtc", "${day}T08:00:00Z"); put("beanName", SandboxApplicationBackend.COFFEES.values.elementAt(index % 3))
         put("brewMethodCode", "hario-v60"); put("doseGrams", 18); put("brewDurationSeconds", 180)
-        put("tasteScore", 4); put("text", "Тестовая запись. Не отправляется на сервер.")
+        put("tasteScore", 4); put("text", HOME_NOTES[index % HOME_NOTES.size])
         put("visibility", "Private"); put("moderationState", "NotSubmitted")
         // Likes kept after the author hid the entry again; public rows would change the feed fixtures.
         put("helpfulCount", if (index == 1) 3 else 0); put("isHelpfulByCurrentUser", index == 1)
-        putJsonArray("photos") { if (index == 0) add(buildJsonObject { put("id", "sample"); put("url", "/media/sample") }) }
+        val photo = if (index % 3 == 0) "home-brew.jpg" else "drink-filter.jpg"
+        putJsonArray("photos") { if (index == 0 || wholeCity && index % 2 == 0) add(buildJsonObject { put("id", photo); put("url", SandboxCity.photoUrl(photo)) }) }
     }
 
     fun photo(url: String): ByteArray? = synchronized(lock) {
         val parsed = runCatching { Url(url) }.getOrNull() ?: return@synchronized null
-        if (parsed.host != "sandbox.coffeepeek.invalid") null else images[parsed.encodedPath]?.copyOf()
+        if (parsed.host != "sandbox.coffeepeek.invalid") return@synchronized null
+        val file = parsed.encodedPath.substringAfter("/media/photo/", "")
+        if (file.isNotEmpty()) photoFile(file) ?: samplePhoto.copyOf() else images[parsed.encodedPath]?.copyOf()
     }
 
     private fun handle(request: HttpRequestData, mode: SandboxScenario): Pair<HttpStatusCode, JsonObject> {
@@ -384,7 +402,7 @@ internal class SandboxBackend(private val samplePhoto: ByteArray,
         input["shelfBagId"]?.jsonPrimitive?.contentOrNull != null && bagBean(input, existing) == null
 
     private fun beanName(input: JsonObject, existing: JsonObject?): JsonElement = when {
-        input["coffeeProductSlug"]?.jsonPrimitive?.contentOrNull == "sandbox-ethiopia" -> JsonPrimitive("Sandbox Ethiopia")
+        input["coffeeProductSlug"]?.jsonPrimitive?.contentOrNull == "sandbox-ethiopia" -> JsonPrimitive(SandboxCity.ETHIOPIA)
         input["coffeeProductId"]?.jsonPrimitive?.contentOrNull != null && input["coffeeProductId"] == existing?.get("coffeeProductId") ->
             existing?.get("beanName") ?: JsonNull
         else -> input["customBeanName"] ?: JsonNull

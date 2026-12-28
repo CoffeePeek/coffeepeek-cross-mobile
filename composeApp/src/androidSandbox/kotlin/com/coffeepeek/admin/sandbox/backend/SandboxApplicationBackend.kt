@@ -27,17 +27,28 @@ internal enum class SandboxFeed { Single, Paged, PageFailsOnce, InvalidCursor, E
 internal class SandboxApplicationBackend(private val today: LocalDate, private val visits: MutableList<JsonObject>,
     private val homePosts: () -> List<JsonObject> = { emptyList() },
     shelfAccount: () -> String? = { null },
+    private val wholeCity: Boolean = false,
     uploadedCover: (String, Long) -> Boolean = { _, _ -> false }) {
     companion object {
         const val SELF_ID = "sandbox-author-self"
         const val FRIEND_ID = "sandbox-author-friend"
         const val FRIEND_SLUG = "sandbox-friend"
-        const val FRIEND_NAME = "Sandbox Friend"
+        const val FRIEND_NAME = "anya.filter"
+        const val OWN_AVATAR = "avatar-cup.webp"
         const val FRIEND_VISIT_ID = "sandbox-friend-visit"
         const val FRIEND_PHOTO_ID = "sandbox-friend-photo"
         const val RESEND_WINDOW_SECONDS = 60L
+        private val COFFEE_ABOUT = mapOf(
+            "sandbox-ethiopia" to "Жасмин, персик и чёрный чай. Мытая обработка, лучше всего раскрывается на воронке.",
+            "sandbox-kenya" to "Чёрная смородина, грейпфрут и тростниковый сахар. Для тех, кто любит яркую кислотность.",
+            "sandbox-brazil" to "Фундук, какао и карамель. Плотное тело, хорош в эспрессо и с молоком.",
+        )
+        val COFFEES = mapOf("sandbox-ethiopia" to SandboxCity.ETHIOPIA, "sandbox-kenya" to SandboxCity.KENYA, "sandbox-brazil" to SandboxCity.BRAZIL)
+        private const val ABOUT = "Пью фильтр и собираю кофейни Минска. Всё, что я здесь делаю, остаётся в Sandbox."
     }
-    private val shopNames = mapOf("sandbox-cafe" to "Sandbox Cafe", "sandbox-lab" to "Sandbox Lab")
+    private val places = (if (wholeCity) SandboxCity.places else SandboxCity.core).associateBy { it.slug }
+    private val shopNames = places.mapValues { it.value.name }
+    private val authors = if (wholeCity) SandboxCity.authors else listOf(SandboxCity.friend)
     private val contentReports = SandboxContentReportsBackend()
     val submittedReports get() = contentReports.records
     private val ownershipStore = SandboxOwnershipBackend(today)
@@ -46,7 +57,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private val contributionStore = SandboxContributionsBackend(today, shopNames.keys, ownerCoffeeShelf::validateProposal)
     private val notificationStore = SandboxNotificationsBackend(today)
     private val loyaltyStore = SandboxLoyaltyBackend()
-    private val discoveryStore = SandboxDiscoveryBackend({ populated }, { favorites }, ::photo, ::address, ::catalog)
+    private val discoveryStore = SandboxDiscoveryBackend({ populated }, { favorites }, places.values.toList(), ::photo, ::address, ::catalog)
     private val editorialStore = SandboxEditorialCollectionsBackend(today, { populated }, ::photo, ::address)
     private val favorites = linkedSetOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
     private val collectionStore = SandboxCollectionsBackend(today, ::collectionFavorites)
@@ -55,13 +66,14 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         favoritesChanged = ::synchronizeCollectionFavorites)
     private var username = "Sandbox"
     private var usernameConfirmed = false
-    private var about = "Локальный тестовый профиль. Все действия остаются в Sandbox."
+    private var about = ABOUT
     private var populated = true
     // Other authors' public visits live apart from the account's own rows, so history/calendar never include them.
     private val others = mutableListOf<JsonObject>()
     private val blocked = linkedSetOf<String>()
     private var blocksRevision = 0
-    private var friendFollowing = false
+    private val followers = if (wholeCity) authors.drop(1) else emptyList()
+    private val following = mutableSetOf<String>()
     private var deletionRequest: JsonObject? = null
     // Settings fixtures: chosen from the Sandbox controls, kept across scenario changes and cleared by reset().
     @Volatile var updatePolicy = SandboxUpdatePolicy.UpToDate
@@ -91,15 +103,19 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         ownerCoffeeShelf.reset()
         ownershipStore.reset(populated)
         discoveryStore.reset()
-        others.clear(); blocked.clear(); blocksRevision++
-        friendFollowing = false; deletionRequest = null
-        if (populated) others += friendVisit()
+        resetAuthors(populated); deletionRequest = null
         username = "Sandbox"
         usernameConfirmed = false
-        about = "Локальный тестовый профиль. Все действия остаются в Sandbox."
+        about = ABOUT
         favorites.clear()
         resetCollections()
         if (populated) favorites += listOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
+    }
+
+    private fun resetAuthors(populated: Boolean) {
+        others.clear(); blocked.clear(); blocksRevision++; following.clear()
+        if (populated) others += friendVisit()
+        if (populated && wholeCity) { others += SandboxCity.posts(today); following += FRIEND_SLUG }
     }
 
     private fun resetCollections() {
@@ -134,8 +150,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
 
     fun publicProfileAvailable(slug: String): Boolean = when (slug) {
         "sandbox" -> true
-        FRIEND_SLUG -> FRIEND_ID !in blocked
-        else -> false
+        else -> authors.any { it.slug == slug && it.id !in blocked }
     }
 
     fun handle(request: HttpRequestData, body: JsonElement?): Pair<HttpStatusCode, JsonObject>? {
@@ -151,7 +166,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         if (path.startsWith("/api/v1/me/blocks/") && method in listOf(HttpMethod.Put, HttpMethod.Delete)) {
             val id = path.removePrefix("/api/v1/me/blocks/")
             if (id == SELF_ID) return HttpStatusCode.BadRequest to envelope(JsonNull, false)
-            if (id != FRIEND_ID) return HttpStatusCode.NotFound to envelope(JsonNull, false)
+            if (authors.none { it.id == id }) return HttpStatusCode.NotFound to envelope(JsonNull, false)
             val changed = if (method == HttpMethod.Put) blocked.add(id) else blocked.remove(id)
             if (changed) blocksRevision++
             return ok(buildJsonObject { put("authorId", id); put("isBlocked", method == HttpMethod.Put) })
@@ -182,26 +197,16 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             return deletionRequest?.let(::ok) ?: (HttpStatusCode.NotFound to envelope(JsonNull, false))
         }
         if (path.startsWith("/api/users/") && path.endsWith("/follow") && method in listOf(HttpMethod.Put, HttpMethod.Delete)) {
-            return when (path.removePrefix("/api/users/").removeSuffix("/follow")) {
-                FRIEND_SLUG -> {
-                    friendFollowing = method == HttpMethod.Put
-                    HttpStatusCode.OK to buildJsonObject { put("followersCount", friendFollowers()); put("isFollowing", friendFollowing) }
-                }
-                "sandbox" -> HttpStatusCode.BadRequest to failure("Нельзя подписаться на себя")
-                else -> HttpStatusCode.NotFound to envelope(JsonNull, false)
-            }
+            return follow(path.removePrefix("/api/users/").removeSuffix("/follow"), method == HttpMethod.Put)
         }
         if (path.startsWith("/api/users/") && method == HttpMethod.Get) {
             val slug = path.removePrefix("/api/users/").substringBefore('/')
-            if (slug != FRIEND_SLUG && slug != "sandbox") return HttpStatusCode.NotFound to envelope(JsonNull, false)
-            val friend = slug == FRIEND_SLUG
-            if (path.endsWith("/check-ins")) return ok(page(JsonArray(if (friend) others.filter(::visible) else visits)))
-            if (path.endsWith("/followers") || path.endsWith("/following")) return HttpStatusCode.OK to buildJsonObject {
-                putJsonArray("items") {}; put("totalCount", 0)
-                put("page", request.url.parameters["page"]?.toIntOrNull() ?: 1)
-                put("pageSize", request.url.parameters["pageSize"]?.toIntOrNull() ?: 20)
-            }
-            return if (friend) HttpStatusCode.OK to buildJsonObject { put("data", friendProfile()); put("address", address(FRIEND_SLUG, "/users/$FRIEND_SLUG")) }
+            val author = authors.firstOrNull { it.slug == slug }
+            if (author == null && slug != "sandbox") return HttpStatusCode.NotFound to envelope(JsonNull, false)
+            if (path.endsWith("/check-ins")) return ok(page(JsonArray(if (author != null) postsOf(author).filter(::visible) else visits)))
+            if (path.endsWith("/followers") || path.endsWith("/following"))
+                return connections(if (author != null) emptyList() else if (path.endsWith("/following")) authors.filter { it.slug in following } else followers, request)
+            return if (author != null) HttpStatusCode.OK to buildJsonObject { put("data", authorProfile(author)); put("address", address(slug, "/users/$slug")) }
             else HttpStatusCode.OK to buildJsonObject { put("data", profile()); put("address", address("sandbox", "/users/sandbox")) }
         }
         if (path.startsWith("/api/v1/profiles/") && path.endsWith("/favorites"))
@@ -209,13 +214,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         if (path.startsWith("/api/v1/profiles/") && path.endsWith("/activity")) {
             val year = request.url.parameters["year"]?.toIntOrNull() ?: today.year
             val month = request.url.parameters["month"]?.toIntOrNull() ?: today.monthValue
-            return ok(buildJsonObject {
-                put("year", year); put("month", month); put("timeZone", request.url.parameters["timeZone"] ?: "UTC")
-                put("activeDays", if (populated) 1 else 0); put("totalCheckIns", visits.size)
-                putJsonArray("days") { if (populated && year == today.year && month == today.monthValue) add(buildJsonObject {
-                    put("date", today.toString()); put("checkInCount", visits.size)
-                }) }
-            })
+            return ok(activity(year, month, request.url.parameters["timeZone"] ?: "UTC"))
         }
         if (path == "/api/v1/favorites" && method == HttpMethod.Get) return ok(favoriteRows())
         if (path.startsWith("/api/v1/favorites/") && method in listOf(HttpMethod.Put, HttpMethod.Delete)) {
@@ -245,7 +244,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             return publicShop(path.removePrefix("/api/coffeeshops/"))
         }
         if (path == "/api/map" && method == HttpMethod.Get) return ok(buildJsonObject { putJsonArray("shops") {
-            if (populated) add(buildJsonObject { put("address", address("sandbox-cafe", "/coffee-shops/sandbox-cafe")); put("latitude", 53.9); put("longitude", 27.56); put("title", "Sandbox Cafe") })
+            if (populated) add(buildJsonObject { put("address", address("sandbox-cafe", "/coffee-shops/sandbox-cafe")); put("latitude", 53.9); put("longitude", 27.56); put("title", SandboxCity.CAFE) })
         } })
         if ((path == "/api/roasters" || path.startsWith("/api/roasters/")) && method == HttpMethod.Get) return roaster(path, request.url.parameters)
         if (path == "/api/catalogs/cities") return when (cities) {
@@ -394,8 +393,9 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             val authorId = if (friend) FRIEND_ID else "sandbox-author-reader-${index % 3}"
             val home = index % 5 == 0
             buildJsonObject {
-                put("id", "sandbox-feed-$index"); put("shopName", "Sandbox Cafe"); put("username", if (friend) FRIEND_NAME else "Sandbox Reader ${index % 3}")
-                put("authorId", authorId); put("author", address(slug, "/users/$slug")); put("authorAvatarUrl", "/media/sample")
+                put("id", "sandbox-feed-$index"); put("shopName", SandboxCity.CAFE); put("username", if (friend) FRIEND_NAME else "coffee.reader${index % 3}")
+                put("authorId", authorId); put("author", address(slug, "/users/$slug"))
+                put("authorAvatarUrl", SandboxCity.photoUrl(if (friend) SandboxCity.friend.avatar else "avatar-chemex.webp"))
                 put("shop", address("sandbox-cafe", "/coffee-shops/sandbox-cafe"))
                 put("createdAtUtc", "${today}T05:${(59 - index).toString().padStart(2, '0')}:00Z"); put("visitedAt", "${today}T05:00:00Z")
                 put("text", "Запись ленты номер $index"); put("visibility", "Public"); put("moderationState", "Approved")
@@ -404,11 +404,11 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
                 if (home) {
                     put("kind", "Home")
                     putJsonObject("home") {
-                        put("preparedOn", today.toString()); put("brewMethodCode", "hario-v60"); put("beanName", "Sandbox Bean $index"); put("doseGrams", 15.0); put("brewDurationSeconds", 150); put("tasteScore", 4)
+                        put("preparedOn", today.toString()); put("brewMethodCode", "hario-v60"); put("beanName", "${SandboxCity.ETHIOPIA}, партия $index"); put("doseGrams", 15.0); put("brewDurationSeconds", 150); put("tasteScore", 4)
                         // Every tenth shows its shelf bag; half of those are a catalogue coffee the card opens.
-                        if (index % 10 == 0) { put("roasterName", "Sandbox Roaster"); put("coffeeProductSlug", if (index % 20 == 0) null else "sandbox-ethiopia") }
+                        if (index % 10 == 0) { put("roasterName", SandboxCity.ROASTER); put("coffeeProductSlug", if (index % 20 == 0) null else "sandbox-ethiopia") }
                     }
-                    if (index % 10 == 0) put("shelfBagPhotoUrl", "/media/sample")
+                    if (index % 10 == 0) put("shelfBagPhotoUrl", SandboxCity.photoUrl("coffee-bag.webp"))
                 }
             }
         }.toMutableList()
@@ -421,28 +421,55 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         return ok(buildJsonObject {
             putJsonArray("items") { all.drop(offset).take(size).forEach { id ->
                 add(buildJsonObject {
-                    put("authorId", id); put("userName", FRIEND_NAME); put("avatarUrl", "/media/sample")
-                    put("address", address(FRIEND_SLUG, "/users/$FRIEND_SLUG"))
+                    val author = authors.first { it.id == id }
+                    put("authorId", id); put("userName", author.name); put("avatarUrl", SandboxCity.photoUrl(author.avatar))
+                    put("address", address(author.slug, "/users/${author.slug}"))
                 })
             } }
             put("nextCursor", if (offset + size < all.size) JsonPrimitive((offset + size).toString()) else JsonNull)
             put("revision", "$blocksRevision")
         })
     }
-    private fun friendFollowers() = if (friendFollowing) 1 else 0
-    private fun friendProfile() = buildJsonObject {
-        put("authorId", FRIEND_ID); put("userName", FRIEND_NAME); put("about", "Другой автор для проверки блокировок.")
-        put("avatarUrl", "${SandboxBackend.BASE_URL}/media/sample"); put("checkInCount", 1)
-        put("addedShopsCount", 0); put("addedRoastersCount", 0); put("followersCount", friendFollowers()); put("isFollowing", friendFollowing)
-        put("isBlockedByViewer", FRIEND_ID in blocked)
-        put("address", address(FRIEND_SLUG, "/users/$FRIEND_SLUG")); put("createdAtUtc", "${today}T07:00:00Z")
+    private fun follow(slug: String, follow: Boolean): Pair<HttpStatusCode, JsonObject> = when {
+        slug == "sandbox" -> HttpStatusCode.BadRequest to failure("Нельзя подписаться на себя")
+        authors.none { it.slug == slug } -> HttpStatusCode.NotFound to envelope(JsonNull, false)
+        else -> {
+            if (follow) following += slug else following -= slug
+            HttpStatusCode.OK to buildJsonObject { put("followersCount", if (follow) 1 else 0); put("isFollowing", follow) }
+        }
+    }
+    private fun connections(people: List<SandboxAuthor>, request: HttpRequestData) = HttpStatusCode.OK to buildJsonObject {
+        put("totalCount", people.size)
+        put("page", request.url.parameters["page"]?.toIntOrNull() ?: 1)
+        put("pageSize", request.url.parameters["pageSize"]?.toIntOrNull() ?: 20)
+        putJsonArray("items") { people.forEach { person -> add(buildJsonObject {
+            put("userName", person.name); put("avatarUrl", SandboxBackend.BASE_URL + SandboxCity.photoUrl(person.avatar))
+            put("address", address(person.slug, "/users/${person.slug}"))
+        }) } }
+    }
+    private fun postsOf(author: SandboxAuthor) = others.filter { it["authorId"]?.jsonPrimitive?.contentOrNull == author.id }
+    private fun authorProfile(author: SandboxAuthor) = buildJsonObject {
+        val followed = author.slug in following
+        put("authorId", author.id); put("userName", author.name); put("about", author.about)
+        put("avatarUrl", SandboxBackend.BASE_URL + SandboxCity.photoUrl(author.avatar)); put("checkInCount", postsOf(author).size)
+        put("addedShopsCount", 0); put("addedRoastersCount", 0); put("followersCount", if (followed) 1 else 0); put("isFollowing", followed)
+        put("isBlockedByViewer", author.id in blocked)
+        put("address", address(author.slug, "/users/${author.slug}")); put("createdAtUtc", "${today}T07:00:00Z")
+    }
+    private fun activity(year: Int, month: Int, timeZone: String) = buildJsonObject {
+        val prefix = "%04d-%02d".format(year, month)
+        val days = visits.mapNotNull { it["visitedAt"]?.jsonPrimitive?.contentOrNull?.take(10) }.filter { it.startsWith(prefix) }
+            .groupingBy { it }.eachCount().toSortedMap()
+        put("year", year); put("month", month); put("timeZone", timeZone)
+        put("activeDays", days.size); put("totalCheckIns", days.values.sum())
+        putJsonArray("days") { days.forEach { (date, count) -> add(buildJsonObject { put("date", date); put("checkInCount", count) }) } }
     }
     private fun friendVisit() = buildJsonObject {
-        put("id", FRIEND_VISIT_ID); put("shopName", "Sandbox Cafe"); put("username", FRIEND_NAME)
+        put("id", FRIEND_VISIT_ID); put("shopName", SandboxCity.CAFE); put("username", FRIEND_NAME)
         put("authorId", FRIEND_ID); put("author", address(FRIEND_SLUG, "/users/$FRIEND_SLUG"))
-        put("authorAvatarUrl", "/media/sample"); put("shop", address("sandbox-cafe", "/coffee-shops/sandbox-cafe"))
+        put("authorAvatarUrl", SandboxCity.photoUrl(SandboxCity.friend.avatar)); put("shop", address("sandbox-cafe", "/coffee-shops/sandbox-cafe"))
         put("createdAtUtc", "${today}T06:00:00Z"); put("visitedAt", "${today}T06:00:00Z")
-        put("text", "Публичный визит другого автора"); put("visibility", "Public"); put("moderationState", "Approved")
+        put("text", "Батч на Эфиопии: бергамот и мёд. Взяла второй."); put("visibility", "Public"); put("moderationState", "Approved")
         put("drinkNameRu", "Батч"); put("drinkNameEn", "Batch brew")
         put("helpfulCount", 2); put("isHelpfulByCurrentUser", false)
         putJsonObject("rating") { put("coffee", 5); put("service", 4); put("place", 5) }
@@ -453,7 +480,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             putJsonArray("variants") { listOf("thumb", "feed", "detail").forEach { purpose ->
                 add(buildJsonObject {
                     put("purpose", purpose); put("url", "$original/variants/$purpose/1/$purpose.png")
-                    put("contentType", "image/png"); put("width", 600); put("height", 600); put("sizeBytes", 3)
+                    put("contentType", "image/png"); put("width", 1080); put("height", 721); put("sizeBytes", 3)
                 })
             } }
         }) }
@@ -483,8 +510,8 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private fun profile() = buildJsonObject {
         put("usernameSelectionRequired", authPolicy == SandboxAuthPolicy.UsernameSelectionRequired && !usernameConfirmed)
         put("authorId", SELF_ID); put("userName", username); put("email", "sandbox@example.invalid"); put("about", about)
-        put("avatarUrl", "${SandboxBackend.BASE_URL}/media/sample"); put("checkInCount", visits.size)
-        put("addedShopsCount", 0); put("addedRoastersCount", 0); put("followersCount", 0); put("isFollowing", false)
+        put("avatarUrl", SandboxBackend.BASE_URL + SandboxCity.photoUrl(OWN_AVATAR)); put("checkInCount", visits.size)
+        put("addedShopsCount", 0); put("addedRoastersCount", 0); put("followersCount", followers.size); put("isFollowing", false)
         put("address", address("sandbox", "/users/sandbox")); put("createdAtUtc", "${today}T07:00:00Z")
     }
     private fun searchCard(row: JsonObject, origin: JsonObject?) = buildJsonObject {
@@ -496,23 +523,25 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private fun shops(query: String?) = JsonArray(if (!populated) emptyList() else
         shopNames.keys.map(::shop).filter { query.isNullOrBlank() || it["name"].toString().contains(query, true) })
     private fun shop(slug: String) = buildJsonObject {
+        val place = places.getValue(slug)
         val shopVisits = visits.filter { it["shop"]?.jsonObject?.get("slug")?.jsonPrimitive?.contentOrNull == slug }
         val publicVisits = (shopVisits + others.filter { it["shop"]?.jsonObject?.get("slug")?.jsonPrimitive?.contentOrNull == slug })
             .filter(::isPublished)
         put("address", address(slug, "/coffee-shops/$slug")); put("name", shopNames.getValue(slug))
-        put("description", "Тестовая кофейня. Данные и действия только локальные.")
-        put("city", address("minsk", "/cities/minsk")); put("rating", 4.5); put("checkInCount", publicVisits.size)
-        put("isOpen", slug == "sandbox-cafe"); put("isNew", slug == "sandbox-lab"); put("isVisited", shopVisits.isNotEmpty())
+        put("description", place.about)
+        put("city", address("minsk", "/cities/minsk")); put("rating", place.rating); put("checkInCount", publicVisits.size)
+        put("isOpen", place.open); put("isNew", place.new); put("isVisited", shopVisits.isNotEmpty())
         put("isFavorite", "coffee_shop:$slug" in favorites); put("coffeeWave", discoveryStore.waveFor(slug)); put("type", "CoffeeShop")
-        put("addressLine", "Тестовая улица, 1"); put("distanceMeters", 250)
-        putJsonObject("location") { put("address", "Тестовая улица, 1"); put("latitude", 53.9); put("longitude", 27.56) }
-        putJsonArray("photos") { add(photo()) }; put("coverPhoto", photo())
-        put("roasters", JsonArray(listOf(catalog("sandbox-roaster", "Sandbox Roaster"))))
-        if (slug == "sandbox-cafe") putShopFeatures()
+        put("addressLine", place.street); put("distanceMeters", 250)
+        putJsonObject("location") { put("address", place.street); put("latitude", place.lat); put("longitude", place.lon) }
+        putJsonArray("photos") { place.photos.forEach { add(photo(it)) } }; put("coverPhoto", photo(place.photos.first()))
+        put("roasters", JsonArray(listOf(catalog("sandbox-roaster", SandboxCity.ROASTER))))
+        if (slug != "sandbox-lab") putShopFeatures()
         // Counters above stay server aggregates; only the visible cards are filtered.
         put("checkIns", JsonArray(publicVisits.filter(::visible))); put("userCheckIns", JsonArray(shopVisits))
-        putJsonObject("menu") { put("inputRevision", 0); put("currency", "BYN"); put("photos", JsonArray(listOf(photo()))); put("items", drinks()) }
-        putJsonArray("schedules") { (1..7).forEach { day -> add(buildJsonObject { put("dayOfWeek", day); putJsonArray("intervals") { add(buildJsonObject { put("openTime", "08:00:00"); put("closeTime", "23:00:00") }) } }) } }
+        putJsonObject("menu") { put("inputRevision", 0); put("currency", "BYN"); put("photos", JsonArray(listOf(photo("drink-latte.jpg")))); put("items", drinks()) }
+        // UTC, as on the server: 08:00–23:00 in Minsk, and an earlier evening for the places that are always closed here.
+        putJsonArray("schedules") { (1..7).forEach { day -> add(buildJsonObject { put("dayOfWeek", day); putJsonArray("intervals") { add(buildJsonObject { put("openTime", "05:00:00"); put("closeTime", if (place.open) "20:00:00" else "17:00:00") }) } }) } }
     }
 
     private fun JsonObjectBuilder.putShopFeatures() {
@@ -542,13 +571,13 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
 
     // Three synthetic roasters: full data (tags, contacts, shops with and without photos), partial data, and bare.
     private fun roasters() = listOf(
-        roasterRow("sandbox-roaster", "Sandbox Roaster", about = "Локальный обжарщик для тестирования", withPhotos = true,
+        roasterRow("sandbox-roaster", SandboxCity.ROASTER, about = "Жарим небольшими партиями по вторникам и пятницам. На пачке всегда стоит дата.", withPhotos = true,
             tags = listOf("light" to "Светлая обжарка", "decaf" to "Декаф"), shops = listOf("sandbox-cafe" to true, "sandbox-lab" to false),
-            instagram = "@sandbox.roaster", site = "sandbox-roaster.example/about", location = "Минск, Тестовая улица, 5", products = 12),
-        roasterRow("sandbox-light", "Sandbox Light Lab", about = "Светлая обжарка под фильтр", withPhotos = false,
+            instagram = "@sandbox.roaster", site = "sandbox-roaster.example/about", location = "Минск, ул. Октябрьская, 5", products = 12),
+        roasterRow("sandbox-light", SandboxCity.LIGHT_ROASTER, about = "Светлая обжарка под фильтр", withPhotos = false,
             tags = listOf("light" to "Светлая обжарка"), shops = listOf("sandbox-cafe" to true),
             instagram = null, site = "https://light.sandbox.invalid", location = null, products = 4),
-        roasterRow("sandbox-decaf", "Sandbox Decaf", about = null, withPhotos = false,
+        roasterRow("sandbox-decaf", SandboxCity.DECAF_ROASTER, about = null, withPhotos = false,
             tags = listOf("decaf" to "Декаф"), shops = emptyList(), instagram = null, site = null, location = null, products = 0),
     )
     private fun roasterRow(slug: String, name: String, about: String?, withPhotos: Boolean, tags: List<Pair<String, String>>,
@@ -556,28 +585,28 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         put("address", address(slug, "/roasters/$slug")); put("name", name)
         about?.let { put("about", it) }
         put("coffeeShopsCount", shops.size); put("coffeeProductsCount", products); put("availableCoffeeProducts", products / 2)
-        if (withPhotos) { put("photoUrl", "${SandboxBackend.BASE_URL}/media/sample"); put("coverPhoto", photo()) }
+        if (withPhotos) { put("photoUrl", SandboxBackend.BASE_URL + SandboxCity.photoUrl("roastery.jpg")); put("coverPhoto", photo("roastery.jpg")) }
         putJsonArray("tags") { tags.forEachIndexed { index, (tag, label) ->
             add(buildJsonObject { put("slug", tag); put("name", label); put("sortOrder", index + 1) })
         } }
-        location?.let { putJsonObject("location") { put("address", it); put("latitude", 53.9); put("longitude", 27.56) } }
+        location?.let { putJsonObject("location") { put("address", it); put("latitude", 53.8902); put("longitude", 27.5736) } }
         if (instagram != null || site != null) putJsonObject("contact") { instagram?.let { put("instagramLink", it) }; site?.let { put("siteLink", it) } }
-        put("photos", JsonArray(if (withPhotos) listOf(photo(), photo()) else emptyList()))
+        put("photos", JsonArray(if (withPhotos) listOf(photo("roastery.jpg"), photo("home-brew.jpg")) else emptyList()))
         putJsonArray("shops") { shops.forEach { (shopSlug, hasPhoto) -> add(roasterShop(shopSlug, hasPhoto)) } }
     }
     // Only some shops carry a cover photo, so the app's shop-photo enrichment is exercised.
     private fun roasterShop(slug: String, withPhoto: Boolean) = buildJsonObject {
-        put("address", address(slug, "/coffee-shops/$slug")); put("name", if (slug == "sandbox-cafe") "Sandbox Cafe" else "Sandbox Lab")
-        if (withPhoto) put("coverPhoto", photo())
+        put("address", address(slug, "/coffee-shops/$slug")); put("name", shopNames.getValue(slug))
+        if (withPhoto) put("coverPhoto", photo(places.getValue(slug).photos.first()))
     }
     // Three synthetic coffees with distinct tastes/roasts/availability, so filters, offers and "similar" are exercised.
     private fun coffees() = listOf(
-        coffeeRow("sandbox-ethiopia", "Sandbox Ethiopia", "ET" to "Эфиопия", listOf("fruity" to "Фруктовый", "floral" to "Цветочный"), "light",
-            listOf(coffeeOffer(45.0, 250, "InStock", "Sandbox Seller", "ethiopia"), coffeeOffer(80.0, 500, "PreOrder", "Sandbox Seller", "ethiopia-500"))),
-        coffeeRow("sandbox-kenya", "Sandbox Kenya", "KE" to "Кения", listOf("fruity" to "Фруктовый"), "light",
-            listOf(coffeeOffer(52.5, 250, "OutOfStock", "Sandbox Seller", "kenya"))),
-        coffeeRow("sandbox-brazil", "Sandbox Brazil", "BR" to "Бразилия", listOf("nutty" to "Ореховый"), "medium",
-            listOf(coffeeOffer(38.0, 1000, "InStock", "Sandbox Roastery Shop", "brazil"))),
+        coffeeRow("sandbox-ethiopia", SandboxCity.ETHIOPIA, "ET" to "Эфиопия", listOf("fruity" to "Фруктовый", "floral" to "Цветочный"), "light",
+            listOf(coffeeOffer(45.0, 250, "InStock", "Кофейный прилавок", "ethiopia"), coffeeOffer(80.0, 500, "PreOrder", "Кофейный прилавок", "ethiopia-500"))),
+        coffeeRow("sandbox-kenya", SandboxCity.KENYA, "KE" to "Кения", listOf("fruity" to "Фруктовый"), "light",
+            listOf(coffeeOffer(52.5, 250, "OutOfStock", "Кофейный прилавок", "kenya"))),
+        coffeeRow("sandbox-brazil", SandboxCity.BRAZIL, "BR" to "Бразилия", listOf("nutty" to "Ореховый"), "medium",
+            listOf(coffeeOffer(38.0, 1000, "InStock", "Магазин обжарщика", "brazil"))),
     )
     private fun handleOwnership(request: HttpRequestData, input: JsonObject) =
         ownerCoffeeShelf.handle(request, input) ?: ownershipStore.handle(request, input)
@@ -598,8 +627,9 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     }
     private fun coffeeRow(slug: String, name: String, country: Pair<String, String>, tastes: List<Pair<String, String>>, roast: String, offers: List<JsonObject>) = buildJsonObject {
         put("address", address(slug, "/coffees/$slug")); put("name", name)
-        putJsonObject("roaster") { put("name", "Sandbox Roaster"); put("address", address("sandbox-roaster", "/roasters/sandbox-roaster")) }
-        put("coverPhoto", photo()); put("photos", JsonArray(listOf(photo()))); put("description", "Тестовое зерно для локальных сценариев")
+        putJsonObject("roaster") { put("name", SandboxCity.ROASTER); put("address", address("sandbox-roaster", "/roasters/sandbox-roaster")) }
+        val pack = mediaPhoto("coffee-$slug")
+        put("coverPhoto", pack); put("photos", JsonArray(listOf(pack))); put("description", COFFEE_ABOUT.getValue(slug))
         putJsonArray("countries") { add(buildJsonObject { put("code", country.first); put("nameRu", country.second) }) }
         putJsonObject("classification") { putJsonArray("tasteGroups") { tastes.forEach { add(it.first) } }; put("roastLevel", roast) }
         put("offers", JsonArray(offers)); put("productKind", "Coffee"); put("productForm", "Beans")
@@ -662,13 +692,18 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         val (kind, slug) = key.split(':', limit = 2)
         return buildJsonObject {
             put("kind", kind); put("createdAtUtc", "${today}T07:00:00Z"); put("name", when (kind) {
-                "coffee_shop" -> shopNames[slug] ?: "Sandbox Cafe"
-                "roaster" -> roasters().firstOrNull { it["address"]!!.jsonObject["slug"]!!.jsonPrimitive.content == slug }?.get("name")?.jsonPrimitive?.content ?: "Sandbox Roaster"
+                "coffee_shop" -> shopNames[slug] ?: discoveryStore.nameOf(slug) ?: SandboxCity.CAFE
+                "roaster" -> roasters().firstOrNull { it["address"]!!.jsonObject["slug"]!!.jsonPrimitive.content == slug }?.get("name")?.jsonPrimitive?.content ?: SandboxCity.ROASTER
                 else -> "Капучино"
-            }); put("coverPhoto", photo())
+            }); put("coverPhoto", photo(favoritePhoto(kind, slug)))
             if (kind == "drink") putJsonObject("drink") { put("slug", slug) }
             else put("address", address(slug, if (kind == "roaster") "/roasters/$slug" else "/coffee-shops/$slug"))
         }
+    }
+    private fun favoritePhoto(kind: String, slug: String) = when (kind) {
+        "coffee_shop" -> places[slug]?.photos?.first() ?: "cafe-hall.jpg"
+        "roaster" -> "roastery.jpg"
+        else -> "drink-cappuccino.jpg"
     }
     private fun visit(id: String, shopSlug: String, input: JsonObject) = buildJsonObject {
         input.forEach { (key, value) -> if (key != "drinkPhoto") put(key, value) }
@@ -683,7 +718,10 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             add(JsonObject(original + mapOf("id" to JsonPrimitive(key), "url" to JsonPrimitive("/media/$key"))))
         } }
     }
-    private fun drinks() = JsonArray(listOf(buildJsonObject { put("slug", "cappuccino"); put("nameRu", "Капучино"); put("nameEn", "Cappuccino"); put("category", "Coffee"); put("price", 8) }))
+    private fun drinks() = JsonArray(listOf(Triple("cappuccino", "Капучино" to "Cappuccino", 8), Triple("espresso", "Эспрессо" to "Espresso", 5),
+        Triple("flat-white", "Флэт уайт" to "Flat white", 9), Triple("filter", "Фильтр-кофе" to "Filter coffee", 10)).map { (slug, name, price) ->
+        buildJsonObject { put("slug", slug); put("nameRu", name.first); put("nameEn", name.second); put("category", "Coffee"); put("price", price) }
+    })
     private fun checkInDrinks() = buildJsonArray {
         val options = listOf(
             Triple("espresso", "Эспрессо", "Espresso"),
@@ -699,7 +737,8 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             add(buildJsonObject { put("slug", slug); put("nameRu", nameRu); put("nameEn", nameEn) })
         }
     }
-    private fun photo() = buildJsonObject { put("id", "sample"); put("url", "/media/sample"); put("fullUrl", "${SandboxBackend.BASE_URL}/media/sample") }
+    private fun photo(file: String) = mediaPhoto("photo/$file")
+    private fun mediaPhoto(path: String) = buildJsonObject { put("id", path.substringAfterLast('/')); put("url", "/media/$path"); put("fullUrl", "${SandboxBackend.BASE_URL}/media/$path") }
     private fun catalog(slug: String, name: String) = buildJsonObject { put("slug", slug); put("name", name); put("address", address(slug, "/catalog/$slug")) }
     private fun city(slug: String, name: String) = buildJsonObject {
         put("address", address(slug, "/cities/$slug")); put("name", name)
@@ -772,7 +811,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         val requested = input["username"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
         if (!com.coffeepeek.feature.auth.domain.isValidSelectedUsername(requested))
             return HttpStatusCode.BadRequest to failure("Invalid username")
-        if (requested.equals("taken", ignoreCase = true)) return HttpStatusCode.Conflict to failure("Username already exists.")
+        if (requested.equals("taken", ignoreCase = true) || authors.any { it.name.equals(requested, ignoreCase = true) }) return HttpStatusCode.Conflict to failure("Username already exists.")
         username = requested
         usernameConfirmed = true
         return ok(buildJsonObject { put("username", username); put("usernameSelectionRequired", false)

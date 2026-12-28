@@ -1,5 +1,6 @@
 package com.coffeepeek.admin.sandbox
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -9,32 +10,14 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import com.coffeepeek.admin.sandbox.backend.SandboxBagCard
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 
-/** Synthetic fixture, never a bundled private photo or a remote image. */
-internal fun sandboxImageBytes(variant: Int = 0): ByteArray {
-    val bitmap = Bitmap.createBitmap(640, 400, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-    canvas.drawColor(sandboxPhotoColor(variant))
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-    canvas.drawRoundRect(190f, 100f, 420f, 320f, 50f, 50f, paint)
-    paint.style = Paint.Style.STROKE; paint.strokeWidth = 24f
-    canvas.drawCircle(430f, 190f, 65f, paint)
-    paint.color = Color.rgb(245, 185, 0)
-    canvas.drawLine(240f, 40f, 240f, 80f, paint)
-    canvas.drawLine(310f, 25f, 310f, 80f, paint)
-    return ByteArrayOutputStream().use { stream ->
-        check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream))
-        stream.toByteArray().also { bitmap.recycle() }
-    }
-}
+/** Bundled stock photo or own render; the sources are listed in `src/sandbox/assets/README.md`. Null for an unknown name. */
+internal fun Context.sandboxPhoto(name: String): ByteArray? =
+    if ('/' in name) null else try { assets.open("sandbox-photos/$name").use { it.readBytes() } } catch (_: IOException) { null }
 
-private fun sandboxPhotoColor(variant: Int): Int = listOf(
-    Color.rgb(92, 45, 145),
-    Color.rgb(113, 74, 46),
-    Color.rgb(36, 94, 113),
-    Color.rgb(76, 113, 72),
-    Color.rgb(153, 71, 57),
-)[variant.mod(5)]
+/** The photos that the fake camera and gallery hand over in turn. */
+internal val sandboxPickedPhotos = listOf("drink-cappuccino.jpg", "drink-v60.jpg", "cafe-wood.jpg", "drink-latte.jpg", "home-brew.jpg")
 
 /** A synthetic bag front, portrait like a scanned card: a coloured pack with a label naming the coffee, roaster and weight. */
 internal fun sandboxBagCardBytes(card: SandboxBagCard): ByteArray {

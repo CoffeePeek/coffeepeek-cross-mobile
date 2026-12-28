@@ -21,13 +21,13 @@ internal class SandboxNotificationsBackend(private val today: LocalDate) {
         push = true
         selectedCitySlug = null
         if (!populated) return
-        add(NEW_SHOP, "NewShop", "Новая кофейня", "Sandbox Lab появилась на карте.", "Shop", "published-lab")
-        add(CORRECTION, "CorrectionModeration", "Правка одобрена", "Описание Sandbox Cafe обновлено.", "ShopChange", "change-approved")
-        add(READ_SHOP, "NewShop", "Кофейня на карте", "Посмотрите Sandbox Cafe.", "Shop", "published-cafe", read = true)
-        add(APPROVED, "ShopApproved", "Кофейня одобрена", "Ваша кофейня Sandbox Cafe опубликована.", "Shop", "shop-approved-published")
+        add(NEW_SHOP, "NewShop", "Новая кофейня", "«${SandboxCity.LAB}» появилась на карте.", "Shop", "published-lab")
+        add(CORRECTION, "CorrectionModeration", "Правка одобрена", "Описание «${SandboxCity.CAFE}» обновлено.", "ShopChange", "change-approved")
+        add(READ_SHOP, "NewShop", "Кофейня на карте", "Посмотрите «${SandboxCity.CAFE}».", "Shop", "published-cafe", read = true)
+        add(APPROVED, "ShopApproved", "Кофейня одобрена", "Ваша кофейня «${SandboxCity.CAFE}» опубликована.", "Shop", "shop-approved-published")
         add(REJECTED, "ShopRejected", "Заявка отклонена", "Откройте отправленные кофейни, чтобы увидеть решение.", "Shop", "shop-rejected")
         add(MISSING, "NewShop", "Недоступная кофейня", "Проверка недоступной карточки.", "Shop", "missing")
-        add(GENERAL, "General", "Новости coffeepeek", "Тестовое сообщение без связанной страницы.", null, null)
+        add(GENERAL, "General", "Новости coffeepeek", "Собрали кофейни, где по утрам наливают батч без очереди.", null, null)
     }
 
     fun handle(path: String, method: HttpMethod, input: JsonObject): Pair<HttpStatusCode, JsonObject>? {

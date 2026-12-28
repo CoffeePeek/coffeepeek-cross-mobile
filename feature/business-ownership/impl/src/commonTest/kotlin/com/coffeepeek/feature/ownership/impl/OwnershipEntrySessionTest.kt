@@ -13,7 +13,7 @@ class OwnershipEntrySessionTest {
     private val account = NativeAccessAccount()
     private val repository = NativeAccessRepository()
     private val entry = createBusinessOwnershipEntry(repository, account, image = { _, _, _, _ -> },
-        picker = { _, _, content -> content {} }, backHandler = {}, checkInLink = { null }, shareCheckInQr = { _, _ -> })
+        picker = { _, _, content -> content {} }, backHandler = {})
 
     @Test fun guestObservationAndResumeDoNotReadPrivateBusinesses() = runTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { entry.observeSessionChanges() }

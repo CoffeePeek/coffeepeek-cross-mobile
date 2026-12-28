@@ -104,8 +104,7 @@ private struct OwnershipNativeModelContent: View {
     let loyalty: LoyaltyNativeWorkModel?
     var body: some View {
         OwnershipNativeContent(state: model.state, tab: model.screen.tab, strings: model.strings,
-            send: model.send, imageLoader: model.imageLoader, qrLink: { model.screen.qrLink(id: $0, generation: model.state.generation) },
-            shareQr: { image, name in model.screen.shareQr(image: image, name: name, generation: model.state.generation) }, loyalty: loyalty)
+            send: model.send, imageLoader: model.imageLoader, loyalty: loyalty)
             .sheet(isPresented: Binding(get: { model.screen.tab && model.state.shelf != nil }, set: { _ in })) {
                 OwnershipNativeShelfHost(model: model)
             }
@@ -119,8 +118,6 @@ struct OwnershipNativeContent: View {
     let strings: OwnershipNativeStrings
     let send: (OwnershipNativeIntent) -> Void
     let imageLoader: CoffeePeekCardImageLoader
-    let qrLink: (String) -> String?
-    let shareQr: (UIImage, String) -> Void
     var loyalty: LoyaltyNativeWorkModel? = nil
 
     var body: some View {
@@ -181,7 +178,7 @@ struct OwnershipNativeContent: View {
     @ViewBuilder private var destination: some View {
         if tab || state.destination == "Overview" {
             if let loyalty { LoyaltyNativeOwnerButton(model: loyalty, languageTag: strings.language) }
-            OwnershipNativeOverview(state: state, tab: tab, strings: strings, send: send, imageLoader: imageLoader, qrLink: qrLink, shareQr: shareQr)
+            OwnershipNativeOverview(state: state, tab: tab, strings: strings, send: send, imageLoader: imageLoader)
         } else if state.destination == "Submit" {
             OwnershipNativeClaimForm(state: state, strings: strings, send: send, imageLoader: imageLoader)
         } else if state.destination == "Claim", let claim = state.claim {
@@ -230,7 +227,7 @@ func ownershipPreviewState(_ destination: String = "Overview") -> IosOwnershipSt
 @MainActor
 private func ownershipTabPreview() -> some View {
     OwnershipNativeContent(state: ownershipPreviewState(), tab: true, strings: OwnershipNativeStrings("ru"),
-        send: { _ in }, imageLoader: { _, _ in nil }, qrLink: { _ in nil }, shareQr: { _, _ in })
+        send: { _ in }, imageLoader: { _, _ in nil })
 }
 #Preview("Business tab light") { ownershipTabPreview().preferredColorScheme(.light) }
 #Preview("Business tab dark") { ownershipTabPreview().preferredColorScheme(.dark) }

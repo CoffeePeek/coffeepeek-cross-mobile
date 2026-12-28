@@ -27,7 +27,7 @@ class SandboxBackendTest {
         try {
             val repo = com.coffeepeek.feature.checkinhistory.data.repository.createCheckInHistoryRepository(backend.gateway, SandboxBackend.BASE_URL)
             val row = repo.page(1, 20).getOrThrow().items.single()
-            assertEquals("Sandbox Cafe", row.shopName)
+            assertEquals(SandboxCity.CAFE, row.shopName)
             val period = com.coffeepeek.feature.checkinhistory.domain.model.HistoryPeriod("2026-10-18T07:00:00Z", "2026-10-18T08:00:00Z")
             assertEquals(listOf(row.id), repo.period(period).getOrThrow().map { it.id })
             assertTrue(repo.period(period.copy(fromInclusive = "2026-10-18T06:00:00Z", toExclusive = "2026-10-18T07:00:00Z")).getOrThrow().isEmpty())
@@ -102,7 +102,7 @@ class SandboxBackendTest {
         try {
             val repo = createHomePreparationRepository(backend.gateway, backend.uploader, SandboxBackend.BASE_URL)
             val created = repo.create(input.copy(customBeanName = null, coffeeProductSlug = "sandbox-ethiopia")).getOrThrow()
-            assertEquals("Sandbox Ethiopia", created.beanName)
+            assertEquals(SandboxCity.ETHIOPIA, created.beanName)
             val edited = repo.update(created.id, input.copy(customBeanName = null,
                 coffeeProductId = created.coffeeProductId, text = "Edited note")).getOrThrow()
             assertEquals(created.coffeeProductId, edited.coffeeProductId)

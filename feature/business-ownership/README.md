@@ -12,7 +12,7 @@ Media uploader, permissions, navigation и public-profile invalidation.
 Shop/Roaster используют только app-supplied API, а не ownership internals.
 
 Android использует feature UI. На iOS business tab, overview/history, claim,
-editor, owner toolbar и QR используют SwiftUI/UIKit через общие Kotlin-сессии.
+editor и owner toolbar используют SwiftUI/UIKit через общие Kotlin-сессии.
 Нативный toolbar возвращает feature-owned claim controller напрямую; старый
 Compose claim host не является его fallback. Другая форма — обычный полный
 ownership destination — сохраняет собственный store и lifecycle.
@@ -42,7 +42,7 @@ ownership destination — сохраняет собственный store и lif
   После успешной записи `ProfileSaved` инвалидирует public details независимо
   от кратковременного saved message.
 
-## Claim, media и QR
+## Claim и media
 
 Claim sheet содержит contact, explanation и до трёх private evidence photos
 по 5 MiB. Evidence upload/read использует отдельный owner-authorized путь,
@@ -51,10 +51,10 @@ guest sign-in, account-version guards и cancellation. Отменённый ил
 photo callback не изменяет текущую заявку. Contacts/evidence/bytes не становятся
 analytics properties.
 
-Для owned shop с public slug доступен check-in QR: PNG 1024 px с белой рамкой
-и существующая system share adaptation. Link не содержит account identifier.
-Application navigation сохраняет выбранную кофейню через auth и открывает form
-один раз; Cancel очищает continuation. QR не отправляет чекин автоматически.
+Отдельного QR для чекина у кофейни больше нет: гость сканирует QR программы
+штампов, он приходит через слот `tools` из [loyalty](../loyalty/). Ранее
+напечатанные ссылки `…/coffee-shops/<slug>?checkin=1` продолжают открывать форму
+чекина с выбранной кофейней.
 
 ## Источники и проверка
 
@@ -64,12 +64,12 @@ Application navigation сохраняет выбранную кофейню че
 
 Регрессии покрывают access vs claim history, account replacement, serialized
 mode switches, UUID/slug mapping, revisions, private media, partial saves,
-ProfileSaved и QR links. Изменения проверяются relevant unit/contracts,
+ProfileSaved. Изменения проверяются relevant unit/contracts,
 Android assembly/packaged DEX и macOS native build/tests; CI selection находится
 в [ios-verify.yml](../../.github/workflows/ios-verify.yml).
 
 Ручные gates: mode/back/app links, native dirty/busy swipe dismissal,
-Photos return/cancel, QR scanning/share, themes/large text/VoiceOver и safe-account
+Photos return/cancel, themes/large text/VoiceOver и safe-account
 claim/approval/direct-save/conflict acceptance. Sandbox не подтверждает private
 media authorization или production migrations. Эти gates заново не выполнялись
 при обновлении документации; завершённые rollout records доступны в Git history.

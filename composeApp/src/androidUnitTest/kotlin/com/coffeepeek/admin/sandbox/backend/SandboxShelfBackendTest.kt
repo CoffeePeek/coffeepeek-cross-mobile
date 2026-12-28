@@ -19,11 +19,11 @@ class SandboxShelfBackendTest {
         withShelf { api, _ ->
             val shelf = api.data("GET", base).jsonArray
             assertEquals((0..6).toList(), shelf.map { it.int("position") })
-            assertEquals("Sandbox Ethiopia", shelf[0].text("name"))
-            assertEquals("Sandbox Roaster", shelf[0].text("roasterName"))
+            assertEquals(SandboxCity.ETHIOPIA, shelf[0].text("name"))
+            assertEquals(SandboxCity.ROASTER, shelf[0].text("roasterName"))
             val archive = api.data("GET", "$base/archive").jsonObject
             assertEquals(3, archive.int("totalCount"))
-            assertEquals(listOf("Sandbox Kenya", "Гондурас Мойзес", "Перу Санта Роса"), archive.getValue("items").jsonArray.map { it.text("name") })
+            assertEquals(listOf(SandboxCity.KENYA, "Гондурас Мойзес", "Перу Санта Роса"), archive.getValue("items").jsonArray.map { it.text("name") })
             assertTrue(archive.getValue("items").jsonArray.all { it.jsonObject["position"] is JsonNull })
             val found = api.data("GET", "$base/archive?query=river").jsonObject
             assertEquals(1, found.int("totalCount"))
@@ -64,7 +64,7 @@ class SandboxShelfBackendTest {
             val first = api.data("GET", base).jsonArray[0].jsonObject
             val id = first.text("id")
             val kept = api.data("PUT", "$base/bags/$id", """{"coffeeProductId":"${first.text("coffeeProductId")}","weightGrams":500}""").jsonObject
-            assertEquals("Sandbox Ethiopia", kept.text("name"))
+            assertEquals(SandboxCity.ETHIOPIA, kept.text("name"))
             assertEquals(500, kept.int("weightGrams"))
             assertTrue(kept["grind"] is JsonNull)
             assertTrue(kept["roasterName"] is JsonNull, "PUT by product ID does not refill the catalog roaster")
@@ -129,8 +129,8 @@ class SandboxShelfBackendTest {
             val bag = api.data("GET", base).jsonArray[0]
             val home = "${SandboxBackend.BASE_URL}/api/v1/check-ins/home"
             val entry = api.data("POST", home, """{"preparedAt":"2026-10-27T08:00:00Z","shelfBagId":"${bag.text("id")}"}""")
-            assertEquals("Sandbox Ethiopia", entry.text("beanName"))
-            assertEquals("Sandbox Roaster", entry.text("roasterName"))
+            assertEquals(SandboxCity.ETHIOPIA, entry.text("beanName"))
+            assertEquals(SandboxCity.ROASTER, entry.text("roasterName"))
             val linked = api.data("GET", "$home?shelfBagId=${bag.text("id")}").jsonObject
             assertEquals(listOf(entry.text("id")), linked.getValue("items").jsonArray.map { it.text("id") })
             assertEquals(HttpStatusCode.NotFound, api.call("POST", home, """{"preparedAt":"2026-10-27T08:00:00Z","shelfBagId":"missing"}""").status)

@@ -8,9 +8,6 @@ struct OwnershipNativeOverview: View {
     let strings: OwnershipNativeStrings
     let send: (OwnershipNativeIntent) -> Void
     let imageLoader: CoffeePeekCardImageLoader
-    let qrLink: (String) -> String?
-    let shareQr: (UIImage, String) -> Void
-    @State private var qr: IosOwnershipBusiness?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -37,12 +34,6 @@ struct OwnershipNativeOverview: View {
                 pager(page: Int(state.roastersPage), next: state.roastersNext) { send(.roastersPage($0)) }
             }
         }
-        .sheet(isPresented: Binding(get: { qr != nil }, set: { if !$0 { qr = nil } })) {
-            if let shop = qr, let link = qrLink(shop.id) {
-                OwnershipNativeQrSheet(name: shop.title, link: link, strings: strings, share: { shareQr($0, shop.title) })
-            }
-        }
-        .onChange(of: state.generation) { _, _ in qr = nil }
     }
     @ViewBuilder private func businesses(_ kind: String) -> some View {
         let items = state.businesses.filter { $0.kind == kind }
@@ -59,21 +50,12 @@ struct OwnershipNativeOverview: View {
                         .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                 }.buttonStyle(.plain)
                 if kind == "CoffeeShop" {
-                    shopActions(business)
+                    CoffeePeekNativeActionButton(title: strings.shelf(.title), primary: false) {
+                        send(.shelf(business.id, "open", "", state.generation))
+                    }
                 }
             } else {
                 CoffeePeekNativeActionButton(title: business.title) { send(.business(kind, business.id)) }
-            }
-        }
-    }
-    private func shopActions(_ business: IosOwnershipBusiness) -> some View {
-        VStack(spacing: 8) {
-            CoffeePeekNativeActionButton(title: strings.shelf(.title), primary: false) {
-                send(.shelf(business.id, "open", "", state.generation))
-            }
-            if qrLink(business.id) != nil {
-                Button(strings["ownership_checkin_qr_action"]) { qr = business }
-                    .buttonStyle(.bordered).frame(maxWidth: .infinity)
             }
         }
     }
@@ -91,7 +73,7 @@ struct OwnershipNativeOverview: View {
 @MainActor
 private func ownershipOverviewPreview() -> some View {
     ScrollView { OwnershipNativeOverview(state: ownershipPreviewState(), tab: false, strings: OwnershipNativeStrings("ru"),
-        send: { _ in }, imageLoader: { _, _ in nil }, qrLink: { _ in nil }, shareQr: { _, _ in }).padding() }
+        send: { _ in }, imageLoader: { _, _ in nil }).padding() }
         .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
 }
 #Preview("My business light") { ownershipOverviewPreview().preferredColorScheme(.light) }
