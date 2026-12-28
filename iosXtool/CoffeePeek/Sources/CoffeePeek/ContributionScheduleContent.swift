@@ -56,12 +56,12 @@ struct ContributionScheduleContent: View {
                             timeRow("shop_opening", value: day.open) { onAction("dayOpening", day.day, $0) }
                             timeRow("shop_closing", value: day.close) { onAction("dayClosing", day.day, $0) }
                         }
-                    }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+                    }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                 }
             } else {
                 timeRow("shop_opening", value: state.open) { onAction("open", 0, $0) }
                 timeRow("shop_closing", value: state.close) { onAction("close", 0, $0) }
-                Text(strings.format("shop_work_days_count", 7 - state.closedDays.count)).font(.headline)
+                Text(strings.format("shop_work_days_count", 7 - state.closedDays.count)).font(CoffeePeekNativeStyle.font(.headline))
                 ForEach([1, 2, 3, 4, 5, 6, 0], id: \.self) { day in
                     Toggle(strings.text("shop_day_\(day)"), isOn: Binding(get: { !state.closedDays.contains(day) }, set: { _ in onAction("closed", day, 0) }))
                         .tint(CoffeePeekNativeStyle.accent)

@@ -17,7 +17,7 @@ internal val LocalIosContentReportController =
     }
 
 @Composable
-internal fun iosContentReportContent(): (String, Boolean, Boolean) -> (() -> UIViewController) {
+internal fun iosContentReportContent(): (String, Boolean) -> (() -> UIViewController) {
     val factory = LocalIosContentReportController.current
     val languageTag by rememberUpdatedState(LocalCoffeePeekLanguageTag.current)
     val sessions = koinInject<SessionReader>()
@@ -27,9 +27,9 @@ internal fun iosContentReportContent(): (String, Boolean, Boolean) -> (() -> UIV
 
 internal fun iosContentReportContent(factory: (IosContentReport, String) -> UIViewController, language: () -> String,
     sessions: SessionReader, repository: ContentReportRepository,
-): (String, Boolean, Boolean) -> (() -> UIViewController) {
-    return { id, isCheckIn, preview -> {
-        val report = IosContentReport(id, isCheckIn, preview, sessions, repository, Navigator::popBack) {
+): (String, Boolean) -> (() -> UIViewController) {
+    return { id, preview -> {
+        val report = IosContentReport(id, preview, sessions, repository, Navigator::popBack) {
             Navigator.navigate(Navigator.Screen.Auth)
         }
         factory(report, language())

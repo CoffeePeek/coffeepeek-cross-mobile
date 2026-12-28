@@ -60,7 +60,7 @@ class SandboxOwnerCoffeeShelfTest {
             val client = createBusinessOwnershipRepository(gateway, photos, account, picker::packPage).shelf
             val shop = SandboxOwnershipBackend.SHOP
             val original = client.read(shop).getOrThrow()
-            val pack = client.search("Kenya", 1).getOrThrow().items.single { it.slug == "sandbox-kenya" }
+            val pack = client.search("Кения", 1).getOrThrow().items.single { it.slug == "sandbox-kenya" }
             assertEquals(250, pack.weight)
             val saved = client.replace(shop, original.copy(items = listOf(pack))).getOrThrow()
             assertTrue(saved.items.single().available)
@@ -80,7 +80,7 @@ class SandboxOwnerCoffeeShelfTest {
             val before = initial.revision
             val added = replace(before, pack("sandbox-kenya", 250, true))
             assertEquals(before + 1, added.revision)
-            assertEquals("Sandbox Kenya", added.items.single().jsonObject["coffeeName"]?.jsonPrimitive?.content)
+            assertEquals(SandboxCity.KENYA, added.items.single().jsonObject["coffeeName"]?.jsonPrimitive?.content)
             val toggled = replace(added.revision, pack("sandbox-kenya", 250, false))
             assertFalse(toggled.items.single().jsonObject.getValue("isAvailable").jsonPrimitive.boolean)
             assertEquals(toggled, replace(toggled.revision, pack("sandbox-kenya", 250, false)))

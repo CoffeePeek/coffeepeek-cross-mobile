@@ -32,7 +32,7 @@ private val ChevronHeight = 18.dp
 /** [CoffeePeekShopCard] before its data arrives. The same cover and rows, so the real card takes its place without a jump. */
 @Composable
 fun CoffeePeekShopCardSkeleton(modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(CoffeePeekDimens.radiusXl)
+    val shape = RoundedCornerShape(CoffeePeekDimens.cardRadius)
     val type = MaterialTheme.typography
     Column(modifier.clip(shape).background(MaterialTheme.colorScheme.surface).border(coffeePeekCardBorder(), shape)) {
         CoffeePeekShimmer(Modifier.fillMaxWidth().aspectRatio(2f), RectangleShape)

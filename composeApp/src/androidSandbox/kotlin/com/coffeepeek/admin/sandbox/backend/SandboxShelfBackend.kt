@@ -20,9 +20,9 @@ internal class SandboxShelfBackend(private val today: LocalDate, private val upl
         const val SHELF_LIMIT = 200
         private const val TEXT_LIMIT = 250
         private val products = mapOf(
-            "sandbox-ethiopia" to ("22222222-2222-4222-8222-222222222222" to "Sandbox Ethiopia"),
-            "sandbox-kenya" to ("22222222-2222-4222-8222-222222222223" to "Sandbox Kenya"),
-            "sandbox-brazil" to ("22222222-2222-4222-8222-222222222224" to "Sandbox Brazil"),
+            "sandbox-ethiopia" to ("22222222-2222-4222-8222-222222222222" to SandboxCity.ETHIOPIA),
+            "sandbox-kenya" to ("22222222-2222-4222-8222-222222222223" to SandboxCity.KENYA),
+            "sandbox-brazil" to ("22222222-2222-4222-8222-222222222224" to SandboxCity.BRAZIL),
         )
         /** A catalogue product's current slug, as the server resolves it on every read. */
         fun productSlug(productId: String?): String? = products.entries.firstOrNull { it.value.first == productId }?.key
@@ -193,7 +193,7 @@ internal class SandboxShelfBackend(private val today: LocalDate, private val upl
     }
 
     private fun detailFields(input: JsonObject, bean: Map<String, JsonElement>): Map<String, JsonElement> {
-        val roaster = input.text("roasterName")?.trim()?.takeIf { it.isNotEmpty() } ?: "Sandbox Roaster".takeIf { input.text("coffeeProductSlug") != null }
+        val roaster = input.text("roasterName")?.trim()?.takeIf { it.isNotEmpty() } ?: SandboxCity.ROASTER.takeIf { input.text("coffeeProductSlug") != null }
         val weight = input["weightGrams"]?.jsonPrimitive?.intOrNull
         val grind = input.text("grind")
         val roastPurpose = input.text("roastPurpose")
@@ -226,7 +226,7 @@ internal class SandboxShelfBackend(private val today: LocalDate, private val upl
         }
         val key = "bag-card-${fixtureCards.size}"
         fixtureCards[key] = front ?: SandboxBagCard(custom ?: products[slug]?.second ?: "Coffee",
-            roaster ?: "Sandbox Roaster".takeIf { slug != null }, weight?.let { "$it г" }, fixtureCards.size)
+            roaster ?: SandboxCity.ROASTER.takeIf { slug != null }, weight?.let { "$it г" }, fixtureCards.size)
         return buildJsonObject {
             put("id", id); put("status", "OnShelf"); put("photo", card(id, key))
             detailFields(input, beanFields(input, null)).forEach { (key, value) -> put(key, value) }

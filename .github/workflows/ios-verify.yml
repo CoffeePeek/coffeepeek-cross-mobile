@@ -138,25 +138,6 @@ jobs:
           python3 tools/ios/fix_onnx_framework.py "$APP_PATH/Frameworks/onnxruntime.framework" \
             --deployment-target "$MINIMUM_OS" --check
           bash tools/ios/verify_liquid_glass_imports.sh "$APP_PATH"
-      - name: Compile opt-in loyalty rehearsal for changed fixture sources
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git diff --quiet HEAD^1 HEAD -- \
-            iosApp/iosApp.xcodeproj/project.pbxproj iosApp/iosApp/CoffeePeekApp.swift \
-            iosXtool/CoffeePeek/Sources/CoffeePeek/CoffeePeekApp.swift \
-            'iosXtool/CoffeePeek/Sources/CoffeePeek/LoyaltyStaffPreview*.swift'; then
-            exit 0
-          fi
-          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
-            -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/ios-verify" \
-            -clonedSourcePackagesDirPath "$HOME/SourcePackages" \
-            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG COFFEEPEEK_LOYALTY_PREVIEW' \
-            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/ios-verify-loyalty.log" 2>&1 || {
-              tail -n 150 "$RUNNER_TEMP/ios-verify-loyalty.log"
-              exit 1
-            }
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -389,8 +370,9 @@ jobs:
           set -euo pipefail
           ./gradlew --max-workers=6 :feature:business-ownership:domain:iosSimulatorArm64Test \
             :feature:business-ownership:data:iosSimulatorArm64Test \
-            :feature:loyalty:domain:iosSimulatorArm64Test \
+            :feature:loyalty:api:iosSimulatorArm64Test \
             :feature:loyalty:data:iosSimulatorArm64Test \
+            :feature:loyalty:impl:iosSimulatorArm64Test \
             :feature:business-ownership:impl:iosSimulatorArm64Test \
             :feature:contributions:impl:iosSimulatorArm64Test \
             :feature:shop-report:impl:iosSimulatorArm64Test \
@@ -410,8 +392,9 @@ jobs:
             feature/community/impl/build/test-results/iosSimulatorArm64Test/
             ${{ runner.temp }}/ios-ownership-tests.log
             feature/business-ownership/**/build/test-results/iosSimulatorArm64Test/
-            feature/loyalty/domain/build/test-results/iosSimulatorArm64Test/
+            feature/loyalty/api/build/test-results/iosSimulatorArm64Test/
             feature/loyalty/data/build/test-results/iosSimulatorArm64Test/
+            feature/loyalty/impl/build/test-results/iosSimulatorArm64Test/
             feature/contributions/impl/build/test-results/iosSimulatorArm64Test/
             feature/collections/data/build/test-results/iosSimulatorArm64Test/
             feature/collections/impl/build/test-results/iosSimulatorArm64Test/

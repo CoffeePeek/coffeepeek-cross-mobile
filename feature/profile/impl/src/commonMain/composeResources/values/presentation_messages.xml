@@ -1,5 +1,4 @@
 <resources>
-    <string name="profile_blocks_load_failed">Couldn’t load blocked users. Please try again.</string>
     <string name="profile_unavailable">Profile unavailable</string>
     <string name="profile_deletion_status_failed">Couldn’t load status</string>
     <string name="profile_deletion_send_failed">Couldn’t send the email</string>

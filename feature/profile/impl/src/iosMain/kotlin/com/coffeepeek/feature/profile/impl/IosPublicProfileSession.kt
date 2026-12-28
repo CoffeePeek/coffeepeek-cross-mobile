@@ -43,13 +43,12 @@ class PublicProfileSnapshot internal constructor(
     activities: Map<String, PublicProfileActivity>, today: String,
 ) {
     val visibilityRevision = visibility.revision
-    val visibilityPending = !visibility.ready ||
+    val visibilityPending =
         state.profile?.let { !it.isBlockedByViewer && visibility.hides(it.authorId, it.slug) } == true
     val profile = state.profile.takeIf { active && !visibilityPending }
     private val showsContent = profile?.isBlockedByViewer == false
-    private val visibilityLoadFailed = !state.isLoading && state.error == PublicProfileError.BlocksLoad
-    val loading = active && !visibilityLoadFailed && (state.isLoading || visibilityPending)
-    val loadError = state.error?.name.takeIf { active && (!visibilityPending || visibilityLoadFailed) }
+    val loading = active && (state.isLoading || visibilityPending)
+    val loadError = state.error?.name.takeIf { active && !visibilityPending }
     val own = state.isOwnProfile && showsContent
     val signedIn = state.isSignedIn && showsContent
     val following = state.isFollowing && showsContent
@@ -81,7 +80,6 @@ class PublicProfileSnapshot internal constructor(
     val hasMoreConnections = connectionKind != null && state.hasMoreConnections
 
     val errorKey: String get() = when (loadError) {
-        PublicProfileError.BlocksLoad.name -> "profile_blocks_load_failed"
         PublicProfileError.Unavailable.name -> "profile_unavailable"
         else -> "profile_load_failed"
     }
@@ -162,7 +160,7 @@ class IosPublicProfileSession internal constructor(
         if (visibility.revision != activityRevision || profile?.slug != activitySlug) activities.clear()
         activityRevision = visibility.revision
         activitySlug = profile?.slug
-        if (!isCurrent() || !visibility.ready || profile == null || profile.isBlockedByViewer ||
+        if (!isCurrent() || profile == null || profile.isBlockedByViewer ||
             visibility.hides(profile.authorId, profile.slug)) return
         profile.activity?.let { activities[it.month] = it }
     }

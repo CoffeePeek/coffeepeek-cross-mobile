@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.modifier.LocalCoffeePeekGlassHazeState
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.LocalCoffeePeekOpaqueGlass
 import com.coffeepeek.core.designsystem.theme.LocalCoffeePeekOpaqueGlassOverride
@@ -35,7 +36,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun CoffeePeekFrostedSurface(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = RoundedCornerShape(CoffeePeekDimens.radiusMd),
     hazeState: HazeState? = LocalCoffeePeekGlassHazeState.current,
     tint: Color = MaterialTheme.colorScheme.surface.copy(alpha = .3f),
     blurRadius: Dp = 6.dp,

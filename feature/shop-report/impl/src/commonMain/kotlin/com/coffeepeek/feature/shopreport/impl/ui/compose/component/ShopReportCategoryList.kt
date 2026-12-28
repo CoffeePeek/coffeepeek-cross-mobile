@@ -27,7 +27,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun ShopReportCategoryList(selected: ShopIssueCategory?, onSelect: (ShopIssueCategory) -> Unit,
     modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.radius2xl),
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
         Column(Modifier.selectableGroup()) {

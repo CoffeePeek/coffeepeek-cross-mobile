@@ -58,4 +58,4 @@ internal fun ShopMenuDrinkRow(item: ShopMenuItem, modifier: Modifier = Modifier)
     ShopMenuDrinkRow(previewMenuDrink())
 }
 private fun previewMenuDrink() = ShopMenuItem("flat-white", "Флэт уайт", "Flat white",
-    "Espresso", "Present", 5.5, "BYN", 250)
+    "Espresso", "Present", 5.5, "BYN")

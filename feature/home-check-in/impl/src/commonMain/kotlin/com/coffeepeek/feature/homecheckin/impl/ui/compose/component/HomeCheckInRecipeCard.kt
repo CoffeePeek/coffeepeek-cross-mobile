@@ -30,7 +30,7 @@ import com.coffeepeek.feature.homecheckin.impl.ui.compose.previewHomePreparation
 
 @Composable
 internal fun HomeCheckInRecipeCard(entry: HomePreparation, methodLabel: String?) {
-    Surface(shape = RoundedCornerShape(CoffeePeekDimens.radiusXl), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)) {
+    Surface(shape = RoundedCornerShape(CoffeePeekDimens.cardRadius), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)) {
         Column(Modifier.fillMaxWidth().padding(CoffeePeekDimens.spacing4),
             verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {

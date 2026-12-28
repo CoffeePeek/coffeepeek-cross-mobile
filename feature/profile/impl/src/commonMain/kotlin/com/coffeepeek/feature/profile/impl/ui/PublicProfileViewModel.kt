@@ -78,7 +78,7 @@ internal class PublicProfileViewModel(
         val current = currentState
         val profile = current.profile?.takeUnless { it.isBlockedByViewer } ?: return
         val access = visibility.current()
-        if (!access.ready || access.hides(profile.authorId, profile.slug)) return
+        if (access.hides(profile.authorId, profile.slug)) return
         if (scope != generationScope || access.revision != generationRevision || accounts.activeAccount() != account) return
         snapshots.write(scope, slug, access.revision, ProfileSnapshot(profile, current.checkIns, nextCursor, current.activityMonth))
     }
@@ -265,14 +265,6 @@ internal class PublicProfileViewModel(
     }
 
     private suspend fun loadProfile(requestGeneration: Int, requestAccount: String?) {
-        val accessFailure = if (!visibility.current().ready) visibility.refresh().isFailure else false
-        if (accessFailure || !visibility.current().ready) {
-            if (isCurrent(requestGeneration, requestAccount)) updateState {
-                PublicProfileState(isLoading = false, error = PublicProfileError.BlocksLoad, activityMonth = activityMonth,
-                    isSignedIn = accounts.activeAccount() != null)
-            }
-            return
-        }
         val result = data.getProfile(slug)
         currentCoroutineContext().ensureActive()
         if (!isCurrent(requestGeneration, requestAccount)) return
@@ -579,7 +571,6 @@ private fun cachedSnapshot(
     val account = accounts.activeAccount()
     val scope = accounts.cacheScope() ?: return null
     val access = visibility.current()
-    if (!access.ready) return null
     val saved = snapshots.read(scope, slug, access.revision) ?: return null
     if (access.hides(saved.profile.authorId, saved.profile.slug) || saved.profile.isBlockedByViewer) return null
     if (account != accounts.activeAccount() || scope != accounts.cacheScope() || access != visibility.current()) return null

@@ -37,14 +37,13 @@ class ContentReportContractTest {
         try { block(fixture) } finally { fixture.client.close() }
     }
 
-    private suspend fun ContentReportRepository.send(kind: ContentReportKind = ContentReportKind.CheckIn, id: String = "publication") =
-        submit(ContentReportTarget(kind, id), "  Причина  ")
+    private suspend fun ContentReportRepository.send(id: String = "publication") =
+        submit(ContentReportTarget(id), "  Причина  ")
 
-    @Test fun checkInAndReviewUseTheirOwnExistingEndpointsAndTrimmedJson() = runTest { withFixture { f ->
+    @Test fun reportUsesTheCheckInEndpointAndTrimmedJson() = runTest { withFixture { f ->
         f.repository.send().getOrThrow()
-        f.repository.send(ContentReportKind.Review).getOrThrow()
-        assertEquals(listOf("/api/v1/check-ins/publication/reports", "/api/CoffeeShopReviews/publication/reports"), f.paths)
-        assertEquals(listOf("{\"text\":\"Причина\"}", "{\"text\":\"Причина\"}"), f.bodies)
+        assertEquals(listOf("/api/v1/check-ins/publication/reports"), f.paths)
+        assertEquals(listOf("{\"text\":\"Причина\"}"), f.bodies)
     } }
 
     @Test fun targetIsEncodedAsOneSegment() = runTest { withFixture { f ->
@@ -54,7 +53,7 @@ class ContentReportContractTest {
 
     @Test fun invalidInputNeverReachesTransport() = runTest { withFixture { f ->
         for (reason in listOf("   ", "x".repeat(2001))) {
-            val error = f.repository.submit(ContentReportTarget(ContentReportKind.CheckIn, "id"), reason).exceptionOrNull()
+            val error = f.repository.submit(ContentReportTarget("id"), reason).exceptionOrNull()
             assertEquals(ContentReportProblem.InvalidInput, (error as ContentReportFailure).problem)
         }
         assertTrue(f.repository.send(id = " ").isFailure)
@@ -72,17 +71,14 @@ class ContentReportContractTest {
         assertEquals(cases.size, f.paths.size)
     } }
 
-    @Test fun checkInAcceptsAnyNonNullReceiptButReviewRequiresItsStringId() = runTest { withFixture { f ->
+    @Test fun anyNonNullReceiptIsAccepted() = runTest { withFixture { f ->
         f.response = """{"isSuccess":true,"data":{}}"""
         f.repository.send().getOrThrow()
-        assertEquals(ContentReportProblem.Unconfirmed, (f.repository.send(ContentReportKind.Review).exceptionOrNull() as ContentReportFailure).problem)
-        f.response = """{"isSuccess":true,"data":{"id":42}}"""
-        assertTrue(f.repository.send(ContentReportKind.Review).isFailure)
     } }
 
     @Test fun pascalEnvelopeAliasesRemainSupported() = runTest { withFixture { f ->
         f.response = """{"IsSuccess":true,"Data":{"id":"receipt"},"Message":null}"""
-        f.repository.send(ContentReportKind.Review).getOrThrow()
+        f.repository.send().getOrThrow()
     } }
 
     @Test fun malformedMissingOrNullAcknowledgementIsUnconfirmed() = runTest { withFixture { f ->

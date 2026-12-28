@@ -8,7 +8,6 @@ data class ShopDetails(
     val coffee: ShopCoffeeDetails,
     val contact: ShopContact?,
     val features: List<ShopFeature>,
-    val reviews: List<ShopReview>,
     val userCheckIns: List<ShopCheckIn>,
     val checkIns: List<ShopCheckIn> = emptyList(),
 )
@@ -28,7 +27,6 @@ data class ShopMenuItem(
     val availability: String,
     val price: Double?,
     val currency: String,
-    val volumeMl: Int?,
 )
 
 /** Day 0 is Sunday, matching the current API and previous application model. */

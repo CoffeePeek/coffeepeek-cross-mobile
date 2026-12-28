@@ -132,6 +132,19 @@ class AttributionEngineTest {
         assertEquals(1, fixture.backend.installations.size)
     }
 
+    @Test fun reportedVisitDoesNotAskForCapabilitiesOnEveryPage() = runTest {
+        val fixture = Fixture()
+        fixture.ready()
+        assertEquals(1, fixture.backend.capabilityReads)
+        fixture.engine.visible("/coffees/one")
+        fixture.engine.visible("/coffees/two")
+        assertEquals(1, fixture.backend.capabilityReads)
+        fixture.engine.open(CODE)
+        fixture.engine.visible("/coffees/test")
+        assertEquals(2, fixture.backend.capabilityReads)
+        assertEquals(2, fixture.backend.observations.size)
+    }
+
     @Test fun claimRetryDoesNotResendTouchWithDifferentObserver() = runTest {
         val fixture = Fixture()
         fixture.backend.failClaim = true
@@ -285,7 +298,8 @@ private class FakeBackend(private val now: () -> Long) : AttributionBackend {
     val installationSessions = mutableListOf<String?>()
     val installationReceipts = mutableListOf<String>()
     val revoked = mutableListOf<String>()
-    override suspend fun enabled() = enabled
+    var capabilityReads = 0
+    override suspend fun enabled() = enabled.also { capabilityReads++ }
     override suspend fun resolve(code: String): AttributionResolution {
         resolves++
         return AttributionResolution("/coffees/test", true)

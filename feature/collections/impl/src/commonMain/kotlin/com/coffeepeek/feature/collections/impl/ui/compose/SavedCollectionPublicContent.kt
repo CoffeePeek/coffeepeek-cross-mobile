@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.*
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.collections.domain.model.*
 import com.coffeepeek.feature.collections.impl.ui.compose.component.CollectionPlaceRow
@@ -28,7 +29,7 @@ internal fun SavedCollectionPublicContent(state: SavedCollectionsState, action: 
         Column(Modifier.fillMaxSize().padding(padding)) {
             SavedCollectionsStatus(state, action)
             if (value != null) LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { image(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(20.dp))) }
+                item { image(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(CoffeePeekDimens.cardRadius))) }
                 if (value.summary.description.isNotBlank()) item { Text(value.summary.description, style = MaterialTheme.typography.bodyLarge) }
                 item { Text(stringResource(Res.string.collections_saved_count, value.places.size), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 itemsIndexed(value.places, key = { _, place -> place.key }) { index, place ->

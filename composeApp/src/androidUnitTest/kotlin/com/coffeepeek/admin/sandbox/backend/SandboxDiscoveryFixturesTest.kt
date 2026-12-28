@@ -63,7 +63,7 @@ class SandboxDiscoveryFixturesTest {
         assertNotSame(client.client, client.imageClient)
         assertEquals(2, discovery(client).search(query()).getOrThrow().items.size)
         val details = createShopDetailsRepository(client.client, SandboxBackend.BASE_URL) { 0 }
-        assertEquals("Sandbox Cafe", details.getDetails("sandbox-cafe").getOrThrow().overview.title)
+        assertEquals(SandboxCity.CAFE, details.getDetails("sandbox-cafe").getOrThrow().overview.title)
         val catalog = catalogs(client).catalogs().getOrThrow()
         assertEquals("Минск", catalog.cities.single().name)
         assertEquals(2, catalog.brewMethods.size)
@@ -78,7 +78,7 @@ class SandboxDiscoveryFixturesTest {
             override suspend fun write(value: String) { saved = value }
         }
         val roasters = createRoasterRepository(client.client, SandboxBackend.BASE_URL, store) { 0L }
-        assertEquals(listOf("Sandbox Roaster", "Sandbox Light Lab", "Sandbox Decaf"), roasters.getRoasters().getOrThrow().map { it.name })
+        assertEquals(listOf(SandboxCity.ROASTER, SandboxCity.LIGHT_ROASTER, SandboxCity.DECAF_ROASTER), roasters.getRoasters().getOrThrow().map { it.name })
         assertEquals("sandbox-roaster", roasters.getRoaster("sandbox-roaster").getOrThrow().address.slug)
         assertContentEquals(byteArrayOf(1, 2, 3), client.client.get("${SandboxBackend.BASE_URL}/media/sample").body<ByteArray>())
         assertContentEquals(byteArrayOf(1, 2, 3), client.imageClient.get("${SandboxBackend.BASE_URL}/media/sample").body<ByteArray>())
@@ -89,10 +89,10 @@ class SandboxDiscoveryFixturesTest {
         val repository = discovery(client)
         val origin = Coordinates(53.9, 27.56)
         val favorites = query(filters = DiscoveryFilters(favoritesOnly = true), origin = origin)
-        assertEquals("Sandbox Cafe", repository.search(favorites).getOrThrow().items.single().title)
+        assertEquals(SandboxCity.CAFE, repository.search(favorites).getOrThrow().items.single().title)
         sandboxAccountFavorites(client).setFavorite(sandboxShopFavorite("sandbox-cafe"), false).getOrThrow()
         assertTrue(repository.search(favorites).getOrThrow().items.isEmpty())
-        assertEquals("Sandbox Lab", repository.search(query(filters = DiscoveryFilters(newOnly = true), origin = origin)).getOrThrow().items.single().title)
+        assertEquals(SandboxCity.LAB, repository.search(query(filters = DiscoveryFilters(newOnly = true), origin = origin)).getOrThrow().items.single().title)
     } }
 
     @Test fun settingsFixturesServeTheCityCatalogThroughTheRealParsers() = runTest { withSandboxFixture(temporary) { backend, client ->
@@ -195,7 +195,7 @@ class SandboxDiscoveryFixturesTest {
         assertEquals(47, first.totalCount); assertEquals(3, first.totalPages); assertEquals(20, first.items.size)
         assertEquals(7, shops.search(query(page = 3, pageSize = 20)).getOrThrow().items.size)
         assertEquals(9, shops.search(query(filters = DiscoveryFilters(cityId = "brest"))).getOrThrow().totalCount)
-        assertEquals(11, shops.search(query(text = "Discovery Shop 1")).getOrThrow().totalCount)
+        assertEquals(11, shops.search(query(text = "Кофейня 1")).getOrThrow().totalCount)
         assertEquals(15, shops.search(query(filters = DiscoveryFilters(roasterIds = setOf("sandbox-decaf")))).getOrThrow().totalCount)
         assertEquals(4, shops.search(query(filters = DiscoveryFilters(minRating = 4.9))).getOrThrow().totalCount)
         assertEquals(16, shops.search(query(filters = DiscoveryFilters(kind = ShopKind.Specialty))).getOrThrow().totalCount)
@@ -209,7 +209,7 @@ class SandboxDiscoveryFixturesTest {
         assertTrue(rawNearbyTotal(radiusKm = 1) < near.totalCount)
         val tenPerPage = shops.search(nearby(pageSize = 10)).getOrThrow()
         assertEquals((near.totalCount + 9) / 10, tenPerPage.totalPages); assertEquals(minOf(10, near.totalCount), tenPerPage.items.size)
-        assertEquals("Sandbox Cafe", shops.search(nearby(favoritesOnly = true)).getOrThrow().items.single().title)
+        assertEquals(SandboxCity.CAFE, shops.search(nearby(favoritesOnly = true)).getOrThrow().items.single().title)
         sandboxAccountFavorites(client).setFavorite(sandboxShopFavorite("discovery-3"), true).getOrThrow()
         assertEquals(2, shops.search(nearby(favoritesOnly = true)).getOrThrow().items.size)
 

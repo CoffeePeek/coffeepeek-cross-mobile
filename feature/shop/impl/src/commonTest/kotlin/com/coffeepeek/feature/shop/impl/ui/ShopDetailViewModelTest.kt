@@ -10,7 +10,6 @@ import com.coffeepeek.feature.shop.domain.model.ShopFeature
 import com.coffeepeek.feature.shop.domain.model.ShopHelpfulVote
 import com.coffeepeek.feature.shop.domain.model.ShopOverview
 import com.coffeepeek.feature.shop.domain.model.ShopRating
-import com.coffeepeek.feature.shop.domain.model.ShopReview
 import com.coffeepeek.feature.shop.domain.model.ShopRoaster
 import com.coffeepeek.feature.shop.domain.model.ShopViewer
 import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
@@ -640,6 +639,19 @@ class ShopDetailViewModelTest {
         assertEquals("Updated", viewModel.state.value.details!!.overview.title)
     }
 
+    @Test fun detailsAreRequestedWhileTheViewerIsStillLoading() = runTest(dispatcher) {
+        val repository = DetailsRepository()
+        val gate = CompletableDeferred<Unit>()
+        val model = viewModel(details = repository, viewerProvider = { gate.await(); Result.success(ShopViewer(true, "viewer")) })
+        runCurrent()
+        assertEquals(1, repository.calls)
+        assertTrue(model.state.value.isLoading)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(1, repository.calls)
+        assertFalse(model.state.value.isLoading)
+    }
+
     @Test fun quickReturnKeepsTheLoadedPageWithoutAnotherRequest() = runTest(dispatcher) {
         val repository = DetailsRepository()
         val viewModel = viewModel(resumeRefreshAfter = kotlin.time.Duration.parse("2m"), details = repository)
@@ -782,7 +794,5 @@ private fun details() = ShopDetails(
     coffee = ShopCoffeeDetails(roasters = listOf(ShopRoaster("roaster-1", "Roaster", "https://photo/roaster"))),
     contact = null,
     features = listOf(ShopFeature("Wi-Fi", "wifi", false), ShopFeature("Эспрессо", "espresso", true)),
-    reviews = listOf(ShopReview("review-1", null, "author", "shop-1", "Author", "", "",
-        ShopRating(5, 5, 5), "", emptyList(), 0, false)),
     userCheckIns = emptyList<ShopCheckIn>(),
 )

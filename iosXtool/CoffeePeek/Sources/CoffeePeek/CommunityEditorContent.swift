@@ -9,13 +9,13 @@ struct CommunityEditorContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(state.title).font(CoffeePeekNativeStyle.font(24, weight: "Semibold", relativeTo: .title2))
-            Text(editor.shopName).font(CoffeePeekNativeStyle.font(18, weight: "Semibold"))
-            Text(editor.keptText).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(state.title).font(CoffeePeekNativeStyle.font(.title3))
+            Text(editor.shopName).font(CoffeePeekNativeStyle.font(.headline))
+            Text(editor.keptText).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             ratingSection
             noteSection
             drinkSection
-            if let error = state.error { Text(error).foregroundStyle(.red).accessibilityAddTraits(.isStaticText) }
+            if let error = state.error { Text(error).foregroundStyle(CoffeePeekNativeStyle.error).accessibilityAddTraits(.isStaticText) }
             CoffeePeekNativeActionButton(title: state.submitLabel, busy: state.busy, enabled: !state.busy) {
                 perform("submit", "")
             }
@@ -28,22 +28,22 @@ struct CommunityEditorContent: View {
 
     private var ratingSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(editor.ratingsTitle).font(CoffeePeekNativeStyle.font(18, weight: "Bold"))
-            Text(editor.ratingsHint).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Text(editor.ratingsTitle).font(CoffeePeekNativeStyle.font(.headline))
+            Text(editor.ratingsHint).font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             ForEach(editor.ratings) { rating in CommunityEditorRatingCard(rating: rating, perform: perform) }
         }
     }
 
     private var noteSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(editor.noteLabel).font(CoffeePeekNativeStyle.font(14, weight: "Semibold"))
+            Text(editor.noteLabel).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
             TextField(editor.notePlaceholder, text: Binding(get: { editor.text }, set: {
                 perform("text", String($0.prefix(editor.limit)))
             }), axis: .vertical)
             .lineLimit(3...8)
             .padding(14)
-            .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(state.error == nil ? CoffeePeekNativeStyle.border : .red))
+            .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).stroke(state.error == nil ? CoffeePeekNativeStyle.border : CoffeePeekNativeStyle.error))
             .accessibilityLabel(editor.noteLabel)
         }
     }
@@ -57,7 +57,7 @@ struct CommunityEditorContent: View {
             .tint(CoffeePeekNativeStyle.foreground)
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             if let failure = editor.drink.catalogError {
-                Text(failure).foregroundStyle(.red)
+                Text(failure).foregroundStyle(CoffeePeekNativeStyle.error)
                 Button(editor.drink.retryLabel) { perform("retry", "") }.frame(minHeight: 44)
             }
             if let custom = editor.drink.custom {
@@ -83,17 +83,17 @@ private struct CommunityEditorRatingCard: View {
         HStack(spacing: 12) {
             if let url = URL(string: rating.imageUri), url.isFileURL, let image = UIImage(contentsOfFile: url.path) {
                 Image(uiImage: image).resizable().scaledToFill().frame(width: 56, height: 56)
-                    .clipShape(RoundedRectangle(cornerRadius: 8)).accessibilityHidden(true)
+                    .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge)).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(rating.label).font(CoffeePeekNativeStyle.font(14, weight: "Semibold"))
+                Text(rating.label).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                 stars
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(CoffeePeekNativeStyle.border))
+        .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+        .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).stroke(CoffeePeekNativeStyle.border))
     }
 
     private var stars: some View {

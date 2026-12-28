@@ -2,6 +2,7 @@ package com.coffeepeek.admin.di.coffee
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.coffeepeek.admin.di.attribution.SharePlacement
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.core.designsystem.component.CoffeePeekBrandedImage
 import com.coffeepeek.admin.di.media.PlatformPhotoViewer
@@ -26,7 +27,7 @@ internal class FeatureCoffeeScreenRenderer(
             onOpenCoffee = { Navigator.navigate(Navigator.Screen.CoffeeDetail(it)) },
             onOpenRoaster = { Navigator.navigate(Navigator.Screen.RoasterDetail(it)) },
             onOpenSeller = OpenInBrowser::openInBrowser,
-            onShare = { name, path -> com.coffeepeek.admin.di.attribution.AppAttribution.shareAction(path, "coffee_detail", name) }, modifier = Modifier)
+            onShare = { name, path -> com.coffeepeek.admin.di.attribution.AppAttribution.shareAction(path, SharePlacement.Coffee, name) }, modifier = Modifier)
     }
 }
 

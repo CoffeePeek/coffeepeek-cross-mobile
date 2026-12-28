@@ -1,9 +1,9 @@
 <resources>
-    <string name="discovery_editorial_title">CoffeePeek collections</string>
+    <string name="discovery_editorial_title">coffeepeek collections</string>
     <string name="discovery_editorial_all">All</string>
     <string name="discovery_editorial_global">All cities</string>
     <string name="discovery_editorial_only_global">General only</string>
-    <string name="discovery_editorial_from">From CoffeePeek</string>
+    <string name="discovery_editorial_from">From coffeepeek</string>
     <string name="discovery_editorial_share">Share collection</string>
     <string name="discovery_editorial_back">Back</string>
     <string name="discovery_editorial_loading">Loading collections</string>

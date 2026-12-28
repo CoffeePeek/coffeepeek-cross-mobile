@@ -43,7 +43,7 @@ private struct PublicProfileScreen: View {
                 .accessibilityIdentifier(model.checkInsOnly ? "public-profile-check-ins" : "public-profile")
             }
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
@@ -126,7 +126,7 @@ private struct PublicProfileScreen: View {
     private func blockedContent(name: String) -> some View {
         VStack(spacing: 12) {
             Image(systemName: "eye.slash").font(.largeTitle).accessibilityHidden(true)
-            Text(model.strings["profile_blocked_title"]).font(.headline)
+            Text(model.strings["profile_blocked_title"]).font(CoffeePeekNativeStyle.font(.headline))
             Text(String(format: model.strings["profile_blocked_message"], name))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 .multilineTextAlignment(.center)
@@ -166,7 +166,7 @@ private struct PublicProfileScreen: View {
             Text(model.strings["profile_following"]).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12).padding(.vertical, 12)
                 .frame(maxWidth: .infinity, minHeight: 48).contentShape(Capsule())
-        }.buttonStyle(.plain).font(CoffeePeekNativeStyle.font(15, relativeTo: .subheadline))
+        }.buttonStyle(.plain).font(CoffeePeekNativeStyle.font(.callout))
             .foregroundStyle(CoffeePeekNativeStyle.foreground)
             .background(CoffeePeekNativeStyle.surface, in: Capsule())
             .overlay { Capsule().strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }

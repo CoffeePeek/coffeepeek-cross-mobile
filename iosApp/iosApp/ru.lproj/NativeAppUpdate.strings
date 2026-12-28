@@ -1,6 +1,6 @@
 "appupdate_check_failed" = "Не удалось проверить обновления. Попробуйте позже.";
 "appupdate_up_to_date" = "Установлена актуальная версия";
-"appupdate_title_required" = "Обновите CoffeePeek";
+"appupdate_title_required" = "Обновите coffeepeek";
 "appupdate_title_available" = "Доступно обновление";
 "appupdate_body_required" = "Установите новую версию, чтобы продолжить.";
 "appupdate_retry" = "Повторить";

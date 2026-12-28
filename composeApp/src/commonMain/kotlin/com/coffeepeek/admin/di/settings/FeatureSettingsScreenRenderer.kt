@@ -90,6 +90,6 @@ private fun accountSlots() = SettingsSlots(
     },
     accountSwitch = {
         org.koin.compose.koinInject<com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry>().AccountSwitch()
-        com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.register()
+        com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.work()
     },
 )

@@ -83,11 +83,10 @@ internal class FakeAnalytics : CommunityAnalytics {
     override fun editCancelled() { events += "edit:cancelled" }
 }
 
-internal class FakeAuthors(ready: Boolean = true) : AuthorVisibility {
-    override val visibility = MutableStateFlow(AuthorVisibilitySnapshot(ready = ready))
+internal class FakeAuthors : AuthorVisibility {
+    override val visibility = MutableStateFlow(AuthorVisibilitySnapshot())
     var refreshes = 0
-    var refresh: suspend () -> Result<Unit> = { visibility.value = AuthorVisibilitySnapshot(revision = visibility.value.revision + 1); Result.success(Unit) }
-    override suspend fun refresh(): Result<Unit> { refreshes++; return refresh.invoke() }
+    override suspend fun refresh(): Result<Unit> { refreshes++; return Result.success(Unit) }
 }
 
 internal class FakeDrinks : ConsumedDrinks {

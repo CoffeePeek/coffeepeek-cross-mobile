@@ -63,7 +63,7 @@ private fun ProfileRoasterFavorite(item: PublicProfileFavorite, image: ProfileIm
 
 @Composable
 private fun ProfileDrinkFavorite(item: PublicProfileFavorite, image: ProfileImage, modifier: Modifier) {
-    CoffeePeekCard(modifier, shape = RoundedCornerShape(CoffeePeekDimens.radiusXl), elevation = 0.dp,
+    CoffeePeekCard(modifier, shape = RoundedCornerShape(CoffeePeekDimens.cardRadius), elevation = 0.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         header = {
             Box(Modifier.fillMaxWidth().aspectRatio(2f).background(MaterialTheme.colorScheme.surfaceVariant),

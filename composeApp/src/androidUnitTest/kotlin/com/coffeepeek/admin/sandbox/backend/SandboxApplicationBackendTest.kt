@@ -121,7 +121,7 @@ class SandboxApplicationBackendTest {
     @Test fun migratedContentReportUsesOnlyTheLocalSandboxContract() = runTest { fixture { backend, client ->
         val repository = com.coffeepeek.feature.contentreport.data.repository.createContentReportRepository(client.client)
         val target = com.coffeepeek.feature.contentreport.domain.model.ContentReportTarget(
-            com.coffeepeek.feature.contentreport.domain.model.ContentReportKind.CheckIn, SandboxApplicationBackend.FRIEND_VISIT_ID)
+            SandboxApplicationBackend.FRIEND_VISIT_ID)
         repository.submit(target, "  Тестовая причина  ").getOrThrow()
         assertEquals(1, backend.contentReportCount)
         assertIs<MockEngine>(client.client.engine)
@@ -137,7 +137,7 @@ class SandboxApplicationBackendTest {
         assertNull(created["authorId"])
         val repository = com.coffeepeek.feature.contentreport.data.repository.createContentReportRepository(client.client)
         val target = com.coffeepeek.feature.contentreport.domain.model.ContentReportTarget(
-            com.coffeepeek.feature.contentreport.domain.model.ContentReportKind.CheckIn, created["id"]!!.jsonPrimitive.content)
+            created["id"]!!.jsonPrimitive.content)
         val failure = repository.submit(target, "Тестовая причина").exceptionOrNull()
         assertEquals(com.coffeepeek.feature.contentreport.domain.model.ContentReportProblem.Forbidden,
             assertIs<com.coffeepeek.feature.contentreport.domain.model.ContentReportFailure>(failure).problem)
@@ -178,7 +178,7 @@ class SandboxApplicationBackendTest {
         val full = roasters.getRoaster("sandbox-roaster").getOrThrow()
         assertEquals("@sandbox.roaster", full.contact?.instagramLink)
         assertEquals("sandbox-roaster.example/about", full.contact?.siteLink)
-        assertEquals("Минск, Тестовая улица, 5", full.location?.address)
+        assertEquals("Минск, ул. Октябрьская, 5", full.location?.address)
         assertEquals(2, full.photos.size)
         assertEquals(listOf("sandbox-cafe" to true, "sandbox-lab" to false), full.shops.map { it.slug to (it.photoUrl != null) })
         val partial = roasters.getRoaster("sandbox-light").getOrThrow()
@@ -228,8 +228,8 @@ class SandboxApplicationBackendTest {
 
     @Test fun actualCoffeeRepositoryUsesOfflineSearchFiltersOffersAndDetailContracts() = runTest { fixture { _, client ->
         val coffee = createCoffeeRepository(client.plainClient)
-        assertEquals(listOf("Sandbox Ethiopia", "Sandbox Kenya", "Sandbox Brazil"), coffee.search("", CoffeeFilters(), 1).getOrThrow().items.map { it.name })
-        assertEquals(listOf("Sandbox Kenya"), coffee.search("ken", CoffeeFilters(), 1).getOrThrow().items.map { it.name })
+        assertEquals(listOf(SandboxCity.ETHIOPIA, SandboxCity.KENYA, SandboxCity.BRAZIL), coffee.search("", CoffeeFilters(), 1).getOrThrow().items.map { it.name })
+        assertEquals(listOf(SandboxCity.KENYA), coffee.search("кен", CoffeeFilters(), 1).getOrThrow().items.map { it.name })
         assertTrue(coffee.search("not-present", CoffeeFilters(), 1).getOrThrow().items.isEmpty())
         val fruity = coffee.search("", CoffeeFilters(mapOf("taste" to setOf("fruity"))), 1).getOrThrow().items.map { it.slug }
         assertEquals(listOf("sandbox-ethiopia", "sandbox-kenya"), fruity)
@@ -309,7 +309,6 @@ class SandboxApplicationBackendTest {
         try {
             val author = AuthorReference(friend, SandboxApplicationBackend.FRIEND_SLUG, SandboxApplicationBackend.FRIEND_NAME)
             withContext(Dispatchers.Default) { withTimeout(10_000) {
-                feature.visibility.visibility.first { it.ready }
                 backend.scenario = SandboxScenario.SaveError
                 feature.presenter.requestBlock(author); feature.presenter.confirm()
                 feature.presenter.prompt.first { it?.error != null }

@@ -49,7 +49,7 @@ struct ShelfNativeAddScreen: View {
 
     private func formMessage(_ message: String) -> some View {
         VStack(spacing: 12) {
-            Text(strings.addMessage(message)).font(CoffeePeekNativeStyle.font(14)).multilineTextAlignment(.center)
+            Text(strings.addMessage(message)).font(CoffeePeekNativeStyle.font(.callout)).multilineTextAlignment(.center)
             CoffeePeekNativeActionButton(title: strings["shelf_sheet_close"], primary: false) { model.action("dismiss") }
         }.frame(maxWidth: .infinity).padding(16)
     }
@@ -71,7 +71,7 @@ struct ShelfNativeAddScreen: View {
 
     private func intro(_ add: IosShelfAddState) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text(strings["shelf_scan_intro_title"]).font(.title2.weight(.semibold))
+            Text(strings["shelf_scan_intro_title"]).font(CoffeePeekNativeStyle.font(.title3))
             ShelfNativeScanExample(strings: strings)
             Text(strings["shelf_scan_intro_body"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
             tips
@@ -97,7 +97,7 @@ struct ShelfNativeAddScreen: View {
     private func preparation(_ add: IosShelfAddState) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             photo(add)
-            Text(strings["shelf_prepare_title"]).font(.title2.weight(.semibold))
+            Text(strings["shelf_prepare_title"]).font(CoffeePeekNativeStyle.font(.title3))
             Text(strings["shelf_prepare_body"])
             preparationStatus(add)
             recovery(add)
@@ -146,7 +146,7 @@ struct ShelfNativeAddScreen: View {
     private func retake(_ add: IosShelfAddState) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             photo(add)
-            Text(strings["shelf_retake_title"]).font(.title2.weight(.semibold))
+            Text(strings["shelf_retake_title"]).font(CoffeePeekNativeStyle.font(.title3))
             if let failure = add.failure {
                 Text(strings.scanIssue(failure))
             }
@@ -162,8 +162,8 @@ struct ShelfNativeAddScreen: View {
             VStack(alignment: .leading, spacing: 4) {
                 Label(stageText(stage.name, completed: stage.status == "Done", neutral: !running && stage.status != "Done"),
                     systemImage: stageSymbol(stage.status, result: neutral))
-                if neutral { ForEach(stage.reasons, id: \.self) { Text(strings.reason($0)).font(.footnote) } }
-            }.foregroundStyle(stage.status == "Done" ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary)
+                if neutral { ForEach(stage.reasons, id: \.self) { Text(strings.reason($0)).font(CoffeePeekNativeStyle.font(.caption)) } }
+            }.foregroundStyle(stage.status == "Done" ? CoffeePeekNativeStyle.secondaryAccent : CoffeePeekNativeStyle.secondary)
         }
     }
     private func stageSymbol(_ status: String, result: Bool) -> String {
@@ -200,7 +200,7 @@ struct ShelfNativeAddScreen: View {
                         }.stroke(CoffeePeekNativeStyle.accent, lineWidth: 2)
                     }
                 }
-            }.frame(maxHeight: 400).clipShape(RoundedRectangle(cornerRadius: 12)).accessibilityHidden(true)
+            }.frame(maxHeight: 400).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto)).accessibilityHidden(true)
         }
     }
 }

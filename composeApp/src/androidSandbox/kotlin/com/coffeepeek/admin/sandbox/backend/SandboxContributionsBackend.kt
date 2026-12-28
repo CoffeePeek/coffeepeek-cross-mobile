@@ -135,13 +135,13 @@ internal class SandboxContributionsBackend(private val today: LocalDate, private
     }
 
     private fun seed(extra: Int) {
-        shops += shop("shop-approved-published", "Sandbox Cafe", "Тестовая улица, 1", "Approved", reason = null, published = true)
-        shops += shop("shop-approved-waiting", "Sandbox Roasting Point", "Тестовая улица, 7", "Approved", reason = null, published = false)
-        shops += shop("shop-pending", "Sandbox New Place", "Тестовая улица, 12", "Pending", reason = null, published = false)
-        shops += shop("shop-rejected", "Sandbox Unknown Address", "Нет такой улицы, 0", "Rejected", REJECTED_REASON, published = false)
-        roasters += roaster("roaster-approved", "Sandbox Roaster", "Локальный обжарщик", "Approved", reason = null)
-        roasters += roaster("roaster-pending", "Sandbox Pending Roaster", "Ждёт проверки", "Pending", reason = null)
-        roasters += roaster("roaster-rejected", "Sandbox Rejected Roaster", null, "Rejected", "Недостаточно данных")
+        shops += shop("shop-approved-published", SandboxCity.CAFE, SandboxCity.core.first().street, "Approved", reason = null, published = true)
+        shops += shop("shop-approved-waiting", "Точка обжарки", "ул. Октябрьская, 7", "Approved", reason = null, published = false)
+        shops += shop("shop-pending", "Новое место", "ул. Немига, 12", "Pending", reason = null, published = false)
+        shops += shop("shop-rejected", "Кофейня без адреса", "Нет такой улицы, 0", "Rejected", REJECTED_REASON, published = false)
+        roasters += roaster("roaster-approved", SandboxCity.ROASTER, "Жарим небольшими партиями", "Approved", reason = null)
+        roasters += roaster("roaster-pending", "Новый обжарщик", "Ждёт проверки", "Pending", reason = null)
+        roasters += roaster("roaster-rejected", "Обжарщик без описания", null, "Rejected", "Недостаточно данных")
         changes += change("change-approved", PUBLISHED_SHOP, "Description", buildJsonObject { put("description", "Новое описание кофейни") }, "Approved", reason = null)
         changes += change("change-pending", PUBLISHED_SHOP, "Contacts", buildJsonObject {
             put("contacts", buildJsonObject { put("phoneNumber", "+375291112233"); put("siteLink", "https://sandbox.invalid") })
@@ -150,8 +150,8 @@ internal class SandboxContributionsBackend(private val today: LocalDate, private
             put("photos", buildJsonObject { putJsonArray("retainedPhotoIds") { add("sample") }; putJsonArray("newPhotos") {} })
         }, "Rejected", "Фото не подходят")
         repeat(extra) { index ->
-            shops += shop("shop-extra-$index", "Sandbox Extra Shop ${index + 1}", "Тестовая улица, ${index + 20}", "Approved", reason = null, published = index % 2 == 0)
-            roasters += roaster("roaster-extra-$index", "Sandbox Extra Roaster ${index + 1}", "Тестовый обжарщик ${index + 1}", "Approved", reason = null)
+            shops += shop("shop-extra-$index", "Ещё кофейня ${index + 1}", "Примерный переулок, ${index + 20}", "Approved", reason = null, published = index % 2 == 0)
+            roasters += roaster("roaster-extra-$index", "Ещё обжарщик ${index + 1}", "Обжарщик для проверки страниц", "Approved", reason = null)
             changes += change("change-extra-$index", PUBLISHED_SHOP, sections[index % sections.size], buildJsonObject {
                 if (index % sections.size == 2) put("description", "Описание ${index + 1}")
             }, "Approved", reason = null)

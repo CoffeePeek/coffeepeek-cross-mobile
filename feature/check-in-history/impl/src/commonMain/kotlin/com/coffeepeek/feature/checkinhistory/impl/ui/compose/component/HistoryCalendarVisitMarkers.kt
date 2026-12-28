@@ -30,7 +30,7 @@ internal fun HistoryCalendarVisitMarkers(total: Long, onSelectedBackground: Bool
         verticalAlignment = Alignment.CenterVertically) {
         repeat(total.coerceAtMost(3).toInt()) { Box(Modifier.size(4.dp).background(color, CircleShape)) }
         if (total > 3) Text(stringResource(Res.string.history_calendar_more_visits, total - 3),
-            color = color, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, lineHeight = 12.sp, maxLines = 1)
+            color = color, style = MaterialTheme.typography.labelSmall, lineHeight = 12.sp, maxLines = 1)
     }
 }
 

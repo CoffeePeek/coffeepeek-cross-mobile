@@ -66,7 +66,7 @@ struct NotificationInboxScreen: View {
     private func groupHeader(_ group: InboxGroup) -> some View {
         HStack(spacing: 8) {
             Text(strings.text(group.today ? "notifications_today" : "notifications_earlier"))
-                .font(CoffeePeekNativeStyle.font(12, weight: "Semibold", relativeTo: .caption))
+                .font(CoffeePeekNativeStyle.font(.small, weight: "SemiBold"))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
@@ -78,7 +78,7 @@ struct NotificationInboxScreen: View {
     private var readAll: some View {
         Button(action: markAll) {
             Label(strings.text("notifications_read_all"), systemImage: "checkmark")
-                .font(CoffeePeekNativeStyle.font(14, weight: "Semibold"))
+                .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                 .frame(minHeight: 44)
         }
         .tint(CoffeePeekNativeStyle.secondaryAccent)
@@ -109,7 +109,7 @@ struct NotificationInboxScreen: View {
             CoffeePeekNativeLoader(size: 24).frame(maxWidth: .infinity).accessibilityLabel(Text(strings.text("notifications_loading")))
         } else if let error = state.errorKey {
             VStack(alignment: .leading, spacing: 6) {
-                Text(strings.text(error)).foregroundStyle(.red)
+                Text(strings.text(error)).foregroundStyle(CoffeePeekNativeStyle.error)
                 action("notifications_retry", run: refresh)
             }
         } else if state.items.isEmpty {
@@ -127,9 +127,9 @@ struct NotificationInboxScreen: View {
         VStack(spacing: 10) {
             Image(systemName: "bell").font(.title2).accessibilityHidden(true)
             Text(strings.text(signedIn ? "notifications_empty_title" : "notifications_sign_in_title"))
-                .font(CoffeePeekNativeStyle.font(18, weight: "Bold", relativeTo: .headline))
+                .font(CoffeePeekNativeStyle.font(.headline))
             Text(strings.text(signedIn ? "notifications_empty_description" : "notifications_sign_in_description"))
-                .font(CoffeePeekNativeStyle.font(14))
+                .font(CoffeePeekNativeStyle.font(.callout))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
             if !signedIn { action("notifications_sign_in", run: signIn) }
         }
@@ -142,7 +142,7 @@ struct NotificationInboxScreen: View {
     private func action(_ key: String, run: @escaping () -> Void) -> some View {
         Button(action: run) {
             Text(strings.text(key))
-                .font(CoffeePeekNativeStyle.font(14, weight: "Semibold"))
+                .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                 .frame(minHeight: 44)
         }
         .tint(CoffeePeekNativeStyle.foreground)
@@ -213,12 +213,12 @@ private struct NotificationInboxRow: View {
 
     private var text: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(row.title).font(CoffeePeekNativeStyle.font(14, weight: row.read ? "Medium" : "Semibold"))
+            Text(row.title).font(CoffeePeekNativeStyle.font(.callout, weight: row.read ? "Medium" : "SemiBold"))
                 .foregroundStyle(CoffeePeekNativeStyle.foreground)
-            Text(row.date).font(CoffeePeekNativeStyle.font(12, relativeTo: .caption))
+            Text(row.date).font(CoffeePeekNativeStyle.font(.small))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
             if !row.body.isEmpty {
-                Text(row.body).font(CoffeePeekNativeStyle.font(14))
+                Text(row.body).font(CoffeePeekNativeStyle.font(.callout))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
         }

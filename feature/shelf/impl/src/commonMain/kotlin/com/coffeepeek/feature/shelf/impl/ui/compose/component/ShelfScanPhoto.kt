@@ -45,7 +45,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-internal val ShelfPhotoShape = RoundedCornerShape(18.dp)
+internal val ShelfPhotoShape = RoundedCornerShape(CoffeePeekDimens.radiusLg)
 
 /** Decodes [bytes] off the main thread; null until done or when they are not an image. */
 @Composable

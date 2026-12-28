@@ -198,7 +198,7 @@ struct HomeCheckInNativeContent: View {
                 HomeCheckInNativeBeanPicker(state: state, strings: strings, actions: actions)
             } else { editor }
         }
-        .font(CoffeePeekNativeStyle.font(15)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
         .interactiveDismissDisabled(!state.status.dismissAllowed)
@@ -251,7 +251,7 @@ struct HomeCheckInNativeContent: View {
                 CoffeePeekNativeChevronButton(label: strings["home_check_in_step_back"], symbol: "chevron.backward", action: back)
                     .disabled(phase == .details ? !canNavigate : !state.status.dismissAllowed)
             }
-            Text(headerTitle).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+            Text(headerTitle).font(CoffeePeekNativeStyle.font(.title3))
                 .multilineTextAlignment(state.status.editing ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: state.status.editing ? .leading : .center)
@@ -326,8 +326,8 @@ struct HomeCheckInNativeContent: View {
         CheckInNativeField(title: "", error: error("Visibility"), style: .home) {
             Toggle(isOn: Binding(get: { state.draft.isPublic?.boolValue == true }, set: actions.visibility)) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(strings["home_check_in_public_title"]).font(CoffeePeekNativeStyle.font(17, weight: "Semibold"))
-                    Text(strings["home_check_in_public_hint"]).font(CoffeePeekNativeStyle.font(13))
+                    Text(strings["home_check_in_public_title"]).font(CoffeePeekNativeStyle.font(.headline))
+                    Text(strings["home_check_in_public_hint"]).font(CoffeePeekNativeStyle.font(.caption))
                         .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
             }.disabled(!state.status.canEdit)
@@ -412,8 +412,8 @@ private struct HomeCheckInNativeRating: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: 12))
-        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(CheckInNativeFormStyle.homeOutline).allowsHitTesting(false) }
+        .background(CoffeePeekNativeStyle.foreground.opacity(0.04), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
+        .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto).strokeBorder(CheckInNativeFormStyle.homeOutline).allowsHitTesting(false) }
     }
 
     private var stacked: some View {
@@ -437,7 +437,7 @@ private struct HomeCheckInNativeRating: View {
                     .foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
             }
         }
-        .frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 8))
+        .frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge))
         .accessibilityHidden(true)
     }
 

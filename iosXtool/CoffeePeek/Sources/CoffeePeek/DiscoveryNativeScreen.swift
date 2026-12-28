@@ -31,7 +31,7 @@ struct DiscoveryNativeScreen: View {
                 }
             }.animation(modeAnimation, value: state.editorialExpanded)
         }
-        .font(CoffeePeekNativeStyle.font(14))
+        .font(CoffeePeekNativeStyle.font(.callout))
         .background(CoffeePeekNativeStyle.background)
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)
@@ -247,8 +247,8 @@ struct DiscoveryNativeScreen: View {
 
     @ViewBuilder private var filterBadge: some View {
         if state.activeFilterCount > 0 {
-            Text(String(state.activeFilterCount)).font(CoffeePeekNativeStyle.font(10, weight: "Bold"))
-                .foregroundStyle(.black).padding(4).background(CoffeePeekNativeStyle.accent, in: Circle())
+            Text(String(state.activeFilterCount)).font(CoffeePeekNativeStyle.font(.small, weight: "Bold"))
+                .foregroundStyle(CoffeePeekNativeStyle.onAccent).padding(4).background(CoffeePeekNativeStyle.accent, in: Circle())
         }
     }
 
@@ -365,7 +365,7 @@ struct DiscoveryNativeScreen: View {
             actions.call("map")
         } label: {
             Color.clear.frame(height: showsMapPreview ? mapPreviewHeight : 0)
-                .contentShape(RoundedRectangle(cornerRadius: 24))
+                .contentShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(text("map"))
@@ -388,7 +388,7 @@ struct DiscoveryNativeScreen: View {
             map.background(CoffeePeekNativeStyle.surface)
                 .overlay(alignment: .topTrailing) { expandIcon }
                 .frame(width: target.width, height: target.height)
-                .clipShape(RoundedRectangle(cornerRadius: state.mapExpanded ? 0 : 24))
+                .clipShape(RoundedRectangle(cornerRadius: state.mapExpanded ? 0 : CoffeePeekTokens.radiusCard))
                 .position(x: target.midX, y: target.midY)
                 .mask(alignment: .topLeading) {
                     Rectangle().frame(width: clip.width, height: clip.height).offset(x: clip.minX, y: clip.minY)
@@ -431,12 +431,12 @@ struct DiscoveryNativeScreen: View {
 
     private func pickerShopsHeading(_ title: String) -> some View {
         HStack(spacing: 8) {
-            Text(title).font(CoffeePeekNativeStyle.font(15, weight: "SemiBold", relativeTo: .subheadline))
+            Text(title).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if state.pickerOffersNearest {
                 Button(text("show-nearest")) { actions.call("nearby") }
-                    .font(CoffeePeekNativeStyle.font(15, weight: "Medium")).frame(minHeight: 44)
+                    .font(CoffeePeekNativeStyle.font(.callout, weight: "Medium")).frame(minHeight: 44)
                     .buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
             }
         }.padding(.horizontal, 16)
@@ -456,12 +456,12 @@ struct DiscoveryNativeScreen: View {
     private var continueCheckIn: some View {
         Button { actions.call("continue") } label: {
             Text(text("continue"))
-                .font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
                 .background(CoffeePeekNativeStyle.accent, in: Capsule())
-                .foregroundStyle(.black)
+                .foregroundStyle(CoffeePeekNativeStyle.onAccent)
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
@@ -548,9 +548,9 @@ struct DiscoveryNativeScreen: View {
     private var emptySearchRecovery: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(text("empty-title-\(state.emptyReason ?? "Catalog")"))
-                .font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2)).accessibilityAddTraits(.isHeader)
+                .font(CoffeePeekNativeStyle.font(.title3)).accessibilityAddTraits(.isHeader)
             Text(text("empty-\(state.emptyReason ?? "Catalog")"))
-                .font(CoffeePeekNativeStyle.font(17)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             if state.emptyReason == "Filters" {
                 CoffeePeekNativeActionButton(title: text("reset")) { actions.call("reset") }
                 if hasQueryText { editQueryButton(primary: false) }
@@ -563,7 +563,7 @@ struct DiscoveryNativeScreen: View {
             CoffeePeekNativeActionButton(title: text("edit-query")) { queryFocused = true }
         } else {
             Button(text("edit-query")) { queryFocused = true }
-                .font(CoffeePeekNativeStyle.font(17, weight: "Semibold")).frame(minHeight: 48)
+                .font(CoffeePeekNativeStyle.font(.headline)).frame(minHeight: 48)
                 .tint(CoffeePeekNativeStyle.accent)
         }
     }
@@ -576,8 +576,7 @@ struct DiscoveryNativeScreen: View {
 
     private func section(_ title: String, action: String?) -> some View {
         HStack {
-            Text(title).font(CoffeePeekNativeStyle.font(state.picker ? 15 : 22, weight: "SemiBold",
-                                                       relativeTo: state.picker ? .subheadline : .title2))
+            Text(title).font(CoffeePeekNativeStyle.font(state.picker ? .callout : .title3, weight: state.picker ? "SemiBold" : nil))
                 .foregroundStyle(state.picker ? CoffeePeekNativeStyle.secondary : CoffeePeekNativeStyle.foreground)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
@@ -593,7 +592,7 @@ struct DiscoveryNativeScreen: View {
             Text(message).accessibilityAddTraits(.updatesFrequently)
             Button(label) { actions.call(action) }
         }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16)).padding(.horizontal, 16)
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock)).padding(.horizontal, 16)
     }
 
     func icon(_ symbol: String, label: String, glass: Bool = false, action: @escaping () -> Void) -> some View {
@@ -620,7 +619,7 @@ struct DiscoveryNativeScreen: View {
                             .foregroundStyle(CoffeePeekNativeStyle.secondary)
                             .accessibilityHidden(true)
                         Text(message)
-                            .font(CoffeePeekNativeStyle.font(13, weight: "Medium"))
+                            .font(CoffeePeekNativeStyle.font(.caption, weight: "Medium"))
                             .foregroundStyle(CoffeePeekNativeStyle.foreground)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Button { actions.call("dismiss-location") } label: {
@@ -636,7 +635,7 @@ struct DiscoveryNativeScreen: View {
                     .padding(.leading, 14)
                     .padding(.trailing, 8)
                     .padding(.vertical, 10)
-                    .discoveryGlass(in: RoundedRectangle(cornerRadius: 18))
+                    .discoveryGlass(in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                     .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
                     .padding(.horizontal, 16)
                     Spacer()
@@ -665,23 +664,23 @@ private struct DiscoveryCatalogSuggestionCard: View {
         VStack(alignment: .leading, spacing: 0) {
             illustration.frame(width: 132, height: 132).frame(maxWidth: .infinity).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
-                Text(title).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+                Text(title).font(CoffeePeekNativeStyle.font(.title3))
                     .foregroundStyle(CoffeePeekNativeStyle.foreground).accessibilityAddTraits(.isHeader)
-                Text(description).font(CoffeePeekNativeStyle.font(17))
+                Text(description).font(CoffeePeekNativeStyle.font(.body))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
             }
             .fixedSize(horizontal: false, vertical: true).padding(.trailing, 20).padding(.top, 12)
             Button(action: action) {
                 HStack(spacing: 8) {
                     Image(systemName: "plus").font(.system(size: 20)).accessibilityHidden(true)
-                    Text(actionLabel).font(CoffeePeekNativeStyle.font(17, weight: "Semibold"))
+                    Text(actionLabel).font(CoffeePeekNativeStyle.font(.headline))
                 }
                 .padding(.vertical, 8).frame(minHeight: 48).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.accent).padding(.top, 8)
+            .buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.secondaryAccent).padding(.top, 8)
         }
         .padding(.horizontal, 16).padding(.vertical, 24).frame(maxWidth: .infinity, alignment: .leading)
-        .background(CoffeePeekNativeStyle.surfaceVariant.opacity(0.55), in: RoundedRectangle(cornerRadius: 20))
+        .background(CoffeePeekNativeStyle.surfaceVariant.opacity(0.55), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
     }
 
     @ViewBuilder private var illustration: some View {
@@ -724,7 +723,7 @@ private struct DiscoveryQuickFilterChip: View {
             artwork
                 .foregroundStyle(selected ? CoffeePeekNativeStyle.onAccent : CoffeePeekNativeStyle.secondaryAccent)
             Text(title)
-                .font(CoffeePeekNativeStyle.font(15, weight: "Medium", relativeTo: .callout))
+                .font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
                 .foregroundStyle(selected ? CoffeePeekNativeStyle.onAccent : CoffeePeekNativeStyle.foreground)
                 .lineLimit(showsDisclosure ? 2 : nil)
             if showsDisclosure { Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true) }
@@ -990,7 +989,7 @@ struct EditorialCollectionsFeed: View {
     private var heading: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(state.labels["editorial-title"] ?? "")
-                .font(CoffeePeekNativeStyle.font(20, weight: "Bold", relativeTo: .title3))
+                .font(CoffeePeekNativeStyle.font(.title3))
             Spacer(minLength: 0)
             CoffeePeekNativeSeeAllButton(title: state.labels["all"] ?? "",
                 accessibilityTitle: state.labels["editorial-title"]) {
@@ -1014,7 +1013,7 @@ struct EditorialCollectionsFeed: View {
     private var skeleton: some View {
         HStack(spacing: 12) {
             ForEach(0..<3) { _ in
-                RoundedRectangle(cornerRadius: 16).fill(CoffeePeekNativeStyle.surface)
+                RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).fill(CoffeePeekNativeStyle.surface)
                     .aspectRatio(cardRatio, contentMode: .fit).frame(width: cardWidth)
             }
         }.padding(.horizontal, 16).frame(minWidth: 0, maxWidth: .infinity, alignment: .leading).clipped()
@@ -1061,7 +1060,7 @@ struct EditorialCollectionsNativeScreen: View {
             }.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { viewport = $0 }
         }
         .overlay(alignment: .top) { if state.detailMode && state.detail == nil { photoToolbar } }
-        .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
         .accessibilityAction(.escape) { actions.call("back") }
         .sheet(isPresented: $cityPickerShown, onDismiss: { actions.visible("editorial-city-picker", false) }) {
@@ -1146,7 +1145,7 @@ struct EditorialCollectionsNativeScreen: View {
         VStack(spacing: 16) {
             message(text("unavailable"), symbol: "rectangle.slash")
             Text(text("unavailable-message")).multilineTextAlignment(.center).foregroundStyle(CoffeePeekNativeStyle.secondary)
-            Button(text("all")) { actions.call("all") }.buttonStyle(.borderedProminent).tint(CoffeePeekNativeStyle.accent)
+            Button(text("all")) { actions.call("all") }.buttonStyle(CoffeePeekProminentButtonStyle())
         }.padding(.vertical, 32).frame(maxWidth: .infinity)
     }
     private var failure: some View {
@@ -1244,9 +1243,9 @@ private struct EditorialCityPickerSheet: View {
                         Divider().overlay(CoffeePeekNativeStyle.border)
                         choice(city.title, slug: city.slug, selected: state.citySlug == city.slug)
                     }
-                }.padding(.horizontal, 16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 20)).padding(16)
+                }.padding(.horizontal, 16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard)).padding(16)
             }
-        }.font(CoffeePeekNativeStyle.font(16)).background(CoffeePeekNativeStyle.background)
+        }.font(CoffeePeekNativeStyle.font(.body)).background(CoffeePeekNativeStyle.background)
             .accessibilityAction(.escape, close)
     }
     private func choice(_ title: String, slug: String, selected: Bool) -> some View {

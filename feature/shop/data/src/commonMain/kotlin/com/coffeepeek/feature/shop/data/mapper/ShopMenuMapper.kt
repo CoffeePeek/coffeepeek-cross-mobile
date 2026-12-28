@@ -23,7 +23,6 @@ internal fun ShopMenuDto.toDomain(): ShopMenu = ShopMenu(
             availability = item.availability,
             price = item.price.asDoubleOrNull(),
             currency = item.currency.ifBlank { "BYN" },
-            volumeMl = item.volumeMl.asIntOrNull(),
         )
     },
     photos = photos.toMenuPhotos(),
@@ -56,8 +55,4 @@ internal fun List<ShopPhotoDto>.toMenuPhotos(): List<MenuPhoto> = mapNotNull { p
 
 private fun JsonElement?.asDoubleOrNull(): Double? = (this as? JsonPrimitive)?.let { primitive ->
     primitive.doubleOrNull ?: primitive.contentOrNull?.trim()?.replace(',', '.')?.toDoubleOrNull()
-}
-
-private fun JsonElement?.asIntOrNull(): Int? = (this as? JsonPrimitive)?.let { primitive ->
-    primitive.contentOrNull?.trim()?.toIntOrNull() ?: primitive.doubleOrNull?.toInt()
 }

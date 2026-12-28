@@ -15,7 +15,6 @@ struct DiscoveryShopCard: View {
     var detailsOnPhoto = false
     /// The picker's one action on a map card.
     var chooseTitle: String? = nil
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -31,8 +30,8 @@ struct DiscoveryShopCard: View {
             if let chooseTitle {
                 CoffeePeekNativeActionButton(title: chooseTitle) { actions.call("map-open", shop.id) }
             }
-        }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: picker ? 28 : 20))
-            .overlay { if !picker { RoundedRectangle(cornerRadius: 20).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) } }
+        }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+            .overlay { if !picker { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border, lineWidth: 1) } }
     }
 
     private var rowContent: some View {
@@ -40,9 +39,9 @@ struct DiscoveryShopCard: View {
             Button { actions.call(action, shop.id) } label: {
                 HStack(spacing: 12) {
                     photo.frame(width: picker ? 56 : 88, height: picker ? 56 : 88)
-                        .clipShape(RoundedRectangle(cornerRadius: picker ? 8 : 12))
+                        .clipShape(RoundedRectangle(cornerRadius: picker ? CoffeePeekTokens.radiusBadge : CoffeePeekTokens.radiusPhoto))
                     VStack(alignment: .leading, spacing: picker ? 2 : 4) {
-                        Text(shop.title).font(CoffeePeekNativeStyle.font(picker ? 15 : 16, weight: "SemiBold"))
+                        Text(shop.title).font(CoffeePeekNativeStyle.font(.headline))
                             .lineLimit(picker && dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                         if picker { pickerDetails } else { mapDetails }
                     }.frame(maxWidth: .infinity, alignment: .leading)
@@ -71,15 +70,15 @@ struct DiscoveryShopCard: View {
             }
             if let distance = shop.distance, !distance.isEmpty { Text(verbatim: "· \(distance)") }
         }
-        .font(CoffeePeekNativeStyle.font(13, weight: "Medium"))
+        .font(CoffeePeekNativeStyle.font(.caption, weight: "Medium"))
         .foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1)
         Text([shop.kind, shop.decoration?.waveLabel].compactMap { $0 }.joined(separator: " · "))
-            .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1)
+            .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1)
         if shop.detailsPending {
-            Text(verbatim: "00:00 – 00:00 000").font(CoffeePeekNativeStyle.font(12)).lineLimit(1)
+            Text(verbatim: "00:00 – 00:00 000").font(CoffeePeekNativeStyle.font(.small)).lineLimit(1)
                 .redacted(reason: .placeholder).accessibilityLabel(labels["loading"] ?? "")
         } else {
-            Text(shop.hours ?? "—").font(CoffeePeekNativeStyle.font(12)).lineLimit(1)
+            Text(shop.hours ?? "—").font(CoffeePeekNativeStyle.font(.small)).lineLimit(1)
                 .foregroundStyle(shop.open ? statusForeground : CoffeePeekNativeStyle.secondary)
         }
     }
@@ -100,7 +99,7 @@ struct DiscoveryShopCard: View {
                     if let distance { Text(address == nil ? distance : " · \(distance)").fixedSize() }
                 }
             }
-        }.font(CoffeePeekNativeStyle.font(13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }.font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
     }
 
     private var card: some View {
@@ -112,8 +111,8 @@ struct DiscoveryShopCard: View {
             else { cover; cardDetails }
         }
         .background(CoffeePeekNativeStyle.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .overlay { RoundedRectangle(cornerRadius: 24).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
+        .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+        .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
     }
 
     private var cardDetails: some View {
@@ -133,9 +132,9 @@ struct DiscoveryShopCard: View {
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
-                }.font(CoffeePeekNativeStyle.font(12)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                }.font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 if let supportingText, !supportingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(supportingText).font(CoffeePeekNativeStyle.font(16))
+                    Text(supportingText).font(CoffeePeekNativeStyle.font(.body))
                         .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading).padding(.top, 4)
                 }
             }.padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
@@ -204,7 +203,7 @@ struct DiscoveryShopCard: View {
             locationDetails(onPhoto: true)
             if let wave = shop.decoration?.waveLabel {
                 Text(wave)
-                    .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(.white.opacity(0.9))
+                    .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(.white.opacity(0.9))
             }
         }
     }
@@ -221,7 +220,7 @@ struct DiscoveryShopCard: View {
                 if catalogDetails && shop.decoration?.brewMethods.isEmpty == false { brewMethods }
                 if catalogDetails && shop.decoration?.roasterLogos.isEmpty == false { roasterLogos }
                 if let supportingText, !supportingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(supportingText).font(CoffeePeekNativeStyle.font(16)).fixedSize(horizontal: false, vertical: true)
+                    Text(supportingText).font(CoffeePeekNativeStyle.font(.body)).fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }.padding(16).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
@@ -236,21 +235,21 @@ struct DiscoveryShopCard: View {
                 if let decoration = shop.decoration, decoration.ratingCount > 0 {
                     Text("(\(decoration.ratingCount))").foregroundStyle(.white.opacity(0.9))
                 }
-            }.font(CoffeePeekNativeStyle.font(12, weight: "SemiBold"))
-                .padding(8).background(.black.opacity(0.68), in: RoundedRectangle(cornerRadius: 12))
+            }.font(CoffeePeekNativeStyle.font(.small, weight: "SemiBold"))
+                .padding(8).background(CoffeePeekNativeStyle.photoBadge, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
         }
     }
 
     @ViewBuilder private var photoNewBadge: some View {
         if shop.isNew {
             Label(labels["new"] ?? "", systemImage: "sparkles")
-                .font(CoffeePeekNativeStyle.font(11, weight: "SemiBold")).foregroundStyle(.white)
-                .padding(8).background(.black.opacity(0.68), in: RoundedRectangle(cornerRadius: 12))
+                .font(CoffeePeekNativeStyle.font(.small, weight: "SemiBold")).foregroundStyle(.white)
+                .padding(8).background(CoffeePeekNativeStyle.photoBadge, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
         }
     }
 
     private var title: some View {
-        Text(shop.title).font(CoffeePeekNativeStyle.font(18, weight: "Bold", relativeTo: .headline))
+        Text(shop.title).font(CoffeePeekNativeStyle.font(.headline))
             .lineLimit(detailsOnPhoto && dynamicTypeSize.isAccessibilitySize ? 3 : 2)
     }
 
@@ -259,17 +258,21 @@ struct DiscoveryShopCard: View {
     @ViewBuilder private func statusBadge(onPhoto: Bool) -> some View {
         if showsOpenStatus {
             HStack(spacing: 4) {
-                if onPhoto { Circle().fill(shop.open ? Color.green : Color.red).frame(width: 5, height: 5).accessibilityHidden(true) }
+                if onPhoto { Circle().fill(shop.open ? CoffeePeekNativeStyle.success : .white.opacity(0.6)).frame(width: 5, height: 5).accessibilityHidden(true) }
                 Text(labels[shop.open ? "open" : "closed"] ?? "")
-            }.font(CoffeePeekNativeStyle.font(10, weight: "SemiBold"))
+            }.font(CoffeePeekNativeStyle.font(.small, weight: "SemiBold"))
                 .foregroundStyle(onPhoto ? .white : statusForeground)
                 .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(onPhoto ? .black.opacity(0.68) : (shop.open ? Color.green : Color.red).opacity(0.12), in: Capsule())
+                .background(onPhoto ? CoffeePeekNativeStyle.photoBadge : statusBackground, in: Capsule())
         }
     }
 
     private var statusForeground: Color {
-        CoffeePeekNativeStyle.color(shop.open ? (colorScheme == .dark ? 0x22C55E : 0x166534) : (colorScheme == .dark ? 0xFCA5A5 : 0xB91C1C))
+        shop.open ? CoffeePeekNativeStyle.successText : CoffeePeekNativeStyle.secondary
+    }
+
+    private var statusBackground: Color {
+        shop.open ? CoffeePeekNativeStyle.success.opacity(0.12) : CoffeePeekNativeStyle.surfaceVariant
     }
 
     private var brewMethods: some View {
@@ -285,7 +288,7 @@ struct DiscoveryShopCard: View {
                     .background(CoffeePeekNativeStyle.background, in: Capsule())
             }
             if let methods = shop.decoration?.brewMethods, methods.count > 2 { Text("+\(methods.count - 2)") }
-        }.font(CoffeePeekNativeStyle.font(11)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        }.font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
     }
 
     private var roasterLogos: some View {
@@ -307,15 +310,15 @@ struct DiscoveryShopCard: View {
     @ViewBuilder private func locationDetails(onPhoto: Bool) -> some View {
         let foreground = onPhoto ? Color.white.opacity(0.9) : CoffeePeekNativeStyle.secondary
         if !locationSummary.isEmpty {
-            Text(locationSummary).font(CoffeePeekNativeStyle.font(13)).foregroundStyle(foreground)
+            Text(locationSummary).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(foreground)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
         }
         if let hours = shop.hours {
-            Text(hours).font(CoffeePeekNativeStyle.font(12)).foregroundStyle(foreground).lineLimit(1)
+            Text(hours).font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(foreground).lineLimit(1)
         }
         if !picker && !compact && catalogDetails && !shop.tags.isEmpty {
             Text(shop.tags.prefix(3).joined(separator: " · "))
-                .font(CoffeePeekNativeStyle.font(12)).foregroundStyle(foreground).lineLimit(2)
+                .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(foreground).lineLimit(2)
         }
     }
 
@@ -326,7 +329,7 @@ struct DiscoveryShopCard: View {
     private var favorite: some View {
         Button { actions.call("favorite", shop.id) } label: {
             CoffeePeekLikeIcon(selected: shop.favorite, unselectedColor: .white, isLoading: shop.favoriteBusy)
-                .frame(width: 44, height: 44).background(.black.opacity(0.68), in: Circle())
+                .frame(width: 44, height: 44).background(CoffeePeekNativeStyle.photoBadge, in: Circle())
         }
         .buttonStyle(.plain).disabled(shop.favoriteBusy).accessibilityLabel(shop.favoriteLabel)
         .discoveryExposure("favorite", id: "favorite-\(shop.id)-\(compact)")
@@ -339,15 +342,15 @@ struct DiscoveryShopCardSkeleton: View {
         VStack(alignment: .leading, spacing: 0) {
             CoffeePeekNativeStyle.surfaceVariant.aspectRatio(2, contentMode: .fit)
             VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: "CoffeePeek shop").font(CoffeePeekNativeStyle.font(18, weight: "Bold", relativeTo: .headline))
-                Text(verbatim: "Street name, 10 · 500 m").font(CoffeePeekNativeStyle.font(13))
-                Text(verbatim: "Coffee shop").font(CoffeePeekNativeStyle.font(12))
+                Text(verbatim: "CoffeePeek shop").font(CoffeePeekNativeStyle.font(.headline))
+                Text(verbatim: "Street name, 10 · 500 m").font(CoffeePeekNativeStyle.font(.caption))
+                Text(verbatim: "Coffee shop").font(CoffeePeekNativeStyle.font(.small))
             }.lineLimit(1).foregroundStyle(CoffeePeekNativeStyle.secondary).redacted(reason: .placeholder)
                 .padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(CoffeePeekNativeStyle.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .overlay { RoundedRectangle(cornerRadius: 24).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
+        .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+        .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
     }
 }
 

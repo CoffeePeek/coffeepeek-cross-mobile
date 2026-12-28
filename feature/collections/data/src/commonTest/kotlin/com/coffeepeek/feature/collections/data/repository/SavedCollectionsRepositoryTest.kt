@@ -301,14 +301,14 @@ class SavedCollectionsRepositoryTest {
         } finally { client.close() }
     }
 
-    @Test fun serverDefaultEnsureIsIdempotentAndReloadsTargetMembership() = runTest(dispatcher) {
+    @Test fun serverDefaultEnsureSuppliesTheTargetMembershipWithoutASecondRead() = runTest(dispatcher) {
         var reads = 0
         var ensures = 0
         val client = client(defaultEndpoint = true) { request ->
             when (request.method) {
-                HttpMethod.Get -> respond(if (++reads == 1) """{"data":[]}""" else
-                    defaultList.replace("\"revision\":2", "\"revision\":2,\"isDefault\":true,\"containsItem\":true"))
-                HttpMethod.Put -> { ensures++; respond(defaultBody.replace("\"revision\":2", "\"revision\":2,\"isDefault\":true")) }
+                HttpMethod.Get -> { reads++; respond("""{"data":[]}""") }
+                HttpMethod.Put -> { ensures++; respond(defaultBody.replace("\"revision\":2", "\"revision\":2,\"isDefault\":true")
+                    .replace("\"items\":[]", "\"items\":[{\"kind\":\"coffee_shop\",\"name\":\"Shop\",\"address\":{\"slug\":\"shop\",\"canonicalPath\":\"/coffee-shop/shop\",\"revision\":1,\"isAlias\":false}}]")) }
                 else -> error("No generic collection creation")
             }
         }
@@ -317,6 +317,27 @@ class SavedCollectionsRepositoryTest {
             assertTrue(list.isDefault)
             assertTrue(list.containsItem)
             assertEquals(1, ensures)
+            assertEquals(1, reads)
+        } finally { client.close() }
+    }
+
+    @Test fun onlyMembershipChangesTellHeartsToReload() = runTest(dispatcher) {
+        val client = client { request ->
+            if (request.method == HttpMethod.Get || "/membership/" in request.url.encodedPath) respond(defaultList) else respond(body)
+        }
+        try {
+            val repository = repo(client, client)
+            var changes = 0
+            var items = 0
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { repository.observeChanges().collect { changes++ } }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { repository.observeItemChanges().collect { items++ } }
+            repository.create(SavedCollectionMetadata("List")).getOrThrow()
+            repository.update(id, SavedCollectionMetadata("Other"), 2).getOrThrow()
+            runCurrent()
+            assertEquals(2 to 0, changes to items)
+            repository.changeMemberships(SavedCollectionTarget(CollectionPlaceKind.Roaster, "roaster"), setOf(id), emptySet()).getOrThrow()
+            runCurrent()
+            assertEquals(3 to 1, changes to items)
         } finally { client.close() }
     }
 

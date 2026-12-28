@@ -15,7 +15,7 @@ struct RoasterNativeCoffeeShelf: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if showsTitle {
-                Text(strings["roaster_coffees_title"]).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+                Text(strings["roaster_coffees_title"]).font(CoffeePeekNativeStyle.font(.title3))
                     .accessibilityAddTraits(.isHeader)
             }
             if shelf.items.isEmpty { Text(strings["roaster_coffees_empty"]).foregroundStyle(CoffeePeekNativeStyle.secondary) }
@@ -42,8 +42,8 @@ struct RoasterNativeCoffeeShelf: View {
             VStack(alignment: .leading, spacing: 4) {
                 RoasterNativeShelfBagImage(bag: bag, loader: loader).frame(height: bagHeight)
                 Spacer().frame(height: 32 - 13)
-                Text(bag.name).font(CoffeePeekNativeStyle.font(15, weight: "SemiBold", relativeTo: .subheadline)).lineLimit(2)
-                Text(price(bag)).font(CoffeePeekNativeStyle.font(13, relativeTo: .footnote)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                Text(bag.name).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold")).lineLimit(2)
+                Text(price(bag)).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
         }
         .buttonStyle(.plain).disabled(!interactive)
@@ -96,7 +96,7 @@ private struct RoasterNativeShelfBagImage: View {
                 }
         } else {
             CoffeePeekCardImage(url: bag.photo, symbol: nil, loadImage: loader)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
                 .shadow(color: .black.opacity(0.16), radius: 4, x: 0, y: 4)
         }
     }

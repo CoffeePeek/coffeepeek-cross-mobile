@@ -12,8 +12,7 @@ internal class ContentReportViewModel(
     private val target: ContentReportTarget, preview: Boolean, loggedIn: Boolean, accessAvailable: Boolean,
     private val repository: ContentReportRepository, private val isCurrent: () -> Boolean,
 ) : MviViewModel<ContentReportState, ContentReportAction, ContentReportEventEnvelope>(
-    ContentReportState(isPreview = preview, isCheckIn = target.kind == ContentReportKind.CheckIn,
-        isLoggedIn = loggedIn, accessAvailable = accessAvailable),
+    ContentReportState(isPreview = preview, isLoggedIn = loggedIn, accessAvailable = accessAvailable),
 ) {
     private var signInRequested = false
     override suspend fun handleActionInternal(action: ContentReportAction) {

@@ -2,7 +2,6 @@ package com.coffeepeek.feature.loyalty.impl.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -12,31 +11,20 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import com.coffeepeek.feature.loyalty.impl.resources.*
-import org.jetbrains.compose.resources.stringResource
+import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.coffeepeek.core.designsystem.component.CoffeePeekButton
-import com.coffeepeek.feature.loyalty.api.loyaltyQrToken
-import com.coffeepeek.feature.loyalty.api.checkInQrToken
 import com.google.zxing.*
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
-import com.google.zxing.qrcode.QRCodeWriter
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-
-internal fun loyaltyQrBitmap(token: String): androidx.compose.ui.graphics.ImageBitmap {
-    val size = 320
-    val matrix = QRCodeWriter().encode(token, BarcodeFormat.QR_CODE, size, size)
-    val pixels = IntArray(size * size) { i -> if (matrix[i % size, i / size]) 0xFF000000.toInt() else -1 }
-    return Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888).asImageBitmap()
-}
 
 @Composable
 internal fun LoyaltyQrCamera(modifier: Modifier, onScanned: (String) -> Unit) {
@@ -107,8 +95,6 @@ private fun decodeLoyaltyFrame(frame: ImageProxy): String? {
     val reader = QRCodeReader()
     // Camera buffers keep sensor orientation. Finder patterns work through 90° rotations.
     return try {
-        val raw = reader.decode(BinaryBitmap(HybridBinarizer(source))).text
-        checkInQrToken(raw) ?: loyaltyQrToken(raw)
-    }
-    catch (_: ReaderException) { null }
+        reader.decode(BinaryBitmap(HybridBinarizer(source))).text
+    } catch (_: ReaderException) { null }
 }

@@ -13,9 +13,7 @@ native SwiftUI form over the same report ViewModel. Public APIs do not export
 DTOs, repositories or ViewModels. Domain has no transport/platform dependency.
 
 `ReportCheckIn(id, isPreview)` is used from shop detail/check-in lists and public
-profile cards. The `ReportReview(id, isPreview)` compatibility destination and
-review-specific backend contract remain; retaining that route does not imply an
-active review editor. Community's inline report presentation remains owned by
+profile cards. Community's inline report presentation remains owned by
 Community and must not silently change into this route's form.
 
 ## Contracts to preserve
@@ -23,8 +21,7 @@ Community and must not silently change into this route's form.
 - A reason is required and trimmed length must be 1–2000 characters. Preserve
   Unicode pairs while truncating input. Submit is explicit; success/preview
   confirmation, Back/Done and guest sign-in retain their existing semantics.
-- Data posts to `/api/v1/check-ins/{id}/reports` or
-  `/api/CoffeeShopReviews/{id}/reports`, using the existing configured client.
+- Data posts to `/api/v1/check-ins/{id}/reports`, using the existing configured client.
   Request/response validation and error categories remain inside data.
 - There is one pending submission. A known rejection permits correction/retry.
   Lost/invalid acknowledgements and conservative unconfirmed outcomes block a

@@ -67,7 +67,7 @@ private fun MenuCard(menu: ShopMenu, groups: List<List<ShopMenuItem>>, updated: 
                     ShopMenuPhotoStack(menu.photos, onOpenPhoto) {
                         ShopMenuFreshness(updated,
                             Modifier.align(Alignment.BottomStart).padding(CoffeePeekDimens.spacing2)
-                                .background(CoffeePeekColors.PhotoBadgeOverlay, RoundedCornerShape(8.dp))
+                                .background(CoffeePeekColors.PhotoBadgeOverlay, RoundedCornerShape(CoffeePeekDimens.radiusSm))
                                 .padding(CoffeePeekDimens.spacing2),
                             contentColor = Color.White)
                     }
@@ -125,7 +125,7 @@ private fun previewMenu() = ShopMenu(
     updatedAtUtc = "2026-10-03T10:00:00Z",
     currency = "BYN",
     items = listOf(
-        ShopMenuItem("flat-white", "Флэт уайт", "Flat white", "Espresso", "Present", 5.5, "BYN", 250),
-        ShopMenuItem("filter", "Фильтр", "Filter", "Filter", "Present", 6.0, "BYN", null),
+        ShopMenuItem("flat-white", "Флэт уайт", "Flat white", "Espresso", "Present", 5.5, "BYN"),
+        ShopMenuItem("filter", "Фильтр", "Filter", "Filter", "Present", 6.0, "BYN"),
     ),
 )

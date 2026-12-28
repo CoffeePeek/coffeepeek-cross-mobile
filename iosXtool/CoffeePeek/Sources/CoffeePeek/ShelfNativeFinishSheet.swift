@@ -16,12 +16,12 @@ struct ShelfNativeFinishSheet: View {
         ScrollView {
             VStack(spacing: 20) {
                 HStack {
-                    Text(strings["shelf_finish_title"]).font(.title3.weight(.semibold))
+                    Text(strings["shelf_finish_title"]).font(CoffeePeekNativeStyle.font(.title3))
                     Spacer()
                     Button(strings["shelf_sheet_close"], action: cancel)
                 }
                 cover.frame(width: 100, height: 132)
-                Text([item.roaster, item.title ?? strings["shelf_bag_untitled"]].compactMap { $0 }.joined(separator: " · ")).font(.headline)
+                Text([item.roaster, item.title ?? strings["shelf_bag_untitled"]].compactMap { $0 }.joined(separator: " · ")).font(CoffeePeekNativeStyle.font(.headline))
                 if let days = item.days {
                     Text(days.intValue == 0 ? strings["shelf_added_today"] : String(format: strings["shelf_on_shelf_for"], strings.age(Int(days.intValue))))
                         .foregroundStyle(CoffeePeekNativeStyle.secondary)
@@ -41,7 +41,7 @@ struct ShelfNativeFinishSheet: View {
                     HStack { choice(true); choice(false) }
                     VStack { choice(true); choice(false) }
                 }
-                Button(strings["shelf_finish_confirm"]) { finish(false) }.buttonStyle(.borderedProminent).foregroundStyle(.black)
+                Button(strings["shelf_finish_confirm"]) { finish(false) }.buttonStyle(CoffeePeekProminentButtonStyle())
                 Button(strings["shelf_finish_skip"]) { finish(true) }
             }.padding(20)
         }

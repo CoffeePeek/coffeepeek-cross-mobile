@@ -10,5 +10,5 @@
     <string name="discovery_reset_filters">Скінуць фільтры</string>
     <string name="discovery_add_roaster">Дадаць абсмажчыка</string>
     <string name="discovery_roaster_suggestion_title">Не знайшлі патрэбнага абсмажчыка?</string>
-    <string name="discovery_roaster_suggestion_body">Прапануйце дадаць яго ў CoffeePeek — пасля праверкі ён з’явіцца ў каталогу.</string>
+    <string name="discovery_roaster_suggestion_body">Прапануйце дадаць яго ў coffeepeek — пасля праверкі ён з’явіцца ў каталогу.</string>
 </resources>

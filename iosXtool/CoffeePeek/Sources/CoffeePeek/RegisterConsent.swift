@@ -15,7 +15,7 @@ struct RegisterConsent: View {
                 consentToggle(termsLabel, selected: $termsAccepted)
                     .frame(width: 24)
                 Text(legalText)
-                    .font(CoffeePeekNativeStyle.font(13))
+                    .font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
@@ -28,9 +28,9 @@ struct RegisterConsent: View {
                     .accessibilityHint(strings.text("auth_analytics_description"))
                 VStack(alignment: .leading, spacing: 6) {
                     Text(strings.text("auth_analytics_title"))
-                        .font(CoffeePeekNativeStyle.font(15))
+                        .font(CoffeePeekNativeStyle.font(.callout))
                     Text(strings.text("auth_analytics_description"))
-                        .font(CoffeePeekNativeStyle.font(13))
+                        .font(CoffeePeekNativeStyle.font(.caption))
                         .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -40,7 +40,7 @@ struct RegisterConsent: View {
                 consentToggle(strings.text("auth_newsletter_title"), selected: $newsletterConsent)
                     .frame(width: 24)
                 Text(strings.text("auth_newsletter_title"))
-                    .font(CoffeePeekNativeStyle.font(15))
+                    .font(CoffeePeekNativeStyle.font(.callout))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
             }
@@ -72,11 +72,11 @@ struct RegisterConsent: View {
         var terms = AttributedString(strings.text("auth_terms_link"))
         terms.link = URL(string: "https://coffeepeek.by/terms")
         terms.foregroundColor = CoffeePeekNativeStyle.accent
-        terms.font = CoffeePeekNativeStyle.font(13, weight: "SemiBold")
+        terms.font = CoffeePeekNativeStyle.font(.caption, weight: "SemiBold")
         var privacy = AttributedString(strings.text("auth_privacy_link"))
         privacy.link = URL(string: "https://coffeepeek.by/privacy")
         privacy.foregroundColor = CoffeePeekNativeStyle.accent
-        privacy.font = CoffeePeekNativeStyle.font(13, weight: "SemiBold")
+        privacy.font = CoffeePeekNativeStyle.font(.caption, weight: "SemiBold")
         return AttributedString(strings.text("auth_terms_prefix") + " ") + terms
             + AttributedString(" " + strings.text("auth_terms_and") + " ") + privacy
     }

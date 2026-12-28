@@ -8,22 +8,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNames
 
 @Serializable
-internal data class ShopReviewDto(
-    @SerialName("id") val id: String = "",
-    @SerialName("moderationReviewId") val moderationReviewId: String? = null,
-    @SerialName("userId") val userId: String = "",
-    @SerialName("coffeeShopId") val shopId: String = "",
-    @SerialName("username") val username: String? = null,
-    @SerialName("header") val header: String? = null,
-    @SerialName("comment") val comment: String? = null,
-    @SerialName("rating") val rating: ShopRatingDto = ShopRatingDto(),
-    @SerialName("photos") val photos: List<ShopReviewPhotoDto> = emptyList(),
-    @SerialName("createdAtUtc") val createdAtUtc: String = "",
-    @SerialName("helpfulCount") val helpfulCount: Int = 0,
-    @SerialName("isHelpfulByCurrentUser") val isHelpfulByCurrentUser: Boolean = false,
-)
-
-@Serializable
 internal data class ShopCheckInDto(
     @SerialName("id") val id: String = "",
     @SerialName("authorId") val authorId: String? = null,

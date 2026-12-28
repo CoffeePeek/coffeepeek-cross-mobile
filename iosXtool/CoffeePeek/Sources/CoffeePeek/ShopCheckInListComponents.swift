@@ -18,13 +18,13 @@ struct ShopCheckInListRatings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ShopCheckInRatingLabel(title: strings.format("shop_checkins_rating_summary", overall, count))
-                .font(.headline)
-            if isSample { Text(strings.text("shop_checkins_rating_sample")).font(.footnote).foregroundStyle(.secondary) }
+                .font(CoffeePeekNativeStyle.font(.headline))
+            if isSample { Text(strings.text("shop_checkins_rating_sample")).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(.secondary) }
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                 ForEach(Array(breakdown.prefix(3).enumerated()), id: \.offset) { index, rating in
                     ratingRows(index: index, rating: rating)
                 }
-            }.font(.subheadline)
+            }.font(CoffeePeekNativeStyle.font(.callout))
         }
     }
 
@@ -106,8 +106,8 @@ struct ShopCheckInListCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
-        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(CoffeePeekNativeStyle.border) }
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+        .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).strokeBorder(CoffeePeekNativeStyle.border) }
     }
 
     private var authorName: String {
@@ -156,8 +156,8 @@ struct ShopCheckInListCard: View {
             .clipShape(Circle())
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(authorName).font(.subheadline.bold())
-                Text(date).font(.caption).foregroundStyle(.secondary)
+                Text(authorName).font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
+                Text(date).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(.secondary)
             }
         }
         .frame(minHeight: 44)
@@ -166,11 +166,11 @@ struct ShopCheckInListCard: View {
 
     private var note: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(row.note).font(.subheadline)
+            Text(row.note).font(CoffeePeekNativeStyle.font(.callout))
                 .lineLimit(noteExpanded ? nil : 4)
                 .background {
                     GeometryReader { shown in
-                        Text(row.note).font(.subheadline)
+                        Text(row.note).font(CoffeePeekNativeStyle.font(.callout))
                             .fixedSize(horizontal: false, vertical: true)
                             .background {
                                 GeometryReader { full in
@@ -188,7 +188,7 @@ struct ShopCheckInListCard: View {
                 Button(strings.text(noteExpanded ? "shop_checkins_collapse_note" : "shop_checkins_read_more")) {
                     noteExpanded.toggle()
                 }
-                .font(.subheadline.bold())
+                .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                 .frame(minHeight: 44)
             }
         }
@@ -214,11 +214,11 @@ struct ShopCheckInListCard: View {
                     if index == 2 && row.photoCount > 3 {
                         Color.black.opacity(0.45).overlay {
                             Text(strings.format("shop_checkins_more_photos", row.photoCount - 3))
-                                .font(.title2.bold()).foregroundStyle(.white)
+                                .font(CoffeePeekNativeStyle.font(.title3)).foregroundStyle(.white)
                         }
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
         }
         .buttonStyle(.plain)
         .disabled(!row.canOpenPhoto(index))
@@ -239,7 +239,7 @@ struct ShopCheckInListCard: View {
             }
             Spacer()
             if let drink = row.drink {
-                Text(drink).font(.caption)
+                Text(drink).font(CoffeePeekNativeStyle.font(.caption))
                     .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(CoffeePeekNativeStyle.background, in: Capsule())
             }
@@ -339,12 +339,12 @@ private func shopCheckInCardComponentsPreview() -> some View {
         VStack(alignment: .leading, spacing: 12) {
             CoffeePeekNativeRating(value: 5, valueText: "5.0", label: "Rating")
             ShopCheckInArtwork(load: { _ in nil }, placeholder: nil)
-                .aspectRatio(4.0 / 3.0, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 10))
+                .aspectRatio(4.0 / 3.0, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
             HStack(spacing: 24) {
                 ShopCheckInHelpfulLabel(selected: true, count: 6)
                 ShopCheckInHelpfulLabel(selected: false, count: 2)
             }
-        }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+        }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
     }.padding(16).background(CoffeePeekNativeStyle.background).foregroundStyle(CoffeePeekNativeStyle.foreground)
 }
 

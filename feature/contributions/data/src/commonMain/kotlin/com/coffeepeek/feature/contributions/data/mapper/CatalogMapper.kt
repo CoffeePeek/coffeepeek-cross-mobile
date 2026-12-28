@@ -71,7 +71,7 @@ internal fun RefShopDto.toSnapshot(slug: String, catalogOrder: List<String>?): S
         description = description,
         contacts = Contacts(shopContact?.phoneNumber, shopContact?.email, shopContact?.siteLink, shopContact?.instagramLink),
         photos = photos.shopPhotos(),
-        tagIds = shopTags.tagIds().ifEmpty { tags.tagIds() },
+        tagIds = tags.tagIds(),
         roasterIds = roasters.map { it.key },
         equipmentIds = equipments.map { it.key },
         brewMethodIds = brewMethods.map { it.key },

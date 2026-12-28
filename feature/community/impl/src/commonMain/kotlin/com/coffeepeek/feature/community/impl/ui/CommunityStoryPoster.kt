@@ -22,7 +22,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 internal fun CommunityStoryPoster(painter: Painter, description: String, modifier: Modifier = Modifier) {
-    Image(painter, description, modifier.fillMaxWidth().aspectRatio(9f / 16f).clip(RoundedCornerShape(CoffeePeekDimens.radius2xl)))
+    Image(painter, description, modifier.fillMaxWidth().aspectRatio(9f / 16f).clip(RoundedCornerShape(CoffeePeekDimens.cardRadius)))
 }
 
 @Composable

@@ -56,7 +56,6 @@ import com.coffeepeek.feature.shop.domain.model.ShopMenu
 import com.coffeepeek.feature.shop.domain.model.ShopMenuItem
 import com.coffeepeek.feature.shop.domain.model.ShopOverview
 import com.coffeepeek.feature.shop.domain.model.ShopRating
-import com.coffeepeek.feature.shop.domain.model.ShopReview
 import com.coffeepeek.feature.shop.domain.model.ShopRoaster
 import com.coffeepeek.feature.shop.domain.model.ShopSchedule
 import com.coffeepeek.feature.shop.domain.model.ScheduleInterval
@@ -441,16 +440,13 @@ private fun previewState(): ShopDetailState {
         details = ShopDetails(
             overview = overview,
             menu = ShopMenu(items = listOf(ShopMenuItem("flat-white", "Флэт уайт", "Flat white",
-                "Espresso", "Present", 5.5, "BYN", 250))),
+                "Espresso", "Present", 5.5, "BYN"))),
             schedules = listOf(ShopSchedule(1, false, listOf(ScheduleInterval("09:00", "21:00")))),
             coffee = ShopCoffeeDetails(beans = listOf("Ethiopia"),
                 roasters = listOf(ShopRoaster("roaster-1", "Local roaster", null)),
                 equipment = listOf("V60")),
             contact = ShopContact(phone = "+375 29 123 45 67", website = "coffeepeek.app"),
             features = listOf(ShopFeature("Wi-Fi", "wifi", false)),
-            reviews = listOf(ShopReview("review-1", null, "user-1", "shop-1", "Alexey",
-                "Great coffee", "Nice atmosphere", ShopRating(5, 4, 5),
-                "2026-10-01T12:00:00Z", emptyList(), 3, false)),
             userCheckIns = listOf(ShopCheckIn("check-in-1", "user-1", "shop-1", "Tasty filter coffee",
                 "2026-10-01", "2026-10-01", null, emptyList(), emptyList(), null)),
             checkIns = listOf(ShopCheckIn("public-check-in", "user-1", "shop-1", "Nice atmosphere",

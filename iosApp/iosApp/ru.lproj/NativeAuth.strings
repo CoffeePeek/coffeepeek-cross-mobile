@@ -37,7 +37,7 @@
 "auth_social_diag_oauth" = "; OAuth %1$@";
 "auth_social_email_not_verified" = "Google не передал подтверждённый email. Разрешите доступ к email и попробуйте ещё раз.";
 "auth_social_generic" = "Не удалось войти через Google. Попробуйте ещё раз.";
-"auth_login_subtitle" = "Войдите в свой аккаунт CoffeePeek.";
+"auth_login_subtitle" = "Войдите в свой аккаунт coffeepeek.";
 "auth_already_have_account" = "Уже есть аккаунт";
 "auth_register_title" = "Создайте аккаунт";
 "auth_name_label" = "Имя";
@@ -49,7 +49,7 @@
 "auth_privacy_link" = "обработку персональных данных";
 "auth_analytics_title" = "Аналитика использования";
 "auth_analytics_description" = "Отправляем события использования в PostHog (ЕС), чтобы улучшать приложение. Без текстов поиска, заметок, фото и точных координат.";
-"auth_newsletter_title" = "Получать новости CoffeePeek по почте";
+"auth_newsletter_title" = "Получать новости coffeepeek по почте";
 "auth_register_submit" = "Создать аккаунт";
 "auth_register_submit_newsletter" = "Создать аккаунт и подписаться";
 "auth_register_success_title" = "Проверьте почту";

@@ -61,7 +61,7 @@ private fun SavedCollectionCoverEditor(state: SavedCollectionsState, action: (Sa
     pick: () -> Unit, image: @Composable (Modifier) -> Unit) {
     Column(Modifier.width(112.dp)) {
         Box(Modifier.size(112.dp)) {
-            image(Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)))
+            image(Modifier.matchParentSize().clip(RoundedCornerShape(CoffeePeekDimens.radiusLg)))
             CoffeePeekIconButton(pick, Modifier.align(Alignment.BottomEnd).offset(8.dp, 8.dp),
                 enabled = !state.busy && !state.preparingCover,
                 colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface,
@@ -86,7 +86,7 @@ private fun SavedCollectionDescription(state: SavedCollectionsState, action: (Sa
             Modifier.fillMaxWidth().semantics { contentDescription = description }, enabled = !state.busy,
             singleLine = false, minLines = 3, maxLines = 6,
             placeholder = { Text(stringResource(Res.string.collections_description_placeholder)) },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(CoffeePeekDimens.radiusLg),
             contentPadding = PaddingValues(horizontal = CoffeePeekDimens.inputPadding, vertical = 12.dp))
     }
 }

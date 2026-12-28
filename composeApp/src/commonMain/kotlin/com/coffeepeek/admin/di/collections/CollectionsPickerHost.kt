@@ -23,7 +23,7 @@ import org.koin.compose.koinInject
 internal fun CollectionsPickerHost() {
     val collections = koinInject<SavedCollectionsRepository>()
     val favorites = koinInject<AccountFavorites>()
-    LaunchedEffect(collections, favorites) { synchronizeCollectionFavorites(collections.observeChanges(), favorites) }
+    LaunchedEffect(collections, favorites) { synchronizeCollectionFavorites(collections.observeItemChanges(), favorites) }
     val requests = getKoin().getOrNull<CollectionPickerRequests>() ?: return
     val request by requests.state.collectAsStateWithLifecycle()
     request?.let { current -> key(current) {

@@ -59,7 +59,7 @@ struct CoffeePeekCheckInPhotoStrip: View {
                     ratios[photo.id] = min(16, decoded.width / decoded.height)
                 }
                 .frame(width: size.width, height: size.height)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
         }
         .buttonStyle(.plain).disabled(!photo.canOpen).accessibilityLabel(photo.label)
     }

@@ -241,7 +241,7 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
             if (output.value.ready) guardedTransition(epoch) { model -> planNavigation(event, model) }
         } }
         val readiness = output.map { it.generation.takeIf { _ -> it.ready } }.distinctUntilChanged()
-        scope.launch { observeNativeAppLinks(readiness, ::currentLinkOwner, ::linkFailed) }
+        scope.launch { observeNativeAppLinks(readiness, dependencies.get(), ::currentLinkOwner, ::linkFailed) }
         scope.launch { combine(Navigator.pendingTabSelection, readiness) { tab, ready -> tab to ready }.collectLatest { (tab, ready) ->
             if (tab != null && ready != null && guardedTransition(ready) { it.plan(Navigator.NavEvent.SelectTab(tab)) }) Navigator.consumeNativeTab(tab)
         } }
@@ -321,7 +321,8 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
     private fun observeForeground() {
         scope.launch { started.collectLatest { active ->
             Analytics.service?.setForeground(active)
-            if (active) authors.refresh()
+            // Only a non-empty local list can go stale (an author unblocked on another device).
+            if (active && authors.blocks.value.items.isNotEmpty()) authors.refresh()
         } }
         scope.launch { foreground.collectLatest { active -> if (active) coroutineScope {
             launch { foregroundNotificationHeartbeat(dependencies.get<NotificationFeature>()::foreground) }

@@ -17,42 +17,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
-fun coffeePeekTypography(fontFamily: FontFamily): Typography {
-    return Typography(
-        displayLarge = coffeePeekTextStyle(fontFamily, 88, FontWeight.ExtraBold, 96.sp),
-        displayMedium = coffeePeekTextStyle(fontFamily, 44, FontWeight.Bold, 52.sp),
-        displaySmall = coffeePeekTextStyle(fontFamily, 36, FontWeight.Bold, 44.sp),
-        headlineLarge = coffeePeekTextStyle(fontFamily, 34, FontWeight.Bold, 41.sp),
-        headlineMedium = coffeePeekTextStyle(fontFamily, 28, FontWeight.Bold, 34.sp),
-        headlineSmall = coffeePeekTextStyle(fontFamily, 22, FontWeight.Bold, 28.sp),
-        titleLarge = coffeePeekTextStyle(fontFamily, 22, FontWeight.Bold, 28.sp),
-        titleMedium = coffeePeekTextStyle(fontFamily, 17, FontWeight.SemiBold, 22.sp),
-        titleSmall = coffeePeekTextStyle(fontFamily, 15, FontWeight.SemiBold, 20.sp),
-        bodyLarge = coffeePeekTextStyle(fontFamily, 17, FontWeight.Normal, 24.sp),
-        bodyMedium = coffeePeekTextStyle(fontFamily, 15, FontWeight.Normal, 20.sp),
-        bodySmall = coffeePeekTextStyle(fontFamily, 13, FontWeight.Normal, 18.sp),
-        labelLarge = coffeePeekTextStyle(fontFamily, 17, FontWeight.SemiBold, 22.sp),
-        labelMedium = coffeePeekTextStyle(fontFamily, 15, FontWeight.Medium, 20.sp),
-        labelSmall = coffeePeekTextStyle(fontFamily, 12, FontWeight.Medium, 16.sp),
+fun coffeePeekTypography(fontFamily: FontFamily): Typography = with(CoffeePeekTokens.Text) {
+    Typography(
+        displayLarge = CoffeePeekTextToken(88, 96, 800).style(fontFamily),
+        displayMedium = CoffeePeekTextToken(44, 52, 700).style(fontFamily),
+        displaySmall = CoffeePeekTextToken(36, 44, 700).style(fontFamily),
+        headlineLarge = title1.style(fontFamily),
+        headlineMedium = title2.style(fontFamily),
+        headlineSmall = title3.style(fontFamily),
+        titleLarge = title3.style(fontFamily),
+        titleMedium = headline.style(fontFamily),
+        titleSmall = callout.style(fontFamily, FontWeight.SemiBold),
+        bodyLarge = body.style(fontFamily),
+        bodyMedium = callout.style(fontFamily),
+        bodySmall = caption.style(fontFamily),
+        labelLarge = headline.style(fontFamily),
+        labelMedium = callout.style(fontFamily, FontWeight.Medium),
+        labelSmall = small.style(fontFamily),
     )
 }
 
-private fun coffeePeekTextStyle(
-    family: FontFamily,
-    size: Int,
-    weight: FontWeight,
-    lineHeight: TextUnit,
-): TextStyle = TextStyle(
+private fun CoffeePeekTextToken.style(family: FontFamily, fontWeight: FontWeight = FontWeight(weight)): TextStyle = TextStyle(
     fontFamily = family,
     fontSize = size.sp,
-    fontWeight = weight,
+    fontWeight = fontWeight,
     letterSpacing = 0.sp,
-    lineHeight = lineHeight,
+    lineHeight = lineHeight.sp,
 )
 
 @Composable

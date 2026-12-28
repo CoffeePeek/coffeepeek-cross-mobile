@@ -13,10 +13,9 @@ import kotlinx.coroutines.flow.map
 internal class AppProfileAuthorVisibility(private val source: AuthorVisibility) : ProfileAuthorVisibility {
     override fun current(): ProfileAuthorVisibilityState = source.visibility.value.toState()
     override fun observe(): Flow<ProfileAuthorVisibilityState> = source.visibility.map { it.toState() }
-    override suspend fun refresh(): Result<Unit> = source.refresh()
 }
 
-private fun AuthorVisibilitySnapshot.toState() = ProfileAuthorVisibilityState(revision, ready, blockedIds, blockedSlugs)
+private fun AuthorVisibilitySnapshot.toState() = ProfileAuthorVisibilityState(revision, blockedIds, blockedSlugs)
 
 internal object AppProfileAnalytics : ProfileAnalyticsPort {
     override fun favoritesOpened() {

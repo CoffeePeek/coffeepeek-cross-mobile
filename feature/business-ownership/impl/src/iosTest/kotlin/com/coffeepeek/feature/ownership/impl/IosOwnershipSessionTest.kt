@@ -37,7 +37,7 @@ class IosOwnershipSessionTest {
         val repository = NativeRepository()
         val account = NativeAccount()
         val model = model(repository, account)
-        val session = IosOwnershipSession(model, account, false, false, {}, { null }, { _, _ -> }, { _, _ -> })
+        val session = IosOwnershipSession(model, account, false, false, {}, { _, _ -> })
         runCurrent()
         val generation = session.current().generation
         session.business("Roaster", "business", generation)
@@ -76,7 +76,7 @@ class IosOwnershipSessionTest {
     private fun model(repository: NativeRepository, account: NativeAccount) =
         OwnershipViewModel(repository, account).also { store.put("model", it) }
     private fun session(repository: NativeRepository, account: NativeAccount) =
-        IosOwnershipSession(model(repository, account), account, false, false, {}, { null }, { _, _ -> }, { _, _ -> })
+        IosOwnershipSession(model(repository, account), account, false, false, {}, { _, _ -> })
     private suspend fun TestScope.verifyNativeSaveEvent(model: OwnershipViewModel, session: IosOwnershipSession,
         repository: NativeRepository, generation: Int) {
         val event = async(start = CoroutineStart.UNDISPATCHED) { model.events.first() }
@@ -88,7 +88,7 @@ class IosOwnershipSessionTest {
     }
     private fun entry(repository: NativeRepository, account: NativeAccount, calls: MutableList<String>) =
         createBusinessOwnershipEntry(repository, account, { _, _, _, _ -> }, { _, _, content -> content {} }, {},
-            { null }, { _, _ -> }, onEdit = { kind, id -> calls += "edit:$kind:$id" }, onLogin = { calls += "login" })
+            onEdit = { kind, id -> calls += "edit:$kind:$id" }, onLogin = { calls += "login" })
 }
 
 private class NativeAccount : OwnershipAccount {

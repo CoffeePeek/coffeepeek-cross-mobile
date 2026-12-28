@@ -218,11 +218,11 @@ class PostViewModelTest {
         }
     }
 
-    @Test fun blockingTheAuthorHidesThePostButAnUnreadySnapshotDoesNot() = runTest(dispatcher) {
+    @Test fun blockingTheAuthorHidesThePostButAnUnrelatedChangeDoesNot() = runTest(dispatcher) {
         val authors = FakeAuthors()
         val vm = model(authors = authors)
         assertTrue(vm.state.value.canBlockAuthor)
-        authors.visibility.value = AuthorVisibilitySnapshot(revision = 1, ready = false); runCurrent()
+        authors.visibility.value = AuthorVisibilitySnapshot(revision = 1, blockedIds = setOf("someone-else")); runCurrent()
         assertEquals("shared", vm.state.value.post?.id)
         authors.visibility.value = AuthorVisibilitySnapshot(revision = 2, blockedIds = setOf("author-shared")); runCurrent()
         assertNull(vm.state.value.post); assertEquals(PostError.Unavailable, vm.state.value.error)

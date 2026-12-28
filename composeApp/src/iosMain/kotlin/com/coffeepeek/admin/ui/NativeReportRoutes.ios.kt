@@ -11,8 +11,7 @@ internal fun nativeReportRouteContent(): (Navigator.Screen) -> (() -> UIViewCont
     val posts = iosContentReportContent()
     return { route -> when (route) {
         is Navigator.Screen.ReportShop -> shops(route.shopId, route.shopTitle)
-        is Navigator.Screen.ReportCheckIn -> posts(route.checkInId, true, false)
-        is Navigator.Screen.ReportReview -> posts(route.reviewId, false, route.isPreview)
+        is Navigator.Screen.ReportCheckIn -> posts(route.checkInId, false)
         else -> null
     } }
 }

@@ -23,6 +23,8 @@ import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopPriceLevel
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopWave
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
@@ -208,10 +210,10 @@ internal class ShopDetailViewModel(
         var wasCancelled = false
         beginLoading()
         try {
-            val viewer = currentViewer().getOrThrow()
-            currentCoroutineContext().ensureActive()
-            if (loadJob !== job || generation != sessionGeneration) return
-            val loadedDetails = detailsRepository.getDetails(shopId).getOrThrow()
+            val (viewer, loadedDetails) = coroutineScope {
+                val details = async { detailsRepository.getDetails(shopId) }
+                currentViewer().getOrThrow() to details.await().getOrThrow()
+            }
             val details = if (viewer.isLoggedIn) loadedDetails
                 else loadedDetails.copy(userCheckIns = emptyList())
             if (loadJob !== job || generation != sessionGeneration) return

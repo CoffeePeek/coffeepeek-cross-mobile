@@ -23,7 +23,7 @@
     <string name="shop_wave_selected">This coffee shop’s wave</string>
     <string name="shop_wave_dismiss">Close coffee wave info</string>
     <string name="shop_report_prompt">Spotted a mistake in this coffee shop’s info?</string>
-    <string name="shop_report_hint">Help us make CoffeePeek better</string>
+    <string name="shop_report_hint">Help us make coffeepeek better</string>
     <string name="shop_detail_checkin">Check in</string>
     <string name="shop_menu_gallery_title">Menu photos</string>
     <string name="shop_menu_gallery_back">Back</string>

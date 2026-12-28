@@ -37,7 +37,7 @@
 "auth_social_diag_oauth" = "; OAuth %1$@";
 "auth_social_email_not_verified" = "Google didn’t share a verified email. Allow access to your email and try again.";
 "auth_social_generic" = "Couldn’t sign in with Google. Try again.";
-"auth_login_subtitle" = "Sign in to your CoffeePeek account.";
+"auth_login_subtitle" = "Sign in to your coffeepeek account.";
 "auth_already_have_account" = "Already have an account";
 "auth_register_title" = "Create an account";
 "auth_name_label" = "Name";
@@ -49,7 +49,7 @@
 "auth_privacy_link" = "processing of personal data";
 "auth_analytics_title" = "Usage analytics";
 "auth_analytics_description" = "We send usage events to PostHog (EU) to improve the app. No search text, notes, photos, or precise location.";
-"auth_newsletter_title" = "Get CoffeePeek news by email";
+"auth_newsletter_title" = "Get coffeepeek news by email";
 "auth_register_submit" = "Create account";
 "auth_register_submit_newsletter" = "Create account and subscribe";
 "auth_register_success_title" = "Check your email";

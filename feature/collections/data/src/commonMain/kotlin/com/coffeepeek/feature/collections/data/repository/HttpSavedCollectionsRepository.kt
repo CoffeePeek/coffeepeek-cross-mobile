@@ -31,10 +31,12 @@ internal class HttpSavedCollectionsRepository(private val client: HttpClient, pr
     private val coverRequests = Semaphore(4)
     private val defaultCreation = Mutex()
     private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val itemChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val ownerCache = OwnerCollectionsCache(account, timeSource)
     private val coverCache = CollectionImageMemoryCache(account, CoroutineScope(client.coroutineContext), timeSource)
 
     override fun observeChanges() = changes.asSharedFlow()
+    override fun observeItemChanges() = itemChanges.asSharedFlow()
     override fun cachedMine(target: SavedCollectionTarget?) = ownerCache.peek(target)
     override fun cachedFreshMine(target: SavedCollectionTarget?) = ownerCache.fresh(target)
     override fun cachedFeatured() = ownerCache.peekFeatured()
@@ -57,7 +59,10 @@ internal class HttpSavedCollectionsRepository(private val client: HttpClient, pr
         val lists = readMine(owner, target)
         checkOwner(owner)
         if (lists.any { it.isDefault }) return lists
-        if (ensureServerDefault(owner)) return readMine(owner, target)
+        ensureServerDefault(owner, target)?.let { default ->
+            return if (lists.any { it.id == default.id }) lists.map { if (it.id == default.id) default else it }
+                else listOf(default) + lists
+        }
         if (lists.any { it.isDefaultFavorites() }) return lists
         val result = create(SavedCollectionMetadata(DEFAULT_FAVORITES_TITLE))
         result.getOrNull()?.let { return listOf(it.summary) + lists }
@@ -66,15 +71,17 @@ internal class HttpSavedCollectionsRepository(private val client: HttpClient, pr
         return readMine(owner, target).takeIf { current -> current.any { it.isDefaultFavorites() } } ?: throw error
     }
 
-    private suspend fun ensureServerDefault(owner: String): Boolean {
+    private suspend fun ensureServerDefault(owner: String, target: SavedCollectionTarget?): SavedCollectionSummary? {
         val response = client.put(api("$path/default")) {
             pinRequest(this, owner)
             expectSuccess = false
         }
-        if (response.status == HttpStatusCode.NotFound) return false
-        check(detail(response, true).summary.isDefault)
+        if (response.status == HttpStatusCode.NotFound) return null
+        val default = detail(response, true)
+        check(default.summary.isDefault)
         checkOwner(owner)
-        return true
+        // The full list has its places but not the per-target flag; a new default can already hold the target.
+        return default.summary.copy(containsItem = default.places.any { it.kind == target?.kind && it.slug == target.slug })
     }
 
     private suspend fun readMine(owner: String, target: SavedCollectionTarget?): List<SavedCollectionSummary> {
@@ -93,7 +100,7 @@ internal class HttpSavedCollectionsRepository(private val client: HttpClient, pr
         detail(publicClient.get(api("$publicPath/${collectionId(id)}")), false)
     }
 
-    override suspend fun create(metadata: SavedCollectionMetadata): Result<SavedCollection> = mutate { owner ->
+    override suspend fun create(metadata: SavedCollectionMetadata): Result<SavedCollection> = mutate(items = false) { owner ->
         require(SavedCollectionRules.validMetadata(metadata))
         detail(client.post(api(path)) {
             pinRequest(this, owner)
@@ -102,7 +109,7 @@ internal class HttpSavedCollectionsRepository(private val client: HttpClient, pr
         }, true).also { ownerCache.upsert(owner, it.summary) }
     }
 
-    override suspend fun update(id: String, metadata: SavedCollectionMetadata, revision: Long): Result<SavedCollection> = mutate { owner ->
+    override suspend fun update(id: String, metadata: SavedCollectionMetadata, revision: Long): Result<SavedCollection> = mutate(items = false) { owner ->
         require(revision > 0 && SavedCollectionRules.validMetadata(metadata))
         detail(client.put(api("$path/${collectionId(id)}")) {
             pinRequest(this, owner)
@@ -155,7 +162,9 @@ internal class HttpSavedCollectionsRepository(private val client: HttpClient, pr
     }
 
     private fun publishMembershipChange(result: SavedCollectionMembershipResult) {
-        if (result.membershipChanged != false) changes.tryEmit(Unit)
+        if (result.membershipChanged == false) return
+        changes.tryEmit(Unit)
+        itemChanges.tryEmit(Unit)
     }
 
     override suspend fun delete(id: String): Result<Unit> = mutate { owner ->
@@ -168,7 +177,7 @@ internal class HttpSavedCollectionsRepository(private val client: HttpClient, pr
             .also { ownerCache.recordFeatured(owner, it) }
     }
 
-    override suspend fun setFeatured(id: String?): Result<Unit> = mutate { owner ->
+    override suspend fun setFeatured(id: String?): Result<Unit> = mutate(items = false) { owner ->
         success(client.put(api("$path/featured")) {
             pinRequest(this, owner)
             contentType(ContentType.Application.Json)
@@ -257,8 +266,11 @@ internal class HttpSavedCollectionsRepository(private val client: HttpClient, pr
         value
     }
 
-    private suspend fun <T> mutate(block: suspend (String) -> T): Result<T> =
-        owned(block).onSuccess { changes.tryEmit(Unit) }
+    private suspend fun <T> mutate(items: Boolean = true, block: suspend (String) -> T): Result<T> =
+        owned(block).onSuccess {
+            changes.tryEmit(Unit)
+            if (items) itemChanges.tryEmit(Unit)
+        }
 
     private fun checkOwner(owner: String) {
         if (owner != account.currentId()) throw CancellationException("Collection account changed")

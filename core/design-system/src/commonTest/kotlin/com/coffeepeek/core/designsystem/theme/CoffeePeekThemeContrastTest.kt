@@ -58,11 +58,11 @@ class CoffeePeekThemeContrastTest {
         }
     }
 
-    @Test fun statusLabelsUseTheActualThemeErrorAndSuccessFills() {
+    @Test fun statusLabelsUseTheActualNeutralAndSuccessFills() {
         schemes.forEach { scheme ->
             listOf(true, false).forEach { open ->
-                val fill = if (open) CoffeePeekColors.Success else scheme.error
-                assertContrast(scheme.coffeePeekStatusForeground(open), fill.copy(alpha = 0.14f).compositeOver(scheme.surface), 4.5f)
+                val fill = scheme.coffeePeekStatusContainer(open).compositeOver(scheme.surface)
+                assertContrast(scheme.coffeePeekStatusForeground(open), fill, 4.5f)
             }
         }
     }

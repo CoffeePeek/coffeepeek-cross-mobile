@@ -29,8 +29,7 @@ internal fun ShopDetailsDto.toOverview(): ShopOverview = ShopOverview(
     priceRange = priceRange.toPriceRangeLabel(),
     coffeeWave = validCoffeeWave,
     canonicalPath = publicAddress.canonicalPath,
-    type = when (((type.takeUnless { it == null || it is JsonNull } ?: coffeeFocus)
-        as? JsonPrimitive)?.contentOrNull?.trim()?.lowercase()) {
+    type = when ((type as? JsonPrimitive)?.contentOrNull?.trim()?.lowercase()) {
         "1", "specialty" -> ShopType.Specialty
         "3", "cafe" -> ShopType.Cafe
         else -> ShopType.CoffeeBar

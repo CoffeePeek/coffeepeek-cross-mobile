@@ -47,7 +47,7 @@ struct ShelfNativeCameraScreen: View {
                     VStack {
                         Spacer()
                         ShelfNativeStatus(message: strings.addMessage(message), retry: strings["shelf_sheet_close"]) { model.action("dismiss") }
-                            .background(.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 16))
+                            .background(.black.opacity(0.85), in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                             .padding(.horizontal, 16).padding(.bottom, viewport.safeAreaInsets.bottom + 120)
                     }
                 }
@@ -110,7 +110,7 @@ private struct ShelfNativeCameraStatus: View {
     @ViewBuilder var body: some View {
         if status == "Denied" {
             VStack(spacing: 12) {
-                Text(strings["shelf_camera_denied"]).font(.headline)
+                Text(strings["shelf_camera_denied"]).font(CoffeePeekNativeStyle.font(.headline))
                 Text(strings["shelf_camera_denied_body"])
                 Button(strings["shelf_camera_allow"], action: allow).buttonStyle(.bordered)
             }.padding().multilineTextAlignment(.center).background(.black.opacity(0.8))

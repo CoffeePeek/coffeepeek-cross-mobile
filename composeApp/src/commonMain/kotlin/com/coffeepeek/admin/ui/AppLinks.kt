@@ -1,7 +1,8 @@
 package com.coffeepeek.admin.ui
 
+import com.coffeepeek.feature.loyalty.api.LoyaltyQrLink
+import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import io.ktor.http.Url
-import io.ktor.http.encodeURLPathPart
 
 internal fun appLinkScreen(link: String): Navigator.Screen? {
     val url = runCatching { Url(link) }.getOrNull() ?: return null
@@ -13,6 +14,20 @@ internal fun appLinkScreen(link: String): Navigator.Screen? {
 
     val openCheckIn = url.parameters.getAll("checkin")?.firstOrNull() == "1"
     return appLinkDetail(url.segments, openCheckIn)
+}
+
+/** A café's loyalty QR, from the system camera or the scanner in the app. The server verifies the code itself. */
+internal fun loyaltyQrLink(text: String): LoyaltyQrLink? {
+    val shop = appLinkScreen(text) as? Navigator.Screen.ShopDetail ?: return null
+    val code = Url(text).parameters["qr"]?.takeIf { it.isNotBlank() && it.length <= 1000 } ?: return null
+    return LoyaltyQrLink(shop.shopId, code)
+}
+
+/** The code is handed over separately, so that it is never kept in the navigation stack. */
+internal fun openPlainAppLink(link: String, scans: LoyaltyScans, open: (Navigator.Screen) -> Unit) {
+    val screen = appLinkScreen(link) ?: return
+    loyaltyQrLink(link)?.let(scans::offer)
+    open(screen)
 }
 
 private fun appLinkDetail(path: List<String>, openCheckIn: Boolean): Navigator.Screen {
@@ -31,11 +46,6 @@ private fun appLinkDetail(path: List<String>, openCheckIn: Boolean): Navigator.S
         "check-ins" -> if (CHECK_IN_ID.matches(slug)) Navigator.Screen.CheckInDetail(slug) else Navigator.Screen.Main
         else -> Navigator.Screen.Main
     }
-}
-
-internal fun shopCheckInLink(slug: String): String? {
-    if (slug.length > 200 || !validAppLinkSlug(slug)) return null
-    return "https://coffeepeek.by/coffee-shops/${slug.encodeURLPathPart()}?checkin=1"
 }
 
 internal fun Navigator.Screen.appLinkDestination(isLoggedIn: Boolean): Navigator.Screen =

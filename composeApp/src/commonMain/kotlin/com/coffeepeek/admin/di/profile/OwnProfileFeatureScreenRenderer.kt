@@ -24,7 +24,6 @@ import com.coffeepeek.feature.profile.api.ProfileCheckInLikes
 import com.coffeepeek.feature.authorblocking.api.AuthorBlockActions
 import com.coffeepeek.feature.authorblocking.api.AuthorVisibility
 import com.coffeepeek.feature.profile.api.OwnProfileEntry
-import com.coffeepeek.feature.profile.api.OwnProfileMembership
 import com.coffeepeek.feature.profile.api.OwnProfileSlots
 import com.coffeepeek.feature.profile.api.OwnProfileShelf
 import com.coffeepeek.feature.profile.api.OwnProfileSectionRequest
@@ -107,10 +106,6 @@ internal fun featureOwnProfileScreenRenderer(
 
 private fun ownProfileSlots(activity: FeatureProfileActivityRenderer) = OwnProfileSlots(
     shared = profileSlots(),
-    membership = OwnProfileMembership(
-        available = { com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.walletAvailable },
-        sheet = { opened, onDismiss -> com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.walletSheet(opened, onDismiss) },
-    ),
     favoritesPreview = { _, _, header ->
         Column {
             header()

@@ -93,7 +93,7 @@ private struct ShelfNativeHost: View {
             else if model.screen.kind == "bag" { ShelfNativeBagScreen(model: model) }
             else { ShelfNativeGridScreen(model: model) }
         }
-        .font(CoffeePeekNativeStyle.font(15))
+        .font(CoffeePeekNativeStyle.font(.callout))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.accent)
         .background(CoffeePeekNativeStyle.background)
@@ -174,8 +174,8 @@ struct ShelfNativeCover: View {
                 return CoffeePeekCardImageRequest { request.cancel() }
             }, decoded: { if $0.width > 0 && $0.height > 0 { ratio = $0.width / $0.height } })
             .frame(width: card.width, height: card.height)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay { if newBadge != nil { RoundedRectangle(cornerRadius: 8).strokeBorder(CoffeePeekNativeStyle.accent, lineWidth: 2) } }
+            .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge))
+            .overlay { if newBadge != nil { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge).strokeBorder(CoffeePeekNativeStyle.accent, lineWidth: 2) } }
             .overlay(alignment: .topTrailing) { if let newBadge { badge(newBadge).offset(x: 6, y: -8) } }
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: sitsOnShelf ? .bottom : .center)
         }
@@ -189,9 +189,9 @@ struct ShelfNativeCover: View {
     }
 
     private func badge(_ text: String) -> some View {
-        Text(text).font(CoffeePeekNativeStyle.font(11, weight: "Bold")).foregroundStyle(CoffeePeekNativeStyle.onAccent)
+        Text(text).font(CoffeePeekNativeStyle.font(.small, weight: "Bold")).foregroundStyle(CoffeePeekNativeStyle.onAccent)
             .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(CoffeePeekNativeStyle.accent, in: RoundedRectangle(cornerRadius: 6))
+            .background(CoffeePeekNativeStyle.accent, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge))
     }
 }
 

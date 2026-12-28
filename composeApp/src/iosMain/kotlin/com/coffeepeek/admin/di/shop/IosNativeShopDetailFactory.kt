@@ -14,6 +14,7 @@ import com.coffeepeek.core.media.ImageUrlFetcher
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.authorblocking.api.*
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
+import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
 import com.coffeepeek.feature.settings.api.LanguagePort
@@ -32,10 +33,10 @@ internal class IosNativeShopDetailFactory(private val accounts: SessionReader, p
     private val favorites: FavoritesRepository, private val favoriteIntent: ShopFavoriteIntent,
     private val collections: FavoriteCollectionsPrompt?, private val blocks: AuthorBlockActions,
     private val forms: SessionShopCheckInEntry, private val language: LanguagePort, private val fetcher: ImageUrlFetcher,
-    private val ownership: BusinessOwnershipEntry,
+    private val ownership: BusinessOwnershipEntry, private val scans: LoyaltyScans,
 ) {
     fun controller(id: String, openCheckIn: Boolean): UIViewController =
-        IosShopDetailControllers.controller(IosShopDetailRoute(this, accounts, visibility, language, id, openCheckIn))
+        IosShopDetailControllers.controller(IosShopDetailRoute(this, accounts, visibility, language, scans, id, openCheckIn))
 
     internal suspend fun bind(route: IosShopDetailRoute, session: ShopBrowsingHostSession, id: String,
         linkedCheckIn: NativeShopLinkedCheckIn,

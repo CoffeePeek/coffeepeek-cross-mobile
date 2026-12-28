@@ -91,7 +91,7 @@ private struct CommunityStorySheetContent: View {
     }
 
     private var header: some View {
-        Text(label("title")).font(CoffeePeekNativeStyle.font(22, weight: "Bold", relativeTo: .title2))
+        Text(label("title")).font(CoffeePeekNativeStyle.font(.title3))
             .multilineTextAlignment(.center).frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, 20).padding(.bottom, 16)
     }
@@ -103,7 +103,7 @@ private struct CommunityStorySheetContent: View {
                 ForEach(state.formats, id: \.self) { index in
                     posters[index].scaleEffect(width / 1080, anchor: .topLeading)
                         .frame(width: width, height: width * 16 / 9, alignment: .topLeading)
-                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                        .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
                         .accessibilityElement(children: .ignore).accessibilityLabel(state.description)
                         .frame(maxWidth: .infinity, maxHeight: .infinity).tag(index)
                 }
@@ -130,10 +130,10 @@ private struct CommunityStorySheetContent: View {
         if !state.ready {
             VStack(spacing: 8) {
                 if let message = state.message {
-                    Text(message).font(CoffeePeekNativeStyle.font(14))
+                    Text(message).font(CoffeePeekNativeStyle.font(.callout))
                     Button(label("retry"), action: retry).frame(minHeight: 44)
                 } else { CoffeePeekNativeLoader(label: label("loading"), size: 24, showsLabel: true) }
-            }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 12))
+            }.padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
         } else if let message = state.message {
             CoffeePeekNativeMessage(text: message, actionLabel: nil, dismissLabel: label("close"),
                 dismiss: dismissMessage, performAction: {})
@@ -151,7 +151,7 @@ private struct CommunityStorySheetContent: View {
                     else { Image(systemName: symbol).font(.system(size: 27)).accessibilityHidden(true) }
                 }.frame(width: 66, height: 66).foregroundStyle(CoffeePeekNativeStyle.onAccent)
                     .opacity(state.ready && !state.busy ? 1 : 0.4)
-                Text(label(key)).font(CoffeePeekNativeStyle.font(14, weight: "Medium", relativeTo: .caption))
+                Text(label(key)).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
                     .lineLimit(1).fixedSize(horizontal: true, vertical: false).multilineTextAlignment(.center)
             }.frame(width: 66, alignment: .center)
         }.buttonStyle(.plain).accessibilityLabel(label(key))

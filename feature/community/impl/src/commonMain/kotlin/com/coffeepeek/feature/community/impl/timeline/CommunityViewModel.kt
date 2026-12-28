@@ -55,8 +55,6 @@ internal class CommunityViewModel(
     private var profileJob: Job? = null
     private var drinksJob: Job? = null
     private var deleteConfirmationSequence = 0L
-    /** The snapshot this model's own refresh published; the load continues by itself, so that snapshot must not restart it a second time. */
-    private var ownRefreshSnapshot: AuthorVisibilitySnapshot? = null
 
     init {
         var appliedVisibility: AuthorVisibilitySnapshot? = null
@@ -72,7 +70,6 @@ internal class CommunityViewModel(
         }
         viewModelScope.launch {
             authors.visibility.drop(1).collect { snapshot ->
-                if (snapshot == ownRefreshSnapshot) { ownRefreshSnapshot = null; return@collect }
                 // The visibility source re-emits its current value when the app returns to the
                 // foreground; an identical snapshot must not wipe and reload the feed again.
                 if (snapshot == appliedVisibility) return@collect
@@ -80,7 +77,7 @@ internal class CommunityViewModel(
                 if (currentState.timeline != CommunityTimeline.Public) return@collect
                 loadJob?.cancel(); mutationJob?.cancel(); cancelVotes()
                 clearAuthorTimeline()
-                if (snapshot.ready) load(reset = true)
+                load(reset = true)
             }
         }
         viewModelScope.launch {
@@ -296,14 +293,6 @@ internal class CommunityViewModel(
         beginLoad(key, generation, reset)
         val request = viewModelScope.launch(start = CoroutineStart.LAZY) {
             if (!isCurrent(key) || currentState.sessionGeneration != generation) return@launch
-            if (timeline == CommunityTimeline.Public && !authors.visibility.value.ready) {
-                val refreshed = authors.refresh()
-                if (refreshed.isSuccess) ownRefreshSnapshot = authors.visibility.value
-                if (refreshed.isFailure) {
-                    if (currentState.sessionGeneration == generation) updateState { copy(isLoading = false, isLoadingMore = false, error = TimelineError.BlocksFailed) }
-                    return@launch
-                }
-            }
             val result = if (timeline == CommunityTimeline.Public) {
                 repository.feed(PAGE_SIZE, cursor, filters.copy(includeOwnPending = true)).map { feed ->
                     TimelinePage(feed.entries.map { it.post }, feed.nextCursor != null, feed.nextCursor, feed.entries.associate { it.post.id to it.feedPositionAtUtc })

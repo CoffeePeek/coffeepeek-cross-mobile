@@ -23,7 +23,7 @@
     <string name="shop_wave_selected">Хваля гэтай кавярні</string>
     <string name="shop_wave_dismiss">Закрыць звесткі пра хвалі</string>
     <string name="shop_report_prompt">Заўважылі памылку ў звестках пра кавярню?</string>
-    <string name="shop_report_hint">Дапамажыце нам зрабіць CoffeePeek лепшым</string>
+    <string name="shop_report_hint">Дапамажыце нам зрабіць coffeepeek лепшым</string>
     <string name="shop_detail_checkin">Чэкін</string>
     <string name="shop_menu_gallery_title">Фатаграфіі меню</string>
     <string name="shop_menu_gallery_back">Назад</string>

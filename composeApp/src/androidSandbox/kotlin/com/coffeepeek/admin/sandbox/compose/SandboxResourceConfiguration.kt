@@ -75,5 +75,5 @@ private fun SandboxViewport(widthDp: Int, heightDp: Int, content: @Composable ()
 @PreviewLightDark
 @Composable
 private fun SandboxResourceConfigurationPreview() = CoffeePeekTheme {
-    SandboxResourceConfiguration("ru") { Surface { Text(stringResource(R.string.sandbox_banner)) } }
+    SandboxResourceConfiguration("ru") { Surface { Text(stringResource(R.string.sandbox_short_banner)) } }
 }

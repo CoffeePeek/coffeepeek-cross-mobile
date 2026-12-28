@@ -204,7 +204,7 @@
     <string name="shelf_form_coffee">Coffee</string>
     <string name="shelf_form_coffee_failed">Couldn’t find the coffee. Try again</string>
     <string name="shelf_form_coffee_hint">Name or catalog search</string>
-    <string name="shelf_form_catalog_match">From the CoffeePeek catalog</string>
+    <string name="shelf_form_catalog_match">From the coffeepeek catalog</string>
     <string name="shelf_form_roaster">Roaster</string>
     <string name="shelf_form_roasted">Roast date · optional</string>
     <string name="shelf_form_roasted_pick">Set</string>

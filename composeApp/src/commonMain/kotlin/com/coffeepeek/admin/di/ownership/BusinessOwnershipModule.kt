@@ -1,8 +1,6 @@
 package com.coffeepeek.admin.di.ownership
 
 import com.coffeepeek.admin.ui.component.NativeNavigationBar
-import com.coffeepeek.admin.ui.shopCheckInLink
-import com.coffeepeek.admin.utils.ShareHelper
 import com.coffeepeek.admin.utils.rememberPhotoPicker
 import com.coffeepeek.core.network.ApiClients
 import com.coffeepeek.core.designsystem.component.CoffeePeekImage
@@ -30,17 +28,18 @@ internal fun businessOwnershipModule() = module {
     single<BusinessOwnershipEntry> {
         createBusinessOwnershipEntry(get(), get(), ownershipImage, ownershipPicker,
             backHandler = { back -> NativeNavigationBar("", back, customBack = true, action = null) },
-            checkInLink = ::shopCheckInLink,
-            shareCheckInQr = { png, name -> ShareHelper.shareImages(listOf(png), name) },
             onEdit = { kind, id -> com.coffeepeek.admin.ui.Navigator.navigate(com.coffeepeek.admin.ui.Navigator.Screen.MyBusiness(kind = kind, businessId = id)) },
             onLogin = { com.coffeepeek.admin.ui.Navigator.navigate(com.coffeepeek.admin.ui.Navigator.Screen.Auth) },
-            onOpenBusiness = { kind, slug ->
-                com.coffeepeek.admin.ui.Navigator.navigate(if (kind == "CoffeeShop")
-                    com.coffeepeek.admin.ui.Navigator.Screen.ShopDetail(slug)
-                    else com.coffeepeek.admin.ui.Navigator.Screen.RoasterDetail(slug))
-            })
+            onOpenBusiness = ::openBusiness,
+            tools = { com.coffeepeek.admin.di.loyalty.LocalLoyaltyAppSlots.current.ownerQr() })
     }
 }
+
+private fun openBusiness(kind: String, slug: String) = com.coffeepeek.admin.ui.Navigator.navigate(
+    if (kind == "CoffeeShop") com.coffeepeek.admin.ui.Navigator.Screen.ShopDetail(slug)
+    else com.coffeepeek.admin.ui.Navigator.Screen.RoasterDetail(slug),
+)
+
 internal suspend fun CoffeePicker.packPage(query: String, page: Int) = searchPage(query, page).map { result ->
     val packs = result.items.flatMap { coffee ->
         coffee.weightsGrams.map { grams -> ShopPack(coffee.slug, "${coffee.name} · ${coffee.roasterName}", grams, true) }

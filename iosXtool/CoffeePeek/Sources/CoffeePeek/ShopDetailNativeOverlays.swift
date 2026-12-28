@@ -31,11 +31,11 @@ struct ShopDetailToastView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(message).font(CoffeePeekNativeStyle.font(14)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(message).font(CoffeePeekNativeStyle.font(.callout)).frame(maxWidth: .infinity, alignment: .leading)
             Button(action: dismiss) { Image(systemName: "xmark").frame(width: 44, height: 44) }
                 .accessibilityLabel(dismissLabel)
-        }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
-            .overlay { RoundedRectangle(cornerRadius: 16).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
+        }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+            .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).stroke(CoffeePeekNativeStyle.border, lineWidth: 1) }
             .foregroundStyle(CoffeePeekNativeStyle.foreground).padding(.horizontal, 16)
             .task(id: message) {
                 do { try await Task.sleep(for: .seconds(4)) } catch { return }
@@ -53,7 +53,7 @@ private struct ShopDetailSessionErrorView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Text(title).font(CoffeePeekNativeStyle.font(20, weight: "SemiBold", relativeTo: .title3))
+            Text(title).font(CoffeePeekNativeStyle.font(.title3))
             CoffeePeekNativeActionButton(title: retry, action: onRetry)
             Button(back, action: onBack)
         }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)

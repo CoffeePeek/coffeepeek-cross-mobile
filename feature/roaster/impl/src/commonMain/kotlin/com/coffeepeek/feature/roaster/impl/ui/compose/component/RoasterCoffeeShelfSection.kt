@@ -71,7 +71,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 private const val SHELF_COLUMNS = 3
 private val ShelfBagHeight = 136.dp
-private val ShelfBagShape = RoundedCornerShape(12.dp)
+private val ShelfBagShape = RoundedCornerShape(CoffeePeekDimens.radiusMd)
 
 /**
  * Available coffees on glass shelves, three bags per shelf, one lazy item per shelf. While [RoasterCoffeeShelf.hasMore],

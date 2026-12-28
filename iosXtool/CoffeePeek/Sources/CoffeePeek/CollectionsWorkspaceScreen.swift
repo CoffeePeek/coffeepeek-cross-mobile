@@ -138,7 +138,7 @@ private struct CollectionsMembershipContent<Cover: View>: View {
                     let matching = items.filter { $0.isPublic == isPublic }
                     if !matching.isEmpty {
                         Text(strings[isPublic ? "collections_public_lists" : "collections_private_lists"])
-                            .font(CoffeePeekNativeStyle.font(15, weight: "Semibold"))
+                            .font(CoffeePeekNativeStyle.font(.callout, weight: "SemiBold"))
                         ForEach(matching) { item in membershipRow(item) }
                     }
                 }
@@ -153,7 +153,7 @@ private struct CollectionsMembershipContent<Cover: View>: View {
             CoffeePeekNativeActionButton(title: strings["collections_done"], busy: busy,
                 enabled: enabled, action: commit).padding(16).background(CoffeePeekNativeStyle.background)
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background)
@@ -163,7 +163,7 @@ private struct CollectionsMembershipContent<Cover: View>: View {
         HStack(spacing: 12) {
             CoffeePeekNativeChevronButton(label: strings["collections_cancel"], symbol: "xmark", action: back)
                 .disabled(busy)
-            Text(strings["collections_save_to_list"]).font(CoffeePeekNativeStyle.font(18, weight: "Semibold"))
+            Text(strings["collections_save_to_list"]).font(CoffeePeekNativeStyle.font(.headline))
                 .frame(maxWidth: .infinity, alignment: .leading)
             CoffeePeekNativeChevronButton(label: strings["collections_new_list"], symbol: "plus", action: add)
                 .disabled(!enabled)
@@ -178,7 +178,7 @@ private struct CollectionsMembershipContent<Cover: View>: View {
         }
         if let failure {
             Text(strings[collectionWorkspaceFailureKey(failure)])
-                .foregroundStyle(.red)
+                .foregroundStyle(CoffeePeekNativeStyle.error)
             if failure == "Load" { Button(strings["collections_retry"], action: reload).disabled(busy) }
         }
     }
@@ -187,16 +187,16 @@ private struct CollectionsMembershipContent<Cover: View>: View {
         Button { toggle(item.id) } label: {
             HStack(spacing: 12) {
                 cover(item).frame(width: 52, height: 52).clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title)
-                    Text(strings.count(item.count)).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    Text(strings.count(item.count)).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: item.selected ? "checkmark.circle.fill" : "circle")
                     .font(.title3).foregroundStyle(item.selected ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.secondary)
             }.padding(12).contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(!enabled)
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(item.selected ? [.isSelected] : [])
     }
@@ -216,16 +216,16 @@ private struct CollectionsQuickCreateContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 TextField(strings["collections_name"], text: $title)
-                    .padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .padding(16).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                     .focused($focused).disabled(busy).submitLabel(.done)
                     .onSubmit { if enabled { create() } }
                 Text(strings["collections_private_hint"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
-                if let failure { Text(strings[collectionWorkspaceFailureKey(failure)]).foregroundStyle(.red) }
+                if let failure { Text(strings[collectionWorkspaceFailureKey(failure)]).foregroundStyle(CoffeePeekNativeStyle.error) }
             }.padding(16)
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
-                Text(strings["collections_new_list"]).font(CoffeePeekNativeStyle.font(20, weight: "Semibold"))
+                Text(strings["collections_new_list"]).font(CoffeePeekNativeStyle.font(.title3))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 CoffeePeekNativeChevronButton(label: strings["collections_cancel"], symbol: "xmark", action: cancel)
                     .disabled(busy)
@@ -235,7 +235,7 @@ private struct CollectionsQuickCreateContent: View {
             CoffeePeekNativeActionButton(title: strings["collections_create"], busy: busy,
                 enabled: enabled, action: create).padding(16).background(CoffeePeekNativeStyle.background)
         }
-        .font(CoffeePeekNativeStyle.font(16)).foregroundStyle(CoffeePeekNativeStyle.foreground)
+        .font(CoffeePeekNativeStyle.font(.body)).foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
         .onAppear { focused = true }
     }
@@ -340,7 +340,7 @@ private struct CollectionsWorkspaceHost: View {
             if model.state.preview { CollectionPosterPreview(model: model, strings: strings) }
             else { content }
         }
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground)
         .tint(CoffeePeekNativeStyle.foreground)
         .background(CoffeePeekNativeStyle.background)
@@ -463,10 +463,10 @@ private struct CollectionsWorkspaceHost: View {
         }
         if !state.signedIn && ["Editor", "Owner"].contains(state.mode) {
             Text(strings["collections_sign_in_hint"])
-            Button(strings["collections_sign_in"], action: model.workspace.signIn).buttonStyle(.borderedProminent)
+            Button(strings["collections_sign_in"], action: model.workspace.signIn).buttonStyle(CoffeePeekProminentButtonStyle())
         }
         if let failure = state.failure {
-            Text(strings[collectionWorkspaceFailureKey(failure)]).foregroundStyle(.red)
+            Text(strings[collectionWorkspaceFailureKey(failure)]).foregroundStyle(CoffeePeekNativeStyle.error)
             if failure == "Load" || failure == "Conflict" {
                 Button(strings["collections_retry"]) {
                     if failure == "Conflict" { reloading = true } else { model.workspace.reload() }
@@ -483,9 +483,9 @@ private struct CollectionsWorkspaceHost: View {
             if state.id != nil {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(strings[state.places.isEmpty ? "collections_saved_empty" : "collections_manage_places"])
-                        .font(.headline).accessibilityAddTraits(.isHeader)
+                        .font(CoffeePeekNativeStyle.font(.headline)).accessibilityAddTraits(.isHeader)
                     Text(strings[state.places.isEmpty ? "collections_add_places_hint" : "collections_edit_places_hint"])
-                        .font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                        .font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
                 ForEach(state.places, id: \.key) { place in editorPlace(place) }
                 Button(strings["collections_delete_list"], role: .destructive) { deleting = true }
@@ -511,7 +511,7 @@ private struct CollectionsWorkspaceHost: View {
         VStack {
             WorkspaceCover(workspace: model.workspace, id: state.id ?? "draft", version: state.accountVersion)
                 .id(state.coverKey).frame(width: 108, height: 108).clipped()
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                 .overlay(alignment: .bottomTrailing) {
                     Button { coverVersion = state.accountVersion; selectingCover = true } label: {
                         Image(systemName: "pencil").frame(width: 44, height: 44)
@@ -521,7 +521,7 @@ private struct CollectionsWorkspaceHost: View {
                 }
             if state.hasCover {
                 Button(strings["collections_remove_cover"], action: model.workspace.removeCover)
-                    .font(.caption).disabled(state.busy)
+                    .font(CoffeePeekNativeStyle.font(.caption)).disabled(state.busy)
             }
         }
     }
@@ -559,7 +559,7 @@ private struct CollectionsWorkspaceHost: View {
         if form && formReady {
             Button(action: model.workspace.save) {
                 HStack { if state.busy { CoffeePeekNativeLoader(color: .black, size: 24) }; Text(strings["collections_save"]) }.frame(maxWidth: .infinity, minHeight: 44)
-            }.buttonStyle(.borderedProminent).tint(CoffeePeekNativeStyle.accent).foregroundStyle(.black)
+            }.buttonStyle(CoffeePeekProminentButtonStyle())
                 .disabled(!state.canSave).padding(16).background(.bar)
         } else if state.mode == "Public" && state.id != nil {
             HStack {
@@ -590,7 +590,7 @@ private struct CollectionsWorkspaceHost: View {
 
     @ViewBuilder private var featured: some View {
         if let id = state.id {
-            Text(state.title).font(.title2)
+            Text(state.title).font(CoffeePeekNativeStyle.font(.title3))
             Button { model.workspace.openCollection(id: id) } label: {
                 CoffeePeekCollectionCard(title: state.title, subtitle: strings.count(Int32(state.places.count))) {
                     WorkspaceCover(workspace: model.workspace, id: id, version: state.accountVersion).id(state.coverKey)
@@ -603,8 +603,8 @@ private struct CollectionsWorkspaceHost: View {
         VStack(alignment: .leading, spacing: 16) {
             if let id = state.id {
                 WorkspaceCover(workspace: model.workspace, id: id, version: state.accountVersion)
-                    .id(state.coverKey).aspectRatio(1.6, contentMode: .fit).clipped().clipShape(RoundedRectangle(cornerRadius: 20))
-                Text(state.title).font(.title2)
+                    .id(state.coverKey).aspectRatio(1.6, contentMode: .fit).clipped().clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+                Text(state.title).font(CoffeePeekNativeStyle.font(.title3))
                 if !state.description_.isEmpty { Text(state.description_) }
                 Text(strings.count(Int32(state.places.count))).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 ForEach(state.places, id: \.key) { place in
@@ -618,10 +618,10 @@ private struct CollectionsWorkspaceHost: View {
     private func placeRow(_ place: IosCollectionsWorkspacePlace) -> some View {
         HStack(spacing: 12) {
             WorkspacePhoto(workspace: model.workspace, url: place.photoUrl)
-                .frame(width: 52, height: 52).clipped().clipShape(RoundedRectangle(cornerRadius: 12))
+                .frame(width: 52, height: 52).clipped().clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
             VStack(alignment: .leading, spacing: 4) {
-                Text(place.title).font(.headline)
-                if !place.address.isEmpty { Text(place.address).font(.caption).foregroundStyle(CoffeePeekNativeStyle.secondary) }
+                Text(place.title).font(CoffeePeekNativeStyle.font(.headline))
+                if !place.address.isEmpty { Text(place.address).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
             }.frame(maxWidth: .infinity, alignment: .leading)
         }.frame(minHeight: 60)
     }

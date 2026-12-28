@@ -174,13 +174,13 @@ private struct ShopCheckInListScreen<Card: View>: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 Text(state.shopTitle)
-                    .font(CoffeePeekNativeStyle.font(24, weight: "Bold", relativeTo: .title2))
+                    .font(CoffeePeekNativeStyle.font(.title3))
                     .accessibilityAddTraits(.isHeader)
                 ShopCheckInListRatings(overall: state.overall, count: state.checkInCount, isSample: state.isRatingSample,
                                        breakdown: state.breakdown, strings: strings)
                 if state.isLoading || state.hasLoadError { status }
                 if state.hasVoteError {
-                    Text(strings.text("shop_checkin_list_vote_error")).foregroundStyle(.red)
+                    Text(strings.text("shop_checkin_list_vote_error")).foregroundStyle(CoffeePeekNativeStyle.error)
                 }
                 if state.rows.isEmpty { Text(strings.text("shop_checkin_list_empty")).foregroundStyle(.secondary) }
                 ForEach(state.rows) { card($0) }
@@ -226,16 +226,16 @@ struct ShopCheckInGuestPlaceholder: View {
         GeometryReader { geometry in
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(0..<4) { index in
-                    RoundedRectangle(cornerRadius: 6).fill(CoffeePeekNativeStyle.surfaceVariant)
+                    RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge).fill(CoffeePeekNativeStyle.surfaceVariant)
                         .frame(width: max(0, geometry.size.width - 32) * (index == 0 ? 0.5 : 0.85), height: 16)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(16)
                 .blur(radius: 8)
         }
         .frame(height: 192)
-        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(CoffeePeekNativeStyle.border))
+        .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+        .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
+        .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).strokeBorder(CoffeePeekNativeStyle.border))
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 }

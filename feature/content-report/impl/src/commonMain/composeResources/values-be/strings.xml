@@ -17,9 +17,6 @@
     <string name="content_report_check_in_sign_in">Увайдзіце ў акаўнт</string>
     <string name="content_report_forbidden">Дзеянне недаступнае для гэтага чэкіна</string>
     <string name="content_report_check_in_missing">Чэкін выдалены або больш недаступны</string>
-    <string name="content_report_review_missing">Водгук выдалены або больш недаступны</string>
-    <string name="content_report_rate_limit">Занадта шмат адпраўленняў. Паспрабуйце пазней</string>
-    <string name="content_report_failed">Не ўдалося адправіць скаргу. Паспрабуйце яшчэ раз</string>
     <string name="content_report_check_in_failed">Не ўдалося выканаць дзеянне. Паспрабуйце яшчэ раз</string>
     <string name="content_report_unconfirmed">Адказ сервера не атрыманы. Скарга магла быць адпраўлена. Паўторная адпраўка ў гэтай форме недаступная, каб пазбегнуць дубліката.</string>
     <string name="content_report_access_failed">Не ўдалося праверыць акаўнт. Паспрабуйце яшчэ раз.</string>

@@ -130,7 +130,7 @@ private struct ShopReportScreen: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(CoffeePeekNativeStyle.background.ignoresSafeArea())
-        .font(CoffeePeekNativeStyle.font(16))
+        .font(CoffeePeekNativeStyle.font(.body))
         .foregroundStyle(CoffeePeekNativeStyle.foreground).tint(CoffeePeekNativeStyle.accent)
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .toolbar {
@@ -149,7 +149,7 @@ private struct ShopReportScreen: View {
     private var formFields: some View {
         Group {
             Text(title)
-                .font(CoffeePeekNativeStyle.font(22, weight: "Semibold", relativeTo: .title2))
+                .font(CoffeePeekNativeStyle.font(.title3))
                 .accessibilityAddTraits(.isHeader)
             Text(strings.text("shop_report_prompt")).foregroundStyle(CoffeePeekNativeStyle.secondary)
             VStack(spacing: 0) {
@@ -160,8 +160,8 @@ private struct ShopReportScreen: View {
                     categoryButton(category)
                 }
             }
-            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 24))
-            .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(CoffeePeekNativeStyle.border) }
+            .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+            .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border) }
             if state.category == "Other" { descriptionField }
             submission
         }
@@ -195,20 +195,20 @@ private struct ShopReportScreen: View {
     private var descriptionField: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(strings.text("shop_report_description_label"))
-                .font(CoffeePeekNativeStyle.font(14, weight: "Medium"))
+                .font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
             TextEditor(text: Binding(get: { state.description }, set: { changeDescription($0) }))
                 .scrollContentBackground(.hidden)
                 .frame(height: descriptionHeight).padding(12)
-                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: 16))
+                .background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 16).strokeBorder(
+                    RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock).strokeBorder(
                         state.error == "DescriptionRequired" ? CoffeePeekNativeStyle.error : CoffeePeekNativeStyle.border)
                 }
                 .focused($descriptionFocused)
                 .disabled(state.submitting)
                 .accessibilityLabel(strings.text("shop_report_description_label"))
             Text(strings.text("shop_report_description_limit"))
-                .font(CoffeePeekNativeStyle.font(12, relativeTo: .caption))
+                .font(CoffeePeekNativeStyle.font(.small))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
         }
     }
@@ -216,7 +216,7 @@ private struct ShopReportScreen: View {
     private var submission: some View {
         VStack(alignment: .leading, spacing: 20) {
             if let error = state.error, let key = ShopReportStrings.errorKeys[error] {
-                Text(strings.text(key)).font(CoffeePeekNativeStyle.font(12, relativeTo: .caption))
+                Text(strings.text(key)).font(CoffeePeekNativeStyle.font(.small))
                     .foregroundStyle(CoffeePeekNativeStyle.error)
             }
             if state.submitting {
@@ -235,7 +235,7 @@ private struct ShopReportScreen: View {
     private var success: some View {
         Group {
             Text(strings.text("shop_report_thanks"))
-                .font(CoffeePeekNativeStyle.font(24, weight: "Semibold", relativeTo: .title2))
+                .font(CoffeePeekNativeStyle.font(.title3))
             Text(String(format: strings.text("shop_report_will_review"), title))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
             CoffeePeekNativeActionButton(title: strings.text("shop_report_done"), action: onBack)

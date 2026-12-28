@@ -1,5 +1,9 @@
 package com.coffeepeek.feature.shop.impl.ui
 
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import com.coffeepeek.core.presentation.MviViewModel
 import com.coffeepeek.feature.shop.domain.model.ShopViewer
 import com.coffeepeek.feature.shop.domain.model.ShopCheckIn
@@ -25,6 +29,8 @@ internal class ShopCheckInListViewModel(
     private val currentViewer: suspend () -> Result<ShopViewer>,
     initialSessionGeneration: Int,
     initialRefreshGeneration: Long = 0,
+    /** A quick return (photo, author, report) keeps the loaded list, as on the shop page. */
+    private val resumeRefreshAfter: Duration = 2.minutes,
 ) : MviViewModel<ShopCheckInListState, ShopCheckInListAction, ShopCheckInListEventEnvelope>(
     ShopCheckInListState(sessionGeneration = initialSessionGeneration),
 ) {
@@ -34,13 +40,14 @@ internal class ShopCheckInListViewModel(
     private var voteJob: Job? = null
     private var refreshQueued = false
     private var resumedOnce = false
+    private var loadedAt: TimeMark? = null
 
     init { onAction(ShopCheckInListAction.Retry) }
 
     override suspend fun handleActionInternal(action: ShopCheckInListAction) {
         when (action) {
             ShopCheckInListAction.Retry -> load()
-            ShopCheckInListAction.Resume -> if (resumedOnce) load() else { resumedOnce = true }
+            ShopCheckInListAction.Resume -> if (!resumedOnce) resumedOnce = true else if (loadedAt?.let { it.elapsedNow() >= resumeRefreshAfter } != false) load()
             is ShopCheckInListAction.Refresh -> {
                 if (action.generation <= refreshGeneration) return
                 refreshGeneration = action.generation
@@ -99,11 +106,11 @@ internal class ShopCheckInListViewModel(
         var wasCancelled = false
         updateState { copy(isLoading = !hasLoaded, hasLoadError = false) }
         try {
-            val viewer = currentViewer().getOrThrow()
-            currentCoroutineContext().ensureActive()
+            val viewer = currentViewer().getOrThrow().also { currentCoroutineContext().ensureActive() }
             if (generation != sessionGeneration || loadJob !== job) return
             val details = detailsRepository.getDetails(shopId).getOrThrow()
             if (generation != sessionGeneration || loadJob !== job) return
+            loadedAt = TimeSource.Monotonic.markNow()
             val visible = if (viewer.isLoggedIn) details.checkIns else details.checkIns.take(1)
             updateState {
                 copy(

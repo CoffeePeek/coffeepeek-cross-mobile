@@ -9,7 +9,7 @@ struct CoffeePeekCityLandmark: View {
             .stroke(CoffeePeekNativeStyle.foreground, style: StrokeStyle(lineWidth: 1.65, lineCap: .round, lineJoin: .round))
             .frame(width: 24, height: 24)
             .frame(width: 40, height: 40)
-            .background(CoffeePeekNativeStyle.surfaceVariant, in: RoundedRectangle(cornerRadius: 12))
+            .background(CoffeePeekNativeStyle.surfaceVariant, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
             .accessibilityHidden(true)
     }
 }

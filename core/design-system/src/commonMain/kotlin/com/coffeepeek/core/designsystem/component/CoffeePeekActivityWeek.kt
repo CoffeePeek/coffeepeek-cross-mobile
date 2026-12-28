@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
@@ -37,7 +38,7 @@ fun CoffeePeekActivityWeek(
         return
     }
     CoffeePeekCard(modifier.semantics { contentDescription = labels.open }, onClick = onClick,
-        elevation = 0.dp, shape = RoundedCornerShape(20.dp),
+        elevation = 0.dp, shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant),
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -55,14 +56,14 @@ fun CoffeePeekActivityWeek(
 @Composable
 private fun CoffeePeekActivityWeekSkeleton(description: String, modifier: Modifier) {
     CoffeePeekCard(modifier.semantics { contentDescription = description }, elevation = 0.dp,
-        shape = RoundedCornerShape(20.dp), border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(CoffeePeekDimens.cardRadius), border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant),
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(7) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     CoffeePeekShimmer(Modifier.width(18.dp).height(10.dp))
-                    CoffeePeekShimmer(Modifier.fillMaxWidth().aspectRatio(1f), RoundedCornerShape(10.dp))
+                    CoffeePeekShimmer(Modifier.fillMaxWidth().aspectRatio(1f), RoundedCornerShape(CoffeePeekDimens.radiusMd))
                 }
             }
         }
@@ -75,7 +76,7 @@ private fun CoffeePeekActivityDayCell(day: CoffeePeekActivityDay, modifier: Modi
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(day.label, style = MaterialTheme.typography.labelSmall,
             color = if (day.isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(CoffeePeekDimens.radiusMd)), contentAlignment = Alignment.Center) {
             if (day.photoCount > 0) {
                 image(Modifier.fillMaxSize().clearAndSetSemantics {})
                 if (day.photoCount > 1) Text("+${day.photoCount - 1}",

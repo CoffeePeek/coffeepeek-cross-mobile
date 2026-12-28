@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.homecheckin.impl.ui.compose.component
 
 import androidx.compose.foundation.background
+import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.homecheckin.impl.resources.Res
 import com.coffeepeek.feature.homecheckin.impl.resources.home_check_in_choose_bean
@@ -26,7 +27,7 @@ internal fun HomeCheckInEditorSelect(
     value: String, icon: ImageVector?, description: String, enabled: Boolean,
     error: String? = null, artwork: (@Composable (Modifier) -> Unit)? = null, onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(CoffeePeekDimens.radiusMd)
     Row(Modifier.fillMaxWidth().clip(shape)
         .background(if (error != null) MaterialTheme.colorScheme.error.copy(alpha = 0.05f)
             else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))

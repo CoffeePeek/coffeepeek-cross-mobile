@@ -67,7 +67,7 @@ private struct CoffeePeekLikeIconPreview: View {
                 CoffeePeekLikeIcon(selected: selected).frame(width: 48, height: 48)
             }.accessibilityLabel("Favorites")
             CoffeePeekLikeIcon(selected: selected, unselectedColor: .white)
-                .frame(width: 48, height: 48).background(.black.opacity(0.68), in: Circle())
+                .frame(width: 48, height: 48).background(CoffeePeekNativeStyle.photoBadge, in: Circle())
         }.buttonStyle(.plain).padding().background(CoffeePeekNativeStyle.background)
     }
 }

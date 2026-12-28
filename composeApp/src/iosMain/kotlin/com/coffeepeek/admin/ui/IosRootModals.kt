@@ -88,7 +88,7 @@ internal class IosRootModals(private val root: IosNativeRoot, private val depend
         scope.launch { combine(ErrorHandler.errorMessage, LoadingHandler.isLoading, language.observe()) { message, loading, _ ->
             message to loading
         }.collect { updateGlobal(it.first, it.second) } }
-        scope.launch { synchronizeCollectionFavorites(dependencies.get<SavedCollectionsRepository>().observeChanges(), dependencies.get<AccountFavorites>()) }
+        scope.launch { synchronizeCollectionFavorites(dependencies.get<SavedCollectionsRepository>().observeItemChanges(), dependencies.get<AccountFavorites>()) }
         scope.launch { foreground.collect { if (it) revision.value++ } }
         scope.launch { combine(authors.prompt, authors.needsLogin, revision) { _, _, _ -> blockedAuthors.currentState() }
             .collect(::updateAuthors) }
