@@ -2,6 +2,7 @@ package com.coffeepeek.admin.di.roaster
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.coffeepeek.admin.di.attribution.SharePlacement
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.ui.component.HapticEvent
 import com.coffeepeek.admin.ui.component.LocalFloatingNavClearance
@@ -46,7 +47,7 @@ internal class FeatureRoasterScreenRenderer(
             onOpenShop = { Navigator.navigate(Navigator.Screen.ShopDetail(it)) },
             onOpenCoffee = { Navigator.navigate(Navigator.Screen.CoffeeDetail(it)) },
             onOpenLink = OpenInBrowser::openInBrowser,
-            onShare = { com.coffeepeek.admin.di.attribution.AppAttribution.shareAction(it, "roaster_detail") }, modifier = Modifier)
+            onShare = { com.coffeepeek.admin.di.attribution.AppAttribution.shareAction(it, SharePlacement.Roaster) }, modifier = Modifier)
     }
 
     private fun addRoaster() = Navigator.navigate(Navigator.Screen.AddRoaster)

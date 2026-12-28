@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import com.coffeepeek.admin.analytics.TrackFeedViewed
 import com.coffeepeek.admin.analytics.analyticsExposure
+import com.coffeepeek.admin.di.attribution.SharePlacement
 import com.coffeepeek.admin.di.catalog.methodLabel
 import com.coffeepeek.admin.ui.screen.community.CommunityScreenRenderer
 import com.coffeepeek.admin.ui.Navigator
@@ -72,14 +73,14 @@ internal fun communityHost() = CommunityHost(
     snackbar = { state, clearance -> CommunitySnackbar(state, clearance) },
     // Temporarily show only Feed; ranking implementation remains available for re-enabling.
     leaders = null,
-    share = { com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(it, "check_in") },
+    share = { com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(it, SharePlacement.CheckIn) },
     postReady = { com.coffeepeek.admin.di.attribution.AttributionLoaded(it, it != null) },
     nativeCard = nativeCommunityCardRenderer(),
     storyImage = { url ->
         (com.coffeepeek.core.media.image.rememberImageResource(url) as? io.kamel.core.Resource.Success)?.value
     },
     storyScope = { communityStoryScope() },
-    prepareStoryCaption = { com.coffeepeek.admin.di.attribution.AppAttribution.shareCaption(it, "check_in") },
+    prepareStoryCaption = { com.coffeepeek.admin.di.attribution.AppAttribution.shareCaption(it, SharePlacement.CheckIn) },
 )
 
 @Composable
