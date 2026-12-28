@@ -35,7 +35,7 @@ class IosContentReportTest {
         Dispatchers.resetMain()
     }
 
-    @Test fun previewReviewBypassesAccountAndRepositoryAndCanGoBack() = runTest(dispatcher) {
+    @Test fun previewBypassesAccountAndRepositoryAndCanGoBack() = runTest(dispatcher) {
         val form = open(preview = true, sessionReader = UnusedSessions)
         runCurrent()
         form.changeText("preview")
@@ -124,7 +124,7 @@ class IosContentReportTest {
         sessionReader: SessionReader = sessions,
         repository: ContentReportRepository = ContentReportRepository { _, _ -> error("Unexpected report request") },
     ) = IosContentReport(
-        "item-1", !preview, preview, sessionReader, repository, { backs++ }, { signIns++ },
+        "item-1", preview, sessionReader, repository, { backs++ }, { signIns++ },
     ).also { report = it }
 
     private object UnusedSessions : SessionReader {
