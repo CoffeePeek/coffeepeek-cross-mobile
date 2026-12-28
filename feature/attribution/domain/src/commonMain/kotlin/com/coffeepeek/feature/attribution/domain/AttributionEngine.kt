@@ -124,6 +124,7 @@ class AttributionEngine(
         val permit = identity?.takeIf { it.isCurrent() } ?: return
         if (suppressed || visiblePath == null || expectedPath?.let { it != visiblePath } == true) return
         load()
+        if (observed && state?.run { referrerRead && installationConfirmed } == true) return // Nothing left to report.
         if (!backend.enabled() || !permit.isCurrent()) return
         try {
             readInstallSource(permit)

@@ -16,9 +16,6 @@
 "content_report_check_in_sign_in" = "Увайдзіце ў акаўнт";
 "content_report_forbidden" = "Дзеянне недаступнае для гэтага чэкіна";
 "content_report_check_in_missing" = "Чэкін выдалены або больш недаступны";
-"content_report_review_missing" = "Водгук выдалены або больш недаступны";
-"content_report_rate_limit" = "Занадта шмат адпраўленняў. Паспрабуйце пазней";
-"content_report_failed" = "Не ўдалося адправіць скаргу. Паспрабуйце яшчэ раз";
 "content_report_check_in_failed" = "Не ўдалося выканаць дзеянне. Паспрабуйце яшчэ раз";
 "content_report_unconfirmed" = "Адказ сервера не атрыманы. Скарга магла быць адпраўлена. Паўторная адпраўка ў гэтай форме недаступная, каб пазбегнуць дубліката.";
 "content_report_access_failed" = "Не ўдалося праверыць акаўнт. Паспрабуйце яшчэ раз.";

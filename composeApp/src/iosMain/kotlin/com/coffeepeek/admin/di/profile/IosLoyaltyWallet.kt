@@ -177,16 +177,3 @@ suspend fun findIosLoyaltyProgram(slug: String): IosLoyaltyProgram? {
     val threshold = program.stampThreshold ?: return null
     return if (program.paused) null else IosLoyaltyProgram(program.id, program.name, threshold, program.shopId)
 }
-
-enum class IosLoyaltyJoinResult { Joined, RequiresLogin, Failed }
-
-suspend fun joinIosLoyaltyProgram(slug: String, programId: String, requestId: String): IosLoyaltyJoinResult {
-    val graph = KoinPlatform.getKoin()
-    val sessions = graph.get<SessionReader>()
-    val owner = sessions.loyaltyAccount() ?: return IosLoyaltyJoinResult.RequiresLogin
-    val customer = LoyaltyCustomerTransport(graph.get<ApiClients>().client, sessions::loyaltyAccount)
-    if (owner != sessions.loyaltyAccount()) return IosLoyaltyJoinResult.Failed
-    val result = customer.join(graph.get(), slug, programId, requestId)
-    return if (result.isSuccess && owner == sessions.loyaltyAccount()) IosLoyaltyJoinResult.Joined
-    else IosLoyaltyJoinResult.Failed
-}

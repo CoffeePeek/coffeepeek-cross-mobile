@@ -8,6 +8,7 @@ import com.coffeepeek.feature.favorites.domain.model.FavoriteEntry
 import com.coffeepeek.feature.favorites.domain.model.FavoriteKind
 import com.coffeepeek.feature.favorites.domain.repository.AccountFavorites
 import com.coffeepeek.feature.shop.api.PublicShopSummary
+import com.coffeepeek.core.network.HttpStatusFailure
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.favorites.domain.model.FavoriteShop
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
@@ -62,15 +63,27 @@ internal class ServerFavoriteShopsRepository(
     private suspend fun saveUntracked(shop: FavoriteShop): Result<Unit> = resultOf {
         val account = requireNotNull(owner()) { "Sign in to save favorites" }
         val lease = pickerRequests?.lease(account)
-        val resolved = detail(shop.id).getOrThrow()
+        val slug = shop.publicSlug ?: shop.id
+        // The server accepts only the current address, so a success needs no lookup of the shop first.
+        val saved = server.setFavorite(FavoriteEntry(FavoriteKind.CoffeeShop, FavoriteAddress(slug, "", 0, false),
+            name = shop.title, coverPhotoUrl = shop.photoUrl), true)
+        requireOwner(account)
+        val renamed = (saved.exceptionOrNull() as? HttpStatusFailure)?.statusCode == 404
+        val savedSlug = if (renamed) saveByCurrentAddress(slug, account) else saved.map { slug }.getOrThrow()
+        pickerRequests?.added(lease, savedSlug)
+        Unit
+    }
+
+    /** The screen was opened by an address the shop no longer uses; its details carry the current one. */
+    private suspend fun saveByCurrentAddress(oldSlug: String, account: String): String {
+        val resolved = detail(oldSlug).getOrThrow()
         requireOwner(account)
         require(resolved.slug.isNotBlank()) { "Shop has no public address" }
         val address = FavoriteAddress(resolved.slug, resolved.canonicalPath.orEmpty(), resolved.revision, resolved.isAlias)
         server.setFavorite(FavoriteEntry(FavoriteKind.CoffeeShop, address,
             name = resolved.title, coverPhotoUrl = resolved.photoUrl), true).getOrThrow()
         requireOwner(account)
-        pickerRequests?.added(lease, address.slug)
-        Unit
+        return address.slug
     }
 
     override suspend fun remove(shopId: String): Result<Unit> =

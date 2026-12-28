@@ -37,14 +37,50 @@ class AuthorBlockRepositoryTest {
         }).api("https://api.example")
         val repo = AuthorBlockRepositoryImpl(client, FakeAccount(), scope())
         try {
-            // The list and visibility are separate flows; wait for the snapshot asserted below.
-            withTimeout(5_000) { repo.visibility.first { it.ready } }
+            repo.refresh().getOrThrow()
             assertEquals(setOf("a", "b"), repo.visibility.value.blockedIds)
             repo.setBlocked(null, "old / slug", "New author", null, true).getOrThrow()
             assertEquals(setOf("a", "b", "opaque-new"), repo.visibility.value.blockedIds)
             assertTrue(repo.visibility.value.hides("opaque-new", "renamed-slug"))
             assertEquals(1, methods.count { it.startsWith("PUT") })
         } finally { repo.close(); client.close() }
+    }
+
+    @Test fun signingInRequestsNothingAndTheFirstBlockStillKeepsTheExistingOnes(): Unit = runBlocking {
+        var requests = 0
+        val client = HttpClientFactory(MockEngine { request ->
+            requests++
+            if (request.method == HttpMethod.Put) respond("""{"data":{"authorId":"b","isBlocked":true}}""", headers = headers)
+            else respond(page(author("a")), headers = headers)
+        }).api("https://api.example")
+        val account = FakeAccount()
+        val repo = AuthorBlockRepositoryImpl(client, account, scope())
+        try {
+            account.switchTo("b")
+            assertEquals(0, requests)
+            assertFalse(repo.visibility.value.hides("anyone", "anyone"))
+            repo.setBlocked("b", null, "Author b", null, true).getOrThrow()
+            assertEquals(setOf("a", "b"), repo.visibility.value.blockedIds)
+        } finally { repo.close(); client.close() }
+    }
+
+    @Test fun theFirstChangeInvalidatesScreensExactlyOnce(): Unit = runBlocking {
+        for (block in listOf(true, false)) {
+            val client = HttpClientFactory(MockEngine { request ->
+                when (request.method) {
+                    HttpMethod.Get -> respond(page(author("a")), headers = headers)
+                    else -> respond("""{"data":{"authorId":"${if (block) "b" else "a"}","isBlocked":$block}}""", headers = headers)
+                }
+            }).api("https://api.example")
+            val repo = AuthorBlockRepositoryImpl(client, FakeAccount(), scope())
+            try {
+                val before = repo.visibility.value.revision
+                val id = if (block) "b" else "a"
+                repo.setBlocked(id, null, "Author", null, block).getOrThrow()
+                assertEquals(if (block) setOf("a", "b") else emptySet(), repo.visibility.value.blockedIds)
+                assertEquals(before + 1, repo.visibility.value.revision)
+            } finally { repo.close(); client.close() }
+        }
     }
 
     @Test fun identicalRefreshKeepsTheRevisionChangedContentBumpsIt(): Unit = runBlocking {
@@ -54,7 +90,7 @@ class AuthorBlockRepositoryTest {
         }).api("https://api.example")
         val repo = AuthorBlockRepositoryImpl(client, FakeAccount(), scope())
         try {
-            withTimeout(5_000) { repo.visibility.first { it.ready } }
+            repo.refresh().getOrThrow()
             val before = repo.visibility.value
             // A reconciliation refresh with the same list must not invalidate consumers.
             repo.refresh().getOrThrow()
@@ -74,7 +110,7 @@ class AuthorBlockRepositoryTest {
         }).api("https://api.example")
         val repo = AuthorBlockRepositoryImpl(client, FakeAccount(), scope())
         try {
-            withTimeout(5_000) { repo.visibility.first { it.ready } }; fail = true
+            repo.refresh().getOrThrow(); fail = true
             assertTrue(repo.setBlocked("new", null, "New", null, true).isFailure)
             assertEquals(setOf("existing"), repo.visibility.value.blockedIds)
             assertFalse(repo.visibility.value.hides("new", null))
@@ -98,7 +134,7 @@ class AuthorBlockRepositoryTest {
         }
         val repo = AuthorBlockRepositoryImpl(client, FakeAccount(), scope())
         try {
-            withTimeout(5_000) { repo.visibility.first { it.ready } }
+            repo.refresh().getOrThrow()
             assertEquals(listOf(null, "second-page"), cursors)
             assertEquals(listOf("https://api.example/avatars/plain.png", "https://api.example/avatars/a.png?size=64",
                 "https://cdn.example/avatars/b.png?size=128#portrait"), repo.state.value.items.map { it.avatarUrl })
@@ -113,7 +149,7 @@ class AuthorBlockRepositoryTest {
         }).api("https://api.example")
         val repo = AuthorBlockRepositoryImpl(client, FakeAccount(), scope())
         try {
-            withTimeout(5_000) { repo.visibility.first { it.ready } }
+            repo.refresh().getOrThrow()
             repo.setBlocked("target", "target", "Target", null, true).getOrThrow()
             assertEquals(setOf("target"), repo.visibility.value.blockedIds)
             assertEquals(1, writes)
@@ -131,13 +167,12 @@ class AuthorBlockRepositoryTest {
         }).api("https://api.example")
         val repo = AuthorBlockRepositoryImpl(client, account, scope())
         try {
-            withTimeout(5_000) { repo.visibility.first { it.ready } }
+            repo.refresh().getOrThrow()
             val write = async { repo.setBlocked("target", "target", "Target", null, true) }
             started.await(); account.switchTo("b")
-            assertFalse(repo.visibility.value.ready)
             release.complete(Unit)
             assertFailsWith<CancellationException> { write.await() }
-            withTimeout(5_000) { repo.visibility.first { it.ready } }
+            repo.refresh().getOrThrow()
             assertTrue(repo.visibility.value.blockedIds.isEmpty())
         } finally { release.complete(Unit); repo.close(); client.close() }
     }
@@ -149,10 +184,11 @@ class AuthorBlockRepositoryTest {
         }).api("https://api.example")
         val repo = AuthorBlockRepositoryImpl(client, FakeAccount(), scope())
         try {
-            withTimeout(5_000) { repo.state.first { it.error != null } }
-            assertFalse(repo.visibility.value.ready)
+            assertTrue(repo.refresh().isFailure)
+            assertNotNull(repo.state.value.error)
+            assertFalse(repo.state.value.ready)
             assertTrue(repo.state.value.items.isEmpty())
-            assertTrue(repo.visibility.value.hides("any", "any"))
+            assertTrue(repo.visibility.value.blockedIds.isEmpty())
         } finally { repo.close(); client.close() }
     }
 
@@ -161,7 +197,6 @@ class AuthorBlockRepositoryTest {
         val repo = AuthorBlockRepositoryImpl(client, FakeAccount(null), scope())
         try {
             assertTrue(repo.setBlocked("target", null, "Target", null, true).isFailure)
-            assertTrue(repo.visibility.value.ready)
             assertTrue(repo.visibility.value.blockedIds.isEmpty())
         } finally { repo.close(); client.close() }
     }

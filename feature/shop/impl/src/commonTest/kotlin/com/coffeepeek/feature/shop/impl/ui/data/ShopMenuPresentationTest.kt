@@ -33,5 +33,5 @@ class ShopMenuPresentationTest {
     }
 
     private fun drink(slug: String, category: String, availability: String = "Present") =
-        ShopMenuItem(slug, slug, slug, category, availability, 5.5, "BYN", null)
+        ShopMenuItem(slug, slug, slug, category, availability, 5.5, "BYN")
 }

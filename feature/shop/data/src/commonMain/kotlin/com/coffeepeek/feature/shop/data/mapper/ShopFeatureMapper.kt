@@ -15,8 +15,7 @@ internal fun ShopDetailsDto.toFeatures(): List<ShopFeature> {
         val name = item.name?.trim()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
         ShopFeature(name, item.slug.ifBlank { null }, isBrewMethod = true)
     }
-    val labels = shopTags.toTagFeatures().ifEmpty { tags.toTagFeatures() }
-    return (methods + labels).distinctBy { it.name.trim().lowercase() }
+    return (methods + tags.toTagFeatures()).distinctBy { it.name.trim().lowercase() }
 }
 
 private fun JsonElement?.toTagFeatures(): List<ShopFeature> = (this as? JsonArray)?.mapNotNull { item ->

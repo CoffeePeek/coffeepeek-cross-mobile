@@ -3,7 +3,6 @@
 "profile_block_author" = "Заблокировать автора";
 "profile_blocked_message" = "Публикации автора «%1$@» скрыты. Вы можете снять блокировку в любой момент.";
 "profile_blocked_title" = "Автор заблокирован";
-"profile_blocks_load_failed" = "Не удалось загрузить блокировки. Повторите попытку.";
 "profile_check_in_actions" = "Действия с чекином";
 "profile_check_in_like" = "Поставить лайк. Лайков: %1$d";
 "profile_check_in_unlike" = "Убрать лайк. Лайков: %1$d";

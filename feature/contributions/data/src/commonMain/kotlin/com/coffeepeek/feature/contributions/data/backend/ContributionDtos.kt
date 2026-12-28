@@ -66,7 +66,6 @@ internal data class MenuItemDto(
     @SerialName("slug") val slug: String,
     @SerialName("availability") val availability: String = "Unknown",
     @SerialName("price") val price: Double? = null,
-    @SerialName("volumeMl") val volumeMl: Int? = null,
 )
 
 @Serializable

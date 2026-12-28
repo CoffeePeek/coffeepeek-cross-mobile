@@ -29,14 +29,12 @@ class ShopAuthorVisibilityTest {
         assertEquals(listOf(a), result.userCheckIns)
     }
 
-    @Test fun unknownVisibilityFailsClosedAndKeepsRefreshFailure() = runTest {
-        val error = IllegalStateException("Blocks unavailable")
-        val visibility = Visibility(AuthorVisibilitySnapshot(ready = false), Result.failure(error))
-        var reads = 0
+    @Test fun detailsLoadWithoutRequestingTheBlockList() = runTest {
+        val visibility = Visibility(AuthorVisibilitySnapshot())
         val result = ShopBrowsingSession(CheckInTestSessions(), visibility = visibility)
-            .details(repository { reads++; Result.success(details(emptyList())) }).getDetails("shop")
-        assertSame(error, result.exceptionOrNull())
-        assertEquals(0, reads)
+            .details(repository { Result.success(details(emptyList())) }).getDetails("shop")
+        assertTrue(result.isSuccess)
+        assertEquals(0, visibility.refreshes)
     }
 
     @Test fun revisionChangeRevokesEvenANonCooperativeLateRead() = runTest {
@@ -57,12 +55,10 @@ class ShopAuthorVisibilityTest {
         assertFalse(lease.isCurrent())
     }
 
-    private class Visibility(
-        initial: AuthorVisibilitySnapshot,
-        private val refreshResult: Result<Unit> = Result.success(Unit),
-    ) : AuthorVisibility {
+    private class Visibility(initial: AuthorVisibilitySnapshot) : AuthorVisibility {
+        var refreshes = 0
         override val visibility = MutableStateFlow(initial)
-        override suspend fun refresh() = refreshResult
+        override suspend fun refresh(): Result<Unit> { refreshes++; return Result.success(Unit) }
     }
 
     private fun repository(read: suspend () -> Result<ShopDetails>) = object : ShopDetailsRepository {
@@ -78,6 +74,6 @@ class ShopAuthorVisibilityTest {
     private fun details(visits: List<ShopCheckIn>) = ShopDetails(
         overview = ShopOverview("shop", "Shop", null, null, null, null, null, 0, false, emptyList()),
         menu = null, schedules = emptyList(), coffee = ShopCoffeeDetails(), contact = null,
-        features = emptyList(), reviews = emptyList(), userCheckIns = emptyList(), checkIns = visits,
+        features = emptyList(), userCheckIns = emptyList(), checkIns = visits,
     )
 }

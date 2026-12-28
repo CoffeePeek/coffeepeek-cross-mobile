@@ -19,11 +19,10 @@ class ShopFeatureMapperTest {
         assertEquals(expected, details.toPublicSummary().brewMethods)
     }
 
-    @Test fun fallsBackToTagsWhenShopTagsContainNoUsableNames() {
+    @Test fun tagsWithoutUsableNamesAndDuplicateMethodsAreDropped() {
         val details = ShopDetailsDto(
             brewMethods = listOf(ShopCatalogItemDto(name = "V60", slug = "v60")),
-            shopTags = Json.parseToJsonElement("""[{"id":"empty","name":" "}]"""),
-            tags = Json.parseToJsonElement("""["Wi-Fi",{"title":"Можно с животными","slug":"pets"},"v60"]"""),
+            tags = Json.parseToJsonElement("""[{"id":"empty","name":" "},"Wi-Fi",{"title":"Можно с животными","slug":"pets"},"v60"]"""),
         )
 
         val features = details.toFeatures()

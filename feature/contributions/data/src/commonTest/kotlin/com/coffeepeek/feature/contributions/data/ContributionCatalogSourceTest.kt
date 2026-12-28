@@ -187,7 +187,7 @@ class ContributionCatalogSourceTest {
           {"id":"","fullUrl":"https://no-id"},
           {"id":"p3","fullUrl":"  "}],
         "roasters":[{"slug":"r","name":"R"}],"equipments":[{"slug":"e"}],"brewMethods":[{"slug":"m","address":{"slug":"public-m"}}],
-        "shopTags":[{"slug":"wifi","name":"Wi-Fi"},{"slug":"wifi"},{"name":"no slug"}],"tags":[{"slug":"old"}],
+        "tags":[{"slug":"wifi","name":"Wi-Fi"},{"slug":"wifi"},{"name":"no slug"}],
         "shopContact":{"instagramLink":"https://instagram.com/cafe","email":"a@b.c","siteLink":"https://cafe.by","phoneNumber":"+375"},
         "menu":{
           "items":[{"slug":"flat","availability":"unknown"},{"slug":"latte","availability":"2","price":"4,5"},{"slug":"espresso","availability":"Present","price":3.2},{"slug":"mystery","availability":"1"}],
@@ -202,7 +202,7 @@ class ContributionCatalogSourceTest {
         assertEquals("+375", snapshot.contacts.phone); assertEquals("a@b.c", snapshot.contacts.email)
         assertEquals("https://cafe.by", snapshot.contacts.website); assertEquals("https://instagram.com/cafe", snapshot.contacts.instagram)
         assertEquals(listOf(ShopPhotoRef("p1", "https://thumb1"), ShopPhotoRef("p2", "https://full2")), snapshot.photos, "sorted, small variant, no-id and no-url photos dropped")
-        assertEquals(listOf("wifi"), snapshot.tagIds, "shop tags first, distinct, slug-less dropped")
+        assertEquals(listOf("wifi"), snapshot.tagIds, "distinct, slug-less dropped")
         assertEquals(listOf("r"), snapshot.roasterIds); assertEquals(listOf("e"), snapshot.equipmentIds); assertEquals(listOf("public-m"), snapshot.brewMethodIds)
         assertEquals(listOf(ShopPhotoRef("m1", "https://menu-detail"), ShopPhotoRef("m2", "https://menu-full2")), snapshot.menuPhotos.take(2))
     }

@@ -20,7 +20,8 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun AuthorBlockingHost(presenter: AuthorBlockingPresenter, onLogin: () -> Unit, bottomClearanceDp: Float) {
     val prompt by presenter.prompt.collectAsStateWithLifecycle()
     val needsLogin by presenter.needsLogin.collectAsStateWithLifecycle()
-    key(presenter) { LifecycleEventEffect(Lifecycle.Event.ON_START) { presenter.refresh() } }
+    // Only a non-empty local list can go stale: an author unblocked on another device would stay hidden here.
+    key(presenter) { LifecycleEventEffect(Lifecycle.Event.ON_START) { if (presenter.blocks.value.items.isNotEmpty()) presenter.refresh() } }
     AuthorBlockingHostContent(prompt, needsLogin, bottomClearanceDp,
         onLogin = {
             presenter.loginHandled()

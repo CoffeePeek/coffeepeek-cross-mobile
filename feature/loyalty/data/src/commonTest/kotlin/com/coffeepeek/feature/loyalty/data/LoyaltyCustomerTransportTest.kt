@@ -5,8 +5,6 @@ import com.coffeepeek.core.network.HttpClientFactory
 import com.coffeepeek.core.network.SessionTokens
 import com.coffeepeek.core.network.configureApiTransport
 import com.coffeepeek.feature.loyalty.api.loyaltyQrToken
-import com.coffeepeek.feature.loyalty.api.LoyaltyEntry
-import com.coffeepeek.feature.loyalty.api.ShopProgram
 import io.ktor.http.content.TextContent
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -79,43 +77,6 @@ class LoyaltyCustomerTransportTest {
     private val programId = "00000000-0000-0000-0000-000000000001"
     private val requestId = "00000000-0000-0000-0000-000000000002"
     private val membershipId = "00000000-0000-0000-0000-000000000003"
-    private val program = ShopProgram(programId, "Coffee", false, 6)
-
-    @Test
-    fun membershipRequiresCurrentStampProgramAndKeepsTheRequestIdOnRetry() = runTest {
-        var requests = 0
-        client("""{"programId":"$programId","membershipId":"$membershipId","progress":2}""") {
-            assertEquals(HttpMethod.Post, it.method)
-            assertEquals("/api/loyalty/programs/$programId/memberships", it.url.encodedPath)
-            assertEquals("""{"requestId":"$requestId"}""", (it.body as TextContent).text)
-            requests++
-        }.use { http ->
-            val customer = transport(http)
-            for (p in listOf(null, program.copy(paused = true), program.copy(stampThreshold = null), program.copy(id = "changed"))) {
-                assertTrue(customer.join(LoyaltyEntry { Result.success(p) }, "shop", programId, requestId).isFailure)
-            }
-            repeat(2) { customer.join(LoyaltyEntry { Result.success(program) }, "shop", programId, requestId).getOrThrow() }
-        }
-        assertEquals(2, requests)
-    }
-
-    @Test
-    fun switchedOrGuestAccountCannotEnroll() = runTest {
-        client("{}") { fail("unexpected enrollment") }.use { http ->
-            val customer = transport(http)
-            val programs = LoyaltyEntry { account = null; Result.success(program) }
-            assertFailsWith<CancellationException> { customer.join(programs, "shop", programId, requestId) }
-            assertFailsWith<CancellationException> { transport(http).join(programs, "shop", programId, requestId) }
-        }
-    }
-
-    @Test
-    fun membershipOfAnotherProgramIsNotSuccess() = runTest {
-        client("""{"programId":"$requestId","membershipId":"$membershipId"}""").use { http ->
-            val result = transport(http).join(LoyaltyEntry { Result.success(program) }, "shop", programId, requestId)
-            assertTrue(result.isFailure)
-        }
-    }
 
     @Test
     fun inactiveShopIsAnOrdinaryCheckInEvenWithStrictHttpClient() = runTest {

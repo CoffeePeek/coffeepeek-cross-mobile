@@ -3,7 +3,6 @@
 "profile_block_author" = "Block author";
 "profile_blocked_message" = "Posts by “%1$@” are hidden. You can unblock them at any time.";
 "profile_blocked_title" = "Author blocked";
-"profile_blocks_load_failed" = "Couldn’t load your blocked authors. Try again.";
 "profile_check_in_actions" = "Check-in actions";
 "profile_check_in_like" = "Like. Likes: %1$d";
 "profile_check_in_unlike" = "Remove like. Likes: %1$d";

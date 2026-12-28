@@ -57,7 +57,6 @@ internal class ShopPhotoUploadBackend(
 }
 
 internal enum class ShopPhotoPurpose(val endpoint: String, val tagging: String? = null) {
-    Review("/api/Photos/review", "is_permanent=False"),
     CheckIn("/api/Photos/check-in"),
 }
 

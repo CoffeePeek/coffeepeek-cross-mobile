@@ -1,9 +1,11 @@
 package com.coffeepeek.feature.favorites.data.backend
 
 import com.coffeepeek.core.network.ApiEnvelope
+import com.coffeepeek.core.network.HttpStatusFailure
 import com.coffeepeek.core.network.requestResult
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.put
@@ -13,7 +15,7 @@ import kotlinx.serialization.Serializable
 
 private const val FAVORITES = "/api/v1/favorites"
 
-internal class FavoritesApiException(message: String) : Exception(message)
+internal class FavoritesApiException(message: String, override val statusCode: Int? = null) : Exception(message), HttpStatusFailure
 
 @Serializable
 internal data class FavoriteAddressDto(val slug: String, val canonicalPath: String, val revision: Int, val isAlias: Boolean)
@@ -51,14 +53,14 @@ internal class FavoritesBackend(private val client: HttpClient) {
         require(kind == "coffee_shop" || kind == "roaster" || kind == "drink")
         require(slug.isNotBlank())
         val response = if (favorite) {
-            client.put(FAVORITES) { url { appendPathSegments(kind, slug, encodeSlash = true) } }
+            client.put(FAVORITES) { expectSuccess = false; url { appendPathSegments(kind, slug, encodeSlash = true) } }
         } else {
-            client.delete(FAVORITES) { url { appendPathSegments(kind, slug, encodeSlash = true) } }
+            client.delete(FAVORITES) { expectSuccess = false; url { appendPathSegments(kind, slug, encodeSlash = true) } }
         }
         // The contract returns 204 with no JSON body for both idempotent mutations.
         if (!response.status.isSuccess()) {
             val message = runCatching { response.body<ApiEnvelope<Unit>>().message }.getOrNull()
-            throw FavoritesApiException(message ?: "Couldn’t update favorites (${response.status.value})")
+            throw FavoritesApiException(message ?: "Couldn’t update favorites (${response.status.value})", response.status.value)
         }
     }
 }

@@ -2,7 +2,6 @@ package com.coffeepeek.admin.di.contentreport
 
 import com.coffeepeek.core.session.Session
 import com.coffeepeek.core.session.SessionReader
-import com.coffeepeek.feature.contentreport.domain.model.ContentReportKind
 import com.coffeepeek.feature.contentreport.domain.model.ContentReportTarget
 import com.coffeepeek.feature.contentreport.domain.repository.ContentReportRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -64,7 +63,7 @@ class IosContentReportTest {
         form.submit()
         runCurrent()
         assertTrue(form.currentState().submitting)
-        assertEquals(listOf(ContentReportTarget(ContentReportKind.CheckIn, "item-1") to "invalid photo"), requests)
+        assertEquals(listOf(ContentReportTarget("item-1") to "invalid photo"), requests)
         completion.complete(Result.success(Unit))
         runCurrent()
         assertTrue(form.currentState().submitted)

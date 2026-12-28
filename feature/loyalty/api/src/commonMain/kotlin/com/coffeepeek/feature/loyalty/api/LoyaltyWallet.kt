@@ -10,10 +10,6 @@ class LoyaltyQr(val token: String, val lifetimeMillis: Long) {
     override fun toString() = "LoyaltyQr(<redacted>)"
 }
 
-fun interface LoyaltyEnrollment {
-    suspend fun join(programs: LoyaltyEntry, slug: String, programId: String, requestId: String): Result<Unit>
-}
-
 interface LoyaltyGuestWallet {
     suspend fun wallet(cursor: String?): Result<LoyaltyWalletSnapshot>
     suspend fun issue(requestId: String, membershipId: String, rewardId: String?): Result<LoyaltyQr>

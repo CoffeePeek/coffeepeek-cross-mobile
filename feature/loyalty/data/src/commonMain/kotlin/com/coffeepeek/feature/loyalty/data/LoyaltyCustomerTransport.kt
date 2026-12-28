@@ -17,7 +17,7 @@ import kotlin.time.Instant
 class LoyaltyCustomerTransport(
     private val http: HttpClient,
     private val currentAccount: () -> Pair<String, Long>?,
-) : LoyaltyGuestWallet, LoyaltyEnrollment, LoyaltyCheckIns {
+) : LoyaltyGuestWallet, LoyaltyCheckIns {
     private val owner = currentAccount()
 
     private fun HttpRequestBuilder.checkInHeaders(allowRefresh: Boolean = true) {
@@ -52,21 +52,6 @@ class LoyaltyCustomerTransport(
             contentType(ContentType.Application.Json)
             setBody(mapOf("coffeeShopId" to shopId, "token" to token))
         }.payload<CheckInWire>().checked(shopId, null).also { check(it.status == "credited") }
-    }
-
-    override suspend fun join(
-        programs: LoyaltyEntry, slug: String, programId: String, requestId: String,
-    ): Result<Unit> = read {
-        require(programId.validId() && requestId.validId())
-        val current = programs.programByShop(slug).getOrThrow()
-        check(current != null && current.id == programId && !current.paused && current.stampThreshold != null)
-        if (owner != currentAccount()) throw CancellationException("Loyalty account changed")
-        val response = http.post("/api/loyalty/programs/$programId/memberships") {
-            authorizeWhile { owner == currentAccount() }
-            contentType(ContentType.Application.Json)
-            setBody(mapOf("requestId" to requestId))
-        }.payload<MembershipWire>()
-        check(response.programId.equals(programId, ignoreCase = true) && response.membershipId.validId())
     }
 
     override suspend fun wallet(cursor: String?) = read {
@@ -128,7 +113,6 @@ private suspend inline fun <reified T> HttpResponse.payload(): T {
     return envelopeData<T> { IllegalStateException("Loyalty response rejected") }
 }
 
-@Serializable private data class MembershipWire(val membershipId: String, val programId: String)
 @Serializable private data class CardsWire(val cards: List<CardWire>, val coupons: List<RewardWire>, val nextCursor: String? = null)
 @Serializable private data class CardWire(
     val membershipId: String, val programName: String, val progress: Int, val rule: RuleWire, val canAccrue: Boolean,

@@ -26,7 +26,7 @@ internal class AuthorBlockRepositoryImpl(
     private var account = accounts.current()
     private val _state = MutableStateFlow(AuthorBlocksState(signedIn = account != null, ready = account == null))
     override val state = _state.asStateFlow()
-    private val _visibility = MutableStateFlow(AuthorVisibilitySnapshot(ready = account == null))
+    private val _visibility = MutableStateFlow(AuthorVisibilitySnapshot())
     override val visibility = _visibility.asStateFlow()
 
     init {
@@ -35,8 +35,7 @@ internal class AuthorBlockRepositoryImpl(
                 val generation = epoch.updateAndGet { it + 1 }
                 account = current
                 _state.value = AuthorBlocksState(signedIn = current != null, ready = current == null, sessionVersion = generation)
-                publish(emptyList(), current == null, generation)
-                if (current != null) refresh()
+                publish(emptyList(), generation)
             }
         }
     }
@@ -71,11 +70,10 @@ internal class AuthorBlockRepositoryImpl(
         lock.withLock {
             requireCurrent(generation)
             check(account != null) { "Sign in to your account" }
-            if (!state.value.ready) {
-                val existing = readAll()
-                requireCurrent(generation)
-                replace(existing, generation)
-            }
+            // The first change also has to load the list, but consumers must see one new revision, not two.
+            val firstLoad = !state.value.ready
+            var items = if (firstLoad) readAll() else state.value.items
+            requireCurrent(generation)
             val authorId = id?.takeIf(String::isNotBlank) ?: resolveId(slug)
             requireCurrent(generation)
             var confirmed = false
@@ -99,19 +97,17 @@ internal class AuthorBlockRepositoryImpl(
                 val actual = try { readAll() } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
                 requireCurrent(generation)
                 if (actual != null) {
-                    replace(actual, generation)
+                    items = actual
                     confirmed = actual.any { it.id == authorId } == blocked
+                    if (!confirmed) replace(actual, generation)
                 }
                 if (!confirmed) throw failure
             }
             requireCurrent(generation)
-            if (confirmed) {
-                val updated = state.value.items.filterNot { it.id == authorId }.let {
-                    if (blocked) listOf(BlockedAuthor(authorId, name, slug, avatarUrl)) + it else it
-                }
-                // Publish immediately only after a server acknowledgement or successful reconciliation.
-                replace(updated, generation)
-            }
+            val updated = items.filterNot { it.id == authorId }
+            // Publish immediately only after a server acknowledgement or successful reconciliation.
+            replace(if (blocked) listOf(BlockedAuthor(authorId, name, slug, avatarUrl)) + updated else updated,
+                generation, changed = firstLoad)
         }
     }
 
@@ -158,22 +154,23 @@ internal class AuthorBlockRepositoryImpl(
         return items.values.toList()
     }
 
-    private fun replace(items: List<BlockedAuthor>, generation: Long) {
+    private fun replace(items: List<BlockedAuthor>, generation: Long, changed: Boolean = false) {
         _state.update { if (it.sessionVersion == generation && account == accounts.current()) AuthorBlocksState(items, signedIn = true, ready = true, sessionVersion = generation) else it }
-        publish(items, ready = true, generation = generation)
+        publish(items, generation, changed)
     }
 
-    private fun publish(items: List<BlockedAuthor>, ready: Boolean, generation: Long) {
+    private fun publish(items: List<BlockedAuthor>, generation: Long, changed: Boolean = false) {
         val ids = items.mapTo(mutableSetOf()) { it.id }
         val slugs = items.mapNotNullTo(mutableSetOf()) { it.slug }
         // An unchanged list must not bump the revision: a periodic refresh (for example the
         // one on every ON_START) would otherwise invalidate every personalized page and wipe
         // the feed the user is looking at, although nothing visible has changed. Consumers
-        // key invalidation on the content, not on the revision counter itself.
+        // key invalidation on the content, not on the revision counter itself. [changed] covers an
+        // unblock made before the list was ever published: the visible sets look the same as before.
         _visibility.update { previous ->
             if (_state.value.sessionVersion != generation || account != accounts.current()) previous
-            else if (previous.ready == ready && previous.blockedIds == ids && previous.blockedSlugs == slugs) previous
-            else AuthorVisibilitySnapshot(previous.revision + 1, ready, ids, slugs)
+            else if (!changed && previous.blockedIds == ids && previous.blockedSlugs == slugs) previous
+            else AuthorVisibilitySnapshot(previous.revision + 1, ids, slugs)
         }
     }
     override fun close() { scope.cancel() }

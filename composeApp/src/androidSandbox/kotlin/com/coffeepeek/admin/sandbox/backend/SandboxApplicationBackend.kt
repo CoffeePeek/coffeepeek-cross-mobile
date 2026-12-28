@@ -519,7 +519,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             add(catalog("v60", "V60"))
             add(catalog("aeropress", "Аэропресс"))
         }
-        putJsonArray("shopTags") {
+        putJsonArray("tags") {
             add(catalog("wifi", "Wi-Fi"))
             add(catalog("pets", "Можно с животными"))
             add(catalog("plant-milk", "Растительное молоко"))

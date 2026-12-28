@@ -16,9 +16,6 @@
 "content_report_check_in_sign_in" = "Sign in to your account";
 "content_report_forbidden" = "This action isn’t available for this check-in";
 "content_report_check_in_missing" = "The check-in was deleted or is no longer available";
-"content_report_review_missing" = "The review was deleted or is no longer available";
-"content_report_rate_limit" = "Too many submissions. Try again later";
-"content_report_failed" = "Couldn’t send the report. Try again";
 "content_report_check_in_failed" = "Couldn’t complete the action. Try again";
 "content_report_unconfirmed" = "No response from the server. The report may have been sent. Resending from this form is disabled to avoid a duplicate.";
 "content_report_access_failed" = "Couldn’t verify your account. Try again.";

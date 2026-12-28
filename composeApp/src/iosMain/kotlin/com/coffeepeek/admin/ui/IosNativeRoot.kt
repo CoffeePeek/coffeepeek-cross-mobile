@@ -321,7 +321,8 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
     private fun observeForeground() {
         scope.launch { started.collectLatest { active ->
             Analytics.service?.setForeground(active)
-            if (active) authors.refresh()
+            // Only a non-empty local list can go stale (an author unblocked on another device).
+            if (active && authors.blocks.value.items.isNotEmpty()) authors.refresh()
         } }
         scope.launch { foreground.collectLatest { active -> if (active) coroutineScope {
             launch { foregroundNotificationHeartbeat(dependencies.get<NotificationFeature>()::foreground) }

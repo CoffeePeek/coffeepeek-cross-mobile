@@ -9,7 +9,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.ExperimentalTime
 
 internal enum class PublicProfileError {
-    BlocksLoad, Unavailable, Load, Verification, Follow, Favorites, Activity, Connections, CheckIns,
+    Unavailable, Load, Verification, Follow, Favorites, Activity, Connections, CheckIns,
 }
 
 

@@ -17,9 +17,6 @@
     <string name="content_report_check_in_sign_in">Sign in to your account</string>
     <string name="content_report_forbidden">This action isn’t available for this check-in</string>
     <string name="content_report_check_in_missing">This check-in was deleted or is no longer available</string>
-    <string name="content_report_review_missing">This review was deleted or is no longer available</string>
-    <string name="content_report_rate_limit">Too many submissions. Try again later</string>
-    <string name="content_report_failed">Couldn’t send the report. Try again</string>
     <string name="content_report_check_in_failed">Couldn’t complete the action. Try again</string>
     <string name="content_report_unconfirmed">No response from the server. The report may have been sent. Resending from this form is disabled to avoid duplicates.</string>
     <string name="content_report_access_failed">Couldn’t verify your account. Try again.</string>

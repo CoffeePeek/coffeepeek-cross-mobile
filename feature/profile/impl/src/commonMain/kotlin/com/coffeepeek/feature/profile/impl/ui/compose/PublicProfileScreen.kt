@@ -75,7 +75,7 @@ internal fun PublicProfileScreen(
     }
     val visibility by vm.authorVisibility.collectAsStateWithLifecycle(initialValue = vm.currentVisibility())
     var photos by remember(slug) { mutableStateOf<ProfilePhotos?>(null) }
-    val pending = !visibility.ready || state.profile?.let { !it.isBlockedByViewer && visibility.hides(it.authorId, it.slug) } == true
+    val pending = state.profile?.let { !it.isBlockedByViewer && visibility.hides(it.authorId, it.slug) } == true
     val visible = if (pending) state.copy(profile = null, checkIns = emptyList(), connectionKind = null) else state
     slots.contentReady(visible.profile?.slug?.let { "/users/$it" })
     val callbacks = PublicProfileCallbacks(onBack, onOpenShop, onOpenUser, onShare,
