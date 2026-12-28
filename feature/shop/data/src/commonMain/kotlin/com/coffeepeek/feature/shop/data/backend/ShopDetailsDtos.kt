@@ -33,12 +33,9 @@ internal data class ShopDetailsDto(
     @SerialName("shopContact") val contact: ShopContactDto? = null,
     @SerialName("brewMethods") val brewMethods: List<ShopCatalogItemDto> = emptyList(),
     @SerialName("tags") val tags: JsonElement? = null,
-    @SerialName("shopTags") val shopTags: JsonElement? = null,
-    @SerialName("reviews") val reviews: List<ShopReviewDto> = emptyList(),
     @SerialName("checkIns") val checkIns: List<ShopCheckInDto> = emptyList(),
     @SerialName("userCheckIns") val userCheckIns: List<ShopCheckInDto> = emptyList(),
     @SerialName("type") val type: JsonElement? = null,
-    @SerialName("coffeeFocus") val coffeeFocus: JsonElement? = null,
 ) {
     val validCoffeeWave: Int? get() = coffeeWave?.takeIf { it in 1..4 }
 }
@@ -91,7 +88,6 @@ internal data class ShopMenuItemDto(
     @SerialName("availability") val availability: String = "Unknown",
     @SerialName("price") val price: JsonElement? = null,
     @SerialName("currency") val currency: String = "BYN",
-    @SerialName("volumeMl") val volumeMl: JsonElement? = null,
 )
 
 @Serializable

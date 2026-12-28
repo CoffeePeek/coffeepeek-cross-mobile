@@ -2,7 +2,6 @@ package com.coffeepeek.admin.di.contentreport
 
 import com.coffeepeek.core.session.Session
 import com.coffeepeek.core.session.SessionReader
-import com.coffeepeek.feature.contentreport.domain.model.ContentReportKind
 import com.coffeepeek.feature.contentreport.domain.model.ContentReportTarget
 import com.coffeepeek.feature.contentreport.domain.repository.ContentReportRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -36,7 +35,7 @@ class IosContentReportTest {
         Dispatchers.resetMain()
     }
 
-    @Test fun previewReviewBypassesAccountAndRepositoryAndCanGoBack() = runTest(dispatcher) {
+    @Test fun previewBypassesAccountAndRepositoryAndCanGoBack() = runTest(dispatcher) {
         val form = open(preview = true, sessionReader = UnusedSessions)
         runCurrent()
         form.changeText("preview")
@@ -64,7 +63,7 @@ class IosContentReportTest {
         form.submit()
         runCurrent()
         assertTrue(form.currentState().submitting)
-        assertEquals(listOf(ContentReportTarget(ContentReportKind.CheckIn, "item-1") to "invalid photo"), requests)
+        assertEquals(listOf(ContentReportTarget("item-1") to "invalid photo"), requests)
         completion.complete(Result.success(Unit))
         runCurrent()
         assertTrue(form.currentState().submitted)
@@ -125,7 +124,7 @@ class IosContentReportTest {
         sessionReader: SessionReader = sessions,
         repository: ContentReportRepository = ContentReportRepository { _, _ -> error("Unexpected report request") },
     ) = IosContentReport(
-        "item-1", !preview, preview, sessionReader, repository, { backs++ }, { signIns++ },
+        "item-1", preview, sessionReader, repository, { backs++ }, { signIns++ },
     ).also { report = it }
 
     private object UnusedSessions : SessionReader {

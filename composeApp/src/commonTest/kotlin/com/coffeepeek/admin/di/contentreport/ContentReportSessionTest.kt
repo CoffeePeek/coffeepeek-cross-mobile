@@ -10,7 +10,7 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ContentReportSessionTest {
-    private val target = ContentReportTarget(ContentReportKind.CheckIn, "publication")
+    private val target = ContentReportTarget("publication")
 
     @Test fun guestAndExpiredSessionDoNotCallTheWriter() = runTest {
         for (value in listOf(null, Session("expired", userId = "owner"))) {

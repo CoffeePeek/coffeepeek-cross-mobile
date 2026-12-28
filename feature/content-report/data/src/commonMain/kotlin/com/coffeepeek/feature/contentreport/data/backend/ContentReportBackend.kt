@@ -14,21 +14,20 @@ internal class ContentReportBackend(private val client: HttpClient) {
     suspend fun submit(target: ContentReportTarget, reason: String): Result<Unit> {
         if (target.id.isBlank() || !validReportReason(reason)) return Result.failure(ContentReportFailure(ContentReportProblem.InvalidInput))
         return requestResult {
-            val path = if (target.kind == ContentReportKind.CheckIn) "/api/v1/check-ins" else "/api/CoffeeShopReviews"
-            val response = client.post(path) {
+            val response = client.post("/api/v1/check-ins") {
                 url { appendPathSegments(target.id, "reports", encodeSlash = true) }
                 expectSuccess = false
                 contentType(ContentType.Application.Json)
                 setBody(ContentReportRequest(reason.trim()))
             }
-            response.verify(target.kind)
+            response.verify()
         }.fold(onSuccess = { Result.success(it) }, onFailure = { error ->
             Result.failure(error as? ContentReportFailure ?: ContentReportFailure(ContentReportProblem.Unconfirmed))
         })
     }
 }
 
-private suspend fun HttpResponse.verify(kind: ContentReportKind) {
+private suspend fun HttpResponse.verify() {
     if (status.value in 400..499) throw ContentReportFailure(when (status) {
         HttpStatusCode.Unauthorized -> ContentReportProblem.SignInRequired
         HttpStatusCode.Forbidden -> ContentReportProblem.Forbidden
@@ -39,10 +38,5 @@ private suspend fun HttpResponse.verify(kind: ContentReportKind) {
     if (status != HttpStatusCode.Created) throw ContentReportFailure(ContentReportProblem.Unconfirmed)
     val envelope = body<ContentReportResponse>()
     if (!envelope.isSuccess) throw ContentReportFailure(ContentReportProblem.Rejected, envelope.message?.takeIf(String::isNotBlank))
-    val data = envelope.data
-    val receipt = if (kind == ContentReportKind.Review) (data as? JsonObject)?.get("id") as? JsonPrimitive else null
-    if (data == null || data is JsonNull || kind == ContentReportKind.Review &&
-        (receipt?.isString != true || receipt.contentOrNull.isNullOrBlank())) {
-        throw ContentReportFailure(ContentReportProblem.Unconfirmed)
-    }
+    if (envelope.data == null || envelope.data is JsonNull) throw ContentReportFailure(ContentReportProblem.Unconfirmed)
 }

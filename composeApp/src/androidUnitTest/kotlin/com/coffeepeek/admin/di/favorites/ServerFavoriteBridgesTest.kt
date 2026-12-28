@@ -6,6 +6,7 @@ import com.coffeepeek.feature.favorites.domain.model.FavoriteAddress
 import com.coffeepeek.feature.favorites.domain.model.FavoriteEntry
 import com.coffeepeek.feature.favorites.domain.model.FavoriteKind
 import com.coffeepeek.feature.favorites.domain.repository.AccountFavorites
+import com.coffeepeek.core.network.HttpStatusFailure
 import com.coffeepeek.core.session.Session
 import com.coffeepeek.feature.favorites.domain.model.FavoriteShop
 import com.coffeepeek.feature.shop.api.PublicShopSummary
@@ -30,6 +31,7 @@ class ServerFavoriteBridgesTest {
         var afterRead: () -> Unit = {}
         var afterWrite: () -> Unit = {}
         var writeResult: Result<Unit> = Result.success(Unit)
+        var retiredSlug: String? = null
         override fun observeFavorites(): Flow<Result<List<FavoriteEntry>>> = flow {
             observations++; emitAll(state)
         }
@@ -38,23 +40,25 @@ class ServerFavoriteBridgesTest {
         }
         override suspend fun setFavorite(entry: FavoriteEntry, favorite: Boolean): Result<Unit> {
             writes += entry to favorite
+            if (entry.address?.slug == retiredSlug) return Result.failure(HttpFailure(404))
             afterWrite()
             return writeResult
         }
         override fun clearCache() { clears++ }
     }
+    private class HttpFailure(override val statusCode: Int?) : Exception("HTTP $statusCode"), HttpStatusFailure
 
     @Test fun successfulShopAdditionOpensThePickerOnlyAfterTheWriteAndCancelPreservesTheFavorite() = runTest {
         val sessions = CheckInTestSessions()
         val requests = CollectionPickerRequests(sessions, backgroundScope)
-        val server = Server().apply { afterWrite = { assertNull(requests.state.value) } }
+        val server = Server().apply { retiredSlug = "alias"; afterWrite = { assertNull(requests.state.value) } }
         val repo = ServerFavoriteShopsRepository(server, sessions, requests) {
             Result.success(summary())
         }
         repo.save(FavoriteShop("alias", "Alias")).getOrThrow()
         assertEquals("canonical", requests.state.value?.target?.slug)
         requests.dismiss(assertNotNull(requests.state.value))
-        assertEquals(listOf(true), server.writes.map { it.second })
+        assertEquals(listOf("alias" to true, "canonical" to true), server.writes.map { it.first.address?.slug to it.second })
         repo.remove("canonical").getOrThrow()
         assertNull(requests.state.value)
     }
@@ -167,16 +171,26 @@ class ServerFavoriteBridgesTest {
         assertTrue(server.writes.isEmpty())
     }
 
-    @Test fun saveResolvesTheServerAddressInsteadOfInventingAPathFromTheLocalId() = runTest {
+    @Test fun savingACurrentAddressWritesOnceWithoutReadingTheShop() = runTest {
         val server = Server()
+        val repo = ServerFavoriteShopsRepository(server, CheckInTestSessions()) { error("No detail on save") }
+        repo.save(FavoriteShop("canonical", "Canonical")).getOrThrow()
+        assertEquals("canonical", server.writes.single().first.address?.slug)
+        server.writeResult = Result.failure(HttpFailure(503))
+        assertTrue(repo.save(FavoriteShop("canonical", "Canonical")).isFailure)
+        assertEquals(2, server.writes.size)
+    }
+
+    @Test fun saveResolvesTheServerAddressOfARetiredSlug() = runTest {
+        val server = Server().apply { retiredSlug = "old-alias" }
         val repo = ServerFavoriteShopsRepository(server, CheckInTestSessions()) {
             assertEquals("old-alias", it)
             Result.success(summary("Canonical title"))
         }
         repo.save(FavoriteShop("old-alias", "Old title")).getOrThrow()
-        assertEquals(address, server.writes.single().first.address)
-        assertEquals("Canonical title", server.writes.single().first.name)
-        assertTrue(server.writes.single().second)
+        assertEquals(address, server.writes.last().first.address)
+        assertEquals("Canonical title", server.writes.last().first.name)
+        assertEquals(listOf(true, true), server.writes.map { it.second })
     }
 
     @Test fun roasterServerErrorsAreVisibleToTheMigratedScreen() = runTest {

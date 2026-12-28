@@ -34,7 +34,6 @@ data class IosContentReportState(
 /** Reuses account renewal, replacement and revocation from the Compose route's host. */
 class IosContentReport internal constructor(
     id: String,
-    isCheckIn: Boolean,
     preview: Boolean,
     sessions: SessionReader,
     repository: ContentReportRepository,
@@ -49,12 +48,12 @@ class IosContentReport internal constructor(
 
     init {
         if (preview) {
-            val input = NativeContentReportInput(id, isCheckIn, preview = true, loggedIn = false, accessAvailable = true)
+            val input = NativeContentReportInput(id, preview = true, loggedIn = false, accessAvailable = true)
             val report = NativeContentReport(input, repository) { true }
             scope.launch { present(report, owns = { true }, onEvent = ::handlePreview) }
         } else {
             val host = ContentReportHostViewModel(sessions).also { store.put("account", it) }
-            scope.launch { host.state.collectLatest { owner -> presentAccount(host, owner, id, isCheckIn, repository) } }
+            scope.launch { host.state.collectLatest { owner -> presentAccount(host, owner, id, repository) } }
         }
     }
 
@@ -85,10 +84,10 @@ class IosContentReport internal constructor(
     }
 
     private suspend fun presentAccount(
-        host: ContentReportHostViewModel, owner: ContentReportHostState, id: String, isCheckIn: Boolean,
+        host: ContentReportHostViewModel, owner: ContentReportHostState, id: String,
         repository: ContentReportRepository,
     ) {
-        val input = NativeContentReportInput(id, isCheckIn, false, owner.session.isLoggedIn, !owner.unavailable)
+        val input = NativeContentReportInput(id, false, owner.session.isLoggedIn, !owner.unavailable)
         val report = NativeContentReport(input, owner.session.bind(repository), owner.session::isCurrent)
         present(report, owns = { host.state.value === owner }) { event ->
             when (event) {

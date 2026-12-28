@@ -32,6 +32,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 /** Authored for the completion gate; only fake repositories, no app DI or HTTP. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -76,7 +78,8 @@ class ShopCheckInListViewModelTest {
         details: Details = Details(),
         votes: Votes = Votes(),
         viewer: suspend () -> Result<ShopViewer> = { Result.success(ShopViewer(true, "viewer")) },
-    ) = ShopCheckInListViewModel("shop", details, votes, viewer, 0).also { store.put("list", it) }
+        resumeRefreshAfter: Duration = Duration.ZERO,
+    ) = ShopCheckInListViewModel("shop", details, votes, viewer, 0, resumeRefreshAfter = resumeRefreshAfter).also { store.put("list", it) }
 
     @Test fun guestStateContainsOnlyFirstCardAndAggregateRatings() = runTest(dispatcher) {
         val viewModel = viewModel(viewer = { Result.success(ShopViewer(false, "stale-user")) })
@@ -213,6 +216,14 @@ class ShopCheckInListViewModelTest {
         viewModel.onAction(ShopCheckInListAction.Resume)
         runCurrent()
         assertEquals(2, details.calls)
+    }
+
+    @Test fun quickReturnFromAPhotoKeepsTheLoadedListWithoutAnotherRequest() = runTest(dispatcher) {
+        val details = Details()
+        val viewModel = viewModel(details, resumeRefreshAfter = 2.minutes)
+        runCurrent()
+        repeat(3) { viewModel.onAction(ShopCheckInListAction.Resume); runCurrent() }
+        assertEquals(1, details.calls)
     }
 
     @Test fun sameSessionNotificationDoesNotRepeatInitialRequest() = runTest(dispatcher) {
@@ -456,7 +467,7 @@ class ShopCheckInListViewModelTest {
                 overview = ShopOverview(id = "shop", title = "Coffee", description = null, address = null,
                     latitude = null, longitude = null, rating = 4.0, reviewCount = 3, isOpen = true, photos = emptyList()),
                 menu = null, schedules = emptyList(), coffee = ShopCoffeeDetails(), contact = null,
-                features = emptyList(), reviews = emptyList(), userCheckIns = listOf(checkIns.last()), checkIns = checkIns,
+                features = emptyList(), userCheckIns = listOf(checkIns.last()), checkIns = checkIns,
             )
         }
     }

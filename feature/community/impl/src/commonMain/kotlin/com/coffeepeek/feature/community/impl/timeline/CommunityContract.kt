@@ -15,7 +15,7 @@ import com.coffeepeek.feature.community.domain.rules.ownsPost
 
 internal enum class CommunityTimeline { Public, Mine }
 
-internal enum class TimelineError { LoadFailed, BlocksFailed }
+internal enum class TimelineError { LoadFailed }
 
 internal enum class MessageKind { VoteFailed, VisibilityFailed, ReportSent, EditSaved, DeleteFailed }
 

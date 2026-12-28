@@ -16,11 +16,10 @@ fun createContentReportEntry(repository: ContentReportRepository, isCurrent: () 
     DefaultContentReportEntry(repository, isCurrent)
 
 private class DefaultContentReportEntry(private val repository: ContentReportRepository, private val isCurrent: () -> Boolean) : ContentReportEntry {
-    @Composable override fun Content(id: String, isCheckIn: Boolean, isPreview: Boolean, isLoggedIn: Boolean, accessAvailable: Boolean,
+    @Composable override fun Content(id: String, isPreview: Boolean, isLoggedIn: Boolean, accessAvailable: Boolean,
         onBack: () -> Unit, onSignIn: () -> Unit, onRetryAccess: () -> Unit) {
-        val kind = if (isCheckIn) ContentReportKind.CheckIn else ContentReportKind.Review
-        val model = viewModel(key = "content-report:$kind:$id:$isPreview") {
-            ContentReportViewModel(ContentReportTarget(kind, id), isPreview, isLoggedIn, accessAvailable, repository, isCurrent)
+        val model = viewModel(key = "content-report:$id:$isPreview") {
+            ContentReportViewModel(ContentReportTarget(id), isPreview, isLoggedIn, accessAvailable, repository, isCurrent)
         }
         val state by model.state.collectAsStateWithLifecycle()
         val owner = remember(model) { Any() }

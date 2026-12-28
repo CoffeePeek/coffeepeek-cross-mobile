@@ -96,7 +96,7 @@ class ShopDetailIosBridgeTest {
         overview = ShopOverview("shop", "Shop", null, "Address", 53.9, 27.5, 4.5, 4, true,
             listOf(ShopPhoto("hero", "hero-preview", "hero-original"))),
         menu = ShopMenu(photos = listOf(MenuPhoto("menu", "menu-original", "menu-preview"))),
-        schedules = emptyList(), coffee = ShopCoffeeDetails(), features = emptyList(), reviews = emptyList(),
+        schedules = emptyList(), coffee = ShopCoffeeDetails(), features = emptyList(),
         contact = ShopContact(phone = "+375 29 123 45 67", website = "coffeepeek.app"),
         userCheckIns = emptyList(), checkIns = List(4) { index ->
             ShopCheckIn("visit-$index", "author-$index", "shop", "note", "", "", null,

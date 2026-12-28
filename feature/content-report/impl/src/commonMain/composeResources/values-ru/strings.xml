@@ -17,9 +17,6 @@
     <string name="content_report_check_in_sign_in">Войдите в аккаунт</string>
     <string name="content_report_forbidden">Действие недоступно для этого чек-ина</string>
     <string name="content_report_check_in_missing">Чек-ин удалён или больше недоступен</string>
-    <string name="content_report_review_missing">Отзыв удалён или больше недоступен</string>
-    <string name="content_report_rate_limit">Слишком много отправок. Попробуйте позже</string>
-    <string name="content_report_failed">Не удалось отправить жалобу. Попробуйте ещё раз</string>
     <string name="content_report_check_in_failed">Не удалось выполнить действие. Попробуйте ещё раз</string>
     <string name="content_report_unconfirmed">Ответ сервера не получен. Жалоба могла быть отправлена. Повторная отправка в этой форме недоступна, чтобы избежать дубликата.</string>
     <string name="content_report_access_failed">Не удалось проверить аккаунт. Попробуйте ещё раз.</string>

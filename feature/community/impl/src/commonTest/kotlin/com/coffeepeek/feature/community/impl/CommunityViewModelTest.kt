@@ -396,25 +396,13 @@ class CommunityViewModelTest {
         assertEquals(listOf("item:Shop:shop", "item:Photo:home", "item:Share:home"), analytics.events)
     }
 
-    @Test fun aNotReadyBlockListIsRefreshedOnceAndTheFeedIsRequestedOnce() = runTest(dispatcher) {
-        val authors = FakeAuthors(ready = false)
+    @Test fun theFeedLoadsWithoutRequestingTheBlockList() = runTest(dispatcher) {
+        val authors = FakeAuthors()
         val repo = FakeRepository().apply { feed = { _, _, _ -> Result.success(page("first")) } }
         val vm = model(repo, authors = authors)
-        assertEquals(1, authors.refreshes)
-        assertEquals(1, repo.feedRequests.size) // the snapshot that this refresh publishes does not restart the load
+        assertEquals(0, authors.refreshes)
+        assertEquals(1, repo.feedRequests.size)
         assertEquals(listOf("first"), vm.state.value.items.map { it.id })
-    }
-
-    @Test fun aFailedBlockListRefreshShowsTheErrorWithoutRequestingPostsAndRetryLoads() = runTest(dispatcher) {
-        val authors = FakeAuthors(ready = false)
-        var succeed = false
-        authors.refresh = { if (succeed) { authors.visibility.value = AuthorVisibilitySnapshot(1); Result.success(Unit) } else Result.failure(IllegalStateException("Blocks unavailable")) }
-        val repo = FakeRepository().apply { feed = { _, _, _ -> Result.success(page("first")) } }
-        val vm = model(repo, authors = authors)
-        assertEquals(TimelineError.BlocksFailed, vm.state.value.error); assertTrue(repo.feedRequests.isEmpty())
-        succeed = true
-        vm.send(CommunityAction.Retry, this)
-        assertEquals(listOf("first"), vm.state.value.items.map { it.id }); assertEquals(1, repo.feedRequests.size)
     }
 
     @Test fun aBlockInvalidatesTheCursorAndALatePageCannotRestoreTheAuthorAndAnUnblockReloads() = runTest(dispatcher) {

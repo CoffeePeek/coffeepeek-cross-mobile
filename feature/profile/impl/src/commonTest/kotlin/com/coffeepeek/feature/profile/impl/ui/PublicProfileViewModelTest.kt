@@ -805,18 +805,6 @@ class PublicProfileViewModelTest {
         assertEquals(1, checkInRequests)
     }
 
-    @Test
-    fun anUnreadyVisibilityListIsRefreshedBeforeTheProfileLoadsAndItsFailureBlocksTheScreen() = runTest(dispatcher) {
-        val visibility = FakeVisibility(ProfileAuthorVisibilityState(ready = false)).apply { refreshResult = Result.failure(IllegalStateException("down")) }
-        var profileRequests = 0
-        val data = FakeData().apply { profile = { profileRequests++; Result.success(PublicProfile("canonical", "n", null, null, PublicProfileStats(0, 0, 0, 0), emptyList(), null)) } }
-        val vm = model("canonical", data, visibility = visibility); runCurrent()
-        assertEquals(1, visibility.refreshes)
-        assertEquals(0, profileRequests)
-        assertNull(vm.state.value.profile)
-        assertEquals(PublicProfileError.BlocksLoad, vm.state.value.error)
-    }
-
     private fun checkIn(id: String) = PublicProfileCheckIn(id, null, "Дома", "Кофе", null, null, "", "2026-10-15", emptyList())
     private fun TestScope.toggleLike(vm: PublicProfileViewModel) {
         vm.onAction(PublicProfileAction.ToggleCheckInLike("one"))
@@ -874,10 +862,7 @@ private class FakeAccounts(user: String? = null, own: OwnProfile? = null) : Prof
 
 private class FakeVisibility(initial: ProfileAuthorVisibilityState = ProfileAuthorVisibilityState()) : ProfileAuthorVisibility {
     private val state = MutableStateFlow(initial)
-    var refreshResult: Result<Unit> = Result.success(Unit)
-    var refreshes = 0
     fun publish(value: ProfileAuthorVisibilityState) { state.update { value } }
     override fun current() = state.value
     override fun observe(): Flow<ProfileAuthorVisibilityState> = state
-    override suspend fun refresh(): Result<Unit> { refreshes++; return refreshResult }
 }

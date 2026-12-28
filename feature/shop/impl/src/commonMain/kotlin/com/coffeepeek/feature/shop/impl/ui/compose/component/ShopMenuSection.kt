@@ -125,7 +125,7 @@ private fun previewMenu() = ShopMenu(
     updatedAtUtc = "2026-10-03T10:00:00Z",
     currency = "BYN",
     items = listOf(
-        ShopMenuItem("flat-white", "Флэт уайт", "Flat white", "Espresso", "Present", 5.5, "BYN", 250),
-        ShopMenuItem("filter", "Фильтр", "Filter", "Filter", "Present", 6.0, "BYN", null),
+        ShopMenuItem("flat-white", "Флэт уайт", "Flat white", "Espresso", "Present", 5.5, "BYN"),
+        ShopMenuItem("filter", "Фильтр", "Filter", "Filter", "Present", 6.0, "BYN"),
     ),
 )

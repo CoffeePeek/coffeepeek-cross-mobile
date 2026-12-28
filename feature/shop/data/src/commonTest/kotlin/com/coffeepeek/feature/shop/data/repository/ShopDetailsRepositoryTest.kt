@@ -70,13 +70,6 @@ class ShopDetailsRepositoryTest {
               "data":{
                 "address":{"slug":"shop-1","canonicalPath":"/coffee-shops/shop-1"},
                 "checkInCount":"23",
-                "reviews":[{
-                  "id":"review-1","moderationReviewId":"moderation-1","userId":"user-1",
-                  "coffeeShopId":"shop-1","username":"Alex","header":"Great","comment":"Coffee",
-                  "rating":{"place":"5","service":4,"coffee":4.9},
-                  "photos":[{"storageKey":"reviews/photo.jpg"},{"fullUrl":"https://cdn.example.com/second.jpg"}],
-                  "createdAtUtc":"2026-10-01T12:00:00Z","helpfulCount":3,"isHelpfulByCurrentUser":true
-                }],
                 "checkIns":[{
                   "id":"checkin-1","author":{"slug":"user-1"},"shop":{"slug":"shop-1"},"username":"Alex","text":"Visited",
                   "authorAvatarUrl":"/api/Users/user-1/avatar?signature=issued",
@@ -101,14 +94,6 @@ class ShopDetailsRepositoryTest {
         try {
             val details = createShopDetailsRepository(client, "https://files.example.com/") { 0 }
                 .getDetails("shop-1").getOrThrow()
-            val review = details.reviews.single()
-            assertEquals("moderation-1", review.moderationReviewId)
-            assertEquals(5, review.rating.place)
-            assertEquals(4, review.rating.coffee)
-            assertEquals(3, review.helpfulCount)
-            assertTrue(review.isHelpfulByCurrentUser)
-            assertEquals(listOf("https://files.example.com/api/file/reviews/photo.jpg",
-                "https://cdn.example.com/second.jpg"), review.photoUrls)
             assertEquals(23, details.overview.reviewCount)
             val checkIn = details.checkIns.single()
             assertEquals("user-1", checkIn.userId)
@@ -161,7 +146,7 @@ class ShopDetailsRepositoryTest {
                 "menu":{
                   "currency":"",
                   "items":[
-                    {"slug":"flat-white","nameRu":"Флэт уайт","category":"Coffee","availability":"Present","price":"5,50","volumeMl":"250","currency":""},
+                    {"slug":"flat-white","nameRu":"Флэт уайт","category":"Coffee","availability":"Present","price":"5,50","currency":""},
                     {"slug":"filter","availability":"Absent","price":7}
                   ],
                   "photos":[{"id":"second","fullUrl":"https://photo/2","sortIndex":2},{"id":"first","fullUrl":"https://photo/1","sortIndex":1}]
@@ -177,7 +162,6 @@ class ShopDetailsRepositoryTest {
             assertEquals("BYN", details.menu?.currency)
             assertEquals(3, details.overview.coffeeWave)
             assertEquals(5.5, details.menu?.items?.first()?.price)
-            assertEquals(250, details.menu?.items?.first()?.volumeMl)
             assertEquals("BYN", details.menu?.items?.first()?.currency)
             assertEquals(listOf("first", "second"), details.menu?.photos?.map { it.id })
             assertEquals("01:30", details.schedules[2].intervals.single().openTime)
@@ -206,8 +190,7 @@ class ShopDetailsRepositoryTest {
                 "roasters":[{"id":"obsolete-id","slug":"old-slug","address":{"slug":"roaster-1","canonicalPath":"/roasters/roaster-1"},"name":"  Roaster  ","photoUrl":" https://photo/roaster "}],
                 "equipments":[{"id":"equipment-1","name":" V60 "}],
                 "brewMethods":[{"id":"brew-1","name":" Эспрессо ","slug":"espresso"}],
-                "shopTags":[{"id":"tag-1","name":" Wi-Fi ","slug":"wifi"},"Эспрессо"],
-                "tags":["Ignored fallback"],
+                "tags":[{"id":"tag-1","name":" Wi-Fi ","slug":"wifi"},"Эспрессо"],
                 "shopContact":{"phoneNumber":" +375 29 123 45 67 ","email":" a@example.com ","siteLink":" https://example.com ","instagramLink":" @coffee "},
                 "menu":{"photos":[]},"otherField":"ignored"
               }
@@ -278,7 +261,6 @@ class ShopDetailsRepositoryTest {
             assertTrue(details.coffee.equipment.isEmpty())
             assertNull(details.contact)
             assertTrue(details.features.isEmpty())
-            assertTrue(details.reviews.isEmpty())
             assertTrue(details.userCheckIns.isEmpty())
             assertTrue(repository.getDetails("shop-1").isFailure)
         } finally {

@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.favorites.data.backend
 
 import com.coffeepeek.core.network.HttpClientFactory
+import com.coffeepeek.core.network.HttpStatusFailure
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
@@ -79,7 +80,8 @@ class FavoritesBackendContractTest {
         try {
             val service = FavoritesBackend(client)
             assertTrue(service.getFavorites().isFailure)
-            assertTrue(service.setFavorite("roaster", "sample", true).isFailure)
+            val failure = service.setFavorite("roaster", "sample", true).exceptionOrNull()
+            assertEquals(503, (failure as HttpStatusFailure).statusCode)
         } finally { client.close() }
     }
 }

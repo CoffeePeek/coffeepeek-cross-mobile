@@ -15,7 +15,7 @@ internal fun ShopDetailsDto.toPublicSummary() = PublicShopSummary(
     photoUrl = photos.firstOrNull()?.let { it.urls?.card?.takeIf(String::isNotBlank) ?: it.fullUrl?.takeIf(String::isNotBlank) },
     description = description, address = location?.address, rating = rating.takeIf { it > 0 },
     reviewCount = checkInCount.toFlexibleInt(), isOpen = isOpen,
-    tags = (tags.publicTagNames() + shopTags.publicTagNames()).map(String::trim).filter(String::isNotBlank).distinct()
+    tags = tags.publicTagNames().map(String::trim).filter(String::isNotBlank).distinct()
         .ifEmpty { (brewMethods + coffeeBeans).mapNotNull { it.name?.takeIf(String::isNotBlank) } }.take(3),
     slug = publicAddress.slug, canonicalPath = publicAddress.canonicalPath, revision = publicAddress.revision, isAlias = publicAddress.isAlias,
     title = name.orEmpty(), coffeeWave = validCoffeeWave, latitude = location?.latitude, longitude = location?.longitude,

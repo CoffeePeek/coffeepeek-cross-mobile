@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.emptyFlow
 interface SavedCollectionsRepository {
     /** Successful owner mutations invalidate account-scoped projections. */
     fun observeChanges(): Flow<Unit> = emptyFlow()
+    /** Only the mutations that can add or remove a place; renaming or featuring a list keeps every heart as is. */
+    fun observeItemChanges(): Flow<Unit> = observeChanges()
     /** Last successful owner read for the active account; null means no verified snapshot. */
     fun cachedMine(target: SavedCollectionTarget? = null): List<SavedCollectionSummary>? = null
     /** Confirmed owner/target snapshot still within the cache lifetime; null requires a read before editing memberships. */

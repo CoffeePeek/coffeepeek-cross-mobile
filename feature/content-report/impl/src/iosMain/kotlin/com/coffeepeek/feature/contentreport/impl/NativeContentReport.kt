@@ -1,7 +1,6 @@
 package com.coffeepeek.feature.contentreport.impl
 
 import androidx.lifecycle.ViewModelStore
-import com.coffeepeek.feature.contentreport.domain.model.ContentReportKind
 import com.coffeepeek.feature.contentreport.domain.model.ContentReportProblem
 import com.coffeepeek.feature.contentreport.domain.model.ContentReportTarget
 import com.coffeepeek.feature.contentreport.domain.repository.ContentReportRepository
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.mapNotNull
 /** Configuration comes from the route and the app's account-bound report host. */
 data class NativeContentReportInput(
     val id: String,
-    val isCheckIn: Boolean,
     val preview: Boolean,
     val loggedIn: Boolean,
     val accessAvailable: Boolean,
@@ -60,9 +58,8 @@ class NativeContentReport(
 private fun reportModel(
     input: NativeContentReportInput, repository: ContentReportRepository, isCurrent: () -> Boolean,
 ): ContentReportViewModel {
-    val kind = if (input.isCheckIn) ContentReportKind.CheckIn else ContentReportKind.Review
     return ContentReportViewModel(
-        ContentReportTarget(kind, input.id), input.preview, input.loggedIn, input.accessAvailable, repository, isCurrent,
+        ContentReportTarget(input.id), input.preview, input.loggedIn, input.accessAvailable, repository, isCurrent,
     )
 }
 
@@ -80,13 +77,9 @@ private fun ContentReportState.nativeSnapshot() = NativeContentReportState(
 private fun ContentReportState.errorKey(problem: ContentReportProblem): String = when (problem) {
     ContentReportProblem.InvalidInput -> "content_report_validation"
     ContentReportProblem.SignInRequired ->
-        if (isLoggedIn && isCheckIn) "content_report_check_in_sign_in" else "content_report_sign_in"
-    ContentReportProblem.Forbidden ->
-        if (isCheckIn) "content_report_forbidden" else "content_report_failed"
-    ContentReportProblem.NotFound ->
-        if (isCheckIn) "content_report_check_in_missing" else "content_report_review_missing"
-    ContentReportProblem.RateLimited ->
-        if (isCheckIn) "content_report_check_in_failed" else "content_report_rate_limit"
-    ContentReportProblem.Rejected, ContentReportProblem.Unconfirmed ->
-        if (isCheckIn) "content_report_check_in_failed" else "content_report_failed"
+        if (isLoggedIn) "content_report_check_in_sign_in" else "content_report_sign_in"
+    ContentReportProblem.Forbidden -> "content_report_forbidden"
+    ContentReportProblem.NotFound -> "content_report_check_in_missing"
+    ContentReportProblem.RateLimited, ContentReportProblem.Rejected, ContentReportProblem.Unconfirmed ->
+        "content_report_check_in_failed"
 }

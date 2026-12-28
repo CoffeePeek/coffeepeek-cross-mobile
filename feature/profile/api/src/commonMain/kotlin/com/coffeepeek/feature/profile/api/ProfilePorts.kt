@@ -47,14 +47,13 @@ interface ProfileAccountPort {
     suspend fun loadOwnProfile(forceRefresh: Boolean): Result<OwnProfile>
 }
 
-/** Which authors the viewer has blocked. [hides] is also true while the list is not ready, so nothing leaks before it loads. */
+/** Which authors the viewer has blocked. The server enforces blocks; this hides what is already on screen. */
 data class ProfileAuthorVisibilityState(
     val revision: Long = 0,
-    val ready: Boolean = true,
     val blockedIds: Set<String> = emptySet(),
     val blockedSlugs: Set<String> = emptySet(),
 ) {
-    fun hides(authorId: String?, slug: String?): Boolean = !ready ||
+    fun hides(authorId: String?, slug: String?): Boolean =
         (authorId != null && authorId in blockedIds) || (slug != null && slug in blockedSlugs)
 }
 
@@ -63,13 +62,11 @@ interface ProfileAuthorVisibility {
 
     /** Replays the current state, then every change. A new [ProfileAuthorVisibilityState.revision] invalidates personalized pages. */
     fun observe(): Flow<ProfileAuthorVisibilityState>
-    suspend fun refresh(): Result<Unit>
 
     object None : ProfileAuthorVisibility {
         private val state = ProfileAuthorVisibilityState()
         override fun current() = state
         override fun observe(): Flow<ProfileAuthorVisibilityState> = flowOf(state)
-        override suspend fun refresh() = Result.success(Unit)
     }
 }
 

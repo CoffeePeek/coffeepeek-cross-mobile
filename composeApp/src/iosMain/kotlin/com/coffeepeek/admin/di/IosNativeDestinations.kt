@@ -111,8 +111,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
     }
     private fun reports(screen: Navigator.Screen): (() -> UIViewController)? = when (screen) {
         is Navigator.Screen.ReportShop -> iosShopReportContent(ui.makeShopReportController, ::languageTag, dependencies.get(), dependencies.get())(screen.shopId, screen.shopTitle)
-        is Navigator.Screen.ReportReview -> iosContentReportContent(ui.makeContentReportController, ::languageTag, dependencies.get(), dependencies.get())(screen.reviewId, false, screen.isPreview)
-        is Navigator.Screen.ReportCheckIn -> iosContentReportContent(ui.makeContentReportController, ::languageTag, dependencies.get(), dependencies.get())(screen.checkInId, true, false)
+        is Navigator.Screen.ReportCheckIn -> iosContentReportContent(ui.makeContentReportController, ::languageTag, dependencies.get(), dependencies.get())(screen.checkInId, false)
         else -> null
     }
     private fun other(screen: Navigator.Screen): (() -> UIViewController)? = when (screen) {

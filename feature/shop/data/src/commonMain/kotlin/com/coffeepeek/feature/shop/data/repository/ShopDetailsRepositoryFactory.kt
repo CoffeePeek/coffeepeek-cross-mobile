@@ -47,7 +47,6 @@ private class DefaultShopDetailsRepository(
             coffee = data.toCoffeeDetails(),
             contact = data.contact?.toDomainOrNull(),
             features = data.toFeatures(),
-            reviews = data.reviews.mapNotNull { it.toDomain(files) },
             userCheckIns = data.userCheckIns.mapNotNull { it.toDomain(files) },
             checkIns = data.checkIns.mapNotNull { it.toDomain(files) },
         )

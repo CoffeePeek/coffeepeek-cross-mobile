@@ -19,7 +19,7 @@ class PublicShopDetailsTest {
                 "priceRange":"2","coffeeWave":3,"location":{"address":"Main 1","latitude":53.9,"longitude":27.56},
                 "brewMethods":[{"name":"V60"},{"name":" "}],"roasters":[{"photoUrl":"logo"},{"photoUrl":"logo"},{"photoUrl":""}],
                 "photos":[{"fullUrl":"full","urls":{"card":"card","detail":"detail"}}],
-                "tags":[" Фильтр ",{"name":"Зерно"}],"shopTags":[{"title":"Фильтр"},{"label":"Еда"},"Четвёртый"],
+                "tags":[" Фильтр ",{"name":"Зерно"},{"title":"Фильтр"},{"label":"Еда"},"Четвёртый"],
                 "menu":{"items":[{"slug":"coffee"}]}}}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
         }).api("https://api.example")
         try {

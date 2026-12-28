@@ -79,7 +79,6 @@ internal data class RefShopDto(
     @SerialName("equipments") val equipments: List<RefCatalogItemDto> = emptyList(),
     @SerialName("brewMethods") val brewMethods: List<RefCatalogItemDto> = emptyList(),
     @SerialName("tags") val tags: JsonElement? = null,
-    @SerialName("shopTags") val shopTags: JsonElement? = null,
     @SerialName("shopContact") val shopContact: RefContactDto? = null,
     @SerialName("menu") val menu: RefMenuDto? = null,
 )

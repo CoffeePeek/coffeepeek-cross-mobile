@@ -5,7 +5,7 @@ import com.coffeepeek.feature.contentreport.domain.model.ContentReportProblem
 internal data class ContentReportError(val problem: ContentReportProblem, val serverMessage: String? = null)
 
 internal data class ContentReportState(
-    val text: String = "", val isPreview: Boolean = false, val isCheckIn: Boolean = true,
+    val text: String = "", val isPreview: Boolean = false,
     val isLoggedIn: Boolean = false, val accessAvailable: Boolean = true,
     val isSubmitting: Boolean = false, val isSubmitted: Boolean = false,
     val deliveryUnconfirmed: Boolean = false, val error: ContentReportError? = null,

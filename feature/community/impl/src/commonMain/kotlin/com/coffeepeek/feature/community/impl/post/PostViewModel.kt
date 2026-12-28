@@ -93,7 +93,7 @@ internal class PostViewModel(
         currentState.isLoggedIn != null && accountKey == key && account.currentAccountKey() == key
 
     private fun isBlocked(post: CommunityPost): Boolean =
-        authors.visibility.value.let { it.ready && it.hides(post.author.id, post.author.slug) }
+        authors.visibility.value.hides(post.author.id, post.author.slug)
 
     private fun hidePost() {
         generation++

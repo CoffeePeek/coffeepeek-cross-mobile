@@ -22,9 +22,8 @@ class ContentReportViewModelTest {
     @BeforeTest fun setup() { Dispatchers.setMain(dispatcher) }
     @AfterTest fun cleanup() { store.clear(); Dispatchers.resetMain() }
 
-    private fun model(preview: Boolean = false, loggedIn: Boolean = true, access: Boolean = true,
-        kind: ContentReportKind = ContentReportKind.CheckIn, id: String = "publication") =
-        ContentReportViewModel(ContentReportTarget(kind, id), preview, loggedIn, access, repository, { current })
+    private fun model(preview: Boolean = false, loggedIn: Boolean = true, access: Boolean = true, id: String = "publication") =
+        ContentReportViewModel(ContentReportTarget(id), preview, loggedIn, access, repository, { current })
             .also { store.put("form", it) }
     private fun TestScope.send(model: ContentReportViewModel, action: ContentReportAction) {
         model.onAction(action)
@@ -55,7 +54,7 @@ class ContentReportViewModelTest {
         type(model, "changed")
         assertTrue(model.state.value.isSubmitting)
         assertEquals("  Причина  ", model.state.value.text)
-        assertEquals(listOf(ContentReportTarget(ContentReportKind.CheckIn, "publication") to "Причина"), calls)
+        assertEquals(listOf(ContentReportTarget("publication") to "Причина"), calls)
         gate.complete(Result.success(Unit))
         runCurrent()
         assertTrue(model.state.value.isSubmitted)
@@ -77,9 +76,9 @@ class ContentReportViewModelTest {
         assertTrue(calls.isEmpty())
     }
 
-    @Test fun reviewTargetAndExplicitBusinessRejectionCanBeCorrectedAndResubmitted() = runTest(dispatcher) {
+    @Test fun explicitBusinessRejectionCanBeCorrectedAndResubmitted() = runTest(dispatcher) {
         response = { Result.failure(ContentReportFailure(ContentReportProblem.Rejected, "Исправьте причину")) }
-        val model = model(kind = ContentReportKind.Review)
+        val model = model()
         type(model)
         send(model, ContentReportAction.Submit())
         assertEquals("Исправьте причину", model.state.value.error?.serverMessage)
@@ -88,7 +87,6 @@ class ContentReportViewModelTest {
         type(model, "Другая причина")
         send(model, ContentReportAction.Submit())
         assertTrue(model.state.value.isSubmitted)
-        assertTrue(calls.all { it.first.kind == ContentReportKind.Review })
         assertEquals(2, calls.size)
     }
 

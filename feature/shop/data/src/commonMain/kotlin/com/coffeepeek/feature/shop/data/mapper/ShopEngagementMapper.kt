@@ -3,12 +3,10 @@ package com.coffeepeek.feature.shop.data.mapper
 import com.coffeepeek.feature.shop.data.backend.ShopCheckInDto
 import com.coffeepeek.feature.shop.data.backend.ShopCheckInPhotoVariantDto
 import com.coffeepeek.feature.shop.data.backend.ShopRatingDto
-import com.coffeepeek.feature.shop.data.backend.ShopReviewDto
 import com.coffeepeek.feature.shop.domain.model.ShopCheckIn
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInVisibility
 import com.coffeepeek.feature.shop.domain.model.ShopCheckInModerationState
 import com.coffeepeek.feature.shop.domain.model.ShopRating
-import com.coffeepeek.feature.shop.domain.model.ShopReview
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -44,24 +42,6 @@ internal class ShopFileUrlResolver(baseUrl: String) {
         (value.startsWith("https://", ignoreCase = true) || value.startsWith("http://", ignoreCase = true)) &&
             value.substringAfter("://").substringBefore('/').isNotBlank() &&
             value.none { it.isWhitespace() || it.code < 0x20 }
-}
-
-internal fun ShopReviewDto.toDomain(files: ShopFileUrlResolver): ShopReview? {
-    if (id.isBlank()) return null
-    return ShopReview(
-        id = id,
-        moderationReviewId = moderationReviewId,
-        userId = userId,
-        shopId = shopId,
-        username = username.orEmpty(),
-        header = header.orEmpty(),
-        comment = comment.orEmpty(),
-        rating = rating.toDomain(),
-        createdAtUtc = createdAtUtc,
-        photoUrls = photos.mapNotNull { files.resolve(it.storageKey, it.fullUrl) },
-        helpfulCount = helpfulCount,
-        isHelpfulByCurrentUser = isHelpfulByCurrentUser,
-    )
 }
 
 internal fun ShopCheckInDto.toDomain(files: ShopFileUrlResolver): ShopCheckIn? {
