@@ -207,7 +207,30 @@ private val previewCatalogs = Catalogs(
 @Preview @Composable private fun AddShopBasicPreviewDark() = AddShopBasicPreview(true)
 
 @Composable private fun AddShopBasicPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    androidx.compose.material3.Surface { AddShopContent(AddShopState(signedIn = true, catalogsLoading = false, catalogs = previewCatalogs, name = "Surf Coffee"), AddShopHost(), noCallbacks, {}) }
+    androidx.compose.material3.Surface {
+        AddShopContent(AddShopState(signedIn = true, catalogsLoading = false, catalogs = previewCatalogs,
+            cityId = "minsk", address = "Sandbox street, 1"), AddShopHost(), noCallbacks, {})
+    }
+}
+
+@Preview @Composable private fun AddShopContactsPreviewLight() = AddShopContactsPreview(false)
+@Preview @Composable private fun AddShopContactsPreviewDark() = AddShopContactsPreview(true)
+
+@Composable private fun AddShopContactsPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+    androidx.compose.material3.Surface {
+        AddShopContent(AddShopState(signedIn = true, catalogsLoading = false, catalogs = previewCatalogs,
+            step = AddShopStep.Contacts), AddShopHost(), noCallbacks, {})
+    }
+}
+
+@Preview @Composable private fun AddShopPhotosPreviewLight() = AddShopPhotosPreview(false)
+@Preview @Composable private fun AddShopPhotosPreviewDark() = AddShopPhotosPreview(true)
+
+@Composable private fun AddShopPhotosPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+    androidx.compose.material3.Surface {
+        AddShopContent(AddShopState(signedIn = true, catalogsLoading = false, catalogs = previewCatalogs,
+            step = AddShopStep.Photos), AddShopHost(), noCallbacks, {})
+    }
 }
 
 @Preview @Composable private fun AddShopFeaturesPreviewLight() = AddShopFeaturesPreview(false)

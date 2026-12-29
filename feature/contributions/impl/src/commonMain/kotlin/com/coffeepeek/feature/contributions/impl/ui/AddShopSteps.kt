@@ -6,7 +6,6 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_loading
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_address_label
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_address_placeholder
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_city_label
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_contacts_intro
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_description_label
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_description_placeholder
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_email_label
@@ -27,7 +26,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import com.coffeepeek.core.designsystem.component.CoffeePeekFilledIconButton as FilledIconButton
@@ -58,8 +56,6 @@ import com.coffeepeek.feature.contributions.impl.shop.LocationHint
 
 @Composable
 internal fun StepBasic(state: AddShopState, onAction: (AddShopAction) -> Unit) {
-    RequiredLegend()
-    Spacer(Modifier.height(CoffeePeekDimens.spacing3))
     val issues = state.basicsIssues
     FormField(stringResource(Res.string.contributions_shop_name_label), required = true) {
         OutlinedField(
@@ -69,7 +65,7 @@ internal fun StepBasic(state: AddShopState, onAction: (AddShopAction) -> Unit) {
         )
     }
     Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-    FormField(stringResource(Res.string.contributions_shop_description_label), optional = true) {
+    FormField(stringResource(Res.string.contributions_shop_description_label)) {
         OutlinedField(state.description, { onAction(AddShopAction.Description(it)) }, stringResource(Res.string.contributions_shop_description_placeholder), minLines = 3, maxLines = 6)
     }
     Spacer(Modifier.height(CoffeePeekDimens.spacing4))
@@ -125,11 +121,6 @@ private fun LocationHint.text() = stringResource(
 
 @Composable
 internal fun StepContacts(state: AddShopState, onAction: (AddShopAction) -> Unit) {
-    OptionalLegend()
-    Text(
-        stringResource(Res.string.contributions_shop_contacts_intro), style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = CoffeePeekDimens.spacing4),
-    )
     val issues = state.contactIssues
     ContactField(Res.string.contributions_shop_phone_label, Res.string.contributions_shop_phone_placeholder, state.phone, KeyboardType.Phone, CoffeePeekIcons.Phone, ContactIssue.Phone.takeIf { it in issues }) { onAction(AddShopAction.Phone(it)) }
     Spacer(Modifier.height(CoffeePeekDimens.spacing3))
@@ -145,7 +136,7 @@ private fun ContactField(
     label: StringResource, placeholder: StringResource, value: String, keyboard: KeyboardType, icon: ImageVector,
     issue: ContactIssue?, onChange: (String) -> Unit,
 ) {
-    FormField(stringResource(label), optional = true) {
+    FormField(stringResource(label)) {
         OutlinedField(value, onChange, stringResource(placeholder), errorText = issue?.takeIf { value.isNotEmpty() }?.message(), keyboardType = keyboard, leadingIcon = icon)
     }
 }

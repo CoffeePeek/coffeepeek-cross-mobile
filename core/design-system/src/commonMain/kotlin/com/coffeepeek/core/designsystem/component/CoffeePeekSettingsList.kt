@@ -32,9 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
@@ -50,17 +49,18 @@ fun CoffeePeekSettingsSection(
 ) {
     Column(modifier = modifier.padding(horizontal = CoffeePeekDimens.settingsPagePadding)) {
         Text(
-            text = title.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
+            text = title.lowercase(),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            letterSpacing = TextUnit(0.08f, TextUnitType.Em),
+            modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing3),
         )
         if (description != null) {
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = CoffeePeekDimens.spacing1),
+                modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing3).padding(top = CoffeePeekDimens.spacing1),
             )
         }
         Spacer(Modifier.height(CoffeePeekDimens.spacing2))
@@ -124,8 +124,8 @@ fun CoffeePeekSettingsRow(
 @Composable
 private fun CoffeePeekSettingsRowText(label: String, description: String?, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        if (description != null) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+        if (!description.isNullOrBlank()) {
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -143,10 +143,10 @@ fun CoffeePeekSettingsDivider() {
 @Composable
 private fun CoffeePeekSettingsListPreviewContent(darkTheme: Boolean) = CoffeePeekTheme(darkTheme = darkTheme) {
     Surface {
-        CoffeePeekSettingsSection("Settings", description = "Presentation only") {
-            CoffeePeekSettingsRow(CoffeePeekIcons.Settings, "Appearance", description = "System theme", onClick = {})
+        CoffeePeekSettingsSection("General") {
+            CoffeePeekSettingsRow(CoffeePeekIcons.Settings, "Appearance", onClick = {})
             CoffeePeekSettingsDivider()
-            CoffeePeekSettingsRow(CoffeePeekIcons.Settings, "Unavailable", onClick = {}, enabled = false)
+            CoffeePeekSettingsRow(CoffeePeekIcons.Notifications, "Notifications", description = "Push unavailable on this device", onClick = {}, enabled = false)
         }
     }
 }

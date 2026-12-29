@@ -1,3 +1,3 @@
 <resources>
-    <string name="notifications_open_error">Couldn’t open the notification. Try again.</string>
+    <string name="notifications_open_error">couldn’t open the notification. try again.</string>
 </resources>

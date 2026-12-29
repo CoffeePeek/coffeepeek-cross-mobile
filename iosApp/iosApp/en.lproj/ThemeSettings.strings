@@ -1,7 +1,7 @@
-"theme.title" = "Theme";
-"theme.heading" = "Appearance";
-"theme.description" = "Choose how coffeepeek looks on your device.";
-"theme.system" = "System";
-"theme.light" = "Light";
-"theme.dark" = "Dark";
-"theme.back" = "Back";
+"theme.title" = "theme";
+"theme.heading" = "appearance";
+"theme.description" = "choose how coffeepeek looks on your device.";
+"theme.system" = "system";
+"theme.light" = "light";
+"theme.dark" = "dark";
+"theme.back" = "back";

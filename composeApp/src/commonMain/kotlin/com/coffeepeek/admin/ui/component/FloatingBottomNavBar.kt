@@ -44,19 +44,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathNode
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorPath
+import androidx.compose.ui.graphics.vector.toPath
 import com.coffeepeek.core.designsystem.component.coffeePeekIconPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -77,7 +78,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.util.lerp
 import com.coffeepeek.admin.ui.NavMetrics
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.modifier.LocalCoffeePeekGlassHazeState
@@ -135,13 +135,14 @@ private fun FloatingNavPill(items: List<FloatingNavItem>, modifier: Modifier, ha
             val selectedIndex = items.indexOfFirst { it.selected && !it.isAction }
             val selection = updateTransition(selectedIndex, label = "navigation-selection")
             val pitch = maxWidth / items.size
+            val captions = rememberNavCaptions(items.map { it.title }, pitch)
             if (selectedIndex >= 0) FloatingNavSelection(selection, pitch, items.lastIndex)
             Row(Modifier.fillMaxSize().selectableGroup()) {
                 items.forEachIndexed { index, item ->
                     val progress = selection.animateFloat(transitionSpec = { selectionMotion() }, label = item.title) {
                         if (it == index) 1f else 0f
                     }
-                    FloatingNavBarItem(item, progress, Modifier.weight(1f).fillMaxHeight())
+                    FloatingNavBarItem(item, captions[index], progress, Modifier.weight(1f).fillMaxHeight())
                 }
             }
         }
@@ -166,7 +167,7 @@ private fun FloatingNavSelection(selection: Transition<Int>, pitch: Dp, lastInde
 }
 
 @Composable
-private fun FloatingNavBarItem(item: FloatingNavItem, selection: State<Float>, modifier: Modifier) {
+private fun FloatingNavBarItem(item: FloatingNavItem, caption: NavCaption, selection: State<Float>, modifier: Modifier) {
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val colors = MaterialTheme.colorScheme
@@ -180,199 +181,105 @@ private fun FloatingNavBarItem(item: FloatingNavItem, selection: State<Float>, m
             else Modifier.selectable(item.selected, interactions, indication = null,
                 role = Role.Tab, onClick = item.onClick))
         .semantics { text = AnnotatedString(item.title) }) {
-        FloatingNavBarCaption(item, selection)
+        FloatingNavBarCaption(item, caption, selection)
     }
 }
 
 @Composable
-private fun FloatingNavBarCaption(item: FloatingNavItem, selection: State<Float>) {
+private fun FloatingNavBarCaption(item: FloatingNavItem, caption: NavCaption, selection: State<Float>) {
     val colors = MaterialTheme.colorScheme
     val activeTint = if (colors.surface.luminance() < 0.5f) colors.primary else LightNavActiveYellow
     val icon = coffeePeekIconPainter(item.icon)
-    val iconMetrics = remember(item.icon) { measureIconVerticalMetrics(item.icon) }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val (inactive, active) = rememberNavCaptions(item.title, constraints.maxWidth)
-        Canvas(Modifier.fillMaxSize()) {
-            val springProgress = selection.value.coerceIn(0f, 1.08f)
-            val progress = selection.value.coerceIn(0f, 1f)
-            val iconSlotHeight = 32.dp.toPx()
-            val baseIconSize = lerp(28.dp.toPx(), 31.dp.toPx(), springProgress)
-            val drawSize = (baseIconSize * iconMetrics.opticalScale).coerceAtMost((size.width - 6.dp.toPx()).coerceAtLeast(baseIconSize))
-            val gap = 1.5.dp.toPx()
-            val captionSlotHeight = maxOf(12.dp.toPx(), active.size.height.toFloat())
-            val contentTop = (size.height - iconSlotHeight - gap - captionSlotHeight) / 2f
-            val iconCenterY = contentTop + iconSlotHeight / 2f
-            val tint = lerp(colors.onSurfaceVariant, activeTint, progress)
-            translate(
-                left = (size.width - drawSize) / 2f,
-                top = iconCenterY - drawSize / 2f + drawSize * iconMetrics.verticalCenterOffset,
-            ) {
-                with(icon) { draw(Size(drawSize, drawSize), colorFilter = ColorFilter.tint(tint)) }
-            }
-            val labelCenter = Offset(size.width / 2f, contentTop + iconSlotHeight + gap + captionSlotHeight / 2f)
-            drawNavCaption(inactive, active, labelCenter, tint, progress, springProgress)
-        }
+    val iconBounds = remember(item.icon) { measureNavIconBounds(item.icon) }
+    Canvas(Modifier.fillMaxSize()) {
+        val iconSlotHeight = 30.dp.toPx()
+        val gap = 2.dp.toPx()
+        val contentTop = (size.height - iconSlotHeight - gap - caption.height) / 2f
+        val iconCenter = Offset(size.width / 2f, contentTop + iconSlotHeight / 2f)
+        val progress = selection.value
+        val tint = lerp(colors.onSurfaceVariant, activeTint, progress.coerceIn(0f, 1f))
+        val iconSize = (24.dp + 3.dp * progress.coerceIn(0f, 1.08f)).toPx()
+        drawNavIcon(icon, item.icon, iconBounds, iconCenter, iconSize, tint)
+        val captionTop = contentTop + iconSlotHeight + gap + caption.baseline - caption.layout.firstBaseline
+        drawText(caption.layout, tint, Offset((size.width - caption.layout.size.width) / 2f, captionTop))
     }
 }
 
 private val LightNavActiveYellow = Color(0xFFB88200)
 
-private data class IconVerticalMetrics(val opticalScale: Float, val verticalCenterOffset: Float)
+/** Use the rendered outlines, including arcs and strokes, for centering and fitting. */
+private fun measureNavIconBounds(icon: ImageVector): Rect =
+    icon.root.navInkBounds()?.takeIf { it.width > 0f && it.height > 0f }
+        ?: Rect(0f, 0f, icon.viewportWidth, icon.viewportHeight)
 
-/** Normalize short wide icons (e.g. person.2) so every nav icon shares the same visual height and baseline. */
-private fun measureIconVerticalMetrics(icon: ImageVector): IconVerticalMetrics {
-    val bounds = NavIconVerticalBounds()
-    bounds.visit(icon.root)
-    val minY = bounds.minY
-    val maxY = bounds.maxY
-    if (!minY.isFinite() || !maxY.isFinite() || maxY <= minY || icon.viewportHeight <= 0f) {
-        return IconVerticalMetrics(opticalScale = 1f, verticalCenterOffset = 0f)
+private fun VectorGroup.navInkBounds(): Rect? {
+    var bounds: Rect? = null
+    for (node in this) {
+        val next = when (node) {
+            is VectorGroup -> node.navInkBounds()
+            is VectorPath -> node.pathData.toPath().getBounds().inflate(if (node.stroke != null) node.strokeLineWidth / 2f else 0f)
+        } ?: continue
+        bounds = bounds?.let {
+            Rect(minOf(it.left, next.left), minOf(it.top, next.top), maxOf(it.right, next.right), maxOf(it.bottom, next.bottom))
+        } ?: next
     }
-    val inkHeight = maxY - minY
-    val targetInkHeight = icon.viewportHeight * 0.8125f
-    val opticalScale = (targetInkHeight / inkHeight).coerceIn(1f, 1.38f)
-    val inkCenterY = (minY + maxY) / 2f
-    val verticalCenterOffset = (icon.viewportHeight / 2f - inkCenterY) / icon.viewportHeight
-    return IconVerticalMetrics(opticalScale = opticalScale, verticalCenterOffset = verticalCenterOffset)
+    return bounds
 }
 
-private class NavIconVerticalBounds {
-    var minY = Float.POSITIVE_INFINITY
-        private set
-    var maxY = Float.NEGATIVE_INFINITY
-        private set
-
-    private fun include(y: Float, pad: Float) {
-        if (y - pad < minY) minY = y - pad
-        if (y + pad > maxY) maxY = y + pad
-    }
-
-    fun visit(group: VectorGroup) {
-        for (node in group) {
-            when (node) {
-                is VectorGroup -> visit(node)
-                is VectorPath -> visit(node)
-            }
-        }
-    }
-
-    private fun visit(path: VectorPath) {
-        val pad = if (path.stroke != null) path.strokeLineWidth / 2f else 0f
-        var currentY = 0f
-        var startY = 0f
-        for (command in path.pathData) {
-            if (command == PathNode.Close) {
-                currentY = startY
-                continue
-            }
-            includeControlPoints(command, currentY, pad)
-            currentY = command.endY(currentY) ?: continue
-            if (command is PathNode.MoveTo || command is PathNode.RelativeMoveTo) startY = currentY
-            include(currentY, pad)
-        }
-    }
-
-    private fun includeControlPoints(command: PathNode, originY: Float, pad: Float) {
-        when (command) {
-            is PathNode.CurveTo -> {
-                include(command.y1, pad)
-                include(command.y2, pad)
-            }
-            is PathNode.RelativeCurveTo -> {
-                include(originY + command.dy1, pad)
-                include(originY + command.dy2, pad)
-            }
-            is PathNode.ReflectiveCurveTo -> include(command.y1, pad)
-            is PathNode.RelativeReflectiveCurveTo -> include(originY + command.dy1, pad)
-            is PathNode.QuadTo -> include(command.y1, pad)
-            is PathNode.RelativeQuadTo -> include(originY + command.dy1, pad)
-            else -> Unit
-        }
-    }
-
-    private fun PathNode.endY(originY: Float): Float? = when (this) {
-        is PathNode.MoveTo -> y
-        is PathNode.RelativeMoveTo -> originY + dy
-        is PathNode.LineTo -> y
-        is PathNode.RelativeLineTo -> originY + dy
-        is PathNode.VerticalTo -> y
-        is PathNode.RelativeVerticalTo -> originY + dy
-        is PathNode.CurveTo -> y3
-        is PathNode.RelativeCurveTo -> originY + dy3
-        is PathNode.ReflectiveCurveTo -> y2
-        is PathNode.RelativeReflectiveCurveTo -> originY + dy2
-        is PathNode.QuadTo -> y2
-        is PathNode.RelativeQuadTo -> originY + dy2
-        is PathNode.ReflectiveQuadTo -> y
-        is PathNode.RelativeReflectiveQuadTo -> originY + dy
-        is PathNode.ArcTo -> arcStartY
-        is PathNode.RelativeArcTo -> originY + arcStartDy
-        else -> null
+private fun DrawScope.drawNavIcon(painter: Painter, icon: ImageVector, bounds: Rect, center: Offset, inkSize: Float, tint: Color) {
+    val availableWidth = (size.width - 6.dp.toPx()).coerceAtLeast(1f)
+    // Wide artwork needs a small optical allowance to stay legible in a square slot.
+    val opticalSize = if (bounds.width > bounds.height * 1.3f) inkSize * 1.15f else inkSize
+    val scale = minOf(opticalSize / maxOf(bounds.width, bounds.height), availableWidth / bounds.width)
+    val drawSize = Size(icon.viewportWidth * scale, icon.viewportHeight * scale)
+    val origin = center - bounds.center * scale
+    translate(origin.x, origin.y) {
+        with(painter) { draw(drawSize, colorFilter = ColorFilter.tint(tint)) }
     }
 }
+
+private data class NavCaption(val layout: TextLayoutResult, val baseline: Float, val height: Float)
 
 @Composable
-private fun rememberNavCaptions(title: String, width: Int): Pair<TextLayoutResult, TextLayoutResult> {
+private fun rememberNavCaptions(titles: List<String>, pitch: Dp): List<NavCaption> {
     val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp)
-    val density = LocalDensity.current.density
-    return remember(title, width, measurer, style, density) {
-        val compactDensity = Density(density, fontScale = 1f)
-        val activeInset = with(compactDensity) { 2.dp.roundToPx() * 2 }
-        val active = measurer.measureNavCaption(title, style.copy(fontWeight = FontWeight.SemiBold),
-            compactDensity, (width - activeInset).coerceAtLeast(0))
-        val inactiveFontSize = (active.layoutInput.style.fontSize.value - 0.5f).coerceAtLeast(8.5f).sp
-        val inactive = measurer.measure(AnnotatedString(title),
-            style.copy(fontWeight = FontWeight.Medium, fontSize = inactiveFontSize),
-            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-            constraints = Constraints(maxWidth = (width - activeInset).coerceAtLeast(0)), density = compactDensity)
-        inactive to active
+    val style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium)
+    val density = Density(LocalDensity.current.density, fontScale = 1f)
+    val width = with(density) { (pitch - 4.dp).roundToPx().coerceAtLeast(0) }
+    return remember(titles, width, measurer, style, density) {
+        val layouts = measurer.measureNavCaptions(titles, style, density, width)
+        val baseline = layouts.maxOf { it.firstBaseline }
+        val height = baseline + layouts.maxOf { it.size.height - it.firstBaseline }
+        layouts.map { NavCaption(it, baseline, height) }
     }
 }
 
-/** Fit the stable slot endpoints once. Animation scales the cached glyphs instead of fitting every frame. */
-private fun TextMeasurer.measureNavCaption(title: String, style: TextStyle, density: Density, width: Int): TextLayoutResult {
-    val text = AnnotatedString(title)
+/** Fit the longest label once so all tabs use the same type size and baseline. */
+private fun TextMeasurer.measureNavCaptions(titles: List<String>, style: TextStyle, density: Density, width: Int): List<TextLayoutResult> {
     val constraints = Constraints(maxWidth = width)
     var fontSize = style.fontSize.value
-    while (fontSize > 8.5f) {
-        val layout = measure(text, style.copy(fontSize = fontSize.sp), maxLines = 1,
-            softWrap = false, constraints = constraints, density = density)
-        if (!layout.hasVisualOverflow) return layout
+    while (true) {
+        val layouts = titles.map { title ->
+            measure(AnnotatedString(title), style.copy(fontSize = fontSize.sp), maxLines = 1,
+                softWrap = false, overflow = TextOverflow.Ellipsis, constraints = constraints, density = density)
+        }
+        if (fontSize <= 8.5f || layouts.none { it.hasVisualOverflow || it.isLineEllipsized(0) }) return layouts
         fontSize -= 0.25f
     }
-    return measure(text, style.copy(fontSize = 8.5.sp), maxLines = 1, softWrap = false,
-        overflow = TextOverflow.Ellipsis, constraints = constraints, density = density)
-}
-
-private fun DrawScope.drawNavCaption(
-    inactive: TextLayoutResult, active: TextLayoutResult, center: Offset, color: Color, progress: Float, springProgress: Float,
-) {
-    val fontSize = lerp(inactive.layoutInput.style.fontSize.value, active.layoutInput.style.fontSize.value, springProgress)
-    if (progress < 1f) drawScaledNavCaption(inactive, center, color, fontSize, 1f - progress)
-    if (progress > 0f) drawScaledNavCaption(active, center, color, fontSize, progress)
-}
-
-private fun DrawScope.drawScaledNavCaption(
-    layout: TextLayoutResult, center: Offset, color: Color, fontSize: Float, alpha: Float,
-) {
-    val textScale = fontSize / layout.layoutInput.style.fontSize.value
-    val topLeft = center - Offset(layout.size.width / 2f, layout.size.height / 2f)
-    scale(textScale, textScale, pivot = center) { drawText(layout, color, topLeft, alpha = alpha) }
 }
 
 @Composable
-private fun FloatingBottomNavBarPreview(dark: Boolean, scale: Float = 1f, width: Dp = 402.dp) =
+private fun FloatingBottomNavBarPreview(dark: Boolean, scale: Float = 1f, width: Dp = 402.dp, initialSelection: Int = 4) =
     CoffeePeekTheme(darkTheme = dark) {
-        var selected by remember { mutableIntStateOf(0) }
+        var selected by remember { mutableIntStateOf(initialSelection) }
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
             Surface {
                 FloatingBottomNavBar(listOf(
-                    FloatingNavItem("Search", CoffeePeekIcons.Search, selected == 0, { selected = 0 }),
-                    FloatingNavItem("Feed", CoffeePeekIcons.Community, selected == 1, { selected = 1 }),
-                    FloatingNavItem("Add", CoffeePeekIcons.Add, false, {}, isAction = true),
-                    FloatingNavItem("Profile", CoffeePeekIcons.Profile, selected == 3, { selected = 3 }),
-                    FloatingNavItem("Settings", CoffeePeekIcons.Settings, selected == 4, { selected = 4 }),
+                    FloatingNavItem("поиск", CoffeePeekIcons.Search, selected == 0, { selected = 0 }),
+                    FloatingNavItem("лента", CoffeePeekIcons.Community, selected == 1, { selected = 1 }),
+                    FloatingNavItem("добавить", CoffeePeekIcons.Add, false, {}, isAction = true),
+                    FloatingNavItem("профиль", CoffeePeekIcons.Profile, selected == 3, { selected = 3 }),
+                    FloatingNavItem("настройки", CoffeePeekIcons.Settings, selected == 4, { selected = 4 }),
                 ), Modifier.width(width))
             }
         }
@@ -380,6 +287,8 @@ private fun FloatingBottomNavBarPreview(dark: Boolean, scale: Float = 1f, width:
 
 @Preview @Composable private fun FloatingBottomNavBarLightPreview() = FloatingBottomNavBarPreview(false)
 @Preview @Composable private fun FloatingBottomNavBarDarkPreview() = FloatingBottomNavBarPreview(true)
+@Preview @Composable private fun FloatingBottomNavBarFeedLightPreview() = FloatingBottomNavBarPreview(false, initialSelection = 1)
+@Preview @Composable private fun FloatingBottomNavBarFeedDarkPreview() = FloatingBottomNavBarPreview(true, initialSelection = 1)
 
-@Preview @Composable private fun FloatingBottomNavBarLargeLightPreview() = FloatingBottomNavBarPreview(false, 2f, 320.dp)
-@Preview @Composable private fun FloatingBottomNavBarLargeDarkPreview() = FloatingBottomNavBarPreview(true, 2f, 320.dp)
+@Preview @Composable private fun FloatingBottomNavBarLargeLightPreview() = FloatingBottomNavBarPreview(false, 2f, 320.dp, 0)
+@Preview @Composable private fun FloatingBottomNavBarLargeDarkPreview() = FloatingBottomNavBarPreview(true, 2f, 320.dp, 0)

@@ -1,7 +1,7 @@
 <resources>
-    <string name="native_date_cancel">Адмена</string>
-    <string name="native_done">Гатова</string>
-    <string name="native_link_invalid">Няправільная спасылка</string>
-    <string name="native_link_open_failed">Не ўдалося адкрыць спасылку</string>
-    <string name="native_store_open_failed">Не ўдалося адкрыць App Store.</string>
+    <string name="native_date_cancel">адмена</string>
+    <string name="native_done">гатова</string>
+    <string name="native_link_invalid">няправільная спасылка</string>
+    <string name="native_link_open_failed">не ўдалося адкрыць спасылку</string>
+    <string name="native_store_open_failed">не ўдалося адкрыць App Store.</string>
 </resources>

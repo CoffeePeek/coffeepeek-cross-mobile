@@ -1,104 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="history_activity_expand">Expand calendar</string>
-    <string name="history_activity_collapse">Collapse calendar</string>
-    <string-array name="history_weekday_names"><item>Monday</item><item>Tuesday</item><item>Wednesday</item><item>Thursday</item><item>Friday</item><item>Saturday</item><item>Sunday</item></string-array>
+    <string name="history_activity_expand">expand calendar</string>
+    <string name="history_activity_collapse">collapse calendar</string>
+    <string-array name="history_weekday_names"><item>monday</item><item>tuesday</item><item>wednesday</item><item>thursday</item><item>friday</item><item>saturday</item><item>sunday</item></string-array>
     <string name="history_activity_loading">Loading activity…</string>
-    <string name="history_activity_failed">Couldn’t load activity</string>
-    <string name="history_activity_open">Open check-ins</string>
+    <string name="history_activity_failed">couldn’t load activity</string>
+    <string name="history_activity_open">open check-ins</string>
     <string name="history_activity_day">%1$s: %2$s</string>
-    <string name="history_activity_empty_day">No check-ins on this day</string>
+    <string name="history_activity_empty_day">no check-ins on this day</string>
     <string name="history_activity_day_summary">%1$s · %2$s</string>
-    <string name="history_activity_at_home">At home</string>
+    <string name="history_activity_at_home">at home</string>
     <string name="history_calendar_more_visits">+%1$d</string>
-    <string name="history_title">Check-ins</string>
-    <string name="history_back">Back</string>
-    <string name="history_all">All</string>
-    <string name="history_at_shop">At a coffee shop</string>
-    <string name="history_at_home">At home</string>
-    <string name="history_today">Today</string>
-    <string name="history_today_description">Today, show check-ins for the current date</string>
-    <string name="history_clear_date">Show all dates</string>
+    <string name="history_title">check-ins</string>
+    <string name="history_back">back</string>
+    <string name="history_all">all</string>
+    <string name="history_at_shop">at a coffee shop</string>
+    <string name="history_at_home">at home</string>
+    <string name="history_today">today</string>
+    <string name="history_today_description">today, show check-ins for the current date</string>
+    <string name="history_clear_date">show all dates</string>
     <string name="history_date_without_year">%2$s %1$d</string>
     <string name="history_home_count">%1$d at home</string>
-    <string name="history_more">Show more</string>
-    <string name="history_close">Close</string>
-    <string name="history_open_shop_action">Open coffee shop</string>
-    <string name="history_add">Add check-in</string>
-    <string name="history_create_shop">Coffee shop check-in</string>
-    <string name="history_create_title">Create</string>
-    <string name="history_create_home">Home check-in</string>
-    <string name="history_private">Only me</string>
-    <string name="history_rejected">Not published</string>
-    <string name="history_public">Public</string>
+    <string name="history_more">show more</string>
+    <string name="history_close">close</string>
+    <string name="history_open_shop_action">open coffee shop</string>
+    <string name="history_add">add check-in</string>
+    <string name="history_create_shop">coffee shop check-in</string>
+    <string name="history_create_title">create</string>
+    <string name="history_create_home">home check-in</string>
+    <string name="history_private">only me</string>
+    <string name="history_rejected">not published</string>
+    <string name="history_public">public</string>
     <string name="history_dose">%1$s g</string>
     <string name="history_seconds">%1$d s</string>
     <string name="history_recipe_separator"> · </string>
     <string name="history_taste">%1$d/5</string>
-    <string name="history_shop_calendar_error">Couldn’t load the coffee shop visit calendar</string>
-    <string name="history_home_calendar_error">Couldn’t load the home brew calendar</string>
-    <string name="history_shop_timeline_error">Couldn’t load coffee shop visits</string>
-    <string name="history_home_timeline_error">Couldn’t load home brews</string>
-    <string name="history_shop_paging_error">Couldn’t load more coffee shop visits</string>
-    <string name="history_home_paging_error">Couldn’t load more home brews</string>
-    <string name="history_clock_error">Couldn’t determine the current date. Refresh your history</string>
-    <string name="history_retry_for">Retry: %1$s</string>
-    <string name="history_method_espresso">Espresso</string>
-    <string name="history_method_pour_over">Pour-over</string>
-    <string name="history_method_batch">Batch filter</string>
-    <string name="history_method_moka">Moka pot</string>
-    <string name="history_method_cezve">Cezve</string>
+    <string name="history_shop_calendar_error">couldn’t load the coffee shop visit calendar</string>
+    <string name="history_home_calendar_error">couldn’t load the home brew calendar</string>
+    <string name="history_shop_timeline_error">couldn’t load coffee shop visits</string>
+    <string name="history_home_timeline_error">couldn’t load home brews</string>
+    <string name="history_shop_paging_error">couldn’t load more coffee shop visits</string>
+    <string name="history_home_paging_error">couldn’t load more home brews</string>
+    <string name="history_clock_error">couldn’t determine the current date. refresh your history</string>
+    <string name="history_retry_for">retry: %1$s</string>
+    <string name="history_method_espresso">espresso</string>
+    <string name="history_method_pour_over">pour-over</string>
+    <string name="history_method_batch">batch filter</string>
+    <string name="history_method_moka">moka pot</string>
+    <string name="history_method_cezve">cezve</string>
     <string name="history_method_aeropress">AeroPress</string>
-    <string name="history_method_french_press">French press</string>
-    <string name="history_method_other">Other</string>
+    <string name="history_method_french_press">french press</string>
+    <string name="history_method_other">other</string>
     <string name="history_method_hario">Hario V60</string>
     <string name="history_method_chemex">Chemex</string>
-    <string name="history_method_cold_brew">Cold Brew</string>
-    <string name="history_method_batch_brew">Batch Brew</string>
-    <string name="history_method_moka_pot">Moka Pot</string>
-    <string name="history_method_cezve_turkish">Cezve (Turkish Coffee)</string>
-    <string name="history_previous_month">Previous month</string>
-    <string name="history_next_month">Next month</string>
+    <string name="history_method_cold_brew">cold Brew</string>
+    <string name="history_method_batch_brew">batch Brew</string>
+    <string name="history_method_moka_pot">moka Pot</string>
+    <string name="history_method_cezve_turkish">cezve (Turkish Coffee)</string>
+    <string name="history_previous_month">previous month</string>
+    <string name="history_next_month">next month</string>
     <string name="history_month_title">%1$s %2$d</string>
     <string name="history_date_title">%2$s %1$d, %3$d</string>
     <string name="history_day_description">%1$s, %2$s</string>
     <string name="history_day_today">%1$s, today</string>
-    <string name="history_select_day">Select date</string>
-    <string name="history_day_empty">No check-ins on this day</string>
-    <string name="history_list_empty">No check-ins yet</string>
-    <string name="history_retry">Retry</string>
-    <string name="history_loading">Loading check-ins</string>
-    <string name="history_refresh">Refresh check-ins</string>
-    <string name="history_sign_in_prompt">Sign in to see your check-ins</string>
-    <string name="history_sign_in">Sign in</string>
-    <string name="history_you">You</string>
-    <string name="history_shelf_bag">Coffee bag</string>
-    <string name="history_shop">Coffee shop</string>
-    <string name="history_photo_description">Photo %1$d of %2$d</string>
+    <string name="history_select_day">select date</string>
+    <string name="history_day_empty">no check-ins on this day</string>
+    <string name="history_list_empty">no check-ins yet</string>
+    <string name="history_retry">retry</string>
+    <string name="history_loading">loading check-ins</string>
+    <string name="history_refresh">refresh check-ins</string>
+    <string name="history_sign_in_prompt">sign in to see your check-ins</string>
+    <string name="history_sign_in">sign in</string>
+    <string name="history_you">you</string>
+    <string name="history_shelf_bag">coffee bag</string>
+    <string name="history_shop">coffee shop</string>
+    <string name="history_photo_description">photo %1$d of %2$d</string>
     <string name="history_more_photos">+%1$d</string>
-    <string name="history_helpful_count">Likes: %1$d</string>
-    <string name="history_rating_description">Coffee: %1$s, service: %2$s, place: %3$s. Average rating %4$s out of 5</string>
+    <string name="history_helpful_count">likes: %1$d</string>
+    <string name="history_rating_description">coffee: %1$s, service: %2$s, place: %3$s. average rating %4$s out of 5</string>
     <string name="history_rating_missing">—</string>
     <string name="history_rating_decimal">%1$d.%2$d</string>
     <string name="history_count_label">%1$d %2$s</string>
     <string name="history_month_counts">%1$s · %2$s</string>
     <string-array name="history_months">
-        <item>January</item><item>February</item><item>March</item><item>April</item>
-        <item>May</item><item>June</item><item>July</item><item>August</item>
-        <item>September</item><item>October</item><item>November</item><item>December</item>
+        <item>january</item><item>february</item><item>march</item><item>april</item>
+        <item>may</item><item>june</item><item>july</item><item>august</item>
+        <item>september</item><item>october</item><item>november</item><item>december</item>
     </string-array>
     <string-array name="history_months_genitive">
-        <item>January</item><item>February</item><item>March</item><item>April</item>
-        <item>May</item><item>June</item><item>July</item><item>August</item>
-        <item>September</item><item>October</item><item>November</item><item>December</item>
+        <item>january</item><item>february</item><item>march</item><item>april</item>
+        <item>may</item><item>june</item><item>july</item><item>august</item>
+        <item>september</item><item>october</item><item>november</item><item>december</item>
     </string-array>
     <string-array name="history_weekdays">
-        <item>Mo</item><item>Tu</item><item>We</item><item>Th</item><item>Fr</item><item>Sa</item><item>Su</item>
+        <item>mo</item><item>tu</item><item>we</item><item>th</item><item>fr</item><item>sa</item><item>su</item>
     </string-array>
     <string-array name="history_visit_forms"><item>check-in</item><item>check-ins</item><item>check-ins</item></string-array>
     <string-array name="history_shop_forms"><item>coffee shop</item><item>coffee shops</item><item>coffee shops</item></string-array>
     <string name="history_open_check_in">Open check-in</string>
-    <string name="history_rejection_fallback">Check-in not published. Open it to fix it.</string>
+    <string name="history_rejection_fallback">check-in not published. open it to fix it.</string>
     <string-array name="history_streak_forms"><item>streak</item><item>streak</item><item>streak</item></string-array>
     <string name="history_streak_reminder">Check in today to keep your streak going</string>
 </resources>

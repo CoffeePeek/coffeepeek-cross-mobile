@@ -1,89 +1,89 @@
 <resources>
-    <string name="history_activity_expand">Разгарнуць каляндар</string>
-    <string name="history_activity_collapse">Згарнуць каляндар</string>
+    <string name="history_activity_expand">разгарнуць каляндар</string>
+    <string name="history_activity_collapse">згарнуць каляндар</string>
     <string name="history_calendar_more_visits">+%1$d</string>
-    <string name="history_title">Чэкіны</string>
-    <string name="history_back">Назад</string>
-    <string name="history_all">Усе</string>
-    <string name="history_at_shop">У кавярні</string>
-    <string name="history_at_home">Дома</string>
-    <string name="history_today">Сёння</string>
-    <string name="history_today_description">Сёння, паказаць чэкіны за бягучую дату</string>
-    <string name="history_clear_date">Паказаць усе даты</string>
+    <string name="history_title">чэкіны</string>
+    <string name="history_back">назад</string>
+    <string name="history_all">усе</string>
+    <string name="history_at_shop">у кавярні</string>
+    <string name="history_at_home">дома</string>
+    <string name="history_today">сёння</string>
+    <string name="history_today_description">сёння, паказаць чэкіны за бягучую дату</string>
+    <string name="history_clear_date">паказаць усе даты</string>
     <string name="history_date_without_year">%1$d %2$s</string>
     <string name="history_home_count">%1$d дома</string>
-    <string name="history_more">Паказаць яшчэ</string>
-    <string name="history_close">Закрыць</string>
-    <string name="history_open_shop_action">Адкрыць кавярню</string>
-    <string name="history_add">Дадаць чэкін</string>
-    <string name="history_create_shop">Чэкін у кавярні</string>
-    <string name="history_create_title">Стварыць</string>
-    <string name="history_create_home">Чэкін дома</string>
-    <string name="history_private">Толькі мне</string>
-    <string name="history_rejected">Не апублікаваны</string>
-    <string name="history_public">Публічны</string>
+    <string name="history_more">паказаць яшчэ</string>
+    <string name="history_close">закрыць</string>
+    <string name="history_open_shop_action">адкрыць кавярню</string>
+    <string name="history_add">дадаць чэкін</string>
+    <string name="history_create_shop">чэкін у кавярні</string>
+    <string name="history_create_title">стварыць</string>
+    <string name="history_create_home">чэкін дома</string>
+    <string name="history_private">толькі мне</string>
+    <string name="history_rejected">не апублікаваны</string>
+    <string name="history_public">публічны</string>
     <string name="history_dose">%1$s г</string>
     <string name="history_taste">%1$d/5</string>
-    <string name="history_shop_calendar_error">Не ўдалося загрузіць каляндар наведванняў кавярняў</string>
-    <string name="history_home_calendar_error">Не ўдалося загрузіць каляндар хатніх прыгатаванняў</string>
-    <string name="history_shop_timeline_error">Не ўдалося загрузіць наведванні кавярняў</string>
-    <string name="history_home_timeline_error">Не ўдалося загрузіць хатнія прыгатаванні</string>
-    <string name="history_shop_paging_error">Не ўдалося загрузіць наступныя наведванні кавярняў</string>
-    <string name="history_home_paging_error">Не ўдалося загрузіць наступныя хатнія прыгатаванні</string>
-    <string name="history_clock_error">Не ўдалося вызначыць бягучую дату. Абнавіце гісторыю</string>
-    <string name="history_retry_for">Паўтарыць: %1$s</string>
-    <string name="history_method_espresso">Эспрэса</string>
-    <string name="history_method_pour_over">Пуровер</string>
-    <string name="history_method_batch">Фільтр batch</string>
-    <string name="history_method_moka">Гейзерная кававарка</string>
-    <string name="history_method_cezve">Турка</string>
-    <string name="history_method_aeropress">Аэрапрэс</string>
-    <string name="history_method_french_press">Фрэнч-прэс</string>
-    <string name="history_method_other">Іншае</string>
+    <string name="history_shop_calendar_error">не ўдалося загрузіць каляндар наведванняў кавярняў</string>
+    <string name="history_home_calendar_error">не ўдалося загрузіць каляндар хатніх прыгатаванняў</string>
+    <string name="history_shop_timeline_error">не ўдалося загрузіць наведванні кавярняў</string>
+    <string name="history_home_timeline_error">не ўдалося загрузіць хатнія прыгатаванні</string>
+    <string name="history_shop_paging_error">не ўдалося загрузіць наступныя наведванні кавярняў</string>
+    <string name="history_home_paging_error">не ўдалося загрузіць наступныя хатнія прыгатаванні</string>
+    <string name="history_clock_error">не ўдалося вызначыць бягучую дату. абнавіце гісторыю</string>
+    <string name="history_retry_for">паўтарыць: %1$s</string>
+    <string name="history_method_espresso">эспрэса</string>
+    <string name="history_method_pour_over">пуровер</string>
+    <string name="history_method_batch">фільтр batch</string>
+    <string name="history_method_moka">гейзерная кававарка</string>
+    <string name="history_method_cezve">турка</string>
+    <string name="history_method_aeropress">аэрапрэс</string>
+    <string name="history_method_french_press">фрэнч-прэс</string>
+    <string name="history_method_other">іншае</string>
     <string name="history_method_hario">Hario V60</string>
     <string name="history_method_chemex">Chemex</string>
-    <string name="history_method_cold_brew">Cold Brew</string>
-    <string name="history_method_batch_brew">Batch Brew</string>
-    <string name="history_method_moka_pot">Moka Pot</string>
-    <string name="history_method_cezve_turkish">Cezve (Turkish Coffee)</string>
-    <string name="history_previous_month">Папярэдні месяц</string>
-    <string name="history_next_month">Наступны месяц</string>
+    <string name="history_method_cold_brew">cold Brew</string>
+    <string name="history_method_batch_brew">batch Brew</string>
+    <string name="history_method_moka_pot">moka Pot</string>
+    <string name="history_method_cezve_turkish">cezve (Turkish Coffee)</string>
+    <string name="history_previous_month">папярэдні месяц</string>
+    <string name="history_next_month">наступны месяц</string>
     <string name="history_month_title">%1$s %2$d</string>
     <string name="history_date_title">%1$d %2$s %3$d</string>
     <string name="history_day_description">%1$s, %2$s</string>
     <string name="history_day_today">%1$s, сёння</string>
-    <string name="history_select_day">Выбраць дату</string>
-    <string name="history_day_empty">У гэты дзень чэкінаў не было</string>
-    <string name="history_list_empty">Пакуль няма чэкінаў</string>
-    <string name="history_retry">Паўтарыць</string>
-    <string name="history_loading">Загрузка чэкінаў</string>
-    <string name="history_refresh">Абнавіць чэкіны</string>
-    <string name="history_sign_in_prompt">Каб убачыць свае чэкіны, увайдзіце ва ўліковы запіс</string>
-    <string name="history_sign_in">Увайсці</string>
-    <string name="history_you">Вы</string>
-    <string name="history_shelf_bag">Пачак кавы</string>
-    <string name="history_shop">Кавярня</string>
-    <string name="history_photo_description">Фатаграфія %1$d з %2$d</string>
+    <string name="history_select_day">выбраць дату</string>
+    <string name="history_day_empty">у гэты дзень чэкінаў не было</string>
+    <string name="history_list_empty">пакуль няма чэкінаў</string>
+    <string name="history_retry">паўтарыць</string>
+    <string name="history_loading">загрузка чэкінаў</string>
+    <string name="history_refresh">абнавіць чэкіны</string>
+    <string name="history_sign_in_prompt">каб убачыць свае чэкіны, увайдзіце ва ўліковы запіс</string>
+    <string name="history_sign_in">увайсці</string>
+    <string name="history_you">вы</string>
+    <string name="history_shelf_bag">пачак кавы</string>
+    <string name="history_shop">кавярня</string>
+    <string name="history_photo_description">фатаграфія %1$d з %2$d</string>
     <string name="history_more_photos">+%1$d</string>
-    <string name="history_helpful_count">Лайкі: %1$d</string>
-    <string name="history_rating_description">Кава: %1$s, сэрвіс: %2$s, месца: %3$s. Сярэдняя адзнака %4$s з 5</string>
+    <string name="history_helpful_count">лайкі: %1$d</string>
+    <string name="history_rating_description">кава: %1$s, сэрвіс: %2$s, месца: %3$s. сярэдняя адзнака %4$s з 5</string>
     <string name="history_rating_missing">—</string>
     <string name="history_rating_decimal">%1$d,%2$d</string>
     <string name="history_count_label">%1$d %2$s</string>
     <string name="history_month_counts">%1$s · %2$s</string>
     <string-array name="history_months">
-        <item>Студзень</item>
-        <item>Люты</item>
-        <item>Сакавік</item>
-        <item>Красавік</item>
-        <item>Май</item>
-        <item>Чэрвень</item>
-        <item>Ліпень</item>
-        <item>Жнівень</item>
-        <item>Верасень</item>
-        <item>Кастрычнік</item>
-        <item>Лістапад</item>
-        <item>Снежань</item>
+        <item>студзень</item>
+        <item>люты</item>
+        <item>сакавік</item>
+        <item>красавік</item>
+        <item>май</item>
+        <item>чэрвень</item>
+        <item>ліпень</item>
+        <item>жнівень</item>
+        <item>верасень</item>
+        <item>кастрычнік</item>
+        <item>лістапад</item>
+        <item>снежань</item>
     </string-array>
     <string-array name="history_months_genitive">
         <item>студзеня</item>
@@ -100,13 +100,13 @@
         <item>снежня</item>
     </string-array>
     <string-array name="history_weekdays">
-        <item>Пн</item>
-        <item>Аў</item>
-        <item>Ср</item>
-        <item>Чц</item>
-        <item>Пт</item>
-        <item>Сб</item>
-        <item>Нд</item>
+        <item>пн</item>
+        <item>аў</item>
+        <item>ср</item>
+        <item>чц</item>
+        <item>пт</item>
+        <item>сб</item>
+        <item>нд</item>
     </string-array>
     <string-array name="history_visit_forms">
         <item>чэкін</item>
@@ -119,25 +119,25 @@
         <item>кавярняў</item>
     </string-array>
     <string-array name="history_weekday_names">
-        <item>Панядзелак</item>
-        <item>Аўторак</item>
-        <item>Серада</item>
-        <item>Чацвер</item>
-        <item>Пятніца</item>
-        <item>Субота</item>
-        <item>Нядзеля</item>
+        <item>панядзелак</item>
+        <item>аўторак</item>
+        <item>серада</item>
+        <item>чацвер</item>
+        <item>пятніца</item>
+        <item>субота</item>
+        <item>нядзеля</item>
     </string-array>
     <string name="history_activity_loading">Загрузка актыўнасці…</string>
-    <string name="history_activity_failed">Не ўдалося загрузіць актыўнасць</string>
-    <string name="history_activity_open">Адкрыць чэкіны</string>
+    <string name="history_activity_failed">не ўдалося загрузіць актыўнасць</string>
+    <string name="history_activity_open">адкрыць чэкіны</string>
     <string name="history_activity_day">%1$s: %2$s</string>
-    <string name="history_activity_empty_day">У гэты дзень чэкінаў не было</string>
+    <string name="history_activity_empty_day">у гэты дзень чэкінаў не было</string>
     <string name="history_activity_day_summary">%1$s · %2$s</string>
-    <string name="history_activity_at_home">Дома</string>
+    <string name="history_activity_at_home">дома</string>
     <string name="history_seconds">%1$d с</string>
     <string name="history_recipe_separator">·</string>
-    <string name="history_open_check_in">Адкрыць чэкін</string>
-    <string name="history_rejection_fallback">Чэкін не апублікаваны. Адкрыйце яго, каб выправіць.</string>
+    <string name="history_open_check_in">адкрыць чэкін</string>
+    <string name="history_rejection_fallback">чэкін не апублікаваны. адкрыйце яго, каб выправіць.</string>
     <string-array name="history_streak_forms"><item>серыя</item><item>серыі</item><item>серый</item></string-array>
     <string name="history_streak_reminder">Зрабіце чэк-ін сёння, каб не перапыніць серыю</string>
 </resources>

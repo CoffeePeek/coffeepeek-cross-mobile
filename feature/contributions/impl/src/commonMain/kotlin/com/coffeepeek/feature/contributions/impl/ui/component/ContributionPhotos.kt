@@ -15,7 +15,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
-internal fun ContributionPhotos(photos: List<PendingPhoto>, max: Int, title: String, hint: String,
+internal fun ContributionPhotos(photos: List<PendingPhoto>, max: Int, title: String, hint: String?,
     onAdd: (List<PendingPhoto>) -> Unit, onRemove: (Int) -> Unit, picker: ContributionPhotoPicker) {
     val controller = picker.rememberController()
     var sourceShown by remember { mutableStateOf(false) }
@@ -38,12 +38,14 @@ internal fun ContributionPhotos(photos: List<PendingPhoto>, max: Int, title: Str
 }
 
 @Composable
-internal fun ContributionPhotosContent(photos: List<PendingPhoto>, max: Int, title: String, hint: String,
+internal fun ContributionPhotosContent(photos: List<PendingPhoto>, max: Int, title: String, hint: String?,
     isLoading: Boolean, onRemove: (Int) -> Unit, onAdd: () -> Unit) {
     Column {
         Text(title, style = MaterialTheme.typography.labelLarge)
-        Spacer(Modifier.height(CoffeePeekDimens.spacing1))
-        Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (hint != null) {
+            Spacer(Modifier.height(CoffeePeekDimens.spacing1))
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Spacer(Modifier.height(CoffeePeekDimens.spacing2))
         Text(stringResource(Res.string.contributions_photo_count, photos.size, max), style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface)
@@ -59,3 +61,9 @@ internal fun ContributionPhotosContent(photos: List<PendingPhoto>, max: Int, tit
 }
 @Preview @Composable private fun ContributionPhotosLightPreview() = ContributionPhotosPreview(false)
 @Preview @Composable private fun ContributionPhotosDarkPreview() = ContributionPhotosPreview(true)
+
+@Composable private fun ContributionPhotosCompactPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
+    ContributionPhotosContent(emptyList(), 5, "Coffee shop photos", null, false, {}, {})
+}
+@Preview @Composable private fun ContributionPhotosCompactLightPreview() = ContributionPhotosCompactPreview(false)
+@Preview @Composable private fun ContributionPhotosCompactDarkPreview() = ContributionPhotosCompactPreview(true)

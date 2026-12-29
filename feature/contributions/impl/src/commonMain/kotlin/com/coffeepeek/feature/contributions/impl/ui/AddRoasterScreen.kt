@@ -15,10 +15,8 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster
 import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_error_name_too_long
 import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_failed_default
 import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_failed_title
-import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_location_hint
 import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_name_label
 import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_name_placeholder
-import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_photos_hint
 import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_photos_title
 import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_sending_description
 import com.coffeepeek.feature.contributions.impl.resources.contributions_roaster_sending_title
@@ -134,8 +132,8 @@ private fun RoasterForm(state: AddRoasterState, host: AddRoasterHost, callbacks:
             Spacer(Modifier.height(CoffeePeekDimens.spacing4))
             ContributionPhotos(
                 state.photos, ContributionLimits.ROASTER_PHOTOS, stringResource(Res.string.contributions_roaster_photos_title),
-                stringResource(Res.string.contributions_roaster_photos_hint, ContributionLimits.ROASTER_PHOTOS),
-                { onAction(AddRoasterAction.AddPhotos(it)) }, { onAction(AddRoasterAction.RemovePhoto(it)) }, picker = host.photoPicker,
+                hint = null, onAdd = { onAction(AddRoasterAction.AddPhotos(it)) },
+                onRemove = { onAction(AddRoasterAction.RemovePhoto(it)) }, picker = host.photoPicker,
             )
             Spacer(Modifier.height(CoffeePeekDimens.spacing6))
             CoffeePeekButton(stringResource(Res.string.contributions_roaster_submit), { onAction(AddRoasterAction.Submit) }, enabled = state.ready)
@@ -147,8 +145,6 @@ private fun RoasterForm(state: AddRoasterState, host: AddRoasterHost, callbacks:
 @Composable
 private fun RoasterIdentityFields(state: AddRoasterState, onAction: (AddRoasterAction) -> Unit) {
     val issues = state.issues
-    RequiredLegend()
-    Spacer(Modifier.height(CoffeePeekDimens.spacing3))
     FormField(stringResource(Res.string.contributions_roaster_name_label), required = true) {
         OutlinedField(
             state.name, { onAction(AddRoasterAction.Name(it)) }, stringResource(Res.string.contributions_roaster_name_placeholder),
@@ -157,7 +153,7 @@ private fun RoasterIdentityFields(state: AddRoasterState, onAction: (AddRoasterA
         )
     }
     Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-    FormField(stringResource(Res.string.contributions_roaster_about_label), optional = true) {
+    FormField(stringResource(Res.string.contributions_roaster_about_label)) {
         OutlinedField(state.about, { onAction(AddRoasterAction.About(it)) }, stringResource(Res.string.contributions_roaster_about_placeholder), minLines = 3, maxLines = 6)
     }
     Spacer(Modifier.height(CoffeePeekDimens.spacing4))
@@ -166,13 +162,11 @@ private fun RoasterIdentityFields(state: AddRoasterState, onAction: (AddRoasterA
 @Composable
 private fun RoasterLocationFields(state: AddRoasterState, onAction: (AddRoasterAction) -> Unit) {
     val issues = state.issues
-    Text(stringResource(Res.string.contributions_roaster_location_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Spacer(Modifier.height(CoffeePeekDimens.spacing3))
-    FormField(stringResource(Res.string.contributions_shop_city_label), optional = true) {
+    FormField(stringResource(Res.string.contributions_shop_city_label)) {
         CityFieldOrState(state, onAction, RoasterIssue.CityMissing in issues)
     }
     Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-    FormField(stringResource(Res.string.contributions_shop_address_label), optional = true) {
+    FormField(stringResource(Res.string.contributions_shop_address_label)) {
         OutlinedField(
             state.address, { onAction(AddRoasterAction.Address(it)) }, stringResource(Res.string.contributions_shop_address_placeholder),
             errorText = stringResource(Res.string.contributions_shop_error_address_blank).takeIf { RoasterIssue.AddressMissing in issues },
@@ -185,7 +179,7 @@ private fun RoasterLocationFields(state: AddRoasterState, onAction: (AddRoasterA
 @Composable
 private fun RoasterContactFields(state: AddRoasterState, onAction: (AddRoasterAction) -> Unit) {
     val issues = state.issues
-    FormField(stringResource(Res.string.contributions_shop_instagram_label), optional = true) {
+    FormField(stringResource(Res.string.contributions_shop_instagram_label)) {
         OutlinedField(
             state.instagram, { onAction(AddRoasterAction.Instagram(it)) }, stringResource(Res.string.contributions_shop_instagram_placeholder),
             errorText = stringResource(Res.string.contributions_error_instagram).takeIf { RoasterIssue.Instagram in issues },
@@ -193,7 +187,7 @@ private fun RoasterContactFields(state: AddRoasterState, onAction: (AddRoasterAc
         )
     }
     Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-    FormField(stringResource(Res.string.contributions_shop_website_label), optional = true) {
+    FormField(stringResource(Res.string.contributions_shop_website_label)) {
         OutlinedField(
             state.website, { onAction(AddRoasterAction.Website(it)) }, stringResource(Res.string.contributions_shop_website_placeholder),
             errorText = stringResource(Res.string.contributions_error_website).takeIf { RoasterIssue.Website in issues },
@@ -249,7 +243,10 @@ private val cities = listOf(CatalogOption("minsk", "Minsk"), CatalogOption("bres
 @Preview @Composable private fun AddRoasterFormPreviewDark() = AddRoasterFormPreview(true)
 
 @Composable private fun AddRoasterFormPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    Surface { AddRoasterContent(AddRoasterState(signedIn = true, citiesLoading = false, cities = cities, name = "Sandbox Roaster", cityId = "minsk"), AddRoasterHost(), noCallbacks, {}) }
+    Surface {
+        AddRoasterContent(AddRoasterState(signedIn = true, citiesLoading = false, cities = cities,
+            preferredCityId = "minsk"), AddRoasterHost(), noCallbacks, {})
+    }
 }
 
 @Preview @Composable private fun AddRoasterFailedPreviewLight() = AddRoasterFailedPreview(false)
