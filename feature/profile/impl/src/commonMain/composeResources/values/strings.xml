@@ -114,7 +114,7 @@
     </string-array>
 
     <!-- Own profile tab -->
-    <string name="profile_edit">Edit profile</string>
+    <string name="profile_edit">edit profile</string>
     <string name="profile_actions">profile actions</string>
     <string name="profile_menu_shop_changes">coffee shop edits</string>
     <string name="profile_menu_submitted_shops">submitted coffee shops</string>

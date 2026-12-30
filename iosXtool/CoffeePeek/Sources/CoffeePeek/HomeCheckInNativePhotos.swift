@@ -50,8 +50,6 @@ struct HomeCheckInNativePhotos: View {
 
     private var creationHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(strings["home_check_in_photos_hint"]).font(CoffeePeekNativeStyle.font(.caption))
-                .foregroundStyle(CoffeePeekNativeStyle.secondary)
             Text(strings.format("home_check_in_photos_count", count)).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
             if count > 0 {
                 Text(strings["coffeepeek_photos_manage_hint"]).font(CoffeePeekNativeStyle.font(.caption))

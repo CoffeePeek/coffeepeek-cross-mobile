@@ -116,7 +116,7 @@
     </string-array>
 
     <!-- Own profile tab -->
-    <string name="profile_edit">Редактировать профиль</string>
+    <string name="profile_edit">редактировать профиль</string>
     <string name="profile_actions">действия с профилем</string>
     <string name="profile_menu_shop_changes">правки кофеен</string>
     <string name="profile_menu_submitted_shops">отправленные кофейни</string>

@@ -39,8 +39,6 @@ internal fun ShopCheckInPhotoAttachments(
     )
     Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
         Text(stringResource(Res.string.shop_checkin_form_photos), style = MaterialTheme.typography.labelLarge)
-        Text(stringResource(Res.string.shop_checkin_form_photos_hint, MAX_SHOP_CHECK_IN_PHOTOS),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(Res.string.shop_review_photo_count, photos.size, MAX_SHOP_CHECK_IN_PHOTOS),
             style = MaterialTheme.typography.labelMedium)
         CoffeePeekPhotoAttachments(photos, enabled, isLoading, MAX_SHOP_CHECK_IN_PHOTOS,

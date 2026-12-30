@@ -83,7 +83,7 @@
         <item>лістапад</item>
         <item>снежань</item>
     </string-array>
-    <string name="profile_edit">Рэдагаваць профіль</string>
+    <string name="profile_edit">рэдагаваць профіль</string>
     <string name="profile_actions">дзеянні з профілем</string>
     <string name="profile_menu_shop_changes">праўкі кавярняў</string>
     <string name="profile_menu_submitted_shops">адпраўленыя кавярні</string>
