@@ -22,6 +22,7 @@ import com.adamglin.phosphoricons.regular.CaretRight
 import com.adamglin.phosphoricons.regular.CaretUp
 import com.adamglin.phosphoricons.regular.CaretUpDown
 import com.adamglin.phosphoricons.regular.ChatText
+import com.adamglin.phosphoricons.regular.Chats
 import com.adamglin.phosphoricons.regular.Check
 import com.adamglin.phosphoricons.regular.CheckCircle
 import com.adamglin.phosphoricons.regular.Clock
@@ -57,6 +58,7 @@ import com.adamglin.phosphoricons.regular.Monitor
 import com.adamglin.phosphoricons.regular.Moon
 import com.adamglin.phosphoricons.regular.NavigationArrow
 import com.adamglin.phosphoricons.regular.NotePencil
+import com.adamglin.phosphoricons.regular.PaperPlaneTilt
 import com.adamglin.phosphoricons.regular.PawPrint
 import com.adamglin.phosphoricons.regular.PencilSimple
 import com.adamglin.phosphoricons.regular.PersonSimpleWalk
@@ -147,6 +149,8 @@ object CoffeePeekIcons {
     val Photo: ImageVector get() = PhosphorIcons.Regular.Image
     val Profile: ImageVector get() = PhosphorIcons.Regular.UserCircle
     val Review: ImageVector get() = PhosphorIcons.Regular.ChatText
+    val Conversations: ImageVector get() = PhosphorIcons.Regular.Chats
+    val Send: ImageVector get() = PhosphorIcons.Regular.PaperPlaneTilt
     val Share: ImageVector get() = PhosphorIcons.Regular.Export
     val Search: ImageVector get() = PhosphorIcons.Regular.MagnifyingGlass
     val Sparkle: ImageVector get() = PhosphorIcons.Regular.Sparkle

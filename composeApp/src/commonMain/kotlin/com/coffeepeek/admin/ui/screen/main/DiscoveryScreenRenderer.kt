@@ -9,4 +9,10 @@ interface DiscoveryScreenRenderer {
     /** [onMapExpandedChange] tells the host that the map covers the screen, so it can hide the floating navigation. */
     @Composable
     fun Tab(onMapExpandedChange: (Boolean) -> Unit, reselections: Flow<Unit> = emptyFlow())
+
+    @Composable
+    fun SearchTab(reselections: Flow<Unit>)
+
+    @Composable
+    fun MapTab()
 }

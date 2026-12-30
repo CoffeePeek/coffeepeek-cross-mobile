@@ -50,5 +50,5 @@ private fun editorialExposure(modifier: Modifier, exposure: EditorialExposure): 
 }
 
 internal fun editorialExposurePage(currentPage: String?, placement: String): String =
-    currentPage?.takeIf { it in setOf("discovery", "editorial_collections") }
+    currentPage?.takeIf { it in setOf("feed", "discovery", "editorial_collections") }
         ?: if (placement == "feed") "discovery" else "editorial_collections"

@@ -18,6 +18,8 @@ import com.coffeepeek.feature.discovery.api.MapFocus
 import com.coffeepeek.feature.discovery.domain.repository.DiscoveryRepository
 import com.coffeepeek.feature.discovery.impl.map.MapViewModel
 import com.coffeepeek.feature.discovery.impl.search.SearchViewModel
+import com.coffeepeek.feature.discovery.impl.ui.DiscoveryMapTab
+import com.coffeepeek.feature.discovery.impl.ui.DiscoverySearchTab
 import com.coffeepeek.feature.discovery.impl.ui.DiscoveryTab
 import com.coffeepeek.feature.discovery.impl.ui.TabCallbacks
 
@@ -74,6 +76,63 @@ private class DiscoveryTabEntryImpl(
                 onContinueCheckIn,
                 onOpenEditorialCollection = onOpenEditorialCollection),
             bottomClearance, focus, modifier, editorial,
+        )
+    }
+
+    @Composable
+    override fun SearchContent(
+        onOpenShop: (String) -> Unit,
+        onSignIn: () -> Unit,
+        onAddShop: () -> Unit,
+        modifier: Modifier,
+        bottomClearance: Dp,
+        reselections: kotlinx.coroutines.flow.Flow<Unit>,
+        onContinueCheckIn: (() -> Unit)?,
+    ) {
+        DiscoverySearchTab(
+            searchViewModel = viewModel(key = "discovery-list-search") {
+                SearchViewModel(repository, favorites, city, location, account, analytics)
+            },
+            host = host,
+            roasters = roasters,
+            analytics = analytics,
+            callbacks = TabCallbacks(
+                onOpenShop = onOpenShop,
+                onSignIn = onSignIn,
+                onAddShop = onAddShop,
+                onMapExpandedChange = {},
+                onFocusConsumed = {},
+                reselections = reselections,
+                onContinueCheckIn = onContinueCheckIn,
+            ),
+            bottomClearance = bottomClearance,
+            modifier = modifier,
+        )
+    }
+
+    @Composable
+    override fun MapContent(
+        onOpenShop: (String) -> Unit,
+        onSignIn: () -> Unit,
+        modifier: Modifier,
+        bottomClearance: Dp,
+        focus: MapFocus?,
+        onFocusConsumed: () -> Unit,
+    ) {
+        DiscoveryMapTab(
+            searchViewModel = viewModel(key = "discovery-map-search") {
+                SearchViewModel(repository, favorites, city, location, account, analytics)
+            },
+            mapViewModel = viewModel(key = "discovery-map") {
+                MapViewModel(repository, location, shopDetails, analytics, account, favorites)
+            },
+            host = host,
+            onOpenShop = onOpenShop,
+            onSignIn = onSignIn,
+            bottomClearance = bottomClearance,
+            focus = focus,
+            onFocusConsumed = onFocusConsumed,
+            modifier = modifier,
         )
     }
 }

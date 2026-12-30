@@ -69,4 +69,25 @@ interface DiscoveryTabEntry {
         onContinueCheckIn: (() -> Unit)?,
         onOpenEditorialCollection: (String) -> Unit,
     )
+
+    @Composable
+    fun SearchContent(
+        onOpenShop: (slug: String) -> Unit,
+        onSignIn: () -> Unit,
+        onAddShop: () -> Unit,
+        modifier: Modifier,
+        bottomClearance: Dp,
+        reselections: kotlinx.coroutines.flow.Flow<Unit>,
+        onContinueCheckIn: (() -> Unit)?,
+    )
+
+    @Composable
+    fun MapContent(
+        onOpenShop: (slug: String) -> Unit,
+        onSignIn: () -> Unit,
+        modifier: Modifier,
+        bottomClearance: Dp,
+        focus: MapFocus?,
+        onFocusConsumed: () -> Unit,
+    )
 }

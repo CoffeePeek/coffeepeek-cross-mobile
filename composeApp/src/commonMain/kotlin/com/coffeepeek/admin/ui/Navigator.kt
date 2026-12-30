@@ -169,7 +169,9 @@ private fun RootNavHost(
 
         // Graphs
         @Serializable data object FeedGraph : Screen
+        @Serializable data object SearchGraph : Screen
         @Serializable data object CommunityGraph : Screen
+        @Serializable data object MessagesGraph : Screen
         @Serializable data object ProfileGraph : Screen
         @Serializable data object BusinessGraph : Screen
         @Serializable data object BusinessTab : Screen
@@ -177,7 +179,9 @@ private fun RootNavHost(
 
         // Tabs
         @Serializable data object FeedTab : Screen
+        @Serializable data object SearchTab : Screen
         @Serializable data object CommunityTab : Screen
+        @Serializable data object MessagesTab : Screen
         @Serializable data object ProfileTab : Screen
         @Serializable data object SettingsTab : Screen
 

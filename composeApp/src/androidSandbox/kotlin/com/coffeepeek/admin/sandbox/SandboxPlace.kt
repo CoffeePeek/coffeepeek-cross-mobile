@@ -8,7 +8,7 @@ internal enum class SandboxPlace(val guest: Boolean = false) {
     Search, Feed, Settings, Submissions, NewShop, Cities, SignIn(guest = true), Registration(guest = true), PasswordRecovery(guest = true);
 
     fun open() = when (this) {
-        Search -> Navigator.selectTab(Navigator.Screen.FeedTab)
+        Search -> Navigator.selectTab(Navigator.Screen.SearchTab)
         Feed -> Navigator.selectTab(Navigator.Screen.CommunityTab)
         Settings -> Navigator.selectTab(Navigator.Screen.SettingsTab)
         Submissions -> Navigator.openAppLink(Navigator.Screen.MyContributions(ContributionKind.Shops.name))

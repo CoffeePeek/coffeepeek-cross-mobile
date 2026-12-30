@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import com.coffeepeek.admin.analytics.LocalAnalyticsVisible
 import com.coffeepeek.admin.analytics.TrackFeedViewed
 import com.coffeepeek.admin.analytics.analyticsExposure
 import com.coffeepeek.admin.di.attribution.SharePlacement
 import com.coffeepeek.admin.di.catalog.methodLabel
+import com.coffeepeek.admin.di.discovery.PreferenceDiscoveryCity
 import com.coffeepeek.admin.ui.screen.community.CommunityScreenRenderer
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.di.media.PlatformPhotoViewer
@@ -27,6 +29,8 @@ import com.coffeepeek.feature.community.api.CommunityAccount
 import com.coffeepeek.feature.community.api.CommunityAnalytics
 import com.coffeepeek.feature.community.api.ConsumedDrinks
 import com.coffeepeek.feature.community.domain.repository.CommunityRepository
+import com.coffeepeek.feature.discovery.api.EditorialCollectionsEntry
+import org.koin.compose.koinInject
 
 /** Both platforms use one migrated feed; navigation, protected media and analytics remain app-owned. */
 internal class FeatureCommunityScreenRenderer(private val entry: CommunityEntry) : CommunityScreenRenderer {
@@ -62,26 +66,37 @@ internal fun communityHost() = CommunityHost(
     brewMethodLabel = { it.methodLabel(it) },
     prefetchPhotos = { state, posts -> PrefetchListPhotos(state, posts) },
     photoViewer = { thumbnails, originals, index, onDismiss -> PlatformPhotoViewer(CoffeePeekPhotoViewerImages(thumbnails, originals), index, onDismiss) },
-    exposure = { modifier, kind ->
-        when (kind) {
-            ExposureKind.Feed -> modifier.analyticsExposure("feed", "feed", "feed")
-            ExposureKind.ShopPost -> modifier.analyticsExposure("feed_shop_check_in", "feed", "feed")
-            ExposureKind.HomePost -> modifier.analyticsExposure("feed_home_check_in", "feed", "feed")
-        }
-    },
+    exposure = ::communityExposure,
     feedViewed = { count, isPublic -> TrackFeedViewed(count, isPublic) },
     snackbar = { state, clearance -> CommunitySnackbar(state, clearance) },
-    // Temporarily show only Feed; ranking implementation remains available for re-enabling.
     leaders = null,
     share = { com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(it, SharePlacement.CheckIn) },
     postReady = { com.coffeepeek.admin.di.attribution.AttributionLoaded(it, it != null) },
     nativeCard = nativeCommunityCardRenderer(),
-    storyImage = { url ->
-        (com.coffeepeek.core.media.image.rememberImageResource(url) as? io.kamel.core.Resource.Success)?.value
-    },
+    storyImage = { url -> (com.coffeepeek.core.media.image.rememberImageResource(url) as? io.kamel.core.Resource.Success)?.value },
     storyScope = { communityStoryScope() },
     prepareStoryCaption = { com.coffeepeek.admin.di.attribution.AppAttribution.shareCaption(it, SharePlacement.CheckIn) },
+    editorial = { CommunityEditorialSection() },
 )
+
+private fun communityExposure(modifier: Modifier, kind: ExposureKind): Modifier = when (kind) {
+    ExposureKind.Feed -> modifier.analyticsExposure("feed", "feed", "feed")
+    ExposureKind.ShopPost -> modifier.analyticsExposure("feed_shop_check_in", "feed", "feed")
+    ExposureKind.HomePost -> modifier.analyticsExposure("feed_home_check_in", "feed", "feed")
+}
+
+@Composable
+private fun CommunityEditorialSection() {
+    val editorial = koinInject<EditorialCollectionsEntry>()
+    val city = koinInject<PreferenceDiscoveryCity>()
+    val citySlug = city.selected.collectAsState().value?.id
+    editorial.DiscoverySection(
+        citySlug = citySlug,
+        active = LocalAnalyticsVisible.current,
+        onOpenCatalog = { Navigator.navigate(Navigator.Screen.EditorialCollections(it)) },
+        onOpenCollection = { Navigator.navigate(Navigator.Screen.EditorialCollection(it)) },
+    )
+}
 
 @Composable
 private fun communityStoryScope(): String {

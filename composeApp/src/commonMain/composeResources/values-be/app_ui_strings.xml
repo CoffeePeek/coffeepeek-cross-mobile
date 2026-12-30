@@ -2,7 +2,9 @@
     <string name="error_dialog_shelf_camera_tips_close">зразумела</string>
     <string name="error_dialog_unexpected_error">нешта пайшло не так</string>
     <string name="main_screen_profile_title">профіль</string>
-    <string name="main_screen_search">пошук</string>
+    <string name="main_screen_home">галоўная</string>
+    <string name="main_screen_search_title">пошук</string>
+    <string name="main_screen_map_title">карта</string>
     <string name="main_screen_settings_tab_title">налады</string>
     <string name="visited_places_screen_sandbox_feed_title">стужка</string>
     <string name="review_just_now">толькі што</string>

@@ -2,7 +2,9 @@
     <string name="error_dialog_shelf_camera_tips_close">got it</string>
     <string name="error_dialog_unexpected_error">something went wrong</string>
     <string name="main_screen_profile_title">profile</string>
-    <string name="main_screen_search">search</string>
+    <string name="main_screen_home">home</string>
+    <string name="main_screen_search_title">search</string>
+    <string name="main_screen_map_title">map</string>
     <string name="main_screen_settings_tab_title">settings</string>
     <string name="visited_places_screen_sandbox_feed_title">feed</string>
     <string name="review_just_now">just now</string>

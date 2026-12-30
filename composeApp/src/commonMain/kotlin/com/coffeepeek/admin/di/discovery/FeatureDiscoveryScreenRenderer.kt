@@ -57,6 +57,35 @@ internal class FeatureDiscoveryScreenRenderer(private val entry: DiscoveryTabEnt
             onOpenEditorialCollection = { Navigator.navigate(Navigator.Screen.EditorialCollection(it)) },
         )
     }
+
+    @Composable
+    override fun SearchTab(reselections: Flow<Unit>) {
+        val clearance = LocalFloatingNavClearance.current
+        val resumeCheckIn = checkInResumeAction()
+        entry.SearchContent(
+            onOpenShop = { Navigator.navigate(Navigator.Screen.ShopDetail(it)) },
+            onSignIn = { Navigator.navigate(Navigator.Screen.Auth) },
+            onAddShop = { Navigator.navigate(Navigator.Screen.AddShop) },
+            modifier = Modifier,
+            bottomClearance = clearance,
+            reselections = reselections,
+            onContinueCheckIn = resumeCheckIn,
+        )
+    }
+
+    @Composable
+    override fun MapTab() {
+        val pendingMapFocus by Navigator.pendingMapFocus.collectAsState()
+        val clearance = LocalFloatingNavClearance.current
+        entry.MapContent(
+            onOpenShop = { Navigator.navigate(Navigator.Screen.ShopDetail(it)) },
+            onSignIn = { Navigator.navigate(Navigator.Screen.Auth) },
+            modifier = Modifier,
+            bottomClearance = clearance,
+            focus = pendingMapFocus?.let { MapFocus(it.shopId, it.title, Coordinates(it.latitude, it.longitude)) },
+            onFocusConsumed = Navigator::consumeMapFocus,
+        )
+    }
 }
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)

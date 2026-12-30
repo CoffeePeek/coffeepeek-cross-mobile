@@ -16,10 +16,12 @@ class MainTabReselectionsTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             reselections.search.collect { requests++ }
         }
+        reselections.onTabPressed(Navigator.Screen.SearchTab, isSelected = false)
         reselections.onTabPressed(Navigator.Screen.FeedTab, isSelected = false)
         reselections.onTabPressed(Navigator.Screen.CommunityTab, isSelected = true)
         assertEquals(0, requests)
-        repeat(2) { reselections.onTabPressed(Navigator.Screen.FeedTab, isSelected = true) }
+        reselections.onTabPressed(Navigator.Screen.SearchTab, isSelected = true)
+        reselections.onTabPressed(Navigator.Screen.FeedTab, isSelected = true)
         assertEquals(2, requests)
     }
 

@@ -65,6 +65,42 @@ internal fun DiscoveryTab(
 }
 
 @Composable
+internal fun DiscoverySearchTab(
+    searchViewModel: SearchViewModel,
+    host: DiscoveryHost,
+    roasters: DiscoveryRoasterSlots,
+    analytics: DiscoveryAnalytics,
+    callbacks: TabCallbacks,
+    bottomClearance: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val state by searchViewModel.state.collectAsStateWithLifecycle()
+    SearchNavigationEvents(searchViewModel, callbacks)
+    host.locationPermission(
+        state.locationPermissionRequest,
+        { searchViewModel.onAction(SearchAction.LocationGranted) },
+        { searchViewModel.onAction(SearchAction.LocationDenied) },
+        { searchViewModel.onAction(SearchAction.LocationPermanentlyDenied) },
+    )
+    DiscoveryTabContent(
+        state = state,
+        host = host,
+        roasters = roasters,
+        analytics = analytics,
+        callbacks = callbacks,
+        bottomClearance = bottomClearance,
+        focus = null,
+        onAction = searchViewModel::onAction,
+        modifier = modifier,
+        onSearchPresentation = { listActive, _ ->
+            searchViewModel.onAction(SearchAction.PresentationChanged(listActive))
+        },
+        editorial = null,
+        map = null,
+    )
+}
+
+@Composable
 private fun SearchNavigationEvents(viewModel: SearchViewModel, callbacks: TabCallbacks) {
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->

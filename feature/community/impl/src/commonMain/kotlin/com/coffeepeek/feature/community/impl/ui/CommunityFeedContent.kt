@@ -194,6 +194,7 @@ private fun CommunityFeedList(state: CommunityState, posts: List<CommunityPost>,
                 LazyColumn(state = listState, modifier = host.exposure(scrollModifier.fillMaxSize(), ExposureKind.Feed),
                     contentPadding = PaddingValues(top = CoffeePeekDimens.spacing2, bottom = bottomClearance + 88.dp),
                     verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
+                    communityEditorialItem(host.editorial)
                     state.visibleConfirmedSaves.forEach { id ->
                         item(key = "saved:" + id) {
                             Box(Modifier.padding(horizontal = CoffeePeekDimens.spacing4)) {
@@ -207,6 +208,17 @@ private fun CommunityFeedList(state: CommunityState, posts: List<CommunityPost>,
                     communityFeedStatus(state, guest, onSignIn, onAction)
                 }
             }
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.communityEditorialItem(
+    editorial: (@Composable () -> Unit)?,
+) {
+    if (editorial == null) return
+    item(key = "editorial-collections", contentType = "editorial-collections") {
+        Box(Modifier.padding(vertical = CoffeePeekDimens.spacing1)) {
+            editorial()
         }
     }
 }

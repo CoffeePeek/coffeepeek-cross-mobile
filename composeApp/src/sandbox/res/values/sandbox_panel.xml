@@ -41,7 +41,7 @@
     <string name="sandbox_server_upload_error">Фото не загружаются</string>
     <string name="sandbox_server_upload_error_effect">Попробуйте добавить фото к чекину: отправить его не получится.</string>
     <string name="sandbox_discovery_title">Поиск и карта</string>
-    <string name="sandbox_discovery_about">Какие кофейни находит вкладка «Поиск». Она откроется сразу после выбора.</string>
+    <string name="sandbox_discovery_about">Какие кофейни отображаются на главной странице. Она откроется сразу после выбора.</string>
     <string name="sandbox_discovery_seeded">12 кофеен в центре Минска</string>
     <string name="sandbox_discovery_seeded_effect">Обычный набор: список, карта и страницы кофеен.</string>
     <string name="sandbox_discovery_paged">47 кофеен в двух городах</string>

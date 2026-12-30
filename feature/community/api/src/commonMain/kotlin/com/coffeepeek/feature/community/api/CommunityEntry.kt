@@ -35,6 +35,7 @@ class CommunityHost(
     val storyImage: @Composable (String) -> androidx.compose.ui.graphics.painter.Painter? = { null },
     val storyScope: @Composable () -> Any? = { null },
     val prepareStoryCaption: suspend (String) -> String? = { it },
+    val editorial: (@Composable () -> Unit)? = null,
 )
 
 /** What the floating action slot needs: whether a user is signed in, when the account or scope changes (close open sheets), and how to reload. */

@@ -1,0 +1,23 @@
+<resources>
+    <string name="community_messages_title">паведамленні</string>
+    <string name="community_messages_new">новае паведамленне</string>
+    <string name="community_messages_demo">дэманстрацыйныя даныя</string>
+    <string name="community_messages_empty_title">пакуль няма дыялогаў</string>
+    <string name="community_messages_empty_hint">прывітайцеся з сябрамі ў CoffeePeek</string>
+    <string name="community_messages_friends">вашы сябры ў CoffeePeek</string>
+    <string name="community_messages_following">%1$s · падпіска</string>
+    <string name="community_messages_message">напісаць</string>
+    <string name="community_messages_invite_title">запрасіце сяброў</string>
+    <string name="community_messages_invite_person">запрасіць %1$s</string>
+    <string name="community_messages_more">паказаць яшчэ</string>
+    <string name="community_messages_less">згарнуць</string>
+    <string name="community_messages_invite_all">запрасіць</string>
+    <string name="community_messages_unavailable">паведамленні і запрашэнні пакуль недаступныя</string>
+    <string name="community_messages_friend_anna">Ганна</string>
+    <string name="community_messages_friend_max">Максім</string>
+    <string name="community_messages_contact_alex">Аляксей</string>
+    <string name="community_messages_contact_maria">Марыя</string>
+    <string name="community_messages_contact_daniel">Данііл</string>
+    <string name="community_messages_contact_nina">Ніна</string>
+    <string name="community_messages_contact_roman">Раман</string>
+</resources>
