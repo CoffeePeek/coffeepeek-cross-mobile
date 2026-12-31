@@ -25,7 +25,7 @@ class DiscoveryMapControlsTests(unittest.TestCase):
         self.assertIn("DiscoveryMapControls(state: state, actions: actions, headerHeight: headerHeight)", screen)
         body = CONTROLS.split("var body: some View {", 1)[1]
         body = body.split("private var mapActions:", 1)[0]
-        self.assertRegex(body, r"Spacer\(minLength: 8\)\s+mapActions\s+selection")
+        self.assertRegex(body, r"Spacer\(minLength: 8\)\s+mapActions\s+if !state\.picker \{ DiscoveryQuickFilterRow[^\n]+\}\s+selection")
         self.assertNotIn(".overlay", body)
         self.assertIn(".padding(.top, headerHeight)", body)
         # The expanded map hides the tab bar, so the rail clears only the home indicator.

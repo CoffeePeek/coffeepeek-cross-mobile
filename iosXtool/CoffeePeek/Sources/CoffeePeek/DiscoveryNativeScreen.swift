@@ -123,7 +123,7 @@ struct DiscoveryNativeScreen: View {
         VStack(spacing: 8) {
             if state.picker && !state.mapExpanded { pickerHeader.transition(headerTransition) }
             searchHeader(expanded: state.mapExpanded)
-            if !state.picker && !state.roastersExpanded {
+            if !state.picker && !state.roastersExpanded && !state.mapExpanded {
                 chips.transition(headerTransition)
             }
         }
@@ -252,18 +252,7 @@ struct DiscoveryNativeScreen: View {
         }
     }
 
-    private var chips: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(state.chips, id: \.id) { item in
-                    DiscoveryQuickFilterChip(title: item.title, id: item.id, selected: item.selected) { actions.call(item.id) }
-                }
-            }.padding(.horizontal, 16).padding(.vertical, 4)
-        }
-        .scrollIndicators(.hidden)
-        // Clipping cuts the glass shadow into a grey band with a hard edge over the map.
-        .scrollClipDisabled()
-    }
+    private var chips: some View { DiscoveryQuickFilterRow(chips: state.chips, actions: actions) }
 
     private func results(catalogueOffset: CGFloat) -> some View {
         ScrollViewReader { proxy in
@@ -700,6 +689,31 @@ private struct DiscoveryCatalogSuggestionCard: View {
     }()
 }
 
+struct DiscoveryQuickFilterRow: View {
+    let chips: [IosDiscoveryChip]
+    let actions: DiscoveryNativeActions
+    /// The map's order: what kind of place comes before the narrower conditions.
+    var placesFirst = false
+    private static let places: Set = ["favorites", "Specialty", "CoffeeBar", "Cafe"]
+
+    private var ordered: [IosDiscoveryChip] {
+        placesFirst ? chips.filter { Self.places.contains($0.id) } + chips.filter { !Self.places.contains($0.id) } : chips
+    }
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(ordered, id: \.id) { item in
+                    DiscoveryQuickFilterChip(title: item.title, id: item.id, selected: item.selected) { actions.call(item.id) }
+                }
+            }.padding(.horizontal, 16).padding(.vertical, 4)
+        }
+        .scrollIndicators(.hidden)
+        // Clipping cuts the glass shadow into a grey band with a hard edge over the map.
+        .scrollClipDisabled()
+    }
+}
+
 private struct DiscoveryQuickFilterChip: View {
     let title: String
     let id: String
@@ -838,7 +852,7 @@ private var discoveryEmptyPreviewLabels: [String: String] {
 func discoveryPendingPreviewShop() -> IosDiscoveryShop {
     IosDiscoveryShop(id: "pending", title: "CoffeePeek Specialty", photoUrl: nil, address: nil, rating: nil, detail: "—",
         distance: "350 m", kind: "Specialty", tags: [], favorite: false, favoriteBusy: false, favoriteLabel: "",
-        open: false, isNew: false, hours: nil, decoration: nil, detailsPending: true)
+        open: false, isNew: false, hours: nil, decoration: nil, detailsPending: true, photoUrls: [])
 }
 
 private func discoveryPreviewShop(id: String = "preview", title: String = "CoffeePeek Specialty",
@@ -846,7 +860,7 @@ private func discoveryPreviewShop(id: String = "preview", title: String = "Coffe
     IosDiscoveryShop(id: id, title: title, photoUrl: nil,
         address: "12 Quiet Street", rating: "4.8", detail: nil, distance: distance, kind: "Specialty",
         tags: ["V60", "Espresso"], favorite: true, favoriteBusy: false,
-        favoriteLabel: "Remove from favorites", open: true, isNew: true, hours: "Open · 09:00 – 22:00", decoration: nil, detailsPending: false)
+        favoriteLabel: "Remove from favorites", open: true, isNew: true, hours: "Open · 09:00 – 22:00", decoration: nil, detailsPending: false, photoUrls: ["preview://1", "preview://2", "preview://3"])
 }
 
 private func discoveryPickerPreviewShops(nearby: Bool) -> [IosDiscoveryShop] {

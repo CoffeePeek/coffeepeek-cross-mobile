@@ -39,6 +39,7 @@ internal fun HistoryCalendarDay(day: Int, date: String, total: Long, homeCount: 
         .background(when {
             isSelected && photo == null -> MaterialTheme.colorScheme.primary
             isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+            isToday -> MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
             else -> Color.Transparent
         })
         .then(if ((isToday && !isSelected) || (isSelected && photo != null)) {

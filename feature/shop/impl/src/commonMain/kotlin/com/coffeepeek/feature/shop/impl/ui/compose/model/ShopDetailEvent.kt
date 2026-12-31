@@ -14,6 +14,7 @@ internal sealed interface ShopDetailEvent {
     data object Register : ShopDetailEvent
     data object VoteFailed : ShopDetailEvent
     data object FavoriteFailed : ShopDetailEvent
+    data object WantToTryFailed : ShopDetailEvent
     data class CreateCheckIn(val shop: ShopDetailContext) : ShopDetailEvent
     data class ReportShop(val shop: ShopDetailContext) : ShopDetailEvent
     data class OpenCheckIns(val shopId: String) : ShopDetailEvent

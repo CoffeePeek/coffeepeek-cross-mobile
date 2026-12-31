@@ -18,7 +18,7 @@ struct DiscoveryMapControls: View {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             if state.truncated && !state.showSuggestions { notice(text("truncated")) }
             if state.viewportFailed && state.mapShops.isEmpty {
                 VStack(spacing: 6) {
@@ -29,6 +29,7 @@ struct DiscoveryMapControls: View {
             if state.showSuggestions { suggestions }
             Spacer(minLength: 8)
             mapActions
+            if !state.picker { DiscoveryQuickFilterRow(chips: state.chips, actions: actions, placesFirst: true) }
             selection
         }
         .padding(.top, headerHeight)

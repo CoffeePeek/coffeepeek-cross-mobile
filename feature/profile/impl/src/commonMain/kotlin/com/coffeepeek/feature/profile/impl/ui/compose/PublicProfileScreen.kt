@@ -46,6 +46,9 @@ internal class OwnProfileExtras(
     val bottomContentPadding: Dp,
     val shelf: OwnProfileShelf?,
     val collectionsRequest: OwnProfileSectionRequest?,
+    /** The owner sees the live list size, so a change shows before the public number is read again. */
+    val wantToTry: Int?,
+    val onOpenWantToTry: () -> Unit,
 )
 
 internal class PublicProfileCallbacks(
@@ -71,7 +74,7 @@ internal fun PublicProfileScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (own != null || state.isOwnProfile) vm.onAction(PublicProfileAction.RefreshFollowingCount)
+        if (own != null || state.isOwnProfile) vm.onAction(PublicProfileAction.RefreshOwnNumbers)
     }
     val visibility by vm.authorVisibility.collectAsStateWithLifecycle(initialValue = vm.currentVisibility())
     var photos by remember(slug) { mutableStateOf<ProfilePhotos?>(null) }

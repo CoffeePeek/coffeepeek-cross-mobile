@@ -44,6 +44,10 @@ class PublicShopPreviewsTest {
         assertEquals("detail", row.detailPhotoUrl)
     }
 
+    @Test fun allPhotosKeepTheShopOrderWithoutEmptyOrRepeatedOnes() = read(
+        """"photos":[{"fullUrl":"a"},{"fullUrl":" "},{"fullUrl":"b","urls":{"card":"b-card"}},{"fullUrl":"a"}]""",
+    ) { reader -> assertEquals(listOf("a", "b-card"), reader.load("cafe").getOrThrow().photoUrls) }
+
     @Test fun cardIsTheLastFallbackWhenNoDetailOrFullUrlExists() = read(
         """"photos":[{"urls":{"card":"card"}}]""",
     ) { reader -> assertEquals("card", reader.load("cafe").getOrThrow().detailPhotoUrl) }

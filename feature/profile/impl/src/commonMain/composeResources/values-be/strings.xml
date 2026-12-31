@@ -24,7 +24,6 @@
     <string name="profile_stat_shops">кавярні</string>
     <string name="profile_stat_roasters">абсмажчыкі</string>
     <string name="profile_stat_followers">падпісчыкі</string>
-    <string name="profile_open_followers">адкрыць падпісчыкаў</string>
     <string name="profile_section_favorites">падборкі</string>
     <string name="profile_section_check_ins">чэкіны</string>
     <string name="profile_section_shelf">паліца</string>
@@ -105,6 +104,14 @@
     <string name="profile_edit_about_label">пра сябе</string>
     <string name="profile_edit_about_placeholder">раскажыце крыху пра сябе…</string>
     <string name="profile_edit_about_long">максімум 600 сімвалаў</string>
+    <string name="profile_edit_city_label">горад</string>
+    <string name="profile_edit_city_placeholder">выберыце горад</string>
+    <string name="profile_edit_city_none">не паказваць горад</string>
+    <string name="profile_edit_city_failed">не ўдалося загрузіць спіс гарадоў</string>
+    <string name="profile_edit_socials_label">сацсеткі</string>
+    <string name="profile_edit_social_placeholder">нік або спасылка на профіль</string>
+    <string name="profile_edit_social_invalid">да 30 сімвалаў: лацінскія літары, лічбы, кропка і падкрэсліванне</string>
+    <string name="profile_edit_error_details">не атрымалася абнавіць горад і сацсеткі. праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
     <string name="profile_edit_save">захаваць змены</string>
     <string name="profile_edit_saving">захаванне</string>
     <string name="profile_edit_confirm_username_title">змяніць нік?</string>
@@ -191,14 +198,18 @@
     <string name="profile_edit_display_shelf">кававая паліца</string>
     <string name="profile_edit_camera">зрабіць фота</string>
     <string name="profile_edit_gallery">выбраць з галерэі</string>
-    <string name="profile_connections_followers_one">%1$d падпісчык</string>
-    <string name="profile_connections_followers_few">%1$d падпісчыкі</string>
-    <string name="profile_connections_followers_many">%1$d падпісчыкаў</string>
-    <string name="profile_connections_following_one">%1$d падпіска</string>
-    <string name="profile_connections_following_few">%1$d падпіскі</string>
-    <string name="profile_connections_following_many">%1$d падпісак</string>
     <string name="profile_check_in_like">паставіць упадабанне. упадабанняў: %1$d</string>
     <string name="profile_check_in_unlike">прыбраць упадабанне. упадабанняў: %1$d</string>
     <string name="profile_check_in_like_failed">не атрымалася абнавіць упадабанне</string>
-    <string name="profile_stat_streak">дзён запар</string>
+    <string name="profile_stat_rank">месца</string>
+    <string name="profile_stat_want_to_try">хачу паспрабаваць</string>
+    <string name="profile_stat_favorites">абранае</string>
+    <plurals name="profile_stat_weeks"><item quantity="one">тыдзень</item><item quantity="few">тыдні</item><item quantity="many">тыдняў</item><item quantity="other">тыдня</item></plurals>
+    <string name="profile_stat_streak_description">серыя чэкінаў: %1$d %2$s</string>
+    <string name="profile_open_social">адкрыць %1$s: %2$s</string>
+    <string name="profile_want_to_try_empty">націсніце на закладку на старонцы кавярні, і яна з’явіцца тут. пасля чэкіна кавярня знікне са спіса сама.</string>
+    <string name="profile_want_to_try_failed">не ўдалося загрузіць спіс</string>
+    <string name="profile_want_to_try_remove">прыбраць «%1$s» са спіса</string>
+    <string name="profile_want_to_try_remove_failed">не ўдалося змяніць спіс. паспрабуйце яшчэ раз.</string>
+    <string name="profile_want_to_try_open">адкрыць кавярню</string>
 </resources>

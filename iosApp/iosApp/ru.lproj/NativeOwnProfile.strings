@@ -24,7 +24,6 @@
 "history_profile_day_count" = "чекины: %ld";
 "history_select_day" = "выбрать дату";
 "history_shop" = "кофейня";
-"history_streak_reminder" = "сделайте чекин сегодня, чтобы не прервать серию";
 "history_weekday_0" = "пн";
 "history_weekday_1" = "вт";
 "history_weekday_2" = "ср";
@@ -71,22 +70,19 @@
 "profile_stat_followers" = "подписчики";
 "profile_stat_roasters" = "обжарщики";
 "profile_stat_shops" = "кофейни";
-"profile_stat_streak" = "дней подряд";
-"profile_streak_few" = "%ld серии";
-"profile_streak_many" = "%ld серий";
-"profile_streak_one" = "%ld серия";
+"profile_open_social" = "открыть %@: %@";
+"profile_stat_favorites" = "избранное";
+"profile_stat_rank" = "место";
+"profile_stat_streak_description" = "серия чекинов: %ld %@";
+"profile_stat_want_to_try" = "хочу попробовать";
+"profile_stat_weeks_one" = "неделя";
+"profile_stat_weeks_few" = "недели";
+"profile_stat_weeks_many" = "недель";
 "profile_title" = "профиль";
 "profile_update_failed" = "не удалось обновить профиль";
 
 "profile_check_ins_clear_date" = "сбросить дату";
 "profile_check_in_open" = "открыть чекин";
-
-"profile_connections_followers_one" = "%d подписчик";
-"profile_connections_followers_few" = "%d подписчика";
-"profile_connections_followers_many" = "%d подписчиков";
-"profile_connections_following_one" = "%d подписка";
-"profile_connections_following_few" = "%d подписки";
-"profile_connections_following_many" = "%d подписок";
 
 "profile_followers" = "подписчики";
 
@@ -99,3 +95,8 @@
 "profile_close" = "закрыть";
 
 "profile_open_user" = "открыть профиль";
+"profile_want_to_try_empty" = "нажмите на закладку на странице кофейни, и она появится здесь. после чекина кофейня уйдёт из списка сама.";
+"profile_want_to_try_failed" = "не удалось загрузить список";
+"profile_want_to_try_remove" = "убрать «%@» из списка";
+"profile_want_to_try_remove_failed" = "не удалось изменить список. попробуйте ещё раз.";
+"profile_want_to_try_open" = "открыть кофейню";

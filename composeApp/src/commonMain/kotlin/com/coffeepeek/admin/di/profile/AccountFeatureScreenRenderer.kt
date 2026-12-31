@@ -14,6 +14,7 @@ import com.coffeepeek.feature.profile.api.AccountDeletionPort
 import com.coffeepeek.feature.profile.api.EditProfileEntry
 import com.coffeepeek.feature.profile.api.EditProfileSlots
 import com.coffeepeek.feature.profile.api.ProfileAvatarImage
+import com.coffeepeek.feature.profile.api.ProfileCitiesPort
 import com.coffeepeek.feature.profile.api.ProfileEditPort
 import com.coffeepeek.feature.profile.impl.createAccountDeletionEntry
 import com.coffeepeek.feature.profile.impl.createEditProfileEntry
@@ -78,9 +79,10 @@ internal fun editProfileSlots() = EditProfileSlots(
     },
 )
 
-internal fun featureAccountScreenRenderer(accounts: ProfileAccountPort, edit: ProfileEditPort, deletion: AccountDeletionPort): FeatureAccountScreenRenderer {
+internal fun featureAccountScreenRenderer(accounts: ProfileAccountPort, edit: ProfileEditPort, cities: ProfileCitiesPort,
+    deletion: AccountDeletionPort): FeatureAccountScreenRenderer {
     return FeatureAccountScreenRenderer(
-        edit = createEditProfileEntry(accounts, edit, editProfileSlots()),
+        edit = createEditProfileEntry(accounts, edit, cities, editProfileSlots()),
         deletion = createAccountDeletionEntry(accounts, deletion),
     )
 }

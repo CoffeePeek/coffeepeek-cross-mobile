@@ -1,5 +1,8 @@
 package com.coffeepeek.feature.profile.impl.ui.compose
 
+import com.coffeepeek.feature.profile.impl.ui.compose.component.ProfileConnectionCounts
+import com.coffeepeek.feature.profile.impl.ui.compose.component.ProfileStatCards
+import com.coffeepeek.feature.profile.impl.ui.compose.component.ProfileStatDestinations
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,9 +86,12 @@ private fun OwnProfileFallbackContent(
         modifier = Modifier.fillMaxSize(), ownerShelf = slots.shelf, ownerHistory = history, bottomPadding = bottomPadding,
         ownerCollections = slots.collectionsRequest,
     ) {
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            OwnProfileFallbackHeader(profile, slots, callbacks, onPhoto)
-            history.calendar()
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.padding(horizontal = 16.dp)) { OwnProfileFallbackHeader(profile, slots, onPhoto) }
+            ProfileStatCards(profile.fallbackStats(), favorites = null, destinations = ProfileStatDestinations(
+                shops = { callbacks.openContributions(ProfileContribution.Shops) },
+                roasters = { callbacks.openContributions(ProfileContribution.Roasters) }))
+            Box(Modifier.padding(horizontal = 16.dp)) { history.calendar() }
         }
     }
     }
@@ -93,16 +99,16 @@ private fun OwnProfileFallbackContent(
 
 @Composable
 private fun OwnProfileFallbackHeader(
-    profile: OwnProfile, slots: OwnProfileSlots, callbacks: OwnProfileCallbacks, onPhoto: (String) -> Unit,
+    profile: OwnProfile, slots: OwnProfileSlots, onPhoto: (String) -> Unit,
 ) {
     PublicProfileHeader(
         nickname = profile.userName, avatarUrl = profile.avatarUrl, about = profile.about, image = slots.shared.image,
+        stats = profile.fallbackStats(), connections = ProfileConnectionCounts(),
         onAvatarClick = { profile.avatarUrl?.let(onPhoto) },
-        stats = PublicProfileStats(profile.checkInCount, profile.addedShopsCount, profile.addedRoastersCount, profile.followersCount),
-        onShopsClick = { callbacks.openContributions(ProfileContribution.Shops) },
-        onRoastersClick = { callbacks.openContributions(ProfileContribution.Roasters) },
     )
 }
+
+private fun OwnProfile.fallbackStats() = PublicProfileStats(checkInCount, addedShopsCount, addedRoastersCount, followersCount)
 
 @Composable
 private fun OwnProfileFallbackShelf(onEditProfile: () -> Unit) {

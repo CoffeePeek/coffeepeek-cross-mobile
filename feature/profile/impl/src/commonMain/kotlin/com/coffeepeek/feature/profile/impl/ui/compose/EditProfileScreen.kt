@@ -72,6 +72,8 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekDialogAction
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.profile.api.EditProfileSlots
+import com.coffeepeek.feature.profile.api.ProfileDetails
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import com.coffeepeek.feature.profile.impl.resources.*
 import com.coffeepeek.feature.profile.impl.ui.EditProfileViewModel
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileAction
@@ -144,6 +146,8 @@ internal fun EditProfileScreenContent(
                 Spacer(Modifier.height(CoffeePeekDimens.spacing4))
                 EditProfileAbout(state, onAction)
                 Spacer(Modifier.height(CoffeePeekDimens.spacing4))
+                EditProfileDetailsFields(state, onAction)
+                Spacer(Modifier.height(CoffeePeekDimens.spacing6))
                 SaveProfileButton(state) { onAction(EditProfileAction.Save) }
                 Spacer(Modifier.height(CoffeePeekDimens.spacing4))
                 DeleteAccountButton(!state.isSaving, onDeleteAccount)
@@ -258,7 +262,8 @@ private fun DeleteAccountDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 private fun EditProfileScreenPreview(dark: Boolean) {
     CoffeePeekTheme(darkTheme = dark) {
         EditProfileScreenContent(
-            state = EditProfileState(username = "coffee_lover", originalUsername = "coffee_lover", isLoading = false),
+            state = EditProfileState(username = "coffee_lover", originalUsername = "coffee_lover", isLoading = false,
+                details = ProfileDetails("Minsk", mapOf(ProfileSocialNetwork.Instagram to "coffeepeek"))),
             slots = EditProfileSlots(image = { _, _, _ -> }, pickedAvatar = { _, _ -> }, photoPicker = { _, _, _, _, _ -> }),
             photoLoading = false, onAction = {}, onBack = {}, onPickAvatar = {}, onDeleteAccount = {},
         )
@@ -277,12 +282,12 @@ private fun UsernameError.message(): String = stringResource(when (this) {
 })
 
 @Composable
-private fun FieldLabel(text: String) {
+internal fun FieldLabel(text: String) {
     Text(text, Modifier.padding(bottom = 6.dp, start = 4.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
-private fun Placeholder(text: String) {
+internal fun Placeholder(text: String) {
     Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -296,7 +301,7 @@ private fun FieldFooter(error: String?, counter: String) {
 }
 
 @Composable
-private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+internal fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = MaterialTheme.colorScheme.outline, unfocusedBorderColor = MaterialTheme.colorScheme.outline,
     errorBorderColor = MaterialTheme.colorScheme.error,
     focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface,

@@ -29,7 +29,7 @@ internal fun DiscoveryIosShop.toNative() = IosDiscoveryShop(
     distance, kind, tags,
     favorite, favoriteBusy, favoriteLabel,
     open, isNew, hours,
-    decoration?.toNative(), detailsPending,
+    decoration?.toNative(), detailsPending, photoUrls,
 )
 
 internal fun DiscoveryIosChip.toNative() = IosDiscoveryChip(

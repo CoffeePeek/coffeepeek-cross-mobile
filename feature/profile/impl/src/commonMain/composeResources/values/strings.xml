@@ -26,7 +26,6 @@
     <string name="profile_stat_shops">coffee shops</string>
     <string name="profile_stat_roasters">roasters</string>
     <string name="profile_stat_followers">followers</string>
-    <string name="profile_open_followers">open followers</string>
 
     <string name="profile_section_favorites">collections</string>
     <string name="profile_section_check_ins">check-ins</string>
@@ -138,6 +137,14 @@
     <string name="profile_edit_about_label">about</string>
     <string name="profile_edit_about_placeholder">tell us a bit about yourself…</string>
     <string name="profile_edit_about_long">up to 600 characters</string>
+    <string name="profile_edit_city_label">city</string>
+    <string name="profile_edit_city_placeholder">choose a city</string>
+    <string name="profile_edit_city_none">don’t show a city</string>
+    <string name="profile_edit_city_failed">couldn’t load the city list</string>
+    <string name="profile_edit_socials_label">social networks</string>
+    <string name="profile_edit_social_placeholder">username or profile link</string>
+    <string name="profile_edit_social_invalid">up to 30 latin letters, digits, dots and underscores</string>
+    <string name="profile_edit_error_details">couldn’t update the city and social networks. check your internet connection and try again.</string>
     <string name="profile_edit_save">save changes</string>
     <string name="profile_edit_saving">saving</string>
     <string name="profile_edit_confirm_username_title">change username?</string>
@@ -184,14 +191,18 @@
     <string name="profile_edit_display_shelf">coffee shelf</string>
     <string name="profile_edit_camera">take photo</string>
     <string name="profile_edit_gallery">choose from gallery</string>
-    <string name="profile_connections_followers_one">%1$d follower</string>
-    <string name="profile_connections_followers_few">%1$d followers</string>
-    <string name="profile_connections_followers_many">%1$d followers</string>
-    <string name="profile_connections_following_one">%1$d following</string>
-    <string name="profile_connections_following_few">%1$d following</string>
-    <string name="profile_connections_following_many">%1$d following</string>
     <string name="profile_check_in_like">like. likes: %1$d</string>
     <string name="profile_check_in_unlike">remove like. likes: %1$d</string>
     <string name="profile_check_in_like_failed">couldn’t update like</string>
-    <string name="profile_stat_streak">day streak</string>
+    <string name="profile_stat_rank">rank</string>
+    <string name="profile_stat_want_to_try">want to try</string>
+    <string name="profile_stat_favorites">favorites</string>
+    <plurals name="profile_stat_weeks"><item quantity="one">week</item><item quantity="other">weeks</item></plurals>
+    <string name="profile_stat_streak_description">check-in streak: %1$d %2$s</string>
+    <string name="profile_open_social">open %1$s: %2$s</string>
+    <string name="profile_want_to_try_empty">tap the bookmark on a coffee shop’s page, and it will wait for you here. a check-in there removes it.</string>
+    <string name="profile_want_to_try_failed">couldn’t load the list</string>
+    <string name="profile_want_to_try_remove">remove %1$s from the list</string>
+    <string name="profile_want_to_try_remove_failed">couldn’t change the list. please try again.</string>
+    <string name="profile_want_to_try_open">open coffee shop</string>
 </resources>

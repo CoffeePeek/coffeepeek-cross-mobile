@@ -28,6 +28,7 @@ import com.coffeepeek.feature.profile.api.OwnProfileSlots
 import com.coffeepeek.feature.profile.api.OwnProfileShelf
 import com.coffeepeek.feature.profile.api.OwnProfileSectionRequest
 import com.coffeepeek.feature.profile.api.ProfileSignOutPort
+import com.coffeepeek.feature.profile.api.ProfileWantToTryPort
 import com.coffeepeek.feature.profile.api.ProfileSnapshotStore
 import com.coffeepeek.feature.profile.impl.createOwnProfileEntry
 import org.jetbrains.compose.resources.getString
@@ -89,6 +90,7 @@ internal fun featureOwnProfileScreenRenderer(
     visibility: AuthorVisibility,
     blocks: AuthorBlockActions,
     activity: FeatureProfileActivityRenderer,
+    wantToTry: ProfileWantToTryPort,
     snapshots: ProfileSnapshotStore = ProfileSnapshotStore.None,
 ): FeatureOwnProfileScreenRenderer {
     return FeatureOwnProfileScreenRenderer(createOwnProfileEntry(
@@ -97,6 +99,7 @@ internal fun featureOwnProfileScreenRenderer(
         accounts = accounts,
         likes = likes,
         signOut = AppProfileSignOut(notifications, auth, drafts),
+        wantToTry = wantToTry,
         visibility = AppProfileAuthorVisibility(visibility),
         authorActions = AppProfileAuthorActions(blocks),
         slots = ownProfileSlots(activity),

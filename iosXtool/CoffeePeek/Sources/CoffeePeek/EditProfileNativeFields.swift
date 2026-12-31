@@ -75,6 +75,112 @@ struct EditProfileNativeFields: View {
     }
 }
 
+/// City and social networks of the public profile. Every field is optional.
+struct EditProfileNativeDetails: View {
+    let state: IosEditProfileState
+    let strings: EditProfileNativeStrings
+    let actions: EditProfileNativeActions
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 8) {
+                title("profile_edit_city_label")
+                city
+                if state.citiesFailed { citiesRetry }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                title("profile_edit_socials_label")
+                ForEach(state.socials, id: \.network) { social in
+                    EditProfileNativeSocialField(social: social, saving: state.saving, strings: strings) { actions.social(social.network, $0) }
+                }
+            }
+        }
+        .disabled(state.saving)
+    }
+
+    private func title(_ key: String) -> some View {
+        Text(strings[key]).font(CoffeePeekNativeStyle.font(.callout, weight: "Medium"))
+            .foregroundStyle(CoffeePeekNativeStyle.secondary)
+    }
+
+    private var city: some View {
+        Menu {
+            Picker(strings["profile_edit_city_label"], selection: Binding(get: { state.city }, set: { actions.city($0) })) {
+                Text(strings["profile_edit_city_none"]).tag("")
+                // A saved city stays visible even while the list is unavailable.
+                if !state.city.isEmpty && !state.cities.contains(state.city) { Text(state.city).tag(state.city) }
+                ForEach(state.cities, id: \.self) { Text($0).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                editProfileFieldIcon(state.cityIcon)
+                Text(state.city.isEmpty ? strings["profile_edit_city_placeholder"] : state.city)
+                    .foregroundStyle(state.city.isEmpty ? CoffeePeekNativeStyle.secondary : CoffeePeekNativeStyle.foreground)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 13)).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            }
+            .font(CoffeePeekNativeStyle.font(.body)).padding(.horizontal, 16).frame(minHeight: 48)
+            .editProfileFieldSurface(invalid: false)
+        }
+        .disabled(state.cities.isEmpty && state.city.isEmpty)
+        .accessibilityLabel(strings["profile_edit_city_label"])
+        .accessibilityValue(state.city)
+    }
+
+    private var citiesRetry: some View {
+        HStack {
+            Text(strings["profile_edit_city_failed"]).foregroundStyle(CoffeePeekNativeStyle.error)
+            Spacer(minLength: 8)
+            Button(strings["profile_retry"], action: actions.loadCities).frame(minHeight: 44)
+        }.font(CoffeePeekNativeStyle.font(.small))
+    }
+}
+
+/// Keeps its own text while typing; the shared model reduces a pasted profile link to a username.
+private struct EditProfileNativeSocialField: View {
+    let social: IosEditProfileSocial
+    let saving: Bool
+    let strings: EditProfileNativeStrings
+    let change: (String) -> Void
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                editProfileFieldIcon(social.icon)
+                TextField(strings["profile_edit_social_placeholder"], text: $text)
+                    .textFieldStyle(.plain).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .keyboardType(.URL).submitLabel(.done).focused($focused)
+                    .accessibilityLabel(social.network)
+            }
+            .font(CoffeePeekNativeStyle.font(.body)).padding(.horizontal, 16).frame(minHeight: 48)
+            .editProfileFieldSurface(invalid: social.invalid)
+            if social.invalid {
+                Text(strings["profile_edit_social_invalid"]).font(CoffeePeekNativeStyle.font(.small))
+                    .foregroundStyle(CoffeePeekNativeStyle.error)
+            }
+        }
+        .onAppear { text = social.username }
+        .onChange(of: text) { _, value in if value != social.username { change(value) } }
+        .onChange(of: social.username) { _, value in if value != text { text = value } }
+        .onChange(of: saving) { _, saving in if saving { focused = false } }
+    }
+}
+
+private func editProfileFieldIcon(_ image: UIImage) -> some View {
+    Image(uiImage: image).renderingMode(.template).resizable().scaledToFit().frame(width: 22, height: 22)
+        .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)
+}
+
+private extension View {
+    func editProfileFieldSurface(invalid: Bool) -> some View {
+        background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+            .overlay(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard)
+                .strokeBorder(invalid ? CoffeePeekNativeStyle.error : CoffeePeekNativeStyle.border))
+    }
+}
+
 struct EditProfileNativeAvatar: View {
     let state: IosEditProfileState
     let strings: EditProfileNativeStrings
@@ -116,6 +222,13 @@ struct EditProfileNativeAvatar: View {
 }
 #Preview("Edit fields dark") {
     EditProfileNativeFields(state: editProfilePreviewState, strings: .init(languageTag: "ru"), actions: .init()).padding().preferredColorScheme(.dark)
+}
+
+#Preview("Edit details light") {
+    EditProfileNativeDetails(state: editProfilePreviewState, strings: .init(languageTag: "ru"), actions: .init()).padding()
+}
+#Preview("Edit details dark") {
+    EditProfileNativeDetails(state: editProfilePreviewState, strings: .init(languageTag: "be"), actions: .init()).padding().preferredColorScheme(.dark)
 }
 
 #Preview("Edit avatar light") {

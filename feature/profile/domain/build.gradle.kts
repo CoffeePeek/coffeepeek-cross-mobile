@@ -1,3 +1,4 @@
+import com.coffeepeek.buildlogic.implementation
 import com.coffeepeek.buildlogic.testImplementation
 
 plugins {
@@ -7,5 +8,8 @@ plugins {
 android.namespace = "com.coffeepeek.feature.profile.domain"
 
 dependencies {
+    implementation(libs.kotlinx.datetime)
+
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

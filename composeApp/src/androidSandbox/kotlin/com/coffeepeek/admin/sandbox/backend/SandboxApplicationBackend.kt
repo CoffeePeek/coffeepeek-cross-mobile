@@ -44,7 +44,8 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             "sandbox-brazil" to "Фундук, какао и карамель. Плотное тело, хорош в эспрессо и с молоком.",
         )
         val COFFEES = mapOf("sandbox-ethiopia" to SandboxCity.ETHIOPIA, "sandbox-kenya" to SandboxCity.KENYA, "sandbox-brazil" to SandboxCity.BRAZIL)
-        private const val ABOUT = "Пью фильтр и собираю кофейни Минска. Всё, что я здесь делаю, остаётся в Sandbox."
+        private val DETAIL_FIELDS = listOf("city", "instagram", "threads", "tiktok")
+        private const val ABOUT = "пью фильтр по утрам"
     }
     private val places = (if (wholeCity) SandboxCity.places else SandboxCity.core).associateBy { it.slug }
     private val shopNames = places.mapValues { it.value.name }
@@ -59,6 +60,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private val loyaltyStore = SandboxLoyaltyBackend()
     private val discoveryStore = SandboxDiscoveryBackend({ populated }, { favorites }, places.values.toList(), ::photo, ::address, ::catalog)
     private val editorialStore = SandboxEditorialCollectionsBackend(today, { populated }, ::photo, ::address)
+    private val wantToTry = plannedShops().toMutableList()
     private val favorites = linkedSetOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
     private val collectionStore = SandboxCollectionsBackend(today, ::collectionFavorites)
     private val savedCollections = SandboxSavedCollectionsBackend(today, ::collectionAvailable, uploadedCover,
@@ -68,6 +70,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private var usernameConfirmed = false
     private var about = ABOUT
     private var populated = true
+    private var ownDetails = initialDetails()
     // Other authors' public visits live apart from the account's own rows, so history/calendar never include them.
     private val others = mutableListOf<JsonObject>()
     private val blocked = linkedSetOf<String>()
@@ -106,8 +109,8 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         resetAuthors(populated); deletionRequest = null
         username = "Sandbox"
         usernameConfirmed = false
-        about = ABOUT
-        favorites.clear()
+        about = ABOUT; ownDetails = initialDetails()
+        favorites.clear(); resetWantToTry()
         resetCollections()
         if (populated) favorites += listOf("coffee_shop:sandbox-cafe", "roaster:sandbox-roaster", "drink:cappuccino")
     }
@@ -116,6 +119,27 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         others.clear(); blocked.clear(); blocksRevision++; following.clear()
         if (populated) others += friendVisit()
         if (populated && wholeCity) { others += SandboxCity.posts(today); following += FRIEND_SLUG }
+    }
+
+    private fun plannedShops() = if (wholeCity) places.keys.filter { it != "sandbox-cafe" }.take(4) else emptyList()
+
+    private fun resetWantToTry() {
+        wantToTry.clear()
+        if (populated) wantToTry += plannedShops()
+    }
+
+    /** Newest first, coffee shops only; `null` leaves the path to the other routes. */
+    private fun wantToTry(path: String, method: HttpMethod): Pair<HttpStatusCode, JsonObject>? {
+        if (path == "/api/v1/want-to-try" && method == HttpMethod.Get)
+            return ok(JsonArray(wantToTry.map { favoriteRow("coffee_shop:$it") }))
+        if (!path.startsWith("/api/v1/want-to-try/")) return null
+        val slug = path.substringAfterLast('/')
+        wantToTry -= slug
+        if (method == HttpMethod.Put) {
+            if (slug !in shopNames) return HttpStatusCode.NotFound to failure("Coffee shop not found.")
+            wantToTry.add(0, slug)
+        }
+        return HttpStatusCode.NoContent to envelope(JsonNull)
     }
 
     private fun resetCollections() {
@@ -182,6 +206,10 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             if (requested.length > 600) return HttpStatusCode.BadRequest to failure("Описание слишком длинное")
             about = requested; return ok(JsonNull)
         }
+        if (path == "/api/users/me/details" && method == HttpMethod.Patch) {
+            DETAIL_FIELDS.forEach { field -> input[field]?.jsonPrimitive?.contentOrNull?.let { ownDetails += field to it.trim() } }
+            return ok(ownDetails.toDetails())
+        }
         if (path == "/api/users/me/avatar" && method == HttpMethod.Patch) return ok(JsonNull)
         // DELETE only requests deletion (the account stays active until the e-mailed link is confirmed); the request is kept in RAM.
         if (path == "/api/users/me" && method == HttpMethod.Delete) {
@@ -214,8 +242,10 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         if (path.startsWith("/api/v1/profiles/") && path.endsWith("/activity")) {
             val year = request.url.parameters["year"]?.toIntOrNull() ?: today.year
             val month = request.url.parameters["month"]?.toIntOrNull() ?: today.monthValue
-            return ok(activity(year, month, request.url.parameters["timeZone"] ?: "UTC"))
+            val slug = path.removePrefix("/api/v1/profiles/").substringBefore('/')
+            return ok(activity(slug, year, month, request.url.parameters["timeZone"] ?: "UTC"))
         }
+        wantToTry(path, method)?.let { return it }
         if (path == "/api/v1/favorites" && method == HttpMethod.Get) return ok(favoriteRows())
         if (path.startsWith("/api/v1/favorites/") && method in listOf(HttpMethod.Put, HttpMethod.Delete)) {
             val parts = path.removePrefix("/api/v1/favorites/").split("/", limit = 2)
@@ -282,6 +312,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             val id = UUID.randomUUID().toString()
             val row = visit(id, shopSlug, input)
             visits += row
+            wantToTry -= shopSlug
             return ok(row)
         }
         if (path.startsWith("/api/v1/check-ins/") && method in listOf(HttpMethod.Put, HttpMethod.Delete, HttpMethod.Post)) {
@@ -454,11 +485,25 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         put("avatarUrl", SandboxBackend.BASE_URL + SandboxCity.photoUrl(author.avatar)); put("checkInCount", postsOf(author).size)
         put("addedShopsCount", 0); put("addedRoastersCount", 0); put("followersCount", if (followed) 1 else 0); put("isFollowing", followed)
         put("isBlockedByViewer", author.id in blocked)
+        if (author == SandboxCity.friend) putFutureProfile(3, 6, "instagram", "threads", "tiktok")
         put("address", address(author.slug, "/users/${author.slug}")); put("createdAtUtc", "${today}T07:00:00Z")
     }
-    private fun activity(year: Int, month: Int, timeZone: String) = buildJsonObject {
+    /** Fields the real server does not send yet; the small contract set stays without them. */
+    private fun JsonObjectBuilder.putFutureProfile(rank: Int, wantToTry: Int, vararg networks: String) {
+        if (!wholeCity || !populated) return
+        put("leaderboardRank", rank); put("wantToTryCount", wantToTry); put("city", "Минск")
+        networks.forEach { put(it, "sandbox.coffeepeek") }
+    }
+    private fun Map<String, String>.toDetails() = JsonObject(filterValues(String::isNotEmpty).mapValues { JsonPrimitive(it.value) })
+    private fun initialDetails() =
+        if (wholeCity && populated) mapOf("city" to "Минск", "instagram" to "sandbox.coffeepeek") else emptyMap()
+    private fun activity(slug: String, year: Int, month: Int, timeZone: String) = buildJsonObject {
         val prefix = "%04d-%02d".format(year, month)
-        val days = visits.mapNotNull { it["visitedAt"]?.jsonPrimitive?.contentOrNull?.take(10) }.filter { it.startsWith(prefix) }
+        val author = authors.firstOrNull { it.slug == slug }
+        val dates = (author?.let(::postsOf) ?: visits).mapNotNull { it["visitedAt"]?.jsonPrimitive?.contentOrNull?.take(10) }
+        // Older visits exist only as days: enough for the weekly streak without a long list of rows.
+        val earlier = if (wholeCity && populated && author == null) (1L..11L).map { today.minusWeeks(it).toString() } else emptyList()
+        val days = (dates + earlier).filter { it.startsWith(prefix) }
             .groupingBy { it }.eachCount().toSortedMap()
         put("year", year); put("month", month); put("timeZone", timeZone)
         put("activeDays", days.size); put("totalCheckIns", days.values.sum())
@@ -512,6 +557,9 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         put("authorId", SELF_ID); put("userName", username); put("email", "sandbox@example.invalid"); put("about", about)
         put("avatarUrl", SandboxBackend.BASE_URL + SandboxCity.photoUrl(OWN_AVATAR)); put("checkInCount", visits.size)
         put("addedShopsCount", 0); put("addedRoastersCount", 0); put("followersCount", followers.size); put("isFollowing", false)
+        // The place is counted within the city, so it needs one.
+        if (wholeCity && populated) { put("wantToTryCount", wantToTry.size); if (!ownDetails["city"].isNullOrEmpty()) put("leaderboardRank", 20) }
+        ownDetails.toDetails().forEach { (field, value) -> put(field, value) }
         put("address", address("sandbox", "/users/sandbox")); put("createdAtUtc", "${today}T07:00:00Z")
     }
     private fun searchCard(row: JsonObject, origin: JsonObject?) = buildJsonObject {

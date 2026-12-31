@@ -132,7 +132,7 @@ private fun MapShopPager(state: MapState, shops: List<MapMarker>, dismissInput: 
     val position = stringResource(Res.string.discovery_map_carousel_position, pager.currentPage % shops.size + 1, shops.size)
     HorizontalPager(
         pager, modifier.fillMaxWidth().semantics { collectionInfo = CollectionInfo(1, shops.size); stateDescription = position },
-        contentPadding = PaddingValues(horizontal = 36.dp), pageSpacing = 12.dp, userScrollEnabled = shops.size > 1, beyondViewportPageCount = 1,
+        contentPadding = PaddingValues(horizontal = CoffeePeekDimens.spacing4), pageSpacing = CoffeePeekDimens.spacing2, userScrollEnabled = shops.size > 1, beyondViewportPageCount = 1,
     ) { page ->
         val shop = shops[page % shops.size]
         val isSelected = shop.id == selected?.id

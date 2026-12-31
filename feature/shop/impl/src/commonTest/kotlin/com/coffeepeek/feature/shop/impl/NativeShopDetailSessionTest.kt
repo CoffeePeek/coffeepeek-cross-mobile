@@ -44,7 +44,11 @@ class NativeShopDetailSessionTest {
             }
             override suspend fun remove(shopId: String) = Result.success(Unit)
         }
-        return createNativeShopDetailSession("shop", repository, votes, favorites, { Result.success(ShopViewer(true, "owner")) },
+        val wantToTry = object : ShopWantToTry {
+            override fun observeIds() = MutableStateFlow(Result.success(emptySet<String>()))
+            override suspend fun set(shop: ShopDetails, wanted: Boolean) = Result.success(Unit)
+        }
+        return createNativeShopDetailSession("shop", repository, votes, favorites, wantToTry, { Result.success(ShopViewer(true, "owner")) },
             { 1 }, { 600 }, 3, false, { current }, ShopAnalytics.None, store).also(owners::add)
     }
     @Test fun linkedCheckInIsDeliveredOnceAfterTheSharedDetailIsReady() = runTest(dispatcher) {

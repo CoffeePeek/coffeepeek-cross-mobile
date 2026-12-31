@@ -13,6 +13,7 @@ internal sealed interface ShopDetailAction {
     data object SignIn : ShopDetailAction
     data object Register : ShopDetailAction
     data object ToggleFavorite : ShopDetailAction
+    data object ToggleWantToTry : ShopDetailAction
     data object Share : ShopDetailAction
     data object SuggestChange : ShopDetailAction
     data object OpenRoute : ShopDetailAction

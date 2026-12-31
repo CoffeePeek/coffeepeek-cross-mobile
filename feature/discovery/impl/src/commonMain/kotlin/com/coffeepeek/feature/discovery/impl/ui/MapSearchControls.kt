@@ -55,9 +55,6 @@ internal fun MapSearchControls(
             )
             if (onOpenFilters != null) DiscoveryFilterButton(state.filters.activeCount, { dismissInput(); onOpenFilters() })
         }
-        if (onOpenFilters != null) {
-            DiscoveryQuickFilters(state.filters, onSearchAction)
-        }
         if (state.isTruncated && !state.showSuggestions) Box(Modifier.padding(horizontal = CoffeePeekDimens.spacing4)) { MapTruncationNotice() }
         if (state.showSuggestions) Box(Modifier.padding(horizontal = CoffeePeekDimens.spacing4)) {
             MapSuggestions(state, onSelect = { dismissInput(); onAction(MapAction.SelectSuggestion(it)) })

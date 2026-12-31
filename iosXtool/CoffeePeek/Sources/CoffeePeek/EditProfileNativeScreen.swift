@@ -47,6 +47,7 @@ struct EditProfileNativeContent: View {
                 EditProfileNativeAvatar(state: state, strings: strings, load: actions.loadImage) { photoSources = true }
                     .frame(maxWidth: .infinity).padding(.top, 12)
                 EditProfileNativeFields(state: state, strings: strings, actions: actions)
+                EditProfileNativeDetails(state: state, strings: strings, actions: actions)
                 Button(action: actions.save) {
                     Group {
                         if state.saving { CoffeePeekNativeLoader(label: strings["profile_edit_saving"], color: .black, size: 24, showsLabel: true) }
@@ -95,7 +96,13 @@ var editProfilePreviewState: IosEditProfileState {
     IosEditProfileState(username: "coffee_lover", about: "I love coffee and new places", avatarUrl: nil, avatar: nil,
         loading: false, saving: false, canSave: true, revoked: false, photoLoading: false,
         usernameErrorKey: nil, aboutErrorKey: nil, usernameToConfirm: nil,
-        errorTitleKey: nil, errorMessageKey: nil, retryAtUtc: nil, loadFailed: false)
+        errorTitleKey: nil, errorMessageKey: nil, retryAtUtc: nil, loadFailed: false,
+        city: "Minsk", cityIcon: UIImage(systemName: "mappin")!, cities: ["Minsk", "Brest"], citiesFailed: false,
+        socials: [
+            IosEditProfileSocial(network: "Instagram", username: "coffeepeek", invalid: false, icon: UIImage(systemName: "camera")!),
+            IosEditProfileSocial(network: "Threads", username: "", invalid: false, icon: UIImage(systemName: "at")!),
+            IosEditProfileSocial(network: "TikTok", username: "не латиница", invalid: true, icon: UIImage(systemName: "music.note")!),
+        ])
 }
 
 #Preview("Edit profile light") {

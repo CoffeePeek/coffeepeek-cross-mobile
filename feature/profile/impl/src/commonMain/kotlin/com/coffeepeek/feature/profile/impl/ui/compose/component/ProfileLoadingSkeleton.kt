@@ -30,7 +30,8 @@ internal fun ProfileLoadingSkeleton(modifier: Modifier = Modifier) {
     }, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), userScrollEnabled = false) {
         item { ProfileLoadingHeader() }
         item { ProfileLoadingAbout() }
-        item { CoffeePeekShimmer(Modifier.fillMaxWidth().height(90.dp)) }
+        item { ProfileLoadingStatCards() }
+        item { CoffeePeekShimmer(Modifier.fillMaxWidth().height(150.dp)) }
         item { ProfileLoadingSection() }
     }
 }
@@ -38,7 +39,7 @@ internal fun ProfileLoadingSkeleton(modifier: Modifier = Modifier) {
 @Composable
 private fun ProfileLoadingHeader() {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val statsWidth = 220.dp * LocalDensity.current.fontScale
+        val statsWidth = 216.dp * LocalDensity.current.fontScale
         val inlineStats = maxWidth >= statsWidth + 68.dp
         val avatarSize = if (inlineStats) (maxWidth - statsWidth - 12.dp).coerceIn(56.dp, 88.dp) else 88.dp
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -58,12 +59,19 @@ private fun ProfileLoadingHeader() {
 @Composable
 private fun ProfileLoadingCounters() {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        repeat(4) {
+        repeat(3) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                CoffeePeekShimmer(Modifier.width(36.dp).height(24.dp))
+                CoffeePeekShimmer(Modifier.width(32.dp).height(18.dp))
                 CoffeePeekShimmer(Modifier.fillMaxWidth(0.85f).height(12.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun ProfileLoadingStatCards() {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        repeat(4) { CoffeePeekShimmer(Modifier.weight(1f).height(64.dp)) }
     }
 }
 

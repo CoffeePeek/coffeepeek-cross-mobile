@@ -15,6 +15,14 @@
 "profile_edit_about_label" = "пра сябе";
 "profile_edit_about_placeholder" = "раскажыце крыху пра сябе…";
 "profile_edit_about_long" = "максімум 600 сімвалаў";
+"profile_edit_city_label" = "горад";
+"profile_edit_city_placeholder" = "выберыце горад";
+"profile_edit_city_none" = "не паказваць горад";
+"profile_edit_city_failed" = "не ўдалося загрузіць спіс гарадоў";
+"profile_edit_socials_label" = "сацсеткі";
+"profile_edit_social_placeholder" = "нік або спасылка на профіль";
+"profile_edit_social_invalid" = "да 30 сімвалаў: лацінскія літары, лічбы, кропка і падкрэсліванне";
+"profile_edit_error_details" = "не атрымалася абнавіць горад і сацсеткі. праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.";
 "profile_edit_save" = "захаваць змены";
 "profile_edit_saving" = "захаванне";
 "profile_edit_confirm_username_title" = "змяніць нік?";

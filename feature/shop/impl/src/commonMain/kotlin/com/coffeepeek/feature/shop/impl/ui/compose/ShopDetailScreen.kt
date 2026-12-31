@@ -67,6 +67,7 @@ import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopPriceLevel
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopDescriptionSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopFeaturesSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopDetailTopActions
+import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopWantToTryButton
 import com.coffeepeek.feature.shop.impl.ui.compose.component.LocalShopBusinessIdentity
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopBusinessIdentity
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopDetailLoading
@@ -87,6 +88,7 @@ import com.coffeepeek.feature.shop.impl.ui.ShopDetailViewModel
 import com.coffeepeek.feature.shop.impl.ui.data.formatShopMenuDate
 import com.coffeepeek.feature.shop.impl.resources.Res
 import com.coffeepeek.feature.shop.impl.resources.shop_detail_favorite_error
+import com.coffeepeek.feature.shop.impl.resources.shop_want_to_try_error
 import com.coffeepeek.feature.shop.impl.resources.shop_checkin_list_vote_error
 import kotlinx.coroutines.launch
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
@@ -154,12 +156,14 @@ private fun ObserveShopDetailEvents(
     val currentOnEvent by rememberUpdatedState(onEvent)
     val currentGeneration by rememberUpdatedState(sessionGeneration)
     val favoriteError by rememberUpdatedState(stringResource(Res.string.shop_detail_favorite_error))
+    val wantToTryError by rememberUpdatedState(stringResource(Res.string.shop_want_to_try_error))
     val voteError by rememberUpdatedState(stringResource(Res.string.shop_checkin_list_vote_error))
     LaunchedEffect(viewModel, sessionGeneration) {
         viewModel.events.collect { envelope ->
             if (envelope.sessionGeneration != currentGeneration) return@collect
             when (val event = envelope.event) {
                 ShopDetailEvent.FavoriteFailed -> launch { snackbarHostState.showSnackbar(favoriteError) }
+                ShopDetailEvent.WantToTryFailed -> launch { snackbarHostState.showSnackbar(wantToTryError) }
                 ShopDetailEvent.VoteFailed -> launch { snackbarHostState.showSnackbar(voteError) }
                 else -> currentOnEvent(event)
             }
@@ -378,6 +382,10 @@ private fun ShopDetailScrollingActions(
             onShare = { onAction(ShopDetailAction.Share) },
             modifier = scrollModifier,
             hazeState = hazeState,
+            wantToTry = {
+                ShopWantToTryButton(state.isWantToTry, state.isWantToTryLoading,
+                    onClick = { onAction(ShopDetailAction.ToggleWantToTry) }, hazeState = hazeState)
+            },
         )
     }
 }

@@ -19,7 +19,8 @@ internal suspend fun ShopDetailIosResources.shopDetailIosState(state: ShopDetail
             !state.favoriteAvailable -> Res.string.shop_favorite_unavailable
             state.isFavorite -> Res.string.shop_favorite_remove
             else -> Res.string.shop_favorite_add
-        }), state.scheduleExpanded, state.featuresExpanded, state.priceInfoVisible, state.waveInfoVisible, message,
+        }), state.isWantToTry, state.isWantToTryLoading,
+        text(if (state.isWantToTry) Res.string.shop_want_to_try_remove else Res.string.shop_want_to_try_add), state.scheduleExpanded, state.featuresExpanded, state.priceInfoVisible, state.waveInfoVisible, message,
         state.details?.let { iosShopDetails(it, state, distance, formatMenu) }, snapshot,
         shopDetailIosLabels() + ("checkins-empty" to text(Res.string.shop_checkins_empty, state.details?.overview?.title.orEmpty())),
         snapshot.rows.associate { it.id to formatDate(it.date) })

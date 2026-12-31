@@ -15,6 +15,14 @@
 "profile_edit_about_label" = "about";
 "profile_edit_about_placeholder" = "tell us a bit about yourself…";
 "profile_edit_about_long" = "up to 600 characters";
+"profile_edit_city_label" = "city";
+"profile_edit_city_placeholder" = "choose a city";
+"profile_edit_city_none" = "don’t show a city";
+"profile_edit_city_failed" = "couldn’t load the city list";
+"profile_edit_socials_label" = "social networks";
+"profile_edit_social_placeholder" = "username or profile link";
+"profile_edit_social_invalid" = "up to 30 latin letters, digits, dots and underscores";
+"profile_edit_error_details" = "couldn’t update the city and social networks. check your internet connection and try again.";
 "profile_edit_save" = "save changes";
 "profile_edit_saving" = "saving";
 "profile_edit_confirm_username_title" = "change username?";

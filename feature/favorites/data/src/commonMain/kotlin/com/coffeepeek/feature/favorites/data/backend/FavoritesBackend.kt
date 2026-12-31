@@ -14,6 +14,7 @@ import io.ktor.http.isSuccess
 import kotlinx.serialization.Serializable
 
 private const val FAVORITES = "/api/v1/favorites"
+private const val WANT_TO_TRY = "/api/v1/want-to-try"
 
 internal class FavoritesApiException(message: String, override val statusCode: Int? = null) : Exception(message), HttpStatusFailure
 
@@ -39,9 +40,24 @@ internal data class FavoriteEntryDto(
     val drink: FavoriteDrinkDto? = null,
 )
 
-internal class FavoritesBackend(private val client: HttpClient) {
+internal class FavoritesBackend(client: HttpClient) : AccountListBackend(client, FAVORITES) {
+    override fun path(kind: String, slug: String) = listOf(kind, slug)
+}
+
+/** Only coffee shops belong here, so the path carries no kind. */
+internal class WantToTryBackend(client: HttpClient) : AccountListBackend(client, WANT_TO_TRY) {
+    override fun path(kind: String, slug: String): List<String> {
+        require(kind == "coffee_shop")
+        return listOf(slug)
+    }
+}
+
+/** An account-owned server list: the same rows and idempotent PUT/DELETE at [root]. */
+internal abstract class AccountListBackend(private val client: HttpClient, private val root: String) {
+    protected abstract fun path(kind: String, slug: String): List<String>
+
     suspend fun getFavorites(): Result<List<FavoriteEntryDto>> = requestResult {
-        val response = client.get(FAVORITES)
+        val response = client.get(root)
         val envelope = response.body<ApiEnvelope<List<FavoriteEntryDto>>>()
         if (!response.status.isSuccess() || !envelope.isSuccess || envelope.data == null) {
             throw FavoritesApiException(envelope.message ?: "Couldn’t load favorites")
@@ -53,9 +69,9 @@ internal class FavoritesBackend(private val client: HttpClient) {
         require(kind == "coffee_shop" || kind == "roaster" || kind == "drink")
         require(slug.isNotBlank())
         val response = if (favorite) {
-            client.put(FAVORITES) { expectSuccess = false; url { appendPathSegments(kind, slug, encodeSlash = true) } }
+            client.put(root) { expectSuccess = false; url { appendPathSegments(path(kind, slug), encodeSlash = true) } }
         } else {
-            client.delete(FAVORITES) { expectSuccess = false; url { appendPathSegments(kind, slug, encodeSlash = true) } }
+            client.delete(root) { expectSuccess = false; url { appendPathSegments(path(kind, slug), encodeSlash = true) } }
         }
         // The contract returns 204 with no JSON body for both idempotent mutations.
         if (!response.status.isSuccess()) {

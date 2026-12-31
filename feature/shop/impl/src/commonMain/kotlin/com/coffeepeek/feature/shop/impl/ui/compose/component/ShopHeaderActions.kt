@@ -32,6 +32,7 @@ internal fun ShopHeaderActions(
     onShare: () -> Unit,
     hazeState: HazeState? = null,
     favoriteSelection: Boolean = false,
+    wantToTry: @Composable () -> Unit = {},
 ) {
     val identity = LocalShopBusinessIdentity.current
     val analytics = com.coffeepeek.feature.shop.impl.ui.data.LocalShopAnalytics.current
@@ -39,7 +40,10 @@ internal fun ShopHeaderActions(
     if (identity != null && ownership != null) {
         ownership.ProfileActions("CoffeeShop", identity.id, identity.slug, onSuggestChange,
             onOwnerEdit = { analytics.action(com.coffeepeek.feature.shop.api.ShopActionMetric.Edit) },
-            favorite = { ShopFavoriteButton(isFavorite, favoriteAvailable, isFavoriteLoading, onToggleFavorite, hazeState = hazeState, selectionMode = favoriteSelection) },
+            favorite = {
+                wantToTry()
+                ShopFavoriteButton(isFavorite, favoriteAvailable, isFavoriteLoading, onToggleFavorite, hazeState = hazeState, selectionMode = favoriteSelection)
+            },
             share = {
                 CoffeePeekGlassIconButton(onShare, stringResource(Res.string.shop_detail_share), hazeState = hazeState,
                     modifier = Modifier.shopExposure(ShopExposure.Share), nativeIcon = CoffeePeekGlassIcon.Share) { CoffeePeekIcon(CoffeePeekIcons.Share, null) }
@@ -52,6 +56,7 @@ internal fun ShopHeaderActions(
             contentDescription = stringResource(Res.string.shop_detail_suggest_change), hazeState = hazeState, nativeIcon = CoffeePeekGlassIcon.Edit) {
             CoffeePeekIcon(CoffeePeekIcons.NoteEdit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
         }
+        wantToTry()
         ShopFavoriteButton(isFavorite, favoriteAvailable, isFavoriteLoading, onToggleFavorite,
             hazeState = hazeState, selectionMode = favoriteSelection)
         CoffeePeekGlassIconButton(onClick = onShare,
@@ -63,9 +68,9 @@ internal fun ShopHeaderActions(
 }
 
 @Preview @Composable private fun ShopHeaderActionsLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopHeaderActions(false, true, false, {}, {}, {})
+    ShopHeaderActions(false, true, false, {}, {}, {}, wantToTry = { ShopWantToTryButton(true, false, {}) })
 }
 
 @Preview @Composable private fun ShopHeaderActionsDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopHeaderActions(true, true, false, {}, {}, {})
+    ShopHeaderActions(true, true, false, {}, {}, {}, wantToTry = { ShopWantToTryButton(false, false, {}) })
 }

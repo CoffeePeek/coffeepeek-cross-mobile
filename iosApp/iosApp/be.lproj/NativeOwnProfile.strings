@@ -24,7 +24,6 @@
 "history_profile_day_count" = "чэкіны: %ld";
 "history_select_day" = "выбраць дату";
 "history_shop" = "кавярня";
-"history_streak_reminder" = "зрабіце чэк-ін сёння, каб не перапыніць серыю";
 "history_weekday_0" = "пн";
 "history_weekday_1" = "аў";
 "history_weekday_2" = "ср";
@@ -71,22 +70,19 @@
 "profile_stat_followers" = "падпісчыкі";
 "profile_stat_roasters" = "абсмажчыкі";
 "profile_stat_shops" = "кавярні";
-"profile_stat_streak" = "дзён запар";
-"profile_streak_few" = "%ld серыі";
-"profile_streak_many" = "%ld серый";
-"profile_streak_one" = "%ld серыя";
+"profile_open_social" = "адкрыць %@: %@";
+"profile_stat_favorites" = "абранае";
+"profile_stat_rank" = "месца";
+"profile_stat_streak_description" = "серыя чэкінаў: %ld %@";
+"profile_stat_want_to_try" = "хачу паспрабаваць";
+"profile_stat_weeks_one" = "тыдзень";
+"profile_stat_weeks_few" = "тыдні";
+"profile_stat_weeks_many" = "тыдняў";
 "profile_title" = "профіль";
 "profile_update_failed" = "не ўдалося абнавіць профіль";
 
 "profile_check_ins_clear_date" = "скінуць дату";
 "profile_check_in_open" = "адкрыць чэкін";
-
-"profile_connections_followers_one" = "%d падпісчык";
-"profile_connections_followers_few" = "%d падпісчыкі";
-"profile_connections_followers_many" = "%d падпісчыкаў";
-"profile_connections_following_one" = "%d падпіска";
-"profile_connections_following_few" = "%d падпіскі";
-"profile_connections_following_many" = "%d падпісак";
 
 "profile_followers" = "падпісчыкі";
 
@@ -99,3 +95,8 @@
 "profile_close" = "закрыць";
 
 "profile_open_user" = "адкрыць профіль";
+"profile_want_to_try_empty" = "націсніце на закладку на старонцы кавярні, і яна з’явіцца тут. пасля чэкіна кавярня знікне са спіса сама.";
+"profile_want_to_try_failed" = "не ўдалося загрузіць спіс";
+"profile_want_to_try_remove" = "прыбраць «%@» са спіса";
+"profile_want_to_try_remove_failed" = "не ўдалося змяніць спіс. паспрабуйце яшчэ раз.";
+"profile_want_to_try_open" = "адкрыць кавярню";

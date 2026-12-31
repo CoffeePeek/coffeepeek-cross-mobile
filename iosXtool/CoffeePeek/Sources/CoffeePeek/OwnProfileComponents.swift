@@ -2,7 +2,7 @@ import ComposeApp
 import SwiftUI
 import UIKit
 
-enum OwnProfileStat: Equatable { case checkIns, shops, roasters, followers, following, avatar }
+enum OwnProfileStat: Equatable { case checkIns, shops, roasters, favorites, wantToTry, followers, following, avatar }
 
 struct CoffeePeekProfileSheetHeader: View {
     let title: String
@@ -98,10 +98,7 @@ struct OwnProfileHeader: View {
                     counts
                 }
             }
-            bio
-            CoffeePeekProfileConnectionsRow(identity: identity, strings: strings) {
-                select($0 ? .followers : .following)
-            }
+            CoffeePeekProfileAboutLine(identity: identity, strings: strings)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -109,7 +106,7 @@ struct OwnProfileHeader: View {
     private func inlineIdentity(avatarSize: CGFloat) -> some View {
         HStack(alignment: .center, spacing: 12) {
             avatar(size: avatarSize)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 name
                 counts
             }
@@ -122,36 +119,26 @@ struct OwnProfileHeader: View {
         if dynamicTypeSize.isAccessibilitySize {
             countsGrid
         } else {
-            HStack(alignment: .top, spacing: 8) {
-                stat(.checkIns, count: identity.checkIns, key: "profile_stat_check_ins")
-                stat(.shops, count: identity.shops, key: "profile_stat_shops")
-                stat(.roasters, count: identity.roasters, key: "profile_stat_roasters")
-            }
+            HStack(alignment: .top, spacing: 8) { checkIns; followers; following }
         }
     }
 
     private var countsGrid: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                stat(.checkIns, count: identity.checkIns, key: "profile_stat_check_ins")
-                stat(.shops, count: identity.shops, key: "profile_stat_shops")
-            }
-            stat(.roasters, count: identity.roasters, key: "profile_stat_roasters")
+            HStack { checkIns; followers }
+            following
         }
     }
+
+    private var checkIns: some View { stat(.checkIns, count: identity.checkIns, key: "profile_stat_check_ins") }
+    private var followers: some View { stat(.followers, count: identity.followers, key: "profile_stat_followers") }
+    /// A dash until its own request answers.
+    private var following: some View { stat(.following, count: identity.following?.int32Value, key: "profile_following_title") }
 
     private var name: some View {
         Text("@" + String(identity.name.drop(while: { $0 == "@" }))).font(CoffeePeekNativeStyle.font(.title3))
             .lineLimit(2)
             .accessibilityAddTraits(.isHeader)
-    }
-
-    @ViewBuilder
-    private var bio: some View {
-        if let about = identity.about, !about.isEmpty {
-            Text(about).font(CoffeePeekNativeStyle.font(.callout))
-                .foregroundStyle(CoffeePeekNativeStyle.secondary)
-        }
     }
 
     @ViewBuilder
@@ -183,64 +170,228 @@ struct OwnProfileHeader: View {
     }
 
     @ViewBuilder
-    private func stat(_ kind: OwnProfileStat, count: Int32, key: String) -> some View {
-        let data = (count: count, key: key)
-        if enabled(kind) {
-            Button { select(kind) } label: { statLabel(data) }
+    private func stat(_ kind: OwnProfileStat, count: Int32?, key: String) -> some View {
+        let label = statLabel(count?.formatted() ?? "–", strings[key])
+        if enabled(kind) && (kind == .checkIns || identity.canOpenFollowers) {
+            Button { select(kind) } label: { label }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
         } else {
-            statLabel(data).accessibilityElement(children: .combine)
+            label.accessibilityElement(children: .combine)
         }
     }
 
-    private func statLabel(_ data: (count: Int32, key: String)) -> some View {
+    private func statLabel(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(data.count.formatted())
-                .font(CoffeePeekNativeStyle.font(.title3))
+            Text(value)
+                .font(CoffeePeekNativeStyle.font(.headline, weight: "Bold"))
                 .lineLimit(1)
-            Text(strings[data.key])
+            Text(label)
                 .font(CoffeePeekNativeStyle.font(.small))
                 .foregroundStyle(CoffeePeekNativeStyle.secondary)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 4)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle().inset(by: -4))
     }
 
 }
 
-struct CoffeePeekProfileConnectionsRow: View {
+/// Social networks, city and bio on one tight line. A bio that does not fit moves below as a whole and takes the full width;
+/// a missing part leaves no gap or separator.
+struct CoffeePeekProfileAboutLine: View {
     let identity: IosOwnProfileIdentity
     let strings: OwnProfileStrings
-    let select: (Bool) -> Void
+
+    private var city: String { identity.city ?? "" }
+    private var about: String { identity.about ?? "" }
+    private var hasHead: Bool { !identity.socials.isEmpty || !city.isEmpty }
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { buttons }
-            VStack(spacing: 8) { buttons }
+        if hasHead || !about.isEmpty {
+            Group {
+                if !hasHead {
+                    bio
+                } else if about.isEmpty {
+                    head
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            head
+                            if !city.isEmpty { Text("•").accessibilityHidden(true) }
+                            Text(about).lineLimit(1)
+                        }
+                        VStack(alignment: .leading, spacing: 6) { head; bio }
+                    }
+                }
+            }
+            .font(CoffeePeekNativeStyle.font(.callout))
+            .foregroundStyle(CoffeePeekNativeStyle.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    @ViewBuilder private var buttons: some View {
-        connection(true, count: Int(identity.followers))
-        connection(false, count: identity.following?.intValue)
+    private var bio: some View { Text(about).fixedSize(horizontal: false, vertical: true) }
+
+    private var head: some View {
+        HStack(spacing: 8) {
+            ForEach(identity.socials, id: \.network, content: social)
+            if !city.isEmpty {
+                HStack(spacing: 4) {
+                    icon(identity.cityIcon).accessibilityHidden(true)
+                    Text(city).lineLimit(1)
+                }
+            }
+        }
     }
 
-    private func connection(_ followers: Bool, count: Int?) -> some View {
-        Button { select(followers) } label: {
-            HStack(spacing: 8) {
-                Image(systemName: followers ? "person.2" : "person").font(.system(size: 22)).accessibilityHidden(true)
-                Text(strings.connectionCount(count, followers: followers)).fixedSize(horizontal: false, vertical: true)
-            }.frame(maxWidth: .infinity, minHeight: 48).padding(.horizontal, 12).contentShape(Capsule())
-        }.buttonStyle(.plain).font(CoffeePeekNativeStyle.font(.callout))
-            .foregroundStyle(CoffeePeekNativeStyle.foreground)
-            .background(CoffeePeekNativeStyle.surface, in: Capsule())
-            .overlay { Capsule().strokeBorder(CoffeePeekNativeStyle.border).allowsHitTesting(false) }
-            .disabled(!identity.canOpenFollowers)
+    private func icon(_ image: UIImage) -> some View {
+        Image(uiImage: image).renderingMode(.template).resizable().scaledToFit().frame(width: 22, height: 22)
+    }
+
+    /// As small as its icon to keep the line tight; the touch area reaches up and down past it.
+    @ViewBuilder
+    private func social(_ link: IosProfileSocial) -> some View {
+        if let url = URL(string: link.url) {
+            Link(destination: url) {
+                icon(link.icon).foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    .padding(.horizontal, 4).padding(.vertical, 11).contentShape(Rectangle())
+            }
+            .padding(.horizontal, -4).padding(.vertical, -11)
+            .accessibilityLabel(String(format: strings["profile_open_social"], link.network, link.username))
+        }
     }
 }
+
+/// One scrolling row of numbers. A value that is not known yet has no card, so nothing here is a placeholder.
+struct CoffeePeekProfileStatCards: View {
+    let identity: IosOwnProfileIdentity
+    let strings: OwnProfileStrings
+    /// The owner's destinations; without them the cards are plain text.
+    var select: ((OwnProfileStat) -> Void)?
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                if let weeks = identity.streakWeeks?.intValue { streak(weeks) }
+                if let rank = identity.rank?.int32Value { rankCard(rank) }
+                card(identity.checkIns, "profile_stat_check_ins", "globe")
+                if let wantToTry = identity.wantToTry?.int32Value {
+                    card(wantToTry, "profile_stat_want_to_try", "bookmark", opens: .wantToTry)
+                }
+                if let favorites = identity.favorites?.int32Value {
+                    card(favorites, "profile_stat_favorites", "heart", opens: .favorites)
+                }
+                card(identity.shops, "profile_stat_shops", "storefront", opens: .shops)
+                card(identity.roasters, "profile_stat_roasters", "cup.and.saucer", opens: .roasters)
+            }
+            .padding(.horizontal, 16)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func streak(_ weeks: Int) -> some View {
+        let unit = strings.weeks(weeks)
+        return content(weeks.formatted(), unit, weeks > 0 ? "flame.fill" : "flame", highlighted: weeks > 0)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(format: strings["profile_stat_streak_description"], weeks, unit))
+    }
+
+    /// The place stands on a medal beside the city it was won in; without a city it is an ordinary card.
+    @ViewBuilder
+    private func rankCard(_ rank: Int32) -> some View {
+        if let city = identity.city, !city.isEmpty {
+            surface {
+                HStack(spacing: 8) {
+                    medal(rank)
+                    VStack(spacing: 2) {
+                        Text(city).font(CoffeePeekNativeStyle.font(.headline, weight: "Bold"))
+                        Text(strings["profile_stat_rank"]).font(CoffeePeekNativeStyle.font(.caption))
+                            .foregroundStyle(CoffeePeekNativeStyle.secondary)
+                    }
+                }
+                .padding(.leading, 10).padding(.trailing, 14)
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            card(rank, "profile_stat_rank", "trophy")
+        }
+    }
+
+    /// Mother-of-pearl: soft tints around a silver disc, the same in both themes, so the number is always dark.
+    private static let pearl = ([0xF7F8FA, 0xC9EFD8, 0xFBFBFC, 0xD6D0F6, 0xF3F4F7, 0xFBD3DA, 0xFCFCFD, 0xC6E2FA, 0xF7F8FA] as [UInt32])
+        .map { CoffeePeekNativeStyle.color($0) }
+
+    private func medal(_ rank: Int32) -> some View {
+        Text(rank.formatted()).font(CoffeePeekNativeStyle.font(.callout, weight: "Bold"))
+            .foregroundStyle(CoffeePeekNativeStyle.color(0x1A1412))
+            .padding(.horizontal, 6)
+            .frame(minWidth: 38, minHeight: 38)
+            .background(AngularGradient(colors: Self.pearl, center: .center), in: Capsule())
+            .overlay { Capsule().strokeBorder(CoffeePeekNativeStyle.color(0xC9CDD5)) }
+    }
+
+    @ViewBuilder
+    private func card(_ value: Int32, _ key: String, _ symbol: String, opens stat: OwnProfileStat? = nil) -> some View {
+        let label = content(value.formatted(), strings[key], symbol)
+        if let stat, let select {
+            Button { select(stat) } label: { label }.buttonStyle(.plain).accessibilityElement(children: .combine)
+        } else {
+            label.accessibilityElement(children: .combine)
+        }
+    }
+
+    private func content(_ value: String, _ label: String, _ symbol: String, highlighted: Bool = false) -> some View {
+        surface(highlighted: highlighted) {
+            VStack(spacing: 2) {
+                HStack(spacing: 5) {
+                    Image(systemName: symbol).font(.system(size: 17)).accessibilityHidden(true)
+                    Text(value).font(CoffeePeekNativeStyle.font(.headline, weight: "Bold"))
+                }
+                Text(label).font(CoffeePeekNativeStyle.font(.caption))
+                    .foregroundStyle(highlighted ? CoffeePeekNativeStyle.onAccent : CoffeePeekNativeStyle.secondary)
+            }
+            .padding(.horizontal, 14)
+        }
+    }
+
+    private func surface(highlighted: Bool = false, @ViewBuilder content: () -> some View) -> some View {
+        let shape = RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock)
+        return content()
+            .lineLimit(1)
+            .foregroundStyle(highlighted ? CoffeePeekNativeStyle.onAccent : CoffeePeekNativeStyle.foreground)
+            .padding(.vertical, 10)
+            .frame(minWidth: 72)
+            .background(highlighted ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.surface, in: shape)
+            .overlay {
+                shape.strokeBorder(highlighted ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.border).allowsHitTesting(false)
+            }
+            .contentShape(shape)
+    }
+}
+
+@MainActor
+func ownProfilePreviewIdentity(name: String = "@CoffeePeek", about: String? = nil, city: String? = "Minsk",
+                               streakWeeks: Int32 = 12, favorites: Int32? = 8) -> IosOwnProfileIdentity {
+    let socials = city == nil ? [] : [IosProfileSocial(network: "Instagram", username: "coffeepeek",
+        url: "https://www.instagram.com/coffeepeek", icon: UIImage(systemName: "camera")!)]
+    return IosOwnProfileIdentity(name: name, about: about, avatar: nil, checkIns: 13, shops: 4, roasters: 2, followers: 18,
+        canOpenFollowers: true, following: KotlinInt(int: 4), city: city, socials: socials,
+        streakWeeks: KotlinInt(int: streakWeeks), rank: KotlinInt(int: 20), wantToTry: KotlinInt(int: 14),
+        favorites: favorites.map { KotlinInt(int: $0) })
+}
+
+@MainActor
+private func profileStatCardsPreview(languageTag: String) -> some View {
+    VStack(spacing: 12) {
+        CoffeePeekProfileStatCards(identity: ownProfilePreviewIdentity(), strings: OwnProfileStrings(languageTag: languageTag), select: { _ in })
+        CoffeePeekProfileStatCards(identity: ownProfilePreviewIdentity(city: nil, streakWeeks: 0, favorites: nil),
+            strings: OwnProfileStrings(languageTag: languageTag))
+    }.padding(.vertical).foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
+}
+#Preview("Profile stat cards light") { profileStatCardsPreview(languageTag: "ru").preferredColorScheme(.light) }
+#Preview("Profile stat cards dark") { profileStatCardsPreview(languageTag: "be").preferredColorScheme(.dark) }
 
 struct OwnProfileTabs: View {
     let selection: OwnProfileTab
@@ -447,8 +598,7 @@ struct CoffeePeekPhotoPlaceholder: View {
 }
 
 #Preview("Own profile header light") {
-    OwnProfileHeader(identity: IosOwnProfileIdentity(name: "Anna Coffee", about: "Кофе и прогулки", avatar: nil,
-        checkIns: 13, shops: 4, roasters: 2, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
+    OwnProfileHeader(identity: ownProfilePreviewIdentity(name: "Anna Coffee", about: "Кофе и прогулки"),
         strings: OwnProfileStrings(languageTag: "ru"), profile: nil, select: { _ in })
     .padding()
     .foregroundStyle(CoffeePeekNativeStyle.foreground)
@@ -457,8 +607,7 @@ struct CoffeePeekPhotoPlaceholder: View {
 }
 
 #Preview("Own profile header dark") {
-    OwnProfileHeader(identity: IosOwnProfileIdentity(name: "Anna Coffee", about: "Кава і прагулкі", avatar: nil,
-        checkIns: 13, shops: 4, roasters: 2, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
+    OwnProfileHeader(identity: ownProfilePreviewIdentity(name: "Anna Coffee", about: "Кава і прагулкі"),
         strings: OwnProfileStrings(languageTag: "be"), profile: nil, select: { _ in })
     .padding()
     .foregroundStyle(CoffeePeekNativeStyle.foreground)
@@ -467,8 +616,7 @@ struct CoffeePeekPhotoPlaceholder: View {
 }
 
 #Preview("Profile statistics narrow light") {
-    OwnProfileHeader(identity: IosOwnProfileIdentity(name: "@CoffeePeek", about: nil, avatar: nil,
-        checkIns: 13, shops: 4, roasters: 0, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
+    OwnProfileHeader(identity: ownProfilePreviewIdentity(city: nil),
         strings: OwnProfileStrings(languageTag: "ru"), profile: nil, select: { _ in })
         .padding(16).frame(width: 320)
         .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
@@ -476,8 +624,7 @@ struct CoffeePeekPhotoPlaceholder: View {
 }
 
 #Preview("Profile statistics large dark") {
-    OwnProfileHeader(identity: IosOwnProfileIdentity(name: "@CoffeePeek", about: nil, avatar: nil,
-        checkIns: 13, shops: 4, roasters: 0, followers: 18, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
+    OwnProfileHeader(identity: ownProfilePreviewIdentity(city: nil),
         strings: OwnProfileStrings(languageTag: "be"), profile: nil, select: { _ in })
         .padding(16).frame(width: 320).dynamicTypeSize(.accessibility2)
         .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
@@ -485,30 +632,29 @@ struct CoffeePeekPhotoPlaceholder: View {
 }
 
 @MainActor
-private func publicProfileHeaderPreview(languageTag: String, roasters: Int32) -> some View {
-    OwnProfileHeader(identity: IosOwnProfileIdentity(name: "@CoffeePeek", about: "Coffee · Кофе · Кава", avatar: nil,
-        checkIns: 1234, shops: 42, roasters: roasters, followers: 180, canOpenFollowers: true, following: KotlinInt(int: 4), streakDays: 12),
+private func publicProfileHeaderPreview(languageTag: String) -> some View {
+    OwnProfileHeader(identity: ownProfilePreviewIdentity(about: "Coffee · Кофе · Кава"),
         strings: OwnProfileStrings(languageTag: languageTag), profile: nil, select: { _ in },
-        enabled: { $0 == .followers })
+        enabled: { $0 == .followers || $0 == .following })
         .padding(16).frame(width: 320)
         .foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
 }
 
 #Preview("Public profile header light") {
-    publicProfileHeaderPreview(languageTag: "ru", roasters: 2).preferredColorScheme(.light)
+    publicProfileHeaderPreview(languageTag: "ru").preferredColorScheme(.light)
 }
 
 #Preview("Public profile header dark") {
-    publicProfileHeaderPreview(languageTag: "be", roasters: 0).preferredColorScheme(.dark)
+    publicProfileHeaderPreview(languageTag: "be").preferredColorScheme(.dark)
 }
 
 #Preview("Public profile header large light") {
-    publicProfileHeaderPreview(languageTag: "ru", roasters: 0)
+    publicProfileHeaderPreview(languageTag: "ru")
         .dynamicTypeSize(.accessibility2).preferredColorScheme(.light)
 }
 
 #Preview("Public profile header large dark") {
-    publicProfileHeaderPreview(languageTag: "be", roasters: 2)
+    publicProfileHeaderPreview(languageTag: "be")
         .dynamicTypeSize(.accessibility2).preferredColorScheme(.dark)
 }
 

@@ -26,7 +26,6 @@
     <string name="profile_stat_shops">кофейни</string>
     <string name="profile_stat_roasters">обжарщики</string>
     <string name="profile_stat_followers">подписчики</string>
-    <string name="profile_open_followers">открыть подписчиков</string>
 
     <string name="profile_section_favorites">подборки</string>
     <string name="profile_section_check_ins">чекины</string>
@@ -140,6 +139,14 @@
     <string name="profile_edit_about_label">о себе</string>
     <string name="profile_edit_about_placeholder">расскажите немного о себе…</string>
     <string name="profile_edit_about_long">максимум 600 символов</string>
+    <string name="profile_edit_city_label">город</string>
+    <string name="profile_edit_city_placeholder">выберите город</string>
+    <string name="profile_edit_city_none">не показывать город</string>
+    <string name="profile_edit_city_failed">не удалось загрузить список городов</string>
+    <string name="profile_edit_socials_label">соцсети</string>
+    <string name="profile_edit_social_placeholder">ник или ссылка на профиль</string>
+    <string name="profile_edit_social_invalid">до 30 символов: латинские буквы, цифры, точка и подчёркивание</string>
+    <string name="profile_edit_error_details">не получилось обновить город и соцсети. проверьте подключение к интернету и попробуйте ещё раз.</string>
     <string name="profile_edit_save">сохранить изменения</string>
     <string name="profile_edit_saving">сохранение</string>
     <string name="profile_edit_confirm_username_title">изменить ник?</string>
@@ -188,14 +195,18 @@
     <string name="profile_edit_display_shelf">кофейная полка</string>
     <string name="profile_edit_camera">сделать фото</string>
     <string name="profile_edit_gallery">выбрать из галереи</string>
-    <string name="profile_connections_followers_one">%1$d подписчик</string>
-    <string name="profile_connections_followers_few">%1$d подписчика</string>
-    <string name="profile_connections_followers_many">%1$d подписчиков</string>
-    <string name="profile_connections_following_one">%1$d подписка</string>
-    <string name="profile_connections_following_few">%1$d подписки</string>
-    <string name="profile_connections_following_many">%1$d подписок</string>
     <string name="profile_check_in_like">поставить лайк. лайков: %1$d</string>
     <string name="profile_check_in_unlike">убрать лайк. лайков: %1$d</string>
     <string name="profile_check_in_like_failed">не удалось обновить лайк</string>
-    <string name="profile_stat_streak">дней подряд</string>
+    <string name="profile_stat_rank">место</string>
+    <string name="profile_stat_want_to_try">хочу попробовать</string>
+    <string name="profile_stat_favorites">избранное</string>
+    <plurals name="profile_stat_weeks"><item quantity="one">неделя</item><item quantity="few">недели</item><item quantity="many">недель</item><item quantity="other">недели</item></plurals>
+    <string name="profile_stat_streak_description">серия чекинов: %1$d %2$s</string>
+    <string name="profile_open_social">открыть %1$s: %2$s</string>
+    <string name="profile_want_to_try_empty">нажмите на закладку на странице кофейни, и она появится здесь. после чекина кофейня уйдёт из списка сама.</string>
+    <string name="profile_want_to_try_failed">не удалось загрузить список</string>
+    <string name="profile_want_to_try_remove">убрать «%1$s» из списка</string>
+    <string name="profile_want_to_try_remove_failed">не удалось изменить список. попробуйте ещё раз.</string>
+    <string name="profile_want_to_try_open">открыть кофейню</string>
 </resources>

@@ -108,6 +108,9 @@
     <string name="shop_favorite_remove">прыбраць з абранага</string>
     <string name="shop_favorite_unavailable">абранае недаступнае</string>
     <string name="shop_favorite_choose_collections">выбраць падборкі</string>
+    <string name="shop_want_to_try_add">дадаць у «хачу паспрабаваць»</string>
+    <string name="shop_want_to_try_remove">прыбраць з «хачу паспрабаваць»</string>
+    <string name="shop_want_to_try_error">не ўдалося змяніць «хачу паспрабаваць». паспрабуйце яшчэ раз.</string>
     <string name="shop_favorite_updating">абнаўленне абранага</string>
     <string name="shop_detail_loading">загрузка кавярні</string>
     <string name="shop_detail_refreshing">абнаўленне звестак пра кавярню</string>

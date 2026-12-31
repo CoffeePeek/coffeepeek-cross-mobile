@@ -3,7 +3,9 @@
 package com.coffeepeek.feature.profile.data
 
 import com.coffeepeek.core.session.Session
+import com.coffeepeek.feature.profile.api.ProfileDetails
 import com.coffeepeek.feature.profile.api.UsernameChangeFailure
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
@@ -39,6 +41,22 @@ class ProfileAccountWritesTest {
             assertEquals(listOf(HttpMethod.Get, HttpMethod.Patch, HttpMethod.Patch), f.requests.map { it.method })
             assertEquals("""{"username":"Boris"}""", f.requests[1].body.toByteArray().decodeToString())
             assertEquals("""{"about":"Changed"}""", f.requests[2].body.toByteArray().decodeToString())
+        } finally { f.close() }
+    }
+
+    @Test fun detailsSendOnlyWhatChangedAndAnEmptyStringClears() = runTest {
+        val f = ProfileAccountFixture(backgroundScope)
+        try {
+            val stored = profileJson().trimEnd().removeSuffix("}") + ""","city":"Minsk","instagram":"anna","threads":null}"""
+            f.handler = { accountResponse(stored) }
+            val from = f.data.accounts.loadOwnProfile(true).getOrThrow().details
+            assertEquals(ProfileDetails("Minsk", mapOf(ProfileSocialNetwork.Instagram to "anna")), from)
+            f.handler = { accountResponse("null") }
+            val to = from.withSocial(ProfileSocialNetwork.Instagram, "").withSocial(ProfileSocialNetwork.TikTok, "anna.tt")
+            f.data.edit.updateDetails(from, to).getOrThrow()
+            assertEquals("/api/Users/me/details", f.requests.last().url.encodedPath)
+            assertEquals("""{"city":null,"instagram":"","threads":null,"tiktok":"anna.tt"}""", f.requests.last().body.toByteArray().decodeToString())
+            assertEquals(to, f.data.accounts.cachedOwnProfile()?.details)
         } finally { f.close() }
     }
 

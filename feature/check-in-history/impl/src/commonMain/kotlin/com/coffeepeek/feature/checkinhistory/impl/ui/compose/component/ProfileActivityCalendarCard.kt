@@ -23,14 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekIcon
 import com.coffeepeek.core.designsystem.component.CoffeePeekIconButton
-import com.coffeepeek.core.designsystem.component.CoffeePeekStreakBadge
-import com.coffeepeek.core.designsystem.component.coffeePeekStreakSegment
-import com.coffeepeek.core.designsystem.component.coffeePeekStreakSegments
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
-import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryStreak
-import com.coffeepeek.feature.checkinhistory.impl.ui.data.HistoryStreakRange
-import com.coffeepeek.feature.checkinhistory.impl.ui.data.historyStreakLabel
-import com.coffeepeek.feature.checkinhistory.impl.ui.data.historyStreakRange
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringArrayResource as stringArrayResource
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
@@ -45,20 +38,17 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 internal fun ProfileHistoryCalendarCard(state: CombinedHistoryState, expanded: Boolean,
-    onToggle: () -> Unit, onAction: (CombinedHistoryAction) -> Unit, image: HistoryImageContent,
-    streak: ProfileHistoryStreak? = null) {
-    val range = streak?.let { historyStreakRange(state.today, it.days, it.checkedInToday) }
+    onToggle: () -> Unit, onAction: (CombinedHistoryAction) -> Unit, image: HistoryImageContent) {
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(CoffeePeekDimens.cardRadius),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Box {
             Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp)) {
-                ProfileCalendarHeader(state, expanded, onToggle, onAction, streak?.takeIf { range != null })
-                if (range != null && streak?.checkedInToday == false) ProfileStreakReminder()
+                ProfileCalendarHeader(state, expanded, onToggle, onAction)
                 ProfileCalendarWeekdays()
                 HorizontalDivider(Modifier.padding(top = 10.dp, bottom = 6.dp),
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                ProfileCalendarDates(state, expanded, onAction, image, range)
+                ProfileCalendarDates(state, expanded, onAction, image)
             }
         }
     }
@@ -66,7 +56,7 @@ internal fun ProfileHistoryCalendarCard(state: CombinedHistoryState, expanded: B
 
 @Composable
 private fun ProfileCalendarHeader(state: CombinedHistoryState, expanded: Boolean,
-    onToggle: () -> Unit, onAction: (CombinedHistoryAction) -> Unit, streak: ProfileHistoryStreak?) {
+    onToggle: () -> Unit, onAction: (CombinedHistoryAction) -> Unit) {
     val toggleLabel = stringResource(if (expanded) Res.string.history_activity_collapse else Res.string.history_activity_expand)
     val rotation by animateFloatAsState(if (expanded) -180f else 0f,
         tween(if (coffeePeekReduceMotion()) 0 else 280), label = "Profile calendar expansion")
@@ -78,20 +68,11 @@ private fun ProfileCalendarHeader(state: CombinedHistoryState, expanded: Boolean
                 style = MaterialTheme.typography.titleMedium)
             if (expanded) ProfileMonthArrow(true, state.canGoNextMonth) { onAction(CombinedHistoryAction.ChangeMonth(1)) }
         }
-        if (streak != null) historyStreakLabel(streak.days).let { label ->
-            CoffeePeekStreakBadge(streak.days, label, label = label)
-        }
         CoffeePeekIconButton(onToggle, contentDescription = toggleLabel, glass = false,
             modifier = Modifier.semantics { stateDescription = toggleLabel }) {
             CoffeePeekIcon(CoffeePeekIcons.ChevronDown, null, Modifier.size(22.dp).rotate(rotation))
         }
     }
-}
-
-@Composable
-private fun ProfileStreakReminder() {
-    Text(stringResource(Res.string.history_streak_reminder), Modifier.padding(start = 8.dp, bottom = 8.dp),
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -115,7 +96,7 @@ private fun ProfileCalendarWeekdays() {
 
 @Composable
 private fun ProfileCalendarDates(state: CombinedHistoryState, expanded: Boolean,
-    onAction: (CombinedHistoryAction) -> Unit, image: HistoryImageContent, streak: HistoryStreakRange?) {
+    onAction: (CombinedHistoryAction) -> Unit, image: HistoryImageContent) {
     val reduced = coffeePeekReduceMotion()
     val page = ProfileCalendarPage(state, expanded)
     BoxWithConstraints(Modifier.fillMaxWidth().clipToBounds()) {
@@ -124,7 +105,7 @@ private fun ProfileCalendarDates(state: CombinedHistoryState, expanded: Boolean,
             contentKey = { if (it.expanded) it.month else profileHistoryDates(it.today, it.month, it.selected, false).firstOrNull() },
             label = "Profile calendar page") { target ->
             Column {
-                ProfileCalendarWeekRows(target.state, target, height, onAction, image, streak)
+                ProfileCalendarWeekRows(target.state, target, height, onAction, image)
             }
         }
     }
@@ -147,14 +128,12 @@ private fun profileCalendarTransition(from: ProfileCalendarPage, to: ProfileCale
 
 @Composable
 private fun ProfileCalendarWeekRows(state: CombinedHistoryState, page: ProfileCalendarPage,
-    height: androidx.compose.ui.unit.Dp, onAction: (CombinedHistoryAction) -> Unit, image: HistoryImageContent,
-    streak: HistoryStreakRange?) {
+    height: androidx.compose.ui.unit.Dp, onAction: (CombinedHistoryAction) -> Unit, image: HistoryImageContent) {
     val dates = profileHistoryDates(page.today, page.month, page.selected, page.expanded)
     dates.chunked(7).forEach { week ->
-        val segments = coffeePeekStreakSegments(week.map { it != null && streak != null && it in streak })
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            week.forEachIndexed { index, date ->
-                val slot = Modifier.weight(1f).height(height).coffeePeekStreakSegment(segments[index])
+            week.forEach { date ->
+                val slot = Modifier.weight(1f).height(height)
                 if (date == null) Spacer(slot)
                 else ProfileCalendarDay(state, date, onAction, image, slot)
             }
@@ -188,7 +167,7 @@ private fun ProfileCalendarCardPreview(dark: Boolean, expanded: Boolean,
                 is CombinedHistoryAction.SelectDate -> selected = action.date
                 else -> Unit
             }
-        }, { _, _, _ -> }, ProfileHistoryStreak(4, checkedInToday = false))
+        }, { _, _, _ -> })
 }
 
 @Preview @Composable private fun ProfileCalendarWeekLightPreview() = ProfileCalendarCardPreview(false, false)

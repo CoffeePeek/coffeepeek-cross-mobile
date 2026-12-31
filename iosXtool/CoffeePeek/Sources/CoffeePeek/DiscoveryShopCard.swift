@@ -38,42 +38,62 @@ struct DiscoveryShopCard: View {
         HStack(spacing: 8) {
             Button { actions.call(action, shop.id) } label: {
                 HStack(spacing: 12) {
-                    photo.frame(width: picker ? 56 : 88, height: picker ? 56 : 88)
-                        .clipShape(RoundedRectangle(cornerRadius: picker ? CoffeePeekTokens.radiusBadge : CoffeePeekTokens.radiusPhoto))
+                    if picker {
+                        photo.frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBadge))
+                    } else { photoStack }
                     VStack(alignment: .leading, spacing: picker ? 2 : 4) {
-                        Text(shop.title).font(CoffeePeekNativeStyle.font(.headline))
-                            .lineLimit(picker && dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                        HStack(spacing: 8) {
+                            Text(shop.title).font(CoffeePeekNativeStyle.font(.headline))
+                                .lineLimit(picker && dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            if !picker { mapRating }
+                        }
                         if picker { pickerDetails } else { mapDetails }
                     }.frame(maxWidth: .infinity, alignment: .leading)
-                    if !picker && chooseTitle == nil {
-                        Image(systemName: "chevron.right").font(.system(size: 16))
-                            .foregroundStyle(CoffeePeekNativeStyle.secondary)
-                    }
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain)
             if !picker && action == "open" { favorite }
         }
     }
 
-    /// The same single-line rows for every map card: unknown values keep their line, so the carousel never resizes.
-    @ViewBuilder private var mapDetails: some View {
+    /// Up to two more photos look out from behind the cover; a shop with one photo has no imitation of a stack.
+    private var photoStack: some View {
+        let shape = RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto)
+        let behind = Array(zip(shop.photoUrls.dropFirst(), [4.0, 11.0]))
+        return ZStack {
+            ForEach(behind.reversed(), id: \.0) { url, tilt in
+                CoffeePeekCardImage(url: url, symbol: nil, loadImage: actions.image)
+                    .frame(width: 80, height: 80).clipShape(shape).rotationEffect(.degrees(tilt)).accessibilityHidden(true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            }
+            photo.frame(width: 80, height: 80).clipShape(shape)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: behind.isEmpty ? .center : .bottomLeading)
+        }.frame(width: 92, height: 92)
+    }
+
+    private var mapRating: some View {
         HStack(spacing: 4) {
-            Image(systemName: "star.fill").accessibilityHidden(true)
-                .foregroundStyle(shop.rating == nil ? CoffeePeekNativeStyle.border : CoffeePeekNativeStyle.accent)
             if shop.detailsPending {
                 Text(verbatim: "0.0 (00)").redacted(reason: .placeholder).accessibilityHidden(true)
             } else if let rating = shop.rating {
+                Image(systemName: "star.fill").foregroundStyle(CoffeePeekNativeStyle.accent).accessibilityHidden(true)
                 Text(rating).foregroundStyle(CoffeePeekNativeStyle.foreground)
                 if let count = shop.decoration?.ratingCount, count > 0 { Text(verbatim: "(\(count))") }
             } else {
                 Text(shop.detail ?? "—")
             }
-            if let distance = shop.distance, !distance.isEmpty { Text(verbatim: "· \(distance)") }
         }
         .font(CoffeePeekNativeStyle.font(.caption, weight: "Medium"))
-        .foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1)
-        Text([shop.kind, shop.decoration?.waveLabel].compactMap { $0 }.joined(separator: " · "))
-            .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1)
+        .foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1).fixedSize()
+    }
+
+    /// The same single-line rows for every map card: unknown values keep their line, so the carousel never resizes.
+    @ViewBuilder private var mapDetails: some View {
+        HStack(spacing: 12) {
+            Text([shop.kind, shop.decoration?.waveLabel].compactMap { $0 }.joined(separator: " · "))
+            if let distance = shop.distance, !distance.isEmpty { Text(distance).fixedSize() }
+        }
+        .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary).lineLimit(1)
         if shop.detailsPending {
             Text(verbatim: "00:00 – 00:00 000").font(CoffeePeekNativeStyle.font(.small)).lineLimit(1)
                 .redacted(reason: .placeholder).accessibilityLabel(labels["loading"] ?? "")

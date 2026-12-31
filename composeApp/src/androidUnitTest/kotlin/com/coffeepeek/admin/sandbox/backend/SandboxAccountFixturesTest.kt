@@ -18,6 +18,7 @@ import com.coffeepeek.feature.contributions.domain.model.NewRoaster
 import com.coffeepeek.feature.contributions.domain.model.NewShop
 import com.coffeepeek.feature.profile.data.createPublicProfileData
 import com.coffeepeek.feature.profile.data.repository.createProfileAccountData
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import com.coffeepeek.feature.roaster.data.repository.RoasterCatalogStore
 import com.coffeepeek.feature.roaster.data.repository.createRoasterRepository
 import io.ktor.client.request.get
@@ -68,8 +69,14 @@ class SandboxAccountFixturesTest {
         data.edit.updateAbout("Local biography").getOrThrow()
         assertEquals("Local_Tester", data.accounts.loadOwnProfile(true).getOrThrow().userName)
         assertEquals("Local biography", data.accounts.loadOwnProfile(true).getOrThrow().about)
+        val before = data.accounts.loadOwnProfile(true).getOrThrow().details
+        val details = before.copy(city = "Брест").withSocial(ProfileSocialNetwork.Threads, "local.tester")
+        data.edit.updateDetails(before, details).getOrThrow()
+        assertEquals(details, data.accounts.loadOwnProfile(true).getOrThrow().details)
         backend.reset(true)
-        assertEquals("Sandbox", data.accounts.loadOwnProfile(true).getOrThrow().userName)
+        val restored = data.accounts.loadOwnProfile(true).getOrThrow()
+        assertEquals("Sandbox", restored.userName)
+        assertEquals(before, restored.details)
     } }
 
     @Test fun writeErrorScenarioDoesNotChangeProfileFavoritesOrVisits() = runTest { withSandboxFixture(temporary) { backend, client ->

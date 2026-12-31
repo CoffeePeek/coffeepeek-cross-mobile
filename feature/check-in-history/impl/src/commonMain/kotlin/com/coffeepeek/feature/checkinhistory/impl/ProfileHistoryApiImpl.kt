@@ -9,8 +9,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import com.coffeepeek.feature.checkinhistory.api.*
 import com.coffeepeek.feature.checkinhistory.domain.model.HomeHistoryEntry
 import com.coffeepeek.feature.checkinhistory.domain.model.PersonalCheckIn
@@ -29,10 +27,9 @@ fun createProfileHistoryEntry(
     highQualityImage: (@Composable (String, String, Modifier, ContentScale) -> Unit)? = null,
     shopTimelineContent: (@Composable (PersonalCheckIn, () -> Unit) -> Unit)? = null,
     homeTimelineContent: (@Composable (HomeHistoryEntry, () -> Unit) -> Unit)? = null,
-    streak: Flow<ProfileHistoryStreak?> = emptyFlow(),
 ): ProfileHistoryEntry {
     return DefaultProfileHistoryEntry(repository, homeReader, calendarSnapshot,
-        imageContent, formatDate, highQualityImage, shopTimelineContent, homeTimelineContent, streak)
+        imageContent, formatDate, highQualityImage, shopTimelineContent, homeTimelineContent)
 }
 
 private class DefaultProfileHistoryEntry(
@@ -44,7 +41,6 @@ private class DefaultProfileHistoryEntry(
     private val highQuality: HistoryHighQualityImage?,
     private val shopCard: (@Composable (PersonalCheckIn, () -> Unit) -> Unit)?,
     private val homeCard: (@Composable (HomeHistoryEntry, () -> Unit) -> Unit)?,
-    private val streak: Flow<ProfileHistoryStreak?>,
 ) : ProfileHistoryEntry {
     @Composable
     override fun Content(sessionGeneration: Int, contentGeneration: Int, author: ProfileHistoryAuthor,
@@ -65,10 +61,9 @@ private class DefaultProfileHistoryEntry(
             }
         }
         val state by model.state.collectAsStateWithLifecycle()
-        val currentStreak by streak.collectAsStateWithLifecycle(null)
         CompositionLocalProvider(LocalHistoryHighQualityImage provides highQuality,
             LocalHistoryShopTimelineContent provides shopCard, LocalHistoryHomeTimelineContent provides homeCard) {
-            ProfileHistoryScope(state.visibleTo(sessionGeneration, true), currentStreak, model::onAction, image, formatDate,
+            ProfileHistoryScope(state.visibleTo(sessionGeneration, true), model::onAction, image, formatDate,
                 author, showAllRequested, onShowAllConsumed, actions, content)
         }
     }
@@ -90,7 +85,7 @@ private fun ObserveProfileHistory(model: CombinedHistoryViewModel, generation: I
 }
 
 @Composable
-private fun ProfileHistoryScope(state: CombinedHistoryState, streak: ProfileHistoryStreak?, onAction: (CombinedHistoryAction) -> Unit,
+private fun ProfileHistoryScope(state: CombinedHistoryState, onAction: (CombinedHistoryAction) -> Unit,
     image: HistoryImageContent, formatDate: (String) -> String, author: ProfileHistoryAuthor,
     showAllRequested: Boolean, onShowAllConsumed: () -> Unit,
     actions: @Composable (String) -> Unit,
@@ -109,6 +104,6 @@ private fun ProfileHistoryScope(state: CombinedHistoryState, streak: ProfileHist
             onShowAllConsumed()
         }
     }
-    content({ ProfileHistoryCalendarCard(state, expanded, { expanded = !expanded }, dispatch, image, streak) },
+    content({ ProfileHistoryCalendarCard(state, expanded, { expanded = !expanded }, dispatch, image) },
         { header -> ProfileHistoryListContent(state, dispatch, listState, header, image, formatDate, author, actions) }, selectionRevision)
 }

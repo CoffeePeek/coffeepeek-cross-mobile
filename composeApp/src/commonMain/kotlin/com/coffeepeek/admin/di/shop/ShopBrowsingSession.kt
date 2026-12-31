@@ -7,7 +7,9 @@ import com.coffeepeek.feature.favorites.domain.model.FavoriteShop
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
 import com.coffeepeek.feature.shop.domain.model.ShopViewer
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInVoteRepository
+import com.coffeepeek.feature.shop.domain.model.ShopDetails
 import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
+import com.coffeepeek.feature.shop.domain.repository.ShopWantToTry
 import com.coffeepeek.feature.authorblocking.api.AuthorVisibility
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -79,6 +81,17 @@ internal class ShopBrowsingSession(
         }
         override suspend fun clear() = withSession {
             if (loggedIn) repository.clear() else Result.failure(IllegalStateException("Sign in before clearing favorites"))
+        }
+    }
+
+    fun wantToTry(source: ShopWantToTry): ShopWantToTry = object : ShopWantToTry {
+        override fun observeIds() = channelFlow {
+            withSession {
+                if (loggedIn) source.observeIds().collect { send(it) } else send(Result.success(emptySet<String>()))
+            }
+        }
+        override suspend fun set(shop: ShopDetails, wanted: Boolean) = withSession {
+            if (loggedIn) source.set(shop, wanted) else Result.failure(IllegalStateException("Sign in before planning a visit"))
         }
     }
 

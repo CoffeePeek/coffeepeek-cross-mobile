@@ -162,7 +162,7 @@ internal fun MapContent(
                 onOpenSettings = host.openLocationSettings,
                 modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 76.dp).zIndex(2f))
         }
-        MapOverlayControls(state, bottomClearance, dismissInput, onAction, picker)
+        MapOverlayControls(state, bottomClearance, dismissInput, onAction, picker, onSearchAction.takeIf { onOpenFilters != null })
     }
 }
 

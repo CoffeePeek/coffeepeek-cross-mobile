@@ -1,11 +1,14 @@
 package com.coffeepeek.feature.profile.impl.ui.model
 
 import com.coffeepeek.feature.profile.api.ProfileAvatarImage
+import com.coffeepeek.feature.profile.api.ProfileDetails
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
+import com.coffeepeek.feature.profile.domain.profileSocialLink
 
 internal enum class UsernameError { Empty, TooShort, TooLong, Invalid }
 
 internal enum class EditProfileError {
-    Load, AvatarTooLarge, Avatar, Username, About, UsernameLimit, UsernameTaken, InvalidUsername, SignInRequired,
+    Load, AvatarTooLarge, Avatar, Username, About, Details, UsernameLimit, UsernameTaken, InvalidUsername, SignInRequired,
 }
 
 internal data class EditProfileState(
@@ -15,6 +18,10 @@ internal data class EditProfileState(
     val pendingAvatar: ProfileAvatarImage? = null,
     val originalUsername: String = "",
     val originalAbout: String = "",
+    val details: ProfileDetails = ProfileDetails(),
+    val originalDetails: ProfileDetails = ProfileDetails(),
+    val cities: List<String> = emptyList(),
+    val citiesFailed: Boolean = false,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val error: EditProfileError? = null,
@@ -30,8 +37,11 @@ internal data class EditProfileState(
         else -> null
     }
     val aboutTooLong: Boolean get() = about.length > MAX_ABOUT
-    val hasChanges: Boolean get() = username.trim() != originalUsername || about.trim() != originalAbout || pendingAvatar != null
-    val canSave: Boolean get() = !isLoading && usernameError == null && !aboutTooLong && hasChanges && !isSaving
+    val hasChanges: Boolean get() = username.trim() != originalUsername || about.trim() != originalAbout ||
+        details != originalDetails || pendingAvatar != null
+    val invalidSocials: Set<ProfileSocialNetwork>
+        get() = details.socials.filter { (network, username) -> profileSocialLink(network, username) == null }.keys
+    val canSave: Boolean get() = !isLoading && usernameError == null && !aboutTooLong && invalidSocials.isEmpty() && hasChanges && !isSaving
 
     companion object {
         const val MIN_USERNAME = 3
@@ -44,6 +54,9 @@ internal data class EditProfileState(
 internal sealed interface EditProfileAction {
     data class UsernameChanged(val value: String) : EditProfileAction
     data class AboutChanged(val value: String) : EditProfileAction
+    data class CityChanged(val name: String) : EditProfileAction
+    data class SocialChanged(val network: ProfileSocialNetwork, val value: String) : EditProfileAction
+    data object LoadCities : EditProfileAction
     data class AvatarPicked(val image: ProfileAvatarImage) : EditProfileAction
     data object DismissError : EditProfileAction
     data object Reload : EditProfileAction

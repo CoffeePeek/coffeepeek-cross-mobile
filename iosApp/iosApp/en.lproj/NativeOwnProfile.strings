@@ -24,7 +24,6 @@
 "history_profile_day_count" = "check-ins: %ld";
 "history_select_day" = "select date";
 "history_shop" = "coffee shop";
-"history_streak_reminder" = "check in today to keep your streak going";
 "history_weekday_0" = "mon";
 "history_weekday_1" = "tue";
 "history_weekday_2" = "wed";
@@ -71,22 +70,19 @@
 "profile_stat_followers" = "followers";
 "profile_stat_roasters" = "roasters";
 "profile_stat_shops" = "coffee shops";
-"profile_stat_streak" = "day streak";
-"profile_streak_few" = "%ld streak";
-"profile_streak_many" = "%ld streak";
-"profile_streak_one" = "%ld streak";
+"profile_open_social" = "open %@: %@";
+"profile_stat_favorites" = "favorites";
+"profile_stat_rank" = "rank";
+"profile_stat_streak_description" = "check-in streak: %ld %@";
+"profile_stat_want_to_try" = "want to try";
+"profile_stat_weeks_one" = "week";
+"profile_stat_weeks_few" = "weeks";
+"profile_stat_weeks_many" = "weeks";
 "profile_title" = "profile";
 "profile_update_failed" = "couldn’t update profile";
 
 "profile_check_ins_clear_date" = "clear date";
 "profile_check_in_open" = "open check-in";
-
-"profile_connections_followers_one" = "%d follower";
-"profile_connections_followers_few" = "%d followers";
-"profile_connections_followers_many" = "%d followers";
-"profile_connections_following_one" = "%d following";
-"profile_connections_following_few" = "%d following";
-"profile_connections_following_many" = "%d following";
 
 "profile_followers" = "followers";
 
@@ -99,3 +95,8 @@
 "profile_close" = "close";
 
 "profile_open_user" = "open profile";
+"profile_want_to_try_empty" = "tap the bookmark on a coffee shop’s page, and it will wait for you here. a check-in there removes it.";
+"profile_want_to_try_failed" = "couldn’t load the list";
+"profile_want_to_try_remove" = "remove %@ from the list";
+"profile_want_to_try_remove_failed" = "couldn’t change the list. please try again.";
+"profile_want_to_try_open" = "open coffee shop";

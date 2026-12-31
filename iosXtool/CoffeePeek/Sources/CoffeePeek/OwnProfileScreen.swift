@@ -78,6 +78,12 @@ private struct OwnProfileScreen: View {
         .sheet(isPresented: model.connectionsPresented) {
             OwnProfileConnectionsSheet(model: model)
         }
+        .sheet(isPresented: model.wantToTryPresented) {
+            OwnProfileWantToTrySheet(state: model.state.wantToTry, strings: model.strings,
+                loadImage: profileImageLoader(model.profile), close: model.profile.closeWantToTry,
+                retry: model.profile.retryWantToTry, open: { model.profile.openWantToTryShop(slug: $0) },
+                remove: { model.profile.removeWantToTry(slug: $0) })
+        }
     }
 
     @ViewBuilder
@@ -134,6 +140,7 @@ private struct OwnProfileScreen: View {
             OwnProfileHeader(identity: identity, strings: model.strings, profile: model.profile,
                              select: model.selectStat)
                 .padding(.horizontal, 16)
+            CoffeePeekProfileStatCards(identity: identity, strings: model.strings, select: model.selectStat)
             if let activity = model.activity {
                 OwnProfileActivityView(state: activity, model: model, strings: model.strings, availableWidth: width - 32)
                     .padding(.horizontal, 16)
@@ -258,6 +265,10 @@ final class OwnProfileModel: ObservableObject {
         Binding(get: { self.state.connections.open }, set: { if !$0 { self.profile.closeConnections() } })
     }
 
+    var wantToTryPresented: Binding<Bool> {
+        Binding(get: { self.state.wantToTry.open }, set: { if !$0 { self.profile.closeWantToTry() } })
+    }
+
     func observe() {
         guard observation == nil else { return }
         update(profile.current())
@@ -298,6 +309,8 @@ final class OwnProfileModel: ObservableObject {
         case .roasters: profile.openContribution(kind: OwnProfileContribution.roasters.rawValue)
         case .followers: profile.openConnections(followers: true)
         case .following: profile.openConnections(followers: false)
+        case .favorites: profile.openCollections()
+        case .wantToTry: profile.openWantToTry()
         case .avatar: photoViewer = profile.avatarViewer()
         }
     }
@@ -383,24 +396,14 @@ struct OwnProfileStrings {
         String(format: self[key], value)
     }
 
-    func streak(_ days: Int) -> String {
-        count("profile_streak_\(pluralForm(days))", days)
-    }
+    /// The unit alone; the number stands above it.
+    func weeks(_ value: Int) -> String { self["profile_stat_weeks_\(pluralForm(value))"] }
 
     private func pluralForm(_ value: Int) -> String {
         let tail = value % 100
         let slavic = languageTag.hasPrefix("ru") || languageTag.hasPrefix("be")
         return !slavic ? (value == 1 ? "one" : "many")
             : (11...14).contains(tail) ? "many" : value % 10 == 1 ? "one" : (2...4).contains(value % 10) ? "few" : "many"
-    }
-
-    func connectionCount(_ value: Int?, followers: Bool) -> String {
-        guard let value else { return self[followers ? "profile_followers" : "profile_following_title"] }
-        let tail = value % 100
-        let slavic = languageTag.hasPrefix("ru") || languageTag.hasPrefix("be")
-        let form = !slavic ? (value == 1 ? "one" : "many")
-            : (11...14).contains(tail) ? "many" : value % 10 == 1 ? "one" : (2...4).contains(value % 10) ? "few" : "many"
-        return count("profile_connections_\(followers ? "followers" : "following")_\(form)", value)
     }
 }
 

@@ -25,10 +25,25 @@ class PublicProfileRepositoryTest {
             assertEquals("new-nick", profile.slug)
             assertEquals("/users/new-nick", profile.canonicalPath)
             assertEquals("https://api.coffeepeek.by/api/Photos/avatar.jpg", profile.avatarUrl)
-            assertEquals(PublicProfileStats(0, 4, 2, 17, streakDays = 5), profile.stats)
+            assertEquals(PublicProfileStats(0, 4, 2, 17), profile.stats)
             assertTrue(profile.isFollowing)
             assertTrue(profile.favorites.isEmpty())
             assertNull(profile.activity)
+            assertNull(profile.city)
+            assertTrue(profile.socialLinks.isEmpty())
+        } finally { client.close() }
+    }
+
+    @Test
+    fun readsRankWantToTryCityAndSocialNetworksWhenTheServerSendsThem(): Unit = runBlocking {
+        val client = HttpClientFactory(MockEngine {
+            respond("""{"data":{"userName":"nick","checkInCount":1,"addedShopsCount":0,"addedRoastersCount":0,"followersCount":0,"isFollowing":false,"leaderboardRank":20,"wantToTryCount":0,"city":" Минск ","instagram":"@coffee.peek","threads":"https://threads.com/x","tiktok":"peek"}}""", headers = jsonHeaders)
+        }).api("https://api.coffeepeek.by")
+        try {
+            val profile = PublicProfileRepositoryImpl(client).getProfile("nick").getOrThrow()
+            assertEquals(PublicProfileStats(1, 0, 0, 0, leaderboardRank = 20, wantToTry = 0), profile.stats)
+            assertEquals("Минск", profile.city)
+            assertEquals(listOf("https://www.instagram.com/coffee.peek", "https://www.tiktok.com/@peek"), profile.socialLinks.map { it.url })
         } finally { client.close() }
     }
 
