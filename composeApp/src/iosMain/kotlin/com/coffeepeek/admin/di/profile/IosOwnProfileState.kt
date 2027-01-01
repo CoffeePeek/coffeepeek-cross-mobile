@@ -126,7 +126,7 @@ private val socialIcons = mutableMapOf<ProfileSocialNetwork, UIImage>()
 private fun ProfileSocialNetwork.icon() = when (this) {
     ProfileSocialNetwork.Instagram -> CoffeePeekIcons.Instagram
     ProfileSocialNetwork.Threads -> CoffeePeekIcons.Threads
-    ProfileSocialNetwork.TikTok -> CoffeePeekIcons.TikTok
+    ProfileSocialNetwork.Telegram -> CoffeePeekIcons.Telegram
 }
 
 internal fun OwnProfileCheckInSnapshot.iosCheckIn(

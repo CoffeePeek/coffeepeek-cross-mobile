@@ -48,18 +48,26 @@ struct EditProfileNativeContent: View {
                     .frame(maxWidth: .infinity).padding(.top, 12)
                 EditProfileNativeFields(state: state, strings: strings, actions: actions)
                 EditProfileNativeDetails(state: state, strings: strings, actions: actions)
-                Button(action: actions.save) {
-                    Group {
-                        if state.saving { CoffeePeekNativeLoader(label: strings["profile_edit_saving"], color: .black, size: 24, showsLabel: true) }
-                        else { Text(strings["profile_edit_save"]) }
-                    }.frame(maxWidth: .infinity).frame(minHeight: 48)
-                }.buttonStyle(.plain).font(CoffeePeekNativeStyle.font(.headline))
-                    .foregroundStyle(CoffeePeekNativeStyle.onAccent).background(CoffeePeekNativeStyle.accent, in: Capsule())
-                    .opacity(state.canSave || state.saving ? 1 : 0.4).disabled(!state.canSave)
                 Button(strings["profile_edit_delete_account"], role: .destructive) { deleteConfirmation = true }
                     .buttonStyle(.plain).foregroundStyle(CoffeePeekNativeStyle.error).frame(minHeight: 44).disabled(state.saving)
-            }.padding(.horizontal, 20).padding(.bottom, 32)
-        }.scrollDismissesKeyboard(.interactively)
+            }.padding(.horizontal, 20).padding(.bottom, 16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            saveButton.padding(.horizontal, 20).padding(.vertical, 8).background(CoffeePeekNativeStyle.background)
+        }
+    }
+
+    /// Always in reach: above the keyboard while typing, above the home indicator otherwise.
+    private var saveButton: some View {
+        Button(action: actions.save) {
+            Group {
+                if state.saving { CoffeePeekNativeLoader(label: strings["profile_edit_saving"], color: .black, size: 24, showsLabel: true) }
+                else { Text(strings["profile_edit_save"]) }
+            }.frame(maxWidth: .infinity).frame(minHeight: 48)
+        }.buttonStyle(.plain).font(CoffeePeekNativeStyle.font(.headline))
+            .foregroundStyle(CoffeePeekNativeStyle.onAccent).background(CoffeePeekNativeStyle.accent, in: Capsule())
+            .opacity(state.canSave || state.saving ? 1 : 0.4).disabled(!state.canSave)
     }
 
     private var loadFailure: some View {
@@ -99,9 +107,9 @@ var editProfilePreviewState: IosEditProfileState {
         errorTitleKey: nil, errorMessageKey: nil, retryAtUtc: nil, loadFailed: false,
         city: "Minsk", cityIcon: UIImage(systemName: "mappin")!, cities: ["Minsk", "Brest"], citiesFailed: false,
         socials: [
-            IosEditProfileSocial(network: "Instagram", username: "coffeepeek", invalid: false, icon: UIImage(systemName: "camera")!),
-            IosEditProfileSocial(network: "Threads", username: "", invalid: false, icon: UIImage(systemName: "at")!),
-            IosEditProfileSocial(network: "TikTok", username: "не латиница", invalid: true, icon: UIImage(systemName: "music.note")!),
+            IosEditProfileSocial(network: "Instagram", username: "coffeepeek", errorKey: nil, icon: UIImage(systemName: "camera")!),
+            IosEditProfileSocial(network: "Threads", username: "", errorKey: nil, icon: UIImage(systemName: "at")!),
+            IosEditProfileSocial(network: "Telegram", username: "не латиница", errorKey: "profile_edit_telegram_invalid", icon: UIImage(systemName: "paperplane")!),
         ])
 }
 

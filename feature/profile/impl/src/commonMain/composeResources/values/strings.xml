@@ -142,8 +142,9 @@
     <string name="profile_edit_city_none">don’t show a city</string>
     <string name="profile_edit_city_failed">couldn’t load the city list</string>
     <string name="profile_edit_socials_label">social networks</string>
-    <string name="profile_edit_social_placeholder">username or profile link</string>
+    <string name="profile_edit_social_placeholder">username</string>
     <string name="profile_edit_social_invalid">up to 30 latin letters, digits, dots and underscores</string>
+    <string name="profile_edit_telegram_invalid">4 to 32 latin letters, digits and underscores, starting with a letter</string>
     <string name="profile_edit_error_details">couldn’t update the city and social networks. check your internet connection and try again.</string>
     <string name="profile_edit_save">save changes</string>
     <string name="profile_edit_saving">saving</string>

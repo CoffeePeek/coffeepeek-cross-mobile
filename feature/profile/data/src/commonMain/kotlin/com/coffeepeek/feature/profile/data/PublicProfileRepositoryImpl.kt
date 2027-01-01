@@ -216,7 +216,7 @@ private fun PublicProfileDto.stats() = PublicProfileStats(
 private fun PublicProfileDto.socialLinks() = listOfNotNull(
     profileSocialLink(ProfileSocialNetwork.Instagram, instagram),
     profileSocialLink(ProfileSocialNetwork.Threads, threads),
-    profileSocialLink(ProfileSocialNetwork.TikTok, tiktok),
+    profileSocialLink(ProfileSocialNetwork.Telegram, telegram),
 )
 
 @Serializable private data class PublicProfileDto(
@@ -225,7 +225,7 @@ private fun PublicProfileDto.socialLinks() = listOfNotNull(
     val checkInCount: Int, val addedShopsCount: Int, val addedRoastersCount: Int, val followersCount: Int, val isFollowing: Boolean,
     // Not sent by the server yet; absent values stay hidden.
     val leaderboardRank: Int? = null, val wantToTryCount: Int? = null, val city: String? = null,
-    val instagram: String? = null, val threads: String? = null, val tiktok: String? = null,
+    val instagram: String? = null, val threads: String? = null, val telegram: String? = null,
 )
 @Serializable private data class ProfileAddressDto(val slug: String, val canonicalPath: String, val revision: Int = 0, val isAlias: Boolean = false) {
     fun toDomain() = ProfileAddress(slug, canonicalPath, revision, isAlias)

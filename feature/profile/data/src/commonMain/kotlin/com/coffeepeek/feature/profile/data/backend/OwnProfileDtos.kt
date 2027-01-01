@@ -12,7 +12,7 @@ internal data class OwnProfileDto(
     val userName: String, val email: String, val about: String? = null, val avatarUrl: String? = null,
     val checkInCount: Int = 0, val addedShopsCount: Int = 0, val addedRoastersCount: Int = 0,
     val followersCount: Int = 0, val address: OwnProfileAddressDto? = null,
-    val city: String? = null, val instagram: String? = null, val threads: String? = null, val tiktok: String? = null,
+    val city: String? = null, val instagram: String? = null, val threads: String? = null, val telegram: String? = null,
 ) {
     fun toProfile() = OwnProfile(userName, email, about, avatarUrl, checkInCount, addedShopsCount,
         addedRoastersCount, followersCount, address?.toProfile(), details())
@@ -20,7 +20,7 @@ internal data class OwnProfileDto(
     private fun details() = ProfileDetails(city.orEmpty())
         .withSocial(ProfileSocialNetwork.Instagram, instagram.orEmpty())
         .withSocial(ProfileSocialNetwork.Threads, threads.orEmpty())
-        .withSocial(ProfileSocialNetwork.TikTok, tiktok.orEmpty())
+        .withSocial(ProfileSocialNetwork.Telegram, telegram.orEmpty())
 }
 
 @Serializable
@@ -33,13 +33,13 @@ internal data class OwnProfileAddressDto(val slug: String, val canonicalPath: St
 
 /** Null keeps the value on the server, an empty string clears it. */
 @Serializable internal data class DetailsRequest(
-    val city: String? = null, val instagram: String? = null, val threads: String? = null, val tiktok: String? = null,
+    val city: String? = null, val instagram: String? = null, val threads: String? = null, val telegram: String? = null,
 )
 
 internal fun detailsRequest(from: ProfileDetails, to: ProfileDetails): DetailsRequest {
     fun changed(network: ProfileSocialNetwork) = to.socials[network].orEmpty().takeIf { it != from.socials[network].orEmpty() }
     return DetailsRequest(to.city.takeIf { it != from.city }, changed(ProfileSocialNetwork.Instagram),
-        changed(ProfileSocialNetwork.Threads), changed(ProfileSocialNetwork.TikTok))
+        changed(ProfileSocialNetwork.Threads), changed(ProfileSocialNetwork.Telegram))
 }
 
 @Serializable internal data class UsernameResponse(val username: String, val address: OwnProfileAddressDto? = null)

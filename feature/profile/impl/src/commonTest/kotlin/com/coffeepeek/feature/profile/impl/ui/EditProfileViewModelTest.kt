@@ -272,9 +272,9 @@ class EditProfileViewModelTest {
         assertEquals(listOf("Minsk", "Brest"), vm.state.value.cities)
         vm.act(EditProfileAction.AboutChanged("New"))
         vm.act(EditProfileAction.CityChanged("Brest"))
-        vm.act(EditProfileAction.SocialChanged(ProfileSocialNetwork.TikTok, "https://www.tiktok.com/@anna"))
+        vm.act(EditProfileAction.SocialChanged(ProfileSocialNetwork.Telegram, "https://t.me/anna"))
         vm.act(EditProfileAction.Save)
-        assertEquals(listOf("about:New", "details:Brest:{TikTok=anna}"), edit.calls)
+        assertEquals(listOf("about:New", "details:Brest:{Telegram=anna}"), edit.calls)
         assertFalse(vm.state.value.hasChanges)
     }
 

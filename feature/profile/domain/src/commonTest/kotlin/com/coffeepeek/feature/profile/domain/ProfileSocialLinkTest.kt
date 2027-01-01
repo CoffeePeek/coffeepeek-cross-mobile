@@ -9,7 +9,7 @@ class ProfileSocialLinkTest {
     fun buildsProfileAddressesFromUsernames() {
         assertEquals("https://www.instagram.com/coffee.peek", profileSocialLink(ProfileSocialNetwork.Instagram, "@coffee.peek")?.url)
         assertEquals("https://www.threads.com/@coffee_peek", profileSocialLink(ProfileSocialNetwork.Threads, " coffee_peek ")?.url)
-        assertEquals("https://www.tiktok.com/@coffeepeek", profileSocialLink(ProfileSocialNetwork.TikTok, "coffeepeek")?.url)
+        assertEquals("https://t.me/coffee_peek", profileSocialLink(ProfileSocialNetwork.Telegram, "@coffee_peek")?.url)
     }
 
     @Test
@@ -21,7 +21,7 @@ class ProfileSocialLinkTest {
 
     @Test
     fun anAddressTypedLetterByLetterLeavesItsUsername() {
-        listOf("https://www.instagram.com/coffee.peek", "https://www.threads.net/@coffee.peek", "tiktok.com/@coffee.peek").forEach { address ->
+        listOf("https://www.instagram.com/coffee.peek", "https://www.threads.net/@coffee.peek", "t.me/coffee.peek").forEach { address ->
             assertEquals("coffee.peek", address.fold("") { typed, letter -> profileSocialUsername(typed + letter) }, address)
         }
     }
@@ -30,6 +30,16 @@ class ProfileSocialLinkTest {
     fun ignoresAnythingThatIsNotAUsername() {
         listOf(null, "", "@", "https://evil.example", "name/../x", "two words", "a".repeat(31)).forEach {
             assertNull(profileSocialLink(ProfileSocialNetwork.Instagram, it), "$it")
+        }
+    }
+
+    @Test
+    fun telegramHasItsOwnUsernameRule() {
+        listOf("peek", "Coffee_Peek1", "a".repeat(32)).forEach {
+            assertEquals(it, profileSocialLink(ProfileSocialNetwork.Telegram, it)?.username)
+        }
+        listOf("abc", "1peek", "_peek", "coffee.peek", "пик_кофе", "a".repeat(33)).forEach {
+            assertNull(profileSocialLink(ProfileSocialNetwork.Telegram, it), it)
         }
     }
 }

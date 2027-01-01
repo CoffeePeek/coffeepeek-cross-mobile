@@ -155,9 +155,9 @@ private struct EditProfileNativeSocialField: View {
                     .accessibilityLabel(social.network)
             }
             .font(CoffeePeekNativeStyle.font(.body)).padding(.horizontal, 16).frame(minHeight: 48)
-            .editProfileFieldSurface(invalid: social.invalid)
-            if social.invalid {
-                Text(strings["profile_edit_social_invalid"]).font(CoffeePeekNativeStyle.font(.small))
+            .editProfileFieldSurface(invalid: social.errorKey != nil)
+            if let errorKey = social.errorKey {
+                Text(strings[errorKey]).font(CoffeePeekNativeStyle.font(.small))
                     .foregroundStyle(CoffeePeekNativeStyle.error)
             }
         }

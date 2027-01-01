@@ -52,10 +52,10 @@ class ProfileAccountWritesTest {
             val from = f.data.accounts.loadOwnProfile(true).getOrThrow().details
             assertEquals(ProfileDetails("Minsk", mapOf(ProfileSocialNetwork.Instagram to "anna")), from)
             f.handler = { accountResponse("null") }
-            val to = from.withSocial(ProfileSocialNetwork.Instagram, "").withSocial(ProfileSocialNetwork.TikTok, "anna.tt")
+            val to = from.withSocial(ProfileSocialNetwork.Instagram, "").withSocial(ProfileSocialNetwork.Telegram, "anna_tg")
             f.data.edit.updateDetails(from, to).getOrThrow()
             assertEquals("/api/Users/me/details", f.requests.last().url.encodedPath)
-            assertEquals("""{"city":null,"instagram":"","threads":null,"tiktok":"anna.tt"}""", f.requests.last().body.toByteArray().decodeToString())
+            assertEquals("""{"city":null,"instagram":"","threads":null,"telegram":"anna_tg"}""", f.requests.last().body.toByteArray().decodeToString())
             assertEquals(to, f.data.accounts.cachedOwnProfile()?.details)
         } finally { f.close() }
     }

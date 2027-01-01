@@ -77,9 +77,9 @@ import com.adamglin.phosphoricons.regular.SquaresFour
 import com.adamglin.phosphoricons.regular.Star
 import com.adamglin.phosphoricons.regular.Storefront
 import com.adamglin.phosphoricons.regular.Sun
+import com.adamglin.phosphoricons.regular.TelegramLogo
 import com.adamglin.phosphoricons.regular.ThreadsLogo
 import com.adamglin.phosphoricons.regular.ThumbsUp
-import com.adamglin.phosphoricons.regular.TiktokLogo
 import com.adamglin.phosphoricons.regular.Trash
 import com.adamglin.phosphoricons.regular.Trophy
 import com.adamglin.phosphoricons.regular.User
@@ -168,8 +168,8 @@ object CoffeePeekIcons {
     val StarOutline: ImageVector get() = Star
     val StarFilled: ImageVector get() = PhosphorIcons.Fill.Star
     val Storefront: ImageVector get() = PhosphorIcons.Regular.Storefront
+    val Telegram: ImageVector get() = PhosphorIcons.Regular.TelegramLogo
     val Threads: ImageVector get() = PhosphorIcons.Regular.ThreadsLogo
-    val TikTok: ImageVector get() = PhosphorIcons.Regular.TiktokLogo
     val Trophy: ImageVector get() = PhosphorIcons.Regular.Trophy
     val FileText: ImageVector get() = PhosphorIcons.Regular.FileText
     val Shield: ImageVector get() = PhosphorIcons.Regular.Shield

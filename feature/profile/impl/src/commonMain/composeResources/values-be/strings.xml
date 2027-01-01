@@ -109,8 +109,9 @@
     <string name="profile_edit_city_none">не паказваць горад</string>
     <string name="profile_edit_city_failed">не ўдалося загрузіць спіс гарадоў</string>
     <string name="profile_edit_socials_label">сацсеткі</string>
-    <string name="profile_edit_social_placeholder">нік або спасылка на профіль</string>
+    <string name="profile_edit_social_placeholder">нік</string>
     <string name="profile_edit_social_invalid">да 30 сімвалаў: лацінскія літары, лічбы, кропка і падкрэсліванне</string>
+    <string name="profile_edit_telegram_invalid">ад 4 да 32 сімвалаў: лацінскія літары, лічбы і падкрэсліванне, першы сімвал — літара</string>
     <string name="profile_edit_error_details">не атрымалася абнавіць горад і сацсеткі. праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
     <string name="profile_edit_save">захаваць змены</string>
     <string name="profile_edit_saving">захаванне</string>

@@ -44,7 +44,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             "sandbox-brazil" to "Фундук, какао и карамель. Плотное тело, хорош в эспрессо и с молоком.",
         )
         val COFFEES = mapOf("sandbox-ethiopia" to SandboxCity.ETHIOPIA, "sandbox-kenya" to SandboxCity.KENYA, "sandbox-brazil" to SandboxCity.BRAZIL)
-        private val DETAIL_FIELDS = listOf("city", "instagram", "threads", "tiktok")
+        private val DETAIL_FIELDS = listOf("city", "instagram", "threads", "telegram")
         private const val ABOUT = "пью фильтр по утрам"
     }
     private val places = (if (wholeCity) SandboxCity.places else SandboxCity.core).associateBy { it.slug }
@@ -485,14 +485,14 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         put("avatarUrl", SandboxBackend.BASE_URL + SandboxCity.photoUrl(author.avatar)); put("checkInCount", postsOf(author).size)
         put("addedShopsCount", 0); put("addedRoastersCount", 0); put("followersCount", if (followed) 1 else 0); put("isFollowing", followed)
         put("isBlockedByViewer", author.id in blocked)
-        if (author == SandboxCity.friend) putFutureProfile(3, 6, "instagram", "threads", "tiktok")
+        if (author == SandboxCity.friend) putFutureProfile(3, 6, "instagram", "threads", "telegram")
         put("address", address(author.slug, "/users/${author.slug}")); put("createdAtUtc", "${today}T07:00:00Z")
     }
     /** Fields the real server does not send yet; the small contract set stays without them. */
     private fun JsonObjectBuilder.putFutureProfile(rank: Int, wantToTry: Int, vararg networks: String) {
         if (!wholeCity || !populated) return
         put("leaderboardRank", rank); put("wantToTryCount", wantToTry); put("city", "Минск")
-        networks.forEach { put(it, "sandbox.coffeepeek") }
+        networks.forEach { put(it, if (it == "telegram") "sandbox_coffeepeek" else "sandbox.coffeepeek") }
     }
     private fun Map<String, String>.toDetails() = JsonObject(filterValues(String::isNotEmpty).mapValues { JsonPrimitive(it.value) })
     private fun initialDetails() =

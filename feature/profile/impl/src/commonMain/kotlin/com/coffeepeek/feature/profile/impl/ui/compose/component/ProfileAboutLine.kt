@@ -102,7 +102,7 @@ private fun ProfileSocialButton(link: ProfileSocialLink) {
 internal fun ProfileSocialNetwork.icon(): ImageVector = when (this) {
     ProfileSocialNetwork.Instagram -> CoffeePeekIcons.Instagram
     ProfileSocialNetwork.Threads -> CoffeePeekIcons.Threads
-    ProfileSocialNetwork.TikTok -> CoffeePeekIcons.TikTok
+    ProfileSocialNetwork.Telegram -> CoffeePeekIcons.Telegram
 }
 
 @Composable

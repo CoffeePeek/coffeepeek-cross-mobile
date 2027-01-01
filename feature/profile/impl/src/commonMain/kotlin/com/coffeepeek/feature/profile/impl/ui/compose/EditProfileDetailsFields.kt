@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -14,8 +16,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -89,6 +97,7 @@ private fun EditProfileCity(state: EditProfileState, onAction: (EditProfileActio
 private fun EditProfileSocial(network: ProfileSocialNetwork, state: EditProfileState, onAction: (EditProfileAction) -> Unit) {
     val username = rememberCoffeePeekSyncedText(state.details.socials[network].orEmpty())
     val invalid = network in state.invalidSocials
+    var focused by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = username.value,
         onValueChange = { updated ->
@@ -96,7 +105,8 @@ private fun EditProfileSocial(network: ProfileSocialNetwork, state: EditProfileS
             username.value = if (name == updated.text) updated else TextFieldValue(name, TextRange(name.length))
             onAction(EditProfileAction.SocialChanged(network, name))
         },
-        modifier = Modifier.fillMaxWidth().heightIn(min = CoffeePeekDimens.buttonHeight).semantics { contentDescription = network.name },
+        modifier = Modifier.fillMaxWidth().heightIn(min = CoffeePeekDimens.buttonHeight).semantics { contentDescription = network.name }
+            .onFocusChanged { focused = it.isFocused },
         enabled = !state.isSaving,
         placeholder = { Placeholder(stringResource(Res.string.profile_edit_social_placeholder)) },
         leadingIcon = { FieldIcon(network.icon()) },
@@ -108,7 +118,17 @@ private fun EditProfileSocial(network: ProfileSocialNetwork, state: EditProfileS
         shape = RoundedCornerShape(percent = 50),
         colors = fieldColors(),
     )
-    if (invalid) FieldError(stringResource(Res.string.profile_edit_social_invalid))
+    if (invalid) SocialError(network, username.value.text.takeIf { focused })
+}
+
+/** The system scrolls only to the field itself, so while [typed] changes the error is kept above the save button. */
+@Composable
+private fun SocialError(network: ProfileSocialNetwork, typed: String?) {
+    val place = remember { BringIntoViewRequester() }
+    LaunchedEffect(typed) { if (typed != null) place.bringIntoView() }
+    FieldError(stringResource(
+        if (network == ProfileSocialNetwork.Telegram) Res.string.profile_edit_telegram_invalid else Res.string.profile_edit_social_invalid,
+    ), Modifier.bringIntoViewRequester(place))
 }
 
 @Composable
@@ -121,7 +141,7 @@ private fun FieldError(text: String, modifier: Modifier = Modifier) =
 
 @Composable
 private fun EditProfileDetailsFieldsPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    val details = ProfileDetails("Minsk", mapOf(ProfileSocialNetwork.Instagram to "coffeepeek", ProfileSocialNetwork.TikTok to "не латиница"))
+    val details = ProfileDetails("Minsk", mapOf(ProfileSocialNetwork.Instagram to "coffeepeek", ProfileSocialNetwork.Telegram to "не латиница"))
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             EditProfileDetailsFields(EditProfileState(details = details, cities = listOf("Minsk", "Brest"), isLoading = false)) {}

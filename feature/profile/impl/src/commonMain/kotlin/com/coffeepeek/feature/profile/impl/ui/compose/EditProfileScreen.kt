@@ -29,10 +29,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +45,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import com.coffeepeek.core.designsystem.component.CoffeePeekScaffold as Scaffold
 import com.coffeepeek.core.designsystem.component.CoffeePeekScrollableColumn
 import androidx.compose.material3.Text
@@ -129,30 +132,45 @@ internal fun EditProfileScreenContent(
     onDeleteAccount: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val editable = !state.isLoading && state.error != EditProfileError.Load
     Scaffold(
         modifier = modifier,
         topBar = { CoffeePeekTopBar(stringResource(Res.string.profile_edit_title), stringResource(Res.string.profile_back), onBack = onBack) },
+        bottomBar = if (editable) ({ SaveProfileBar(state) { onAction(EditProfileAction.Save) } }) else null,
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         if (state.isLoading) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 CoffeePeekLoader(stringResource(Res.string.profile_loading))
             }
-        } else if (state.error == EditProfileError.Load) {
-            Box(Modifier.fillMaxSize().padding(padding))
-        } else {
-            CoffeePeekScrollableColumn(Modifier.fillMaxSize().padding(padding).padding(CoffeePeekDimens.spacing4), reserveBottomClearance = true) {
-                EditProfileIdentity(state, slots, photoLoading, onAction, onPickAvatar)
-                Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-                EditProfileAbout(state, onAction)
-                Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-                EditProfileDetailsFields(state, onAction)
-                Spacer(Modifier.height(CoffeePeekDimens.spacing6))
-                SaveProfileButton(state) { onAction(EditProfileAction.Save) }
-                Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-                DeleteAccountButton(!state.isSaving, onDeleteAccount)
-                Spacer(Modifier.height(CoffeePeekDimens.spacing8))
+        } else if (editable) {
+            // The bar already stands on the keyboard, so the form ends at the bar and adds no keyboard padding of its own.
+            CoffeePeekScrollableColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+                EditProfileForm(state, slots, photoLoading, onAction, onPickAvatar, onDeleteAccount)
             }
+        }
+    }
+}
+
+@Composable
+private fun EditProfileForm(
+    state: EditProfileState, slots: EditProfileSlots, photoLoading: Boolean,
+    onAction: (EditProfileAction) -> Unit, onPickAvatar: () -> Unit, onDeleteAccount: () -> Unit,
+) {
+    Column(Modifier.padding(CoffeePeekDimens.spacing4), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
+        EditProfileIdentity(state, slots, photoLoading, onAction, onPickAvatar)
+        Column { EditProfileAbout(state, onAction) }
+        EditProfileDetailsFields(state, onAction)
+        DeleteAccountButton(!state.isSaving, onDeleteAccount)
+    }
+}
+
+/** Always in reach: above the keyboard while typing, above the system bar otherwise. */
+@Composable
+private fun SaveProfileBar(state: EditProfileState, onSave: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.navigationBarsPadding().imePadding().padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2)) {
+            SaveProfileButton(state, onSave)
         }
     }
 }

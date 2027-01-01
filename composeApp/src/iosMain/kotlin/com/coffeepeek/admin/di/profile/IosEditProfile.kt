@@ -109,8 +109,11 @@ data class IosEditProfileState(
     val socials: List<IosEditProfileSocial>,
 )
 
-/** A template [icon], the username without `@` and whether it can be saved. */
-data class IosEditProfileSocial(val network: String, val username: String, val invalid: Boolean, val icon: UIImage)
+/** A template [icon], the username without `@` and the text key of what is wrong with it. */
+data class IosEditProfileSocial(val network: String, val username: String, val errorKey: String?, val icon: UIImage)
+
+private fun ProfileSocialNetwork.usernameErrorKey() =
+    if (this == ProfileSocialNetwork.Telegram) "profile_edit_telegram_invalid" else "profile_edit_social_invalid"
 
 private fun NativeEditProfileState.iosState(photoLoading: Boolean): IosEditProfileState {
     val bytes = avatar?.bytes
@@ -119,6 +122,6 @@ private fun NativeEditProfileState.iosState(photoLoading: Boolean): IosEditProfi
         revoked, photoLoading, usernameErrorKey, aboutErrorKey, usernameToConfirm,
         errorTitleKey, errorMessageKey, retryAtUtc, loadFailed,
         details.city, profileCityIcon, cities, citiesFailed, ProfileSocialNetwork.entries.map {
-            IosEditProfileSocial(it.name, details.socials[it].orEmpty(), it in invalidSocials, it.nativeIcon())
+            IosEditProfileSocial(it.name, details.socials[it].orEmpty(), it.usernameErrorKey().takeIf { _ -> it in invalidSocials }, it.nativeIcon())
         })
 }
