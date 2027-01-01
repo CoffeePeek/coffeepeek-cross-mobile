@@ -24,6 +24,9 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
@@ -188,6 +191,8 @@ private fun RootNavHost(
         // Inner screens (add here + in the graph in MainScreen)
         @Serializable data class ShopDetail(
             val shopId: String, val openCheckIn: Boolean = false,
+            /** Opened from the map: the page rises over it from the bottom and leaves the same way. */
+            val fromMap: Boolean = false,
         ) : Screen
         @Serializable data class ShopCheckInSignIn(val shopId: String) : Screen
         @Serializable data object CreateCheckIn : Screen
@@ -569,6 +574,7 @@ private fun RootNavHost(
         )) return
 
         val nav = rememberNavController()
+        val shopRiseDuration = reducedMotionDuration(ROOT_NAV_ANIMATION_DURATION_MS)
         val focusManager = LocalFocusManager.current
         val keyboard = LocalSoftwareKeyboardController.current
         var mainEntry by remember { mutableStateOf<NavBackStackEntry?>(null) }
@@ -576,13 +582,16 @@ private fun RootNavHost(
         val mainStateHolder = rememberSaveableStateHolder()
         val visibleEntries by nav.visibleEntries.collectAsState()
         val currentEntry by nav.currentBackStackEntryAsState()
+        val onMain = currentEntry?.destination?.hasRoute<Screen.Main>() != false
+        // The falling page keeps its full height; insets for Main would push it down mid-way.
+        val shopFallsToMap = onMain && visibleEntries.any { it.isShopFromMap() }
         com.coffeepeek.admin.analytics.TrackNavigationScreen(currentEntry)
         LaunchedEffect(currentEntry) {
             focusManager.clearFocus(force = true)
             keyboard?.hide()
         }
         val mainSlide by animateFloatAsState(
-            targetValue = if (currentEntry?.destination?.hasRoute<Screen.Main>() != false) 0f else -1f,
+            targetValue = if (onMain || currentEntry?.isShopFromMap() == true) 0f else -1f,
             animationSpec = RootMainSlideSpec,
             label = "retained-main-slide",
         )
@@ -619,7 +628,7 @@ private fun RootNavHost(
             RootNavHost(
                 nav,
                 Modifier.fillMaxSize().windowInsetsPadding(
-                    if (shopPhotoUnderStatusBar || authUnderSystemBars) WindowInsets(0)
+                    if (shopPhotoUnderStatusBar || authUnderSystemBars || shopFallsToMap) WindowInsets(0)
                     else systemInsets.only(WindowInsetsSides.Top),
                 ).clipToBounds(),
             ) {
@@ -647,10 +656,7 @@ private fun RootNavHost(
                         Box(Modifier.fillMaxSize())
                         SideEffect { mainEntry = entry }
                     }
-                    composable<Screen.ShopDetail> { backStack ->
-                        val route = backStack.toRoute<Screen.ShopDetail>()
-                        koinInject<ShopDetailScreenRenderer>().Content(route.shopId, route.openCheckIn)
-                    }
+                    shopDetailRoute(shopRiseDuration)
                     checkInEditorRoutes()
                     composable<Screen.CoffeeDetail> { backStack ->
                         val route = backStack.toRoute<Screen.CoffeeDetail>()
@@ -728,6 +734,23 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
 
     private fun androidx.navigation.NavDestination.isPhotoHeaderDestination(): Boolean =
         hasRoute<Screen.ShopDetail>() || hasRoute<Screen.RoasterDetail>() || hasRoute<Screen.EditorialCollection>()
+
+    private fun NavBackStackEntry.isShopFromMap(): Boolean =
+        destination.hasRoute<Screen.ShopDetail>() && toRoute<Screen.ShopDetail>().fromMap
+
+    /** Only the map opens the page vertically; further pages and other entrances keep the sideways slide. */
+    private fun androidx.navigation.NavGraphBuilder.shopDetailRoute(durationMillis: Int) {
+        val motion = tween<IntOffset>(durationMillis, easing = FastOutSlowInEasing)
+        composable<Screen.ShopDetail>(
+            enterTransition = { if (targetState.isShopFromMap()) slideInVertically(motion) { it } else null },
+            // Left out, it would repeat enterTransition when a further page closes.
+            popEnterTransition = { null },
+            popExitTransition = { if (initialState.isShopFromMap()) slideOutVertically(motion) { it } else null },
+        ) { backStack ->
+            val route = backStack.toRoute<Screen.ShopDetail>()
+            koinInject<ShopDetailScreenRenderer>().Content(route.shopId, route.openCheckIn)
+        }
+    }
 
     private fun androidx.navigation.NavGraphBuilder.collectionRoutes() {
         composable<Screen.CollectionsComposer> { CollectionsComposerDestination() }

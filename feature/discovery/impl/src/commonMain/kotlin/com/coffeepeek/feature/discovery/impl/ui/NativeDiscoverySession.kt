@@ -73,7 +73,7 @@ class NativeDiscoverySession internal constructor(internal val search: SearchVie
             is SearchEvent.OpenShop -> NativeDiscoveryEvent.OpenShop(it.shopId)
             SearchEvent.SignInRequired -> NativeDiscoveryEvent.SignIn
         }) } }
-        scope.launch { map.events.collect { if (it is MapEvent.OpenShop) emit(NativeDiscoveryEvent.OpenShop(it.shopId, map.state.value.focusOn(it.shopId))) } }
+        scope.launch { map.events.collect { if (it is MapEvent.OpenShop) emit(NativeDiscoveryEvent.OpenShop(it.shopId, map.state.value.focusOn(it.shopId), fromMap = true)) } }
         scope.launch { account.accountKey.collect { if (it != identity) close() } }
         scope.launch { account.failed.collect { if (it) close() } }
     }

@@ -316,7 +316,8 @@ class IosNativeRoot internal constructor(private val dependencies: Koin, private
         val page = if (root) listOf("discovery", "feed", "profile", "settings", analyticsPage("BusinessTab"))[tab] else analyticsPage(screen::class.simpleName)
         return IosRootRoute(epoch, entry.key, screen, page, correlationId("screen"),
             screen is Navigator.Screen.CheckInDetail || screen is Navigator.Screen.ShopReviews,
-            screen is Navigator.Screen.ShopDetail || screen is Navigator.Screen.RoasterDetail, screen is Navigator.Screen.MyBusiness)
+            screen is Navigator.Screen.ShopDetail || screen is Navigator.Screen.RoasterDetail, screen is Navigator.Screen.MyBusiness,
+            screen is Navigator.Screen.ShopDetail && screen.fromMap)
     }
     private fun observeForeground() {
         scope.launch { started.collectLatest { active ->
