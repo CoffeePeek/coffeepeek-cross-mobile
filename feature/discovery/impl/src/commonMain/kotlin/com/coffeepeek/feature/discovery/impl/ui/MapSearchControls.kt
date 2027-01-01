@@ -31,12 +31,14 @@ import com.coffeepeek.feature.discovery.impl.search.SearchAction
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
+/** From the top down: the search row, the quick filters, [notice], then the truncation message or the suggestions. */
 @Composable
 internal fun MapSearchControls(
     state: MapState, dismissInput: () -> Unit, onAction: (MapAction) -> Unit,
     onToggleExpand: (() -> Unit)?, onOpenFilters: (() -> Unit)?, modifier: Modifier = Modifier,
     onSearchAction: (SearchAction) -> Unit,
     picker: MapPickerActions? = null,
+    notice: @Composable () -> Unit = {},
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
         Row(Modifier.padding(horizontal = CoffeePeekDimens.spacing4), verticalAlignment = Alignment.CenterVertically,
@@ -55,6 +57,8 @@ internal fun MapSearchControls(
             )
             if (onOpenFilters != null) DiscoveryFilterButton(state.filters.activeCount, { dismissInput(); onOpenFilters() })
         }
+        if (onOpenFilters != null) DiscoveryQuickFilters(state.filters, { dismissInput(); onSearchAction(it) }, placesFirst = true)
+        notice()
         if (state.isTruncated && !state.showSuggestions) Box(Modifier.padding(horizontal = CoffeePeekDimens.spacing4)) { MapTruncationNotice() }
         if (state.showSuggestions) Box(Modifier.padding(horizontal = CoffeePeekDimens.spacing4)) {
             MapSuggestions(state, onSelect = { dismissInput(); onAction(MapAction.SelectSuggestion(it)) })

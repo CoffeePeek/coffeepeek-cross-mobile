@@ -25,11 +25,19 @@ class DiscoveryMapControlsTests(unittest.TestCase):
         self.assertIn("DiscoveryMapControls(state: state, actions: actions, headerHeight: headerHeight)", screen)
         body = CONTROLS.split("var body: some View {", 1)[1]
         body = body.split("private var mapActions:", 1)[0]
-        self.assertRegex(body, r"Spacer\(minLength: 8\)\s+mapActions\s+if !state\.picker \{ DiscoveryQuickFilterRow[^\n]+\}\s+selection")
+        self.assertRegex(body, r"Spacer\(minLength: 8\)\s+mapActions\s+selection")
         self.assertNotIn(".overlay", body)
         self.assertIn(".padding(.top, headerHeight)", body)
         # The expanded map hides the tab bar, so the rail clears only the home indicator.
         self.assertIn(".padding(.bottom, max(16, windowBottomSafeInset + 12))", body)
+
+    def test_quick_filters_stay_under_the_search_field(self):
+        screen = (SOURCE_ROOT / "DiscoveryNativeScreen.swift").read_text(encoding="utf-8")
+        header = screen.split("private var header: some View {", 1)[1].split("private func updateExposure", 1)[0]
+
+        # Part of the measured header, so the suggestions and notices below it cannot cover the row.
+        self.assertRegex(header, r"searchHeader\(expanded: state\.mapExpanded\)\s+if !state\.picker && !state\.roastersExpanded \{\s+chips")
+        self.assertNotIn("DiscoveryQuickFilterRow", CONTROLS)
 
 
 if __name__ == "__main__":

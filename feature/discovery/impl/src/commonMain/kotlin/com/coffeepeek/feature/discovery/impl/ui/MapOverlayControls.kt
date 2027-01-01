@@ -37,22 +37,20 @@ import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.discovery.impl.map.MapAction
 import com.coffeepeek.feature.discovery.impl.map.MapState
-import com.coffeepeek.feature.discovery.impl.search.SearchAction
 import com.coffeepeek.feature.discovery.api.MapOpeningHours
 import com.coffeepeek.feature.discovery.api.MapShopDetails
 import com.coffeepeek.feature.discovery.domain.model.Coordinates
 import com.coffeepeek.feature.discovery.domain.model.MapMarker
 
-/** From the bottom up: the selected card, the quick filters, the map buttons. [onSearchAction] is null where there are no filters. */
+/** From the bottom up: the selected card, then the map buttons. */
 @Composable
 internal fun BoxScope.MapOverlayControls(
     state: MapState, bottomClearance: Dp, dismissInput: () -> Unit, onAction: (MapAction) -> Unit,
-    picker: MapPickerActions? = null, onSearchAction: ((SearchAction) -> Unit)? = null,
+    picker: MapPickerActions? = null,
 ) {
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = bottomClearance + CoffeePeekDimens.spacing4),
         verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
         MapButtons(onAction, picker?.let { { dismissInput(); it.onShowList() } })
-        if (onSearchAction != null) DiscoveryQuickFilters(state.filters, { dismissInput(); onSearchAction(it) }, placesFirst = true)
         MapSelection(state, dismissInput, onAction, picker != null)
     }
 }
@@ -75,7 +73,7 @@ private fun MapOverlayControlsPreviewContent(dark: Boolean, picker: Boolean = fa
     val state = MapState(carouselShops = listOf(shop), cardDetails = mapOf(shop.id to details))
     Surface(color = MaterialTheme.colorScheme.surfaceVariant) {
         Box(Modifier.fillMaxWidth().height(480.dp)) {
-            MapOverlayControls(state, 0.dp, {}, {}, MapPickerActions({}).takeIf { picker }, { _: SearchAction -> }.takeUnless { picker })
+            MapOverlayControls(state, 0.dp, {}, {}, MapPickerActions({}).takeIf { picker })
         }
     }
 }

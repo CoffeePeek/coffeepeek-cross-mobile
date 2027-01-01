@@ -168,6 +168,7 @@ private struct EditProfileNativeSocialField: View {
     }
 }
 
+@MainActor
 private func editProfileFieldIcon(_ image: UIImage) -> some View {
     Image(uiImage: image).renderingMode(.template).resizable().scaledToFit().frame(width: 22, height: 22)
         .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityHidden(true)

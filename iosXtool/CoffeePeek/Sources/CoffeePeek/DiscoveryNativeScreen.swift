@@ -123,7 +123,7 @@ struct DiscoveryNativeScreen: View {
         VStack(spacing: 8) {
             if state.picker && !state.mapExpanded { pickerHeader.transition(headerTransition) }
             searchHeader(expanded: state.mapExpanded)
-            if !state.picker && !state.roastersExpanded && !state.mapExpanded {
+            if !state.picker && !state.roastersExpanded {
                 chips.transition(headerTransition)
             }
         }
@@ -252,7 +252,7 @@ struct DiscoveryNativeScreen: View {
         }
     }
 
-    private var chips: some View { DiscoveryQuickFilterRow(chips: state.chips, actions: actions) }
+    private var chips: some View { DiscoveryQuickFilterRow(chips: state.chips, actions: actions, placesFirst: state.mapExpanded) }
 
     private func results(catalogueOffset: CGFloat) -> some View {
         ScrollViewReader { proxy in
@@ -707,6 +707,8 @@ struct DiscoveryQuickFilterRow: View {
                     DiscoveryQuickFilterChip(title: item.title, id: item.id, selected: item.selected) { actions.call(item.id) }
                 }
             }.padding(.horizontal, 16).padding(.vertical, 4)
+                // The same row serves the list and the map: the order switches at once instead of chips sliding past each other.
+                .animation(nil, value: placesFirst)
         }
         .scrollIndicators(.hidden)
         // Clipping cuts the glass shadow into a grey band with a hard edge over the map.

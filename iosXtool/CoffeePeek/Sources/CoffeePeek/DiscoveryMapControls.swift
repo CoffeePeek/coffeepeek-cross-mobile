@@ -29,7 +29,6 @@ struct DiscoveryMapControls: View {
             if state.showSuggestions { suggestions }
             Spacer(minLength: 8)
             mapActions
-            if !state.picker { DiscoveryQuickFilterRow(chips: state.chips, actions: actions, placesFirst: true) }
             selection
         }
         .padding(.top, headerHeight)
