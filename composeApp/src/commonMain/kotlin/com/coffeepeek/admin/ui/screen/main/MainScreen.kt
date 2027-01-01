@@ -228,8 +228,7 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
                     item.floatingItem(currentDestination, bottomNavController, tabReselections, profileAvatar)
                 } + createNavItem(onCreate),
                 modifier = Modifier.align(Alignment.BottomCenter),
-                // Android Compose glass uses a translucent tint over the native map.
-                hazeState = tabBarHaze.takeUnless { isOnMapTab },
+                hazeState = tabBarHaze,
             )
         }
     }

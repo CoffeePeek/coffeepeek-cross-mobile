@@ -44,6 +44,7 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression.get
@@ -169,7 +170,8 @@ actual fun CoffeeMap(
 
     val mapView = remember {
         MapLibre.getInstance(appContext)
-        MapView(appContext).apply { onCreate(null) }
+        // A texture is drawn with the other views, so the glass navigation bar can blur the map under it; a surface is not.
+        MapView(appContext, MapLibreMapOptions.createFromAttributes(appContext).textureMode(true)).apply { onCreate(null) }
     }
     val markerViews = remember(mapView) { MapMarkerViews(appContext, mapView) }
     val zonesState = rememberUpdatedState(zones)
