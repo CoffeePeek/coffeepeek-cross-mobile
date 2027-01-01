@@ -210,4 +210,24 @@
     <string name="profile_want_to_try_remove">убрать «%1$s» из списка</string>
     <string name="profile_want_to_try_remove_failed">не удалось изменить список. попробуйте ещё раз.</string>
     <string name="profile_want_to_try_open">открыть кофейню</string>
+    <string name="profile_leaderboard_title">рейтинг</string>
+    <string name="profile_leaderboard_rule">место зависит от чекинов, добавленных кофеен и обжарщиков и принятых правок</string>
+    <string name="profile_leaderboard_everywhere">все</string>
+    <string name="profile_leaderboard_week">эта неделя</string>
+    <string name="profile_leaderboard_month">этот месяц</string>
+    <string name="profile_leaderboard_all_time">всё время</string>
+    <string name="profile_leaderboard_period">период: %1$s</string>
+    <string name="profile_leaderboard_score_week">%1$s за эту неделю</string>
+    <string name="profile_leaderboard_score_month">%1$s за этот месяц</string>
+    <string name="profile_leaderboard_score_all_time">%1$s за всё время</string>
+    <plurals name="profile_leaderboard_actions"><item quantity="one">%1$d действие</item><item quantity="few">%1$d действия</item><item quantity="many">%1$d действий</item><item quantity="other">%1$d действия</item></plurals>
+    <string name="profile_leaderboard_place">%1$d место</string>
+    <string name="profile_leaderboard_you">вы</string>
+    <string name="profile_leaderboard_loading">загружаем рейтинг</string>
+    <string name="profile_leaderboard_empty_title">пока никого нет</string>
+    <string name="profile_leaderboard_empty_message">здесь появятся те, кто отмечается в кофейнях и дополняет каталог</string>
+    <string name="profile_leaderboard_open">открыть рейтинг</string>
+    <string name="profile_streak_title">%1$d %2$s подряд</string>
+    <string name="profile_streak_message">серия сохраняется, пока каждую неделю есть хотя бы один чекин</string>
+    <string name="profile_streak_open">подробнее о серии</string>
 </resources>

@@ -50,11 +50,11 @@ private class PublicProfileEntryImpl(
     override fun Content(
         slug: String, nickname: String?, avatarUrl: String?, onBack: () -> Unit, onOpenShop: (String) -> Unit,
         onOpenRoaster: (String) -> Unit, onLogin: () -> Unit, onOpenUser: (String, String, String?) -> Unit,
-        onShare: (String) -> Unit, checkInsOnly: Boolean, modifier: Modifier,
+        onShare: (String) -> Unit, onOpenLeaderboard: (String?) -> Unit, checkInsOnly: Boolean, modifier: Modifier,
     ) {
         val model = viewModel(key = "public-profile:$instanceKey:$slug") { PublicProfileViewModel(slug, data, checkIns, accounts, likes, visibility, snapshots) }
         CoffeePeekMenuBackdrop(modifier) {
-            PublicProfileScreen(slug, nickname, avatarUrl, model, authorActions, slots, onBack, onOpenShop, onOpenRoaster, onLogin, onOpenUser, onShare, checkInsOnly = checkInsOnly)
+            PublicProfileScreen(slug, nickname, avatarUrl, model, authorActions, slots, onBack, onOpenShop, onOpenRoaster, onLogin, onOpenUser, onShare, onOpenLeaderboard, checkInsOnly = checkInsOnly)
         }
     }
 }

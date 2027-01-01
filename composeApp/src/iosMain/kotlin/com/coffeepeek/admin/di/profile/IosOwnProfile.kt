@@ -113,6 +113,8 @@ class IosOwnProfile internal constructor(
         navigate(Navigator.Screen.UserProfile(person.slug, person.userName, person.avatarUrl))
     }
 
+    fun openRating() { if (isCurrent()) openLeaderboard(profile.current().publicProfile?.city) }
+
     fun openContribution(kind: String) {
         if (!isCurrent()) return
         val contribution = when (kind) {

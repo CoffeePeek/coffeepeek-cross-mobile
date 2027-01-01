@@ -2,7 +2,7 @@ import ComposeApp
 import SwiftUI
 import UIKit
 
-enum OwnProfileStat: Equatable { case checkIns, shops, roasters, favorites, wantToTry, followers, following, avatar }
+enum OwnProfileStat: Equatable { case checkIns, shops, roasters, favorites, wantToTry, followers, following, avatar, streak, rank }
 
 struct CoffeePeekProfileSheetHeader: View {
     let title: String
@@ -268,14 +268,17 @@ struct CoffeePeekProfileAboutLine: View {
 struct CoffeePeekProfileStatCards: View {
     let identity: IosOwnProfileIdentity
     let strings: OwnProfileStrings
-    /// The owner's destinations; without them the cards are plain text.
+    /// Destinations; a card without one is plain text. Someone else's profile opens only some of them.
     var select: ((OwnProfileStat) -> Void)?
+    var enabled: (OwnProfileStat) -> Bool = { _ in true }
+    /// Only the owner keeps the rank card without a place: it is their way into the leaderboard.
+    var ownRank = false
 
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 if let weeks = identity.streakWeeks?.intValue { streak(weeks) }
-                if let rank = identity.rank?.int32Value { rankCard(rank) }
+                if identity.rank != nil || ownRank { rankCard(identity.rank?.int32Value) }
                 card(identity.checkIns, "profile_stat_check_ins", "globe")
                 if let wantToTry = identity.wantToTry?.int32Value {
                     card(wantToTry, "profile_stat_want_to_try", "bookmark", opens: .wantToTry)
@@ -293,18 +296,26 @@ struct CoffeePeekProfileStatCards: View {
 
     private func streak(_ weeks: Int) -> some View {
         let unit = strings.weeks(weeks)
-        return content(weeks.formatted(), unit, weeks > 0 ? "flame.fill" : "flame", highlighted: weeks > 0)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(String(format: strings["profile_stat_streak_description"], weeks, unit))
+        return tappable(.streak) {
+            content(weeks.formatted(), unit, weeks > 0 ? "flame.fill" : "flame", highlighted: weeks > 0)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(format: strings["profile_stat_streak_description"], weeks, unit))
+        }
+        .accessibilityHint(select == nil ? "" : strings["profile_streak_open"])
     }
 
-    /// The place stands on a medal beside the city it was won in; without a city it is an ordinary card.
+    /// The place stands on a medal beside the city it was won in; without a city or a place it is an ordinary card.
+    private func rankCard(_ rank: Int32?) -> some View {
+        tappable(.rank) { rankLabel(rank).accessibilityElement(children: .combine) }
+            .accessibilityHint(select == nil ? "" : strings["profile_leaderboard_open"])
+    }
+
     @ViewBuilder
-    private func rankCard(_ rank: Int32) -> some View {
-        if let city = identity.city, !city.isEmpty {
+    private func rankLabel(_ rank: Int32?) -> some View {
+        if let rank, let city = identity.city, !city.isEmpty {
             surface {
                 HStack(spacing: 8) {
-                    medal(rank)
+                    ProfileRankMedal(rank: Int(rank))
                     VStack(spacing: 2) {
                         Text(city).font(CoffeePeekNativeStyle.font(.headline, weight: "Bold"))
                         Text(strings["profile_stat_rank"]).font(CoffeePeekNativeStyle.font(.caption))
@@ -313,41 +324,31 @@ struct CoffeePeekProfileStatCards: View {
                 }
                 .padding(.leading, 10).padding(.trailing, 14)
             }
-            .accessibilityElement(children: .combine)
         } else {
-            card(rank, "profile_stat_rank", "trophy")
+            content(rank?.formatted(), strings[rank == nil ? "profile_leaderboard_title" : "profile_stat_rank"], "trophy")
         }
-    }
-
-    /// Mother-of-pearl: soft tints around a silver disc, the same in both themes, so the number is always dark.
-    private static let pearl = ([0xF7F8FA, 0xC9EFD8, 0xFBFBFC, 0xD6D0F6, 0xF3F4F7, 0xFBD3DA, 0xFCFCFD, 0xC6E2FA, 0xF7F8FA] as [UInt32])
-        .map { CoffeePeekNativeStyle.color($0) }
-
-    private func medal(_ rank: Int32) -> some View {
-        Text(rank.formatted()).font(CoffeePeekNativeStyle.font(.callout, weight: "Bold"))
-            .foregroundStyle(CoffeePeekNativeStyle.color(0x1A1412))
-            .padding(.horizontal, 6)
-            .frame(minWidth: 38, minHeight: 38)
-            .background(AngularGradient(colors: Self.pearl, center: .center), in: Capsule())
-            .overlay { Capsule().strokeBorder(CoffeePeekNativeStyle.color(0xC9CDD5)) }
     }
 
     @ViewBuilder
-    private func card(_ value: Int32, _ key: String, _ symbol: String, opens stat: OwnProfileStat? = nil) -> some View {
-        let label = content(value.formatted(), strings[key], symbol)
-        if let stat, let select {
-            Button { select(stat) } label: { label }.buttonStyle(.plain).accessibilityElement(children: .combine)
+    private func tappable(_ stat: OwnProfileStat?, @ViewBuilder label: () -> some View) -> some View {
+        if let stat, let select, enabled(stat) {
+            Button { select(stat) } label: { label() }.buttonStyle(.plain)
         } else {
-            label.accessibilityElement(children: .combine)
+            label()
         }
     }
 
-    private func content(_ value: String, _ label: String, _ symbol: String, highlighted: Bool = false) -> some View {
+    private func card(_ value: Int32, _ key: String, _ symbol: String, opens stat: OwnProfileStat? = nil) -> some View {
+        tappable(stat) { content(value.formatted(), strings[key], symbol).accessibilityElement(children: .combine) }
+    }
+
+    private func content(_ value: String?, _ label: String, _ symbol: String, highlighted: Bool = false) -> some View {
         surface(highlighted: highlighted) {
             VStack(spacing: 2) {
-                HStack(spacing: 5) {
+                // Without a number an invisible character still gives the row its height, so all cards stay equal.
+                HStack(spacing: value == nil ? 0 : 5) {
                     Image(systemName: symbol).font(.system(size: 17)).accessibilityHidden(true)
-                    Text(value).font(CoffeePeekNativeStyle.font(.headline, weight: "Bold"))
+                    Text(value ?? "\u{200B}").font(CoffeePeekNativeStyle.font(.headline, weight: "Bold")).accessibilityHidden(value == nil)
                 }
                 Text(label).font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(highlighted ? CoffeePeekNativeStyle.onAccent : CoffeePeekNativeStyle.secondary)
@@ -373,12 +374,12 @@ struct CoffeePeekProfileStatCards: View {
 
 @MainActor
 func ownProfilePreviewIdentity(name: String = "@CoffeePeek", about: String? = nil, city: String? = "Minsk",
-                               streakWeeks: Int32 = 12, favorites: Int32? = 8) -> IosOwnProfileIdentity {
+                               streakWeeks: Int32 = 12, rank: Int32? = 20, favorites: Int32? = 8) -> IosOwnProfileIdentity {
     let socials = city == nil ? [] : [IosProfileSocial(network: "Instagram", username: "coffeepeek",
         url: "https://www.instagram.com/coffeepeek", icon: UIImage(systemName: "camera")!)]
     return IosOwnProfileIdentity(name: name, about: about, avatar: nil, checkIns: 13, shops: 4, roasters: 2, followers: 18,
         canOpenFollowers: true, following: KotlinInt(int: 4), city: city, socials: socials,
-        streakWeeks: KotlinInt(int: streakWeeks), rank: KotlinInt(int: 20), wantToTry: KotlinInt(int: 14),
+        streakWeeks: KotlinInt(int: streakWeeks), rank: rank.map { KotlinInt(int: $0) }, wantToTry: KotlinInt(int: 14),
         favorites: favorites.map { KotlinInt(int: $0) })
 }
 
@@ -388,6 +389,8 @@ private func profileStatCardsPreview(languageTag: String) -> some View {
         CoffeePeekProfileStatCards(identity: ownProfilePreviewIdentity(), strings: OwnProfileStrings(languageTag: languageTag), select: { _ in })
         CoffeePeekProfileStatCards(identity: ownProfilePreviewIdentity(city: nil, streakWeeks: 0, favorites: nil),
             strings: OwnProfileStrings(languageTag: languageTag))
+        CoffeePeekProfileStatCards(identity: ownProfilePreviewIdentity(rank: nil), strings: OwnProfileStrings(languageTag: languageTag),
+            select: { _ in }, ownRank: true)
     }.padding(.vertical).foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
 }
 #Preview("Profile stat cards light") { profileStatCardsPreview(languageTag: "ru").preferredColorScheme(.light) }

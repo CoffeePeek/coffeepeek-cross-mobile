@@ -75,6 +75,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
         Navigator.Screen.EditProfile -> edit::controller
         is Navigator.Screen.UserProfile -> { { publicProfileController(screen.slug, screen.nickname, screen.avatarUrl, false) } }
         is Navigator.Screen.UserCheckIns -> { { publicProfileController(screen.slug, screen.nickname, screen.avatarUrl, true) } }
+        is Navigator.Screen.Leaderboard -> { { leaderboard(screen.city) } }
         else -> null
     }
     private fun catalog(screen: Navigator.Screen): (() -> UIViewController)? = when (screen) {
@@ -175,6 +176,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
         media = media,
         collections = workspace,
     )
+    private fun leaderboard(city: String?) = iosLeaderboardController(city, dependencies.get(), dependencies.get(), dependencies.get(), language, media)
     private fun reviewList(id: String) = iosShopCheckInListContent(ui.makeShopCheckInListController, ::languageTag, dependencies.get(),
         dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(), media, dates::format)(id)
     private fun gallery(id: String) = iosShopMenuGalleryContent(ui.makeShopMenuGalleryController, ::languageTag,

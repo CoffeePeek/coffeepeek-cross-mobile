@@ -135,7 +135,8 @@ private fun PublicProfileOverview(state: PublicProfileState, profile: PublicProf
             PublicProfileRefreshErrors(state, viewingOwn, callbacks.onAction, onFollow)
         }
         // Edge to edge, so the row visibly continues past the screen.
-        ProfileStatCards(profile.stats.copy(wantToTry = own?.wantToTry ?: profile.stats.wantToTry), state.favoritesCount, city = profile.city, destinations = statDestinations(viewingOwn, slots, own))
+        ProfileStatCards(profile.stats.copy(wantToTry = own?.wantToTry ?: profile.stats.wantToTry), state.favoritesCount, city = profile.city,
+            destinations = statDestinations(viewingOwn, slots, own, callbacks, profile.city), ownRank = viewingOwn)
         Box(Modifier.padding(horizontal = 16.dp)) {
             if (own != null) own.history.calendar()
             else ProfileCheckInCalendar(state, profile, slots.image, callbacks.onAction) { date ->
@@ -146,11 +147,14 @@ private fun PublicProfileOverview(state: PublicProfileState, profile: PublicProf
     }
 }
 
-private fun statDestinations(viewingOwn: Boolean, slots: ProfileSlots, own: OwnProfileExtras?): ProfileStatDestinations {
-    if (!viewingOwn) return ProfileStatDestinations()
+private fun statDestinations(viewingOwn: Boolean, slots: ProfileSlots, own: OwnProfileExtras?, callbacks: PublicProfileCallbacks,
+    city: String?): ProfileStatDestinations {
+    val openRank = { callbacks.onOpenLeaderboard(city) }
+    if (!viewingOwn) return ProfileStatDestinations(streak = callbacks.onOpenStreak, rank = openRank)
     val contributions = own?.onOpenContributions ?: slots.onOwnContributions
     return ProfileStatDestinations(own?.onOpenFavorites ?: slots.onOpenOwnCollections,
-        { contributions(ProfileContribution.Shops) }, { contributions(ProfileContribution.Roasters) }, own?.onOpenWantToTry)
+        { contributions(ProfileContribution.Shops) }, { contributions(ProfileContribution.Roasters) }, own?.onOpenWantToTry,
+        callbacks.onOpenStreak, openRank)
 }
 
 @Composable

@@ -66,7 +66,8 @@ private class OwnProfileEntryImpl(
     override fun Content(
         onEditProfile: () -> Unit, onOpenShop: (String) -> Unit, onOpenRoaster: (String) -> Unit, onLogin: () -> Unit,
         onOpenUser: (String, String, String?) -> Unit, onOpenFavorites: () -> Unit,
-        onOpenContributions: (ProfileContribution) -> Unit, onOpenBlockedAuthors: () -> Unit, modifier: Modifier, bottomClearance: Dp,
+        onOpenContributions: (ProfileContribution) -> Unit, onOpenBlockedAuthors: () -> Unit,
+        onOpenLeaderboard: (String?) -> Unit, modifier: Modifier, bottomClearance: Dp,
     ) {
         val model = viewModel(key = "own-profile:$instanceKey") { OwnProfileViewModel(accounts, signOut) }
         OwnProfileScreen(
@@ -77,8 +78,7 @@ private class OwnProfileEntryImpl(
             onEditProfile = onEditProfile, onOpenShop = onOpenShop, onOpenRoaster = onOpenRoaster, onLogin = onLogin,
             onOpenUser = onOpenUser, onOpenFavorites = onOpenFavorites,
             onOpenContributions = onOpenContributions,
-            onOpenBlockedAuthors = onOpenBlockedAuthors,
-
+            onOpenBlockedAuthors = onOpenBlockedAuthors, onOpenLeaderboard = onOpenLeaderboard,
         )
     }
 }

@@ -226,6 +226,8 @@ private fun RootNavHost(
             val nickname: String? = null,
             val avatarUrl: String? = null,
         ) : Screen
+        /** [city] is the city of the profile whose place was opened. */
+        @Serializable data class Leaderboard(val city: String? = null) : Screen
         @Serializable data object EditProfile : Screen
         @Serializable data object DeleteAccountPending : Screen
         @Serializable data object CollectionsComposer : Screen
@@ -392,7 +394,7 @@ private fun RootNavHost(
         is Screen.LanguageSettings,
         is Screen.BlockedAuthors,
         is Screen.UsagePolicy -> true
-        else -> isCheckInRootRoute() || isEditorialCollectionsRoute()
+        else -> isCheckInRootRoute() || isEditorialCollectionsRoute() || this is Screen.Leaderboard
     }
 
     private fun Screen.isCheckInRootRoute(): Boolean =
@@ -706,12 +708,7 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
                         val route = backStack.toRoute<Screen.RoasterDetail>()
                         koinInject<RoasterScreenRenderer>().Detail(route.roasterId)
                     }
-                    composable<Screen.UserProfile> { backStack ->
-                        PublicProfileRoute(backStack.toRoute<Screen.UserProfile>())
-                    }
-                    composable<Screen.UserCheckIns> { backStack ->
-                        PublicCheckInsRoute(backStack.toRoute<Screen.UserCheckIns>())
-                    }
+                    publicProfileRoutes()
                     composable<Screen.EditProfile> { koinInject<AccountScreenRenderer>().EditProfile() }
                     composable<Screen.DeleteAccountPending> { koinInject<AccountScreenRenderer>().DeletionPending() }
                     collectionRoutes()
@@ -750,6 +747,12 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
             val route = backStack.toRoute<Screen.ShopDetail>()
             koinInject<ShopDetailScreenRenderer>().Content(route.shopId, route.openCheckIn)
         }
+    }
+
+    private fun androidx.navigation.NavGraphBuilder.publicProfileRoutes() {
+        composable<Screen.UserProfile> { PublicProfileRoute(it.toRoute<Screen.UserProfile>()) }
+        composable<Screen.UserCheckIns> { PublicProfileRoute(it.toRoute<Screen.UserCheckIns>()) }
+        composable<Screen.Leaderboard> { PublicProfileRoute(it.toRoute<Screen.Leaderboard>()) }
     }
 
     private fun androidx.navigation.NavGraphBuilder.collectionRoutes() {
@@ -809,8 +812,7 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
             Screen.AddShop -> koinInject<ContributionsScreenRenderer>().AddShop()
             Screen.AddRoaster -> koinInject<ContributionsScreenRenderer>().AddRoaster()
             is Screen.RoasterDetail -> koinInject<RoasterScreenRenderer>().Detail(screen.roasterId)
-            is Screen.UserProfile -> PublicProfileRoute(screen)
-            is Screen.UserCheckIns -> PublicCheckInsRoute(screen)
+            is Screen.UserProfile, is Screen.UserCheckIns, is Screen.Leaderboard -> PublicProfileRoute(screen)
             Screen.EditProfile -> koinInject<AccountScreenRenderer>().EditProfile()
             Screen.DeleteAccountPending -> koinInject<AccountScreenRenderer>().DeletionPending()
             Screen.CollectionsComposer -> CollectionsComposerDestination()
@@ -884,13 +886,13 @@ koinInject<ContributionsScreenRenderer>().Editor(route.shopId, route.section, ro
     }
 
     @Composable
-    private fun PublicCheckInsRoute(screen: Screen.UserCheckIns) {
-        koinInject<PublicProfileScreenRenderer>().Content(screen.slug, screen.nickname, screen.avatarUrl, checkInsOnly = true)
-    }
-
-    @Composable
-    private fun PublicProfileRoute(screen: Screen.UserProfile) {
-        koinInject<PublicProfileScreenRenderer>().Content(screen.slug, screen.nickname, screen.avatarUrl, checkInsOnly = false)
+    private fun PublicProfileRoute(screen: Screen) {
+        when (screen) {
+            is Screen.UserProfile -> koinInject<PublicProfileScreenRenderer>().Content(screen.slug, screen.nickname, screen.avatarUrl, checkInsOnly = false)
+            is Screen.UserCheckIns -> koinInject<PublicProfileScreenRenderer>().Content(screen.slug, screen.nickname, screen.avatarUrl, checkInsOnly = true)
+            is Screen.Leaderboard -> com.coffeepeek.admin.di.profile.LeaderboardRoute(screen)
+            else -> error("Expected a public profile route: $screen")
+        }
     }
 }
 

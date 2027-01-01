@@ -123,7 +123,7 @@ private fun OwnProfileFallbackPreview(dark: Boolean) = CoffeePeekTheme(darkTheme
     val shared = ProfileSlots(image = { _, _, _ -> }, photoViewer = { _, _, _, _ -> }, photoPrefetch = { _, _ -> })
     val slots = OwnProfileSlots(shared, favoritesPreview = { _, _, header -> header() },
         history = { _, content -> content(OwnProfileHistory({}, { header -> header() }, 0)) }, loadError = {})
-    val callbacks = OwnProfileCallbacks({}, {}, {}, {}, { _, _, _ -> }, {}, {}, {})
+    val callbacks = OwnProfileCallbacks({}, {}, {}, {}, { _, _, _ -> }, {}, {}, {}, {})
     val profile = OwnProfile("CoffeePeek", "preview@example.com", null, null, 0, 0, 0, 0, null)
     OwnProfileFallbackScreen(OwnProfileState(isLoggedIn = true, profile = profile, isLoading = false), slots, callbacks,
         actions = { OwnProfileActions({}, {}, {}, {}) }, bottomPadding = 20.dp, onRetry = {})

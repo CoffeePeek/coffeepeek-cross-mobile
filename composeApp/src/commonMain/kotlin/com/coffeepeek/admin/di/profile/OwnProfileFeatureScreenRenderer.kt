@@ -55,6 +55,7 @@ internal class FeatureOwnProfileScreenRenderer(private val entry: OwnProfileEntr
             onOpenFavorites = ::openProfileCollections,
             onOpenContributions = ::openProfileContributions,
             onOpenBlockedAuthors = { Navigator.navigate(Navigator.Screen.BlockedAuthors) },
+            onOpenLeaderboard = ::openLeaderboard,
             modifier = Modifier,
             bottomClearance = LocalFloatingNavClearance.current,
         )

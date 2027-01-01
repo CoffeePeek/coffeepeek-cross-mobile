@@ -84,6 +84,7 @@ private struct OwnProfileScreen: View {
                 retry: model.profile.retryWantToTry, open: { model.profile.openWantToTryShop(slug: $0) },
                 remove: { model.profile.removeWantToTry(slug: $0) })
         }
+        .profileStreakWindow(model.streakWeeks, strings: model.strings, dismiss: model.closeStreak)
     }
 
     @ViewBuilder
@@ -140,7 +141,9 @@ private struct OwnProfileScreen: View {
             OwnProfileHeader(identity: identity, strings: model.strings, profile: model.profile,
                              select: model.selectStat)
                 .padding(.horizontal, 16)
-            CoffeePeekProfileStatCards(identity: identity, strings: model.strings, select: model.selectStat)
+            // Followers open only once the public profile is read; until then the place is unknown, not absent.
+            CoffeePeekProfileStatCards(identity: identity, strings: model.strings, select: model.selectStat,
+                ownRank: identity.canOpenFollowers)
             if let activity = model.activity {
                 OwnProfileActivityView(state: activity, model: model, strings: model.strings, availableWidth: width - 32)
                     .padding(.horizontal, 16)
@@ -241,6 +244,8 @@ final class OwnProfileModel: ObservableObject {
     @Published private(set) var strings: OwnProfileStrings
     @Published private(set) var photoViewer: IosPhotoViewer?
     @Published var logoutPresented = false
+    /// The open streak window; nil when closed.
+    @Published private(set) var streakWeeks: Int?
     @Published private(set) var scrollRevision = 0
     @Published var headerTopInset: CGFloat = 0
     let profile: IosOwnProfile
@@ -312,8 +317,12 @@ final class OwnProfileModel: ObservableObject {
         case .favorites: profile.openCollections()
         case .wantToTry: profile.openWantToTry()
         case .avatar: photoViewer = profile.avatarViewer()
+        case .streak: withoutCoverMotion { streakWeeks = state.identity?.streakWeeks?.intValue }
+        case .rank: profile.openRating()
         }
     }
+
+    func closeStreak() { withoutCoverMotion { streakWeeks = nil } }
 
     func openPhoto(id: String, index: Int) {
         photoViewer = profile.checkInViewer(id: id, index: Int32(index))
@@ -343,6 +352,7 @@ final class OwnProfileModel: ObservableObject {
             activity = nil
             photoViewer = nil
             logoutPresented = false
+            closeStreak()
             shelf = nil
             collections = nil
             selected = .checkIns
@@ -395,6 +405,8 @@ struct OwnProfileStrings {
     func count(_ key: String, _ value: Int) -> String {
         String(format: self[key], value)
     }
+
+    func actions(_ value: Int) -> String { count("profile_leaderboard_actions_\(pluralForm(value))", value) }
 
     /// The unit alone; the number stands above it.
     func weeks(_ value: Int) -> String { self["profile_stat_weeks_\(pluralForm(value))"] }

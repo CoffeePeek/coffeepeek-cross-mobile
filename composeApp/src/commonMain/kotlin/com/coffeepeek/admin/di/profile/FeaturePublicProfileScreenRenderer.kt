@@ -37,6 +37,7 @@ internal class FeaturePublicProfileScreenRenderer(private val entry: PublicProfi
             onLogin = { Navigator.navigate(Navigator.Screen.Auth) },
             onOpenUser = { userSlug, userNickname, avatar -> Navigator.navigate(Navigator.Screen.UserProfile(userSlug, userNickname, avatar)) },
             onShare = { url -> com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(url, SharePlacement.Profile) },
+            onOpenLeaderboard = ::openLeaderboard,
             checkInsOnly = checkInsOnly, modifier = Modifier)
     }
 }

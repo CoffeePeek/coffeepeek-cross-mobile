@@ -50,6 +50,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     private val places = (if (wholeCity) SandboxCity.places else SandboxCity.core).associateBy { it.slug }
     private val shopNames = places.mapValues { it.value.name }
     private val authors = if (wholeCity) SandboxCity.authors else listOf(SandboxCity.friend)
+    private val leaderboard = SandboxLeaderboard(authors, ::address)
     private val contentReports = SandboxContentReportsBackend()
     val submittedReports get() = contentReports.records
     private val ownershipStore = SandboxOwnershipBackend(today)
@@ -81,6 +82,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     // Settings fixtures: chosen from the Sandbox controls, kept across scenario changes and cleared by reset().
     @Volatile var updatePolicy = SandboxUpdatePolicy.UpToDate
     @Volatile var cities = SandboxCities.Single
+    @Volatile var rating = SandboxRating.Ranked
     @Volatile var authPolicy = SandboxAuthPolicy.Works
     @Volatile var feed = SandboxFeed.Single
     var discovery: SandboxDiscovery
@@ -97,7 +99,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     fun reset(populated: Boolean) {
         contentReports.clear()
         nativeRefreshTokens.clear()
-        updatePolicy = SandboxUpdatePolicy.UpToDate; cities = SandboxCities.Single; authPolicy = SandboxAuthPolicy.Works
+        updatePolicy = SandboxUpdatePolicy.UpToDate; cities = SandboxCities.Single; rating = SandboxRating.Ranked; authPolicy = SandboxAuthPolicy.Works
         feed = SandboxFeed.Single; laterPageFailed = false; generated = null
         this.populated = populated
         contributionStore.reset(populated)
@@ -229,7 +231,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         }
         if (path.startsWith("/api/users/") && method == HttpMethod.Get) {
             val slug = path.removePrefix("/api/users/").substringBefore('/')
-            val author = authors.firstOrNull { it.slug == slug }
+            val author = personOf(slug)
             if (author == null && slug != "sandbox") return HttpStatusCode.NotFound to envelope(JsonNull, false)
             if (path.endsWith("/check-ins")) return ok(page(JsonArray(if (author != null) postsOf(author).filter(::visible) else visits)))
             if (path.endsWith("/followers") || path.endsWith("/following"))
@@ -245,6 +247,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             val slug = path.removePrefix("/api/v1/profiles/").substringBefore('/')
             return ok(activity(slug, year, month, request.url.parameters["timeZone"] ?: "UTC"))
         }
+        if (path == "/api/v1/activity-leaderboard" && method == HttpMethod.Get) return leaderboard(request)
         wantToTry(path, method)?.let { return it }
         if (path == "/api/v1/favorites" && method == HttpMethod.Get) return ok(favoriteRows())
         if (path.startsWith("/api/v1/favorites/") && method in listOf(HttpMethod.Put, HttpMethod.Delete)) {
@@ -478,6 +481,16 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
             put("address", address(person.slug, "/users/${person.slug}"))
         }) } }
     }
+    private fun personOf(slug: String) = authors.firstOrNull { it.slug == slug } ?: leaderboard.people.firstOrNull { it.slug == slug }
+    private fun leaderboard(request: HttpRequestData): Pair<HttpStatusCode, JsonObject> {
+        val city = request.url.parameters["city"]
+        val own = city == null || city == ownDetails["city"]
+        val self = SandboxAuthor(SELF_ID, "sandbox", username, OWN_AVATAR, about).takeIf { populated && own }
+        val period = request.url.parameters["period"] ?: "month"
+        val nobody = !populated || city != null && city != "Минск" || period == "month" && rating == SandboxRating.NewMonth
+        if (nobody) return HttpStatusCode.OK to buildJsonObject { put("items", JsonArray(emptyList())) }
+        return leaderboard.answer(period, city, self) ?: (HttpStatusCode.BadRequest to failure("Неизвестный период"))
+    }
     private fun postsOf(author: SandboxAuthor) = others.filter { it["authorId"]?.jsonPrimitive?.contentOrNull == author.id }
     private fun authorProfile(author: SandboxAuthor) = buildJsonObject {
         val followed = author.slug in following
@@ -491,7 +504,8 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
     /** Fields the real server does not send yet; the small contract set stays without them. */
     private fun JsonObjectBuilder.putFutureProfile(rank: Int, wantToTry: Int, vararg networks: String) {
         if (!wholeCity || !populated) return
-        put("leaderboardRank", rank); put("wantToTryCount", wantToTry); put("city", "Минск")
+        if (rating == SandboxRating.Ranked) put("leaderboardRank", rank)
+        put("wantToTryCount", wantToTry); put("city", "Минск")
         networks.forEach { put(it, if (it == "telegram") "sandbox_coffeepeek" else "sandbox.coffeepeek") }
     }
     private fun Map<String, String>.toDetails() = JsonObject(filterValues(String::isNotEmpty).mapValues { JsonPrimitive(it.value) })
@@ -499,7 +513,7 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         if (wholeCity && populated) mapOf("city" to "Минск", "instagram" to "sandbox.coffeepeek") else emptyMap()
     private fun activity(slug: String, year: Int, month: Int, timeZone: String) = buildJsonObject {
         val prefix = "%04d-%02d".format(year, month)
-        val author = authors.firstOrNull { it.slug == slug }
+        val author = personOf(slug)
         val dates = (author?.let(::postsOf) ?: visits).mapNotNull { it["visitedAt"]?.jsonPrimitive?.contentOrNull?.take(10) }
         // Older visits exist only as days: enough for the weekly streak without a long list of rows.
         val earlier = if (wholeCity && populated && author == null) (1L..11L).map { today.minusWeeks(it).toString() } else emptyList()
@@ -558,7 +572,10 @@ internal class SandboxApplicationBackend(private val today: LocalDate, private v
         put("avatarUrl", SandboxBackend.BASE_URL + SandboxCity.photoUrl(OWN_AVATAR)); put("checkInCount", visits.size)
         put("addedShopsCount", 0); put("addedRoastersCount", 0); put("followersCount", followers.size); put("isFollowing", false)
         // The place is counted within the city, so it needs one.
-        if (wholeCity && populated) { put("wantToTryCount", wantToTry.size); if (!ownDetails["city"].isNullOrEmpty()) put("leaderboardRank", 20) }
+        if (wholeCity && populated) {
+            put("wantToTryCount", wantToTry.size)
+            if (!ownDetails["city"].isNullOrEmpty() && rating == SandboxRating.Ranked) put("leaderboardRank", 20)
+        }
         ownDetails.toDetails().forEach { (field, value) -> put(field, value) }
         put("address", address("sandbox", "/users/sandbox")); put("createdAtUtc", "${today}T07:00:00Z")
     }

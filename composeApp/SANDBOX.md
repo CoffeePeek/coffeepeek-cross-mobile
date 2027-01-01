@@ -29,6 +29,8 @@ and the purple **SANDBOX** tab on the screen edge tell it apart from the real ap
 - Names, people and texts live in `backend/SandboxCity.kt`; photos and the map in `src/sandbox/assets`, whose README lists
   every source and licence. Only Sandbox packs them.
 - `SandboxBackend(wholeCity = false)`, the default in unit tests, keeps the small set that contract tests count: two cafés and one author.
+- The leaderboard in `backend/SandboxLeaderboard.kt` is invented too: the account is 20th in its city this month and outside the first
+  hundred among everyone. Its people open an empty profile. The panel's «Рейтинг» → «Начало месяца» takes every place away.
 - The map is a cut of the real one. Streets of the whole city are there up to zoom 13, closer zoom covers the centre only.
   Rebuild it with `tools/sandbox/build_map_extract.py`.
 
@@ -64,7 +66,7 @@ and the purple **SANDBOX** tab on the screen edge tell it apart from the real ap
   The top toast and **Настройки → Обновление приложения** show the same step. A successful fake installation returns
   «Новая версия» to «Обновлений нет». Real Google Play and Package Installer screens are not part of this scenario.
 - The same modes work as launch extras: `--es sandbox_<setting> <mode>` with `scenario`,
-  `discovery`, `feed`, `contributions`, `cities`, `auth` or `update` (modes are the enum names in `backend/`), `--ez sandbox_empty true` and
+  `discovery`, `feed`, `contributions`, `cities`, `rating`, `auth` or `update` (modes are the enum names in `backend/`), `--ez sandbox_empty true` and
   `--es sandbox_place <screen>` with a name from `SandboxPlace`.
   They are read on a cold start only, and Android may otherwise bring back the old task without them:
   `adb shell "am force-stop com.coffeepeek.sandbox; am start -f 0x10008000 -n com.coffeepeek.sandbox/com.coffeepeek.admin.sandbox.SandboxActivity --es sandbox_feed Failure --es sandbox_place Feed"`.

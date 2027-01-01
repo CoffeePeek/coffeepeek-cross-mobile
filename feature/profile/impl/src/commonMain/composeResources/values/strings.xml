@@ -206,4 +206,24 @@
     <string name="profile_want_to_try_remove">remove %1$s from the list</string>
     <string name="profile_want_to_try_remove_failed">couldn’t change the list. please try again.</string>
     <string name="profile_want_to_try_open">open coffee shop</string>
+    <string name="profile_leaderboard_title">leaderboard</string>
+    <string name="profile_leaderboard_rule">your place counts check-ins, shops and roasters you added, and accepted edits</string>
+    <string name="profile_leaderboard_everywhere">everyone</string>
+    <string name="profile_leaderboard_week">this week</string>
+    <string name="profile_leaderboard_month">this month</string>
+    <string name="profile_leaderboard_all_time">all time</string>
+    <string name="profile_leaderboard_period">period: %1$s</string>
+    <string name="profile_leaderboard_score_week">%1$s this week</string>
+    <string name="profile_leaderboard_score_month">%1$s this month</string>
+    <string name="profile_leaderboard_score_all_time">%1$s in total</string>
+    <plurals name="profile_leaderboard_actions"><item quantity="one">%1$d action</item><item quantity="other">%1$d actions</item></plurals>
+    <string name="profile_leaderboard_place">rank %1$d</string>
+    <string name="profile_leaderboard_you">you</string>
+    <string name="profile_leaderboard_loading">loading the leaderboard</string>
+    <string name="profile_leaderboard_empty_title">nobody here yet</string>
+    <string name="profile_leaderboard_empty_message">people who check in and add to the catalog will appear here</string>
+    <string name="profile_leaderboard_open">open the leaderboard</string>
+    <string name="profile_streak_title">%1$d %2$s in a row</string>
+    <string name="profile_streak_message">the streak lives while every week has at least one check-in</string>
+    <string name="profile_streak_open">about the streak</string>
 </resources>

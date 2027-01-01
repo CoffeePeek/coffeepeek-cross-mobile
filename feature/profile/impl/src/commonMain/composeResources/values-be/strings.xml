@@ -213,4 +213,24 @@
     <string name="profile_want_to_try_remove">прыбраць «%1$s» са спіса</string>
     <string name="profile_want_to_try_remove_failed">не ўдалося змяніць спіс. паспрабуйце яшчэ раз.</string>
     <string name="profile_want_to_try_open">адкрыць кавярню</string>
+    <string name="profile_leaderboard_title">рэйтынг</string>
+    <string name="profile_leaderboard_rule">месца залежыць ад чэкінаў, дададзеных кавярань і абсмажчыкаў і прынятых правак</string>
+    <string name="profile_leaderboard_everywhere">усе</string>
+    <string name="profile_leaderboard_week">гэты тыдзень</string>
+    <string name="profile_leaderboard_month">гэты месяц</string>
+    <string name="profile_leaderboard_all_time">увесь час</string>
+    <string name="profile_leaderboard_period">перыяд: %1$s</string>
+    <string name="profile_leaderboard_score_week">%1$s за гэты тыдзень</string>
+    <string name="profile_leaderboard_score_month">%1$s за гэты месяц</string>
+    <string name="profile_leaderboard_score_all_time">%1$s за ўвесь час</string>
+    <plurals name="profile_leaderboard_actions"><item quantity="one">%1$d дзеянне</item><item quantity="few">%1$d дзеянні</item><item quantity="many">%1$d дзеянняў</item><item quantity="other">%1$d дзеяння</item></plurals>
+    <string name="profile_leaderboard_place">%1$d месца</string>
+    <string name="profile_leaderboard_you">вы</string>
+    <string name="profile_leaderboard_loading">загружаем рэйтынг</string>
+    <string name="profile_leaderboard_empty_title">пакуль нікога няма</string>
+    <string name="profile_leaderboard_empty_message">тут з’явяцца тыя, хто адзначаецца ў кавярнях і дапаўняе каталог</string>
+    <string name="profile_leaderboard_open">адкрыць рэйтынг</string>
+    <string name="profile_streak_title">%1$d %2$s запар</string>
+    <string name="profile_streak_message">серыя захоўваецца, пакуль кожны тыдзень ёсць хаця б адзін чэкін</string>
+    <string name="profile_streak_open">падрабязней пра серыю</string>
 </resources>

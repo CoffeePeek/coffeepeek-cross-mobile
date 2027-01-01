@@ -191,7 +191,7 @@ internal class PublicProfileRepositoryImpl(
     }
 }
 
-private fun HttpResponse.requireSuccess(message: String) {
+internal fun HttpResponse.requireSuccess(message: String) {
     if (status == HttpStatusCode.Unauthorized) throw PublicProfileAuthenticationRequired()
     if (status == HttpStatusCode.NotFound) throw PublicProfileUnavailable()
     check(status.isSuccess()) { message }
@@ -199,7 +199,7 @@ private fun HttpResponse.requireSuccess(message: String) {
 
 private fun validateSlug(slug: String) { require(slug.isNotBlank() && slug.length <= 100) { "Invalid profile address" } }
 
-private fun String.resolveAgainst(base: Url): String? = takeIf(String::isNotBlank)?.let { reference ->
+internal fun String.resolveAgainst(base: Url): String? = takeIf(String::isNotBlank)?.let { reference ->
     URLBuilder(base).apply {
         // Pagination/filter parameters belong to the API request, never to its image URLs.
         parameters.clear()

@@ -39,6 +39,7 @@ internal class OwnProfileCallbacks(
     val openFavorites: () -> Unit,
     val openContributions: (ProfileContribution) -> Unit,
     val openBlockedAuthors: () -> Unit,
+    val openLeaderboard: (city: String?) -> Unit,
 )
 
 /** Lifecycle adapter for the owner profile; root navigation remains with its caller. */
@@ -58,12 +59,12 @@ internal fun OwnProfileScreen(
     onOpenFavorites: () -> Unit,
     onOpenContributions: (ProfileContribution) -> Unit,
     onOpenBlockedAuthors: () -> Unit,
-
+    onOpenLeaderboard: (city: String?) -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var showLogout by remember { mutableStateOf(false) }
     val callbacks = OwnProfileCallbacks(onEditProfile, onOpenShop, onOpenRoaster, onLogin, onOpenUser,
-        onOpenFavorites, onOpenContributions, onOpenBlockedAuthors)
+        onOpenFavorites, onOpenContributions, onOpenBlockedAuthors, onOpenLeaderboard)
     val actions: @Composable () -> Unit = {
         OwnProfileActions(callbacks.editProfile, callbacks.openContributions, callbacks.openBlockedAuthors,
             onLogout = { showLogout = true })
@@ -98,7 +99,7 @@ private fun OwnPublicProfileContent(
         slug = slug, nickname = profile.userName, avatarUrl = profile.avatarUrl,
         vm = publicVm, authorActions = authorActions, slots = slots.shared, onBack = null,
         onOpenShop = callbacks.openShop, onOpenRoaster = callbacks.openRoaster, onLogin = callbacks.login,
-        onOpenUser = callbacks.openUser, onShare = {},
+        onOpenUser = callbacks.openUser, onShare = {}, onOpenLeaderboard = callbacks.openLeaderboard,
         own = OwnProfileExtras(
             onOpenFavorites = callbacks.openFavorites,
             onOpenContributions = callbacks.openContributions, topBarActions = actions,

@@ -62,6 +62,7 @@ interface OwnProfileEntry {
         onOpenFavorites: () -> Unit,
         onOpenContributions: (ProfileContribution) -> Unit,
         onOpenBlockedAuthors: () -> Unit,
+        onOpenLeaderboard: (city: String?) -> Unit,
         modifier: Modifier,
         bottomClearance: Dp,
     )

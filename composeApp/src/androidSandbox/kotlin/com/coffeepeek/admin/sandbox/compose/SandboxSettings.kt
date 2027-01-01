@@ -66,6 +66,9 @@ private fun SandboxPanelState.screens(switches: SandboxSwitches?) = listOf(
     setting(CoffeePeekIcons.Location, R.string.sandbox_cities_title, R.string.sandbox_cities_about, modes.cities, { it.text() }) {
         switches?.modes(modes.copy(cities = it), SandboxPlace.Cities)
     },
+    setting(CoffeePeekIcons.Trophy, R.string.sandbox_rating_title, R.string.sandbox_rating_about, modes.rating, { it.text() }) {
+        switches?.modes(modes.copy(rating = it), SandboxPlace.Profile)
+    },
     setting(CoffeePeekIcons.Lock, R.string.sandbox_auth_title, R.string.sandbox_auth_about, modes.authPolicy, { it.text() }) {
         switches?.modes(modes.copy(authPolicy = it), it.place())
     },

@@ -50,6 +50,7 @@ private struct PublicProfileScreen: View {
         .sheet(isPresented: model.connectionsPresented) {
             PublicProfileConnectionsSheet(model: model)
         }
+        .profileStreakWindow(model.streakWeeks, strings: model.strings, dismiss: model.closeStreak)
         .confirmationDialog(model.strings["profile_unfollow_title"], isPresented: model.unfollowPresented,
                             titleVisibility: .visible, presenting: model.unfollowTarget) { target in
             Button(model.strings["profile_unfollow_action"], role: .destructive) { model.confirmUnfollow(target) }
@@ -141,7 +142,8 @@ private struct PublicProfileScreen: View {
             OwnProfileHeader(identity: identity, strings: model.strings, profile: nil, select: model.selectStat,
                 enabled: { $0 == .followers || $0 == .following }, imageLoader: model.loadImage)
             if !model.state.own { follow }
-            CoffeePeekProfileStatCards(identity: identity, strings: model.strings).padding(.horizontal, -16)
+            CoffeePeekProfileStatCards(identity: identity, strings: model.strings, select: model.selectStat,
+                enabled: { $0 == .streak || $0 == .rank }, ownRank: model.state.own).padding(.horizontal, -16)
             PublicProfileWeek(model: model)
             OwnProfileTabs(selection: model.selected, strings: model.strings, select: model.select, equalWidth: true)
             selectedTab(viewport: viewport)
@@ -208,6 +210,8 @@ final class PublicProfileModel: ObservableObject {
     @Published private(set) var selected: OwnProfileTab = .checkIns
     @Published private(set) var slot: UIViewController?
     @Published var viewer: IosPhotoViewer?
+    /// The open streak window; nil when closed.
+    @Published private(set) var streakWeeks: Int?
     @Published fileprivate private(set) var unfollowTarget: PublicProfileUnfollowTarget?
     private var observation: IosOwnProfileObservation?
 
@@ -297,8 +301,14 @@ final class PublicProfileModel: ObservableObject {
         } else if stat == .avatar {
             guard viewer == nil else { return }
             viewer = profile?.makeAvatarViewer()
+        } else if stat == .streak {
+            withoutCoverMotion { streakWeeks = state.identity?.streakWeeks?.intValue }
+        } else if stat == .rank {
+            profile?.openRating()
         }
     }
+
+    func closeStreak() { withoutCoverMotion { streakWeeks = nil } }
 
     func openPhoto(id: String, index: Int) {
         guard viewer == nil else { return }
@@ -315,6 +325,7 @@ final class PublicProfileModel: ObservableObject {
         let slotChanged = scopeChanged || next.own != state.own
         if scopeChanged {
             viewer = nil
+            closeStreak()
             if state.connections.open { profile?.closeConnections() }
         }
         if let target = unfollowTarget, !canUnfollow(target, in: next) { cancelUnfollow() }
