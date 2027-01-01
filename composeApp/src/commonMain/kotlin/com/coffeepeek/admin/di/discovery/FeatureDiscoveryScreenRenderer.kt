@@ -70,6 +70,7 @@ internal class FeatureDiscoveryScreenRenderer(private val entry: DiscoveryTabEnt
             bottomClearance = clearance,
             reselections = reselections,
             onContinueCheckIn = resumeCheckIn,
+            onOpenEditorialCollection = { Navigator.navigate(Navigator.Screen.EditorialCollection(it)) },
         )
     }
 
