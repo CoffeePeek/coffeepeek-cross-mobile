@@ -4,6 +4,7 @@ package com.coffeepeek.admin.di.profile
 
 import com.coffeepeek.admin.di.media.IosCatalogueMedia
 import com.coffeepeek.admin.utils.PhotoPickerController
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import com.coffeepeek.feature.profile.impl.NativeEditProfileSession
 import com.coffeepeek.feature.profile.impl.NativeEditProfileState
 import com.coffeepeek.feature.settings.api.LanguagePort
@@ -46,6 +47,10 @@ class IosEditProfile internal constructor(
     }
     fun usernameChanged(value: String) = session.usernameChanged(value)
     fun aboutChanged(value: String) = session.aboutChanged(value)
+    fun cityChanged(name: String) = session.cityChanged(name)
+    /** [network] is [IosEditProfileSocial.network]. */
+    fun socialChanged(network: String, value: String) = session.socialChanged(ProfileSocialNetwork.valueOf(network), value)
+    fun loadCities() = session.loadCities()
     fun save() { if (!preparing.value) session.save() }
     fun confirmUsername() = session.confirmUsername()
     fun cancelUsername() = session.cancelUsername()
@@ -100,12 +105,23 @@ data class IosEditProfileState(
     val loading: Boolean, val saving: Boolean, val canSave: Boolean, val revoked: Boolean, val photoLoading: Boolean,
     val usernameErrorKey: String?, val aboutErrorKey: String?, val usernameToConfirm: String?,
     val errorTitleKey: String?, val errorMessageKey: String?, val retryAtUtc: String?, val loadFailed: Boolean,
+    val city: String, val cityIcon: UIImage, val cities: List<String>, val citiesFailed: Boolean,
+    val socials: List<IosEditProfileSocial>,
 )
+
+/** A template [icon], the username without `@` and the text key of what is wrong with it. */
+data class IosEditProfileSocial(val network: String, val username: String, val errorKey: String?, val icon: UIImage)
+
+private fun ProfileSocialNetwork.usernameErrorKey() =
+    if (this == ProfileSocialNetwork.Telegram) "profile_edit_telegram_invalid" else "profile_edit_social_invalid"
 
 private fun NativeEditProfileState.iosState(photoLoading: Boolean): IosEditProfileState {
     val bytes = avatar?.bytes
     val data = bytes?.takeIf { it.isNotEmpty() }?.usePinned { NSData.create(it.addressOf(0), bytes.size.toULong()) }
     return IosEditProfileState(username, about, avatarUrl, data, loading, saving, canSave && !photoLoading,
         revoked, photoLoading, usernameErrorKey, aboutErrorKey, usernameToConfirm,
-        errorTitleKey, errorMessageKey, retryAtUtc, loadFailed)
+        errorTitleKey, errorMessageKey, retryAtUtc, loadFailed,
+        details.city, profileCityIcon, cities, citiesFailed, ProfileSocialNetwork.entries.map {
+            IosEditProfileSocial(it.name, details.socials[it].orEmpty(), it.usernameErrorKey().takeIf { _ -> it in invalidSocials }, it.nativeIcon())
+        })
 }

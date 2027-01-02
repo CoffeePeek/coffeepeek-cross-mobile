@@ -67,6 +67,7 @@ class NativeShopDetailIosSession(val core: NativeShopDetailSession, languages: F
                 if (!core.isCurrent()) return@collect
                 when (envelope.event) {
                     ShopDetailEvent.FavoriteFailed -> launch { showMessage(resources.text(Res.string.shop_detail_favorite_error)) }
+                    ShopDetailEvent.WantToTryFailed -> launch { showMessage(resources.text(Res.string.shop_want_to_try_error)) }
                     ShopDetailEvent.VoteFailed -> launch { showMessage(resources.text(Res.string.shop_checkin_list_vote_error)) }
                     else -> envelope.event.toPublicEffect(resources.text(Res.string.shop_checkins_author_unknown))?.let(effect)
                 }

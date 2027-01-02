@@ -152,17 +152,17 @@ internal fun MapContent(
         }
         MapSearchControls(state, dismissInput, onAction, onToggleExpand, onOpenFilters,
             Modifier.align(Alignment.TopCenter).statusBarsPadding().fillMaxWidth()
-                .padding(vertical = CoffeePeekDimens.spacing3).zIndex(2f), onSearchAction, picker)
-        if (state.viewportFailed && state.markers.isEmpty() && !state.locationSettingsNeeded) {
-            MapViewportError({ onAction(MapAction.RetryViewport) },
-                Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 76.dp).zIndex(2f))
-        }
-        if (state.locationSettingsNeeded) {
-            DiscoveryLocationNotice(false, { onAction(MapAction.DismissLocationSettings) },
-                onOpenSettings = host.openLocationSettings,
-                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 76.dp).zIndex(2f))
-        }
+                .padding(vertical = CoffeePeekDimens.spacing3).zIndex(2f), onSearchAction, picker) { MapNotice(state, host, onAction) }
         MapOverlayControls(state, bottomClearance, dismissInput, onAction, picker)
+    }
+}
+
+@Composable
+private fun MapNotice(state: MapState, host: DiscoveryHost, onAction: (MapAction) -> Unit) {
+    if (state.locationSettingsNeeded) {
+        DiscoveryLocationNotice(false, { onAction(MapAction.DismissLocationSettings) }, onOpenSettings = host.openLocationSettings)
+    } else if (state.viewportFailed && state.markers.isEmpty()) {
+        MapViewportError({ onAction(MapAction.RetryViewport) })
     }
 }
 
@@ -173,8 +173,8 @@ private fun MapContentPreview() = MapContentPreviewContent(false)
 @Preview @Composable private fun MapContentDarkPreview() = MapContentPreviewContent(true)
 
 @Composable
-private fun MapViewportError(onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    CoffeePeekContentCard(modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+private fun MapViewportError(onRetry: () -> Unit) {
+    CoffeePeekContentCard(Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
         contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.discovery_map_load_failed), Modifier.weight(1f),
@@ -189,6 +189,6 @@ private fun MapViewportError(onRetry: () -> Unit, modifier: Modifier = Modifier)
 
 @Composable
 private fun MapContentPreviewContent(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
-    MapContent(MapState(isTruncated = true), DiscoveryHost(), MapCanvasCallbacks({ _, _ -> }, {}, {}, {}, {}, {}),
+    MapContent(MapState(isTruncated = true, locationSettingsNeeded = true), DiscoveryHost(), MapCanvasCallbacks({ _, _ -> }, {}, {}, {}, {}, {}),
         0.dp, {}, {}, onOpenFilters = {}, onSearchAction = {})
 }

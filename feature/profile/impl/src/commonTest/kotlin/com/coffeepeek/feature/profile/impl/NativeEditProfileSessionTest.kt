@@ -2,6 +2,7 @@ package com.coffeepeek.feature.profile.impl
 
 import androidx.lifecycle.ViewModelStore
 import com.coffeepeek.feature.profile.api.ProfileAvatarImage
+import com.coffeepeek.feature.profile.api.ProfileDetails
 import com.coffeepeek.feature.profile.api.ProfileEditPort
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
 import com.coffeepeek.feature.profile.impl.ui.EditProfileViewModel
@@ -34,11 +35,12 @@ class NativeEditProfileSessionTest {
         override suspend fun updateAvatar(image: ProfileAvatarImage) = Result.success(Unit).also { writes += "avatar" }
         override suspend fun updateUsername(username: String) = Result.success(Unit).also { writes += "username" }
         override suspend fun updateAbout(about: String) = Result.success(Unit).also { writes += "about" }
+        override suspend fun updateDetails(from: ProfileDetails, to: ProfileDetails) = Result.success(Unit).also { writes += "details" }
     }
     @BeforeTest fun before() { Dispatchers.setMain(dispatcher) }
     @AfterTest fun after() { store.clear(); Dispatchers.resetMain() }
     private fun session(account: ProfileAccountPort = accounts): NativeEditProfileSession {
-        val model = EditProfileViewModel(account, edit)
+        val model = EditProfileViewModel(account, edit) { Result.success(listOf("Minsk")) }
         store.put("editor", model)
         return NativeEditProfileSession(model, account, store::clear)
     }

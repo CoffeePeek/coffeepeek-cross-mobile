@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.profile.api
 
 import com.coffeepeek.feature.profile.domain.ProfileAddress
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import com.coffeepeek.feature.profile.domain.PublicProfileCheckInPage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -17,7 +18,14 @@ data class OwnProfile(
     val addedRoastersCount: Int,
     val followersCount: Int,
     val address: ProfileAddress?,
+    val details: ProfileDetails = ProfileDetails(),
 )
+
+/** Public extras the owner fills in: an empty city or a network without a username is "not set". */
+data class ProfileDetails(val city: String = "", val socials: Map<ProfileSocialNetwork, String> = emptyMap()) {
+    fun withSocial(network: ProfileSocialNetwork, username: String) =
+        copy(socials = if (username.isEmpty()) socials - network else socials + (network to username))
+}
 
 /**
  * Active account and its feature-owned cached profile. An account key identifies a signed-in session (user id, else the access token);

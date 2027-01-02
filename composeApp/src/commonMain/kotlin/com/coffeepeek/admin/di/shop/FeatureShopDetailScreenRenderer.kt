@@ -42,6 +42,7 @@ import com.coffeepeek.admin.utils.utcIsoToLocalDate
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
+import com.coffeepeek.feature.favorites.domain.repository.WantToTryList
 import com.coffeepeek.feature.shop.api.ShopDetailContext
 import com.coffeepeek.feature.shop.api.ShopDetailEffect
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInVoteRepository
@@ -58,6 +59,7 @@ internal class FeatureShopDetailScreenRenderer(
     private val details: ShopDetailsRepository,
     private val votes: ShopCheckInVoteRepository,
     private val favorites: FavoritesRepository,
+    private val wantToTry: WantToTryList,
     private val favoriteIntent: ShopFavoriteIntent,
     private val favoriteCollections: FavoriteCollectionsPrompt? = null,
     private val checkInForm: ShopCheckInFormRenderer,
@@ -76,7 +78,7 @@ internal class FeatureShopDetailScreenRenderer(
 
     private fun createEntry(session: ShopBrowsingHostSession) = createShopDetailEntry(
         session.lease.details(details), session.lease.votes(votes),
-        shopFavorites(session.lease.favorites(favorites)), currentViewer = { session.lease.viewer(accounts) },
+        shopFavorites(session.lease.favorites(favorites)), session.lease.wantToTry(shopWantToTry(wantToTry)), currentViewer = { session.lease.viewer(accounts) },
         currentDayOfWeek = ::currentLocalDayOfWeek, currentMinuteOfDay = ::currentLocalMinuteOfDay,
         analytics = AppShopAnalytics,
         selectCollectionsOnFavorite = favoriteCollections != null,

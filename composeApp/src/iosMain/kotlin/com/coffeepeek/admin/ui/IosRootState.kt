@@ -4,7 +4,9 @@ import kotlinx.coroutines.Job
 
 /** Opaque entry identity. Swift owns controllers and UIKit transitions; routes stay in Kotlin. */
 class IosRootRoute internal constructor(val generation: Long, val key: Long, internal val screen: Navigator.Screen,
-    val page: String, val visit: String, val nativeNavigationBar: Boolean, val lightStatusBar: Boolean, val localBack: Boolean)
+    val page: String, val visit: String, val nativeNavigationBar: Boolean, val lightStatusBar: Boolean, val localBack: Boolean,
+    /** The page enters from the bottom edge and leaves the same way. */
+    val fromBottom: Boolean)
 data class IosRootStack(val index: Int, val routes: List<IosRootRoute>)
 data class IosRootState(val ready: Boolean = false, val failed: Boolean = false, val generation: Long = 0,
     val command: Long = 0, val selected: Int = 0, val stacks: List<IosRootStack> = emptyList(),

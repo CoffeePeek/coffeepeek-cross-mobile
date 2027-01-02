@@ -108,6 +108,9 @@
     <string name="shop_favorite_remove">remove from favorites</string>
     <string name="shop_favorite_unavailable">favorites unavailable</string>
     <string name="shop_favorite_choose_collections">choose collections</string>
+    <string name="shop_want_to_try_add">add to “want to try”</string>
+    <string name="shop_want_to_try_remove">remove from “want to try”</string>
+    <string name="shop_want_to_try_error">couldn’t update “want to try”. please try again.</string>
     <string name="shop_favorite_updating">updating favorites</string>
     <string name="shop_detail_loading">loading coffee shop</string>
     <string name="shop_detail_refreshing">updating coffee shop info</string>

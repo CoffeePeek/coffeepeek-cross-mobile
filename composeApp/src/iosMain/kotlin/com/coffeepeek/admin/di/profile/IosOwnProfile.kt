@@ -2,11 +2,6 @@
 
 package com.coffeepeek.admin.di.profile
 
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.distinctUntilChanged
-import com.coffeepeek.feature.notifications.api.NotificationFeature
-import com.coffeepeek.feature.checkinhistory.api.ProfileHistoryStreak
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +14,7 @@ import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.core.designsystem.component.CoffeePeekPhotoViewerImages
 import com.coffeepeek.feature.checkinhistory.impl.IosOwnProfileHistorySession
 import com.coffeepeek.feature.profile.api.ProfileContribution
+import com.coffeepeek.feature.profile.impl.NativeWantToTrySession
 import com.coffeepeek.feature.profile.impl.IosOwnProfileSession
 import com.coffeepeek.feature.settings.api.LanguagePort
 import kotlinx.coroutines.CoroutineScope
@@ -36,14 +32,15 @@ class IosOwnProfile internal constructor(
     private val profile: IosOwnProfileSession,
     private val lease: CheckInHistorySession,
     private val history: IosOwnProfileHistorySession,
+    private val wantToTry: NativeWantToTrySession,
     private val language: LanguagePort,
     private val media: IosCatalogueMedia,
     private val shelfController: (() -> Boolean) -> UIViewController,
     private val collections: (String, String?, String?) -> UIViewController,
-    private val notifications: NotificationFeature? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     fun current() = profile.current().iosHistoryState(history.current(), languageTag())
+        .withWantToTry(wantToTry.current())
     fun languageTag() = language.current().languageTag
     fun shelfRequested() = Navigator.pendingProfileShelf.value && isCurrent()
     fun checkInsRequested() = Navigator.pendingProfileCheckIns.value && isCurrent()
@@ -53,6 +50,7 @@ class IosOwnProfile internal constructor(
         return IosOwnProfileObservation(
             profile.observe { onState(current()) },
             history.observe { onState(current()) },
+            scope.launch { wantToTry.state.collect { onState(current()) } },
             scope.launch { language.observe().collect { onLanguage(it.languageTag); onState(current()) } },
             scope.launch { Navigator.pendingProfileShelf.collect { if (it && isCurrent()) onShelf() } },
             scope.launch { Navigator.pendingProfileCheckIns.collect { if (it && isCurrent()) onCheckIns() } },
@@ -60,14 +58,9 @@ class IosOwnProfile internal constructor(
         )
     }
 
-    private fun ownStreak() = notifications?.state?.value?.takeIf { it.accountId != null }?.streak
-        ?.let { ProfileHistoryStreak(it.days, it.checkedInToday) }
-    fun activity(expanded: Boolean) = history.activity(expanded, ownStreak()).iosActivity(expanded)
-    fun observeActivity(expanded: Boolean, receive: (IosOwnProfileActivity) -> Unit): IosOwnProfileObservation {
-        val streaks = notifications?.state?.map { ownStreak() }?.distinctUntilChanged()?.drop(1)
-        return IosOwnProfileObservation(history.observe { if (isCurrent()) receive(activity(expanded)) },
-            scope.launch { streaks?.collect { if (isCurrent()) receive(activity(expanded)) } })
-    }
+    fun activity(expanded: Boolean) = history.activity(expanded).iosActivity(expanded)
+    fun observeActivity(expanded: Boolean, receive: (IosOwnProfileActivity) -> Unit): IosOwnProfileObservation =
+        IosOwnProfileObservation(history.observe { if (isCurrent()) receive(activity(expanded)) })
 
     fun selectDay(date: String) { if (isCurrent()) history.selectDay(date) }
     fun clearSelectedDay() { if (isCurrent()) history.selectDay(null) }
@@ -77,7 +70,7 @@ class IosOwnProfile internal constructor(
     fun resume() {
         if (!isCurrent()) return
         history.resume()
-        profile.refreshFollowingCount()
+        profile.refreshOwnNumbers()
     }
 
     fun refresh() {
@@ -89,6 +82,14 @@ class IosOwnProfile internal constructor(
     fun closeConnections() = profile.closeConnections()
     fun retryConnections() = profile.retryConnections()
     fun moreConnections() = profile.moreConnections()
+    fun openWantToTry() { if (isCurrent()) wantToTry.open() }
+    fun closeWantToTry() = wantToTry.closeList()
+    fun retryWantToTry() { if (isCurrent()) wantToTry.retry() }
+    fun removeWantToTry(slug: String) { if (isCurrent()) wantToTry.remove(slug) }
+    fun openWantToTryShop(slug: String) {
+        wantToTry.closeList()
+        openShop(slug)
+    }
     fun logout() = profile.logout()
 
     fun edit() = navigate(Navigator.Screen.EditProfile)
@@ -111,6 +112,8 @@ class IosOwnProfile internal constructor(
         profile.closeConnections()
         navigate(Navigator.Screen.UserProfile(person.slug, person.userName, person.avatarUrl))
     }
+
+    fun openRating() { if (isCurrent()) openLeaderboard(profile.current().publicProfile?.city) }
 
     fun openContribution(kind: String) {
         if (!isCurrent()) return
@@ -175,6 +178,7 @@ class IosOwnProfile internal constructor(
         scope.cancel()
         profile.close()
         history.close()
+        wantToTry.close()
     }
 
     private fun isCurrent() = profile.isCurrent() && lease.isCurrent() && lease.isLoggedIn

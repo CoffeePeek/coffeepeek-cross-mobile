@@ -16,6 +16,7 @@ import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
 import com.coffeepeek.feature.shop.domain.model.BranchShelf
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInVoteRepository
 import com.coffeepeek.feature.shop.domain.repository.ShopFavorites
+import com.coffeepeek.feature.shop.domain.repository.ShopWantToTry
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailAction
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailEvent
 import kotlinx.coroutines.CompletableDeferred
@@ -149,9 +150,23 @@ class ShopDetailViewModelTest {
         }
     }
 
+    private class WantToTry : ShopWantToTry {
+        val ids = MutableStateFlow(Result.success(emptySet<String>()))
+        val writes = mutableListOf<Boolean>()
+        var result: Result<Unit> = Result.success(Unit)
+
+        override fun observeIds(): Flow<Result<Set<String>>> = ids
+        override suspend fun set(shop: ShopDetails, wanted: Boolean): Result<Unit> {
+            writes += wanted
+            if (result.isSuccess) ids.value = Result.success(if (wanted) setOf(shop.overview.id) else emptySet())
+            return result
+        }
+    }
+
     private fun viewModel(
         details: DetailsRepository = DetailsRepository(),
         favorites: Favorites = Favorites(),
+        wantToTry: ShopWantToTry = WantToTry(),
         viewer: ShopViewer = ShopViewer(true, "viewer"),
         checkInVotes: CheckInVotes = CheckInVotes(),
         viewerProvider: suspend () -> Result<ShopViewer> = { Result.success(viewer) },
@@ -161,10 +176,52 @@ class ShopDetailViewModelTest {
         selectCollectionsOnFavorite: Boolean = false,
     ): ShopDetailViewModel = ShopDetailViewModel(
         shopId = "shop-1", detailsRepository = details,
-        checkInVoteRepository = checkInVotes, favoritesRepository = favorites,
+        checkInVoteRepository = checkInVotes, favoritesRepository = favorites, wantToTry = wantToTry,
         currentViewer = viewerProvider, currentDayOfWeek = dayProvider, currentMinuteOfDay = minuteProvider,
         resumeRefreshAfter = resumeRefreshAfter, selectCollectionsOnFavorite = selectCollectionsOnFavorite)
         .also { store.put("detail", it) }
+
+    @Test fun bookmarkPlansAndDropsTheVisitWithoutTouchingFavorites() = runTest(dispatcher) {
+        val favorites = Favorites()
+        val wantToTry = WantToTry()
+        val viewModel = viewModel(favorites = favorites, wantToTry = wantToTry)
+        runCurrent()
+        viewModel.onAction(ShopDetailAction.ToggleWantToTry); runCurrent()
+        assertTrue(viewModel.state.value.isWantToTry)
+        viewModel.onAction(ShopDetailAction.ToggleWantToTry); runCurrent()
+        assertFalse(viewModel.state.value.isWantToTry)
+        assertEquals(listOf(true, false), wantToTry.writes)
+        assertEquals(0, favorites.saves + favorites.removes)
+    }
+
+    @Test fun aCheckInThatClearsThePlanUnmarksTheOpenPage() = runTest(dispatcher) {
+        val wantToTry = WantToTry()
+        val viewModel = viewModel(wantToTry = wantToTry)
+        runCurrent()
+        viewModel.onAction(ShopDetailAction.ToggleWantToTry); runCurrent()
+        assertTrue(viewModel.state.value.isWantToTry)
+        wantToTry.ids.value = Result.success(emptySet()); runCurrent()
+        assertFalse(viewModel.state.value.isWantToTry)
+    }
+
+    @Test fun failedBookmarkReportsItselfAndKeepsTheConfirmedMark() = runTest(dispatcher) {
+        val wantToTry = WantToTry().apply { result = Result.failure(IllegalStateException("offline")) }
+        val viewModel = viewModel(wantToTry = wantToTry)
+        runCurrent()
+        viewModel.onAction(ShopDetailAction.ToggleWantToTry); runCurrent()
+        assertEquals(ShopDetailEvent.WantToTryFailed, viewModel.events.first().event)
+        assertFalse(viewModel.state.value.isWantToTry)
+        assertFalse(viewModel.state.value.isWantToTryLoading)
+    }
+
+    @Test fun guestBookmarkAsksToSignInWithoutWriting() = runTest(dispatcher) {
+        val wantToTry = WantToTry()
+        val viewModel = viewModel(wantToTry = wantToTry, viewer = ShopViewer(false, null))
+        runCurrent()
+        viewModel.onAction(ShopDetailAction.ToggleWantToTry); runCurrent()
+        assertEquals(ShopDetailEvent.SignIn, viewModel.events.first().event)
+        assertTrue(wantToTry.writes.isEmpty())
+    }
 
     @Test fun collectionHeartRequestsSelectionWithoutChangingFavoriteForEitherState() = runTest(dispatcher) {
         val favorites = Favorites()
@@ -407,7 +464,7 @@ class ShopDetailViewModelTest {
             override suspend fun getDetails(shopId: String): Result<ShopDetails> { assertEquals("alias", shopId); return Result.success(canonical) }
         }
         val viewModel = ShopDetailViewModel(shopId = "alias", detailsRepository = repository,
-            checkInVoteRepository = CheckInVotes(), favoritesRepository = favorites,
+            checkInVoteRepository = CheckInVotes(), favoritesRepository = favorites, wantToTry = WantToTry(),
             currentViewer = { Result.success(ShopViewer(true, "viewer")) }, currentDayOfWeek = { 1 }, currentMinuteOfDay = { null },
             resumeRefreshAfter = kotlin.time.Duration.ZERO).also { store.put("alias", it) }
         runCurrent()

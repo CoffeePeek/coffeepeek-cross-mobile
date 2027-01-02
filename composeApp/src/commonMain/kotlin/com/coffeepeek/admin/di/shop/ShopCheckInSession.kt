@@ -16,7 +16,7 @@ import kotlin.concurrent.Volatile
 internal class ShopCheckInSession(
     private val sessions: SessionReader,
     private val repository: ShopCheckInRepository,
-    private val onCheckInCreated: () -> Unit = {},
+    private val onCheckInCreated: (shopSlug: String) -> Unit = {},
 ) : ShopCheckInRepository {
     val userId = sessions.peekSession()?.userId
     private val generation = sessions.accountGeneration()
@@ -30,7 +30,7 @@ internal class ShopCheckInSession(
 
     override suspend fun getDrinkOptions() = withSession { repository.getDrinkOptions() }
     override suspend fun create(input: ShopCheckInCreateInput) =
-        withSession { repository.create(input) }.onSuccess { onCheckInCreated() }
+        withSession { repository.create(input) }.onSuccess { onCheckInCreated(input.shopSlug) }
 
     private suspend fun <T> withSession(block: suspend () -> T): T = coroutineScope {
         ensureCurrent()

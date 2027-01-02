@@ -322,6 +322,14 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
         renderNavigation()
         modals.flush()
     }
+    func navigationController(_ navigationController: UINavigationController, animationControllerFor operation: UINavigationController.Operation,
+        from fromVC: UIViewController, to toVC: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+        let moving = (operation == .push ? toVC : fromVC) as? CoffeePeekRouteController
+        // The edge swipe follows the finger sideways, so it keeps the system transition.
+        let swipe = navigationController.interactivePopGestureRecognizer?.state
+        guard operation != .none, moving?.route.fromBottom == true, swipe != .began, swipe != .changed else { return nil }
+        return CoffeePeekVerticalTransition(entering: operation == .push)
+    }
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard let navigation = navigations.first(where: { $0.interactivePopGestureRecognizer === gestureRecognizer }) else { return false }
         return transition == nil && !nativeTransitionInFlight && navigation.viewControllers.count > 1 && navigation.transitionCoordinator == nil &&
@@ -347,6 +355,41 @@ private final class CoffeePeekRootController: UIViewController, UITabBarControll
     @objc private func resignedActive() { source.setForeground(active: false) }
     @objc private func enteredBackground() { source.setStarted(active: false) }
     @objc private func enteredForeground() { source.setStarted(active: true) }
+}
+
+/// Moves only the rendered layer: the page keeps its real frame, so its safe area does not jump on the way.
+@MainActor
+private final class CoffeePeekVerticalTransition: NSObject, UIViewControllerAnimatedTransitioning {
+    private let entering: Bool
+    init(entering: Bool) { self.entering = entering }
+    func transitionDuration(using transitionContext: UIViewControllerContextTransitioning?) -> TimeInterval { 0.35 }
+    func animateTransition(using context: UIViewControllerContextTransitioning) {
+        guard let from = context.view(forKey: .from), let to = context.view(forKey: .to), let target = context.viewController(forKey: .to) else {
+            context.completeTransition(!context.transitionWasCancelled)
+            return
+        }
+        to.frame = context.finalFrame(for: target)
+        if entering { context.containerView.addSubview(to) } else { context.containerView.insertSubview(to, belowSubview: from) }
+        to.layoutIfNeeded()
+        let page = entering ? to : from
+        let height = context.containerView.bounds.height
+        let motion = CABasicAnimation(keyPath: "transform.translation.y")
+        motion.fromValue = entering ? height : 0
+        motion.toValue = entering ? 0 : height
+        motion.duration = transitionDuration(using: context)
+        motion.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        motion.fillMode = .both
+        motion.isRemovedOnCompletion = false
+        CATransaction.begin()
+        CATransaction.setCompletionBlock {
+            MainActor.assumeIsolated {
+                context.completeTransition(!context.transitionWasCancelled)
+                page.layer.removeAnimation(forKey: "coffeepeek.vertical")
+            }
+        }
+        page.layer.add(motion, forKey: "coffeepeek.vertical")
+        CATransaction.commit()
+    }
 }
 
 @MainActor

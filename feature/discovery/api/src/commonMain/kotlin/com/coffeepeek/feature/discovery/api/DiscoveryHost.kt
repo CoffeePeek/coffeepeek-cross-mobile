@@ -79,6 +79,7 @@ interface DiscoveryTabEntry {
         bottomClearance: Dp,
         reselections: kotlinx.coroutines.flow.Flow<Unit>,
         onContinueCheckIn: (() -> Unit)?,
+        onOpenEditorialCollection: (String) -> Unit,
     )
 
     @Composable

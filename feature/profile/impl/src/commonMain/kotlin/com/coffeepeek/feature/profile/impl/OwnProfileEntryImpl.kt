@@ -12,11 +12,13 @@ import com.coffeepeek.feature.profile.api.ProfileAuthorActions
 import com.coffeepeek.feature.profile.api.ProfileAuthorVisibility
 import com.coffeepeek.feature.profile.api.ProfileContribution
 import com.coffeepeek.feature.profile.api.ProfileSignOutPort
+import com.coffeepeek.feature.profile.api.ProfileWantToTryPort
 import com.coffeepeek.feature.profile.api.ProfileSnapshotStore
 import com.coffeepeek.feature.profile.api.PublicCheckInsPort
 import com.coffeepeek.feature.profile.domain.PublicProfileData
 import com.coffeepeek.feature.profile.impl.ui.OwnProfileViewModel
 import com.coffeepeek.feature.profile.impl.ui.PublicProfileViewModel
+import com.coffeepeek.feature.profile.impl.ui.WantToTryViewModel
 import com.coffeepeek.feature.profile.impl.ui.compose.GuestProfileScreen
 import com.coffeepeek.feature.profile.impl.ui.compose.OwnProfileScreen
 import kotlin.uuid.ExperimentalUuidApi
@@ -32,12 +34,13 @@ fun createOwnProfileEntry(
     accounts: ProfileAccountPort,
     likes: ProfileCheckInLikes,
     signOut: ProfileSignOutPort,
+    wantToTry: ProfileWantToTryPort,
     visibility: ProfileAuthorVisibility = ProfileAuthorVisibility.None,
     authorActions: ProfileAuthorActions = ProfileAuthorActions.None,
     slots: OwnProfileSlots,
     snapshots: ProfileSnapshotStore = ProfileSnapshotStore.None,
 ): OwnProfileEntry {
-    return OwnProfileEntryImpl(data, checkIns, accounts, likes, signOut, visibility, authorActions, slots, snapshots)
+    return OwnProfileEntryImpl(data, checkIns, accounts, likes, signOut, wantToTry, visibility, authorActions, slots, snapshots)
 }
 
 private class OwnProfileEntryImpl(
@@ -46,6 +49,7 @@ private class OwnProfileEntryImpl(
     private val accounts: ProfileAccountPort,
     private val likes: ProfileCheckInLikes,
     private val signOut: ProfileSignOutPort,
+    private val wantToTry: ProfileWantToTryPort,
     private val visibility: ProfileAuthorVisibility,
     private val authorActions: ProfileAuthorActions,
     private val slots: OwnProfileSlots,
@@ -62,18 +66,19 @@ private class OwnProfileEntryImpl(
     override fun Content(
         onEditProfile: () -> Unit, onOpenShop: (String) -> Unit, onOpenRoaster: (String) -> Unit, onLogin: () -> Unit,
         onOpenUser: (String, String, String?) -> Unit, onOpenFavorites: () -> Unit,
-        onOpenContributions: (ProfileContribution) -> Unit, onOpenBlockedAuthors: () -> Unit, modifier: Modifier, bottomClearance: Dp,
+        onOpenContributions: (ProfileContribution) -> Unit, onOpenBlockedAuthors: () -> Unit,
+        onOpenLeaderboard: (String?) -> Unit, modifier: Modifier, bottomClearance: Dp,
     ) {
         val model = viewModel(key = "own-profile:$instanceKey") { OwnProfileViewModel(accounts, signOut) }
         OwnProfileScreen(
             vm = model,
             publicModel = { slug -> viewModel(key = "own-public:$instanceKey:$slug") { PublicProfileViewModel(slug, data, checkIns, accounts, likes, visibility, snapshots, includeCheckIns = false) } },
+            wantToTryModel = { slug -> viewModel(key = "own-want-to-try:$instanceKey:$slug") { WantToTryViewModel(wantToTry) } },
             authorActions = authorActions, slots = slots, bottomClearance = bottomClearance,
             onEditProfile = onEditProfile, onOpenShop = onOpenShop, onOpenRoaster = onOpenRoaster, onLogin = onLogin,
             onOpenUser = onOpenUser, onOpenFavorites = onOpenFavorites,
             onOpenContributions = onOpenContributions,
-            onOpenBlockedAuthors = onOpenBlockedAuthors,
-
+            onOpenBlockedAuthors = onOpenBlockedAuthors, onOpenLeaderboard = onOpenLeaderboard,
         )
     }
 }

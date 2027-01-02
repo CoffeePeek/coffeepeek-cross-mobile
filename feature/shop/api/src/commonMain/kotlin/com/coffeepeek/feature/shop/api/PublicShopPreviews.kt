@@ -14,6 +14,8 @@ data class PublicShopPreview(
     val hours: PublicShopOpeningHours?,
     val coordinates: PublicShopCoordinates?,
     val coffeeWave: Int? = null,
+    /** Card-size variants in the shop's order, the cover first. */
+    val photoUrls: List<String> = listOfNotNull(coverPhotoUrl),
 )
 
 /** First available local interval, preserving the map's existing summary policy. */

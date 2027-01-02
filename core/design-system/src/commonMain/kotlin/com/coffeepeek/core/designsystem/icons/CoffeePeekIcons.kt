@@ -3,7 +3,9 @@ package com.coffeepeek.core.designsystem.icons
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Fill
+import com.adamglin.phosphoricons.fill.BookmarkSimple
 import com.adamglin.phosphoricons.Regular
+import com.adamglin.phosphoricons.fill.Fire
 import com.adamglin.phosphoricons.fill.Heart
 import com.adamglin.phosphoricons.fill.Lightning
 import com.adamglin.phosphoricons.fill.LightningSlash
@@ -13,6 +15,7 @@ import com.adamglin.phosphoricons.regular.ArrowClockwise
 import com.adamglin.phosphoricons.regular.ArrowLeft
 import com.adamglin.phosphoricons.regular.ArrowsOutSimple
 import com.adamglin.phosphoricons.regular.Bell
+import com.adamglin.phosphoricons.regular.BookmarkSimple
 import com.adamglin.phosphoricons.regular.Cake
 import com.adamglin.phosphoricons.regular.CalendarBlank
 import com.adamglin.phosphoricons.regular.Camera
@@ -72,9 +75,13 @@ import com.adamglin.phosphoricons.regular.SlidersHorizontal
 import com.adamglin.phosphoricons.regular.Sparkle
 import com.adamglin.phosphoricons.regular.SquaresFour
 import com.adamglin.phosphoricons.regular.Star
+import com.adamglin.phosphoricons.regular.Storefront
 import com.adamglin.phosphoricons.regular.Sun
+import com.adamglin.phosphoricons.regular.TelegramLogo
+import com.adamglin.phosphoricons.regular.ThreadsLogo
 import com.adamglin.phosphoricons.regular.ThumbsUp
 import com.adamglin.phosphoricons.regular.Trash
+import com.adamglin.phosphoricons.regular.Trophy
 import com.adamglin.phosphoricons.regular.User
 import com.adamglin.phosphoricons.regular.UserCircle
 import com.adamglin.phosphoricons.regular.Users
@@ -103,6 +110,8 @@ object CoffeePeekIcons {
     val CropBounds: ImageVector get() = CoffeePeekCustomIcons.CropBounds
     val Archive: ImageVector get() = PhosphorIcons.Regular.Archive
     val Back: ImageVector get() = PhosphorIcons.Regular.ArrowLeft
+    val Bookmark: ImageVector get() = PhosphorIcons.Regular.BookmarkSimple
+    val BookmarkFilled: ImageVector get() = PhosphorIcons.Fill.BookmarkSimple
     val Block: ImageVector get() = PhosphorIcons.Regular.Prohibit
     val Calendar: ImageVector get() = PhosphorIcons.Regular.CalendarBlank
     val Camera: ImageVector get() = PhosphorIcons.Regular.Camera
@@ -126,6 +135,7 @@ object CoffeePeekIcons {
     val FavoriteFilled: ImageVector get() = PhosphorIcons.Fill.Heart
     val Filter: ImageVector get() = PhosphorIcons.Regular.SlidersHorizontal
     val Fire: ImageVector get() = PhosphorIcons.Regular.Fire
+    val FireFilled: ImageVector get() = PhosphorIcons.Fill.Fire
     val Drop: ImageVector get() = PhosphorIcons.Regular.Drop
     val Gallery: ImageVector get() = PhosphorIcons.Regular.Images
     val Globe: ImageVector get() = PhosphorIcons.Regular.Globe
@@ -157,6 +167,10 @@ object CoffeePeekIcons {
     val Star: ImageVector get() = PhosphorIcons.Regular.Star
     val StarOutline: ImageVector get() = Star
     val StarFilled: ImageVector get() = PhosphorIcons.Fill.Star
+    val Storefront: ImageVector get() = PhosphorIcons.Regular.Storefront
+    val Telegram: ImageVector get() = PhosphorIcons.Regular.TelegramLogo
+    val Threads: ImageVector get() = PhosphorIcons.Regular.ThreadsLogo
+    val Trophy: ImageVector get() = PhosphorIcons.Regular.Trophy
     val FileText: ImageVector get() = PhosphorIcons.Regular.FileText
     val Shield: ImageVector get() = PhosphorIcons.Regular.Shield
     val ThemeDark: ImageVector get() = PhosphorIcons.Regular.Moon

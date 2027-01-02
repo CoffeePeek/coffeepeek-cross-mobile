@@ -12,11 +12,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filter
 
 fun createNativeShopDetailSession(shopId: String, details: ShopDetailsRepository, votes: ShopCheckInVoteRepository,
-    favorites: ShopFavorites, viewer: suspend () -> Result<ShopViewer>, day: () -> Int, minute: () -> Int,
+    favorites: ShopFavorites, wantToTry: ShopWantToTry, viewer: suspend () -> Result<ShopViewer>, day: () -> Int, minute: () -> Int,
     generation: Int, selectCollections: Boolean, isCurrent: () -> Boolean, analytics: ShopAnalytics,
     store: ViewModelStore,
 ): NativeShopDetailSession {
-    val model = ShopDetailViewModel(shopId, details, votes, favorites, viewer, day, minute,
+    val model = ShopDetailViewModel(shopId, details, votes, favorites, wantToTry, viewer, day, minute,
         generation, selectCollectionsOnFavorite = selectCollections)
     store.put("native-shop-detail:$shopId", model)
     return NativeShopDetailSession(model, generation, isCurrent, analytics, store::clear)

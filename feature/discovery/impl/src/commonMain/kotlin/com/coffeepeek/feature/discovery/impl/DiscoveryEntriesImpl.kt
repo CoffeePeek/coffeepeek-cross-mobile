@@ -88,6 +88,7 @@ private class DiscoveryTabEntryImpl(
         bottomClearance: Dp,
         reselections: kotlinx.coroutines.flow.Flow<Unit>,
         onContinueCheckIn: (() -> Unit)?,
+        onOpenEditorialCollection: (String) -> Unit,
     ) {
         DiscoverySearchTab(
             searchViewModel = viewModel(key = "discovery-list-search") {
@@ -104,9 +105,11 @@ private class DiscoveryTabEntryImpl(
                 onFocusConsumed = {},
                 reselections = reselections,
                 onContinueCheckIn = onContinueCheckIn,
+                onOpenEditorialCollection = onOpenEditorialCollection,
             ),
             bottomClearance = bottomClearance,
             modifier = modifier,
+            editorial = editorial,
         )
     }
 

@@ -48,6 +48,7 @@ class OwnProfileSnapshot internal constructor(own: OwnProfileState, public: Publ
     val failed = active && own.error != null
     val refreshFailed = active && own.refreshError != null
     val followingCount = public?.followingCount.takeIf { publicProfile != null }
+    val favoritesCount = public?.favoritesCount.takeIf { publicProfile != null }
     val connectionKind = public?.connectionKind.takeIf { publicProfile != null }
     val connectionsOpen = connectionKind != null
     val connections = public?.connections.orEmpty().takeIf { connectionsOpen }.orEmpty()
@@ -115,7 +116,7 @@ class IosOwnProfileSession internal constructor(
     fun closeConnections() = publicAction(PublicProfileAction.CloseConnections)
     fun retryConnections() = publicAction(PublicProfileAction.RetryConnections)
     fun moreConnections() = publicAction(PublicProfileAction.LoadMoreConnections)
-    fun refreshFollowingCount() = publicAction(PublicProfileAction.RefreshFollowingCount)
+    fun refreshOwnNumbers() = publicAction(PublicProfileAction.RefreshOwnNumbers)
 
     fun close() {
         invalidate("closed")

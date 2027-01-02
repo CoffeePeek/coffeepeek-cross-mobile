@@ -70,6 +70,7 @@ internal class FeatureDiscoveryScreenRenderer(private val entry: DiscoveryTabEnt
             bottomClearance = clearance,
             reselections = reselections,
             onContinueCheckIn = resumeCheckIn,
+            onOpenEditorialCollection = { Navigator.navigate(Navigator.Screen.EditorialCollection(it)) },
         )
     }
 
@@ -78,7 +79,7 @@ internal class FeatureDiscoveryScreenRenderer(private val entry: DiscoveryTabEnt
         val pendingMapFocus by Navigator.pendingMapFocus.collectAsState()
         val clearance = LocalFloatingNavClearance.current
         entry.MapContent(
-            onOpenShop = { Navigator.navigate(Navigator.Screen.ShopDetail(it)) },
+            onOpenShop = { Navigator.navigate(Navigator.Screen.ShopDetail(it, fromMap = true)) },
             onSignIn = { Navigator.navigate(Navigator.Screen.Auth) },
             modifier = Modifier,
             bottomClearance = clearance,

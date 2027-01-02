@@ -21,6 +21,11 @@ navigation state. A detail can hide the tab bar; map expansion has its own bar
 policy. Safe-area/clearance is supplied by the native host and must not be added
 again using Android floating-bar padding.
 
+A shop opened from the map (`ShopDetail.fromMap`, `IosRootRoute.fromBottom`) is an
+ordinary pushed page with a vertical transition: it rises over the map and falls
+back on Back. The edge swipe, further pages and every other entrance keep the
+system sideways transition. The check-in shop picker does not use this route.
+
 `IosRootModals` and `NativeRootModalPresenter` arbitrate global UI and wait for an
 attached, stable presenter. Busy forms retain dismiss guards. Close/cancel must
 close only their own presentation and dispose the correct session once. Account

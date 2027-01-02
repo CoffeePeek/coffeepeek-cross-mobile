@@ -15,6 +15,15 @@
 "profile_edit_about_label" = "о себе";
 "profile_edit_about_placeholder" = "расскажите немного о себе…";
 "profile_edit_about_long" = "максимум 600 символов";
+"profile_edit_city_label" = "город";
+"profile_edit_city_placeholder" = "выберите город";
+"profile_edit_city_none" = "не показывать город";
+"profile_edit_city_failed" = "не удалось загрузить список городов";
+"profile_edit_socials_label" = "соцсети";
+"profile_edit_social_placeholder" = "ник";
+"profile_edit_social_invalid" = "до 30 символов: латинские буквы, цифры, точка и подчёркивание";
+"profile_edit_telegram_invalid" = "от 4 до 32 символов: латинские буквы, цифры и подчёркивание, первый символ — буква";
+"profile_edit_error_details" = "не получилось обновить город и соцсети. проверьте подключение к интернету и попробуйте ещё раз.";
 "profile_edit_save" = "сохранить изменения";
 "profile_edit_saving" = "сохранение";
 "profile_edit_confirm_username_title" = "изменить ник?";

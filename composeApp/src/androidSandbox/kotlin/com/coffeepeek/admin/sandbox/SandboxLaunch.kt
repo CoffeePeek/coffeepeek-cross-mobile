@@ -11,6 +11,7 @@ internal object SandboxLaunch {
     private const val FEED = "sandbox_feed"
     private const val CONTRIBUTIONS = "sandbox_contributions"
     private const val CITIES = "sandbox_cities"
+    private const val RATING = "sandbox_rating"
     private const val AUTH = "sandbox_auth"
     private const val UPDATE = "sandbox_update"
     private const val EMPTY = "sandbox_empty"
@@ -20,7 +21,7 @@ internal object SandboxLaunch {
         SandboxModes(
             scenario = intent.choice(SCENARIO, normal.scenario), discovery = intent.choice(DISCOVERY, normal.discovery),
             feed = intent.choice(FEED, normal.feed), contributions = intent.choice(CONTRIBUTIONS, normal.contributions),
-            cities = intent.choice(CITIES, normal.cities), authPolicy = intent.choice(AUTH, normal.authPolicy),
+            cities = intent.choice(CITIES, normal.cities), rating = intent.choice(RATING, normal.rating), authPolicy = intent.choice(AUTH, normal.authPolicy),
             updatePolicy = intent.choice(UPDATE, normal.updatePolicy), populated = !intent.getBooleanExtra(EMPTY, false),
         )
     }
@@ -30,7 +31,7 @@ internal object SandboxLaunch {
     fun intent(activity: ComponentName, modes: SandboxModes, place: SandboxPlace): Intent = Intent.makeRestartActivityTask(activity)
         .putExtra(SCENARIO, modes.scenario.name).putExtra(DISCOVERY, modes.discovery.name)
         .putExtra(FEED, modes.feed.name).putExtra(CONTRIBUTIONS, modes.contributions.name)
-        .putExtra(CITIES, modes.cities.name).putExtra(AUTH, modes.authPolicy.name)
+        .putExtra(CITIES, modes.cities.name).putExtra(RATING, modes.rating.name).putExtra(AUTH, modes.authPolicy.name)
         .putExtra(UPDATE, modes.updatePolicy.name).putExtra(EMPTY, !modes.populated)
         .putExtra(PLACE, place.name)
 

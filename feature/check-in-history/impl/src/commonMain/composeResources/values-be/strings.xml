@@ -138,6 +138,4 @@
     <string name="history_recipe_separator">·</string>
     <string name="history_open_check_in">адкрыць чэкін</string>
     <string name="history_rejection_fallback">чэкін не апублікаваны. адкрыйце яго, каб выправіць.</string>
-    <string-array name="history_streak_forms"><item>серыя</item><item>серыі</item><item>серый</item></string-array>
-    <string name="history_streak_reminder">Зрабіце чэк-ін сёння, каб не перапыніць серыю</string>
 </resources>

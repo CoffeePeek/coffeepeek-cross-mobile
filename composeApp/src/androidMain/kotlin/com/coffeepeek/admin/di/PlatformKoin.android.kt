@@ -69,7 +69,7 @@ internal fun initAndroidKoin(extraModules: List<org.koin.core.module.Module> = e
         shopCheckInRendererFactory = { FeatureShopCheckInFormRenderer(get()) },
         shopDetailRendererFactory = {
             FeatureShopDetailScreenRenderer(sessions = get(), accounts = get(), details = get(), votes = get(),
-                favorites = get(), favoriteIntent = shopFavoritePickerIntent(get(), get()), favoriteCollections = get(), checkInForm = get(),
+                favorites = get(), wantToTry = get(), favoriteIntent = shopFavoritePickerIntent(get(), get()), favoriteCollections = get(), checkInForm = get(),
                 visibility = get(), blockActions = get())
         },
         shopCheckInListRendererFactory = {
@@ -84,8 +84,8 @@ internal fun initAndroidKoin(extraModules: List<org.koin.core.module.Module> = e
         },
         shelfRendererFactory = { ShelfFeatureScreenRenderer(get(), shelfBrewForm(get())) },
         publicProfileRendererFactory = { featurePublicProfileScreenRenderer(get(), get(), get(), get(), get(), get(), get()) },
-        ownProfileRendererFactory = { featureOwnProfileScreenRenderer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) },
-        accountRendererFactory = { featureAccountScreenRenderer(get(), get(), get()) },
+        ownProfileRendererFactory = { featureOwnProfileScreenRenderer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) },
+        accountRendererFactory = { featureAccountScreenRenderer(get(), get(), get(), get()) },
         settingsRendererFactory = { featureSettingsScreenRenderer(get(), get(), get(), get(), get()) },
         appUpdateRendererFactory = { androidAppUpdateRenderer(get(), get(), get()) },
         notificationsRendererFactory = { featureNotificationsRenderer(get(), get(), get()) },

@@ -81,6 +81,8 @@ class IosPublicProfile internal constructor(
         if (visible() != null && slug.isNotBlank()) navigate(Navigator.Screen.CoffeeDetail(slug))
     }
 
+    fun openRating() { visible()?.profile?.let { if (profile.isCurrent()) openLeaderboard(it.city) } }
+
     fun share() { profile.current().shareUrl()?.let(ShareHelper::shareText) }
 
     fun blockOrUnblock() {

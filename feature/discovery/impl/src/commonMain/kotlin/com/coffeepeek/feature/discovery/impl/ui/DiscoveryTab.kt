@@ -73,6 +73,7 @@ internal fun DiscoverySearchTab(
     callbacks: TabCallbacks,
     bottomClearance: Dp,
     modifier: Modifier = Modifier,
+    editorial: EditorialCollectionsEntry? = null,
 ) {
     val state by searchViewModel.state.collectAsStateWithLifecycle()
     SearchNavigationEvents(searchViewModel, callbacks)
@@ -95,7 +96,7 @@ internal fun DiscoverySearchTab(
         onSearchPresentation = { listActive, _ ->
             searchViewModel.onAction(SearchAction.PresentationChanged(listActive))
         },
-        editorial = null,
+        editorial = editorial,
         map = null,
     )
 }

@@ -7,6 +7,7 @@ import com.coffeepeek.core.media.ImageUrlFetcher
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.authorblocking.api.*
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
+import com.coffeepeek.feature.favorites.domain.repository.WantToTryList
 import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
@@ -30,6 +31,7 @@ internal fun iosShopDetailContent(): (String, Boolean) -> UIViewController {
     val details = koinInject<ShopDetailsRepository>()
     val votes = koinInject<ShopCheckInVoteRepository>()
     val favorites = koinInject<FavoritesRepository>()
+    val wantToTry = koinInject<WantToTryList>()
     val favoriteIntent = koinInject<ShopFavoriteIntent>()
     val collections = koinInject<FavoriteCollectionsPrompt>()
     val blocks = koinInject<AuthorBlockActions>()
@@ -38,8 +40,8 @@ internal fun iosShopDetailContent(): (String, Boolean) -> UIViewController {
     val fetcher = koinInject<ImageUrlFetcher>()
     val ownership = koinInject<BusinessOwnershipEntry>()
     val scans = koinInject<LoyaltyScans>()
-    val factory = remember(accounts, profiles, visibility, details, votes, favorites, favoriteIntent, collections, blocks, forms, language, fetcher, ownership, scans) {
-        IosNativeShopDetailFactory(accounts, profiles, visibility, details, votes, favorites, favoriteIntent, collections,
+    val factory = remember(accounts, profiles, visibility, details, votes, favorites, wantToTry, favoriteIntent, collections, blocks, forms, language, fetcher, ownership, scans) {
+        IosNativeShopDetailFactory(accounts, profiles, visibility, details, votes, favorites, wantToTry, favoriteIntent, collections,
             blocks, forms, language, fetcher, ownership, scans)
     }
     return factory::controller

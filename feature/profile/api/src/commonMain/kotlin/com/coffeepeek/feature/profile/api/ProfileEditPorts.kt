@@ -16,6 +16,13 @@ interface ProfileEditPort {
     suspend fun updateAvatar(image: ProfileAvatarImage): Result<Unit>
     suspend fun updateUsername(username: String): Result<Unit>
     suspend fun updateAbout(about: String): Result<Unit>
+    /** Sends only the fields of [to] that differ from [from], so an edit elsewhere of an untouched field survives. */
+    suspend fun updateDetails(from: ProfileDetails, to: ProfileDetails): Result<Unit>
+}
+
+/** City names the owner chooses from: the app's own city list, so that people of one city share its name. */
+fun interface ProfileCitiesPort {
+    suspend fun cityNames(): Result<List<String>>
 }
 
 /** A pending account-deletion request. [resendAvailableAtUtc] is an ISO-8601 instant; blank or unparsable means "resend allowed". */

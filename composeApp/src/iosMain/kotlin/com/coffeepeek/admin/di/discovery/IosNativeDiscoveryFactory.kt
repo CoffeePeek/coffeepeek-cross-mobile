@@ -146,7 +146,7 @@ internal class IosNativeDiscoveryOwner(factory: NativeDiscoverySessionFactory, p
 
     private fun event(event: NativeDiscoveryEvent) {
         when (event) {
-            is NativeDiscoveryEvent.OpenShop -> Navigator.navigate(Navigator.Screen.ShopDetail(event.id))
+            is NativeDiscoveryEvent.OpenShop -> Navigator.navigate(Navigator.Screen.ShopDetail(event.id, fromMap = event.fromMap))
             is NativeDiscoveryEvent.MapExpanded -> mapExpanded(event.expanded)
             NativeDiscoveryEvent.SignIn -> Navigator.navigate(Navigator.Screen.Auth)
             NativeDiscoveryEvent.AddShop -> Navigator.navigate(Navigator.Screen.AddShop)

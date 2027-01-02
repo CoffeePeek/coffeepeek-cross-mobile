@@ -2,14 +2,6 @@ package com.coffeepeek.feature.profile.impl.ui.compose.component
 
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import com.coffeepeek.feature.profile.impl.resources.Res
-import com.coffeepeek.feature.profile.impl.resources.profile_avatar_of
-import com.coffeepeek.feature.profile.impl.resources.profile_follow
-import com.coffeepeek.feature.profile.impl.resources.profile_follow_description
-import com.coffeepeek.feature.profile.impl.resources.profile_following
-import com.coffeepeek.feature.profile.impl.resources.profile_open_avatar
-import com.coffeepeek.feature.profile.impl.resources.profile_stat_check_ins
-import com.coffeepeek.feature.profile.impl.resources.profile_stat_shops
-import com.coffeepeek.feature.profile.impl.resources.profile_unfollow_description
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
@@ -51,9 +43,17 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekButton
 import com.coffeepeek.core.designsystem.component.CoffeePeekTonalButton
 import com.coffeepeek.core.designsystem.theme.CoffeePeekColors
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
+import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.feature.profile.api.ProfileImage
+import com.coffeepeek.feature.profile.domain.ProfileSocialLink
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import com.coffeepeek.feature.profile.domain.PublicProfileStats
+import com.coffeepeek.feature.profile.domain.profileSocialLink
 import com.coffeepeek.feature.profile.impl.resources.*
+
+/** Follower lists open from their numbers; [followingCount] stays a dash until its own request answers. */
+internal class ProfileConnectionCounts(val followingCount: Int? = null, val onFollowers: (() -> Unit)? = null,
+    val onFollowing: (() -> Unit)? = null)
 
 @Composable
 internal fun PublicProfileHeader(
@@ -61,36 +61,32 @@ internal fun PublicProfileHeader(
     avatarUrl: String?,
     about: String?,
     image: ProfileImage,
+    stats: PublicProfileStats,
+    connections: ProfileConnectionCounts,
+    city: String? = null,
+    socialLinks: List<ProfileSocialLink> = emptyList(),
     isFollowing: Boolean = false,
     followEnabled: Boolean = true,
     onFollow: (() -> Unit)? = null,
-    stats: PublicProfileStats? = null,
-    onFollowersClick: (() -> Unit)? = null,
-    followingCount: Int? = null,
-    onFollowingClick: (() -> Unit)? = null,
-    onShopsClick: (() -> Unit)? = null,
-    onRoastersClick: (() -> Unit)? = null,
     onAvatarClick: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val statsWidth = 168.dp * LocalDensity.current.fontScale
+        val statsWidth = 216.dp * LocalDensity.current.fontScale
         val inlineStats = maxWidth >= statsWidth + 68.dp
         val avatarSize = if (inlineStats) (maxWidth - statsWidth - 12.dp).coerceIn(56.dp, 88.dp) else 88.dp
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 ProfileAvatar(nickname, avatarUrl, image, onAvatarClick, avatarSize)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("@${nickname.trimStart('@')}", style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (stats != null && inlineStats) ProfileStats(stats, onShopsClick, onRoastersClick)
+                    if (inlineStats) ProfileCounts(stats, connections)
                 }
             }
-            if (stats != null && !inlineStats) ProfileStats(stats, onShopsClick, onRoastersClick)
-            if (!about.isNullOrBlank()) Text(about, style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (stats != null) PublicProfileConnectionsRow(stats.followers, followingCount, onFollowersClick, onFollowingClick)
+            if (!inlineStats) ProfileCounts(stats, connections)
+            ProfileAboutLine(city, socialLinks, about)
             if (onFollow != null) ProfileFollowButton(nickname, isFollowing, followEnabled, onFollow)
         }
     }
@@ -134,49 +130,43 @@ private fun ProfileFollowButton(nickname: String, isFollowing: Boolean, enabled:
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProfileStats(stats: PublicProfileStats, onShopsClick: (() -> Unit)?,
-    onRoastersClick: (() -> Unit)?, modifier: Modifier = Modifier) {
-    val checkIns = stringResource(Res.string.profile_stat_check_ins)
-    val shops = stringResource(Res.string.profile_stat_shops)
-    val roasters = stringResource(Res.string.profile_stat_roasters)
-    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+private fun ProfileCounts(stats: PublicProfileStats, connections: ProfileConnectionCounts) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 2 else 3) {
-        ProfileStat(stats.checkIns, checkIns, Modifier.weight(1f))
-        ProfileStat(stats.coffeeShops, shops, Modifier.weight(1f),
-            onShopsClick, stringResource(Res.string.profile_menu_submitted_shops))
-        ProfileStat(stats.roasters, roasters, Modifier.weight(1f),
-            onRoastersClick, stringResource(Res.string.profile_menu_submitted_roasters))
+        ProfileCount(stats.checkIns, stringResource(Res.string.profile_stat_check_ins), Modifier.weight(1f))
+        ProfileCount(stats.followers, stringResource(Res.string.profile_stat_followers), Modifier.weight(1f), connections.onFollowers)
+        ProfileCount(connections.followingCount, stringResource(Res.string.profile_following_title), Modifier.weight(1f),
+            connections.onFollowing)
     }
 }
 
 @Composable
-private fun ProfileStat(count: Int, label: String, modifier: Modifier, onClick: (() -> Unit)? = null,
-    actionLabel: String = label) {
-    Column(modifier.heightIn(min = 48.dp).then(if (onClick == null) Modifier else
-        Modifier.clickable(role = Role.Button, onClickLabel = actionLabel, onClick = onClick)).padding(vertical = 4.dp),
+private fun ProfileCount(count: Int?, label: String, modifier: Modifier, onClick: (() -> Unit)? = null) {
+    Column(modifier.then(if (onClick == null) Modifier else
+        Modifier.clickable(role = Role.Button, onClickLabel = label, onClick = onClick)).padding(vertical = 2.dp)
+        .semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.Start) {
-        Text(count.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+        Text(count?.toString() ?: "–", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-        Text(label, style = MaterialTheme.typography.labelSmall,
+        Text(label, style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Start,
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
-private fun ProfileHeaderPreview(dark: Boolean, own: Boolean = true, width: Dp = 390.dp,
-    roasters: Int = 3, fontScale: Float = 1f, following: Boolean = false) = com.coffeepeek.core.designsystem.theme.CoffeePeekTheme(darkTheme = dark) {
+private fun ProfileHeaderPreview(dark: Boolean, own: Boolean = true, width: Dp = 390.dp, fontScale: Float = 1f,
+    following: Boolean = false, filled: Boolean = true) = CoffeePeekTheme(darkTheme = dark) {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
         Surface(Modifier.width(width), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.padding(16.dp)) {
-                PublicProfileHeader("Arsen", null, "I snap, sip, brew… Okay, kidding, I don’t brew", { _, _, _ -> },
-                    isFollowing = following,
-                    stats = PublicProfileStats(19, 27, roasters, 1, streakDays = 12),
-                    onShopsClick = if (own) ({}) else null, onRoastersClick = if (own) ({}) else null,
-                    onFollowersClick = {}, followingCount = 4, onFollowingClick = {},
-                    onFollow = if (own) null else ({}), onAvatarClick = {})
+                PublicProfileHeader("Arsen", null, "I snap, sip, brew… Okay, kidding, I don’t brew".takeIf { filled }, { _, _, _ -> },
+                    PublicProfileStats(19, 27, 3, 5), ProfileConnectionCounts(2.takeIf { filled }, {}, {}),
+                    city = "Minsk".takeIf { filled },
+                    socialLinks = listOfNotNull(profileSocialLink(ProfileSocialNetwork.Instagram, "arsen".takeIf { filled })),
+                    isFollowing = following, onFollow = if (own) null else ({}), onAvatarClick = {})
             }
         }
     }
@@ -190,7 +180,7 @@ private fun ProfileHeaderPreview(dark: Boolean, own: Boolean = true, width: Dp =
 @Preview @Composable private fun PublicProfileFollowingDarkPreview() = ProfileHeaderPreview(true, own = false, following = true)
 @Preview @Composable private fun ProfileHeaderNarrowLightPreview() = ProfileHeaderPreview(false, width = 320.dp)
 @Preview @Composable private fun ProfileHeaderNarrowDarkPreview() = ProfileHeaderPreview(true, width = 320.dp)
-@Preview @Composable private fun ProfileHeaderNoRoastersLightPreview() = ProfileHeaderPreview(false, roasters = 0)
-@Preview @Composable private fun ProfileHeaderNoRoastersDarkPreview() = ProfileHeaderPreview(true, roasters = 0)
+@Preview @Composable private fun ProfileHeaderEmptyLightPreview() = ProfileHeaderPreview(false, filled = false)
+@Preview @Composable private fun ProfileHeaderEmptyDarkPreview() = ProfileHeaderPreview(true, filled = false)
 @Preview @Composable private fun ProfileHeaderLargeFontLightPreview() = ProfileHeaderPreview(false, width = 320.dp, fontScale = 2f)
 @Preview @Composable private fun ProfileHeaderLargeFontDarkPreview() = ProfileHeaderPreview(true, width = 320.dp, fontScale = 2f)

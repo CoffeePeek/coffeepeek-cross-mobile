@@ -10,7 +10,9 @@ import com.coffeepeek.feature.discovery.domain.model.MapZone
 
 /** Public enrichment from the Shop owner; Discovery formats the hours in its presentation layer. */
 data class MapShopDetails(val photoUrl: String?, val rating: Double?, val reviewCount: Int, val isOpen: Boolean, val hours: MapOpeningHours?, val coordinates: Coordinates? = null,
-    val coffeeWave: CoffeeWave? = null)
+    val coffeeWave: CoffeeWave? = null,
+    /** The cover first; the map card stacks the next ones behind it. */
+    val photoUrls: List<String> = listOfNotNull(photoUrl))
 
 data class MapOpeningHours(val isClosed: Boolean, val openTime: String? = null, val closeTime: String? = null)
 

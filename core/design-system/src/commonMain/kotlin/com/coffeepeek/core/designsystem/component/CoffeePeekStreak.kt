@@ -2,11 +2,8 @@ package com.coffeepeek.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,36 +21,6 @@ import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.coffeePeekSecondaryAccent
 import org.jetbrains.compose.ui.tooling.preview.Preview
-
-/** Where a calendar cell sits inside a run of consecutive highlighted days on one row. */
-enum class CoffeePeekStreakSegment { Single, Start, Middle, End }
-
-/** Joins adjacent `true` flags of one calendar row into band segments; `null` leaves a cell unbanded. */
-fun coffeePeekStreakSegments(flags: List<Boolean>): List<CoffeePeekStreakSegment?> = flags.mapIndexed { index, on ->
-    if (!on) return@mapIndexed null
-    val before = flags.getOrElse(index - 1) { false }
-    val after = flags.getOrElse(index + 1) { false }
-    when {
-        before && after -> CoffeePeekStreakSegment.Middle
-        before -> CoffeePeekStreakSegment.End
-        after -> CoffeePeekStreakSegment.Start
-        else -> CoffeePeekStreakSegment.Single
-    }
-}
-
-/** Draws the full-width band behind a day cell so consecutive cells read as one continuous streak. */
-@Composable
-fun Modifier.coffeePeekStreakSegment(segment: CoffeePeekStreakSegment?): Modifier {
-    if (segment == null) return this
-    val round = 12.dp
-    val shape = when (segment) {
-        CoffeePeekStreakSegment.Single -> RoundedCornerShape(round)
-        CoffeePeekStreakSegment.Start -> RoundedCornerShape(topStart = round, bottomStart = round)
-        CoffeePeekStreakSegment.Middle -> RoundedCornerShape(0.dp)
-        CoffeePeekStreakSegment.End -> RoundedCornerShape(topEnd = round, bottomEnd = round)
-    }
-    return background(MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), shape)
-}
 
 /**
  * Flame plus day count. [label] (for example "3 days in a row") turns it into a tinted chip;
@@ -79,14 +46,6 @@ private fun CoffeePeekStreakPreview(dark: Boolean) = CoffeePeekTheme(darkTheme =
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CoffeePeekStreakBadge(3, "3 days in a row", label = "3 days in a row")
             CoffeePeekStreakBadge(12, "12 days in a row")
-            val segments = coffeePeekStreakSegments(listOf(false, true, true, true, false, true, false))
-            Row(Modifier.fillMaxWidth()) {
-                segments.forEachIndexed { index, segment ->
-                    Box(Modifier.weight(1f).height(40.dp).coffeePeekStreakSegment(segment), Alignment.Center) {
-                        Text("${14 + index}")
-                    }
-                }
-            }
         }
     }
 }

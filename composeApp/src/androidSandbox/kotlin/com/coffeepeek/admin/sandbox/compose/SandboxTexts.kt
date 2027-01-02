@@ -8,6 +8,7 @@ import com.coffeepeek.admin.sandbox.backend.SandboxCities
 import com.coffeepeek.admin.sandbox.backend.SandboxContributions
 import com.coffeepeek.admin.sandbox.backend.SandboxDiscovery
 import com.coffeepeek.admin.sandbox.backend.SandboxFeed
+import com.coffeepeek.admin.sandbox.backend.SandboxRating
 import com.coffeepeek.admin.sandbox.backend.SandboxScenario
 import com.coffeepeek.admin.sandbox.backend.SandboxUpdatePolicy
 import com.coffeepeek.admin.theme.ThemeMode
@@ -53,6 +54,11 @@ internal fun SandboxContributions.text() = when (this) {
     SandboxContributions.Empty -> SandboxText(R.string.sandbox_submissions_empty, R.string.sandbox_submissions_empty_effect)
     SandboxContributions.ListFailure -> SandboxText(R.string.sandbox_submissions_list_failure, R.string.sandbox_submissions_list_failure_effect)
     SandboxContributions.SubmitFailure -> SandboxText(R.string.sandbox_submissions_submit_failure, R.string.sandbox_submissions_submit_failure_effect)
+}
+
+internal fun SandboxRating.text() = when (this) {
+    SandboxRating.Ranked -> SandboxText(R.string.sandbox_rating_ranked, R.string.sandbox_rating_ranked_effect)
+    SandboxRating.NewMonth -> SandboxText(R.string.sandbox_rating_new_month, R.string.sandbox_rating_new_month_effect)
 }
 
 internal fun SandboxCities.text() = when (this) {

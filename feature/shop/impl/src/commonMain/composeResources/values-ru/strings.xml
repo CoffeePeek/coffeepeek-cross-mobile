@@ -108,6 +108,9 @@
     <string name="shop_favorite_remove">убрать из избранного</string>
     <string name="shop_favorite_unavailable">избранное недоступно</string>
     <string name="shop_favorite_choose_collections">выбрать подборки</string>
+    <string name="shop_want_to_try_add">добавить в «хочу попробовать»</string>
+    <string name="shop_want_to_try_remove">убрать из «хочу попробовать»</string>
+    <string name="shop_want_to_try_error">не удалось изменить «хочу попробовать». попробуйте ещё раз.</string>
     <string name="shop_favorite_updating">обновление избранного</string>
     <string name="shop_detail_loading">загрузка кофейни</string>
     <string name="shop_detail_refreshing">обновление информации о кофейне</string>
