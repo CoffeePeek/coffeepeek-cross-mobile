@@ -303,7 +303,7 @@ private class FavoriteServer {
     fun repository() = createAccountFavorites(client, sessions)
 }
 
-private class FavoriteSessions : SessionStore {
+internal class FavoriteSessions : SessionStore {
     private val state = MutableStateFlow<Session?>(Session("alice-token", userId = "alice"))
     fun signIn(userId: String?) { state.value = userId?.let { Session("$it-token", userId = it) } }
     override fun peekSession() = state.value

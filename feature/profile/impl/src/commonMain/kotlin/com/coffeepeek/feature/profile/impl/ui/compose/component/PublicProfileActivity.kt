@@ -1,9 +1,6 @@
 package com.coffeepeek.feature.profile.impl.ui.compose.component
 
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
-import com.coffeepeek.feature.profile.impl.ui.data.publicStreakRange
-import com.coffeepeek.core.designsystem.component.coffeePeekStreakSegments
-import com.coffeepeek.core.designsystem.component.coffeePeekStreakSegment
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -60,12 +57,9 @@ internal fun PublicProfileActivityCalendar(
     checkIns: List<PublicProfileCheckIn>, image: ProfileImage,
     onMonthChange: (String) -> Unit, onRetry: () -> Unit, selectedDate: String?, onDateSelect: (String) -> Unit,
     expanded: Boolean, header: ProfileCalendarHeaderContent, profileKey: String? = null, today: String = currentPublicProfileDate(),
-    streakDays: Int = 0,
 ) {
     val weekDates = remember(today) { publicProfileWeekDates(today) }
     val weekActivity = rememberWeekActivity(profileKey, weekDates, activity)
-    val todayActive = weekActivity[today.take(7)]?.activeDays?.contains(today.takeLast(2).toInt()) == true
-    val streak = remember(today, streakDays, todayActive) { publicStreakRange(today, streakDays, todayActive) }
     val shownMonth = if (expanded) selectedMonth else today.take(7)
     val displayed = activity?.takeIf { it.month == selectedMonth }
     val month = remember(shownMonth) { profileMonth(shownMonth) }
@@ -78,7 +72,7 @@ internal fun PublicProfileActivityCalendar(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         DisplayProfileMonth(shownMonth, expanded, onMonthChange, header)
         ProfileMonthGrid(days, if (expanded) month.firstWeekday else 0, selectedDate, onDateSelect, image,
-            lastSelectableDate = if (expanded) null else today, streak = streak)
+            lastSelectableDate = if (expanded) null else today, today = today)
         if (expanded && error != null && !isLoading) {
             CoffeePeekTextButton(onClick = onRetry) { Text(stringResource(Res.string.profile_retry)) }
         }
@@ -110,7 +104,7 @@ private fun DisplayProfileMonth(monthValue: String, expanded: Boolean, onMonthCh
 @Composable
 private fun ProfileMonthGrid(
     days: List<PublicProfileWeekDay>, firstWeekday: Int, selectedDate: String?, onDateSelect: (String) -> Unit, image: ProfileImage,
-    lastSelectableDate: String? = null, streak: ClosedRange<String>? = null,
+    lastSelectableDate: String? = null, today: String? = null,
 ) {
     Row(Modifier.fillMaxWidth()) {
         stringArrayResource(Res.array.profile_weekdays).forEach { weekday ->
@@ -120,14 +114,13 @@ private fun ProfileMonthGrid(
     }
     val cells = List(firstWeekday) { null } + days
     cells.chunked(7).forEach { week ->
-        val segments = coffeePeekStreakSegments(List(7) { week.getOrNull(it)?.date?.let { date -> streak?.contains(date) } == true })
         Row(Modifier.fillMaxWidth()) {
             repeat(7) { index ->
                 val day = week.getOrNull(index)
                 if (day == null) Spacer(Modifier.weight(1f).aspectRatio(1f))
                 else ProfileMonthDay(day, day.date == selectedDate, { onDateSelect(day.date) }, image,
-                    Modifier.weight(1f).coffeePeekStreakSegment(segments[index]),
-                    enabled = lastSelectableDate == null || day.date <= lastSelectableDate, today = day.date == lastSelectableDate)
+                    Modifier.weight(1f),
+                    enabled = lastSelectableDate == null || day.date <= lastSelectableDate, today = day.date == today)
             }
         }
     }
@@ -144,8 +137,8 @@ private fun ProfileMonthDay(day: PublicProfileWeekDay, selected: Boolean, onSele
         if (day.count > 0) Res.string.profile_day_active else Res.string.profile_day_inactive, number,
     ) else day.date
     Box(modifier.aspectRatio(1f).padding(2.dp).clip(shape)
-        .then(if (today) Modifier.background(colors.primaryContainer) else Modifier)
-        .then(if (selected) Modifier.border(2.dp, colors.primary, shape) else Modifier)
+        .then(if (today) Modifier.background(colors.primary.copy(alpha = 0.2f)) else Modifier)
+        .then(if (selected || today) Modifier.border(if (selected) 2.dp else 1.dp, colors.primary, shape) else Modifier)
         .selectable(selected, enabled = enabled, role = Role.Button, onClick = onSelect)
         .semantics(mergeDescendants = true) { contentDescription = description },
         contentAlignment = Alignment.Center) {

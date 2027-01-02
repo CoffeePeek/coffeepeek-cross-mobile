@@ -12,6 +12,12 @@ internal fun mainTabScreens(isLoggedIn: Boolean, businessMode: Boolean = false):
     add(Navigator.Screen.SettingsTab)
 }
 
+/** Compose tabs expose Feed, dedicated Search (list-only), dedicated Map, Profile, and Settings. */
+internal fun composeMainTabScreens(isLoggedIn: Boolean, businessMode: Boolean): List<Navigator.Screen> =
+    if (isLoggedIn && businessMode) mainTabScreens(isLoggedIn, businessMode)
+    else listOf(Navigator.Screen.CommunityTab, Navigator.Screen.SearchTab, Navigator.Screen.FeedTab,
+        Navigator.Screen.ProfileTab, Navigator.Screen.SettingsTab)
+
 /** Stable tab identities used by the native shell, including every route a tab can start from. */
 internal fun nativeTabIndex(screen: Navigator.Screen): Int? = when (screen) {
     Navigator.Screen.Main, Navigator.Screen.FeedTab, Navigator.Screen.FeedGraph -> 0

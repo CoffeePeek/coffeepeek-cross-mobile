@@ -8,6 +8,7 @@ import com.coffeepeek.feature.profile.api.AccountDeletionPort
 import com.coffeepeek.feature.profile.api.EditProfileEntry
 import com.coffeepeek.feature.profile.api.EditProfileSlots
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
+import com.coffeepeek.feature.profile.api.ProfileCitiesPort
 import com.coffeepeek.feature.profile.api.ProfileEditPort
 import com.coffeepeek.feature.profile.impl.ui.AccountDeletionViewModel
 import com.coffeepeek.feature.profile.impl.ui.EditProfileViewModel
@@ -19,12 +20,12 @@ import com.coffeepeek.feature.profile.impl.ui.compose.EditProfileScreen
  * theme changes; the caller owns navigation. The app supplies the own-account port, the writes and the picker/image slots.
  */
 fun createEditProfileEntry(
-    accounts: ProfileAccountPort, edit: ProfileEditPort, slots: EditProfileSlots,
+    accounts: ProfileAccountPort, edit: ProfileEditPort, cities: ProfileCitiesPort, slots: EditProfileSlots,
 ): EditProfileEntry =
     object : EditProfileEntry {
         @Composable
         override fun Content(onBack: () -> Unit, onOpenAccountDeletion: () -> Unit, modifier: Modifier) {
-            val model = viewModel(key = "edit-profile") { EditProfileViewModel(accounts, edit) }
+            val model = viewModel(key = "edit-profile") { EditProfileViewModel(accounts, edit, cities) }
             EditProfileScreen(model, slots, onBack, onOpenAccountDeletion, modifier)
         }
     }

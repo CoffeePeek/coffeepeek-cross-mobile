@@ -88,6 +88,9 @@
 		817EAB940000000000000002 /* PublicProfileRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 817EAB940000000000000006 /* PublicProfileRows.swift */; };
 		817EAB940000000000000009 /* NativePublicProfile.strings in Resources */ = {isa = PBXBuildFile; fileRef = 817EAB94000000000000000C /* NativePublicProfile.strings */; };
 		84DBB4A53A194255851C3CF4 /* EditProfileNativeFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F183ADBA4744FA39CFA5DC7 /* EditProfileNativeFields.swift */; };
+		8CF6A501BE382291949D76F4 /* ProfileStreakWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47A566F1B864A10EB491F7A1 /* ProfileStreakWindow.swift */; };
+		DCB121AE75777D0896313C20 /* ProfileRankMedal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 822E1F7EC6E68047C2F61C1E /* ProfileRankMedal.swift */; };
+		51902C7920AB6CD3D496B817 /* LeaderboardNativeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F23BFEFFB197E69F2A2BFD /* LeaderboardNativeScreen.swift */; };
 		86C051CE0000000000000001 /* CollectionsWorkspaceScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C051CE0000000000000003 /* CollectionsWorkspaceScreen.swift */; };
 		86C051CE0000000000000002 /* CollectionsWorkspace.strings in Resources */ = {isa = PBXBuildFile; fileRef = 86C051CE0000000000000006 /* CollectionsWorkspace.strings */; };
 		4C0FFEE5E1F0000000000001 /* CoffeePeekNativeShelfRail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C0FFEE5E1F0000000000002 /* CoffeePeekNativeShelfRail.swift */; };
@@ -313,6 +316,9 @@
 		93392B65F66B89565E0DF9D8 /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = be.lproj/NativeRoaster.strings; sourceTree = "<group>"; };
 		9B56539BE4310FF08426B0FB /* CheckInDetailNativeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CheckInDetailNativeScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CheckInDetailNativeScreen.swift; sourceTree = "<group>"; };
 		9F183ADBA4744FA39CFA5DC7 /* EditProfileNativeFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EditProfileNativeFields.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/EditProfileNativeFields.swift; sourceTree = "<group>"; };
+		47A566F1B864A10EB491F7A1 /* ProfileStreakWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProfileStreakWindow.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/ProfileStreakWindow.swift; sourceTree = "<group>"; };
+		822E1F7EC6E68047C2F61C1E /* ProfileRankMedal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProfileRankMedal.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/ProfileRankMedal.swift; sourceTree = "<group>"; };
+		A5F23BFEFFB197E69F2A2BFD /* LeaderboardNativeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LeaderboardNativeScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/LeaderboardNativeScreen.swift; sourceTree = "<group>"; };
 		9F8D182CAE0D8EDB0CEBBDFC /* CommunityStoryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommunityStoryScreen.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/CommunityStoryScreen.swift; sourceTree = "<group>"; };
 		A07DF1284A0A4A1BA912127D /* EditProfileNativeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EditProfileNativeModel.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/EditProfileNativeModel.swift; sourceTree = "<group>"; };
 		A0871E7A0000000000000002 /* AuthNativeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AuthNativeController.swift; path = ../../iosXtool/CoffeePeek/Sources/CoffeePeek/AuthNativeController.swift; sourceTree = "<group>"; };
@@ -543,6 +549,9 @@
 				D5FF61E5E7113C624BCBB1BC /* HomeCheckInNativeSaved.swift */,
 				A07DF1284A0A4A1BA912127D /* EditProfileNativeModel.swift */,
 				9F183ADBA4744FA39CFA5DC7 /* EditProfileNativeFields.swift */,
+				47A566F1B864A10EB491F7A1 /* ProfileStreakWindow.swift */,
+				822E1F7EC6E68047C2F61C1E /* ProfileRankMedal.swift */,
+				A5F23BFEFFB197E69F2A2BFD /* LeaderboardNativeScreen.swift */,
 				031FEDA29E0E401EA5C6ED3F /* EditProfileNativeScreen.swift */,
 				C59BA6BB01B30CC9D1704EA3 /* CommunityFeedNativeStatus.swift */,
 				30DB789D6C7E79AAEB5B487B /* CommunityFeedNativeRow.swift */,
@@ -977,6 +986,9 @@
 				5B7D6EE565C6D0EB469E72A7 /* HomeCheckInNativeSaved.swift in Sources */,
 				C22721FA8DE144AF9E0A2BF8 /* EditProfileNativeModel.swift in Sources */,
 				84DBB4A53A194255851C3CF4 /* EditProfileNativeFields.swift in Sources */,
+				8CF6A501BE382291949D76F4 /* ProfileStreakWindow.swift in Sources */,
+				DCB121AE75777D0896313C20 /* ProfileRankMedal.swift in Sources */,
+				51902C7920AB6CD3D496B817 /* LeaderboardNativeScreen.swift in Sources */,
 				C17C79C980964743A1A224AD /* EditProfileNativeScreen.swift in Sources */,
 				91B28778B1017172858BC88D /* CommunityFeedNativeStatus.swift in Sources */,
 				15E615F307B4D33226886FF1 /* CommunityFeedNativeRow.swift in Sources */,

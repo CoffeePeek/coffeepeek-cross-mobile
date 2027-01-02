@@ -36,18 +36,6 @@ private fun AddShopState.shopFields() = listOf(
 
 private fun AddShopState.shopGroups() = listOf(
     NativeContributionGroup("city", catalogs.cities.nativeOptions(setOfNotNull(cityId))),
-    NativeContributionGroup("wave", ProposedWave.entries.map {
-        NativeContributionOption(it.level.toString(), it.level.toString(), it == coffeeWave)
-    }),
-    NativeContributionGroup("price", listOf(
-        PriceRange.Budget to "< 8 BYN",
-        PriceRange.Moderate to "8 BYN",
-        PriceRange.Expensive to "> 8 BYN",
-    ).map { (tier, label) ->
-        NativeContributionOption(tier.apiValue, label, tier == priceRange)
-    }),
-    NativeContributionGroup("beans", catalogs.beans.nativeOptions(beanIds)),
-    NativeContributionGroup("equipment", catalogs.equipment.nativeOptions(equipmentIds)),
     NativeContributionGroup("roasters", catalogs.roasters.nativeOptions(roasterIds)),
     NativeContributionGroup("brewMethods", catalogs.brewMethods.nativeOptions(brewMethodIds)),
 )

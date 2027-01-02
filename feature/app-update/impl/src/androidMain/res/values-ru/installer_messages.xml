@@ -1,11 +1,11 @@
 <resources>
-    <string name="appupdate_play_required_unavailable">Обязательное обновление пока недоступно для вашего аккаунта Google Play. Попробуйте позже.</string>
-    <string name="appupdate_play_unavailable">Обновление пока недоступно для вашего аккаунта Google Play. Попробуйте позже.</string>
-    <string name="appupdate_play_required_install">Чтобы продолжить, установите обязательное обновление через Google Play.</string>
-    <string name="appupdate_install_failed">Не удалось установить обновление. Попробуйте ещё раз.</string>
-    <string name="appupdate_play_start_failed">Не удалось запустить обновление через Google Play. Попробуйте ещё раз.</string>
-    <string name="appupdate_download_notification_title">Обновление coffeepeek</string>
-    <string name="appupdate_download_start_failed">Не удалось начать загрузку. Попробуйте ещё раз.</string>
-    <string name="appupdate_download_verification_failed">Не удалось скачать или проверить обновление. Попробуйте ещё раз.</string>
-    <string name="appupdate_install_permission_required">Разрешите coffeepeek устанавливать обновления и нажмите «Установить».</string>
+    <string name="appupdate_play_required_unavailable">обязательное обновление пока недоступно для вашего аккаунта Google Play. попробуйте позже.</string>
+    <string name="appupdate_play_unavailable">обновление пока недоступно для вашего аккаунта Google Play. попробуйте позже.</string>
+    <string name="appupdate_play_required_install">чтобы продолжить, установите обязательное обновление через Google Play.</string>
+    <string name="appupdate_install_failed">не удалось установить обновление. попробуйте ещё раз.</string>
+    <string name="appupdate_play_start_failed">не удалось запустить обновление через Google Play. попробуйте ещё раз.</string>
+    <string name="appupdate_download_notification_title">обновление coffeepeek</string>
+    <string name="appupdate_download_start_failed">не удалось начать загрузку. попробуйте ещё раз.</string>
+    <string name="appupdate_download_verification_failed">не удалось скачать или проверить обновление. попробуйте ещё раз.</string>
+    <string name="appupdate_install_permission_required">разрешите coffeepeek устанавливать обновления и нажмите «Установить».</string>
 </resources>

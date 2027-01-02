@@ -39,6 +39,10 @@ does not resolve Koin or import another feature's domain/data implementation.
   A failed initial membership read leaves the control disabled rather than
   guessing from detail's `isFavorite`. Collection selection and synchronization
   are caller effects; guests use the existing sign-in prompt.
+- The bookmark next to the heart marks "want to try" through `ShopWantToTry`. The
+  mark comes only from the observed list, so a failed write leaves it unchanged and
+  shows its own message; guests are asked to sign in. A server without
+  `/api/v1/want-to-try` therefore answers every tap with that message.
 - Report/block/helpful-vote/author actions preserve account and author visibility
   checks. Public author IDs are not authentication IDs. Guests receive one
   visible preview card and a bounded hidden count; signed-in detail previews

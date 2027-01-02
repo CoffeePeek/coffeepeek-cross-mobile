@@ -1,5 +1,14 @@
 package com.coffeepeek.admin.sandbox.backend
 
+import com.coffeepeek.feature.favorites.data.repository.createWantToTryList
+import com.coffeepeek.feature.favorites.domain.model.WantToTryShop
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import com.coffeepeek.feature.checkinhistory.data.repository.createCheckInHistoryRepository
 import com.coffeepeek.feature.community.data.repository.createCommunityRepository
 import com.coffeepeek.feature.community.domain.model.CommunityFailure
@@ -48,6 +57,21 @@ class SandboxCheckInFixturesTest {
     private fun history(client: HttpClient) = createCheckInHistoryRepository(client, SandboxBackend.BASE_URL)
     private fun community(client: HttpClient) = createCommunityRepository(client, SandboxBackend.BASE_URL)
     private fun shops(client: HttpClient) = createShopDetailsRepository(client, SandboxBackend.BASE_URL) { 0 }
+
+    @Test fun aCheckInTakesTheShopOffTheWantToTryListAndLeavesFavoritesAlone() = runBlocking { withSandboxFixture(temporary) { _, client ->
+        val list = createWantToTryList(client.client, LocalSandboxSession())
+        val favorites = sandboxAccountFavorites(client)
+        val before = favorites.getFavorites(refresh = true).getOrThrow()
+        list.set(WantToTryShop("sandbox-cafe", "Cafe"), wanted = true).getOrThrow()
+        assertEquals(listOf("sandbox-cafe"), list.observe().first().getOrThrow().map { it.slug })
+        assertTrue(client.client.post("/api/v1/check-ins") {
+            contentType(ContentType.Application.Json)
+            setBody(buildJsonObject { put("coffeeShopSlug", "sandbox-cafe") })
+        }.status.isSuccess())
+        list.refresh().getOrThrow()
+        assertTrue(list.observe().first().getOrThrow().isEmpty())
+        assertEquals(before, favorites.getFavorites(refresh = true).getOrThrow())
+    } }
 
     @Test fun actualMigratedShopWriteUpdatesHistoryButNeverPublishesPrivateOrPendingRows() = runTest { withSandboxFixture(temporary) { _, client ->
         val writer = createShopCheckInRepository(client.client, client.uploadClient)

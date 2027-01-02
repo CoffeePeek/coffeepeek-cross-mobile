@@ -42,6 +42,14 @@ internal class OwnProfileBackend(private val client: HttpClient) {
         }.requireSuccess()
     }
 
+    suspend fun details(request: DetailsRequest) {
+        client.patch("/api/Users/me/details") {
+            expectSuccess = false
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.requireSuccess()
+    }
+
     suspend fun avatar(photo: UploadedAvatar) {
         client.patch("/api/Users/me/avatar") {
             expectSuccess = false

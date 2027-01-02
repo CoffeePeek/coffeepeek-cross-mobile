@@ -1,5 +1,5 @@
 <resources>
-    <string name="auth_back">Back</string>
-    <string name="auth_login_no_account">Don’t have an account?</string>
-    <string name="auth_login_register">Sign up</string>
+    <string name="auth_back">back</string>
+    <string name="auth_login_no_account">don’t have an account?</string>
+    <string name="auth_login_register">sign up</string>
 </resources>

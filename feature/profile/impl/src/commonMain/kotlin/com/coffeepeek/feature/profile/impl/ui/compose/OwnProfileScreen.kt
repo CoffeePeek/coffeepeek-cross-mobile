@@ -22,6 +22,9 @@ import com.coffeepeek.feature.profile.api.ProfileContribution
 import com.coffeepeek.feature.profile.impl.resources.*
 import com.coffeepeek.feature.profile.impl.ui.OwnProfileViewModel
 import com.coffeepeek.feature.profile.impl.ui.PublicProfileViewModel
+import com.coffeepeek.feature.profile.impl.ui.WantToTryViewModel
+import com.coffeepeek.feature.profile.impl.ui.compose.component.ProfileWantToTrySheet
+import com.coffeepeek.feature.profile.impl.ui.model.WantToTryAction
 import com.coffeepeek.feature.profile.impl.ui.model.OwnProfileAction
 import com.coffeepeek.feature.profile.impl.ui.model.OwnProfileState
 import com.coffeepeek.feature.profile.impl.ui.model.PublicProfileAction
@@ -36,6 +39,7 @@ internal class OwnProfileCallbacks(
     val openFavorites: () -> Unit,
     val openContributions: (ProfileContribution) -> Unit,
     val openBlockedAuthors: () -> Unit,
+    val openLeaderboard: (city: String?) -> Unit,
 )
 
 /** Lifecycle adapter for the owner profile; root navigation remains with its caller. */
@@ -43,6 +47,7 @@ internal class OwnProfileCallbacks(
 internal fun OwnProfileScreen(
     vm: OwnProfileViewModel,
     publicModel: @Composable (slug: String) -> PublicProfileViewModel,
+    wantToTryModel: @Composable (slug: String) -> WantToTryViewModel,
     authorActions: ProfileAuthorActions,
     slots: OwnProfileSlots,
     bottomClearance: Dp,
@@ -54,12 +59,12 @@ internal fun OwnProfileScreen(
     onOpenFavorites: () -> Unit,
     onOpenContributions: (ProfileContribution) -> Unit,
     onOpenBlockedAuthors: () -> Unit,
-
+    onOpenLeaderboard: (city: String?) -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var showLogout by remember { mutableStateOf(false) }
     val callbacks = OwnProfileCallbacks(onEditProfile, onOpenShop, onOpenRoaster, onLogin, onOpenUser,
-        onOpenFavorites, onOpenContributions, onOpenBlockedAuthors)
+        onOpenFavorites, onOpenContributions, onOpenBlockedAuthors, onOpenLeaderboard)
     val actions: @Composable () -> Unit = {
         OwnProfileActions(callbacks.editProfile, callbacks.openContributions, callbacks.openBlockedAuthors,
             onLogout = { showLogout = true })
@@ -72,7 +77,7 @@ internal fun OwnProfileScreen(
     if (state.isLoggedIn && slug != null && profile != null) {
         key(slug) {
             slots.history(ProfileAuthor(null, slug, profile.userName, profile.avatarUrl)) { history ->
-                OwnPublicProfileContent(state, publicModel(slug), authorActions, slots, callbacks, actions, bottomPadding, history)
+                OwnPublicProfileContent(state, publicModel(slug), wantToTryModel(slug), authorActions, slots, callbacks, actions, bottomPadding, history)
             }
         }
     } else {
@@ -82,18 +87,19 @@ internal fun OwnProfileScreen(
 
 @Composable
 private fun OwnPublicProfileContent(
-    state: OwnProfileState, publicVm: PublicProfileViewModel, authorActions: ProfileAuthorActions,
+    state: OwnProfileState, publicVm: PublicProfileViewModel, wantToTryVm: WantToTryViewModel, authorActions: ProfileAuthorActions,
     slots: OwnProfileSlots, callbacks: OwnProfileCallbacks, actions: @Composable () -> Unit, bottomPadding: Dp,
     history: OwnProfileHistory,
 ) {
     val profile = state.profile ?: return
     val slug = state.publicSlug ?: return
+    val wantToTry by wantToTryVm.state.collectAsStateWithLifecycle()
     ObserveOwnProfileChanges(state, publicVm)
     PublicProfileScreen(
         slug = slug, nickname = profile.userName, avatarUrl = profile.avatarUrl,
         vm = publicVm, authorActions = authorActions, slots = slots.shared, onBack = null,
         onOpenShop = callbacks.openShop, onOpenRoaster = callbacks.openRoaster, onLogin = callbacks.login,
-        onOpenUser = callbacks.openUser, onShare = {},
+        onOpenUser = callbacks.openUser, onShare = {}, onOpenLeaderboard = callbacks.openLeaderboard,
         own = OwnProfileExtras(
             onOpenFavorites = callbacks.openFavorites,
             onOpenContributions = callbacks.openContributions, topBarActions = actions,
@@ -101,8 +107,13 @@ private fun OwnPublicProfileContent(
             checkInCount = profile.checkInCount, history = history,
             bottomContentPadding = bottomPadding, shelf = slots.shelf,
             collectionsRequest = slots.collectionsRequest,
+            wantToTry = wantToTry.shops?.size, onOpenWantToTry = { wantToTryVm.onAction(WantToTryAction.Open) },
         ),
     )
+    ProfileWantToTrySheet(wantToTry, slots.shared.image, wantToTryVm::onAction, onOpenShop = {
+        wantToTryVm.onAction(WantToTryAction.Close)
+        callbacks.openShop(it)
+    })
 }
 
 @Composable
@@ -112,7 +123,7 @@ private fun ObserveOwnProfileChanges(state: OwnProfileState, publicVm: PublicPro
         snapshotFlow {
             profile?.let {
                 listOf(it.address, it.userName, it.about, it.avatarUrl, it.checkInCount,
-                    it.addedShopsCount, it.addedRoastersCount, it.followersCount)
+                    it.addedShopsCount, it.addedRoastersCount, it.followersCount, it.details)
             }
         }
             .drop(1)

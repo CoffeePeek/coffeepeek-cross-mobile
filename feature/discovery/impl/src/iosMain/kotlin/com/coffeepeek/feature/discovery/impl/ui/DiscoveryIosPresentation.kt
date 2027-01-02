@@ -67,6 +67,8 @@ data class DiscoveryIosShop(
     val favoriteLabel: String, val open: Boolean, val isNew: Boolean, val hours: String?, val decoration: DiscoveryIosShopDecoration?,
     /** Map cards only: the details are still unknown, so their rows show placeholders. */
     val detailsPending: Boolean = false,
+    /** Map cards only: the cover first, then the photos stacked behind it. */
+    val photoUrls: List<String> = emptyList(),
 )
 
 data class DiscoveryIosChip(val id: String, val title: String, val selected: Boolean)

@@ -60,8 +60,6 @@ internal class AddShopViewModel(
             }
             is AddShopAction.Description -> updateState { copy(description = action.value) }
             is AddShopAction.City -> updateState { copy(cityId = action.id) }
-            is AddShopAction.Price -> updateState { copy(priceRange = action.value) }
-            is AddShopAction.Wave -> updateState { copy(coffeeWave = action.value) }
             is AddShopAction.Phone -> updateState { copy(phone = action.value) }
             is AddShopAction.Email -> updateState { copy(email = action.value) }
             is AddShopAction.Website -> updateState { copy(website = action.value) }
@@ -70,8 +68,6 @@ internal class AddShopViewModel(
             is AddShopAction.RemovePhoto -> updateState { copy(photos = photos.filterIndexed { i, _ -> i != action.index }) }
             is AddShopAction.AddMenuPhotos -> updateState { copy(menuPhotos = menuPhotos + action.photos.take((ContributionLimits.MENU_PHOTOS - menuPhotos.size).coerceAtLeast(0))) }
             is AddShopAction.RemoveMenuPhoto -> updateState { copy(menuPhotos = menuPhotos.filterIndexed { i, _ -> i != action.index }) }
-            is AddShopAction.ToggleBean -> updateState { copy(beanIds = beanIds.toggle(action.id)) }
-            is AddShopAction.ToggleEquipment -> updateState { copy(equipmentIds = equipmentIds.toggle(action.id)) }
             is AddShopAction.ToggleRoaster -> updateState { copy(roasterIds = roasterIds.toggle(action.id)) }
             is AddShopAction.ToggleBrewMethod -> updateState { copy(brewMethodIds = brewMethodIds.toggle(action.id)) }
             is AddShopAction.PerDay -> setPerDay(action.enabled)
@@ -208,11 +204,7 @@ private fun AddShopState.toNewShop(city: String) = NewShop(
     latitude = latitude,
     longitude = longitude,
     description = description.trim().takeIf(String::isNotEmpty),
-    priceRange = priceRange,
-    coffeeWave = coffeeWave,
     contacts = contacts,
-    equipmentIds = equipmentIds.toList(),
-    beanIds = beanIds.toList(),
     roasterIds = roasterIds.toList(),
     brewMethodIds = brewMethodIds.toList(),
     photos = photos,

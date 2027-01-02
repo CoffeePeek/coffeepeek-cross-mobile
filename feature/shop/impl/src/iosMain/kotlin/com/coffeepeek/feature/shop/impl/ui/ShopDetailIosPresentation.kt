@@ -14,6 +14,7 @@ data class ShopDetailIosState(
     val generation: Int, val loading: Boolean, val hasError: Boolean, val loggedIn: Boolean,
     val favorite: Boolean, val favoriteEnabled: Boolean, val favoriteBusy: Boolean,
     val favoriteSelection: Boolean, val favoriteLabel: String,
+    val wantToTry: Boolean, val wantToTryBusy: Boolean, val wantToTryLabel: String,
     val scheduleExpanded: Boolean, val featuresExpanded: Boolean, val priceInfoVisible: Boolean, val waveInfoVisible: Boolean,
     val message: String?, val details: ShopDetailIosDetails?, val checkIns: ShopCheckInListSnapshot,
     val labels: Map<String, String>, val checkInDates: Map<String, String>,

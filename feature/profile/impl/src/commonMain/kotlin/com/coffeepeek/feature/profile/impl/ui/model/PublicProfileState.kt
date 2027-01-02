@@ -42,7 +42,12 @@ internal data class PublicProfileState(
     val connectionsError: PublicProfileError? = null,
     val hasMoreConnections: Boolean = false,
     val followingCount: Int? = null,
-)
+) {
+    /** Favorites are read for the owner only; null for visitors and until the list has loaded. */
+    val favoritesCount: Int? get() = profile?.favorites?.size?.takeIf {
+        isOwnProfile && (it > 0 || !isLoading && !isLoadingFavorites && favoritesError == null)
+    }
+}
 
 /** The month shown first is the current one in Minsk (UTC+3), as the server counts activity. */
 @OptIn(ExperimentalTime::class)

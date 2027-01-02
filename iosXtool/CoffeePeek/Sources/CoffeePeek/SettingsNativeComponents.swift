@@ -15,7 +15,7 @@ enum SettingsNativeStyle {
                                       @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title {
-                Text(title.uppercased()).font(CoffeePeekNativeStyle.font(.caption))
+                Text(title.lowercased()).font(CoffeePeekNativeStyle.font(.caption))
                     .foregroundStyle(CoffeePeekNativeStyle.secondary).accessibilityAddTraits(.isHeader)
             }
             if let description { Text(description).font(CoffeePeekNativeStyle.font(.callout)).foregroundStyle(CoffeePeekNativeStyle.secondary) }

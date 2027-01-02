@@ -14,26 +14,19 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_da
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_earlier
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_hours
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_later
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_menu_photos_hint
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_menu_photos_title
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_mode
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_mode_footer
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_open
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_opening
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_per_day
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_photos_hint
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_photos_title
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_schedule_intro
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_work_days
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_work_days_count
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_work_days_footer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -57,18 +50,17 @@ import com.coffeepeek.feature.contributions.impl.shop.AddShopState
 
 @Composable
 internal fun StepPhotos(state: AddShopState, host: AddShopHost, onAction: (AddShopAction) -> Unit) {
-    OptionalLegend()
     ContributionPhotos(
         state.photos, ContributionLimits.SHOP_PHOTOS, stringResource(Res.string.contributions_shop_photos_title),
-        stringResource(Res.string.contributions_shop_photos_hint, ContributionLimits.SHOP_PHOTOS),
-        { onAction(AddShopAction.AddPhotos(it)) }, { onAction(AddShopAction.RemovePhoto(it)) }, picker = host.photoPicker
-        )
+        hint = null, onAdd = { onAction(AddShopAction.AddPhotos(it)) },
+        onRemove = { onAction(AddShopAction.RemovePhoto(it)) }, picker = host.photoPicker,
+    )
     Spacer(Modifier.height(CoffeePeekDimens.spacing6))
     ContributionPhotos(
         state.menuPhotos, ContributionLimits.MENU_PHOTOS, stringResource(Res.string.contributions_shop_menu_photos_title),
-        stringResource(Res.string.contributions_shop_menu_photos_hint, ContributionLimits.MENU_PHOTOS),
-        { onAction(AddShopAction.AddMenuPhotos(it)) }, { onAction(AddShopAction.RemoveMenuPhoto(it)) }, picker = host.photoPicker
-        )
+        hint = null, onAdd = { onAction(AddShopAction.AddMenuPhotos(it)) },
+        onRemove = { onAction(AddShopAction.RemoveMenuPhoto(it)) }, picker = host.photoPicker,
+    )
 }
 
 @Composable
@@ -80,10 +72,11 @@ internal fun CheckmarkSection(
     footer: String? = null,
     leading: (@Composable (CatalogOption) -> Unit)? = null,
     extraRows: (@Composable () -> Unit)? = null,
+    prominentTitle: Boolean = false,
     headerRow: (@Composable () -> Unit)? = null,
 ) {
     if (items.isEmpty() && extraRows == null) return
-    CoffeePeekGroupSection(title = title, footer = footer) {
+    CoffeePeekGroupSection(title = title, footer = footer, prominentTitle = prominentTitle) {
         if (headerRow != null) {
             headerRow()
             if (items.isNotEmpty() || extraRows != null) CoffeePeekRowSeparator()
@@ -101,13 +94,8 @@ internal fun CheckmarkSection(
 
 @Composable
 internal fun StepSchedule(state: AddShopState, onAction: (AddShopAction) -> Unit) {
-    OptionalLegend()
-    Text(
-        stringResource(Res.string.contributions_shop_schedule_intro), style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = CoffeePeekDimens.spacing4),
-    )
     Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing6)) {
-        CoffeePeekGroupSection(stringResource(Res.string.contributions_shop_mode), footer = stringResource(Res.string.contributions_shop_mode_footer)) {
+        CoffeePeekGroupSection(stringResource(Res.string.contributions_shop_mode), prominentTitle = true) {
             CoffeePeekSwitchRow(stringResource(Res.string.contributions_shop_per_day), state.perDay) { onAction(AddShopAction.PerDay(it)) }
         }
         if (state.perDay) state.days.forEach { DaySection(it, onAction) } else UnifiedSchedule(state, onAction)
@@ -116,14 +104,14 @@ internal fun StepSchedule(state: AddShopState, onAction: (AddShopAction) -> Unit
 
 @Composable
 private fun UnifiedSchedule(state: AddShopState, onAction: (AddShopAction) -> Unit) {
-    CoffeePeekGroupSection(stringResource(Res.string.contributions_shop_hours)) {
+    CoffeePeekGroupSection(stringResource(Res.string.contributions_shop_hours), prominentTitle = true) {
         TimeRow(Res.string.contributions_shop_opening, state.open) { onAction(AddShopAction.AdjustOpen(it)) }
         CoffeePeekRowSeparator()
         TimeRow(Res.string.contributions_shop_closing, state.close) { onAction(AddShopAction.AdjustClose(it)) }
     }
     CoffeePeekGroupSection(
         stringResource(Res.string.contributions_shop_work_days), trailing = stringResource(Res.string.contributions_shop_work_days_count, 7 - state.closedDays.size),
-        footer = stringResource(Res.string.contributions_shop_work_days_footer),
+        prominentTitle = true,
     ) {
         WeekOrder.forEachIndexed { index, day ->
             if (index > 0) CoffeePeekRowSeparator()
@@ -134,7 +122,7 @@ private fun UnifiedSchedule(state: AddShopState, onAction: (AddShopAction) -> Un
 
 @Composable
 private fun DaySection(day: DayInput, onAction: (AddShopAction) -> Unit) {
-    CoffeePeekGroupSection(dayName(day.day)) {
+    CoffeePeekGroupSection(dayName(day.day), prominentTitle = true) {
         CoffeePeekSwitchRow(stringResource(Res.string.contributions_shop_open), !day.closed) { onAction(AddShopAction.SetDayOpen(day.day, it)) }
         if (!day.closed) {
             CoffeePeekRowSeparator()

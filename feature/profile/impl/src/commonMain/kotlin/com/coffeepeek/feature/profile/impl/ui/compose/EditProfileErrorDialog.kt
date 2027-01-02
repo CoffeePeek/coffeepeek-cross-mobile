@@ -38,6 +38,7 @@ private fun EditProfileError.messageResource(): StringResource = when (this) {
     EditProfileError.Avatar -> Res.string.profile_edit_error_avatar
     EditProfileError.Username -> Res.string.profile_edit_error_username
     EditProfileError.About -> Res.string.profile_edit_error_about
+    EditProfileError.Details -> Res.string.profile_edit_error_details
     EditProfileError.UsernameLimit -> Res.string.profile_edit_error_username_limit
     EditProfileError.UsernameTaken -> Res.string.profile_edit_error_username_taken
     EditProfileError.InvalidUsername -> Res.string.profile_edit_error_username_invalid

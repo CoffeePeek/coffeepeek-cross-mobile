@@ -135,8 +135,6 @@ private struct ShopCheckInNativePhotos: View {
 
     var body: some View {
         CheckInNativeField(title: strings["shop_checkin_form_photos"]) {
-            Text(strings.format("shop_checkin_form_photos_hint", 5))
-                .font(CoffeePeekNativeStyle.font(.small)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             Text(strings.format("shop_review_photo_count", photos.count, 5)).font(CoffeePeekNativeStyle.font(.small))
             if !photos.isEmpty {
                 Text(strings["coffeepeek_photos_manage_hint"])

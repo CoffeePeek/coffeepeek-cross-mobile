@@ -5,8 +5,11 @@ import com.coffeepeek.core.presentation.MviViewModel
 import com.coffeepeek.feature.profile.api.OwnProfile
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
 import com.coffeepeek.feature.profile.api.ProfileAvatarImage
+import com.coffeepeek.feature.profile.api.ProfileCitiesPort
+import com.coffeepeek.feature.profile.api.ProfileDetails
 import com.coffeepeek.feature.profile.api.ProfileEditPort
 import com.coffeepeek.feature.profile.api.UsernameChangeFailure
+import com.coffeepeek.feature.profile.domain.profileSocialUsername
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileAction
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileError
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileEvent
@@ -17,10 +20,14 @@ import kotlinx.coroutines.launch
 internal class EditProfileViewModel(
     private val accounts: ProfileAccountPort,
     private val edit: ProfileEditPort,
+    private val cities: ProfileCitiesPort,
 ) : MviViewModel<EditProfileState, EditProfileAction, EditProfileEvent>(EditProfileState()) {
     private val ownerAccount = accounts.activeAccount()
     private val ownerScope = accounts.cacheScope()
-    init { load() }
+    init {
+        load()
+        onAction(EditProfileAction.LoadCities)
+    }
 
     override suspend fun handleActionInternal(action: EditProfileAction) {
         when (action) {
@@ -30,6 +37,9 @@ internal class EditProfileViewModel(
             is EditProfileAction.AboutChanged -> if (!currentState.isSaving) updateState {
                 copy(about = action.value.take(EditProfileState.MAX_ABOUT))
             }
+            is EditProfileAction.CityChanged -> editDetails { copy(city = action.name) }
+            is EditProfileAction.SocialChanged -> editDetails { withSocial(action.network, profileSocialUsername(action.value)) }
+            EditProfileAction.LoadCities -> loadCities()
             is EditProfileAction.AvatarPicked -> if (!currentState.isSaving) pickAvatar(action.image)
             EditProfileAction.DismissError -> updateState { copy(error = null, usernameRetryAtUtc = null) }
             EditProfileAction.Reload -> if (!currentState.isSaving) {
@@ -40,6 +50,15 @@ internal class EditProfileViewModel(
             EditProfileAction.ConfirmUsernameChange -> confirmUsernameChange()
             EditProfileAction.Save -> requestSave()
         }
+    }
+
+    private fun editDetails(edit: ProfileDetails.() -> ProfileDetails) {
+        if (!currentState.isSaving) updateState { copy(details = details.edit()) }
+    }
+
+    private suspend fun loadCities() {
+        updateState { copy(citiesFailed = false) }
+        cities.cityNames().onSuccess { updateState { copy(cities = it) } }.onFailure { updateState { copy(citiesFailed = true) } }
     }
 
     private fun pickAvatar(image: ProfileAvatarImage) = updateState {
@@ -60,7 +79,8 @@ internal class EditProfileViewModel(
     private fun apply(profile: OwnProfile) = updateState {
         copy(
             username = profile.userName, about = profile.about.orEmpty(), avatarUrl = profile.avatarUrl,
-            originalUsername = profile.userName, originalAbout = profile.about.orEmpty(), isLoading = false,
+            originalUsername = profile.userName, originalAbout = profile.about.orEmpty(),
+            details = profile.details, originalDetails = profile.details, isLoading = false,
         )
     }
 
@@ -83,12 +103,13 @@ internal class EditProfileViewModel(
 
     private suspend fun save(form: EditProfileState) {
         updateState { copy(isSaving = true, error = null, usernameRetryAtUtc = null, usernameToConfirm = null) }
-        // The three writes belong to the account that started the save: if another account becomes active between them, the rest is not sent.
+        // The writes belong to the account that started the save: if another account becomes active between them, the rest is not sent.
         val owner = ownerAccount
         try {
             if (!saveAvatar(form.pendingAvatar) || !stillOwnedBy(owner)) return
             if (!saveUsername(form) || !stillOwnedBy(owner)) return
-            if (!saveAbout(form)) return
+            if (!saveAbout(form) || !stillOwnedBy(owner)) return
+            if (!saveDetails(form)) return
             sendEvent(EditProfileEvent.Saved)
         } finally {
             updateState { copy(isSaving = false) }
@@ -119,6 +140,13 @@ internal class EditProfileViewModel(
         if (about == form.originalAbout) return true
         edit.updateAbout(about).onFailure { return fail(EditProfileError.About) }
         updateState { copy(originalAbout = about) }
+        return true
+    }
+
+    private suspend fun saveDetails(form: EditProfileState): Boolean {
+        if (form.details == form.originalDetails) return true
+        edit.updateDetails(form.originalDetails, form.details).onFailure { return fail(EditProfileError.Details) }
+        updateState { copy(originalDetails = form.details) }
         return true
     }
 

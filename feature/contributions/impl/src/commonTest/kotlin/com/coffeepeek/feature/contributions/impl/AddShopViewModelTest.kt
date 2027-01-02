@@ -205,21 +205,25 @@ class AddShopViewModelTest {
     }
 
     @Test fun theSubmittedShopHasTrimmedTextBlankOptionalsAsNullAndTheSelections() = runTest(dispatcher) {
-        catalogs.catalogs = { Result.success(Catalogs(cities = listOf(minsk), beans = listOf(CatalogOption("arabica", "Арабика")))) }
+        catalogs.catalogs = { Result.success(Catalogs(cities = listOf(minsk),
+            beans = listOf(CatalogOption("arabica", "Арабика")), equipment = listOf(CatalogOption("grinder", "Grinder")),
+            roasters = listOf(CatalogOption("roast", "Roaster")), brewMethods = listOf(CatalogOption("v60", "V60")))) }
         val sent = mutableListOf<NewShop>()
         repository.shopSubmit = { sent += it; Result.success(Unit) }
         val vm = model()
         vm.send(
-            AddShopAction.Name("  Кофейня  "), AddShopAction.Address("  Улица, 1 "), AddShopAction.Description("   "), AddShopAction.Wave(ProposedWave.Second),
-            AddShopAction.Email("shop@example.com"), AddShopAction.ToggleBean("arabica"), AddShopAction.ToggleEquipment("grinder"), AddShopAction.ToggleEquipment("grinder"),
+            AddShopAction.Name("  Кофейня  "), AddShopAction.Address("  Улица, 1 "), AddShopAction.Description("   "),
+            AddShopAction.Email("shop@example.com"),
             AddShopAction.ToggleRoaster("roast"), AddShopAction.ToggleBrewMethod("v60"), AddShopAction.AddPhotos(listOf(photo(1))), AddShopAction.AddMenuPhotos(listOf(photo(2))),
             scope = this,
         )
         repeat(5) { vm.send(AddShopAction.Next, scope = this) }
         val shop = sent.single()
         assertEquals("Кофейня", shop.name); assertEquals("Улица, 1", shop.address); assertEquals("minsk", shop.cityId); assertNull(shop.description)
-        assertEquals(ProposedWave.Second, shop.coffeeWave); assertEquals(Contacts("", "shop@example.com", "", ""), shop.contacts)
-        assertEquals(listOf("arabica"), shop.beanIds); assertTrue(shop.equipmentIds.isEmpty()); assertEquals(listOf("roast"), shop.roasterIds); assertEquals(listOf("v60"), shop.brewMethodIds)
+        assertNull(shop.coffeeWave); assertNull(shop.priceRange)
+        assertEquals(Contacts("", "shop@example.com", "", ""), shop.contacts)
+        assertTrue(shop.beanIds.isEmpty()); assertTrue(shop.equipmentIds.isEmpty())
+        assertEquals(listOf("roast"), shop.roasterIds); assertEquals(listOf("v60"), shop.brewMethodIds)
         assertEquals(1, shop.photos.size); assertEquals(1, shop.menuPhotos.size)
     }
 

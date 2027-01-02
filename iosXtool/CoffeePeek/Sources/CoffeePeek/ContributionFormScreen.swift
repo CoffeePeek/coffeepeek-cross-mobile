@@ -15,11 +15,7 @@ private func contributionFormSample(_ kind: String, step: Int = 0, section: Stri
         ContributionInput(key: "address", value: "Sandbox street, 1", issues: []),
         ContributionInput(key: "website", value: "coffeepeek.by", issues: [])
     ]
-    let waveOptions = (1...4).map { level in
-        ContributionOption(id: String(level), name: String(level), selected: level == 3, photoUrl: nil)
-    }
     let groups = [
-        ContributionOptionGroup(key: "wave", options: waveOptions),
         ContributionOptionGroup(key: "city", options: [ContributionOption(id: "minsk", name: "Minsk", selected: true, photoUrl: nil)]),
         ContributionOptionGroup(key: "brewMethods", options: ["V60", "AeroPress", "Chemex", "Kalita", "French press", "Siphon"].map {
             ContributionOption(id: $0, name: $0, selected: $0 == "V60", photoUrl: nil)
@@ -41,6 +37,10 @@ private func contributionFormSample(_ kind: String, step: Int = 0, section: Stri
 }
 #Preview("Add shop light") { contributionFormSample("AddShop").preferredColorScheme(.light) }
 #Preview("Add shop dark") { contributionFormSample("AddShop").preferredColorScheme(.dark) }
+#Preview("Shop contacts light") { contributionFormSample("AddShop", step: 1).preferredColorScheme(.light) }
+#Preview("Shop contacts dark") { contributionFormSample("AddShop", step: 1).preferredColorScheme(.dark) }
+#Preview("Shop photos light") { contributionFormSample("AddShop", step: 2).preferredColorScheme(.light) }
+#Preview("Shop photos dark") { contributionFormSample("AddShop", step: 2).preferredColorScheme(.dark) }
 #Preview("Add roaster light") { contributionFormSample("AddRoaster").preferredColorScheme(.light) }
 #Preview("Add roaster dark") { contributionFormSample("AddRoaster").preferredColorScheme(.dark) }
 #Preview("Suggest change light") { contributionFormSample("Suggest").preferredColorScheme(.light) }
@@ -230,19 +230,13 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             field("address", showsMap: true)
             if let hint = state.locationHint { Text(strings.locationHint(hint)).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary) }
         case 1:
-            Text(strings.text("shop_contacts_intro")).foregroundStyle(CoffeePeekNativeStyle.secondary)
             contacts
         case 2:
             photos(menu: false)
             photos(menu: true)
         case 3:
-            Text(strings.text("shop_features_intro")).foregroundStyle(CoffeePeekNativeStyle.secondary)
-            wave
-            price
             compactChoices("roasters", onAddRoaster: onAddRoaster)
             compactChoices("brewMethods")
-            choices("beans")
-            choices("equipment")
         default:
             ContributionScheduleContent(state: state, strings: strings, onAction: onSchedule)
         }
@@ -255,7 +249,6 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
             if state.loading { CoffeePeekNativeLoader(label: strings.text("loading"), size: 32, showsLabel: true) }
             city
             field("address")
-            Text(strings.text("roaster_location_hint")).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
             field("instagram")
             field("website")
             photos(menu: false)
@@ -366,26 +359,6 @@ struct ContributionFormContent<Photo: View, OptionImage: View>: View {
         }.buttonStyle(.plain)
         .accessibilityLabel(strings.text("city_description"))
         .disabled(options.isEmpty)
-    }
-
-    private var wave: some View {
-        let options = state.group("wave")
-        let index = options.firstIndex(where: \.selected).map { $0 + 1 } ?? 0
-        let labels = options.map { strings.format("wave_value", $0.name) }
-        return CoffeePeekNativeWaveSlider(title: strings.text("wave_title"), waves: [strings.text("wave_unset")] + labels,
-            selectedIndex: index) { selected in
-            onEdit("wave", selected == 0 ? "" : options[selected - 1].id)
-        }
-    }
-
-    private var price: some View {
-        let options = state.group("price")
-        let index = options.firstIndex(where: \.selected).map { $0 + 1 } ?? 0
-        let labels = options.map { strings.format("price_cappuccino", $0.name) }
-        return CoffeePeekNativeWaveSlider(title: strings.text("price_title"), waves: [strings.text("wave_unset")] + labels,
-            selectedIndex: index) { selected in
-            onEdit("price", selected == 0 ? "" : options[selected - 1].id)
-        }
     }
 
     private func choices(_ key: String) -> some View {
@@ -622,7 +595,6 @@ private struct CompactContributionChoices<OptionImage: View>: View {
                 }
                 if let onAddRoaster {
                     action(strings.text("shop_add_roaster"), onAddRoaster)
-                    Text(strings.text("shop_roasters_footer")).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(CoffeePeekNativeStyle.secondary)
                 }
             }.padding(12).background(CoffeePeekNativeStyle.surface, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusBlock))
         }

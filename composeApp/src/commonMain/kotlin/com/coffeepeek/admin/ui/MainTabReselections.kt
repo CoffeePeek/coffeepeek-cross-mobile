@@ -10,6 +10,8 @@ internal class MainTabReselections {
     val search = searchRequests.asSharedFlow()
 
     fun onTabPressed(tab: Navigator.Screen, isSelected: Boolean) {
-        if (isSelected && tab == Navigator.Screen.FeedTab) searchRequests.tryEmit(Unit)
+        if (isSelected && (tab == Navigator.Screen.SearchTab || tab == Navigator.Screen.FeedTab)) {
+            searchRequests.tryEmit(Unit)
+        }
     }
 }

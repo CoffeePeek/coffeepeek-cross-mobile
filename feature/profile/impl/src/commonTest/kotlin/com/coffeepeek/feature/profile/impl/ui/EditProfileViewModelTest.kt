@@ -2,8 +2,10 @@ package com.coffeepeek.feature.profile.impl.ui
 
 import androidx.lifecycle.ViewModelStore
 import com.coffeepeek.feature.profile.api.ProfileAvatarImage
+import com.coffeepeek.feature.profile.api.ProfileDetails
 import com.coffeepeek.feature.profile.api.ProfileEditPort
 import com.coffeepeek.feature.profile.api.UsernameChangeFailure
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileError
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileAction
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileEvent
@@ -35,8 +37,9 @@ class EditProfileViewModelTest {
     @BeforeTest fun setUp() { Dispatchers.setMain(dispatcher) }
     @AfterTest fun tearDown() { store.clear(); Dispatchers.resetMain() }
 
-    private fun model(accounts: FakeProfileAccounts = FakeProfileAccounts(), edit: FakeEdit = FakeEdit()) =
-        EditProfileViewModel(accounts, edit).also { store.put("edit-${nextKey++}", it) }
+    private fun model(accounts: FakeProfileAccounts = FakeProfileAccounts(), edit: FakeEdit = FakeEdit(),
+        cities: () -> Result<List<String>> = { Result.success(listOf("Minsk", "Brest")) }) =
+        EditProfileViewModel(accounts, edit) { cities() }.also { store.put("edit-${nextKey++}", it) }
 
     private fun EditProfileViewModel.act(action: EditProfileAction) { onAction(action); dispatcher.scheduler.runCurrent() }
     private fun image(size: Int = 1, name: String = "a.png", type: String = "image/png") = ProfileAvatarImage(name, type, ByteArray(size))
@@ -263,6 +266,42 @@ class EditProfileViewModelTest {
         assertEquals(1, edit.calls.size)
     }
 
+    @Test fun cityAndSocialNetworksAreSavedTogetherAfterTheOtherFields() = runTest(dispatcher) {
+        val edit = FakeEdit()
+        val vm = model(edit = edit); runCurrent()
+        assertEquals(listOf("Minsk", "Brest"), vm.state.value.cities)
+        vm.act(EditProfileAction.AboutChanged("New"))
+        vm.act(EditProfileAction.CityChanged("Brest"))
+        vm.act(EditProfileAction.SocialChanged(ProfileSocialNetwork.Telegram, "https://t.me/anna"))
+        vm.act(EditProfileAction.Save)
+        assertEquals(listOf("about:New", "details:Brest:{Telegram=anna}"), edit.calls)
+        assertFalse(vm.state.value.hasChanges)
+    }
+
+    @Test fun anInvalidSocialUsernameBlocksSavingUntilItIsFixedOrCleared() = runTest(dispatcher) {
+        val vm = model(); runCurrent()
+        vm.act(EditProfileAction.SocialChanged(ProfileSocialNetwork.Instagram, "анна"))
+        assertEquals(setOf(ProfileSocialNetwork.Instagram), vm.state.value.invalidSocials)
+        assertFalse(vm.state.value.canSave)
+        vm.act(EditProfileAction.SocialChanged(ProfileSocialNetwork.Instagram, ""))
+        assertTrue(vm.state.value.invalidSocials.isEmpty())
+        assertFalse(vm.state.value.hasChanges)
+    }
+
+    @Test fun aFailedDetailsSaveKeepsTheDraftAndTheCityListCanBeRetried() = runTest(dispatcher) {
+        var cities = Result.failure<List<String>>(IllegalStateException("offline"))
+        val vm = model(edit = FakeEdit().apply { details = Result.failure(IllegalStateException("404")) }, cities = { cities }); runCurrent()
+        assertTrue(vm.state.value.citiesFailed)
+        cities = Result.success(listOf("Minsk"))
+        vm.act(EditProfileAction.LoadCities)
+        assertFalse(vm.state.value.citiesFailed)
+        vm.act(EditProfileAction.CityChanged("Minsk"))
+        vm.act(EditProfileAction.Save)
+        assertEquals(EditProfileError.Details, vm.state.value.error)
+        assertEquals("Minsk", vm.state.value.details.city)
+        assertTrue(vm.state.value.hasChanges)
+    }
+
     @Test fun usernameFailuresUseTypedPresentationErrors() = runTest(dispatcher) {
         val cases = listOf(
             UsernameChangeFailure.Reason.Taken to EditProfileError.UsernameTaken,
@@ -288,6 +327,8 @@ class EditProfileViewModelTest {
         var onUsername: () -> Unit = {}
         override suspend fun updateAvatar(image: ProfileAvatarImage): Result<Unit> { calls += "avatar:${image.fileName}:${image.contentType}"; gate?.await(); onAvatar(); return avatar }
         override suspend fun updateUsername(username: String): Result<Unit> { calls += "username:$username"; gate?.await(); onUsername(); return this.username }
+        var details: Result<Unit> = Result.success(Unit)
+        override suspend fun updateDetails(from: ProfileDetails, to: ProfileDetails): Result<Unit> { calls += "details:${to.city}:${to.socials}"; return details }
         override suspend fun updateAbout(about: String): Result<Unit> { calls += "about:$about"; gate?.await(); return this.about }
     }
 }

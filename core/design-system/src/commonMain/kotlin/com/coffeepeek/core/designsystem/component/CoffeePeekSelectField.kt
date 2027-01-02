@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
@@ -53,6 +54,7 @@ fun CoffeePeekSelectField(
     isPlaceholder: Boolean = false,
     errorDescription: String? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
+    containerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f),
 ) {
     coffeePeekValidateSelectOptions(options)
     val interactive = enabled && options.isNotEmpty()
@@ -61,7 +63,7 @@ fun CoffeePeekSelectField(
         val invalid = errorDescription != null
         Row(
             Modifier.fillMaxWidth().clip(shape)
-                .background(if (invalid) MaterialTheme.colorScheme.error.copy(alpha = 0.05f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+                .background(if (invalid) MaterialTheme.colorScheme.error.copy(alpha = 0.05f) else containerColor)
                 .border(1.dp, if (invalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline, shape)
                 .clickable(enabled = interactive, role = Role.Button, onClick = openMenu)
                 .semantics(mergeDescendants = true) {
@@ -115,6 +117,7 @@ private fun CoffeePeekSelectFieldPreviewContent(darkTheme: Boolean) = CoffeePeek
                 CoffeePeekSelectOption(label, label, label == selected) { selected = label }
             }
             CoffeePeekSelectField(selected, options, "Drink")
+            CoffeePeekSelectField(selected, options, "Drink", containerColor = MaterialTheme.colorScheme.surface)
             CoffeePeekSelectField("Choose a city", emptyList(), "City", isPlaceholder = true)
             CoffeePeekSelectField("Choose a city", options.map { it.copy(selected = false) }, "City",
                 isPlaceholder = true, errorDescription = "Choose a city")

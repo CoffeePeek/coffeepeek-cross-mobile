@@ -53,7 +53,7 @@ data class IosDiscoveryShop(
     val rating: String?, val detail: String?, val distance: String?, val kind: String,
     val tags: List<String>, val favorite: Boolean, val favoriteBusy: Boolean,
     val favoriteLabel: String, val open: Boolean, val isNew: Boolean, val hours: String?, val decoration: IosDiscoveryShopDecoration?,
-    val detailsPending: Boolean,
+    val detailsPending: Boolean, val photoUrls: List<String>,
 )
 
 data class IosDiscoveryChip(val id: String, val title: String, val selected: Boolean)

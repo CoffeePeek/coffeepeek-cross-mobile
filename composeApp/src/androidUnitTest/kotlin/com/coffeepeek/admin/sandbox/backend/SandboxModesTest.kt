@@ -5,7 +5,7 @@ import kotlin.test.*
 class SandboxModesTest {
     @Test fun firstChoiceOfEverySettingIsOrdinary() {
         val normal = SandboxModes()
-        assertTrue(listOf(normal.scenario, normal.discovery, normal.feed, normal.contributions, normal.cities, normal.authPolicy, normal.updatePolicy)
+        assertTrue(listOf(normal.scenario, normal.discovery, normal.feed, normal.contributions, normal.cities, normal.rating, normal.authPolicy, normal.updatePolicy)
             .all { it.ordinal == 0 })
     }
 

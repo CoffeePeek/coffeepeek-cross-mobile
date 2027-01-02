@@ -2,7 +2,6 @@ package com.coffeepeek.feature.homecheckin.impl.ui.compose.component
 
 import com.coffeepeek.feature.homecheckin.impl.resources.Res
 import com.coffeepeek.feature.homecheckin.impl.resources.home_check_in_photos
-import com.coffeepeek.feature.homecheckin.impl.resources.home_check_in_photos_hint
 import com.coffeepeek.feature.homecheckin.impl.resources.home_check_in_photos_count
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,8 +28,6 @@ internal fun HomeCheckInEditorPhotos(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Res.string.home_check_in_photos), style = MaterialTheme.typography.labelLarge)
-        Text(stringResource(Res.string.home_check_in_photos_hint), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(Res.string.home_check_in_photos_count, photos.size), style = MaterialTheme.typography.labelMedium)
         CoffeePeekPhotoAttachments(photos, enabled, pickerLoading, 5, onMove, onRemove, { onAdd(5 - photos.size) },
             photo = { upload, modifier, scale -> photo(upload, modifier, scale == ContentScale.Fit) },

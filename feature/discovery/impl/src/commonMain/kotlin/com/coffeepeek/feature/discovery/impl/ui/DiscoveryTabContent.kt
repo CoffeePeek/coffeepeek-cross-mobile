@@ -41,27 +41,30 @@ internal fun DiscoveryTabContent(
     focus: MapFocus?, onAction: (SearchAction) -> Unit, modifier: Modifier = Modifier,
     onSearchPresentation: (listActive: Boolean, mapActive: Boolean) -> Unit,
     editorial: EditorialCollectionsEntry? = null,
-    map: @Composable (DiscoveryMapPresentation, () -> Unit, Modifier) -> Unit,
+    map: (@Composable (DiscoveryMapPresentation, () -> Unit, Modifier) -> Unit)? = null,
 ) {
     val ui = rememberDiscoveryTabState()
+    val hasMap = map != null
     host.contentReady("/", host.isVisible() && state.showsDiscovery && !state.isLoading && state.error == null && !ui.mapExpanded && !ui.showRoasters && !ui.showEditorial)
     val reduceMotion = host.reduceMotion()
     val motion = discoveryTabMotion(ui, state.showsDiscovery || ui.mapExpanded, reduceMotion)
     val toggleMap = discoveryMapToggle(ui, analytics)
     DiscoverySearchPresentation(ui, motion, host.isVisible(), onSearchPresentation)
     val context = DiscoveryRoasterContext(state.query, state.filters.roasterIds, state.filters.favoritesOnly)
-    DiscoveryTabEffects(ui, state.showsDiscovery, analytics, callbacks, focus, onAction, visible = host.isVisible())
+    val effectiveFocus = focus.takeIf { hasMap }
+    DiscoveryTabEffects(ui, state.showsDiscovery, analytics, callbacks, effectiveFocus, onAction, visible = host.isVisible())
     DiscoveryReselectionEffect(ui, state.showsDiscovery, callbacks.reselections, onAction)
-    if (host.isVisible() && focus == null && isIdleDiscovery(state, ui, motion)) host.onIdle()
+    if (host.isVisible() && effectiveFocus == null && isIdleDiscovery(state, ui, motion)) host.onIdle()
+    val editorialSlot: (@Composable (Boolean) -> Unit)? = editorial?.let { entry ->
+        { active -> DiscoveryEditorialSection(state, ui, motion, host, entry, callbacks, active) }
+    }
     BoxWithConstraints(modifier.fillMaxSize().onGloballyPositioned { ui.rootOrigin = it.positionInRoot() }) {
         val canvasSize = DpSize(maxWidth, maxHeight)
         DiscoverySearchLayer(state, ui, motion, host, roasters, context, bottomClearance,
-            callbacks.onAddShop, onAction, editorial = { active ->
-                DiscoveryEditorialSection(state, ui, motion, host, editorial, callbacks, active)
-            })
+            callbacks.onAddShop, onAction, showMap = hasMap, editorial = editorialSlot)
         DiscoveryRoasterOverlay(ui, roasters, context, reduceMotion, onAction)
         if (state.showFilters) FilterSheet(state, onAction)
-        if (ui.mapAnchor.width > 0f || ui.mapExpanded) DiscoveryMapLayer(ui, motion, host, canvasSize, toggleMap, map)
+        if (map != null && (ui.mapAnchor.width > 0f || ui.mapExpanded)) DiscoveryMapLayer(ui, motion, host, canvasSize, toggleMap, map)
         if (!ui.showEditorial) DiscoveryTabFeedback(state, ui, motion, host, callbacks, bottomClearance, onAction)
         DiscoveryEditorialOverlay(ui, editorial, host.isVisible(), reduceMotion, bottomClearance, callbacks.onOpenEditorialCollection)
     }

@@ -288,6 +288,9 @@ struct ShopDetailNativeData {
     var favoriteBusy = false
     var favoriteSelection = false
     var favoriteLabel = ""
+    var wantToTry = false
+    var wantToTryBusy = false
+    var wantToTryLabel = ""
     var scheduleExpanded = false
     var featuresExpanded = false
     var priceVisible = false
@@ -316,6 +319,9 @@ struct ShopDetailNativeData {
         favoriteBusy = data.favoriteBusy
         favoriteSelection = data.favoriteSelection
         favoriteLabel = data.favoriteLabel
+        wantToTry = data.wantToTry
+        wantToTryBusy = data.wantToTryBusy
+        wantToTryLabel = data.wantToTryLabel
         scheduleExpanded = data.scheduleExpanded
         featuresExpanded = data.featuresExpanded
         priceVisible = data.priceInfoVisible

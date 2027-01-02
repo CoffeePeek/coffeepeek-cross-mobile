@@ -31,6 +31,14 @@ class DiscoveryMapControlsTests(unittest.TestCase):
         # The expanded map hides the tab bar, so the rail clears only the home indicator.
         self.assertIn(".padding(.bottom, max(16, windowBottomSafeInset + 12))", body)
 
+    def test_quick_filters_stay_under_the_search_field(self):
+        screen = (SOURCE_ROOT / "DiscoveryNativeScreen.swift").read_text(encoding="utf-8")
+        header = screen.split("private var header: some View {", 1)[1].split("private func updateExposure", 1)[0]
+
+        # Part of the measured header, so the suggestions and notices below it cannot cover the row.
+        self.assertRegex(header, r"searchHeader\(expanded: state\.mapExpanded\)\s+if !state\.picker && !state\.roastersExpanded \{\s+chips")
+        self.assertNotIn("DiscoveryQuickFilterRow", CONTROLS)
+
 
 if __name__ == "__main__":
     unittest.main()

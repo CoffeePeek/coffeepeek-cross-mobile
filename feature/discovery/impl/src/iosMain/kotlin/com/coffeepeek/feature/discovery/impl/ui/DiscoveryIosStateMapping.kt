@@ -75,7 +75,8 @@ private suspend fun DiscoveryIosResources.iosMapRows(map: MapState, search: Sear
     val details = map.cardDetailsOf(it.id)
     val row = iosShop(it, search)
     row.copy(detail = if (details == null) "—" else row.detail ?: text(Res.string.discovery_map_card_no_checkins),
-        hours = iosMapHours(details), detailsPending = map.isCardPending(it.id))
+        hours = iosMapHours(details), detailsPending = map.isCardPending(it.id),
+        photoUrls = details?.photoUrls.orEmpty())
 }
 
 private suspend fun DiscoveryIosResources.iosMapHours(details: MapShopDetails?): String {

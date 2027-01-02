@@ -18,6 +18,28 @@ App composition предоставляет сессию, media, навигаци
 Compose screen/editor/report renderer больше не является iOS fallback.
 Notification bell — app-supplied slot из [Notifications](../notifications/README.md).
 
+## Макет сообщений — 2026-12-30
+
+PR [#590](https://github.com/CoffeePeek/coffeepeek-cross-mobile/pull/590), ветка
+`experiment/onest-font`, локальные изменения от `7037ffb0c`.
+Android Compose открывает `CommunityMessagesEntry` из внутренней вкладки.
+Макет использует демонстрационные имена, пустое состояние диалогов,
+список друзей и раскрываемый список приглашений. Действия показывают сообщение
+о недоступности отправки, обращения к контактам/сети отсутствуют.
+Светлое и тёмное превью расположены рядом с компонентами, строки согласованы для en/ru/be.
+
+Сборка `directDebug`, `com.coffeepeek.debug` 2.7.0-debug (3692), прошла вместе
+с packaged DEX и `verifyFunctionBodyLimits`. Первый Gradle-запуск обнаружил
+превышение лимита `analyticsPage`; исправление прошло повторную проверку.
+Выполнены JVM-тесты: app directDebug — 876, playDebug — 876, design-system — 95,
+community impl — 156, без failures/errors; community api — NO-SOURCE.
+Android lint прошёл для app directDebug/playDebug, design-system, community api/impl.
+Windows harness не запустил Gradle из-за отсутствия `fcntl`, поэтому задачи
+выполнены вручную. iOS tooling — 64 passed, 6 skipped после повторного запуска
+с доступом Git Bash; Native/Xcode остаются pending. IDE identity unverified.
+По решению владельца визуальная проверка будет выполнена в Android Studio;
+ручной запуск и установка на Pixel 9 не выполнялись.
+
 ## Сохраняемые правила
 
 - Гость видит один читаемый чекин и teaser следующего при наличии. Sign-in CTA

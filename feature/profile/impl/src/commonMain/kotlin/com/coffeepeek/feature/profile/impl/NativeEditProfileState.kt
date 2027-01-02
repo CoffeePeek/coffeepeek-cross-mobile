@@ -1,6 +1,8 @@
 package com.coffeepeek.feature.profile.impl
 
 import com.coffeepeek.feature.profile.api.ProfileAvatarImage
+import com.coffeepeek.feature.profile.api.ProfileDetails
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileError
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileState
 import com.coffeepeek.feature.profile.impl.ui.model.UsernameError
@@ -11,6 +13,8 @@ data class NativeEditProfileState(
     val loading: Boolean, val saving: Boolean, val canSave: Boolean, val revoked: Boolean,
     val usernameErrorKey: String?, val aboutErrorKey: String?, val usernameToConfirm: String?,
     val errorTitleKey: String?, val errorMessageKey: String?, val retryAtUtc: String?, val loadFailed: Boolean,
+    val details: ProfileDetails = ProfileDetails(), val invalidSocials: Set<ProfileSocialNetwork> = emptySet(),
+    val cities: List<String> = emptyList(), val citiesFailed: Boolean = false,
 )
 
 internal fun EditProfileState.nativeSnapshot(revoked: Boolean = false): NativeEditProfileState {
@@ -21,6 +25,7 @@ internal fun EditProfileState.nativeSnapshot(revoked: Boolean = false): NativeEd
         usernameError.takeIf { username.isNotEmpty() }?.resourceKey(),
         if (aboutTooLong) "profile_edit_about_long" else null, usernameToConfirm,
         error?.titleKey(), error?.messageKey(), usernameRetryAtUtc, error == EditProfileError.Load,
+        details, invalidSocials, cities, citiesFailed,
     )
 }
 
@@ -44,6 +49,7 @@ private fun EditProfileError.messageKey() = when (this) {
     EditProfileError.Avatar -> "profile_edit_error_avatar"
     EditProfileError.Username -> "profile_edit_error_username"
     EditProfileError.About -> "profile_edit_error_about"
+    EditProfileError.Details -> "profile_edit_error_details"
     EditProfileError.UsernameLimit -> "profile_edit_error_username_limit"
     EditProfileError.UsernameTaken -> "profile_edit_error_username_taken"
     EditProfileError.InvalidUsername -> "profile_edit_error_username_invalid"

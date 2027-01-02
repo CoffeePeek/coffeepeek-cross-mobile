@@ -3,32 +3,23 @@ package com.coffeepeek.feature.settings.impl.ui.compose
 import androidx.compose.foundation.layout.Arrangement
 import com.coffeepeek.feature.settings.impl.resources.Res
 import com.coffeepeek.feature.settings.impl.resources.settings_add_roaster
-import com.coffeepeek.feature.settings.impl.resources.settings_add_roaster_description
 import com.coffeepeek.feature.settings.impl.resources.settings_add_shop
-import com.coffeepeek.feature.settings.impl.resources.settings_add_shop_description
 import com.coffeepeek.feature.settings.impl.resources.settings_city_not_selected
 import com.coffeepeek.feature.settings.impl.resources.settings_city_row
-import com.coffeepeek.feature.settings.impl.resources.settings_city_row_description
 import com.coffeepeek.feature.settings.impl.resources.settings_language_belarusian
 import com.coffeepeek.feature.settings.impl.resources.settings_language_english
-import com.coffeepeek.feature.settings.impl.resources.settings_language_row_description
 import com.coffeepeek.feature.settings.impl.resources.settings_language_russian
 import com.coffeepeek.feature.settings.impl.resources.settings_language_title
-import com.coffeepeek.feature.settings.impl.resources.settings_notifications_description
 import com.coffeepeek.feature.settings.impl.resources.settings_notifications_title
 import com.coffeepeek.feature.settings.impl.resources.settings_policy_row
 import com.coffeepeek.feature.settings.impl.resources.settings_rate_app
-import com.coffeepeek.feature.settings.impl.resources.settings_rate_app_description
 import com.coffeepeek.feature.settings.impl.resources.settings_section_add
 import com.coffeepeek.feature.settings.impl.resources.settings_section_other
-import com.coffeepeek.feature.settings.impl.resources.settings_section_other_description
 import com.coffeepeek.feature.settings.impl.resources.settings_section_settings
 import com.coffeepeek.feature.settings.impl.resources.settings_share
 import com.coffeepeek.feature.settings.impl.resources.settings_support
-import com.coffeepeek.feature.settings.impl.resources.settings_support_description
 import com.coffeepeek.feature.settings.impl.resources.settings_tab_title
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_row
-import com.coffeepeek.feature.settings.impl.resources.settings_theme_row_description
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_value_dark
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_value_light
 import com.coffeepeek.feature.settings.impl.resources.settings_theme_value_system
@@ -43,6 +34,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +50,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -104,7 +97,7 @@ internal fun SettingsContent(
     Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background, contentWindowInsets = WindowInsets(0, 0, 0, 0)) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding).statusBarsPadding().verticalScroll(rememberScrollState())) {
             Text(
-                stringResource(Res.string.settings_tab_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+                stringResource(Res.string.settings_tab_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = CoffeePeekDimens.settingsPagePadding, vertical = CoffeePeekDimens.spacing4),
             )
@@ -128,13 +121,13 @@ internal fun SettingsContent(
 private fun SettingsAddSection(navigation: SettingsNavigation) {
     CoffeePeekSettingsSection(title = stringResource(Res.string.settings_section_add)) {
         CoffeePeekSettingsRow(
-            CoffeePeekIcons.Add, stringResource(Res.string.settings_add_shop), stringResource(Res.string.settings_add_shop_description),
-            navigation.onAddShop, iconColors = CoffeePeekIconBadgePalette.Gold,
+            CoffeePeekIcons.Add, stringResource(Res.string.settings_add_shop),
+            onClick = navigation.onAddShop, iconColors = CoffeePeekIconBadgePalette.Gold,
         )
         CoffeePeekSettingsDivider()
         CoffeePeekSettingsRow(
-            CoffeePeekIcons.CoffeeBean, stringResource(Res.string.settings_add_roaster), stringResource(Res.string.settings_add_roaster_description),
-            navigation.onAddRoaster, iconColors = CoffeePeekIconBadgePalette.Mint,
+            CoffeePeekIcons.CoffeeBean, stringResource(Res.string.settings_add_roaster),
+            onClick = navigation.onAddRoaster, iconColors = CoffeePeekIconBadgePalette.Mint,
         )
     }
     Spacer(Modifier.height(CoffeePeekDimens.settingsSectionSpacing))
@@ -146,36 +139,33 @@ private fun SettingsPreferencesSection(
 ) {
     CoffeePeekSettingsSection(title = stringResource(Res.string.settings_section_settings)) {
         CoffeePeekSettingsRow(
-            CoffeePeekIcons.Location, stringResource(Res.string.settings_city_row), stringResource(Res.string.settings_city_row_description),
-            navigation.onCity, iconColors = CoffeePeekIconBadgePalette.Aqua,
+            CoffeePeekIcons.Location, stringResource(Res.string.settings_city_row),
+            onClick = navigation.onCity, iconColors = CoffeePeekIconBadgePalette.Aqua,
             trailing = { RowValue(state.cityName ?: stringResource(Res.string.settings_city_not_selected)) },
         )
         CoffeePeekSettingsDivider()
         CoffeePeekSettingsRow(
-            state.theme.icon(), stringResource(Res.string.settings_theme_row), stringResource(Res.string.settings_theme_row_description),
-            navigation.onTheme, iconColors = CoffeePeekIconBadgePalette.Violet,
+            state.theme.icon(), stringResource(Res.string.settings_theme_row),
+            onClick = navigation.onTheme, iconColors = CoffeePeekIconBadgePalette.Violet,
             trailing = { RowValue(stringResource(state.theme.valueLabel())) },
         )
         CoffeePeekSettingsDivider()
         CoffeePeekSettingsRow(
-            CoffeePeekIcons.Globe, stringResource(Res.string.settings_language_title), stringResource(Res.string.settings_language_row_description),
-            navigation.onLanguage, iconColors = CoffeePeekIconBadgePalette.Mint,
+            CoffeePeekIcons.Globe, stringResource(Res.string.settings_language_title),
+            onClick = navigation.onLanguage, iconColors = CoffeePeekIconBadgePalette.Mint,
             trailing = { RowValue(stringResource(state.language.labelResource())) },
         )
         CoffeePeekSettingsDivider()
-        notificationPreference(stringResource(Res.string.settings_notifications_title), stringResource(Res.string.settings_notifications_description))
+        notificationPreference(stringResource(Res.string.settings_notifications_title), "")
     }
 }
 
 @Composable
 private fun SettingsOtherSection(navigation: SettingsNavigation, external: SettingsExternalActions) {
-    CoffeePeekSettingsSection(
-        title = stringResource(Res.string.settings_section_other),
-        description = stringResource(Res.string.settings_section_other_description),
-    ) {
+    CoffeePeekSettingsSection(title = stringResource(Res.string.settings_section_other)) {
         CoffeePeekSettingsRow(
-            CoffeePeekIcons.Review, stringResource(Res.string.settings_support), stringResource(Res.string.settings_support_description),
-            external::openSupport, iconColors = CoffeePeekIconBadgePalette.Gold,
+            CoffeePeekIcons.Review, stringResource(Res.string.settings_support),
+            onClick = external::openSupport, iconColors = CoffeePeekIconBadgePalette.Gold,
         )
         CoffeePeekSettingsDivider()
         CoffeePeekSettingsRow(
@@ -205,8 +195,9 @@ private fun SettingsVersionFooter(appInfo: SettingsAppInfo, bottomClearance: Dp)
 
 @Composable
 private fun RowValue(text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
-        Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Row(Modifier.widthIn(max = 144.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
+        Text(text, modifier = Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         CoffeePeekIcon(CoffeePeekIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CoffeePeekDimens.settingsIconSize))
     }
 }
@@ -245,18 +236,21 @@ private fun StoreReviewRow(external: SettingsExternalActions) {
     CoffeePeekSettingsDivider()
     CoffeePeekSettingsRow(
         CoffeePeekIcons.Star, stringResource(Res.string.settings_rate_app),
-        stringResource(Res.string.settings_rate_app_description), external::rateApp,
+        onClick = external::rateApp,
         iconColors = CoffeePeekIconBadgePalette.Gold,
     )
 }
 
-@Preview
 @Composable
-private fun SettingsStoreReviewPreview() = CoffeePeekTheme {
+private fun SettingsStoreReviewPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     CoffeePeekSettingsSection(title = "CoffeePeek") {
         StoreReviewRow(object : SettingsExternalActions by previewExternal { override val canRateApp = true })
     }
 }
+
+@Preview @Composable private fun SettingsStoreReviewLightPreview() = SettingsStoreReviewPreview(false)
+@Preview @Composable private fun SettingsStoreReviewDarkPreview() = SettingsStoreReviewPreview(true)
+
 private val previewSlots = SettingsSlots(
     notificationPreference = { label, description ->
         CoffeePeekSettingsRow(CoffeePeekIcons.Notifications, label, description, {}, enabled = false,
@@ -264,21 +258,25 @@ private val previewSlots = SettingsSlots(
     },
 )
 
-@Preview
 @Composable
-private fun SettingsSignedInPreview() = CoffeePeekTheme {
+private fun SettingsSignedInPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Surface {
         SettingsContent(SettingsState(true, ThemeMode.DARK, "Minsk"), previewNavigation, previewExternal, previewSlots, SettingsAppInfo("1.0"), Dp.Hairline, {})
     }
 }
 
-@Preview
+@Preview @Composable private fun SettingsSignedInLightPreview() = SettingsSignedInPreview(false)
+@Preview @Composable private fun SettingsSignedInDarkPreview() = SettingsSignedInPreview(true)
+
 @Composable
-private fun SettingsGuestPreview() = CoffeePeekTheme {
+private fun SettingsGuestPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     Surface {
         SettingsContent(SettingsState(false, ThemeMode.SYSTEM), previewNavigation, previewExternal, previewSlots, SettingsAppInfo("1.0"), Dp.Hairline, {})
     }
 }
+
+@Preview @Composable private fun SettingsGuestLightPreview() = SettingsGuestPreview(false)
+@Preview @Composable private fun SettingsGuestDarkPreview() = SettingsGuestPreview(true)
 
 @Composable
 private fun SettingsDevelopmentPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {

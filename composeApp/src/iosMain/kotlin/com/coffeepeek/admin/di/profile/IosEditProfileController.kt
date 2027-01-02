@@ -24,10 +24,10 @@ internal fun configureNativeEditProfile(factory: (IosEditProfile) -> UIViewContr
 
 /** The feature owns the draft/store; the native controller owns its picker and observations. */
 internal class IosNativeEditProfileFactory(private val accounts: ProfileAccountPort, private val edit: ProfileEditPort,
-    private val language: LanguagePort, private val media: IosCatalogueMedia,
+    private val cities: ProfileCitiesPort, private val language: LanguagePort, private val media: IosCatalogueMedia,
 ) {
     fun controller(): UIViewController {
-        val session = createNativeEditProfileSession(accounts, edit)
+        val session = createNativeEditProfileSession(accounts, edit, cities)
         var photos: PhotoPickerController? = null
         val source = IosEditProfile(session, language, media, { photos }, Navigator::popBack,
             { Navigator.navigate(Navigator.Screen.DeleteAccountPending) })
@@ -67,10 +67,11 @@ internal class IosNativeEditProfileFactory(private val accounts: ProfileAccountP
 internal fun iosEditProfileContent(): () -> UIViewController {
     val accounts = koinInject<ProfileAccountPort>()
     val edit = koinInject<ProfileEditPort>()
+    val cities = koinInject<ProfileCitiesPort>()
     val language = koinInject<LanguagePort>()
     val fetcher = koinInject<ImageUrlFetcher>()
-    val factory = remember(accounts, edit, language, fetcher) {
-        IosNativeEditProfileFactory(accounts, edit, language, IosCatalogueMedia(fetcher, Constants.BASE_URL))
+    val factory = remember(accounts, edit, cities, language, fetcher) {
+        IosNativeEditProfileFactory(accounts, edit, cities, language, IosCatalogueMedia(fetcher, Constants.BASE_URL))
     }
     return factory::controller
 }

@@ -13,11 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
@@ -50,10 +45,11 @@ import androidx.navigation.compose.rememberNavController
 import com.coffeepeek.admin.ui.Navigator
 import com.coffeepeek.admin.ui.MainTabReselections
 import com.coffeepeek.admin.ui.Navigator.isHandledByRootNav
-import com.coffeepeek.admin.ui.mainTabScreens
+import com.coffeepeek.admin.ui.composeMainTabScreens
 import com.coffeepeek.admin.ui.component.PlatformFloatingBottomNavBar
 import com.coffeepeek.admin.ui.NavMetrics
 import com.coffeepeek.admin.ui.component.FloatingNavItem
+import com.coffeepeek.admin.ui.component.FloatingNavAvatar
 import com.coffeepeek.admin.ui.component.RetainedContent
 import com.coffeepeek.admin.ui.component.ProvideFloatingNavClearance
 import com.coffeepeek.admin.ui.screen.checkins.CheckInCreateHost
@@ -64,6 +60,7 @@ import coffeepeek.composeapp.generated.resources.business_tab_title
 import com.coffeepeek.core.designsystem.resources.coffeePeekStringResource as stringResource
 import com.coffeepeek.admin.ui.screen.profile.OwnProfileScreenRenderer
 import com.coffeepeek.admin.ui.screen.profile.SettingsScreenRenderer
+import com.coffeepeek.admin.di.profile.rememberProfileNavigationAvatar
 import com.coffeepeek.core.designsystem.icons.CoffeePeekIcons
 import com.coffeepeek.admin.analytics.Analytics
 import com.coffeepeek.admin.analytics.analyticsExposure
@@ -88,12 +85,12 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
     com.coffeepeek.admin.analytics.TrackNavigationScreen(analyticsEntry)
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    var isFeedMapExpanded by remember { mutableStateOf(false) }
     val pendingTabSelection by Navigator.pendingTabSelection.collectAsState()
 
     val business = koinInject<com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry>().Session()
     val businessMode = isLoggedIn && business.businessMode
-    val availableTabs = mainTabScreens(isLoggedIn, businessMode)
+    val profileAvatar = rememberProfileNavigationAvatar(isLoggedIn && !businessMode)
+    val availableTabs = composeMainTabScreens(isLoggedIn, businessMode)
     val items = mainBottomNavItems(availableTabs)
     val availableRoutes = items.flatMap { listOf(it.graph, it.startScreen) }
 
@@ -140,7 +137,7 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
     val currentDestination = navBackStackEntry?.destination
     val visibleEntries by bottomNavController.visibleEntries.collectAsState()
     val feedSlide by animateFloatAsState(
-        targetValue = if (currentDestination == null || currentDestination.hasRoute<Navigator.Screen.FeedTab>()) 0f else -1f,
+        targetValue = retainedSearchOffset(currentDestination),
         animationSpec = tween(if (reduceMotion) 0 else 300, easing = FastOutSlowInEasing),
         label = "retained-feed-slide",
     )
@@ -148,11 +145,10 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
         focusManager.clearFocus(force = true)
         keyboard?.hide()
     }
-    val isExpandedMapVisible = isFeedMapExpanded &&
-        currentDestination?.hasRoute<Navigator.Screen.FeedTab>() == true
-    LaunchedEffect(isExpandedMapVisible) { onMapExpandedChange(isExpandedMapVisible) }
+    val isOnMapTab = currentDestination?.hasRoute<Navigator.Screen.FeedTab>() == true
+    LaunchedEffect(isOnMapTab) { onMapExpandedChange(isOnMapTab) }
     val systemBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val floatingClearance = if (isExpandedMapVisible) systemBottomInset else NavMetrics.floatingNavClearance(systemBottomInset)
+    val floatingClearance = NavMetrics.floatingNavClearance(systemBottomInset)
     val tabBarHaze = rememberHazeState()
     var feedEntry by remember { mutableStateOf<NavBackStackEntry?>(null) }
     val feedStateHolder = rememberSaveableStateHolder()
@@ -167,14 +163,13 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
         onHomeSaved = { refreshCommunity?.invoke() },
     ) { onCreate -> ProvideFloatingNavClearance(clearance = floatingClearance) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Capture the visible tab once; retained search content must not keep a separate glass layer.
+            // Capture the visible tab once; retained map content stays mounted outside NavHost.
             CoffeePeekMenuBackdrop(Modifier.fillMaxSize(), state = tabBarHaze) {
                 feedEntry?.takeIf { it.lifecycle.currentState != Lifecycle.State.DESTROYED }?.let { entry ->
                     entry.LocalOwnersProvider(feedStateHolder) {
                         RetainedContent(visible = entry in visibleEntries) {
                             Box(Modifier.fillMaxSize().graphicsLayer { translationX = size.width * feedSlide }) {
-                                koinInject<DiscoveryScreenRenderer>().Tab(
-                                    onMapExpandedChange = { isFeedMapExpanded = it }, reselections = tabReselections.search)
+                                koinInject<DiscoveryScreenRenderer>().MapTab()
                             }
                         }
                     }
@@ -211,6 +206,7 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
                             )
                         }
                     }
+                    searchTab(tabReselections.search)
 
                     navigation<Navigator.Screen.ProfileGraph>(startDestination = Navigator.Screen.ProfileTab) {
                         composable<Navigator.Screen.ProfileTab> { koinInject<OwnProfileScreenRenderer>().Content(isLoggedIn) }
@@ -227,57 +223,56 @@ internal fun ComposeMainScreen(isLoggedIn: Boolean, onMapExpandedChange: (Boolea
                 }
             }
 
-            AnimatedVisibility(
-                visible = !isExpandedMapVisible,
-                enter = fadeIn(tween(if (reduceMotion) 0 else 250)) + slideInVertically(tween(if (reduceMotion) 0 else 360)) { it },
-                exit = fadeOut(tween(if (reduceMotion) 0 else 250)) + slideOutVertically(tween(if (reduceMotion) 0 else 360)) { it },
+            PlatformFloatingBottomNavBar(
+                items = items.map { item ->
+                    item.floatingItem(currentDestination, bottomNavController, tabReselections, profileAvatar)
+                } + createNavItem(onCreate),
                 modifier = Modifier.align(Alignment.BottomCenter),
-            ) {
-                val actionItem = createNavItem(onCreate)
-                PlatformFloatingBottomNavBar(
-                    items = items.map { item ->
-                        val isSelected = currentDestination?.hierarchy?.any { destination ->
-                            destination.hasRoute(item.graph::class)
-                        } == true
-                        FloatingNavItem(
-                            title = item.title,
-                            icon = item.icon,
-                            selected = isSelected,
-                            onClick = {
-                                tabReselections.onTabPressed(item.startScreen, isSelected)
-                                if (isSelected) return@FloatingNavItem
-                                bottomNavController.navigate(item.graph) {
-                                    popUpTo(bottomNavController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                        )
-                    }.toMutableList().apply { add((size + 1) / 2, actionItem) },
-                    // Android Compose glass uses a translucent tint over the native map.
-                    hazeState = tabBarHaze.takeUnless { isExpandedMapVisible },
-                )
-            }
+                hazeState = tabBarHaze,
+            )
         }
     }
     }
+}
+
+private fun BottomNavItem.floatingItem(
+    destination: NavDestination?, controller: NavHostController, reselections: MainTabReselections,
+    profileAvatar: FloatingNavAvatar?,
+): FloatingNavItem {
+    val selected = destination?.hierarchy?.any { it.hasRoute(graph::class) } == true
+    return FloatingNavItem(title, icon, selected, onClick = {
+        reselections.onTabPressed(startScreen, selected)
+        if (!selected) controller.navigate(graph) {
+            popUpTo(controller.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }, avatar = profileAvatar.takeIf { startScreen == Navigator.Screen.ProfileTab })
 }
 
 @Composable
 private fun mainBottomNavItems(availableTabs: List<Navigator.Screen>): List<BottomNavItem> = listOf(
     BottomNavItem(stringResource(Res.string.business_tab_title), CoffeePeekIcons.CoffeeBean,
         Navigator.Screen.BusinessGraph, Navigator.Screen.BusinessTab),
-    BottomNavItem(stringResource(Res.string.main_screen_search), CoffeePeekIcons.Search,
-        Navigator.Screen.FeedGraph, Navigator.Screen.FeedTab),
     BottomNavItem(stringResource(Res.string.visited_places_screen_sandbox_feed_title), CoffeePeekIcons.Community,
         Navigator.Screen.CommunityGraph, Navigator.Screen.CommunityTab),
+    BottomNavItem(stringResource(Res.string.main_screen_search_title), CoffeePeekIcons.Search,
+        Navigator.Screen.SearchGraph, Navigator.Screen.SearchTab),
+    BottomNavItem(stringResource(Res.string.main_screen_map_title), CoffeePeekIcons.Map,
+        Navigator.Screen.FeedGraph, Navigator.Screen.FeedTab),
     BottomNavItem(stringResource(Res.string.main_screen_profile_title), CoffeePeekIcons.Profile,
         Navigator.Screen.ProfileGraph, Navigator.Screen.ProfileTab),
     BottomNavItem(stringResource(Res.string.main_screen_settings_tab_title), CoffeePeekIcons.Settings,
         Navigator.Screen.SettingsGraph, Navigator.Screen.SettingsTab),
 ).filter { it.startScreen in availableTabs }
+
+private fun androidx.navigation.NavGraphBuilder.searchTab(reselections: kotlinx.coroutines.flow.Flow<Unit>) {
+    navigation<Navigator.Screen.SearchGraph>(startDestination = Navigator.Screen.SearchTab) {
+        composable<Navigator.Screen.SearchTab> {
+            koinInject<DiscoveryScreenRenderer>().SearchTab(reselections = reselections)
+        }
+    }
+}
 
 @Composable
 private fun createNavItem(onCreate: () -> Unit): FloatingNavItem {
@@ -321,8 +316,15 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabDirection() =
 
 private fun NavDestination.tabIndex(): Int = when {
     hasRoute<Navigator.Screen.BusinessTab>() -> 0
-    hasRoute<Navigator.Screen.FeedTab>() -> 0
-    hasRoute<Navigator.Screen.CommunityTab>() -> 2
+    hasRoute<Navigator.Screen.CommunityTab>() -> 0
+    hasRoute<Navigator.Screen.SearchTab>() -> 1
+    hasRoute<Navigator.Screen.FeedTab>() -> 2
     hasRoute<Navigator.Screen.ProfileTab>() -> 3
     else -> 4
+}
+
+private fun retainedSearchOffset(destination: NavDestination?): Float = when {
+    destination == null || destination.hasRoute<Navigator.Screen.FeedTab>() -> 0f
+    destination.tabIndex() < 2 -> 1f
+    else -> -1f
 }

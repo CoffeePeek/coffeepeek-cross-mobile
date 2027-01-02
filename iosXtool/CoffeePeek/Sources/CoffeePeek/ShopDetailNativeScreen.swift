@@ -145,6 +145,7 @@ struct ShopDetailNativeScreen: View {
         HStack(spacing: 8) {
             back
             Spacer(minLength: 0)
+            wantToTry
             Button { actions.call("favorite") } label: {
                 ZStack {
                     CoffeePeekLikeIcon(selected: state.favorite, isLoading: state.favoriteBusy)
@@ -160,6 +161,17 @@ struct ShopDetailNativeScreen: View {
                 .shopDetailExposure("Share", id: "share")
             owner().frame(width: 48, height: 48)
         }.padding(.horizontal, 12).padding(.top, topInset + 8)
+    }
+
+    /// One tap plans a visit or drops the plan; the heart beside it is for places already loved.
+    private var wantToTry: some View {
+        Button { actions.call("want-to-try") } label: {
+            Image(systemName: state.wantToTry ? "bookmark.fill" : "bookmark").font(.system(size: 20))
+                .foregroundStyle(state.wantToTry ? CoffeePeekNativeStyle.accent : CoffeePeekNativeStyle.foreground)
+                .frame(width: 48, height: 48).contentShape(Circle())
+        }
+        .buttonStyle(.plain).shopDetailGlassCircle().disabled(state.wantToTryBusy)
+        .accessibilityLabel(state.wantToTryLabel).accessibilityAddTraits(state.wantToTry ? .isSelected : [])
     }
 
     private var back: some View { actionButton("chevron.left", label: text("back"), name: "back") }

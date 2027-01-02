@@ -20,6 +20,8 @@ interface PublicProfileEntry {
         onOpenUser: (slug: String, nickname: String, avatarUrl: String?) -> Unit,
         /** Receives the full public profile URL. */
         onShare: (url: String) -> Unit,
+        /** The city belongs to the viewed profile. */
+        onOpenLeaderboard: (city: String?) -> Unit,
         checkInsOnly: Boolean,
         modifier: Modifier,
     )

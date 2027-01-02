@@ -121,6 +121,73 @@ private func profileConnectionsSheetPreview(_ followers: Bool) -> some View {
 #Preview("Followers sheet light") { profileConnectionsSheetPreview(true).preferredColorScheme(.light) }
 #Preview("Following sheet dark") { profileConnectionsSheetPreview(false).preferredColorScheme(.dark) }
 
+/// The owner's private plan; the bookmark on a row drops it, a check-in there does the same.
+struct OwnProfileWantToTrySheet: View {
+    let state: IosProfileWantToTry
+    let strings: OwnProfileStrings
+    let loadImage: ProfileImageLoader
+    let close: () -> Void
+    let retry: () -> Void
+    let open: (String) -> Void
+    let remove: (String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CoffeePeekProfileSheetHeader(title: strings["profile_stat_want_to_try"], closeLabel: strings["profile_close"], close: close)
+            if state.removeFailed {
+                Text(strings["profile_want_to_try_remove_failed"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 6) {
+                    ForEach(state.shops, id: \.slug, content: row)
+                    if state.shops.isEmpty { status }
+                }
+            }
+        }
+        .padding(16).foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)
+        .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+    }
+
+    @ViewBuilder private var status: some View {
+        if state.known {
+            Text(strings["profile_want_to_try_empty"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
+        } else if state.loading {
+            CoffeePeekNativeLoader(label: strings["profile_loading"], size: 24).frame(maxWidth: .infinity, minHeight: 44)
+        } else {
+            Text(strings["profile_want_to_try_failed"]).foregroundStyle(CoffeePeekNativeStyle.secondary)
+            Button(strings["profile_retry_full"], action: retry).frame(minHeight: 44)
+        }
+    }
+
+    private func row(_ shop: IosProfileWantToTryShop) -> some View {
+        HStack(spacing: 4) {
+            Button { open(shop.slug) } label: {
+                HStack(spacing: 12) {
+                    OwnProfileImage(url: shop.photo, symbol: "storefront", loadImage: loadImage)
+                        .frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 12))
+                    Text(shop.name).lineLimit(2).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityHint(strings["profile_want_to_try_open"])
+            Button { remove(shop.slug) } label: {
+                Image(systemName: "bookmark.fill").foregroundStyle(CoffeePeekNativeStyle.accent)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).disabled(shop.removing)
+            .accessibilityLabel(String(format: strings["profile_want_to_try_remove"], shop.name))
+        }
+    }
+}
+
+@MainActor
+private func wantToTrySheetPreview(_ shops: [IosProfileWantToTryShop]) -> some View {
+    OwnProfileWantToTrySheet(state: IosProfileWantToTry(open: true, known: true, loading: false, removeFailed: false, shops: shops),
+        strings: OwnProfileStrings(languageTag: "ru"), loadImage: { _, _ in nil }, close: {}, retry: {}, open: { _ in }, remove: { _ in })
+}
+#Preview("Want to try light") {
+    wantToTrySheetPreview([IosProfileWantToTryShop(slug: "one", name: "Coffee shop", photo: nil, removing: false)]).preferredColorScheme(.light)
+}
+#Preview("Want to try dark") { wantToTrySheetPreview([]).preferredColorScheme(.dark) }
+
 @MainActor
 private func ownProfileCheckInPreview(language: String) -> some View {
     let brew = IosOwnProfileBrew(bean: "Ethiopia", roaster: "CoffeePeek", method: "pour_over",
@@ -151,7 +218,8 @@ private func ownProfileHistoryPreview(selectedDate: String?) -> some View {
     let state = IosOwnProfileState(active: true, identity: nil, loading: false, refreshing: false,
         failed: false, refreshFailed: false, checkInsLoading: false, checkInsFailed: false, checkIns: rows,
         connections: IosPublicProfileConnections(open: false, followers: true, loading: false, failed: false, more: false, people: []),
-        moreCheckIns: false, loadingMoreCheckIns: false, moreCheckInsFailed: false, selectedDate: selectedDate)
+        moreCheckIns: false, loadingMoreCheckIns: false, moreCheckInsFailed: false, selectedDate: selectedDate,
+        wantToTry: IosProfileWantToTry(open: false, known: false, loading: false, removeFailed: false, shops: []))
     return ScrollView {
         OwnProfileCheckInsContent(state: state, strings: OwnProfileStrings(languageTag: "ru")).padding(16)
     }.foregroundStyle(CoffeePeekNativeStyle.foreground).background(CoffeePeekNativeStyle.background)

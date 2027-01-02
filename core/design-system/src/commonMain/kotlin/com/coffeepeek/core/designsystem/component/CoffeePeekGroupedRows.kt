@@ -61,6 +61,7 @@ fun CoffeePeekGroupSection(
     title: String? = null,
     trailing: String? = null,
     footer: String? = null,
+    prominentTitle: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column {
@@ -69,11 +70,12 @@ fun CoffeePeekGroupSection(
                 .fillMaxWidth()
                 .padding(horizontal = RowInset)
                 .padding(bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             if (title != null) Text(
-                text = title.uppercase(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = title.lowercase(),
+                style = if (prominentTitle) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodySmall,
+                color = if (prominentTitle) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             ) else Spacer(Modifier.weight(1f))
             if (trailing != null) {
@@ -255,13 +257,16 @@ private fun StepperHalf(symbol: String, description: String, onClick: () -> Unit
 @Composable
 private fun CoffeePeekGroupedRowsPreviewContent(darkTheme: Boolean) = CoffeePeekTheme(darkTheme = darkTheme) {
     Surface {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CoffeePeekGroupSection("Options") {
                 CoffeePeekCheckmarkRow("Selected option", true, {})
                 CoffeePeekRowSeparator()
                 CoffeePeekActionRow("Action", {})
                 CoffeePeekSwitchRow("Notifications", true, {})
                 CoffeePeekStepperRow("Quantity", "2", {}, {}, "Decrease", "Increase")
+            }
+            CoffeePeekGroupSection("Working days", trailing = "7 of 7", prominentTitle = true) {
+                CoffeePeekCheckmarkRow("Monday", true, {})
             }
         }
     }

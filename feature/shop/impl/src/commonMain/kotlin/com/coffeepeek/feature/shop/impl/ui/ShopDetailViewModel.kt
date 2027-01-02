@@ -15,6 +15,7 @@ import com.coffeepeek.feature.shop.domain.model.ShopDetails
 import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInVoteRepository
 import com.coffeepeek.feature.shop.domain.repository.ShopFavorites
+import com.coffeepeek.feature.shop.domain.repository.ShopWantToTry
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailAction
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailEvent
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailEventEnvelope
@@ -27,6 +28,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
@@ -35,6 +37,7 @@ internal class ShopDetailViewModel(
     private val detailsRepository: ShopDetailsRepository,
     private val checkInVoteRepository: ShopCheckInVoteRepository,
     private val favoritesRepository: ShopFavorites,
+    private val wantToTry: ShopWantToTry,
     private val currentViewer: suspend () -> Result<ShopViewer>,
     private val currentDayOfWeek: () -> Int,
     private val currentMinuteOfDay: () -> Int? = { null },
@@ -56,6 +59,7 @@ internal class ShopDetailViewModel(
     private var loadedAt: TimeMark? = null
     private var favoriteMutationJob: Job? = null
     private var favoriteObservation: Job? = null
+    private var wantToTryObservation: Job? = null
     private var favoriteGeneration = 0
     private var latestFavorites: Set<String>? = null
 
@@ -64,7 +68,7 @@ internal class ShopDetailViewModel(
     override suspend fun handleActionInternal(action: ShopDetailAction) {
         when (action) {
             ShopDetailAction.Retry -> {
-                observeFavorites()
+                observeSavedLists()
                 load()
             }
             ShopDetailAction.Resume -> {
@@ -79,19 +83,8 @@ internal class ShopDetailViewModel(
             }
             is ShopDetailAction.SessionChanged -> {
                 if (action.generation <= sessionGeneration) return
-                val nextGeneration = action.generation
-                sessionGeneration = nextGeneration
-                cancelLoads()
-                voteJob?.cancel()
-                favoriteMutationJob?.cancel()
-                favoriteObservation?.cancel()
-                loadJob = null
-                voteJob = null
-                favoriteMutationJob = null
-                latestFavorites = null
-                refreshQueued = false
-                updateState { ShopDetailState(sessionGeneration = nextGeneration, selectCollectionsOnFavorite = selectCollectionsOnFavorite) }
-                observeFavorites()
+                resetSession(action.generation)
+                observeSavedLists()
                 load()
             }
             ShopDetailAction.Back -> emitEvent(ShopDetailEvent.Back)
@@ -132,6 +125,7 @@ internal class ShopDetailViewModel(
             ShopDetailAction.SignIn -> emitEvent(ShopDetailEvent.SignIn)
             ShopDetailAction.Register -> emitEvent(ShopDetailEvent.Register)
             ShopDetailAction.ToggleFavorite -> toggleFavorite()
+            ShopDetailAction.ToggleWantToTry -> toggleWantToTry()
             ShopDetailAction.Share -> {
                 val overview = currentState.details?.overview ?: return
                 val path = overview.canonicalPath?.takeIf { it.startsWith('/') && !it.startsWith("//") } ?: return
@@ -198,6 +192,19 @@ internal class ShopDetailViewModel(
                 }
             }
         }
+    }
+
+    private fun resetSession(generation: Int) {
+        sessionGeneration = generation
+        cancelLoads()
+        voteJob?.cancel()
+        favoriteMutationJob?.cancel()
+        loadJob = null
+        voteJob = null
+        favoriteMutationJob = null
+        latestFavorites = null
+        refreshQueued = false
+        updateState { ShopDetailState(sessionGeneration = generation, selectCollectionsOnFavorite = selectCollectionsOnFavorite) }
     }
 
     private suspend fun load() {
@@ -275,6 +282,38 @@ internal class ShopDetailViewModel(
         val day = currentDayOfWeek()
         val minute = currentMinuteOfDay()
         updateState { copy(todayDayOfWeek = day, todayMinuteOfDay = minute) }
+    }
+
+    private fun observeSavedLists() {
+        observeFavorites()
+        observeWantToTry()
+    }
+
+    /** Marks come only from the list itself, so a check-in or another screen changes this page too. */
+    private fun observeWantToTry() {
+        val generation = sessionGeneration
+        wantToTryObservation?.cancel()
+        wantToTryObservation = viewModelScope.launch {
+            wantToTry.observeIds().catch { if (it is CancellationException) throw it }.collect { result ->
+                val ids = result.getOrNull() ?: return@collect
+                if (generation == sessionGeneration) updateState { copy(wantToTryIds = ids) }
+            }
+        }
+    }
+
+    private suspend fun toggleWantToTry() {
+        val details = currentState.details ?: return
+        if (!currentState.isLoggedIn) return emitEvent(ShopDetailEvent.SignIn)
+        if (currentState.isWantToTryLoading) return
+        val generation = sessionGeneration
+        updateState { copy(isWantToTryLoading = true) }
+        try {
+            val result = wantToTry.set(details, !currentState.isWantToTry)
+            result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            if (result.isFailure && generation == sessionGeneration) emitEvent(ShopDetailEvent.WantToTryFailed)
+        } finally {
+            if (generation == sessionGeneration) updateState { copy(isWantToTryLoading = false) }
+        }
     }
 
     private fun observeFavorites() {

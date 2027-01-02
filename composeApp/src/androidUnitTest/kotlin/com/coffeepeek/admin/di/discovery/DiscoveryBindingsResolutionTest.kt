@@ -54,6 +54,12 @@ class DiscoveryBindingsResolutionTest {
         @Composable
         override fun Tab(onMapExpandedChange: (Boolean) -> Unit, reselections: Flow<Unit>) = Unit
 
+        @Composable
+        override fun SearchTab(reselections: Flow<Unit>) = Unit
+
+        @Composable
+        override fun MapTab() = Unit
+
         override fun createNativeSession(): NativeDiscoverySession = error("No native session is opened by DI resolution")
     }
 }

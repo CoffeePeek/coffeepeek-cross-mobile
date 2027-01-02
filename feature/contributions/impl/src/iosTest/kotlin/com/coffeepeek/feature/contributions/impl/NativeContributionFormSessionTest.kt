@@ -61,6 +61,7 @@ class NativeContributionFormSessionTest {
     @Test fun shopNativeStepsUseTheSharedValidatorsAndKeepDraftWhenGoingBack() = runTest(dispatcher) {
         val session = session(NativeContributionFormKind.AddShop)
         runCurrent()
+        assertEquals(listOf("city", "roasters", "brewMethods"), session.current().groups.map { it.key })
         assertFalse(session.current().canSubmit)
         session.edit("name", "Coffee")
         session.edit("address", "Street 1")
