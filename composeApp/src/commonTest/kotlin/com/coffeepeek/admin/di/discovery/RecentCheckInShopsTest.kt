@@ -26,6 +26,7 @@ class RecentCheckInShopsTest {
             override suspend fun period(period: HistoryPeriod) = Result.success(emptyList<PersonalCheckIn>())
         }
         val details = object : ShopDetailsRepository {
+            override suspend fun getSimilarShops(slug: String) = Result.success(emptyList<com.coffeepeek.feature.shop.domain.model.SimilarShop>())
             override suspend fun getCoffeeShelf(slug: String) = Result.failure<BranchShelf>(IllegalStateException("No shelf"))
             override suspend fun getDetails(shopId: String): Result<ShopDetails> =
                 Result.failure(IllegalStateException("Offline"))

@@ -63,6 +63,9 @@ internal class SearchViewModel(
     private val queries = MutableSharedFlow<String>(extraBufferCapacity = 64)
     private val favoriteGuard = Mutex()
     private var origin: Coordinates? = null
+
+    /** The position the shown list was ordered from: its next pages keep it, or shops would repeat and go missing. */
+    private var rankingPoint: Coordinates? = null
     private var cityReady = false
     private var accountSeen = false
     private var generation = 0L
@@ -420,7 +423,8 @@ internal class SearchViewModel(
     private suspend fun performSearch(reset: Boolean, generation: Long) {
         val page = if (reset) 1 else currentState.currentPage + 1
         val criteria = currentState.criteria
-        val query = criteria.searchQuery(page, PAGE_SIZE)
+        if (reset) rankingPoint = origin
+        val query = criteria.searchQuery(page, PAGE_SIZE).copy(rankFrom = rankingPoint)
         val presentation = presentationVersion
         if (reset) lastSearchResult = null
         val key = account.currentAccountKey()

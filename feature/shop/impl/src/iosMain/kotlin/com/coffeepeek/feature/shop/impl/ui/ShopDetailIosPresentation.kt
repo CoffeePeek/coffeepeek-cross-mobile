@@ -29,12 +29,15 @@ data class ShopDetailIosDetails(
     val features: List<ShopDetailIosFeature>, val featureToggle: String,
     val priceValue: String?, val priceTiers: List<ShopDetailIosPriceTier>,
     val waveValue: String?, val waveTiers: List<ShopDetailIosWaveTier>,
+    val similar: List<ShopDetailIosSimilar>,
 )
 
 data class ShopDetailIosFeature(val name: String, val icon: platform.UIKit.UIImage?)
 
 data class ShopDetailIosPhoto(val id: String, val url: String, val label: String)
 data class ShopDetailIosCoffee(val slug: String, val name: String, val roaster: String, val weights: String)
+data class ShopDetailIosSimilar(val slug: String, val title: String, val address: String?, val photo: String?,
+    val rating: String?, val reviewCount: Int)
 data class ShopDetailIosRoaster(val id: String, val name: String, val photo: String?, val label: String)
 data class ShopDetailIosSchedule(val day: String, val hours: String, val today: Boolean)
 data class ShopDetailIosMenu(val groups: List<List<ShopDetailIosMenuItem>>, val photos: List<ShopDetailIosPhoto>, val updatedLabel: String?)

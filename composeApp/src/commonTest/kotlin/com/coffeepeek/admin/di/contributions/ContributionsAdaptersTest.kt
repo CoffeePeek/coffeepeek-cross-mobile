@@ -46,6 +46,7 @@ class ContributionsAdaptersTest {
         }
         val shops = object : ShopDetailsRepository {
             override suspend fun getDetails(shopId: String) = error("No shop detail read")
+            override suspend fun getSimilarShops(slug: String) = Result.success(emptyList<com.coffeepeek.feature.shop.domain.model.SimilarShop>())
             override suspend fun getCoffeeShelf(slug: String) =
                 Result.success(BranchShelf("a".repeat(64), listOf(BranchCoffee("coffee", "Kenya", "Roast", listOf(500)))))
         }

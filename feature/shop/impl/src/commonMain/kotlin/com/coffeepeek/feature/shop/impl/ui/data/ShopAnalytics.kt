@@ -26,6 +26,7 @@ internal fun trackShopAction(action: ShopDetailAction, state: ShopDetailState, a
         ShopDetailAction.ToggleSchedule -> analytics.content(ShopContentMetric.Hours,
             if (state.scheduleExpanded) ShopContentAction.Close else ShopContentAction.Open)
         is ShopDetailAction.OpenRoaster -> analytics.content(ShopContentMetric.Roasters, ShopContentAction.Select)
+        is ShopDetailAction.OpenSimilarShop -> analytics.content(ShopContentMetric.Similar, ShopContentAction.Select)
         is ShopDetailAction.CopyPhone -> analytics.action(ShopActionMetric.PhoneCopy)
         is ShopDetailAction.OpenLink -> trackShopContact(action.target, state, analytics)
         else -> Unit

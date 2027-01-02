@@ -46,8 +46,11 @@ private suspend fun ShopDetailIosResources.iosShopDetails(details: ShopDetails, 
         details.menu?.takeIf { it.photos.isNotEmpty() || groupedPresentMenuItems(it.items).isNotEmpty() }?.let { iosMenu(it, formatMenu) },
         iosContacts(details.contact), details.features.map { feature(it) }, featureToggle(details.features.size, state.featuresExpanded),
         price?.let { priceValue(it) }, priceTiers(price),
-        wave?.numeral, waveTiers(wave))
+        wave?.numeral, waveTiers(wave), state.similarShops.map(::similar))
 }
+
+private fun similar(shop: SimilarShop) = ShopDetailIosSimilar(shop.slug, shop.title, shop.address, shop.photoUrl,
+    shop.rating?.let(::formatShopRating), shop.reviewCount)
 
 /** Monday first: Sunday (0) sorts last. */
 private suspend fun ShopDetailIosResources.iosSchedules(schedules: List<ShopSchedule>, today: Int) =

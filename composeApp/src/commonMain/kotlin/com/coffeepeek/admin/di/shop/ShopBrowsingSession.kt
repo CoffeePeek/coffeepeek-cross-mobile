@@ -38,6 +38,7 @@ internal class ShopBrowsingSession(
 
     fun details(repository: ShopDetailsRepository): ShopDetailsRepository = object : ShopDetailsRepository {
         override suspend fun getCoffeeShelf(slug: String) = withSession { repository.getCoffeeShelf(slug) }
+        override suspend fun getSimilarShops(slug: String) = withSession { repository.getSimilarShops(slug) }
         override suspend fun getDetails(shopId: String) = withSession {
             repository.getDetails(shopId).map { details ->
                 val snapshot = visibility.visibility.value

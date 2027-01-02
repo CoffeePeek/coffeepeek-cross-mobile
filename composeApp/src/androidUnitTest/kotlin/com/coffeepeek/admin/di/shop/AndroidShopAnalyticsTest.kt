@@ -30,12 +30,13 @@ class AppShopAnalyticsTest {
         AppShopAnalytics.action(ShopActionMetric.PhoneCall)
         AppShopAnalytics.content(ShopContentMetric.Hours, ShopContentAction.Close)
         AppShopAnalytics.content(ShopContentMetric.Roasters, ShopContentAction.Select)
+        AppShopAnalytics.content(ShopContentMetric.Similar, ShopContentAction.Select)
         runCurrent()
         val actions = sdk.events.filter { it.first == "shop_action_clicked" }.map { it.second }
         assertEquals(listOf("mobile_actions", "shop_detail", "shop_contacts"), actions.map { it["entry_point"] })
         assertEquals(listOf("directions", "directions", "phone_call"), actions.map { it["action"] })
-        assertEquals("related", DetailEntryMemory.consume(Entity.Roaster)["entry_point"])
-        assertEquals(2, sdk.events.count { it.first == "shop_content_interacted" })
+        assertEquals("related", DetailEntryMemory.consume(Entity.Shop)["entry_point"])
+        assertEquals(3, sdk.events.count { it.first == "shop_content_interacted" })
     }
 
     @Test fun checkInStartIsNotCountedTwiceInTheGlobalCreateFlow() = runTest {

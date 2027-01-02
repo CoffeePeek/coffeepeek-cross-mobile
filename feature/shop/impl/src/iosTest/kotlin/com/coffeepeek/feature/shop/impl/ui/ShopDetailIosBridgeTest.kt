@@ -13,6 +13,13 @@ class ShopDetailIosBridgeTest {
         assertEquals(ShopDetailAction.OpenCoffee("ethiopia"), shopDetailIosIntent("coffee", "ethiopia", 0, current))
     }
 
+    @Test fun nativeSimilarShopsRouteOnlyTheShownSlugs() {
+        val current = state().copy(similarShops = listOf(SimilarShop("lab", "Lab")))
+        assertNull(shopDetailIosIntent("similar", "lab", 0, state()))
+        assertNull(shopDetailIosIntent("similar", "hidden", 0, current))
+        assertEquals(ShopDetailAction.OpenSimilarShop("lab"), shopDetailIosIntent("similar", "lab", 0, current))
+    }
+
     @Test fun guestSnapshotNeverExportsHiddenPreviewIdentitiesOrImages() {
         val snapshot = detailCheckInSnapshot(state(), "ru")
         assertEquals(listOf("visit-0"), snapshot.rows.map { it.id })

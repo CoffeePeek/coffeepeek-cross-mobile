@@ -566,6 +566,22 @@ class SearchViewModelTest {
         assertTrue(vm.now.canUseNearby); assertSame(shown, vm.now.shops); assertEquals(1, repository.queries.size)
     }
 
+    @Test fun aKnownPositionRanksTheCityListAndItsPagesKeepThePointOfTheFirstOne() = runTest(dispatcher) {
+        val vm = model()
+        assertNull(repository.queries.single().rankFrom)
+        location.flow.value = here; runCurrent()
+        repository.search = { q -> page(listOf(shop("p${q.page}")), q.page, pages = 3) }
+        vm.send(SearchAction.Refresh, scope = this)
+        location.flow.value = Coordinates(53.95, 27.6); runCurrent()
+        vm.send(SearchAction.LoadMore, scope = this)
+        assertEquals(listOf(null, here, here), repository.queries.map { it.rankFrom })
+        assertEquals(listOf(1, 1, 2), repository.queries.map { it.page })
+        assertTrue(repository.queries.all { it.origin == null && it.filters.cityId == "minsk" })
+        location.flow.value = null; runCurrent()
+        vm.send(SearchAction.Refresh, scope = this)
+        assertNull(repository.queries.last().rankFrom)
+    }
+
     @Test fun aPositionThatArrivesBeforeTheCatalogsKeepsTheFirstSearchInTheCityWithoutNearby() = runTest(dispatcher) {
         val gate = CompletableDeferred<Result<DiscoveryCatalogs>>()
         repository.catalogs = { gate.await() }

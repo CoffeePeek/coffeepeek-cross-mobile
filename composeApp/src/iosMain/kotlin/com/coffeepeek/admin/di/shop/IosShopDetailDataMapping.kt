@@ -31,6 +31,7 @@ internal fun ShopDetailIosDetails.toNative() = IosShopDetails(
     contacts.map { it.toNative() }, features.map { IosShopDetailFeature(it.name, it.icon) }, featureToggle,
     priceValue, priceTiers.map { it.toNative() },
     waveValue, waveTiers.map { it.toNative() },
+    similar.map { IosShopDetailSimilar(it.slug, it.title, it.address, it.photo, it.rating, it.reviewCount) },
 )
 
 internal fun ShopDetailIosPhoto.toNative() = IosShopDetailPhoto(

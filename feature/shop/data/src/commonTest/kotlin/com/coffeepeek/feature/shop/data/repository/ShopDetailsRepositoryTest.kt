@@ -47,6 +47,25 @@ class ShopDetailsRepositoryTest {
         } finally { client.close() }
     }
 
+    @Test fun similarShopsSkipTheShopItselfRepeatsAndUnnamedRows() = runBlocking {
+        fun row(slug: String, name: String) = """{"address":{"slug":"$slug"},"name":"$name","addressLine":"Street","rating":0,
+            "checkInCount":"3","coverPhoto":{"fullUrl":"full","urls":{"card":"card"}},"distanceMeters":120.5}"""
+        val client = HttpClientFactory(MockEngine {
+            val found = it.url.encodedPath == "/api/v1/coffee-shops/shop-1/similar"
+            val rows = listOf(row("lab", "Lab"), row("shop-1", "Same"), row("lab", "Lab"), row("blank", " ")).joinToString(",")
+            respond("""{"isSuccess":$found,"data":${if (found) """{"items":[$rows]}""" else "null"}}""",
+                if (found) io.ktor.http.HttpStatusCode.OK else io.ktor.http.HttpStatusCode.NotFound,
+                headersOf(HttpHeaders.ContentType, "application/json"))
+        }).api("https://example.com")
+        try {
+            val repository = createShopDetailsRepository(client, "https://files.example.com/") { 0 }
+            assertEquals(listOf(com.coffeepeek.feature.shop.domain.model.SimilarShop("lab", "Lab", "Street", "card", null, 3)),
+                repository.getSimilarShops("shop-1").getOrThrow())
+            assertTrue(repository.getSimilarShops("hidden").isFailure)
+            assertTrue(repository.getSimilarShops("../escape").isFailure)
+        } finally { client.close() }
+    }
+
     @Test fun hiddenInvalidAndEmptyAreDistinct() = runBlocking {
         val client = HttpClientFactory(MockEngine {
             val status = if ("hidden" in it.url.encodedPath) io.ktor.http.HttpStatusCode.NotFound else io.ktor.http.HttpStatusCode.OK

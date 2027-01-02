@@ -173,5 +173,6 @@ private fun shopEffectDestination(effect: ShopDetailEffect): Navigator.Screen? =
     is ShopDetailEffect.SuggestChange -> Navigator.Screen.SuggestShopChange(effect.shop.shopId)
     is ShopDetailEffect.OpenRoaster -> Navigator.Screen.RoasterDetail(effect.slug)
     is ShopDetailEffect.OpenCoffee -> Navigator.Screen.CoffeeDetail(effect.slug)
+    is ShopDetailEffect.OpenSimilarShop -> Navigator.Screen.ShopDetail(effect.slug)
     else -> null
 }

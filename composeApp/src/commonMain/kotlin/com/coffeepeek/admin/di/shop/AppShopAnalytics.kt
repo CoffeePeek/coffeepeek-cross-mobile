@@ -35,6 +35,9 @@ internal object AppShopAnalytics : ShopAnalytics {
         if (section == ShopContentMetric.Roasters && action == ShopContentAction.Select) {
             DetailEntryMemory.record(Entity.Roaster, ResultSource.Related, null)
         }
+        if (section == ShopContentMetric.Similar && action == ShopContentAction.Select) {
+            DetailEntryMemory.record(Entity.Shop, ResultSource.Related, null)
+        }
     }
 
     @Composable override fun TrackDetail(loaded: Boolean, canonicalPath: String?) {

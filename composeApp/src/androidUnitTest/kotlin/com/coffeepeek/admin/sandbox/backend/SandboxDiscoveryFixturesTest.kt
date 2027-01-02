@@ -244,4 +244,13 @@ class SandboxDiscoveryFixturesTest {
         assertEquals(SandboxDiscovery.Seeded, backend.discovery)
         assertEquals(2, shops.search(query()).getOrThrow().items.size)
     } }
+
+    @Test fun anOpenedShopHasSimilarShopsThatCanBeOpenedToo() = runTest { withSandboxFixture(temporary) { _, client ->
+        val details = createShopDetailsRepository(client.client, "https://example.com/") { 0 }
+        val similar = details.getSimilarShops("sandbox-cafe").getOrThrow()
+        assertTrue(similar.isNotEmpty())
+        assertTrue(similar.none { it.slug == "sandbox-cafe" })
+        similar.forEach { assertEquals(it.title, details.getDetails(it.slug).getOrThrow().overview.title) }
+        assertTrue(details.getSimilarShops("missing").isFailure)
+    } }
 }

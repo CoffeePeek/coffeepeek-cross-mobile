@@ -79,6 +79,7 @@ import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopOverviewHero
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopOverviewStats
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopPublicCheckInsSection
 import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopScheduleSection
+import com.coffeepeek.feature.shop.impl.ui.compose.component.ShopSimilarSection
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailAction
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailEvent
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailState
@@ -262,6 +263,10 @@ private fun ShopDetailList(
         shopDetailMenuItems(details, formatMenuDate, onAction)
         shopDetailContactItems(details, state, onAction)
         item { ShopDetailCheckIns(details, state, formatCheckInDate, onAction) }
+        if (state.similarShops.isNotEmpty()) item {
+            ShopSimilarSection(state.similarShops, { onAction(ShopDetailAction.OpenSimilarShop(it)) },
+                Modifier.padding(vertical = CoffeePeekDimens.spacing3))
+        }
         item { ShopReportIssueSection(onReport = { onAction(ShopDetailAction.ReportShop) },
             modifier = Modifier.padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2)) }
     }

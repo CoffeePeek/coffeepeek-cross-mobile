@@ -11,6 +11,7 @@ internal fun shopDetailIosIntent(name: String, id: String, index: Int, state: Sh
         "menu-photo" -> state.details?.menu?.photos?.takeIf { index in it.indices }?.let {
             ShopDetailAction.OpenPhoto(it.map { photo -> photo.previewUrl }, index, it.map { photo -> photo.fullUrl }) }
         "coffee" -> ShopDetailAction.OpenCoffee(id).takeIf { state.shelf?.coffees?.any { it.slug == id } == true }
+        "similar" -> ShopDetailAction.OpenSimilarShop(id).takeIf { state.similarShops.any { it.slug == id } }
         "roaster" -> ShopDetailAction.OpenRoaster(id)
         "link" -> ShopDetailAction.OpenLink(id).takeIf { id in shopDetailContactTargets(state) }
         "copy" -> state.details?.contact?.phone?.let(::phoneLink)?.takeIf { it.label == id }?.let { ShopDetailAction.CopyPhone(it.label) }

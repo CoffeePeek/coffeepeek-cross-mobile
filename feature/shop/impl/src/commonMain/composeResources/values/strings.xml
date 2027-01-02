@@ -205,4 +205,5 @@
     <string name="shop_checkin_step_back">Back</string>
     <string name="shop_branch_shelf">Beans in stock</string>
     <string name="shop_branch_weights">%1$s g</string>
+    <string name="shop_similar_title">Similar coffee shops</string>
 </resources>

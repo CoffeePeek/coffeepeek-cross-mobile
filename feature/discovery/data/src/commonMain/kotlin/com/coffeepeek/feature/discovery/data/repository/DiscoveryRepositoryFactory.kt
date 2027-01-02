@@ -66,7 +66,7 @@ private class RemoteDiscoveryRepository(
     override suspend fun search(query: ShopQuery): Result<Paged<ShopSummary>> = requestResult {
         if (query.page < 1 || query.pageSize !in 1..MAX_PAGE_SIZE) throw DiscoveryFailure(FailureKind.Other)
         val favorites = favorites()
-        val origin = query.origin
+        val origin = query.origin ?: query.rankFrom
         if (origin != null && !origin.isValid) throw DiscoveryFailure(FailureKind.Other)
         searchPage(query, origin?.let { OriginDto(it.latitude, it.longitude) }, favorites)
     }
@@ -76,12 +76,14 @@ private class RemoteDiscoveryRepository(
         val dto = backend.search(
             ShopSearchRequestDto(
                 filters = filters.toRequest(origin),
-                sort = if (origin != null) "distance_asc" else null,
+                sort = if (query.origin != null) "distance_asc" else null,
                 page = query.page, pageSize = query.pageSize, q = searchText(query.text.orEmpty()),
             ),
         ).getOrThrow()
+        // An ordinary list keeps measuring from the live position: the server's distance would outlive a move or a withdrawn permission.
+        val items = dto.items.map { if (query.origin == null) it.copy(distanceMeters = null) else it }
         return Paged(
-            dto.items.map { it.toDomain(favorites, filters.kind, visitedAsked = filters.visitedOnly, newAsked = filters.newOnly) },
+            items.map { it.toDomain(favorites, filters.kind, visitedAsked = filters.visitedOnly, newAsked = filters.newOnly) },
             dto.totalItems, dto.totalPages, dto.currentPage,
         )
     }

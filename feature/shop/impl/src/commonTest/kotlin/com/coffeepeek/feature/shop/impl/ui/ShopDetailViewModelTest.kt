@@ -14,6 +14,7 @@ import com.coffeepeek.feature.shop.domain.model.ShopRoaster
 import com.coffeepeek.feature.shop.domain.model.ShopViewer
 import com.coffeepeek.feature.shop.domain.repository.ShopDetailsRepository
 import com.coffeepeek.feature.shop.domain.model.BranchShelf
+import com.coffeepeek.feature.shop.domain.model.SimilarShop
 import com.coffeepeek.feature.shop.domain.repository.ShopCheckInVoteRepository
 import com.coffeepeek.feature.shop.domain.repository.ShopFavorites
 import com.coffeepeek.feature.shop.impl.ui.compose.model.ShopDetailAction
@@ -47,6 +48,8 @@ class ShopDetailViewModelTest {
 
     private class DetailsRepository : ShopDetailsRepository {
         var shelf: suspend (String) -> Result<BranchShelf> = { Result.success(BranchShelf("a".repeat(64), emptyList())) }
+        var similar: suspend (String) -> Result<List<SimilarShop>> = { Result.success(emptyList()) }
+        override suspend fun getSimilarShops(slug: String) = similar(slug)
         override suspend fun getCoffeeShelf(slug: String) = shelf(slug)
         var calls = 0
         var result: Result<ShopDetails> = Result.success(details())
@@ -89,6 +92,38 @@ class ShopDetailViewModelTest {
         model.onAction(ShopDetailAction.OpenCoffee("ethiopia"))
         runCurrent()
         assertEquals(ShopDetailEvent.OpenCoffee("ethiopia"), model.events.first().event)
+    }
+
+    @Test fun guestsOpenOnlyTheSimilarShopsOnScreenAndAFailedRefreshKeepsThem() = runTest(dispatcher) {
+        val repository = DetailsRepository()
+        val similar = listOf(SimilarShop("lab", "Lab"))
+        repository.similar = { assertEquals("shop-1", it); Result.success(similar) }
+        val model = viewModel(repository, viewer = ShopViewer(false, null))
+        runCurrent()
+        model.onAction(ShopDetailAction.OpenSimilarShop("hidden"))
+        model.onAction(ShopDetailAction.OpenSimilarShop("lab"))
+        runCurrent()
+        assertEquals(ShopDetailEvent.OpenSimilarShop("lab"), model.events.first().event)
+        repository.similar = { Result.failure(IllegalStateException("Offline")) }
+        model.onAction(ShopDetailAction.Retry)
+        runCurrent()
+        assertEquals(similar, model.state.value.similarShops)
+        assertFalse(model.state.value.hasError)
+    }
+
+    @Test fun aReplacedSessionNeverReceivesLateSimilarShops() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val repository = DetailsRepository()
+        repository.similar = { gate.await(); Result.success(listOf(SimilarShop("lab", "Lab"))) }
+        val model = viewModel(repository)
+        runCurrent()
+        assertFalse(model.state.value.isLoading)
+        repository.similar = { Result.failure(IllegalStateException("Hidden")) }
+        model.onAction(ShopDetailAction.SessionChanged(1))
+        runCurrent()
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(emptyList(), model.state.value.similarShops)
     }
 
     @Test fun shelfIsOptionalAndOldSessionCannotRestoreIt() = runTest(dispatcher) {
@@ -403,6 +438,7 @@ class ShopDetailViewModelTest {
             }
         }
         val repository = object : ShopDetailsRepository {
+            override suspend fun getSimilarShops(slug: String) = Result.success(emptyList<com.coffeepeek.feature.shop.domain.model.SimilarShop>())
             override suspend fun getCoffeeShelf(slug: String) = Result.failure<BranchShelf>(IllegalStateException("No shelf"))
             override suspend fun getDetails(shopId: String): Result<ShopDetails> { assertEquals("alias", shopId); return Result.success(canonical) }
         }
