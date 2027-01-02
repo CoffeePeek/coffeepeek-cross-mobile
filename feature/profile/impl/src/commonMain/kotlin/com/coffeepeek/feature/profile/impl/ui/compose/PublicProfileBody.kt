@@ -1,11 +1,13 @@
 package com.coffeepeek.feature.profile.impl.ui.compose
 
+import androidx.compose.foundation.layout.Box
+import com.coffeepeek.feature.profile.impl.ui.compose.component.ProfileConnectionCounts
+import com.coffeepeek.feature.profile.impl.ui.compose.component.ProfileStatCards
+import com.coffeepeek.feature.profile.impl.ui.compose.component.ProfileStatDestinations
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -119,32 +121,52 @@ private fun PublicProfileLoadedContent(state: PublicProfileState, profile: Publi
         ownerShelf = own?.shelf, ownerHistory = own?.history, bottomPadding = own?.bottomContentPadding ?: 20.dp,
         ownerCollections = own?.collectionsRequest,
     ) { selectCheckIns ->
+        PublicProfileOverview(state, profile, viewingOwn, slots, callbacks, own, onFollow, selectCheckIns)
+    }
+}
+
+@Composable
+private fun PublicProfileOverview(state: PublicProfileState, profile: PublicProfile, viewingOwn: Boolean,
+    slots: ProfileSlots, callbacks: PublicProfileCallbacks, own: OwnProfileExtras?, onFollow: () -> Unit,
+    selectCheckIns: () -> Unit) {
+    Column(Modifier.padding(top = 2.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Spacer(Modifier.height(2.dp))
-            PublicProfileIdentity(state, profile, viewingOwn, slots, callbacks, own, onFollow)
+            PublicProfileIdentity(state, profile, viewingOwn, slots, callbacks, onFollow)
+            PublicProfileRefreshErrors(state, viewingOwn, callbacks.onAction, onFollow)
+        }
+        // Edge to edge, so the row visibly continues past the screen.
+        ProfileStatCards(profile.stats.copy(wantToTry = own?.wantToTry ?: profile.stats.wantToTry), state.favoritesCount, city = profile.city,
+            destinations = statDestinations(viewingOwn, slots, own, callbacks, profile.city), ownRank = viewingOwn)
+        Box(Modifier.padding(horizontal = 16.dp)) {
             if (own != null) own.history.calendar()
             else ProfileCheckInCalendar(state, profile, slots.image, callbacks.onAction) { date ->
                 callbacks.onAction(PublicProfileAction.SelectCheckInDate(date))
                 if (date != null) selectCheckIns()
             }
-            PublicProfileRefreshErrors(state, viewingOwn, callbacks.onAction, onFollow)
         }
     }
 }
 
+private fun statDestinations(viewingOwn: Boolean, slots: ProfileSlots, own: OwnProfileExtras?, callbacks: PublicProfileCallbacks,
+    city: String?): ProfileStatDestinations {
+    val openRank = { callbacks.onOpenLeaderboard(city) }
+    if (!viewingOwn) return ProfileStatDestinations(streak = callbacks.onOpenStreak, rank = openRank)
+    val contributions = own?.onOpenContributions ?: slots.onOwnContributions
+    return ProfileStatDestinations(own?.onOpenFavorites ?: slots.onOpenOwnCollections,
+        { contributions(ProfileContribution.Shops) }, { contributions(ProfileContribution.Roasters) }, own?.onOpenWantToTry,
+        callbacks.onOpenStreak, openRank)
+}
+
 @Composable
 private fun PublicProfileIdentity(state: PublicProfileState, profile: PublicProfile, viewingOwn: Boolean,
-    slots: ProfileSlots, callbacks: PublicProfileCallbacks, own: OwnProfileExtras?, onFollow: () -> Unit) {
-    val contributions = own?.onOpenContributions ?: slots.onOwnContributions
-    PublicProfileHeader(profile.nickname, profile.avatarUrl, profile.about, slots.image,
+    slots: ProfileSlots, callbacks: PublicProfileCallbacks, onFollow: () -> Unit) {
+    fun open(kind: PublicProfileConnectionKind): () -> Unit = { callbacks.onAction(PublicProfileAction.OpenConnections(kind)) }
+    PublicProfileHeader(profile.nickname, profile.avatarUrl, profile.about, slots.image, profile.stats,
+        ProfileConnectionCounts(state.followingCount, open(PublicProfileConnectionKind.Followers),
+            open(PublicProfileConnectionKind.Following)),
+        city = profile.city, socialLinks = profile.socialLinks,
         isFollowing = state.isFollowing, followEnabled = !state.isFollowLoading && !state.isLoading,
         onFollow = onFollow.takeUnless { viewingOwn },
-        stats = profile.stats,
-        onShopsClick = if (viewingOwn) ({ contributions(ProfileContribution.Shops) }) else null,
-        onRoastersClick = if (viewingOwn) ({ contributions(ProfileContribution.Roasters) }) else null,
-        onFollowersClick = { callbacks.onAction(PublicProfileAction.OpenConnections(PublicProfileConnectionKind.Followers)) },
-        followingCount = state.followingCount,
-        onFollowingClick = { callbacks.onAction(PublicProfileAction.OpenConnections(PublicProfileConnectionKind.Following)) },
         onAvatarClick = { profile.avatarUrl?.let { callbacks.onPhotoClick(listOf(it), listOf(it), 0) } })
 }
 

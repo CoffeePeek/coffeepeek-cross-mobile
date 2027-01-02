@@ -1,5 +1,5 @@
 <resources>
-    <string name="profile_unavailable">Профиль недоступен</string>
-    <string name="profile_deletion_status_failed">Ошибка загрузки статуса</string>
-    <string name="profile_deletion_send_failed">Не удалось отправить письмо</string>
+    <string name="profile_unavailable">профиль недоступен</string>
+    <string name="profile_deletion_status_failed">ошибка загрузки статуса</string>
+    <string name="profile_deletion_send_failed">не удалось отправить письмо</string>
 </resources>

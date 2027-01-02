@@ -41,7 +41,7 @@
     <string name="sandbox_server_upload_error">Фото не загружаются</string>
     <string name="sandbox_server_upload_error_effect">Попробуйте добавить фото к чекину: отправить его не получится.</string>
     <string name="sandbox_discovery_title">Поиск и карта</string>
-    <string name="sandbox_discovery_about">Какие кофейни находит вкладка «Поиск». Она откроется сразу после выбора.</string>
+    <string name="sandbox_discovery_about">Какие кофейни отображаются на главной странице. Она откроется сразу после выбора.</string>
     <string name="sandbox_discovery_seeded">12 кофеен в центре Минска</string>
     <string name="sandbox_discovery_seeded_effect">Обычный набор: список, карта и страницы кофеен.</string>
     <string name="sandbox_discovery_paged">47 кофеен в двух городах</string>
@@ -90,6 +90,13 @@
     <string name="sandbox_submissions_list_failure_effect">Вместо заявок ошибка.</string>
     <string name="sandbox_submissions_submit_failure">Заявки не принимаются</string>
     <string name="sandbox_submissions_submit_failure_effect">Откроется форма новой кофейни: заполните её и отправьте, сервер откажет.</string>
+    <string name="sandbox_rating_title">Рейтинг</string>
+    <string name="sandbox_rating_about">Есть ли у людей место за этот месяц. Приложение откроет профиль.</string>
+    <string name="sandbox_rating_ranked">Места есть</string>
+    <string name="sandbox_rating_ranked_effect">У вас 20-е место в Минске.</string>
+    <string name="sandbox_rating_new_month">Начало месяца</string>
+    <string name="sandbox_rating_new_month_effect">Места пока нет ни у кого, список за месяц пуст.</string>
+
     <string name="sandbox_cities_title">Список городов</string>
     <string name="sandbox_cities_about">Из чего можно выбрать в настройке «Город». Приложение перезапустится и откроет этот экран, а созданное вами в Sandbox сотрётся.</string>
     <string name="sandbox_cities_single">Только Минск</string>

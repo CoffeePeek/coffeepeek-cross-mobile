@@ -14,6 +14,7 @@ import com.coffeepeek.core.media.ImageUrlFetcher
 import com.coffeepeek.core.session.SessionReader
 import com.coffeepeek.feature.authorblocking.api.*
 import com.coffeepeek.feature.favorites.domain.repository.FavoritesRepository
+import com.coffeepeek.feature.favorites.domain.repository.WantToTryList
 import com.coffeepeek.feature.loyalty.api.LoyaltyScans
 import com.coffeepeek.feature.ownership.api.BusinessOwnershipEntry
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
@@ -30,7 +31,7 @@ import platform.UIKit.UIViewController
 
 internal class IosNativeShopDetailFactory(private val accounts: SessionReader, private val profiles: ProfileAccountPort,
     private val visibility: AuthorVisibility, private val details: ShopDetailsRepository, private val votes: ShopCheckInVoteRepository,
-    private val favorites: FavoritesRepository, private val favoriteIntent: ShopFavoriteIntent,
+    private val favorites: FavoritesRepository, private val wantToTry: WantToTryList, private val favoriteIntent: ShopFavoriteIntent,
     private val collections: FavoriteCollectionsPrompt?, private val blocks: AuthorBlockActions,
     private val forms: SessionShopCheckInEntry, private val language: LanguagePort, private val fetcher: ImageUrlFetcher,
     private val ownership: BusinessOwnershipEntry, private val scans: LoyaltyScans,
@@ -42,7 +43,7 @@ internal class IosNativeShopDetailFactory(private val accounts: SessionReader, p
         linkedCheckIn: NativeShopLinkedCheckIn,
     ) = coroutineScope {
         val core = createNativeShopDetailSession(id, session.lease.details(details), session.lease.votes(votes),
-            shopFavorites(session.lease.favorites(favorites)), { session.lease.viewer(profiles) }, ::currentLocalDayOfWeek,
+            shopFavorites(session.lease.favorites(favorites)), session.lease.wantToTry(shopWantToTry(wantToTry)), { session.lease.viewer(profiles) }, ::currentLocalDayOfWeek,
             ::currentLocalMinuteOfDay, session.generation, collections != null, session.lease::isCurrent, AppShopAnalytics, session.viewModelStore)
         val dates = NativeReviewDateFormatter(this, language.observe().map { it.languageTag })
         val platformScope = this

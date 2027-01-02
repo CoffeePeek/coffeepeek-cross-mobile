@@ -1,171 +1,179 @@
 <resources>
-    <string name="profile_title">Профіль</string>
-    <string name="profile_open_coffee">Адкрыць каву ў каталогу</string>
-    <string name="profile_shelf_bag">Пачка з паліцы</string>
-    <string name="profile_loading">Загрузка</string>
-    <string name="profile_back">Назад</string>
-    <string name="profile_close">Закрыць</string>
-    <string name="profile_retry_full">Паспрабаваць зноў</string>
-    <string name="profile_retry">Паўтарыць</string>
-    <string name="profile_load_more">Загрузіць яшчэ</string>
-    <string name="profile_load_failed">Не ўдалося загрузіць профіль</string>
-    <string name="profile_update_failed">Не ўдалося абнавіць профіль</string>
-    <string name="profile_follow_failed">Не ўдалося змяніць падпіску</string>
-    <string name="profile_open_avatar">Адкрыць аватар</string>
-    <string name="profile_avatar_of">Аватар @%1$s</string>
-    <string name="profile_follow">Падпісацца</string>
-    <string name="profile_following">Вы падпісаны</string>
-    <string name="profile_follow_description">Падпісацца на @%1$s</string>
-    <string name="profile_unfollow_description">Адпісацца ад @%1$s</string>
-    <string name="profile_unfollow">Адпісацца</string>
-    <string name="profile_unfollow_confirm_title">Адпісацца ад @%1$s?</string>
-    <string name="profile_unfollow_confirm_message">Вы зможаце падпісацца зноў у любы час.</string>
-    <string name="profile_stat_check_ins">Чэкіны</string>
-    <string name="profile_stat_shops">Кавярні</string>
-    <string name="profile_stat_roasters">Абсмажчыкі</string>
-    <string name="profile_stat_followers">Падпісчыкі</string>
-    <string name="profile_open_followers">Адкрыць падпісчыкаў</string>
-    <string name="profile_section_favorites">Падборкі</string>
-    <string name="profile_section_check_ins">Чэкіны</string>
-    <string name="profile_section_shelf">Паліца</string>
-    <string name="profile_shelf_address_required">Каб паказаць тут паліцу, наладзьце адрас профілю</string>
-    <string name="profile_section_activity">Актыўнасць</string>
-    <string name="profile_section_all_description">Усе: %1$s</string>
-    <string name="profile_check_ins_failed">Не ўдалося загрузіць чэкіны</string>
-    <string name="profile_check_ins_empty">Пакуль няма чэкінаў</string>
-    <string name="profile_check_ins_open_history">Асабістая гісторыя чэкінаў</string>
-    <string name="profile_calendar_expanded">Каляндар разгорнуты</string>
-    <string name="profile_calendar_collapsed">Каляндар згорнуты</string>
-    <string name="profile_check_in_shelf_bag">Пачак кавы</string>
-    <string name="profile_check_in_open_coffee">Адкрыць каву</string>
-    <string name="profile_activity_failed">Не ўдалося загрузіць актыўнасць</string>
-    <string name="profile_blocked_title">Аўтар заблакіраваны</string>
-    <string name="profile_blocked_message">Публікацыі аўтара «%1$s» схаваныя. Вы можаце зняць блакіроўку ў любы момант.</string>
-    <string name="profile_unblock">Разблакіраваць</string>
-    <string name="profile_author_actions">Дзеянні з аўтарам</string>
-    <string name="profile_share">Падзяліцца профілем</string>
-    <string name="profile_block_author">Заблакіраваць аўтара</string>
-    <string name="profile_unblock_author">Разблакіраваць аўтара</string>
-    <string name="profile_followers">Падпісчыкі</string>
-    <string name="profile_following_title">Падпіскі</string>
-    <string name="profile_open_user">Адкрыць профіль</string>
-    <string name="profile_followers_failed">Не ўдалося загрузіць падпісчыкаў</string>
-    <string name="profile_following_failed">Не ўдалося загрузіць падпіскі</string>
-    <string name="profile_followers_empty">Пакуль няма падпісчыкаў</string>
-    <string name="profile_following_empty">Пакуль няма падпісак</string>
-    <string name="profile_previous_month">Папярэдні месяц</string>
-    <string name="profile_next_month">Наступны месяц</string>
-    <string name="profile_activity_legend">Дні з чэкінамі</string>
-    <string name="profile_activity_minsk_time">Па мінскім часе</string>
+    <string name="profile_title">профіль</string>
+    <string name="profile_open_coffee">адкрыць каву ў каталогу</string>
+    <string name="profile_shelf_bag">пачка з паліцы</string>
+    <string name="profile_loading">загрузка</string>
+    <string name="profile_back">назад</string>
+    <string name="profile_close">закрыць</string>
+    <string name="profile_retry_full">паспрабаваць зноў</string>
+    <string name="profile_retry">паўтарыць</string>
+    <string name="profile_load_more">загрузіць яшчэ</string>
+    <string name="profile_load_failed">не ўдалося загрузіць профіль</string>
+    <string name="profile_update_failed">не ўдалося абнавіць профіль</string>
+    <string name="profile_follow_failed">не ўдалося змяніць падпіску</string>
+    <string name="profile_open_avatar">адкрыць аватар</string>
+    <string name="profile_avatar_of">аватар @%1$s</string>
+    <string name="profile_follow">падпісацца</string>
+    <string name="profile_following">вы падпісаны</string>
+    <string name="profile_follow_description">падпісацца на @%1$s</string>
+    <string name="profile_unfollow_description">адпісацца ад @%1$s</string>
+    <string name="profile_unfollow">адпісацца</string>
+    <string name="profile_unfollow_confirm_title">адпісацца ад @%1$s?</string>
+    <string name="profile_unfollow_confirm_message">вы зможаце падпісацца зноў у любы час.</string>
+    <string name="profile_stat_check_ins">чэкіны</string>
+    <string name="profile_stat_shops">кавярні</string>
+    <string name="profile_stat_roasters">абсмажчыкі</string>
+    <string name="profile_stat_followers">падпісчыкі</string>
+    <string name="profile_section_favorites">падборкі</string>
+    <string name="profile_section_check_ins">чэкіны</string>
+    <string name="profile_section_shelf">паліца</string>
+    <string name="profile_shelf_address_required">каб паказаць тут паліцу, наладзьце адрас профілю</string>
+    <string name="profile_section_activity">актыўнасць</string>
+    <string name="profile_section_all_description">усе: %1$s</string>
+    <string name="profile_check_ins_failed">не ўдалося загрузіць чэкіны</string>
+    <string name="profile_check_ins_empty">пакуль няма чэкінаў</string>
+    <string name="profile_check_ins_open_history">асабістая гісторыя чэкінаў</string>
+    <string name="profile_calendar_expanded">каляндар разгорнуты</string>
+    <string name="profile_calendar_collapsed">каляндар згорнуты</string>
+    <string name="profile_check_in_shelf_bag">пачак кавы</string>
+    <string name="profile_check_in_open_coffee">адкрыць каву</string>
+    <string name="profile_activity_failed">не ўдалося загрузіць актыўнасць</string>
+    <string name="profile_blocked_title">аўтар заблакіраваны</string>
+    <string name="profile_blocked_message">публікацыі аўтара «%1$s» схаваныя. вы можаце зняць блакіроўку ў любы момант.</string>
+    <string name="profile_unblock">разблакіраваць</string>
+    <string name="profile_author_actions">дзеянні з аўтарам</string>
+    <string name="profile_share">падзяліцца профілем</string>
+    <string name="profile_block_author">заблакіраваць аўтара</string>
+    <string name="profile_unblock_author">разблакіраваць аўтара</string>
+    <string name="profile_followers">падпісчыкі</string>
+    <string name="profile_following_title">падпіскі</string>
+    <string name="profile_open_user">адкрыць профіль</string>
+    <string name="profile_followers_failed">не ўдалося загрузіць падпісчыкаў</string>
+    <string name="profile_following_failed">не ўдалося загрузіць падпіскі</string>
+    <string name="profile_followers_empty">пакуль няма падпісчыкаў</string>
+    <string name="profile_following_empty">пакуль няма падпісак</string>
+    <string name="profile_previous_month">папярэдні месяц</string>
+    <string name="profile_next_month">наступны месяц</string>
+    <string name="profile_activity_legend">дні з чэкінамі</string>
+    <string name="profile_activity_minsk_time">па мінскім часе</string>
     <string name="profile_day_active">%1$d, ёсць чэкіны</string>
     <string name="profile_day_inactive">%1$d, няма чэкінаў</string>
     <string name="profile_month_title">%1$s %2$d</string>
     <string-array name="profile_weekdays">
-        <item>Пн</item>
-        <item>Аў</item>
-        <item>Ср</item>
-        <item>Чц</item>
-        <item>Пт</item>
-        <item>Сб</item>
-        <item>Нд</item>
+        <item>пн</item>
+        <item>аў</item>
+        <item>ср</item>
+        <item>чц</item>
+        <item>пт</item>
+        <item>сб</item>
+        <item>нд</item>
     </string-array>
     <string-array name="profile_months">
-        <item>Студзень</item>
-        <item>Люты</item>
-        <item>Сакавік</item>
-        <item>Красавік</item>
-        <item>Май</item>
-        <item>Чэрвень</item>
-        <item>Ліпень</item>
-        <item>Жнівень</item>
-        <item>Верасень</item>
-        <item>Кастрычнік</item>
-        <item>Лістапад</item>
-        <item>Снежань</item>
+        <item>студзень</item>
+        <item>люты</item>
+        <item>сакавік</item>
+        <item>красавік</item>
+        <item>май</item>
+        <item>чэрвень</item>
+        <item>ліпень</item>
+        <item>жнівень</item>
+        <item>верасень</item>
+        <item>кастрычнік</item>
+        <item>лістапад</item>
+        <item>снежань</item>
     </string-array>
-    <string name="profile_edit">Рэдагаваць профіль</string>
-    <string name="profile_actions">Дзеянні з профілем</string>
-    <string name="profile_menu_shop_changes">Праўкі кавярняў</string>
-    <string name="profile_menu_submitted_shops">Адпраўленыя кавярні</string>
-    <string name="profile_menu_submitted_roasters">Адпраўленыя абсмажчыкі</string>
-    <string name="profile_menu_logout">Выйсці</string>
-    <string name="profile_menu_blocked_authors">Заблакіраваныя аўтары</string>
-    <string name="profile_logout_title">Выйсці з уліковага запісу?</string>
-    <string name="profile_logout_message">Вы ўпэўнены? Спатрэбіцца паўторны ўваход.</string>
-    <string name="profile_cancel">Адмена</string>
-    <string name="profile_edit_title">Рэдагаваць профіль</string>
-    <string name="profile_edit_photo_title">Фота профілю</string>
-    <string name="profile_edit_change_photo">Змяніць фота профілю</string>
-    <string name="profile_edit_avatar_description">Фота профілю</string>
-    <string name="profile_edit_username_label">Імя карыстальніка</string>
-    <string name="profile_edit_username_placeholder">Ваша імя</string>
-    <string name="profile_edit_username_empty">Імя не можа быць пустым</string>
-    <string name="profile_edit_username_short">Мінімум 3 сімвалы</string>
-    <string name="profile_edit_username_long">Максімум 30 сімвалаў</string>
-    <string name="profile_edit_about_label">Пра сябе</string>
-    <string name="profile_edit_about_placeholder">Раскажыце крыху пра сябе…</string>
-    <string name="profile_edit_about_long">Максімум 600 сімвалаў</string>
-    <string name="profile_edit_save">Захаваць змены</string>
-    <string name="profile_edit_saving">Захаванне</string>
-    <string name="profile_edit_confirm_username_title">Змяніць нік?</string>
-    <string name="profile_edit_confirm_username_message">Ваш новы нік — «%1$s».\n\nНік можна змяняць не больш за 3 разы на тыдзень. Захаваць змены?</string>
-    <string name="profile_edit_confirm_username_action">Змяніць нік</string>
-    <string name="profile_edit_error_title">Не ўдалося захаваць профіль</string>
-    <string name="profile_edit_error_limit_title">Ліміт змены ніка</string>
-    <string name="profile_edit_error_taken_title">Гэты нік ужо заняты</string>
-    <string name="profile_edit_error_load_title">Не ўдалося загрузіць профіль</string>
-    <string name="profile_edit_error_dismiss">Зразумела</string>
-    <string name="profile_edit_error_load">Праверце падключэнне да інтэрнэту і адкрыйце профіль яшчэ раз.</string>
-    <string name="profile_edit_error_avatar_size">Выберыце фота памерам да 5 МБ.</string>
-    <string name="profile_edit_error_avatar">Не атрымалася абнавіць фота. Праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
-    <string name="profile_edit_error_username">Не атрымалася змяніць нік. Праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
-    <string name="profile_edit_error_about">Не атрымалася абнавіць апісанне. Праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
-    <string name="profile_edit_error_username_limit">Зараз змяніць нік нельга: дасягнуты ліміт змен. Паспрабуйце пазней. Пакуль можна пакінуць ранейшы нік і змяніць іншыя звесткі профілю.</string>
-    <string name="profile_edit_error_username_retry_at">Ліміт змены ніка дасягнуты. Зноў змяніць нік можна пасля %1$s.\n\nПакуль можна пакінуць ранейшы нік і змяніць іншыя звесткі профілю.</string>
-    <string name="profile_edit_error_username_taken">Выберыце іншы нік і паспрабуйце яшчэ раз.</string>
-    <string name="profile_edit_error_username_invalid">Праверце напісанне ніка і паспрабуйце яшчэ раз.</string>
-    <string name="profile_edit_error_sign_in">Увайдзіце ва ўліковы запіс яшчэ раз, каб захаваць змены.</string>
-    <string name="profile_edit_delete_account">Выдаліць уліковы запіс</string>
-    <string name="profile_edit_delete_title">Выдаліць уліковы запіс?</string>
-    <string name="profile_edit_delete_message">Мы адправім спасылку на пошту для пацвярджэння. Уліковы запіс застанецца актыўным, пакуль вы не пацвердзіце выдаленне ў лісце.</string>
-    <string name="profile_edit_delete_confirm">Выдаліць</string>
-    <string name="profile_error_title">Памылка</string>
-    <string name="profile_ok">OK</string>
-    <string name="profile_deletion_title">Выдаленне ўліковага запісу</string>
-    <string name="profile_deletion_confirm_title">Пацвердзіце выдаленне</string>
-    <string name="profile_deletion_confirm_subtitle">Мы адправім спасылку для пацвярджэння на %1$s. Уліковы запіс застанецца актыўным, пакуль вы не пацвердзіце выдаленне ў лісце.</string>
+    <string name="profile_edit">рэдагаваць профіль</string>
+    <string name="profile_actions">дзеянні з профілем</string>
+    <string name="profile_menu_shop_changes">праўкі кавярняў</string>
+    <string name="profile_menu_submitted_shops">адпраўленыя кавярні</string>
+    <string name="profile_menu_submitted_roasters">адпраўленыя абсмажчыкі</string>
+    <string name="profile_menu_logout">выйсці</string>
+    <string name="profile_menu_blocked_authors">заблакіраваныя аўтары</string>
+    <string name="profile_logout_title">выйсці з уліковага запісу?</string>
+    <string name="profile_logout_message">вы ўпэўнены? спатрэбіцца паўторны ўваход.</string>
+    <string name="profile_cancel">адмена</string>
+    <string name="profile_edit_title">рэдагаваць профіль</string>
+    <string name="profile_edit_photo_title">фота профілю</string>
+    <string name="profile_edit_change_photo">змяніць фота профілю</string>
+    <string name="profile_edit_avatar_description">фота профілю</string>
+    <string name="profile_edit_username_label">імя карыстальніка</string>
+    <string name="profile_edit_username_placeholder">ваша імя</string>
+    <string name="profile_edit_username_empty">імя не можа быць пустым</string>
+    <string name="profile_edit_username_short">мінімум 3 сімвалы</string>
+    <string name="profile_edit_username_long">максімум 30 сімвалаў</string>
+    <string name="profile_edit_about_label">пра сябе</string>
+    <string name="profile_edit_about_placeholder">раскажыце крыху пра сябе…</string>
+    <string name="profile_edit_about_long">максімум 600 сімвалаў</string>
+    <string name="profile_edit_city_label">горад</string>
+    <string name="profile_edit_city_placeholder">выберыце горад</string>
+    <string name="profile_edit_city_none">не паказваць горад</string>
+    <string name="profile_edit_city_failed">не ўдалося загрузіць спіс гарадоў</string>
+    <string name="profile_edit_socials_label">сацсеткі</string>
+    <string name="profile_edit_social_placeholder">нік</string>
+    <string name="profile_edit_social_invalid">да 30 сімвалаў: лацінскія літары, лічбы, кропка і падкрэсліванне</string>
+    <string name="profile_edit_telegram_invalid">ад 4 да 32 сімвалаў: лацінскія літары, лічбы і падкрэсліванне, першы сімвал — літара</string>
+    <string name="profile_edit_error_details">не атрымалася абнавіць горад і сацсеткі. праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
+    <string name="profile_edit_save">захаваць змены</string>
+    <string name="profile_edit_saving">захаванне</string>
+    <string name="profile_edit_confirm_username_title">змяніць нік?</string>
+    <string name="profile_edit_confirm_username_message">ваш новы нік — «%1$s».\n\nНік можна змяняць не больш за 3 разы на тыдзень. захаваць змены?</string>
+    <string name="profile_edit_confirm_username_action">змяніць нік</string>
+    <string name="profile_edit_error_title">не ўдалося захаваць профіль</string>
+    <string name="profile_edit_error_limit_title">ліміт змены ніка</string>
+    <string name="profile_edit_error_taken_title">гэты нік ужо заняты</string>
+    <string name="profile_edit_error_load_title">не ўдалося загрузіць профіль</string>
+    <string name="profile_edit_error_dismiss">зразумела</string>
+    <string name="profile_edit_error_load">праверце падключэнне да інтэрнэту і адкрыйце профіль яшчэ раз.</string>
+    <string name="profile_edit_error_avatar_size">выберыце фота памерам да 5 МБ.</string>
+    <string name="profile_edit_error_avatar">не атрымалася абнавіць фота. праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
+    <string name="profile_edit_error_username">не атрымалася змяніць нік. праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
+    <string name="profile_edit_error_about">не атрымалася абнавіць апісанне. праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
+    <string name="profile_edit_error_username_limit">зараз змяніць нік нельга: дасягнуты ліміт змен. паспрабуйце пазней. пакуль можна пакінуць ранейшы нік і змяніць іншыя звесткі профілю.</string>
+    <string name="profile_edit_error_username_retry_at">ліміт змены ніка дасягнуты. зноў змяніць нік можна пасля %1$s.\n\nПакуль можна пакінуць ранейшы нік і змяніць іншыя звесткі профілю.</string>
+    <string name="profile_edit_error_username_taken">выберыце іншы нік і паспрабуйце яшчэ раз.</string>
+    <string name="profile_edit_error_username_invalid">праверце напісанне ніка і паспрабуйце яшчэ раз.</string>
+    <string name="profile_edit_error_sign_in">увайдзіце ва ўліковы запіс яшчэ раз, каб захаваць змены.</string>
+    <string name="profile_edit_delete_account">выдаліць уліковы запіс</string>
+    <string name="profile_edit_delete_title">выдаліць уліковы запіс?</string>
+    <string name="profile_edit_delete_message">мы адправім спасылку на пошту для пацвярджэння. уліковы запіс застанецца актыўным, пакуль вы не пацвердзіце выдаленне ў лісце.</string>
+    <string name="profile_edit_delete_confirm">выдаліць</string>
+    <string name="profile_error_title">памылка</string>
+    <string name="profile_ok">ok</string>
+    <string name="profile_deletion_title">выдаленне ўліковага запісу</string>
+    <string name="profile_deletion_confirm_title">пацвердзіце выдаленне</string>
+    <string name="profile_deletion_confirm_subtitle">мы адправім спасылку для пацвярджэння на %1$s. уліковы запіс застанецца актыўным, пакуль вы не пацвердзіце выдаленне ў лісце.</string>
     <string name="profile_deletion_confirm_no_email">вашу пошту</string>
-    <string name="profile_deletion_send">Адправіць ліст</string>
-    <string name="profile_deletion_sent_title">Ліст адпраўлены</string>
-    <string name="profile_deletion_sent_subtitle">Мы адправілі спасылку на %1$s. Адкрыйце ліст у браўзеры і пацвердзіце выдаленне ўліковага запісу.</string>
-    <string name="profile_deletion_wait_hint">Пасля пацвярджэння вы аўтаматычна выйдзеце з праграмы.</string>
-    <string name="profile_deletion_resend">Адправіць ліст яшчэ раз</string>
-    <string name="profile_deletion_resend_wait">Паўторная адпраўка пакуль недаступная</string>
-    <string name="profile_check_in_rating">Кава: %1$d, сэрвіс: %2$d, атмасфера: %3$d. Сярэдняя адзнака: %4$s з 5</string>
-    <string name="profile_check_in_photo">Фатаграфія %1$d з %2$d</string>
-    <string name="profile_check_in_actions">Дзеянні з чэкінам</string>
-    <string name="profile_check_in_report">Паскардзіцца</string>
+    <string name="profile_deletion_send">адправіць ліст</string>
+    <string name="profile_deletion_sent_title">ліст адпраўлены</string>
+    <string name="profile_deletion_sent_subtitle">мы адправілі спасылку на %1$s. адкрыйце ліст у браўзеры і пацвердзіце выдаленне ўліковага запісу.</string>
+    <string name="profile_deletion_wait_hint">пасля пацвярджэння вы аўтаматычна выйдзеце з праграмы.</string>
+    <string name="profile_deletion_resend">адправіць ліст яшчэ раз</string>
+    <string name="profile_deletion_resend_wait">паўторная адпраўка пакуль недаступная</string>
+    <string name="profile_check_in_rating">кава: %1$d, сэрвіс: %2$d, атмасфера: %3$d. сярэдняя адзнака: %4$s з 5</string>
+    <string name="profile_check_in_photo">фатаграфія %1$d з %2$d</string>
+    <string name="profile_check_in_actions">дзеянні з чэкінам</string>
+    <string name="profile_check_in_report">паскардзіцца</string>
     <string name="profile_check_in_dose">%1$s г</string>
     <string name="profile_check_in_seconds">%1$d с</string>
     <string name="profile_check_in_taste">%1$d/5</string>
     <string name="profile_check_in_separator">·</string>
-    <string name="profile_brew_espresso">Эспрэса</string>
-    <string name="profile_brew_pour_over">Пуровер</string>
-    <string name="profile_brew_batch">Фільтр batch</string>
-    <string name="profile_brew_moka">Гейзерная кававарка</string>
-    <string name="profile_brew_cezve">Турка</string>
-    <string name="profile_brew_aeropress">Аэрапрэс</string>
-    <string name="profile_brew_french_press">Френч-прэс</string>
-    <string name="profile_brew_other">Іншае</string>
+    <string name="profile_brew_espresso">эспрэса</string>
+    <string name="profile_brew_pour_over">пуровер</string>
+    <string name="profile_brew_batch">фільтр batch</string>
+    <string name="profile_brew_moka">гейзерная кававарка</string>
+    <string name="profile_brew_cezve">турка</string>
+    <string name="profile_brew_aeropress">аэрапрэс</string>
+    <string name="profile_brew_french_press">френч-прэс</string>
+    <string name="profile_brew_other">іншае</string>
     <string name="profile_brew_hario">Hario V60</string>
     <string name="profile_brew_chemex">Chemex</string>
-    <string name="profile_brew_cold">Cold Brew</string>
-    <string name="profile_brew_batch_brew">Batch Brew</string>
-    <string name="profile_brew_moka_pot">Moka Pot</string>
-    <string name="profile_brew_turkish">Cezve (Turkish Coffee)</string>
-    <string name="profile_week_loading">Загрузка актыўнасці…</string>
-    <string name="profile_week_error">Не ўдалося загрузіць актыўнасць</string>
-    <string name="profile_week_open">Разгарнуць каляндар</string>
+    <string name="profile_brew_cold">cold Brew</string>
+    <string name="profile_brew_batch_brew">batch Brew</string>
+    <string name="profile_brew_moka_pot">moka Pot</string>
+    <string name="profile_brew_turkish">cezve (Turkish Coffee)</string>
+    <string name="profile_week_loading">загрузка актыўнасці…</string>
+    <string name="profile_week_error">не ўдалося загрузіць актыўнасць</string>
+    <string name="profile_week_open">разгарнуць каляндар</string>
     <string name="profile_week_day">%1$s: %2$s</string>
     <plurals name="profile_week_count">
         <item quantity="one">%1$d чэкін</item>
@@ -173,32 +181,56 @@
         <item quantity="many">%1$d чэкінаў</item>
         <item quantity="other">%1$d чэкіна</item>
     </plurals>
-    <string name="profile_favorite_shop">Кавярня</string>
-    <string name="profile_favorite_shops">Кавярні</string>
-    <string name="profile_favorite_catalog">Каталог</string>
-    <string name="profile_favorite_drink">Напой</string>
-    <string name="profile_favorite_saved">У абраным</string>
-    <string name="profile_favorite_open">АДКРЫТА</string>
-    <string name="profile_favorite_closed">ЗАКРЫТА</string>
-    <string name="profile_favorite_no_photo">Фота %1$s адсутнічае</string>
+    <string name="profile_favorite_shop">кавярня</string>
+    <string name="profile_favorite_shops">кавярні</string>
+    <string name="profile_favorite_catalog">каталог</string>
+    <string name="profile_favorite_drink">напой</string>
+    <string name="profile_favorite_saved">у абраным</string>
+    <string name="profile_favorite_open">адкрыта</string>
+    <string name="profile_favorite_closed">закрыта</string>
+    <string name="profile_favorite_no_photo">фота %1$s адсутнічае</string>
     <plurals name="profile_days_with_check_ins">
         <item quantity="one">%1$d дзень з чэкінамі</item>
         <item quantity="few">%1$d дні з чэкінамі</item>
         <item quantity="many">%1$d дзён з чэкінамі</item>
         <item quantity="other">%1$d дня з чэкінамі</item>
     </plurals>
-    <string name="profile_edit_display_preferences">Паказваць у профілі</string>
-    <string name="profile_edit_display_shelf">Кававая паліца</string>
-    <string name="profile_edit_camera">Зрабіць фота</string>
-    <string name="profile_edit_gallery">Выбраць з галерэі</string>
-    <string name="profile_connections_followers_one">%1$d падпісчык</string>
-    <string name="profile_connections_followers_few">%1$d падпісчыкі</string>
-    <string name="profile_connections_followers_many">%1$d падпісчыкаў</string>
-    <string name="profile_connections_following_one">%1$d падпіска</string>
-    <string name="profile_connections_following_few">%1$d падпіскі</string>
-    <string name="profile_connections_following_many">%1$d падпісак</string>
-    <string name="profile_check_in_like">Паставіць упадабанне. Упадабанняў: %1$d</string>
-    <string name="profile_check_in_unlike">Прыбраць упадабанне. Упадабанняў: %1$d</string>
-    <string name="profile_check_in_like_failed">Не атрымалася абнавіць упадабанне</string>
-    <string name="profile_stat_streak">дзён запар</string>
+    <string name="profile_edit_display_preferences">паказваць у профілі</string>
+    <string name="profile_edit_display_shelf">кававая паліца</string>
+    <string name="profile_edit_camera">зрабіць фота</string>
+    <string name="profile_edit_gallery">выбраць з галерэі</string>
+    <string name="profile_check_in_like">паставіць упадабанне. упадабанняў: %1$d</string>
+    <string name="profile_check_in_unlike">прыбраць упадабанне. упадабанняў: %1$d</string>
+    <string name="profile_check_in_like_failed">не атрымалася абнавіць упадабанне</string>
+    <string name="profile_stat_rank">месца</string>
+    <string name="profile_stat_want_to_try">хачу паспрабаваць</string>
+    <string name="profile_stat_favorites">абранае</string>
+    <plurals name="profile_stat_weeks"><item quantity="one">тыдзень</item><item quantity="few">тыдні</item><item quantity="many">тыдняў</item><item quantity="other">тыдня</item></plurals>
+    <string name="profile_stat_streak_description">серыя чэкінаў: %1$d %2$s</string>
+    <string name="profile_open_social">адкрыць %1$s: %2$s</string>
+    <string name="profile_want_to_try_empty">націсніце на закладку на старонцы кавярні, і яна з’явіцца тут. пасля чэкіна кавярня знікне са спіса сама.</string>
+    <string name="profile_want_to_try_failed">не ўдалося загрузіць спіс</string>
+    <string name="profile_want_to_try_remove">прыбраць «%1$s» са спіса</string>
+    <string name="profile_want_to_try_remove_failed">не ўдалося змяніць спіс. паспрабуйце яшчэ раз.</string>
+    <string name="profile_want_to_try_open">адкрыць кавярню</string>
+    <string name="profile_leaderboard_title">рэйтынг</string>
+    <string name="profile_leaderboard_rule">месца залежыць ад чэкінаў, дададзеных кавярань і абсмажчыкаў і прынятых правак</string>
+    <string name="profile_leaderboard_everywhere">усе</string>
+    <string name="profile_leaderboard_week">гэты тыдзень</string>
+    <string name="profile_leaderboard_month">гэты месяц</string>
+    <string name="profile_leaderboard_all_time">увесь час</string>
+    <string name="profile_leaderboard_period">перыяд: %1$s</string>
+    <string name="profile_leaderboard_score_week">%1$s за гэты тыдзень</string>
+    <string name="profile_leaderboard_score_month">%1$s за гэты месяц</string>
+    <string name="profile_leaderboard_score_all_time">%1$s за ўвесь час</string>
+    <plurals name="profile_leaderboard_actions"><item quantity="one">%1$d дзеянне</item><item quantity="few">%1$d дзеянні</item><item quantity="many">%1$d дзеянняў</item><item quantity="other">%1$d дзеяння</item></plurals>
+    <string name="profile_leaderboard_place">%1$d месца</string>
+    <string name="profile_leaderboard_you">вы</string>
+    <string name="profile_leaderboard_loading">загружаем рэйтынг</string>
+    <string name="profile_leaderboard_empty_title">пакуль нікога няма</string>
+    <string name="profile_leaderboard_empty_message">тут з’явяцца тыя, хто адзначаецца ў кавярнях і дапаўняе каталог</string>
+    <string name="profile_leaderboard_open">адкрыць рэйтынг</string>
+    <string name="profile_streak_title">%1$d %2$s запар</string>
+    <string name="profile_streak_message">серыя захоўваецца, пакуль кожны тыдзень ёсць хаця б адзін чэкін</string>
+    <string name="profile_streak_open">падрабязней пра серыю</string>
 </resources>

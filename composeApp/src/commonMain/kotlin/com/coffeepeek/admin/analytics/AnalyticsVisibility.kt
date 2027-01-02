@@ -20,12 +20,9 @@ internal fun reportNativeFeatureExposure(visit: String, feature: String, placeme
     exposures.report(visit, feature, placement, 1f, true, true, 500, send)
 
 /** A name comes only from the route's class, never from serialized route arguments. */
-internal fun analyticsPage(route: String?): String = when (route?.substringBefore('?')?.substringBefore('/')?.substringAfterLast('.')) {
+internal fun analyticsPage(route: String?): String = when (analyticsRouteName(route)) {
     "Auth", "ForgotPassword", "ResetPassword" -> "login"
     "Register" -> "register"
-    "FeedTab", "FeedGraph" -> "discovery"
-    "CommunityTab", "CommunityGraph" -> "feed"
-    "ProfileTab", "ProfileGraph" -> "profile"
     "UserProfile", "UserCheckIns" -> "user_profile"
     "SettingsTab", "SettingsGraph", "CitySettings", "ThemeSettings", "LanguageSettings" -> "settings"
     "UsagePolicy" -> "privacy"
@@ -40,6 +37,17 @@ internal fun analyticsPage(route: String?): String = when (route?.substringBefor
     "MyContributions", "ShopChangeRequestDetail" -> "contributions"
     "MyBusiness", "BusinessTab", "BusinessGraph" -> BUSINESS_OWNERSHIP_PAGE
     "SuggestShopChange", "ShopChangeEditor", "AddShop" -> "shop_edit"
+    else -> tabAnalyticsPage(analyticsRouteName(route))
+}
+
+private fun analyticsRouteName(route: String?): String? = route?.substringBefore('?')?.substringBefore('/')?.substringAfterLast('.')
+
+private fun tabAnalyticsPage(routeName: String?): String = when (routeName) {
+    "SearchTab", "SearchGraph" -> "discovery"
+    "FeedTab", "FeedGraph" -> "map"
+    "CommunityTab", "CommunityGraph" -> "feed"
+    "MessagesTab", "MessagesGraph" -> "messages"
+    "ProfileTab", "ProfileGraph" -> "profile"
     else -> "other"
 }
 

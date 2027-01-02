@@ -28,12 +28,17 @@ private fun shopDetailSimpleIntent(name: String): ShopDetailAction? = when (name
     "sign-in" -> ShopDetailAction.SignIn
     "register" -> ShopDetailAction.Register
     "favorite" -> ShopDetailAction.ToggleFavorite
+    "want-to-try" -> ShopDetailAction.ToggleWantToTry
     "share" -> ShopDetailAction.Share
     "suggest" -> ShopDetailAction.SuggestChange
     "route" -> ShopDetailAction.OpenRoute
     "check-in" -> ShopDetailAction.OpenCheckIn
     "check-ins" -> ShopDetailAction.OpenCheckIns
     "report-shop" -> ShopDetailAction.ReportShop
+    else -> shopDetailInfoIntent(name)
+}
+
+private fun shopDetailInfoIntent(name: String): ShopDetailAction? = when (name) {
     "price" -> ShopDetailAction.OpenPriceInfo
     "dismiss-price" -> ShopDetailAction.DismissPriceInfo
     "wave" -> ShopDetailAction.OpenWaveInfo

@@ -4,6 +4,9 @@ import com.coffeepeek.feature.community.data.repository.createCommunityRepositor
 import com.coffeepeek.feature.discovery.data.repository.createDiscoveryRepository
 import com.coffeepeek.feature.discovery.domain.model.DiscoveryCriteria
 import com.coffeepeek.feature.discovery.domain.model.MapBounds
+import com.coffeepeek.feature.profile.data.createActivityLeaderboardData
+import com.coffeepeek.feature.profile.data.createPublicProfileData
+import com.coffeepeek.feature.profile.domain.LeaderboardPeriod
 import com.coffeepeek.feature.shop.data.repository.createShopDetailsRepository
 import io.ktor.client.request.get
 import io.ktor.http.isSuccess
@@ -35,6 +38,38 @@ class SandboxCityTest {
         SandboxCity.authors.forEach { author ->
             assertTrue(backend.gateway.get("/api/users/${author.slug}").status.isSuccess(), author.slug)
         }
+    }
+
+    @Test fun leaderboardHasTheAccountInItsCityAndApartAmongEveryone() = city { backend ->
+        val data = createActivityLeaderboardData(backend.gateway)
+        val city = data.load(LeaderboardPeriod.Month, "Минск").getOrThrow()
+        val mine = city.people.single { it.slug == "sandbox" }
+        assertEquals(20, mine.rank)
+        assertEquals(mine, city.me)
+        assertEquals(listOf(1, 2, 3), city.people.take(3).map { it.rank })
+        assertEquals(city.people.map { it.actions }.sortedDescending(), city.people.map { it.actions })
+        val everyone = data.load(LeaderboardPeriod.AllTime, null).getOrThrow()
+        assertEquals(100, everyone.people.size)
+        assertTrue(everyone.people.none { it.slug == "sandbox" })
+        assertEquals(128, everyone.me?.rank)
+        assertTrue(data.load(LeaderboardPeriod.Week, "Гомель").getOrThrow().people.isEmpty())
+        val person = createPublicProfileData(backend.gateway).getProfile(city.people.first().slug)
+        assertEquals(city.people.first().userName, person.getOrThrow().nickname)
+    }
+
+    @Test fun startOfAMonthHasNoPlacesButTheLeaderboardOpens() = city { backend ->
+        backend.rating = SandboxRating.NewMonth
+        val profiles = createPublicProfileData(backend.gateway)
+        listOf("sandbox", SandboxCity.friend.slug).forEach { slug ->
+            val profile = profiles.getProfile(slug).getOrThrow()
+            assertNull(profile.stats.leaderboardRank, slug)
+            assertEquals("Минск", profile.city, slug)
+        }
+        val data = createActivityLeaderboardData(backend.gateway)
+        val month = data.load(LeaderboardPeriod.Month, "Минск").getOrThrow()
+        assertTrue(month.people.isEmpty())
+        assertNull(month.me)
+        assertEquals(41, data.load(LeaderboardPeriod.AllTime, "Минск").getOrThrow().me?.rank)
     }
 
     @Test fun everyNamedPhotoIsBundled() {

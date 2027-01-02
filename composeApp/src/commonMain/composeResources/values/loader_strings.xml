@@ -1,4 +1,4 @@
 <resources>
-    <string name="loader_loading">Loading</string>
-    <string name="loader_checking_updates">Checking for updates…</string>
+    <string name="loader_loading">loading</string>
+    <string name="loader_checking_updates">checking for updates…</string>
 </resources>

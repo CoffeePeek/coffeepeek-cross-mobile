@@ -4,8 +4,6 @@ import com.coffeepeek.feature.contributions.domain.model.Catalogs
 import com.coffeepeek.feature.contributions.domain.model.CatalogOption
 import com.coffeepeek.feature.contributions.domain.model.Contacts
 import com.coffeepeek.feature.contributions.domain.model.PendingPhoto
-import com.coffeepeek.feature.contributions.domain.model.PriceRange
-import com.coffeepeek.feature.contributions.domain.model.ProposedWave
 import com.coffeepeek.feature.contributions.domain.rules.ContactIssue
 import com.coffeepeek.feature.contributions.domain.rules.DayInput
 import com.coffeepeek.feature.contributions.domain.rules.ShopBasicsIssue
@@ -41,8 +39,6 @@ internal data class AddShopState(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val description: String = "",
-    val priceRange: PriceRange? = null,
-    val coffeeWave: ProposedWave? = null,
     val photos: List<PendingPhoto> = emptyList(),
     val menuPhotos: List<PendingPhoto> = emptyList(),
     val open: String = DEFAULT_OPEN,
@@ -54,8 +50,6 @@ internal data class AddShopState(
     val email: String = "",
     val website: String = "",
     val instagram: String = "",
-    val beanIds: Set<String> = emptySet(),
-    val equipmentIds: Set<String> = emptySet(),
     val roasterIds: Set<String> = emptySet(),
     val brewMethodIds: Set<String> = emptySet(),
     val step: AddShopStep = AddShopStep.Basic,
@@ -82,8 +76,6 @@ internal sealed interface AddShopAction {
     data class Address(val value: String) : AddShopAction
     data class Description(val value: String) : AddShopAction
     data class City(val id: String) : AddShopAction
-    data class Price(val value: PriceRange?) : AddShopAction
-    data class Wave(val value: ProposedWave?) : AddShopAction
     data class Phone(val value: String) : AddShopAction
     data class Email(val value: String) : AddShopAction
     data class Website(val value: String) : AddShopAction
@@ -94,8 +86,6 @@ internal sealed interface AddShopAction {
     data class AddMenuPhotos(val photos: List<PendingPhoto>) : AddShopAction
     data class RemoveMenuPhoto(val index: Int) : AddShopAction
 
-    data class ToggleBean(val id: String) : AddShopAction
-    data class ToggleEquipment(val id: String) : AddShopAction
     data class ToggleRoaster(val id: String) : AddShopAction
     data class ToggleBrewMethod(val id: String) : AddShopAction
 

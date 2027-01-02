@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.favorites.data.repository
 
 import com.coffeepeek.core.session.SessionStore
+import com.coffeepeek.feature.favorites.data.backend.AccountListBackend
 import com.coffeepeek.feature.favorites.data.backend.FavoriteEntryDto
 import com.coffeepeek.feature.favorites.data.backend.FavoritesBackend
 import com.coffeepeek.feature.favorites.domain.model.FavoriteAddress
@@ -31,7 +32,7 @@ fun createAccountFavorites(client: HttpClient, sessions: SessionStore): AccountF
     RemoteAccountFavorites(FavoritesBackend(client), sessions)
 
 internal class RemoteAccountFavorites(
-    private val api: FavoritesBackend,
+    private val api: AccountListBackend,
     private val sessions: SessionStore,
 ) : AccountFavorites {
     private val cache = ServerFavoritesCache(::currentOwner)
@@ -50,6 +51,16 @@ internal class RemoteAccountFavorites(
             }
         }.distinctUntilChanged()
 
+    /** Without the empty placeholder of [observeFavorites], so a caller can tell loading from an empty list. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    internal fun observeConfirmed(): Flow<Result<List<FavoriteEntry>>> = sessions.observeSession()
+        .map { currentOwner() }.distinctUntilChanged().flatMapLatest { owner ->
+            if (owner == null) flowOf(Result.success(emptyList())) else flow {
+                getFavorites()
+                emitAll(cache.rows(owner))
+            }
+        }.distinctUntilChanged()
+
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeMemberships(): Flow<Result<Set<FavoriteTarget>>> = sessions.observeSession()
         .map { currentOwner() }.distinctUntilChanged().flatMapLatest { owner ->
@@ -64,6 +75,11 @@ internal class RemoteAccountFavorites(
 
     override fun applyConfirmedMembership(expectedAccount: String, expectedGeneration: Long, target: FavoriteTarget, favorite: Boolean) =
         cache.confirm(FavoriteCacheOwner(expectedAccount, expectedGeneration), target, favorite)
+
+    /** The active account's row is gone on the server; nothing is sent. */
+    internal fun applyConfirmedRemoval(target: FavoriteTarget) {
+        currentOwner()?.let { cache.confirm(it, target, favorite = false) }
+    }
 
     override suspend fun getFavorites(refresh: Boolean): Result<List<FavoriteEntry>> = result {
         val account = activeOwner() ?: return@result emptyList()

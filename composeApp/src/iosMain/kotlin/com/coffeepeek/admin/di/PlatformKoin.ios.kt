@@ -79,9 +79,9 @@ actual fun initPlatformKoin() {
             iosShelfScreenRenderer()
         },
         publicProfileRendererFactory = { featurePublicProfileScreenRenderer(get(), get(), get(), get(), get(), get()) },
-        ownProfileRendererFactory = { featureOwnProfileScreenRenderer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) },
+        ownProfileRendererFactory = { featureOwnProfileScreenRenderer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) },
         contributionsRendererFactory = { featureContributionsScreenRenderer(get(), get(), get(), get()) },
-        accountRendererFactory = { featureAccountScreenRenderer(get(), get(), get()) },
+        accountRendererFactory = { featureAccountScreenRenderer(get(), get(), get(), get()) },
         discoveryRendererFactory = { featureDiscoveryScreenRenderer(get<ApiClients>().client, get(), get(), get(), get(), get(), get(), get(), getOrNull(), get()) },
     )
 }
@@ -94,7 +94,7 @@ private fun iosShopGalleryRenderer(client: ApiClients) =
 
 private fun Scope.iosShopDetailRenderer() =
     FeatureShopDetailScreenRenderer(sessions = get(), accounts = get(), details = get(), votes = get(),
-        favorites = get(), favoriteIntent = get(), favoriteCollections = get(), checkInForm = get(),
+        favorites = get(), wantToTry = get(), favoriteIntent = get(), favoriteCollections = get(), checkInForm = get(),
         visibility = get(), blockActions = get())
 
 private fun Scope.iosShopCheckInListRenderer() =

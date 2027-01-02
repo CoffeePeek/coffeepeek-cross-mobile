@@ -16,6 +16,7 @@ internal fun ShopDetailIosState.toNative() = IosShopDetailData(
     generation, loading, hasError,
     loggedIn, favorite, favoriteEnabled,
     favoriteBusy, favoriteSelection, favoriteLabel,
+    wantToTry, wantToTryBusy, wantToTryLabel,
     scheduleExpanded, featuresExpanded, priceInfoVisible, waveInfoVisible,
     message, details?.toNative(), labels,
     checkInDates,

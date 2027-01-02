@@ -44,7 +44,6 @@ struct ContributionScheduleContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text(strings.text("shop_schedule_intro")).foregroundStyle(CoffeePeekNativeStyle.secondary)
             Toggle(strings.text("shop_per_day"), isOn: Binding(get: { state.perDay }, set: { onAction("perDay", 0, $0 ? 1 : 0) }))
                 .tint(CoffeePeekNativeStyle.accent)
             if state.perDay {

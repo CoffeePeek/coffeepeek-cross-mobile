@@ -28,35 +28,24 @@ import com.coffeepeek.feature.contributions.impl.resources.*
 import com.coffeepeek.feature.contributions.impl.shop.AddShopAction
 import com.coffeepeek.feature.contributions.impl.shop.AddShopState
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionBrewMethodIcon
-import com.coffeepeek.feature.contributions.impl.ui.component.ContributionPriceSelector
 import com.coffeepeek.feature.contributions.impl.ui.component.ContributionRoasterLogo
-import com.coffeepeek.feature.contributions.impl.ui.component.ContributionWaveSelector
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 internal fun StepFeatures(state: AddShopState, onAddRoaster: () -> Unit, onAction: (AddShopAction) -> Unit) {
-    OptionalLegend()
-    Text(
-        stringResource(Res.string.contributions_shop_features_intro), style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = CoffeePeekDimens.spacing4),
-    )
     Column(verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing6)) {
-        ContributionWaveSelector(state.coffeeWave) { onAction(AddShopAction.Wave(it)) }
-        ContributionPriceSelector(state.priceRange) { onAction(AddShopAction.Price(it)) }
         val catalogs = state.catalogs
         CompactShopOptions(
             stringResource(Res.string.contributions_shop_roasters), catalogs.roasters, state.roasterIds,
             { onAction(AddShopAction.ToggleRoaster(it)) }, leading = { ContributionRoasterLogo(it) },
-            search = true, footer = stringResource(Res.string.contributions_shop_roasters_footer), onAddRoaster = onAddRoaster,
+            search = true, onAddRoaster = onAddRoaster,
         )
         CompactShopOptions(
             stringResource(Res.string.contributions_shop_brew_methods), catalogs.brewMethods, state.brewMethodIds,
             { onAction(AddShopAction.ToggleBrewMethod(it)) },
             leading = { item -> Box(Modifier.size(22.dp)) { ContributionBrewMethodIcon(item.name) } },
         )
-        CheckmarkSection(stringResource(Res.string.contributions_shop_beans), catalogs.beans, state.beanIds, { onAction(AddShopAction.ToggleBean(it)) })
-        CheckmarkSection(stringResource(Res.string.contributions_shop_equipment), catalogs.equipment, state.equipmentIds, { onAction(AddShopAction.ToggleEquipment(it)) })
     }
 }
 
@@ -64,7 +53,7 @@ internal fun StepFeatures(state: AddShopState, onAddRoaster: () -> Unit, onActio
 private fun CompactShopOptions(
     title: String, items: List<CatalogOption>, selected: Set<String>, onToggle: (String) -> Unit,
     leading: @Composable (CatalogOption) -> Unit, search: Boolean = false,
-    footer: String? = null, onAddRoaster: (() -> Unit)? = null,
+    onAddRoaster: (() -> Unit)? = null,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -78,7 +67,7 @@ private fun CompactShopOptions(
     val canExpand = !searching && (expanded || collapsed.size < items.size)
     val noMatches = searching && visible.isEmpty()
     CheckmarkSection(
-        title, visible, selected, onToggle, footer, leading,
+        title, visible, selected, onToggle, leading = leading, prominentTitle = true,
         headerRow = if (search && items.isNotEmpty()) ({ ShopRoasterSearch(query) { query = it } }) else null,
         extraRows = if (canExpand || noMatches || onAddRoaster != null) ({
             if (noMatches) Text(

@@ -75,6 +75,8 @@ private final class EditProfileNativeModel: ObservableObject {
         let editor = self.editor
         return EditProfileNativeActions(back: editor.back, save: editor.save, retry: editor.reload,
             username: { editor.usernameChanged(value: $0) }, about: { editor.aboutChanged(value: $0) },
+            city: { editor.cityChanged(name: $0) }, social: { editor.socialChanged(network: $0, value: $1) },
+            loadCities: editor.loadCities,
             choosePhoto: { editor.choosePhoto(camera: $0) }, deleteAccount: editor.deleteAccount,
             confirmUsername: editor.confirmUsername, cancelUsername: editor.cancelUsername,
             dismissError: editor.dismissError, loadImage: { editor.loadImage(url: $0, onImage: $1) })
@@ -87,6 +89,9 @@ struct EditProfileNativeActions {
     var retry: () -> Void = {}
     var username: (String) -> Void = { _ in }
     var about: (String) -> Void = { _ in }
+    var city: (String) -> Void = { _ in }
+    var social: (String, String) -> Void = { _, _ in }
+    var loadCities: () -> Void = {}
     var choosePhoto: (Bool) -> Void = { _ in }
     var deleteAccount: () -> Void = {}
     var confirmUsername: () -> Void = {}

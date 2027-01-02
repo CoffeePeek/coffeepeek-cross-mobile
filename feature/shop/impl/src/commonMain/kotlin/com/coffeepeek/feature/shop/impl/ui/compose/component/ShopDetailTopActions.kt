@@ -42,6 +42,7 @@ internal fun ShopDetailTopActions(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
     favoriteSelection: Boolean = false,
+    wantToTry: @Composable () -> Unit = {},
 ) {
     val backScale = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     CompositionLocalProvider(LocalCoffeePeekGlassHazeState provides hazeState) {
@@ -56,16 +57,16 @@ internal fun ShopDetailTopActions(
         }
         if (showShopActions) {
             ShopHeaderActions(isFavorite, favoriteAvailable, isFavoriteLoading,
-                onSuggestChange, onToggleFavorite, onShare, hazeState, favoriteSelection)
+                onSuggestChange, onToggleFavorite, onShare, hazeState, favoriteSelection, wantToTry)
         }
       }
     }
 }
 
 @Preview @Composable private fun ShopDetailTopActionsLightPreview() = CoffeePeekTheme(darkTheme = false) {
-    ShopDetailTopActions(true, false, true, false, {}, {}, {}, {})
+    ShopDetailTopActions(true, false, true, false, {}, {}, {}, {}, wantToTry = { ShopWantToTryButton(false, false, {}) })
 }
 
 @Preview @Composable private fun ShopDetailTopActionsDarkPreview() = CoffeePeekTheme(darkTheme = true) {
-    ShopDetailTopActions(true, true, true, false, {}, {}, {}, {})
+    ShopDetailTopActions(true, true, true, false, {}, {}, {}, {}, wantToTry = { ShopWantToTryButton(true, false, {}) })
 }

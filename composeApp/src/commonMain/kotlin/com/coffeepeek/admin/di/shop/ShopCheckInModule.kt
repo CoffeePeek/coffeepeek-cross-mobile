@@ -3,6 +3,7 @@ package com.coffeepeek.admin.di.shop
 import com.coffeepeek.admin.di.settings.countCheckInForAppReview
 import com.coffeepeek.admin.locator.Locator
 import com.coffeepeek.core.network.ApiClients
+import com.coffeepeek.feature.favorites.domain.repository.WantToTryList
 import com.coffeepeek.feature.notifications.api.NotificationFeature
 import com.coffeepeek.feature.shop.api.ShopCheckInCreateEntry
 import com.coffeepeek.feature.shop.data.local.createShopCheckInDraftStorage
@@ -27,9 +28,10 @@ internal fun shopCheckInModule(
     }
     single<ShopCheckInCreateEntry> {
         SessionShopCheckInEntry(sessions = get(), repository = get(), history = get(), drafts = get(), dates = get(),
-            photos = get(), onCheckInCreated = {
+            photos = get(), onCheckInCreated = { shopSlug ->
                 get<NotificationFeature>().onCheckInCreated()
                 countCheckInForAppReview()
+                get<WantToTryList>().markVisited(shopSlug)
             })
     }
 }

@@ -26,7 +26,7 @@ internal class SessionShopCheckInEntry(
     private val drafts: AppShopCheckInDraftStore,
     private val dates: ShopCheckInDateFormatter,
     private val photos: ShopCheckInPhotoPicker,
-    private val onCheckInCreated: () -> Unit,
+    private val onCheckInCreated: (shopSlug: String) -> Unit,
 ) : ShopCheckInCreateEntry {
     internal fun nativeForm(context: com.coffeepeek.feature.shop.api.ShopDetailContext, callbacks: ShopCheckInNativeCallbacks,
         shopSelectionIncluded: Boolean,

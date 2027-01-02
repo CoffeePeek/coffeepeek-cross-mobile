@@ -44,19 +44,25 @@ internal class PublicProfileRepositoryImpl(
         response.requireSuccess("Couldn’t load profile")
         val envelope = response.body<PublicProfileResponseDto>()
         val dto = checkNotNull(envelope.data) { "Profile not found" }
-        val canonicalSlug = envelope.address?.slug?.takeIf(String::isNotBlank) ?: slug
-        PublicProfile(
+        dto.toProfile(slug, envelope.address, response.call.request.url)
+    }
+
+    private fun PublicProfileDto.toProfile(requestedSlug: String, address: ProfileAddressDto?, base: Url): PublicProfile {
+        val canonicalSlug = address?.slug?.takeIf(String::isNotBlank) ?: requestedSlug
+        return PublicProfile(
             slug = canonicalSlug,
-            nickname = dto.userName.ifBlank { canonicalSlug },
-            about = dto.about,
-            avatarUrl = dto.avatarUrl?.resolveAgainst(response.call.request.url),
-            stats = dto.stats(),
+            nickname = userName.ifBlank { canonicalSlug },
+            about = about,
+            avatarUrl = avatarUrl?.resolveAgainst(base),
+            stats = stats(),
             favorites = emptyList(),
             activity = null,
-            canonicalPath = envelope.address?.canonicalPath,
-            isFollowing = dto.isFollowing,
-            authorId = dto.authorId,
-            isBlockedByViewer = dto.isBlockedByViewer,
+            canonicalPath = address?.canonicalPath,
+            isFollowing = isFollowing,
+            authorId = authorId,
+            isBlockedByViewer = isBlockedByViewer,
+            city = city?.trim()?.takeIf(String::isNotEmpty),
+            socialLinks = socialLinks(),
         )
     }
 
@@ -185,7 +191,7 @@ internal class PublicProfileRepositoryImpl(
     }
 }
 
-private fun HttpResponse.requireSuccess(message: String) {
+internal fun HttpResponse.requireSuccess(message: String) {
     if (status == HttpStatusCode.Unauthorized) throw PublicProfileAuthenticationRequired()
     if (status == HttpStatusCode.NotFound) throw PublicProfileUnavailable()
     check(status.isSuccess()) { message }
@@ -193,7 +199,7 @@ private fun HttpResponse.requireSuccess(message: String) {
 
 private fun validateSlug(slug: String) { require(slug.isNotBlank() && slug.length <= 100) { "Invalid profile address" } }
 
-private fun String.resolveAgainst(base: Url): String? = takeIf(String::isNotBlank)?.let { reference ->
+internal fun String.resolveAgainst(base: Url): String? = takeIf(String::isNotBlank)?.let { reference ->
     URLBuilder(base).apply {
         // Pagination/filter parameters belong to the API request, never to its image URLs.
         parameters.clear()
@@ -204,14 +210,22 @@ private fun String.resolveAgainst(base: Url): String? = takeIf(String::isNotBlan
 
 @Serializable private data class PublicProfileResponseDto(val data: PublicProfileDto?, val address: ProfileAddressDto? = null)
 private fun PublicProfileDto.stats() = PublicProfileStats(
-    checkInCount, addedShopsCount, addedRoastersCount, followersCount, currentStreakDays.coerceAtLeast(0),
+    checkInCount, addedShopsCount, addedRoastersCount, followersCount,
+    leaderboardRank = leaderboardRank?.takeIf { it > 0 }, wantToTry = wantToTryCount?.takeIf { it >= 0 },
+)
+private fun PublicProfileDto.socialLinks() = listOfNotNull(
+    profileSocialLink(ProfileSocialNetwork.Instagram, instagram),
+    profileSocialLink(ProfileSocialNetwork.Threads, threads),
+    profileSocialLink(ProfileSocialNetwork.Telegram, telegram),
 )
 
 @Serializable private data class PublicProfileDto(
     val authorId: String? = null, val isBlockedByViewer: Boolean = false,
     val userName: String, val about: String? = null, val avatarUrl: String? = null,
     val checkInCount: Int, val addedShopsCount: Int, val addedRoastersCount: Int, val followersCount: Int, val isFollowing: Boolean,
-    val currentStreakDays: Int = 0,
+    // Not sent by the server yet; absent values stay hidden.
+    val leaderboardRank: Int? = null, val wantToTryCount: Int? = null, val city: String? = null,
+    val instagram: String? = null, val threads: String? = null, val telegram: String? = null,
 )
 @Serializable private data class ProfileAddressDto(val slug: String, val canonicalPath: String, val revision: Int = 0, val isAlias: Boolean = false) {
     fun toDomain() = ProfileAddress(slug, canonicalPath, revision, isAlias)

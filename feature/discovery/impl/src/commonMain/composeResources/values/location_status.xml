@@ -1,5 +1,5 @@
 <resources>
-    <string name="discovery_location_pending">Finding your location…</string>
-    <string name="discovery_location_unavailable">Location unavailable. Allow it in Settings or choose a city.</string>
-    <string name="discovery_location_open_settings">Settings</string>
+    <string name="discovery_location_pending">finding your location…</string>
+    <string name="discovery_location_unavailable">location unavailable. allow it in Settings or choose a city.</string>
+    <string name="discovery_location_open_settings">settings</string>
 </resources>

@@ -27,6 +27,7 @@ import com.coffeepeek.feature.profile.domain.PublicProfileStats
 import com.coffeepeek.feature.profile.domain.PublicProfileUnavailable
 import com.coffeepeek.feature.profile.impl.ui.model.PublicProfileAction
 import com.coffeepeek.feature.profile.impl.ui.model.PublicProfileEvent
+import com.coffeepeek.feature.profile.impl.ui.data.currentPublicProfileDate
 import com.coffeepeek.feature.profile.impl.ui.data.filteredCheckIns
 import com.coffeepeek.feature.profile.impl.createProfileSnapshotStore
 import kotlinx.coroutines.CompletableDeferred
@@ -357,6 +358,37 @@ class PublicProfileViewModelTest {
             assertEquals(0, reads)
             assertTrue(vm.state.value.profile!!.favorites.isEmpty())
         }
+    }
+
+    @Test fun theWeeklyStreakComesFromActivityAndSurvivesARefreshThatCannotReadIt() = runTest(dispatcher) {
+        var fails = false
+        val data = FakeData().apply {
+            val known = profile("canonical").getOrThrow().copy(authorId = "author")
+            profile = { Result.success(known) }
+            activity = { year, month ->
+                if (fails) Result.failure(IllegalStateException("offline"))
+                else Result.success(PublicProfileActivity("$year-$month", if ("$year-${month.toString().padStart(2, '0')}" == currentPublicProfileDate().take(7))
+                    setOf(currentPublicProfileDate().takeLast(2).toInt()) else emptySet()))
+            }
+        }
+        val vm = model(data = data)
+        runCurrent()
+        assertEquals(1, vm.state.value.profile?.stats?.streakWeeks)
+        fails = true
+        vm.onAction(PublicProfileAction.Refresh)
+        runCurrent()
+        assertEquals(1, vm.state.value.profile?.stats?.streakWeeks)
+    }
+
+    @Test fun theFavoritesCountIsUnknownToVisitorsAndAfterAFailure() = runTest(dispatcher) {
+        val visitor = model(accounts = FakeAccounts("visitor"))
+        val failed = model("canonical", FakeData().apply { favorites = { Result.failure(IllegalStateException("offline")) } },
+            FakeAccounts("owner", ownProfile("canonical")))
+        val owner = model("canonical", accounts = FakeAccounts("owner", ownProfile("canonical")))
+        runCurrent()
+        assertNull(visitor.state.value.favoritesCount)
+        assertNull(failed.state.value.favoritesCount)
+        assertEquals(0, owner.state.value.favoritesCount)
     }
 
     @Test fun globalFavoritesLoadOnlyAfterTheViewedProfileIsVerifiedAsOwned() = runTest(dispatcher) {
@@ -726,11 +758,22 @@ class PublicProfileViewModelTest {
         val vm = model(data = data)
         runCurrent()
         count = 2
-        vm.onAction(PublicProfileAction.RefreshFollowingCount)
+        vm.onAction(PublicProfileAction.RefreshOwnNumbers)
         runCurrent()
         assertEquals(2, vm.state.value.followingCount)
         assertEquals(1, profileRequests)
         assertNull(vm.state.value.connectionKind)
+    }
+
+    @Test
+    fun returningReloadsTheOwnProfileSoANewCheckInReachesItsNumbers() = runTest(dispatcher) {
+        val accounts = FakeAccounts("viewer", ownProfile("canonical"))
+        val vm = model(accounts = accounts)
+        runCurrent()
+        accounts.load = { Result.success(ownProfile("canonical").copy(checkInCount = 7)) }
+        vm.onAction(PublicProfileAction.RefreshOwnNumbers)
+        runCurrent()
+        assertEquals(7, accounts.cachedOwnProfile()?.checkInCount)
     }
 
     @Test
@@ -739,7 +782,7 @@ class PublicProfileViewModelTest {
         val vm = model(data = delayedFirstCount(pending))
         try {
             runCurrent()
-            vm.onAction(PublicProfileAction.RefreshFollowingCount)
+            vm.onAction(PublicProfileAction.RefreshOwnNumbers)
             runCurrent()
             assertEquals(7, vm.state.value.followingCount)
             pending.complete(PublicProfileConnectionsPage(emptyList(), 99, 1, 1))

@@ -1,7 +1,7 @@
-"theme.title" = "Тэма";
-"theme.heading" = "Выгляд";
-"theme.description" = "Абярыце, як coffeepeek будзе выглядаць на вашай прыладзе.";
-"theme.system" = "Сістэмная";
-"theme.light" = "Светлая";
-"theme.dark" = "Цёмная";
-"theme.back" = "Назад";
+"theme.title" = "тэма";
+"theme.heading" = "выгляд";
+"theme.description" = "абярыце, як coffeepeek будзе выглядаць на вашай прыладзе.";
+"theme.system" = "сістэмная";
+"theme.light" = "светлая";
+"theme.dark" = "цёмная";
+"theme.back" = "назад";

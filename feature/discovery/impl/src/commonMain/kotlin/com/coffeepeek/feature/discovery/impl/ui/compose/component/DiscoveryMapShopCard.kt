@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -34,7 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
- * A shop on the map. Every card has the same four single-line rows, whatever is known about the shop:
+ * A shop on the map. Every card has the same three single-line rows, whatever is known about the shop:
  * [isPending] rows hold a placeholder and missing values are named, so the carousel never changes height.
  * With [onChoose] the card also has the picker's one action.
  */
@@ -45,11 +47,14 @@ internal fun DiscoveryMapShopCard(shop: MapMarker, details: MapShopDetails?, isP
         border = coffeePeekCardBorder(), contentPadding = PaddingValues(CoffeePeekDimens.spacing3)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
-            MapShopPhoto(shop, details?.photoUrl, isPending)
+            MapShopPhotos(shop, details?.photoUrls.orEmpty(), isPending)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
-                MapCardText(shop.title, MaterialTheme.typography.titleMedium, MaterialTheme.colorScheme.onSurface, FontWeight.SemiBold)
-                MapShopRating(details, isPending, distance)
-                MapCardText(shopKindLine(shop, details), MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
+                    MapCardText(shop.title, MaterialTheme.typography.titleMedium, MaterialTheme.colorScheme.onSurface,
+                        FontWeight.SemiBold, Modifier.weight(1f))
+                    MapShopRating(details, isPending)
+                }
+                MapShopKind(shop, details, distance)
                 MapShopHours(details, isPending)
             }
         }
@@ -59,30 +64,42 @@ internal fun DiscoveryMapShopCard(shop: MapMarker, details: MapShopDetails?, isP
     }
 }
 
+/** Up to two more photos look out from behind the cover; a shop with one photo has no imitation of a stack. */
 @Composable
-private fun MapShopPhoto(shop: MapMarker, photo: String?, isPending: Boolean) {
-    Box(Modifier.size(88.dp).clip(RoundedCornerShape(CoffeePeekDimens.radiusMd))) {
+private fun MapShopPhotos(shop: MapMarker, photos: List<String>, isPending: Boolean) {
+    val shape = RoundedCornerShape(CoffeePeekDimens.radiusMd)
+    Box(Modifier.size(92.dp), contentAlignment = if (photos.size > 1) Alignment.BottomStart else Alignment.Center) {
+        photos.drop(1).take(MapStackTilts.size).withIndex().reversed().forEach { (index, photo) ->
+            CoffeePeekImage(photo, modifier = Modifier.align(Alignment.TopEnd).size(80.dp).rotate(MapStackTilts[index]).clip(shape), contentDescription = null,
+                contentScale = ContentScale.Crop)
+        }
+        val cover = Modifier.size(80.dp).clip(shape)
+        val photo = photos.firstOrNull()
         when {
-            !photo.isNullOrBlank() -> CoffeePeekBrandedImage(photo, Modifier.fillMaxSize(), shop.title, placeholderLabelSize = 8.sp)
-            isPending -> CoffeePeekShimmer(Modifier.fillMaxSize())
-            else -> CoffeePeekImagePlaceholder(Modifier.fillMaxSize(), labelSize = 8.sp,
+            photo != null -> CoffeePeekBrandedImage(photo, cover, shop.title, placeholderLabelSize = 8.sp)
+            isPending -> CoffeePeekShimmer(cover)
+            else -> CoffeePeekImagePlaceholder(cover, labelSize = 8.sp,
                 contentDescription = stringResource(Res.string.discovery_map_photo_missing, shop.title))
         }
     }
 }
 
+private val MapStackTilts = listOf(4f, 11f)
+
 @Composable
-private fun MapShopRating(details: MapShopDetails?, isPending: Boolean, distance: Double?) {
+private fun MapShopRating(details: MapShopDetails?, isPending: Boolean) {
+    val style = MaterialTheme.typography.labelMedium
     val rating = details?.rating?.takeIf { it > 0 }
-    val away = distance?.let { distanceLabel(it) }
-    Row(Modifier.heightIn(min = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        CoffeePeekIcon(CoffeePeekIcons.StarFilled, null, Modifier.size(14.dp),
-            tint = if (rating != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
-        Spacer(Modifier.width(CoffeePeekDimens.spacing1))
-        if (isPending) MapCardPlaceholder(MaterialTheme.typography.labelMedium, 56.dp)
-        else if (rating != null) MapCardText(oneDecimal(rating), MaterialTheme.typography.labelMedium, MaterialTheme.colorScheme.onSurface)
-        val visits = if (isPending) "" else visitsLabel(details, rating != null)
-        MapCardText(visits + away?.let { " · $it" }.orEmpty(), MaterialTheme.typography.labelMedium)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (isPending) MapCardPlaceholder(style, 48.dp)
+        else {
+            if (rating != null) {
+                CoffeePeekIcon(CoffeePeekIcons.StarFilled, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(CoffeePeekDimens.spacing1))
+                MapCardText(oneDecimal(rating), style, MaterialTheme.colorScheme.onSurface)
+            }
+            MapCardText(visitsLabel(details, rating != null), style)
+        }
     }
 }
 
@@ -96,9 +113,13 @@ private fun visitsLabel(details: MapShopDetails?, rated: Boolean): String = when
 
 /** The kind comes with the marker, so this row is filled before the details arrive. */
 @Composable
-private fun shopKindLine(shop: MapMarker, details: MapShopDetails?): String {
+private fun MapShopKind(shop: MapMarker, details: MapShopDetails?, distance: Double?) {
     val wave = (details?.coffeeWave ?: shop.coffeeWave)?.let { stringResource(Res.string.discovery_wave_value, it.level) }
-    return listOfNotNull(shopKindLabel(shop.kind), wave).joinToString(" · ")
+    val style = MaterialTheme.typography.bodySmall
+    Row(horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing3)) {
+        MapCardText(listOfNotNull(shopKindLabel(shop.kind), wave).joinToString(" · "), style, modifier = Modifier.weight(1f, fill = false))
+        if (distance != null) MapCardText(distanceLabel(distance), style)
+    }
 }
 
 @Composable
@@ -121,8 +142,9 @@ private fun MapShopHours(details: MapShopDetails?, isPending: Boolean) {
 }
 
 @Composable
-private fun MapCardText(text: String, style: TextStyle, color: Color = MaterialTheme.colorScheme.onSurfaceVariant, weight: FontWeight? = null) {
-    Text(text, style = style, color = color, fontWeight = weight, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun MapCardText(text: String, style: TextStyle, color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    weight: FontWeight? = null, modifier: Modifier = Modifier) {
+    Text(text, modifier, style = style, color = color, fontWeight = weight, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** As tall as a line of [style] at the current font scale, so the value replaces it without moving anything. */
@@ -143,8 +165,8 @@ internal fun MapOpeningHours.intervalLabel(): String? {
 
 @Composable private fun MapShopCardPreview(dark: Boolean) = CoffeePeekTheme(darkTheme = dark) {
     val shop = MapMarker("shop", "Coffee shop with quite a long name", Coordinates(53.9, 27.5), coffeeWave = CoffeeWave.Third)
-    Column(Modifier.width(320.dp), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
-        DiscoveryMapShopCard(shop, MapShopDetails(null, 4.7, 3, true, MapOpeningHours(false, "09:00", "23:00")), false, 350.0, {})
+    Column(Modifier.width(360.dp), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing2)) {
+        DiscoveryMapShopCard(shop, MapShopDetails(null, 4.7, 3, true, MapOpeningHours(false, "09:00", "23:00"), photoUrls = listOf("a", "b", "c")), false, 350.0, {})
         DiscoveryMapShopCard(shop, null, true, 350.0, {})
         DiscoveryMapShopCard(shop.copy(title = "Cafe", coffeeWave = null), MapShopDetails(null, null, 0, false, null), false, null, {})
         DiscoveryMapShopCard(shop, null, false, null, {}, onChoose = {})

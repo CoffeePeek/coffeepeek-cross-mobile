@@ -24,6 +24,8 @@ import com.coffeepeek.feature.notifications.api.NotificationFeature
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
 import com.coffeepeek.feature.profile.api.ProfileCheckInLikes
 import com.coffeepeek.feature.profile.api.ProfileSnapshotStore
+import com.coffeepeek.feature.profile.api.ProfileWantToTryPort
+import com.coffeepeek.feature.profile.impl.createNativeWantToTrySession
 import com.coffeepeek.feature.profile.api.PublicCheckInsPort
 import com.coffeepeek.feature.profile.domain.PublicProfileData
 import com.coffeepeek.feature.profile.impl.createIosOwnProfileSession
@@ -48,6 +50,7 @@ internal fun iosOwnProfileContent(): () -> UIViewController {
     val likes = koinInject<ProfileCheckInLikes>()
     val visibility = koinInject<AuthorVisibility>()
     val snapshots = koinInject<ProfileSnapshotStore>()
+    val wantToTry = koinInject<ProfileWantToTryPort>()
     val sessions = koinInject<SessionReader>()
     val shops = koinInject<CheckInHistoryRepository>()
     val homes = koinInject<HomeHistoryReader>()
@@ -57,13 +60,13 @@ internal fun iosOwnProfileContent(): () -> UIViewController {
     val collections = iosCollectionsWorkspaceContent()
     val media = remember(imageFetcher) { IosCatalogueMedia(imageFetcher, Constants.BASE_URL) }
     return iosOwnProfileContent(factory, shelf, accounts, notifications, auth, drafts, repository, checkIns, likes, visibility,
-        snapshots, sessions, shops, homes, calendar, language, media, collections)
+        snapshots, wantToTry, sessions, shops, homes, calendar, language, media, collections)
 }
 
 internal fun iosOwnProfileContent(factory: (IosOwnProfile) -> UIViewController, shelf: IosShelfFactory,
     accounts: ProfileAccountPort, notifications: NotificationFeature, auth: AuthRepository, drafts: OldReviewDrafts,
     repository: PublicProfileData, checkIns: PublicCheckInsPort, likes: ProfileCheckInLikes,
-    visibility: AuthorVisibility, snapshots: ProfileSnapshotStore,
+    visibility: AuthorVisibility, snapshots: ProfileSnapshotStore, wantToTry: ProfileWantToTryPort,
     sessions: SessionReader, shops: CheckInHistoryRepository, homes: HomeHistoryReader, calendar: AppCheckInHistoryCalendar,
     language: LanguagePort, media: IosCatalogueMedia, collections: (String, String?, String?) -> UIViewController,
 ): () -> UIViewController {
@@ -72,9 +75,9 @@ internal fun iosOwnProfileContent(factory: (IosOwnProfile) -> UIViewController, 
         val profile = createIosOwnProfileSession(accounts, AppProfileSignOut(notifications, auth, drafts),
             repository, checkIns, likes, AppProfileAuthorVisibility(visibility), snapshots, ::profileLifecycleDiagnostic)
         factory(IosOwnProfile(profile, lease,
-            createIosOwnProfileHistorySession(lease.bind(shops), lease.bind(homes), calendar::snapshot), language, media,
-            shelfController = { allowed -> nativeShelfController(shelf("shelf", null, true, allowed)) }, collections = collections,
-            notifications = notifications))
+            createIosOwnProfileHistorySession(lease.bind(shops), lease.bind(homes), calendar::snapshot),
+            createNativeWantToTrySession(wantToTry), language, media,
+            shelfController = { allowed -> nativeShelfController(shelf("shelf", null, true, allowed)) }, collections = collections))
     }
 }
 

@@ -9,6 +9,7 @@ import com.coffeepeek.feature.shop.impl.ui.compose.component.LocalShopAuthorImag
 import com.coffeepeek.feature.shop.impl.ui.compose.component.LocalShopCheckInImage
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.coffeepeek.feature.shop.domain.repository.ShopFavorites
+import com.coffeepeek.feature.shop.domain.repository.ShopWantToTry
 import com.coffeepeek.feature.shop.api.ShopDetailEffect
 import com.coffeepeek.feature.shop.api.ShopDetailEntry
 import com.coffeepeek.feature.shop.domain.model.ShopViewer
@@ -26,6 +27,7 @@ fun createShopDetailEntry(
     detailsRepository: ShopDetailsRepository,
     voteRepository: ShopCheckInVoteRepository,
     favoritesRepository: ShopFavorites,
+    wantToTry: ShopWantToTry,
     currentViewer: suspend () -> Result<ShopViewer>,
     currentDayOfWeek: () -> Int,
     currentMinuteOfDay: () -> Int,
@@ -33,13 +35,14 @@ fun createShopDetailEntry(
     checkInImage: (@Composable (String, String?, Modifier, androidx.compose.ui.layout.ContentScale) -> Unit)? = null,
     analytics: ShopAnalytics = ShopAnalytics.None,
     selectCollectionsOnFavorite: Boolean = false,
-): ShopDetailEntry = DefaultShopDetailEntry(detailsRepository, voteRepository, favoritesRepository,
+): ShopDetailEntry = DefaultShopDetailEntry(detailsRepository, voteRepository, favoritesRepository, wantToTry,
     currentViewer, currentDayOfWeek, currentMinuteOfDay, authorImage, checkInImage, analytics, selectCollectionsOnFavorite)
 
 private class DefaultShopDetailEntry(
     private val detailsRepository: ShopDetailsRepository,
     private val voteRepository: ShopCheckInVoteRepository,
     private val favoritesRepository: ShopFavorites,
+    private val wantToTry: ShopWantToTry,
     private val currentViewer: suspend () -> Result<ShopViewer>,
     private val currentDayOfWeek: () -> Int,
     private val currentMinuteOfDay: () -> Int,
@@ -62,7 +65,7 @@ private class DefaultShopDetailEntry(
         val unknownAuthor = stringResource(Res.string.shop_checkins_author_unknown)
         val model = viewModel(key = "shop-detail:$shopId") {
             ShopDetailViewModel(shopId = shopId, detailsRepository = detailsRepository,
-                checkInVoteRepository = voteRepository, favoritesRepository = favoritesRepository,
+                checkInVoteRepository = voteRepository, favoritesRepository = favoritesRepository, wantToTry = wantToTry,
                 currentViewer = currentViewer, currentDayOfWeek = currentDayOfWeek,
                 currentMinuteOfDay = currentMinuteOfDay, initialSessionGeneration = sessionGeneration,
                 initialRefreshGeneration = refreshGeneration, selectCollectionsOnFavorite = selectCollectionsOnFavorite)
@@ -98,7 +101,7 @@ internal fun ShopDetailEvent.toPublicEffect(unknownAuthor: String): ShopDetailEf
     is ShopDetailEvent.SuggestChange -> ShopDetailEffect.SuggestChange(shop)
     is ShopDetailEvent.Destination -> destinationEffect()
     // The runtime screen presents these feature-owned localized messages.
-    ShopDetailEvent.VoteFailed, ShopDetailEvent.FavoriteFailed -> null
+    ShopDetailEvent.VoteFailed, ShopDetailEvent.FavoriteFailed, ShopDetailEvent.WantToTryFailed -> null
 }
 
 private fun ShopDetailEvent.Destination.destinationEffect(): ShopDetailEffect = when (this) {

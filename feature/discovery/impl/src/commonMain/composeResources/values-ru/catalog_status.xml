@@ -1,5 +1,5 @@
 <resources>
-    <string name="discovery_catalog_loading">Загружаем варианты фильтров…</string>
-    <string name="discovery_catalog_failed">Не удалось загрузить варианты фильтров. Поиск и выбранные фильтры продолжают работать.</string>
-    <string name="discovery_catalog_empty">Дополнительных вариантов фильтров пока нет.</string>
+    <string name="discovery_catalog_loading">загружаем варианты фильтров…</string>
+    <string name="discovery_catalog_failed">не удалось загрузить варианты фильтров. поиск и выбранные фильтры продолжают работать.</string>
+    <string name="discovery_catalog_empty">дополнительных вариантов фильтров пока нет.</string>
 </resources>

@@ -62,26 +62,23 @@ internal fun communityHost() = CommunityHost(
     brewMethodLabel = { it.methodLabel(it) },
     prefetchPhotos = { state, posts -> PrefetchListPhotos(state, posts) },
     photoViewer = { thumbnails, originals, index, onDismiss -> PlatformPhotoViewer(CoffeePeekPhotoViewerImages(thumbnails, originals), index, onDismiss) },
-    exposure = { modifier, kind ->
-        when (kind) {
-            ExposureKind.Feed -> modifier.analyticsExposure("feed", "feed", "feed")
-            ExposureKind.ShopPost -> modifier.analyticsExposure("feed_shop_check_in", "feed", "feed")
-            ExposureKind.HomePost -> modifier.analyticsExposure("feed_home_check_in", "feed", "feed")
-        }
-    },
+    exposure = ::communityExposure,
     feedViewed = { count, isPublic -> TrackFeedViewed(count, isPublic) },
     snackbar = { state, clearance -> CommunitySnackbar(state, clearance) },
-    // Temporarily show only Feed; ranking implementation remains available for re-enabling.
     leaders = null,
     share = { com.coffeepeek.admin.di.attribution.AppAttribution.shareTextAction(it, SharePlacement.CheckIn) },
     postReady = { com.coffeepeek.admin.di.attribution.AttributionLoaded(it, it != null) },
     nativeCard = nativeCommunityCardRenderer(),
-    storyImage = { url ->
-        (com.coffeepeek.core.media.image.rememberImageResource(url) as? io.kamel.core.Resource.Success)?.value
-    },
+    storyImage = { url -> (com.coffeepeek.core.media.image.rememberImageResource(url) as? io.kamel.core.Resource.Success)?.value },
     storyScope = { communityStoryScope() },
     prepareStoryCaption = { com.coffeepeek.admin.di.attribution.AppAttribution.shareCaption(it, SharePlacement.CheckIn) },
 )
+
+private fun communityExposure(modifier: Modifier, kind: ExposureKind): Modifier = when (kind) {
+    ExposureKind.Feed -> modifier.analyticsExposure("feed", "feed", "feed")
+    ExposureKind.ShopPost -> modifier.analyticsExposure("feed_shop_check_in", "feed", "feed")
+    ExposureKind.HomePost -> modifier.analyticsExposure("feed_home_check_in", "feed", "feed")
+}
 
 @Composable
 private fun communityStoryScope(): String {

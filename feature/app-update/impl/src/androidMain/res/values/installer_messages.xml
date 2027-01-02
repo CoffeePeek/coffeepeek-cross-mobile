@@ -1,11 +1,11 @@
 <resources>
-    <string name="appupdate_play_required_unavailable">The required update isn’t available for your Google Play account yet. Try again later.</string>
-    <string name="appupdate_play_unavailable">The update isn’t available for your Google Play account yet. Try again later.</string>
-    <string name="appupdate_play_required_install">To continue, install the required update from Google Play.</string>
-    <string name="appupdate_install_failed">Couldn’t install the update. Try again.</string>
-    <string name="appupdate_play_start_failed">Couldn’t start the update through Google Play. Try again.</string>
+    <string name="appupdate_play_required_unavailable">the required update isn’t available for your Google Play account yet. try again later.</string>
+    <string name="appupdate_play_unavailable">the update isn’t available for your Google Play account yet. try again later.</string>
+    <string name="appupdate_play_required_install">to continue, install the required update from Google Play.</string>
+    <string name="appupdate_install_failed">couldn’t install the update. try again.</string>
+    <string name="appupdate_play_start_failed">couldn’t start the update through Google Play. try again.</string>
     <string name="appupdate_download_notification_title">coffeepeek update</string>
-    <string name="appupdate_download_start_failed">Couldn’t start the download. Try again.</string>
-    <string name="appupdate_download_verification_failed">Couldn’t download or verify the update. Try again.</string>
-    <string name="appupdate_install_permission_required">Allow coffeepeek to install updates, then tap “Install”.</string>
+    <string name="appupdate_download_start_failed">couldn’t start the download. try again.</string>
+    <string name="appupdate_download_verification_failed">couldn’t download or verify the update. try again.</string>
+    <string name="appupdate_install_permission_required">allow coffeepeek to install updates, then tap “Install”.</string>
 </resources>

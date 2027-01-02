@@ -3,7 +3,9 @@ package com.coffeepeek.feature.profile.impl
 import androidx.lifecycle.ViewModelStore
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
 import com.coffeepeek.feature.profile.api.ProfileAvatarImage
+import com.coffeepeek.feature.profile.api.ProfileCitiesPort
 import com.coffeepeek.feature.profile.api.ProfileEditPort
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import com.coffeepeek.feature.profile.impl.ui.EditProfileViewModel
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileAction
 import kotlinx.coroutines.flow.combine
@@ -38,6 +40,9 @@ class NativeEditProfileSession internal constructor(
     }
     fun usernameChanged(value: String) = dispatch(EditProfileAction.UsernameChanged(value))
     fun aboutChanged(value: String) = dispatch(EditProfileAction.AboutChanged(value))
+    fun cityChanged(name: String) = dispatch(EditProfileAction.CityChanged(name))
+    fun socialChanged(network: ProfileSocialNetwork, value: String) = dispatch(EditProfileAction.SocialChanged(network, value))
+    fun loadCities() = dispatch(EditProfileAction.LoadCities)
     fun avatarPicked(image: ProfileAvatarImage) {
         if (!isCurrent()) return
         dispatch(EditProfileAction.AvatarPicked(ProfileAvatarImage(image.fileName, image.contentType, image.bytes.copyOf())))
@@ -56,8 +61,8 @@ class NativeEditProfileSession internal constructor(
     private fun dispatch(action: EditProfileAction) { if (isCurrent()) model.onAction(action) }
 }
 
-fun createNativeEditProfileSession(accounts: ProfileAccountPort, edit: ProfileEditPort): NativeEditProfileSession {
-    val model = EditProfileViewModel(accounts, edit)
+fun createNativeEditProfileSession(accounts: ProfileAccountPort, edit: ProfileEditPort, cities: ProfileCitiesPort): NativeEditProfileSession {
+    val model = EditProfileViewModel(accounts, edit, cities)
     val store = ViewModelStore().apply { put("edit-profile", model) }
     return NativeEditProfileSession(model, accounts, store::clear)
 }

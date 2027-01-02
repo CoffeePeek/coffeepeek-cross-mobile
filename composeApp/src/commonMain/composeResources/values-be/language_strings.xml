@@ -1,8 +1,8 @@
 <resources>
-    <string name="navigation_search">Пошук</string>
-    <string name="navigation_coffee">Кава</string>
-    <string name="navigation_feed">Стужка</string>
-    <string name="navigation_profile">Профіль</string>
-    <string name="navigation_settings">Налады</string>
-    <string name="navigation_back">Назад</string>
+    <string name="navigation_search">пошук</string>
+    <string name="navigation_coffee">кава</string>
+    <string name="navigation_feed">стужка</string>
+    <string name="navigation_profile">профіль</string>
+    <string name="navigation_settings">налады</string>
+    <string name="navigation_back">назад</string>
 </resources>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="auth_back">Назад</string>
-    <string name="auth_login_no_account">Нет аккаунта?</string>
-    <string name="auth_login_register">Зарегистрироваться</string>
+    <string name="auth_back">назад</string>
+    <string name="auth_login_no_account">нет аккаунта?</string>
+    <string name="auth_login_register">зарегистрироваться</string>
 </resources>

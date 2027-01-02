@@ -8,9 +8,11 @@ import com.coffeepeek.feature.profile.api.OwnProfile
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
 import com.coffeepeek.feature.profile.api.ProfileAvatarImage
 import com.coffeepeek.feature.profile.api.ProfileDeletionRequest
+import com.coffeepeek.feature.profile.api.ProfileDetails
 import com.coffeepeek.feature.profile.api.ProfileEditPort
 import com.coffeepeek.feature.profile.data.backend.OwnProfileBackend
 import com.coffeepeek.feature.profile.data.backend.ProfileAvatarUploadBackend
+import com.coffeepeek.feature.profile.data.backend.detailsRequest
 import com.coffeepeek.feature.profile.data.backend.usernameFailure
 import com.coffeepeek.feature.profile.api.UsernameChangeFailure
 import kotlinx.coroutines.CancellationException
@@ -78,6 +80,12 @@ internal class ProfileAccountRepository(
         val lease = begin()
         backend.about(about)
         commit(lease) { it?.copy(about = about) }
+    }
+
+    override suspend fun updateDetails(from: ProfileDetails, to: ProfileDetails) = requestResult {
+        val lease = begin()
+        backend.details(detailsRequest(from, to))
+        commit(lease) { it?.copy(details = to) }
     }
 
     override suspend fun updateAvatar(image: ProfileAvatarImage) = requestResult {

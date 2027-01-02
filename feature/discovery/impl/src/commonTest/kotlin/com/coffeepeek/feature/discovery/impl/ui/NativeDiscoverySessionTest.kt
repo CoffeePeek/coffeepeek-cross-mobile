@@ -113,7 +113,7 @@ class NativeDiscoverySessionTest {
         assertEquals(focus.coordinates, source.current().map.camera?.target)
         source.map.onAction(com.coffeepeek.feature.discovery.impl.map.MapAction.OpenShop("chosen"))
         runCurrent()
-        assertTrue(NativeDiscoveryEvent.OpenShop("chosen", focus) in events)
+        assertTrue(NativeDiscoveryEvent.OpenShop("chosen", focus, fromMap = true) in events)
         source.perform("back", "")
         runCurrent()
         assertFalse(source.current().overlay.mapExpanded)

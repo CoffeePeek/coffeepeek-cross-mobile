@@ -115,6 +115,7 @@ private struct NativeRootView: UIViewControllerRepresentable {
     @MainActor private func configureNativeScreens() {
         configureCoffeePeekNativeNavigation()
         MainViewControllerKt.configureNativeEditProfile(factory: makeEditProfileController)
+        IosLeaderboardControllers.shared.configure(factory: makeLeaderboardController)
         IosCommunityMessageControllers.shared.configure(factory: makeCommunityMessageController)
         MainViewControllerKt.configureNativeGlobalDialogs(factory: makeGlobalDialogController)
         MainViewControllerKt.configureNativeDiscovery(factory: makeDiscoveryController)

@@ -1,5 +1,7 @@
 package com.coffeepeek.feature.profile.impl.ui
 
+import com.coffeepeek.feature.profile.domain.streakWeeks
+import com.coffeepeek.feature.profile.impl.ui.data.currentPublicProfileDate
 import androidx.lifecycle.viewModelScope
 import com.coffeepeek.core.presentation.MviViewModel
 import com.coffeepeek.feature.profile.api.ProfileAccountPort
@@ -57,6 +59,7 @@ internal class PublicProfileViewModel(
     private var followJob: Job? = null
     private var favoritesJob: Job? = null
     private var activityJob: Job? = null
+    private var streakJob: Job? = null
     private var connectionsJob: Job? = null
     private var followingCountJob: Job? = null
     private var ownProfileJob: Job? = null
@@ -90,6 +93,7 @@ internal class PublicProfileViewModel(
         val retained = visible.copy(
             favorites = if (isOwn && sameAuthor && visible.favorites.isEmpty()) previous!!.favorites else visible.favorites,
             activity = visible.activity ?: if (sameAuthor) previous?.activity?.takeIf { it.month == activityMonth } else null,
+            stats = visible.stats.copy(streakWeeks = previous?.stats?.streakWeeks.takeIf { sameAuthor }),
         )
         if (!sameAuthor) nextCursor = null
         return copy(isLoading = false, profile = retained, error = null, isOwnProfile = isOwn,
@@ -111,7 +115,7 @@ internal class PublicProfileViewModel(
         when (action) {
             PublicProfileAction.Initialize -> if (!initialized) { initialized = true; start() }
             PublicProfileAction.Refresh -> refresh()
-            PublicProfileAction.RefreshFollowingCount -> refreshFollowingCount()
+            PublicProfileAction.RefreshOwnNumbers -> refreshOwnNumbers()
             PublicProfileAction.ToggleFollow -> toggleFollow()
             PublicProfileAction.RetryFavorites -> retryFavorites()
             is PublicProfileAction.ChangeActivityMonth -> changeActivityMonth(action.month)
@@ -140,8 +144,11 @@ internal class PublicProfileViewModel(
         }
     }
 
-    private fun refreshFollowingCount() {
-        if (!currentState.isLoading) loadFollowingCount()
+    /** The owner comes back, often from a new check-in: a changed own profile then reloads the streak and the place. */
+    private fun refreshOwnNumbers() {
+        if (currentState.isLoading) return
+        loadFollowingCount()
+        loadOwnProfile(forceRefresh = true)
     }
 
     private fun moreConnections() {
@@ -261,7 +268,7 @@ internal class PublicProfileViewModel(
     private fun cancelRefreshJobs() {
         profileJob?.cancel(); checkInsJob?.cancel(); followJob?.cancel()
         favoritesJob?.cancel(); activityJob?.cancel(); connectionsJob?.cancel()
-        followingCountJob?.cancel()
+        followingCountJob?.cancel(); streakJob?.cancel()
     }
 
     private suspend fun loadProfile(requestGeneration: Int, requestAccount: String?) {
@@ -283,8 +290,25 @@ internal class PublicProfileViewModel(
         if (includeCheckIns) loadCheckIns(reset = true)
         retryFavorites()
         retryActivity()
+        loadStreak()
         loadFollowingCount()
         currentState.connectionKind?.let(::openConnections)
+    }
+
+    private fun loadStreak() {
+        val profile = currentState.profile?.takeUnless { it.isBlockedByViewer } ?: return
+        val requestGeneration = generation
+        val requestAccount = account
+        streakJob?.cancel()
+        streakJob = viewModelScope.launch {
+            val result = data.streakWeeks(profile.slug, currentPublicProfileDate())
+            currentCoroutineContext().ensureActive()
+            if (!isCurrent(requestGeneration, requestAccount)) return@launch
+            result.onSuccess { weeks ->
+                updateState { copy(profile = this.profile?.let { it.copy(stats = it.stats.copy(streakWeeks = weeks)) }) }
+                rememberSnapshot()
+            }
+        }
     }
 
     private fun loadFollowingCount() {

@@ -66,6 +66,7 @@ internal class ShopDiscoveryDetails(private val shops: PublicShopPreviews) : Dis
     override suspend fun details(shopId: String): Result<MapShopDetails> = shops.load(shopId).map { details ->
         MapShopDetails(
             photoUrl = details.coverPhotoUrl,
+            photoUrls = details.photoUrls,
             coffeeWave = CoffeeWave.ofLevel(details.coffeeWave),
             rating = details.rating,
             reviewCount = details.reviewCount,

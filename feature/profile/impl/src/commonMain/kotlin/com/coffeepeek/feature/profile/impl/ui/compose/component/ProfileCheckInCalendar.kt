@@ -75,7 +75,6 @@ internal fun ProfileCheckInCalendar(
             selectedDate = state.checkInDate,
             onDateSelect = onSelectDate,
             expanded = expanded,
-            streakDays = profile.stats.streakDays,
             header = header,
             profileKey = profile.slug,
         )
@@ -169,7 +168,7 @@ private fun ProfileCheckInCalendarPreview(darkTheme: Boolean, initiallyExpanded:
     val activity = PublicProfileActivity("2026-11", setOf(10, 11, 15, 16))
     ProfileCalendarFrame("demo", Modifier.width(280.dp), initiallyExpanded = initiallyExpanded) { expanded, header ->
         PublicProfileActivityCalendar(activity, activity.month, false, null, emptyList(), { _, _, _ -> },
-            {}, {}, "2026-11-16", {}, expanded, header, today = "2026-11-16", streakDays = 2)
+            {}, {}, "2026-11-16", {}, expanded, header, today = "2026-11-16")
     }
 }
 

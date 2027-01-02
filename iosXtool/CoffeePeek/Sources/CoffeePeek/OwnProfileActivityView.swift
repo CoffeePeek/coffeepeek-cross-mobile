@@ -44,13 +44,6 @@ struct CoffeePeekProfileActivityCard: View {
     private var calendar: some View {
         VStack(spacing: 0) {
             monthHeader.padding(.bottom, 8)
-            if state.streakPending {
-                Text(strings["history_streak_reminder"])
-                    .font(CoffeePeekNativeStyle.font(.caption))
-                    .foregroundStyle(CoffeePeekNativeStyle.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, 8).padding(.bottom, 8)
-            }
             weekdays
             Rectangle().fill(CoffeePeekNativeStyle.border.opacity(0.4))
                 .frame(height: 1).padding(.top, 10).padding(.bottom, 6)
@@ -78,11 +71,10 @@ struct CoffeePeekProfileActivityCard: View {
                 monthTitle.fixedSize(horizontal: true, vertical: false)
                 if state.expanded { nextMonth }
                 Spacer(minLength: 0)
-                streakChip
                 if canExpand { collapseButton }
             }
             VStack(alignment: .leading, spacing: 4) {
-                HStack { monthTitle; Spacer(minLength: 0); streakChip }
+                monthTitle
                 HStack {
                     if state.expanded {
                         previousMonth
@@ -92,14 +84,6 @@ struct CoffeePeekProfileActivityCard: View {
                     if canExpand { collapseButton }
                 }
             }
-        }
-    }
-
-    @ViewBuilder
-    private var streakChip: some View {
-        if state.streakDays > 0 {
-            let label = strings.streak(Int(state.streakDays))
-            CoffeePeekStreakBadge(days: Int(state.streakDays), label: label).accessibilityLabel(label)
         }
     }
 
@@ -160,7 +144,6 @@ struct CoffeePeekProfileActivityCard: View {
                     OwnProfileActivityCell(day: state.days[index], date: date, strings: strings,
                                            loadImage: loadImage, cellWidth: cellWidth, cellHeight: cellHeight,
                                            hint: dayHint) { openDay(date) }
-                        .background(CoffeePeekStreakBand(segment: state.days[index].streakSegment))
                 } else {
                     OwnProfileDaySlot(height: cellHeight) { Color.clear }.accessibilityHidden(true)
                 }
@@ -285,7 +268,7 @@ private struct OwnProfileActivityCell: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(day.selected && day.photo == nil ? CoffeePeekNativeStyle.accent : .clear,
+            .background(cellFill,
                         in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
             .overlay {
                 if (day.today && !day.selected) || (day.selected && day.photo != nil) {
@@ -295,6 +278,11 @@ private struct OwnProfileActivityCell: View {
             }
             .padding(2)
         }
+    }
+
+    private var cellFill: Color {
+        if day.photo != nil { return .clear }
+        return day.selected ? CoffeePeekNativeStyle.accent : day.today ? CoffeePeekNativeStyle.accent.opacity(0.2) : .clear
     }
 
     @ViewBuilder
@@ -328,40 +316,16 @@ private struct OwnProfileActivityCell: View {
     }
 }
 
-/// Flame plus day count; a [label] turns it into the tinted calendar chip. Shared by profile and feed cards.
+/// Flame plus day count beside an author in feed cards.
 struct CoffeePeekStreakBadge: View {
     let days: Int
-    var label: String? = nil
 
     var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: "flame.fill").font(.system(size: label == nil ? 12 : 14, weight: .semibold))
-            Text(label ?? days.formatted())
-                .font(CoffeePeekNativeStyle.font(label == nil ? .caption : .callout, weight: "SemiBold"))
-                .lineLimit(1)
+            Image(systemName: "flame.fill").font(.system(size: 12, weight: .semibold))
+            Text(days.formatted()).font(CoffeePeekNativeStyle.font(.caption, weight: "SemiBold")).lineLimit(1)
         }
         .foregroundStyle(CoffeePeekNativeStyle.secondaryAccent)
-        .padding(.horizontal, label == nil ? 0 : 10)
-        .padding(.vertical, label == nil ? 0 : 4)
-        .background {
-            if label != nil { Capsule().fill(CoffeePeekNativeStyle.accent.opacity(0.16)) }
-        }
-    }
-}
-
-/// Full-cell band joining consecutive streak days in one calendar row ("single", "start", "middle", "end").
-struct CoffeePeekStreakBand: View {
-    let segment: String?
-
-    var body: some View {
-        if let segment {
-            let leading: CGFloat = segment == "start" || segment == "single" ? 12 : 0
-            let trailing: CGFloat = segment == "end" || segment == "single" ? 12 : 0
-            UnevenRoundedRectangle(topLeadingRadius: leading, bottomLeadingRadius: leading,
-                                   bottomTrailingRadius: trailing, topTrailingRadius: trailing)
-                .fill(CoffeePeekNativeStyle.accent.opacity(0.22))
-                .accessibilityHidden(true)
-        }
     }
 }
 
@@ -383,12 +347,11 @@ private func ownProfileActivityPreviewDays(expanded: Bool, year: Int, month: Int
         let date = String(format: "%04d-%02d-%02d", calendar.component(.year, from: value), valueMonth, day)
         return IosOwnProfileDay(date: date, photo: day == 16 ? "preview://coffee" : nil,
                          shopCount: day == 10 || day == 16 ? 2 : 0, homeCount: day == 16 ? 1 : 0,
-                         selected: selected == date, today: date == today, enabled: date <= today,
-                         streakSegment: ["2026-11-13": "start", "2026-11-14": "middle", "2026-11-15": "end"][date])
+                         selected: selected == date, today: date == today, enabled: date <= today)
     }
     guard expanded else { return dates }
     let blank = IosOwnProfileDay(date: nil, photo: nil, shopCount: 0, homeCount: 0,
-                                 selected: false, today: false, enabled: false, streakSegment: nil)
+                                 selected: false, today: false, enabled: false)
     return Array(repeating: blank, count: (calendar.component(.weekday, from: first) + 5) % 7) + dates
 }
 
@@ -425,8 +388,7 @@ private struct OwnProfileActivityPreview: View {
         IosOwnProfileActivity(expanded: expanded, year: Int32(year), month: Int32(month), loading: false, failed: false,
                               selected: selected, canGoNext: month < 11, canGoPrevious: month > 1,
                               days: ownProfileActivityPreviewDays(expanded: expanded, year: year, month: month,
-                                                                  selected: selected),
-                              streakDays: 3, streakPending: true)
+                                                                  selected: selected))
     }
 
     var body: some View {

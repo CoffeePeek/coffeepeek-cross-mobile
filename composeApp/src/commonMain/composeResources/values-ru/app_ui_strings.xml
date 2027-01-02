@@ -1,10 +1,12 @@
 <resources>
-    <string name="error_dialog_shelf_camera_tips_close">Понятно</string>
-    <string name="error_dialog_unexpected_error">Что-то пошло не так</string>
-    <string name="main_screen_profile_title">Профиль</string>
-    <string name="main_screen_search">Поиск</string>
-    <string name="main_screen_settings_tab_title">Настройки</string>
-    <string name="visited_places_screen_sandbox_feed_title">Лента</string>
+    <string name="error_dialog_shelf_camera_tips_close">понятно</string>
+    <string name="error_dialog_unexpected_error">что-то пошло не так</string>
+    <string name="main_screen_profile_title">профиль</string>
+    <string name="main_screen_home">главная</string>
+    <string name="main_screen_search_title">поиск</string>
+    <string name="main_screen_map_title">карта</string>
+    <string name="main_screen_settings_tab_title">настройки</string>
+    <string name="visited_places_screen_sandbox_feed_title">лента</string>
     <string name="review_just_now">только что</string>
     <string name="review_ago">назад</string>
     <string-array name="review_months">
@@ -32,5 +34,5 @@
         <item>часов</item>
     </string-array>
     <string name="drink_custom_name_length">Укажите название напитка: от 1 до 100 символов</string>
-    <string name="drink_custom_name_other">Название можно указать только для другого напитка</string>
+    <string name="drink_custom_name_other">название можно указать только для другого напитка</string>
 </resources>

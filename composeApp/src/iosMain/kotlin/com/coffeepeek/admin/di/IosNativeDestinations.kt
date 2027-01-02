@@ -62,7 +62,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
     private val own = ownProfile()
     private val publicProfileController = publicProfile()
     private val guest = iosGuestProfileContent(ui.makeGuestProfileController, language)
-    private val edit = IosNativeEditProfileFactory(dependencies.get(), dependencies.get(), language, media)
+    private val edit = IosNativeEditProfileFactory(dependencies.get(), dependencies.get(), dependencies.get(), language, media)
 
     fun controller(screen: Navigator.Screen): UIViewController {
         return (auth(screen, resetLogin) ?: settings.controller(screen, ui.makeSettingsController)
@@ -75,6 +75,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
         Navigator.Screen.EditProfile -> edit::controller
         is Navigator.Screen.UserProfile -> { { publicProfileController(screen.slug, screen.nickname, screen.avatarUrl, false) } }
         is Navigator.Screen.UserCheckIns -> { { publicProfileController(screen.slug, screen.nickname, screen.avatarUrl, true) } }
+        is Navigator.Screen.Leaderboard -> { { leaderboard(screen.city) } }
         else -> null
     }
     private fun catalog(screen: Navigator.Screen): (() -> UIViewController)? = when (screen) {
@@ -134,7 +135,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
             language, dependencies.get(), media, citySlug, ::routeEditorialEvent, Navigator::popBack))
     private fun community() = IosNativeCommunityFactory(dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(),
         dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(), language, dependencies.get(), dependencies.get(), dependencies.get())
-    private fun shop() = IosNativeShopDetailFactory(dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(),
+    private fun shop() = IosNativeShopDetailFactory(dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(),
         dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(),
         dependencies.get(), dependencies.get<ShopCheckInCreateEntry>() as SessionShopCheckInEntry, language, dependencies.get(), dependencies.get(), dependencies.get())
     private fun contributions() = iosContributionsContent(ui.makeContributionsController, ::languageTag, dependencies.get(), dependencies.get(),
@@ -152,6 +153,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
         likes = dependencies.get(),
         visibility = dependencies.get(),
         snapshots = dependencies.get(),
+        wantToTry = dependencies.get(),
         sessions = dependencies.get(),
         shops = dependencies.get(),
         homes = dependencies.get(),
@@ -174,6 +176,7 @@ internal class IosNativeDestinations(private val dependencies: Koin, private val
         media = media,
         collections = workspace,
     )
+    private fun leaderboard(city: String?) = iosLeaderboardController(city, dependencies.get(), dependencies.get(), dependencies.get(), language, media)
     private fun reviewList(id: String) = iosShopCheckInListContent(ui.makeShopCheckInListController, ::languageTag, dependencies.get(),
         dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(), dependencies.get(), media, dates::format)(id)
     private fun gallery(id: String) = iosShopMenuGalleryContent(ui.makeShopMenuGalleryController, ::languageTag,

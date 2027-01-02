@@ -12,15 +12,22 @@ data class PublicProfile(
     val isFollowing: Boolean = false,
     val authorId: String? = null,
     val isBlockedByViewer: Boolean = false,
+    /** Display name of the author's city; null until the author fills it in. */
+    val city: String? = null,
+    val socialLinks: List<ProfileSocialLink> = emptyList(),
 )
 
+/** [streakWeeks], [leaderboardRank] and [wantToTry] are null while unknown; an unknown number is never shown as zero. */
 data class PublicProfileStats(
     val checkIns: Int,
     val coffeeShops: Int,
     val roasters: Int,
     val followers: Int,
-    /** Current consecutive check-in days; 0 hides the streak. */
-    val streakDays: Int = 0,
+    /** Weeks in a row with a public check-in; see [profileStreakWeeks]. */
+    val streakWeeks: Int? = null,
+    /** 1-based place in the leaderboard. */
+    val leaderboardRank: Int? = null,
+    val wantToTry: Int? = null,
 )
 
 enum class PublicFavoriteKind { CoffeeShop, Roaster, Drink }

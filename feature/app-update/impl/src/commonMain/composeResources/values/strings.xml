@@ -1,21 +1,21 @@
 <resources>
     <!-- Shared by the toast and the required update window. -->
-    <string name="appupdate_title_starting">Preparing update</string>
-    <string name="appupdate_title_downloading">Downloading update</string>
-    <string name="appupdate_title_verifying">Verifying update</string>
-    <string name="appupdate_title_ready">Ready to install</string>
-    <string name="appupdate_title_installing">Installing update</string>
-    <string name="appupdate_title_required">Update coffeepeek</string>
-    <string name="appupdate_title_available">Update available</string>
-    <string name="appupdate_body_starting">Confirm the update download.</string>
-    <string name="appupdate_body_downloading_percent">Downloaded %1$s</string>
-    <string name="appupdate_body_downloading">Download in progress…</string>
-    <string name="appupdate_body_verifying">Checking the app version and signature.</string>
-    <string name="appupdate_body_ready">The update is downloaded and ready to install.</string>
-    <string name="appupdate_body_installing">Confirm the update installation.</string>
-    <string name="appupdate_body_required">Install the new version to continue.</string>
-    <string name="appupdate_cancel">Cancel</string>
-    <string name="appupdate_install">Install</string>
-    <string name="appupdate_retry">Retry</string>
-    <string name="appupdate_download">Download</string>
+    <string name="appupdate_title_starting">preparing update</string>
+    <string name="appupdate_title_downloading">downloading update</string>
+    <string name="appupdate_title_verifying">verifying update</string>
+    <string name="appupdate_title_ready">ready to install</string>
+    <string name="appupdate_title_installing">installing update</string>
+    <string name="appupdate_title_required">update coffeepeek</string>
+    <string name="appupdate_title_available">update available</string>
+    <string name="appupdate_body_starting">confirm the update download.</string>
+    <string name="appupdate_body_downloading_percent">downloaded %1$s</string>
+    <string name="appupdate_body_downloading">download in progress…</string>
+    <string name="appupdate_body_verifying">checking the app version and signature.</string>
+    <string name="appupdate_body_ready">the update is downloaded and ready to install.</string>
+    <string name="appupdate_body_installing">confirm the update installation.</string>
+    <string name="appupdate_body_required">install the new version to continue.</string>
+    <string name="appupdate_cancel">cancel</string>
+    <string name="appupdate_install">install</string>
+    <string name="appupdate_retry">retry</string>
+    <string name="appupdate_download">download</string>
 </resources>

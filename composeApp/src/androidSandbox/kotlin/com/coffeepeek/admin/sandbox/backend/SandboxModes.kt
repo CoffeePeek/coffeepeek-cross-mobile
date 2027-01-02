@@ -7,6 +7,7 @@ internal data class SandboxModes(
     val feed: SandboxFeed = SandboxFeed.Single,
     val contributions: SandboxContributions = SandboxContributions.Seeded,
     val cities: SandboxCities = SandboxCities.Single,
+    val rating: SandboxRating = SandboxRating.Ranked,
     val authPolicy: SandboxAuthPolicy = SandboxAuthPolicy.Works,
     val updatePolicy: SandboxUpdatePolicy = SandboxUpdatePolicy.UpToDate,
     val populated: Boolean = true,
@@ -26,6 +27,7 @@ internal fun SandboxBackend.apply(modes: SandboxModes, previous: SandboxModes) {
     // Choosing this fixture rebuilds the lists, so an unrelated switch must not touch the submissions.
     if (contributions != modes.contributions) contributions = modes.contributions
     cities = modes.cities
+    rating = modes.rating
     authPolicy = modes.authPolicy
     updatePolicy = modes.updatePolicy
 }

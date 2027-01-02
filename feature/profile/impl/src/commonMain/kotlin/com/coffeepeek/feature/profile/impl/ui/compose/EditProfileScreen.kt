@@ -29,10 +29,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +45,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import com.coffeepeek.core.designsystem.component.CoffeePeekScaffold as Scaffold
 import com.coffeepeek.core.designsystem.component.CoffeePeekScrollableColumn
 import androidx.compose.material3.Text
@@ -72,6 +75,8 @@ import com.coffeepeek.core.designsystem.component.CoffeePeekDialogAction
 import com.coffeepeek.core.designsystem.theme.CoffeePeekTheme
 import com.coffeepeek.core.designsystem.theme.CoffeePeekDimens
 import com.coffeepeek.feature.profile.api.EditProfileSlots
+import com.coffeepeek.feature.profile.api.ProfileDetails
+import com.coffeepeek.feature.profile.domain.ProfileSocialNetwork
 import com.coffeepeek.feature.profile.impl.resources.*
 import com.coffeepeek.feature.profile.impl.ui.EditProfileViewModel
 import com.coffeepeek.feature.profile.impl.ui.model.EditProfileAction
@@ -127,28 +132,45 @@ internal fun EditProfileScreenContent(
     onDeleteAccount: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val editable = !state.isLoading && state.error != EditProfileError.Load
     Scaffold(
         modifier = modifier,
         topBar = { CoffeePeekTopBar(stringResource(Res.string.profile_edit_title), stringResource(Res.string.profile_back), onBack = onBack) },
+        bottomBar = if (editable) ({ SaveProfileBar(state) { onAction(EditProfileAction.Save) } }) else null,
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         if (state.isLoading) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 CoffeePeekLoader(stringResource(Res.string.profile_loading))
             }
-        } else if (state.error == EditProfileError.Load) {
-            Box(Modifier.fillMaxSize().padding(padding))
-        } else {
-            CoffeePeekScrollableColumn(Modifier.fillMaxSize().padding(padding).padding(CoffeePeekDimens.spacing4), reserveBottomClearance = true) {
-                EditProfileIdentity(state, slots, photoLoading, onAction, onPickAvatar)
-                Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-                EditProfileAbout(state, onAction)
-                Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-                SaveProfileButton(state) { onAction(EditProfileAction.Save) }
-                Spacer(Modifier.height(CoffeePeekDimens.spacing4))
-                DeleteAccountButton(!state.isSaving, onDeleteAccount)
-                Spacer(Modifier.height(CoffeePeekDimens.spacing8))
+        } else if (editable) {
+            // The bar already stands on the keyboard, so the form ends at the bar and adds no keyboard padding of its own.
+            CoffeePeekScrollableColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+                EditProfileForm(state, slots, photoLoading, onAction, onPickAvatar, onDeleteAccount)
             }
+        }
+    }
+}
+
+@Composable
+private fun EditProfileForm(
+    state: EditProfileState, slots: EditProfileSlots, photoLoading: Boolean,
+    onAction: (EditProfileAction) -> Unit, onPickAvatar: () -> Unit, onDeleteAccount: () -> Unit,
+) {
+    Column(Modifier.padding(CoffeePeekDimens.spacing4), verticalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing4)) {
+        EditProfileIdentity(state, slots, photoLoading, onAction, onPickAvatar)
+        Column { EditProfileAbout(state, onAction) }
+        EditProfileDetailsFields(state, onAction)
+        DeleteAccountButton(!state.isSaving, onDeleteAccount)
+    }
+}
+
+/** Always in reach: above the keyboard while typing, above the system bar otherwise. */
+@Composable
+private fun SaveProfileBar(state: EditProfileState, onSave: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.navigationBarsPadding().imePadding().padding(horizontal = CoffeePeekDimens.spacing4, vertical = CoffeePeekDimens.spacing2)) {
+            SaveProfileButton(state, onSave)
         }
     }
 }
@@ -258,7 +280,8 @@ private fun DeleteAccountDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 private fun EditProfileScreenPreview(dark: Boolean) {
     CoffeePeekTheme(darkTheme = dark) {
         EditProfileScreenContent(
-            state = EditProfileState(username = "coffee_lover", originalUsername = "coffee_lover", isLoading = false),
+            state = EditProfileState(username = "coffee_lover", originalUsername = "coffee_lover", isLoading = false,
+                details = ProfileDetails("Minsk", mapOf(ProfileSocialNetwork.Instagram to "coffeepeek"))),
             slots = EditProfileSlots(image = { _, _, _ -> }, pickedAvatar = { _, _ -> }, photoPicker = { _, _, _, _, _ -> }),
             photoLoading = false, onAction = {}, onBack = {}, onPickAvatar = {}, onDeleteAccount = {},
         )
@@ -277,12 +300,12 @@ private fun UsernameError.message(): String = stringResource(when (this) {
 })
 
 @Composable
-private fun FieldLabel(text: String) {
+internal fun FieldLabel(text: String) {
     Text(text, Modifier.padding(bottom = 6.dp, start = 4.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
-private fun Placeholder(text: String) {
+internal fun Placeholder(text: String) {
     Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -296,7 +319,7 @@ private fun FieldFooter(error: String?, counter: String) {
 }
 
 @Composable
-private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+internal fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = MaterialTheme.colorScheme.outline, unfocusedBorderColor = MaterialTheme.colorScheme.outline,
     errorBorderColor = MaterialTheme.colorScheme.error,
     focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface,

@@ -1,0 +1,23 @@
+<resources>
+    <string name="community_messages_title">messages</string>
+    <string name="community_messages_new">new message</string>
+    <string name="community_messages_demo">demo data</string>
+    <string name="community_messages_empty_title">no conversations yet</string>
+    <string name="community_messages_empty_hint">say hi to your friends on CoffeePeek</string>
+    <string name="community_messages_friends">your friends on CoffeePeek</string>
+    <string name="community_messages_following">%1$s · following</string>
+    <string name="community_messages_message">message</string>
+    <string name="community_messages_invite_title">invite your friends</string>
+    <string name="community_messages_invite_person">invite %1$s</string>
+    <string name="community_messages_more">show more</string>
+    <string name="community_messages_less">show less</string>
+    <string name="community_messages_invite_all">invite them</string>
+    <string name="community_messages_unavailable">messaging and invites are coming later</string>
+    <string name="community_messages_friend_anna">Anna</string>
+    <string name="community_messages_friend_max">Max</string>
+    <string name="community_messages_contact_alex">Alex</string>
+    <string name="community_messages_contact_maria">Maria</string>
+    <string name="community_messages_contact_daniel">Daniel</string>
+    <string name="community_messages_contact_nina">Nina</string>
+    <string name="community_messages_contact_roman">Roman</string>
+</resources>

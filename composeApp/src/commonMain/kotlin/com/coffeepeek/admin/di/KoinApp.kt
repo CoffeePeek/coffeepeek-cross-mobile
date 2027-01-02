@@ -108,6 +108,7 @@ private fun featureModules(): List<Module> {
         com.coffeepeek.admin.di.loyalty.loyaltyModule(),
         com.coffeepeek.admin.di.ownership.businessOwnershipModule(),
         updateInstallerModule(),
+        com.coffeepeek.admin.di.profile.profileLeaderboardModule(),
     )
 }
 

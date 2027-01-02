@@ -15,9 +15,6 @@ import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_er
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_error_city_missing
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_error_name_blank
 import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_error_name_too_long
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_field_optional
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_optional_legend
-import com.coffeepeek.feature.contributions.impl.resources.contributions_shop_required_hint
 import com.coffeepeek.feature.contributions.impl.resources.contributions_sign_in
 import com.coffeepeek.feature.contributions.impl.resources.contributions_suggest_sign_in_prompt
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -51,7 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.coffeepeek.core.designsystem.component.CoffeePeekButton
@@ -66,14 +62,9 @@ import com.coffeepeek.feature.contributions.domain.rules.ContributionLimits
 import com.coffeepeek.feature.contributions.domain.rules.ShopBasicsIssue
 
 @Composable
-internal fun FormField(label: String, required: Boolean = false, optional: Boolean = false, content: @Composable () -> Unit) {
-    Row(Modifier.padding(bottom = CoffeePeekDimens.spacing2), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CoffeePeekDimens.spacing1)) {
-        Text(if (required) "$label *" else label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (optional) Text(
-            stringResource(Res.string.contributions_shop_field_optional), style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+internal fun FormField(label: String, required: Boolean = false, content: @Composable () -> Unit) {
+    Text(if (required) "$label *" else label, style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = CoffeePeekDimens.spacing2))
     content()
 }
 
@@ -174,19 +165,6 @@ internal fun StepDots(current: Int, total: Int, modifier: Modifier = Modifier) {
         }
     }
 }
-
-@Composable
-internal fun RequiredLegend() = Text(
-    stringResource(Res.string.contributions_shop_required_hint),
-    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.onSurface,
-)
-
-@Composable
-internal fun OptionalLegend() = Text(
-    stringResource(Res.string.contributions_shop_optional_legend),
-    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface,
-    modifier = Modifier.padding(bottom = CoffeePeekDimens.spacing1),
-)
 
 @Composable
 internal fun ShopBasicsIssue.message(): String = when (this) {

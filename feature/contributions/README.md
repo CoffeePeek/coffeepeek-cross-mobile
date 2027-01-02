@@ -106,3 +106,42 @@ native schedule entry already renders no presets. No UI/instrumentation tests,
 device/app run, live writes or native Xcode compile/archive ran. Verification
 preceded publication; native/device gates remain pending. Sandbox APK SHA-256:
 `54d076016971453156c7d622fcff3246462f3b3b34d659ab861c4f4d81b0e980`.
+
+## Add-shop copy cleanup — 2026-12-29
+
+The five add-shop steps retain field/section labels, required markers, photo
+counts, selectable catalog options and schedule controls. Redundant legends and
+explanatory copy were removed. The short name, Instagram and menu-photo labels
+are aligned in English, Russian and Belarusian for Compose and native iOS.
+
+Verification (base `5c025f694` plus local working-tree edits): Android Direct
+Debug assembly, packaged DEX and function body limits passed (105 recorded,
+0 new). Contributions impl 95 tests and domain 17 tests passed, with zero
+failures, errors or skips. iOS tooling passed 64 tests with six skips on retry;
+the first run had three Git Bash sandbox permission failures. Native Xcode
+compilation remains pending. The Debug APK was installed in place on Pixel 9;
+the installed SHA-256 matched the build. Russian light-theme photo labels and
+the 0/10 and 0/5 counters were visually verified. No live submission was made;
+other theme/size checks and complete manual traversal remain pending.
+
+Debug APK SHA-256: `6afcba4f7b43bd0fcf9392bcf193aba352ae1c400446b0f9c1f9c18e3813ee92`.
+
+## Add-shop equipment and schedule headings — 2026-12-29
+
+The equipment step now contains roasters and brewing methods. Removed the price,
+wave, bean and equipment inputs and their presentation actions/native groups.
+The existing `NewShop` request contract retains its optional defaults for these
+fields; the submission test checks null values and empty lists. The Android
+equipment and schedule section headings use the design-system 17sp SemiBold
+heading variant, with the original grouped-section style retained for other uses.
+
+Verification (base `5c025f694` plus local working-tree edits): Android Direct
+Debug assembly, packaged DEX and function limits passed. Contributions impl and
+design-system ran 95 tests each; data reused 42 cached passes, domain was up to
+date with 17 passing results. The iOS tooling suite passed 64 tests with six
+skips. The new Debug APK was installed in place on Pixel 9, its SHA-256 matched,
+and the app launched. The Russian light-theme schedule headings were visually
+verified. Full visual traversal and native Xcode compilation remain pending;
+no live submission was performed.
+
+Debug APK SHA-256: `05286ed78fd3c430bd772156008ca3ec4826d2616e9ed3ce57b43735e1bd0bc1`.

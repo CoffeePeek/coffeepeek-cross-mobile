@@ -19,6 +19,13 @@ What remains and why:
 - "Favorites" for users live in the collections library (profile → collections, private
   "Избранное" collection); the Android heart flow opens the collection picker.
 
+- `WantToTryList` — the account's private "want to try" plan over
+  `/api/v1/want-to-try` (2026-12-31). It reuses the favorites cache and account
+  rules, but has its own path and memory. The three lists stay separate: favorites
+  are places already loved, want to try is a plan, collections are named and
+  shareable. The server drops a shop from the plan shortly after a check-in there; the app
+  hides it at once (`markVisited`) and sends no DELETE for it.
+
 Do not reintroduce a favorites screen or a local favorites writer: the server is
 authoritative, logout never deletes server favorites (see AGENTS.md).
 
