@@ -92,7 +92,7 @@ internal object AnalyticsSchema {
         "destination_type" to setOf("shop", "shop_change", "shop_submission", "roaster_submissions", "check_in", "check_ins", "unknown"),
         "open_outcome" to setOf("opened", "fallback", "failed"),
     )
-    private val features = setOf("search", "filters", "shop_catalog", "roaster_catalog", "coffee_catalog", "map", "favorites", "favorites_filter", "visited_filter", "check_in", "home_check_in", "directions", "share", "shop_roasters", "shop_hours", "shop_contacts", "shop_photos", "shop_menu", "coffee_offers", "similar_coffees", "coffee_photos", "coffee_roaster", "roaster_assortment", "roaster_shops", "roaster_photos", "roaster_contacts", "feed", "feed_shop_check_in", "feed_home_check_in", "edit_shop", "unspecified", "feed_like", "report_issue", "editorial_collections", "coffee_shelf")
+    private val features = setOf("search", "filters", "shop_catalog", "roaster_catalog", "coffee_catalog", "map", "favorites", "favorites_filter", "visited_filter", "check_in", "home_check_in", "directions", "share", "shop_roasters", "shop_hours", "shop_contacts", "shop_photos", "shop_menu", "shop_similar", "coffee_offers", "similar_coffees", "coffee_photos", "coffee_roaster", "roaster_assortment", "roaster_shops", "roaster_photos", "roaster_contacts", "feed", "feed_shop_check_in", "feed_home_check_in", "edit_shop", "unspecified", "feed_like", "report_issue", "editorial_collections", "coffee_shelf")
     private val placements = pageTypes + setOf("catalog", "home", "coffee_shop_card", "roaster_card", "catalog_card", "global_create", "check_in_type_picker")
 
     fun validate(event: AnalyticsEvent, properties: Map<String, Any>): Map<String, Any>? {
@@ -161,7 +161,7 @@ internal object AnalyticsSchema {
             AnalyticsEvent.SHOP_ACTION_CLICKED -> setOf("shop_detail", "shop_contacts", "mobile_actions", "shop_header")
             else -> ResultSource.entries.map { it.wire }.toSet()
         }
-        "section" -> if (event == AnalyticsEvent.SHOP_CONTENT_INTERACTED) setOf("photos", "menu", "hours", "roasters")
+        "section" -> if (event == AnalyticsEvent.SHOP_CONTENT_INTERACTED) setOf("photos", "menu", "hours", "roasters", "similar")
             else setOf("photos", "description", "roaster", "similar_coffees", "assortment", "shops", "contacts")
         "trigger" -> if (event == AnalyticsEvent.GEOLOCATION_RESULT) setOf("automatic", "user") else setOf("button", "gesture", "scroll")
         "outcome" -> if (event == AnalyticsEvent.GEOLOCATION_RESULT) setOf("available", "unavailable") else setOf("success", "failure")

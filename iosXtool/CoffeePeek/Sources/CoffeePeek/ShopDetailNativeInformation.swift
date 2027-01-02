@@ -171,6 +171,75 @@ struct ShopDetailNativeInformation: View {
 
 }
 
+/// Places with much in common; the same photo card as the discovery list, without its favorite button.
+struct ShopDetailNativeSimilar: View {
+    let title: String
+    let shops: [IosShopDetailSimilar]
+    let actions: ShopDetailNativeActions
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(CoffeePeekNativeStyle.font(.title3))
+                .accessibilityAddTraits(.isHeader).padding(.horizontal, 16)
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(shops, id: \.slug) { shop in
+                        Button { actions.call("similar", shop.slug) } label: { card(shop) }.buttonStyle(.plain)
+                            .accessibilityElement(children: .combine)
+                    }
+                }.padding(.horizontal, 16)
+            }.scrollIndicators(.hidden)
+        }.shopDetailExposure("Similar", id: "similar")
+    }
+
+    private func card(_ shop: IosShopDetailSimilar) -> some View {
+        CoffeePeekCardImage(url: shop.photo, symbol: nil, loadImage: actions.image)
+            .frame(width: 260, height: dynamicTypeSize.isAccessibilitySize ? 260 : 170)
+            .overlay {
+                LinearGradient(stops: [.init(color: .clear, location: 0.35), .init(color: .black.opacity(0.88), location: 1)],
+                    startPoint: .top, endPoint: .bottom).allowsHitTesting(false)
+            }
+            .overlay(alignment: .topLeading) { rating(shop).padding(12) }
+            .overlay(alignment: .bottomLeading) { caption(shop) }
+            .clipShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+            .overlay { RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard).strokeBorder(CoffeePeekNativeStyle.border) }
+            .contentShape(RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusCard))
+    }
+
+    private func caption(_ shop: IosShopDetailSimilar) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(shop.title).font(CoffeePeekNativeStyle.font(.headline)).lineLimit(2)
+            if let address = shop.address {
+                Text(address).font(CoffeePeekNativeStyle.font(.caption)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+            }
+        }.multilineTextAlignment(.leading).foregroundStyle(.white)
+            .padding(.horizontal, 16).padding(.vertical, 12)
+    }
+
+    @ViewBuilder private func rating(_ shop: IosShopDetailSimilar) -> some View {
+        if let value = shop.rating {
+            HStack(spacing: 4) {
+                Image(systemName: "star.fill").foregroundStyle(CoffeePeekNativeStyle.accent).accessibilityHidden(true)
+                Text(value)
+                if shop.reviewCount > 0 { Text(verbatim: "(\(shop.reviewCount))").foregroundStyle(.white.opacity(0.9)) }
+            }.font(CoffeePeekNativeStyle.font(.small, weight: "SemiBold")).foregroundStyle(.white)
+                .padding(8).background(CoffeePeekNativeStyle.photoBadge, in: RoundedRectangle(cornerRadius: CoffeePeekTokens.radiusPhoto))
+        }
+    }
+}
+
+@MainActor
+private func shopDetailSimilarPreview() -> some View {
+    ShopDetailNativeSimilar(title: "Similar coffee shops", shops: shopDetailPreviewData().details?.similar ?? [],
+        actions: ShopDetailNativeActions()).padding(.vertical, 16).background(CoffeePeekNativeStyle.background)
+        .foregroundStyle(CoffeePeekNativeStyle.foreground)
+}
+
+#Preview("Shop similar light") { shopDetailSimilarPreview().preferredColorScheme(.light) }
+#Preview("Shop similar dark") { shopDetailSimilarPreview().preferredColorScheme(.dark) }
+#Preview("Shop similar accessibility") { shopDetailSimilarPreview().dynamicTypeSize(.accessibility2) }
+
 private struct ShopMenuNativeContent: View {
     let menu: IosShopDetailMenu
     let actions: ShopDetailNativeActions

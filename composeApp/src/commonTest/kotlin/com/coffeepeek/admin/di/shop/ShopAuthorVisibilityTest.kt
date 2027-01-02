@@ -62,6 +62,7 @@ class ShopAuthorVisibilityTest {
     }
 
     private fun repository(read: suspend () -> Result<ShopDetails>) = object : ShopDetailsRepository {
+        override suspend fun getSimilarShops(slug: String) = Result.success(emptyList<com.coffeepeek.feature.shop.domain.model.SimilarShop>())
         override suspend fun getCoffeeShelf(slug: String) = Result.failure<BranchShelf>(IllegalStateException("No shelf"))
         override suspend fun getDetails(shopId: String) = read()
     }

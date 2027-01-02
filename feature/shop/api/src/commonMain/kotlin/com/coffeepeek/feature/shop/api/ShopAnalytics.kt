@@ -18,6 +18,6 @@ interface ShopAnalytics {
 }
 
 enum class ShopActionMetric { Edit, Report, Directions, ShowOnMap, Share, PhoneCopy, PhoneCall, Instagram, Website, Email }
-enum class ShopContentMetric { Photos, Menu, Roasters, Hours }
+enum class ShopContentMetric { Photos, Menu, Roasters, Hours, Similar }
 enum class ShopContentAction { Open, Close, Select }
-enum class ShopExposure { Photos, Hours, Menu, Roasters, Contacts, Favorite, Share, CheckIn, Directions }
+enum class ShopExposure { Photos, Hours, Menu, Roasters, Contacts, Favorite, Share, CheckIn, Directions, Similar }

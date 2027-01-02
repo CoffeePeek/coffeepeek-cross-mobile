@@ -25,11 +25,15 @@ data class DiscoveryFilters(
     fun clearSelections(): DiscoveryFilters = DiscoveryFilters(cityId = cityId)
 }
 
-/** One search request: the text, the filters and, with nearby, the point the distance is measured from. */
+/**
+ * One search request: the text, the filters and, with nearby, the point the distance is measured from.
+ * [rankFrom] is a position already known to the app: it only helps the server order an ordinary city list and never limits it.
+ */
 data class ShopQuery(
     val text: String? = null,
     val filters: DiscoveryFilters = DiscoveryFilters(),
     val origin: Coordinates? = null,
     val page: Int = 1,
     val pageSize: Int = 20,
+    val rankFrom: Coordinates? = null,
 )

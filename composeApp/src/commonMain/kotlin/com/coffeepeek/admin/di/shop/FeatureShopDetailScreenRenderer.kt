@@ -152,6 +152,7 @@ internal class FeatureShopDetailScreenRenderer(
             is ShopDetailEffect.OpenPhoto -> state.preview = effect
             is ShopDetailEffect.OpenRoaster -> Navigator.navigate(Navigator.Screen.RoasterDetail(effect.slug))
             is ShopDetailEffect.OpenCoffee -> Navigator.navigate(Navigator.Screen.CoffeeDetail(effect.slug))
+            is ShopDetailEffect.OpenSimilarShop -> Navigator.navigate(Navigator.Screen.ShopDetail(effect.slug))
             else -> platformEffect(effect, session, scope, snackbar, copied)
         }
     }

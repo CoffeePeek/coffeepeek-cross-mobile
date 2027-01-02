@@ -35,6 +35,11 @@ does not resolve Koin or import another feature's domain/data implementation.
   drink-photo cutout/ML processing and its extra upload/selection flow stay
   removed. Known failures retain correction/retry; uncertain delivery blocks
   blind repeated writes. Saved options absent from a refreshed menu stay visible.
+- «Похожие кофейни» reads `GET /api/v1/coffee-shops/{slug}/similar` after the
+  detail, like the coffee shelf: a guest gets it too, a failure or an empty answer
+  hides the block, and the server alone chooses and orders the places. Its
+  `distanceMeters` is measured from the opened shop, not from the user, so the
+  card does not show it.
 - Favorites use the authoritative server source adapted into Shop's own port.
   A failed initial membership read leaves the control disabled rather than
   guessing from detail's `isFavorite`. Collection selection and synchronization

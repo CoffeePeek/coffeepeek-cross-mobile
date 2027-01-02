@@ -64,6 +64,7 @@ class ShopBrowsingSessionTest {
         val failure = IllegalStateException("Backend unavailable")
         var reads = 0
         val details = lease.details(object : ShopDetailsRepository {
+            override suspend fun getSimilarShops(slug: String) = Result.success(emptyList<com.coffeepeek.feature.shop.domain.model.SimilarShop>())
             override suspend fun getCoffeeShelf(slug: String) = Result.failure<BranchShelf>(IllegalStateException("No shelf"))
             override suspend fun getDetails(shopId: String): Result<com.coffeepeek.feature.shop.domain.model.ShopDetails> {
                 reads++

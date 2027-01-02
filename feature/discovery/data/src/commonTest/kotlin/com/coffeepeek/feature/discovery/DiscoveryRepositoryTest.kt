@@ -331,6 +331,19 @@ class DiscoveryRepositoryTest {
         assertEquals(JsonNull, sent["filters"]!!.jsonObject["radiusKm"] ?: JsonNull)
     }
 
+    @Test fun aKnownPositionOnlyHelpsTheServerOrderAnOrdinaryCityList() = runBlocking {
+        reply = { ok("""{"items":[{"address":{"slug":"a"},"name":"A","distanceMeters":120.0}],"currentPage":1,"totalItems":1,"totalPages":1}""") }
+        val query = DiscoveryCriteria(filters = DiscoveryFilters(cityId = "minsk")).searchQuery().copy(rankFrom = origin)
+        val shop = repository().search(query).getOrThrow().items.single()
+        val sent = body(requests.single())
+        val filters = sent["filters"]!!.jsonObject
+        assertEquals(JsonNull, sent["sort"] ?: JsonNull)
+        assertEquals("minsk", filters["city"]!!.jsonPrimitive.content)
+        assertEquals(JsonNull, filters["radiusKm"] ?: JsonNull)
+        assertEquals(origin.latitude, filters["origin"]!!.jsonObject["latitude"]!!.jsonPrimitive.double)
+        assertEquals(null, shop.distanceMeters)
+    }
+
     private fun assertNearbyMapFilters(sent: JsonObject) {
         assertEquals(JsonNull, sent["city"])
         assertEquals(3, sent["radiusKm"]!!.jsonPrimitive.int)

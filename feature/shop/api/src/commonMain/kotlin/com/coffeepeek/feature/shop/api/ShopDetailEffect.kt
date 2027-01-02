@@ -23,6 +23,7 @@ sealed interface ShopDetailEffect {
     data class OpenPhoto(val imageUrls: List<String>, val initialIndex: Int, val originalUrls: List<String> = imageUrls) : ShopDetailEffect
     data class OpenRoaster(val slug: String) : ShopDetailEffect
     data class OpenCoffee(val slug: String) : ShopDetailEffect
+    data class OpenSimilarShop(val slug: String) : ShopDetailEffect
     data class OpenLink(val target: String) : ShopDetailEffect
     data class CopyPhone(val number: String) : ShopDetailEffect
 }

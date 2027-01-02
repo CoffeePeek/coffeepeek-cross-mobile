@@ -3,6 +3,7 @@ package com.coffeepeek.feature.shop.data.repository
 import com.coffeepeek.feature.shop.data.backend.ShopDetailsBackend
 import com.coffeepeek.feature.shop.data.backend.BranchShelfBackend
 import com.coffeepeek.feature.shop.data.backend.ShopMenuCatalogBackend
+import com.coffeepeek.feature.shop.data.backend.SimilarShopsBackend
 import com.coffeepeek.feature.shop.data.mapper.alignedWithCatalog
 import com.coffeepeek.feature.shop.data.mapper.toDomain
 import com.coffeepeek.feature.shop.data.mapper.toLocalSchedules
@@ -24,7 +25,7 @@ fun createShopDetailsRepository(
     utcOffsetMinutes: () -> Int,
 ): ShopDetailsRepository = DefaultShopDetailsRepository(
     ShopDetailsBackend(client), ShopFileUrlResolver(fileBaseUrl), utcOffsetMinutes,
-    ShopMenuCatalogBackend(client), BranchShelfBackend(publicClient),
+    ShopMenuCatalogBackend(client), BranchShelfBackend(publicClient), SimilarShopsBackend(client),
 )
 
 private class DefaultShopDetailsRepository(
@@ -33,8 +34,11 @@ private class DefaultShopDetailsRepository(
     private val utcOffsetMinutes: () -> Int,
     private val menuCatalog: ShopMenuCatalogBackend,
     private val shelf: BranchShelfBackend,
+    private val similar: SimilarShopsBackend,
 ) : ShopDetailsRepository {
     override suspend fun getCoffeeShelf(slug: String) = shelf.load(slug)
+
+    override suspend fun getSimilarShops(slug: String) = similar.load(slug)
 
     override suspend fun getDetails(shopId: String): Result<ShopDetails> = requestResult {
         val data = backend.load(shopId).getOrThrow()

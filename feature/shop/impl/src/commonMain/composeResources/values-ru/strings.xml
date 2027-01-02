@@ -208,4 +208,5 @@
     <string name="shop_checkin_step_back">назад</string>
     <string name="shop_branch_shelf">зерно в наличии</string>
     <string name="shop_branch_weights">%1$s г</string>
+    <string name="shop_similar_title">похожие кофейни</string>
 </resources>

@@ -26,7 +26,7 @@ internal class BranchShelfBackend(private val client: HttpClient) {
     }
 }
 
-private fun String.isCatalogSlug() = length in 1..200 && this != "." && this != ".." &&
+internal fun String.isCatalogSlug() = length in 1..200 && this != "." && this != ".." &&
     all { it.isLetterOrDigit() || it in "-_." }
 
 @Serializable

@@ -29,6 +29,7 @@ internal sealed interface ShopDetailEvent {
     data class OpenPhoto(val urls: List<String>, val index: Int, val originals: List<String> = urls) : Destination
     data class OpenRoaster(val id: String) : Destination
     data class OpenCoffee(val id: String) : Destination
+    data class OpenSimilarShop(val slug: String) : Destination
     data class OpenLink(val target: String) : Destination
     data class CopyPhone(val number: String) : Destination
 }

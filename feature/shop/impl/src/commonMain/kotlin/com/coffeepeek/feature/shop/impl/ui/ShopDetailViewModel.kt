@@ -50,6 +50,7 @@ internal class ShopDetailViewModel(
     ShopDetailState(sessionGeneration = initialSessionGeneration, selectCollectionsOnFavorite = selectCollectionsOnFavorite),
 ) {
     private var shelfJob: Job? = null
+    private var similarJob: Job? = null
     private var loadJob: Job? = null
     private var voteJob: Job? = null
     private var refreshQueued = false
@@ -178,8 +179,8 @@ internal class ShopDetailViewModel(
                     emitEvent(ShopDetailEvent.OpenPhoto(row.photoDetailUrls, action.index, row.photoUrls))
                 }
             }
-            is ShopDetailAction.OpenCoffee -> openCoffee(action.id)
-            is ShopDetailAction.OpenRoaster -> openRoaster(action.id)
+            is ShopDetailAction.OpenCoffee, is ShopDetailAction.OpenRoaster,
+            is ShopDetailAction.OpenSimilarShop -> openRelated(action)
             is ShopDetailAction.OpenLink -> {
                 if (action.target.startsWith("https://") || action.target.startsWith("http://") ||
                     action.target.startsWith("mailto:") || action.target.startsWith("tel:")) {
@@ -234,7 +235,7 @@ internal class ShopDetailViewModel(
                     isFavorite = latestFavorites?.contains(details.overview.id) == true,
                     hasError = false)
             }
-            loadShelf(details.overview.id, generation)
+            loadExtras(details.overview.id, generation)
         } catch (cancelled: CancellationException) {
             wasCancelled = true
             throw cancelled
@@ -257,6 +258,16 @@ internal class ShopDetailViewModel(
     private fun cancelLoads() {
         loadJob?.cancel()
         shelfJob?.cancel()
+        similarJob?.cancel()
+    }
+
+    private suspend fun openRelated(action: ShopDetailAction) {
+        when (action) {
+            is ShopDetailAction.OpenCoffee -> openCoffee(action.id)
+            is ShopDetailAction.OpenRoaster -> openRoaster(action.id)
+            is ShopDetailAction.OpenSimilarShop -> openSimilarShop(action.slug)
+            else -> error("Not a related entity: $action")
+        }
     }
 
     private suspend fun openRoaster(id: String) {
@@ -267,8 +278,30 @@ internal class ShopDetailViewModel(
         if (currentState.shelf?.coffees?.any { it.slug == id } == true) emitEvent(ShopDetailEvent.OpenCoffee(id))
     }
 
-    private fun loadShelf(slug: String, generation: Int) {
+    private suspend fun openSimilarShop(slug: String) {
+        if (currentState.similarShops.any { it.slug == slug }) emitEvent(ShopDetailEvent.OpenSimilarShop(slug))
+    }
+
+    /** Sections with their own request: the page is complete without them. */
+    private fun loadExtras(slug: String, generation: Int) {
         loadedAt = TimeSource.Monotonic.markNow()
+        loadShelf(slug, generation)
+        loadSimilarShops(slug, generation)
+    }
+
+    /** A refresh that fails keeps the places already shown. */
+    private fun loadSimilarShops(slug: String, generation: Int) {
+        similarJob?.cancel()
+        similarJob = viewModelScope.launch {
+            val shops = detailsRepository.getSimilarShops(slug).getOrNull() ?: return@launch
+            currentCoroutineContext().ensureActive()
+            if (generation == sessionGeneration && currentState.details?.overview?.id == slug) {
+                updateState { copy(similarShops = shops) }
+            }
+        }
+    }
+
+    private fun loadShelf(slug: String, generation: Int) {
         shelfJob = viewModelScope.launch {
             val shelf = detailsRepository.getCoffeeShelf(slug).getOrNull()
             currentCoroutineContext().ensureActive()

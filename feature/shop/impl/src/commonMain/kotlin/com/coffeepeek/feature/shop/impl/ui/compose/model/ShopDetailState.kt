@@ -1,6 +1,7 @@
 package com.coffeepeek.feature.shop.impl.ui.compose.model
 
 import com.coffeepeek.feature.shop.domain.model.ShopDetails
+import com.coffeepeek.feature.shop.domain.model.SimilarShop
 
 internal data class ShopDetailState(
     val sessionGeneration: Int = 0,
@@ -23,6 +24,7 @@ internal data class ShopDetailState(
     val priceInfoVisible: Boolean = false,
     val waveInfoVisible: Boolean = false,
     val shelf: com.coffeepeek.feature.shop.domain.model.BranchShelf? = null,
+    val similarShops: List<SimilarShop> = emptyList(),
 ) {
     val isWantToTry: Boolean get() = details?.overview?.id in wantToTryIds
 }

@@ -47,6 +47,8 @@ internal class SandboxDiscoveryBackend(
         const val MAP_LIMIT = 25
         const val EXTRA_SHOPS = 45
         private const val DETAIL_ZOOM = 22
+        private const val SHOPS = "/api/v1/coffee-shops/"
+        private const val SIMILAR_LIMIT = 6
         val MINSK = 53.9006 to 27.5590
         val BREST = 52.0976 to 23.7341
         private val names = mapOf(
@@ -117,6 +119,8 @@ internal class SandboxDiscoveryBackend(
                 searchResponse(input)
             path == "/api/v1/coffee-shops/map" && method == HttpMethod.Post ->
                 if (mode == SandboxDiscovery.MapFailure) HttpStatusCode.InternalServerError to failure(MAP_FAILURE) else filteredMap(input)
+            path.startsWith(SHOPS) && path.endsWith("/similar") && method == HttpMethod.Get ->
+                similar(path.removePrefix(SHOPS).removeSuffix("/similar"))
             path == "/api/map" && method == HttpMethod.Get && mode != SandboxDiscovery.Seeded ->
                 if (mode == SandboxDiscovery.MapFailure) HttpStatusCode.InternalServerError to failure(MAP_FAILURE) else map(request.url.parameters)
             else -> null
@@ -158,6 +162,17 @@ internal class SandboxDiscoveryBackend(
         return ok(buildJsonObject {
             put("items", JsonArray(items.map { (spot, meters) -> searchItem(spot, meters) }))
             put("totalItems", total); put("totalPages", pages); put("currentPage", current)
+        })
+    }
+
+    /** Places of the same city that share the roaster or the coffee wave; the server owns the real rule. */
+    private fun similar(slug: String): Pair<HttpStatusCode, JsonObject> {
+        val source = spots().firstOrNull { it.slug == slug } ?: return HttpStatusCode.NotFound to failure("Кофейня не найдена")
+        val found = spots().filter { it.slug != slug && it.city == source.city }
+            .filter { it.coffeeWave == source.coffeeWave || it.roasters.any(source.roasters::contains) }
+            .sortedByDescending { it.rating }.take(SIMILAR_LIMIT)
+        return ok(buildJsonObject {
+            put("items", JsonArray(found.map { searchItem(it, distance(source.lat, source.lon, it.lat, it.lon)) }))
         })
     }
 
@@ -220,8 +235,10 @@ internal class SandboxDiscoveryBackend(
         val found = spots().filter { matches(it, query) }.map { spot ->
             spot to if (lat != null && lon != null) distance(lat, lon, spot.lat, spot.lon) else null
         }.filter { radius == null || it.second?.let { meters -> meters <= radius * 1_000 } == true }
-        return when (sort ?: if (!query.text.isNullOrBlank()) "relevance" else if (lat != null) "distance_asc" else "name_asc") {
+        return when (sort ?: if (!query.text.isNullOrBlank()) "relevance" else if (lat != null) "recommended" else "name_asc") {
             "distance_asc" -> found.sortedWith(compareBy<Pair<Spot, Double?>> { it.second }.thenBy { it.first.slug })
+            // Like the server: a good place a little further away can go before the nearest one.
+            "recommended" -> found.sortedByDescending { (spot, meters) -> spot.rating / 5.0 - (meters ?: 0.0) / 10_000 }
             "rating_desc" -> found.sortedByDescending { it.first.rating }
             else -> found.sortedBy { it.first.name }
         }

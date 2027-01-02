@@ -70,6 +70,9 @@ struct ShopDetailNativeScreen: View {
                     featuresExpanded: state.featuresExpanded, labels: state.labels, actions: actions)
                     .padding(.horizontal, 16)
                 checkIns
+                if !details.similar.isEmpty {
+                    ShopDetailNativeSimilar(title: text("similar"), shops: details.similar, actions: actions)
+                }
                 Button { actions.call("report-shop") } label: {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(text("report")).font(CoffeePeekNativeStyle.font(.headline))
@@ -490,13 +493,17 @@ func shopDetailPreviewData() -> ShopDetailNativeData {
         priceValue: "8 BYN",
         priceTiers: [IosShopDetailPriceTier(count: 2, label: "Around 8 BYN", selected: true)],
         waveValue: "II",
-        waveTiers: [IosShopDetailWaveTier(numeral: "II", label: "Espresso and milk drinks", selected: true)])
+        waveTiers: [IosShopDetailWaveTier(numeral: "II", label: "Espresso and milk drinks", selected: true)],
+        similar: [IosShopDetailSimilar(slug: "lab", title: "Taste Lab", address: "12 Quiet Street", photo: nil, rating: "4.8", reviewCount: 24),
+            IosShopDetailSimilar(slug: "corner", title: "A corner coffee shop with a long name by the park",
+                address: "3 Station Square, entrance from the yard", photo: nil, rating: nil, reviewCount: 0)])
     state.labels = shopDetailPreviewLabels
     return state
 }
 
 private var shopDetailPreviewLabels: [String: String] {
     ["back": "Back", "share": "Share", "description": "Description", "roasters": "Roasters", "branchShelf": "Beans in stock",
+        "similar": "Similar coffee shops",
         "beans": "Coffee", "equipment": "Equipment", "hours": "Opening hours", "menu": "Menu", "contacts": "Contacts",
         "features": "Features", "route": "Directions", "check-in": "Check in", "check-ins": "Check-ins",
         "price": "Cappuccino", "wave": "Coffee wave",

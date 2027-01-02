@@ -108,6 +108,7 @@ private fun ShopDetailEvent.Destination.destinationEffect(): ShopDetailEffect = 
     is ShopDetailEvent.OpenPhoto -> ShopDetailEffect.OpenPhoto(urls, index, originals)
     is ShopDetailEvent.OpenRoaster -> ShopDetailEffect.OpenRoaster(id)
     is ShopDetailEvent.OpenCoffee -> ShopDetailEffect.OpenCoffee(id)
+    is ShopDetailEvent.OpenSimilarShop -> ShopDetailEffect.OpenSimilarShop(slug)
     is ShopDetailEvent.OpenLink -> ShopDetailEffect.OpenLink(target)
     is ShopDetailEvent.CopyPhone -> ShopDetailEffect.CopyPhone(number)
 }
